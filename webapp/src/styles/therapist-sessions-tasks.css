@@ -1,39 +1,72 @@
-/* «Новая заметка» вкладки «Сессии» (лист — .pp-paper.tcp-sheet-text). */
+/* «Новая заметка» вкладки «Сессии». */
 .tsd-note .ds-label { color: var(--text-muted); }
 
 /* Новая заметка */
 .ds-textarea.tsd-area { field-sizing: content; min-height: 56px; padding: 0; border: 0; background: none; font: 400 var(--fs-body)/1.5 var(--serif); color: var(--text); }
 .ds-textarea.tsd-area::placeholder { color: var(--text-muted); }
-.tsd-work-label { margin-top: 6px; }
-.tsd-plan-group { display: flex; flex-direction: column; gap: 4px; }
 .tsd-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
-.tsd-chip-item { display: inline-flex; align-items: center; }
 .ds-chip--toggle.tsd-chip { min-width: 0; padding: 6px 12px; font-size: var(--fs-small); position: relative; }
 .ds-chip--toggle.tsd-chip:not(.is-on) { border-color: oklch(0.82 0.04 var(--h)); color: var(--text-sub); }
 .ds-chip--toggle.tsd-chip::after { content: ''; position: absolute; inset: -6px 0; }
 .tsd-chip:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .tsd-chip:has(:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
-.tsd-chip-st { color: var(--text-muted); }
-.tsd-chip-item .pl-more { margin-left: -6px; color: var(--text-muted); }
-.tsd-plan-group { overflow-wrap: anywhere; }
-.tsd-chip-item { max-width: 100%; min-width: 0; }
-.ds-chip--toggle.tsd-add { align-self: flex-start; }
-.tsd-vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.tsd-note { display: flex; flex-direction: column; min-width: 0; }
 .tsd-note .sw-block { gap: 8px; }
-.tsd-note-foot { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 4px; padding-top: 10px; border-top: 1px solid var(--panel-line); }
-.ds-btn.tsd-save:not(:disabled) { background: var(--bg-elev); color: var(--text); box-shadow: inset 0 0 0 1px var(--line-strong); }
-@media (hover: hover) and (pointer: fine) { .ds-btn.tsd-save:not(:disabled):hover { background: var(--paper-tint); } }
-.ds-btn.tsd-save:disabled { box-shadow: inset 0 0 0 1px var(--panel-line); }
-@media (min-width: 768px) and (min-height: 501px), (min-width: 768px) and (pointer: fine) { .ds-btn.tsd-save { width: auto; } }
+
+/* Заголовки вкладки — без знака и линейки. */
+.tcp-blank-h.tcp-blank-h--plain { align-items: baseline; padding: 0 2px; border: 0; }
+.tcp-blank-h--plain h3 { font-size: 1.375rem; }
+.tcp-blank-h--plain small { color: var(--text-muted); }
+
+/* Поле — главное: светлая поверхность без рамки. */
+.tsd-field { box-sizing: border-box; width: 100%; field-sizing: content; resize: none; min-height: clamp(120px, 20dvh, 200px); padding: 18px 20px; border: 0; border-radius: var(--r-16); background: var(--surface); font: 400 1.125rem/1.5 var(--serif); color: var(--text); overflow-wrap: anywhere; }
+.tsd-field::placeholder { color: var(--text-muted); }
+.tsd-field:focus { outline: none; }
+.tsd-field:focus-visible { box-shadow: 0 0 0 2px var(--line-strong); }
+
+/* «Что сделали»: строки на телефоне, чипы на широком. */
+.tsd-done { margin-top: 16px; }
+.tsd-done-label { margin-bottom: 8px; font-size: var(--fs-small); line-height: 1.3; color: var(--text-muted); }
+.tsd-done-row { display: flex; flex-direction: column; align-items: stretch; gap: 8px; }
+.tsd-done-list { display: flex; flex-direction: column; gap: 8px; }
+.tsd-done-item { display: flex; align-items: center; gap: 12px; min-width: 0; min-height: 50px; padding: 10px 16px 10px 14px; border: 0; border-radius: var(--r-16); background: var(--paper-sunk); font: 500 var(--fs-body)/1.3 var(--sans); color: var(--text); text-align: left; overflow-wrap: anywhere; cursor: pointer; }
+.tsd-done-item[aria-pressed="true"] { background: color-mix(in srgb, var(--c-moss) 28%, var(--bg)); }
+.tsd-done-item:focus-visible, .tsd-link:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.tsd-done-mark { flex: none; display: grid; place-items: center; width: 24px; height: 24px; box-sizing: border-box; border-radius: 50%; border: 2px solid color-mix(in srgb, var(--text) 40%, var(--bg)); color: transparent; }
+.tsd-done-item[aria-pressed="true"] .tsd-done-mark { background: var(--c-moss-strong); border-color: var(--c-moss-strong); color: var(--on-accent); }
+.tsd-done-hint { margin: 8px 0 0; font-size: var(--fs-small); line-height: 1.3; color: var(--text-muted); }
+.tsd-done-hint.is-hidden { visibility: hidden; }
+.tsd-done-row > .tsd-done-hint { flex-basis: 100%; margin: 0; }
+.tsd-done-hint + .sw-block { margin-top: 16px; }
+.tsd-saved { margin: 0; font-size: var(--fs-small); line-height: 1.3; color: var(--accent-green); }
+.tsd-saved:not(:empty) { margin-top: 8px; }
+.tsd-saved:not(:empty) + .tsd-note-foot { margin-top: 8px; }
+.tsd-link { min-height: 46px; padding: 0; border: 0; background: none; font: 600 0.9375rem var(--sans); color: var(--accent); text-align: left; cursor: pointer; }
+.tsd-add { align-self: flex-start; }
+
+.tsd-note-foot { display: flex; align-items: center; gap: 20px; margin-top: 16px; }
+.tsd-note-foot .tsd-link { white-space: nowrap; }
+.ds-btn.tsd-save { flex: 1; height: 52px; border-radius: var(--r-16); font-size: var(--fs-body); }
+.ds-btn.tsd-save:disabled { background: var(--panel-2); color: var(--text-muted); }
+@media (min-width: 768px) and (min-height: 501px), (min-width: 768px) and (pointer: fine) {
+  .tcp-blank-h--plain h3 { font-size: 1.5rem; }
+  .tsd-field { min-height: 190px; padding: 22px 24px; font-size: 1.1875rem; }
+  .tsd-done-row { flex-direction: row; flex-wrap: wrap; align-items: center; }
+  .tsd-done-list { display: contents; }
+  .tsd-done-skel > div { width: 220px; }
+  .tsd-done-item { min-height: 48px; padding-right: 20px; }
+  .tsd-done-list ~ .sw-block > .tsd-add:only-child { padding: 0 12px; }
+  .tsd-done-row > .sw-block:has(> :not(.tsd-add)) { flex-basis: 100%; }
+  .tsd-note-foot { justify-content: flex-end; }
+  .tsd-saved { text-align: right; }
+  .ds-btn.tsd-save { flex: none; width: 180px; }
+}
+.tsd-split > .tcp-blank-col { gap: 44px; }
 
 /* Рамка карточки: приглашение офлайн-клиента на «Обзоре» (.tsd-fold) */
 .tsd-fold { border: 1px solid var(--panel-line); border-radius: var(--r-12); }
 .tsd-text { max-width: 65ch; padding: 12px 0 4px; font: 400 var(--fs-body)/1.55 var(--serif); white-space: pre-wrap; overflow-wrap: anywhere; }
 .tsd-row-acts { display: flex; justify-content: flex-end; }
-
-@media (max-width: 767px), (pointer: coarse) and (max-height: 500px) {
-  .tsd-note-foot .tb-actions, .ds-btn.tsd-save { flex: 1; }
-}
 
 /* Длинный список выбранного переносится внутри кнопки. */
 .ds-chip--toggle.tsd-chip[aria-expanded] { padding-block: 7px; height: auto; text-align: left; white-space: normal; }

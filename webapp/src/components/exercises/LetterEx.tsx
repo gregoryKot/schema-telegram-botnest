@@ -1,3 +1,4 @@
+import { buildLetterLede, LETTER_HELLO } from './exerciseTexts';
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { idle, useAsyncData } from '../../hooks/useAsyncData';
 import { api } from '../../api';
@@ -85,7 +86,7 @@ export function LetterEx({
 
   return (
     <FocusTrap label="Письмо"><ExScreen
-      onBack={goBack} caution spread look="letter"
+      onBack={goBack} sheets={[{ label: 'Бланк', request: { id: 'letter' } }]} caution spread look="letter"
       heroArt={<SceneLetter lines={letterLines(text)} />}
       eyebrow={exerciseCard('letter').eyebrow}
       title={
@@ -95,10 +96,7 @@ export function LetterEx({
           <span className="it">{TITLE_TAIL.join(' ')}</span>
         </>
       }
-      lede={tr(
-        'Мысленно сядь рядом со своим внутренним ребёнком — тем, кому тогда было трудно. В схема-терапии эту часть называют Уязвимым Ребёнком. Скажи то, что тогда важно было услышать.',
-        'Мысленно сядьте рядом со своим внутренним ребёнком — тем, кому тогда было трудно. В схема-терапии эту часть называют Уязвимым Ребёнком. Скажите то, что тогда важно было услышать.',
-      )}
+      lede={buildLetterLede(tr)}
       aside={
         <ExHint label="С чего начать" title="Три вопроса перед тем как писать">
           <ExHintList items={['О каком трудном моменте из детства сейчас получается писать?', 'Какие были чувства тогда? Чего не хватало?', 'Что он должен был услышать – но не услышал?']} />
@@ -111,7 +109,7 @@ export function LetterEx({
       }
     >
       <div className="ex2-letter" style={hueStyle(ENTITY_LOOK.letter.hue)}>
-        <div className="ex2-letter-hi">Здравствуй,</div>
+        <div className="ex2-letter-hi">{LETTER_HELLO}</div>
         <LimitedTextarea aria-label="Текст письма"
           max={LETTER_TEXT_MAX}
           ref={textRef}

@@ -1,6 +1,5 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo } from 'react';
 import { createPortal } from 'react-dom';
-import '../../../../styles/path-print.css';
 import { api } from '../../../../api';
 import type { PlanItem } from '../../../../../../shared/src/therapy/plan/planItem';
 import type { PlanWorkSummary } from '../../../../../../shared/src/therapy/plan/planWork';
@@ -9,6 +8,7 @@ import { buildPathTemplates } from '../../../../../../shared/src/therapy/path/te
 import type { ClientNameSource } from '../../../../../../shared/src/therapy/clientInitials';
 import { trackPathPrinted } from '../../../../../../shared/src/share/pathAnalytics';
 import { useTr } from '../../../../utils/addressForm';
+import { usePrintSheet } from '../../../../utils/usePrintSheet';
 import { buildPathPrintSheet } from './pathPrintModel';
 import { PrintItems } from './PrintItems';
 
@@ -24,20 +24,10 @@ interface Props {
 export function usePathPrint({ client, path, items, work }: Props) {
   const tr = useTr();
   const templates = useMemo(() => buildPathTemplates(tr), [tr]);
-  const [printing, setPrinting] = useState(false);
-
-  useEffect(() => {
-    if (!printing) return;
-    const done = () => setPrinting(false);
-    window.addEventListener('afterprint', done);
-    window.print();
-    return () => window.removeEventListener('afterprint', done);
-  }, [printing]);
-
-  // Без `afterprint` (часть мобильных веб-вью) лист остаётся в body — повторное нажатие печатает его снова.
+  const { printing, print } = usePrintSheet();
   const start = () => {
     trackPathPrinted(api, path?.phases.length ?? 0);
-    if (printing) window.print(); else setPrinting(true);
+    print();
   };
   const sheet = printing && path ? buildPathPrintSheet(client, path, items, work, templates) : null;
 

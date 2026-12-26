@@ -58,6 +58,7 @@ export function NeedTodaySheet({ need, value, yesterdayValue, onChange, onClose,
     <FocusTrap label="Потребность сегодня"><ExScreen
       onBack={goBack}
       backLabel="Назад к трекеру"
+      sheetPlace="diary" sheets={[{ label: 'Бланк', request: { id: 'tracker_week' } }]}
       look={needLook(need.id as NeedId)}
       spread
       eyebrow={tr('Оцени сейчас', 'Оцените сейчас')}

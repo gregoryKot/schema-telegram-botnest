@@ -28,6 +28,7 @@ import { MoneyMetricsService } from './money-metrics.service';
 import { SessionCurrencyMetricsService } from './session-currency-metrics.service';
 import { GameMetricsService } from './game-metrics.service';
 import { DataExportMetricsService } from './data-export-metrics.service';
+import { SheetMetricsService } from './sheet-metrics.service';
 import { BookingRetentionMetricsService } from './booking-retention-metrics.service';
 import { IntroLeadMetricsService } from './intro-lead-metrics.service';
 import { TherapyInviteMetricsService } from './therapy-invite-metrics.service';
@@ -76,6 +77,7 @@ export class StatsReportService {
     readonly signupSource: SignupSourceMetricsService,
     readonly game: GameMetricsService,
     readonly dataExport: DataExportMetricsService,
+    readonly sheets: SheetMetricsService,
     readonly bookingRetention: BookingRetentionMetricsService,
     readonly introLeads: IntroLeadMetricsService,
     readonly therapyNudge: TherapyNudgeMetricsService,

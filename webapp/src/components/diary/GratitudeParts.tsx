@@ -1,5 +1,6 @@
 // Части дневника благодарности (GratitudeEntrySheet — в бейслайне размера, правило №10): заголовок и подводка героя
 // (разметка — glueIf листа её не склеивает, клеим здесь), «Почему это работает», «Добавить ещё пункт», сбой.
+import { GRATITUDE_LEDE } from '../exercises/exerciseTexts';
 import { GlyphPlus } from '../exercises/ExGlyphs';
 import { glue } from '../../../../shared/src/utils/typo';
 import { PaperAlert } from '../paper/PaperAlert';
@@ -7,7 +8,7 @@ import { DiaryAside } from './DiaryStepCard';
 
 // Хвост «… – спасибо» одной строкой (nowrap: после «–» браузер рвёт строку и при неразрывном пробеле); запись задним числом — «в этот день».
 export const GratitudeTitle = ({ today }: { today: boolean }) => <>За что<br /><span className="it sd-grat-it">{today ? <span className="sd-grat-nowrap">сегодня – спасибо</span> : <>{glue('в этот')} <span className="sd-grat-nowrap">день – спасибо</span></>}</span></>;
-export const GratitudeLede = () => <>{glue('Даже самое маленькое. Особенно самое маленькое. Запоминается то, что удалось назвать. Хватит и одной строки.')}</>;
+export const GratitudeLede = () => <>{glue(GRATITUDE_LEDE)}</>;
 export function GratitudeWhy({ hue }: { hue: number }) {
   return <DiaryAside hue={hue} eyebrow="Почему это работает" title="Мозг учится замечать"
     text="Психика устроена так, чтобы запоминать опасное. Регулярная практика благодарности – не «позитивное мышление», а тренировка нервной системы замечать тёплое наряду с тревожным." />;

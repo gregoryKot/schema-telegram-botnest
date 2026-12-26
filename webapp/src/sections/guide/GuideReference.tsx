@@ -52,7 +52,7 @@ function GuideReferenceLoaded({ texts, client: fixedClient, openAddress, view }:
   const schemaGuides = useMemo(() => texts.buildSchemaDomainGuides(tr), [texts, tr]);
   const { tab, openKey, pickTab, toggleGroup } = view;
   const [schemaView, setSchemaView] = useState<SchemaView>('list');
-  const { client, scope, leave } = useReferenceClient(fixedClient);
+  const { client, scope, leave, pickNext } = useReferenceClient(fixedClient);
   const { open, sheets, markCoping } = useReferenceSheets(texts, tr, client, { onLeaveSheet: leave });
   const tabs = GUIDE_TABS.filter((t) => t.id === 'prep' || ref[t.id].length > 0);
   const { query, setQuery, searching, found, top, rest, answer, showAll } = useGuideSearch(ref, texts, tr);
@@ -64,7 +64,7 @@ function GuideReferenceLoaded({ texts, client: fixedClient, openAddress, view }:
     setSchemaView(v);
   };
   useAddressSheet(ref, open, openAddress);
-  useRouteGuideSheet(ref, open); // лист из общего поиска (⌘K): состояние маршрута → open
+  useRouteGuideSheet(ref, open, pickNext); // лист из общего поиска (⌘K): состояние маршрута → open
   return scope(
     <div className="gr-column">
       <input

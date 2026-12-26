@@ -1,3 +1,7 @@
+import {
+  ADDICTIONS_BOOKS_MORE,
+  ADDICTIONS_BOOKS_SOURCES,
+} from './addictionsBooks';
 import { ADDICTIONS_COMORBIDITY, ADDICTIONS_MORE_ALL } from './addictionsDual';
 import { ADDICTIONS_SECTIONS } from './addictionsSections';
 import type { ConcernGuideBuilder } from './types';
@@ -22,8 +26,10 @@ export const buildAddictionsGuide: ConcernGuideBuilder = (tr) => ({
     'undisciplined_child',
     'detached_protector',
     'angry_protector',
+    'abandoned_child',
     'self_aggrandiser',
     'overcontroller',
+    'suspicious_oc',
     'bully_attack',
     'manipulative',
     // Неофициальные режимы (вне ALL_MODES): тройной цикл зависимости по Лэйси (2024).
@@ -33,8 +39,9 @@ export const buildAddictionsGuide: ConcernGuideBuilder = (tr) => ({
   modeModel:
     'Келлогг говорит о частях Я: одна любит вещество, другая хочет перемен, и обеим нужен голос [Келлогг, гл. 8]. Перевод на язык режимов и схем сделан составителем справочника и служит гипотезой для проверки на клиенте.\nВещество понимается прежде всего как работа Отстранённого Самоутешителя (модель самолечения, типичная для пограничной организации): оно глушит тревогу, пустоту и голос Карающего Критика, а Уязвимый Ребёнок остаётся с болью.\nРешение, которое примут обе стороны, ищет Здоровый Взрослый.\nСхемы «Дефективность/Стыд», «Эмоциональная депривация» и «Социальная отчуждённость» подобраны по примерам главы (заглушить критика, омертвелость, чувство аутсайдера); сама книга схем не называет.\nУ Керстен это лишь одна из функций вещества: другие — поиск новизны, усиление Самовозвеличивателя, Агрессора и Хищника, следствие мыслей Карающего Критика [Хендбук, гл. IV.11].',
   schemaIds: ['defectiveness', 'emotional_deprivation', 'social_isolation'],
+  divergenceIds: ['self_stimulator_group'],
   ...ADDICTIONS_SECTIONS,
-  more: ADDICTIONS_MORE_ALL,
+  more: [...ADDICTIONS_MORE_ALL, ...ADDICTIONS_BOOKS_MORE],
   voice: [
     tr(
       'Давай дадим слово и той части, которая любит это вещество, и той, которая хочет перемен. Решение будет прочнее, если услышаны обе.',
@@ -45,5 +52,5 @@ export const buildAddictionsGuide: ConcernGuideBuilder = (tr) => ({
       'Что именно вещество для вас делает? Расскажите о нём честно, как о том, с кем у вас были отношения.',
     ),
   ],
-  sources: '[Келлогг, гл. 8], [Хендбук, гл. IV.11]',
+  sources: `[Келлогг, гл. 8], [Хендбук, гл. IV.11], ${ADDICTIONS_BOOKS_SOURCES}`,
 });

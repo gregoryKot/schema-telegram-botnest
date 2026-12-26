@@ -9,16 +9,15 @@ export interface NoteDraft {
   text: string;
   date: string;
   work: SessionWorkItem[];
-  planIds: number[];
+  donePlanIds: number[];
 }
 
 export const EMPTY_NOTE_DRAFT: NoteDraft = {
   text: '',
   date: '',
   work: [],
-  planIds: [],
+  donePlanIds: [],
 };
-// Ключ — код карточки клиента.
 const keyOf = (code: string | null) => `therapist_note_draft_${code ?? 'none'}`;
 
 /** Сохранённый черновик клиента или пустой; поля битого черновика — пустые. */
@@ -28,20 +27,21 @@ export function restoreNoteDraft(id: string | null): NoteDraft {
     text: typeof d?.text === 'string' ? d.text : '',
     date: typeof d?.date === 'string' ? d.date : '',
     work: Array.isArray(d?.work) ? d.work : [],
-    planIds: Array.isArray(d?.planIds) ? d.planIds : [],
+    donePlanIds: Array.isArray(d?.donePlanIds) ? d.donePlanIds : [],
   };
 }
-
 /** Пишет снимок под клиентом `id` (null — не пишет); пустой текст стирает черновик. */
 export function useNoteDraftAutosave(id: string | null, draft: NoteDraft) {
-  useDraftAutosave(keyOf(id), id == null ? EMPTY_NOTE_DRAFT : draft);
+  // marks: без непустой строки черновик из одних отметок хранилище стирает.
+  const marked = { ...draft, marks: draft.donePlanIds.join() };
+  useDraftAutosave(keyOf(id), id == null ? EMPTY_NOTE_DRAFT : marked);
 }
 
 export const clearNoteDraft = (id: string) => {
   clearDraftAt(keyOf(id));
 };
 
-/** Поля «Новой заметки» + их автосохранение; `load` — при смене клиента, `clear` — после сохранения. */
+// Поля «Новой заметки» + их автосохранение; `load` — при смене клиента, `clear` — после сохранения.
 export function useNoteDraftState(openClientIdRef: {
   readonly current: string | null;
 }) {
@@ -49,13 +49,13 @@ export function useNoteDraftState(openClientIdRef: {
   const [text, setText] = useState('');
   const [date, setDate] = useState('');
   const [work, setWork] = useState<SessionWorkItem[]>([]);
-  const [planIds, setPlanIds] = useState<number[]>([]);
-  useNoteDraftAutosave(clientId, { text, date, work, planIds });
+  const [donePlanIds, setDonePlanIds] = useState<number[]>([]);
+  useNoteDraftAutosave(clientId, { text, date, work, donePlanIds });
   const apply = (d: NoteDraft) => {
     setText(d.text);
     setDate(d.date);
     setWork(d.work);
-    setPlanIds(d.planIds);
+    setDonePlanIds(d.donePlanIds);
   };
   return {
     text,
@@ -64,8 +64,8 @@ export function useNoteDraftState(openClientIdRef: {
     setDate,
     work,
     setWork,
-    planIds,
-    setPlanIds,
+    donePlanIds,
+    setDonePlanIds,
     load() {
       setClientId(openClientIdRef.current);
       apply(restoreNoteDraft(openClientIdRef.current));

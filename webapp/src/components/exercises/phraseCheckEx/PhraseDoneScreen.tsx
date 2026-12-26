@@ -29,7 +29,7 @@ export function PhraseDoneScreen({ phrase, rewrite, marks, lede, past, total, on
   onClose: () => void;
 }) {
   return (
-    <ExDonePage onBack={onClose} side={past.length > 0 && (
+    <ExDonePage onBack={onClose} sheets={[{ label: 'С ответами', request: { id: 'phrase', answers: { phrase, marks, rewrite } } }]} side={past.length > 0 && (
       <ExPastList label={<>Прошлые разборы · {total}</>}>
         <PhraseHistoryRows entries={past} onOpen={onOpenPast} showRewrite />
       </ExPastList>
