@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 // Шов «источник пункта → справочник»: пункт «Безопасность» с адресом поля запроса открывает лист запроса.
 import { describe, it, expect, vi } from 'vitest';
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import type { PlanItem } from '../../../../../shared/src/therapy/plan/planItem';
 import type { TherapyClientSummary } from '../../../api';
@@ -40,7 +40,7 @@ const item: PlanItem = {
 };
 
 describe('ClientPlanTab — источник пункта', () => {
-  it('«Безопасность» первой группой; тап по источнику открывает лист запроса', async () => {
+  it('пункт «Безопасности» подписан; «›» открывает лист запроса', async () => {
     h.getTherapyPlan.mockResolvedValue([item]);
     const client = {
       telegramId: 7, urlCode: 'aaaaaaah',
@@ -54,15 +54,10 @@ describe('ClientPlanTab — источник пункта', () => {
         />
       </MemoryRouter>,
     );
-    await screen.findByText(item.text);
-    expect(screen.getAllByRole('heading', { level: 3 })[0].textContent).toBe(
-      'Безопасность',
-    );
-    fireEvent.click(
-      await screen.findByRole('button', {
-        name: /Из справочника: .*Пограничное/,
-      }),
-    );
+    const open = await screen.findByRole('button', { name: item.text });
+    expect(screen.getByText('Безопасность')).toBeTruthy();
+    await waitFor(() => expect(screen.getByRole('button', { name: item.text })).toBe(open));
+    fireEvent.click(open);
     expect(await screen.findByRole('dialog')).toBeTruthy();
     expect(h.trackEvent).toHaveBeenCalledWith('cabinet_guide_concern_open');
   });

@@ -36,7 +36,7 @@ describe('ClientPlanTab — «Справочник советует»', () => {
   it('концептуализация пуста, план пуст: подсказки нет — пустое состояние плана одно', async () => {
     h.getTherapyPlan.mockResolvedValue([]);
     view(makeClientDetail({ selectedClient: client, localConcept: {} }));
-    await screen.findByText('В плане пока пусто');
+    await screen.findByText('С чего начать?');
     expect(screen.queryByText(/здесь появятся советы справочника/)).toBeNull();
     expect(screen.queryByRole('tab', { name: 'По каналам' })).toBeNull();
     // цель пуста — плейсхолдер без ссылки на концептуализацию

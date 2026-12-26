@@ -2,9 +2,8 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { useAsyncData } from '../../../hooks/useAsyncData';
 import { api, reportClientError, type UserId } from '../../../api';
 import type { PlanItemPatch } from '../../../../../shared/src/therapy/plan/planApi';
-import type { PlanItem, PlanRubric, PlanStatus } from '../../../../../shared/src/therapy/plan/planItem';
-import { trackPlanItemAdded, trackPlanItemStatus } from '../../../../../shared/src/share/planAnalytics';
-import { movePlanItem } from './planModel';
+import type { PlanItem, PlanStatus } from '../../../../../shared/src/therapy/plan/planItem';
+import { trackPlanItemStatus } from '../../../../../shared/src/share/planAnalytics';
 import { phaseActions } from './planPhaseActions';
 
 /**
@@ -24,7 +23,7 @@ export function usePlanItems(clientId: UserId) {
       throw e;
     }
   }, [clientId]);
-  const { data: items, failed, reload: refetch, retry, setData: setItems } = useAsyncData<PlanItem[] | null>(fetcher, null, clientId);
+  const { data: items, failed, retry, setData: setItems } = useAsyncData<PlanItem[] | null>(fetcher, null, clientId);
   const [busyId, setBusyId] = useState<number | 'new' | null>(null);
   const [error, setError] = useState('');
   const [pendingLinks, setPendingLinks] = useState<Record<number, number>>({});
@@ -54,12 +53,6 @@ export function usePlanItems(clientId: UserId) {
     }
   }
 
-  const add = (rubric: PlanRubric, text: string) => run('new', 'Не удалось добавить пункт', async () => {
-    const { items: created } = await api.createPlanItems({ clientIds: [String(clientId)], rubric, text });
-    trackPlanItemAdded(api, rubric);
-    if (alive.current) setItems((prev) => [...(prev ?? []), ...created]);
-  });
-
   const patch = (id: number, body: PlanItemPatch, failText = 'Не удалось сохранить пункт') => run(id, failText, async () => {
     const saved = await api.updatePlanItem(id, body);
     if (alive.current) replace(saved);
@@ -67,7 +60,8 @@ export function usePlanItems(clientId: UserId) {
 
   /** Выбор статуса в меню: новый статус виден сразу, отказ возвращает прежний. */
   const setStatus = async (item: PlanItem, status: PlanStatus) => {
-    replace({ ...item, status });
+    // updatedAt — сразу: по нему отмеченное дело держится на листе сессии.
+    replace({ ...item, status, updatedAt: new Date().toISOString() });
     const ok = await patch(item.id, { status });
     if (ok) trackPlanItemStatus(api, status, item.phaseId !== null);
     // Откат — только статуса и в актуальном пункте: остальные поля могли измениться.
@@ -87,22 +81,11 @@ export function usePlanItems(clientId: UserId) {
     if (alive.current) setItems((prev) => prev && prev.filter((i) => i.id !== id));
   });
 
-  /** Перестановка внутри рубрики: порядок виден сразу. Отказ — план перечитывается: список мог устареть. */
-  const move = async (item: PlanItem, dir: -1 | 1) => {
-    const next = items && !inFlight.current ? movePlanItem(items, item.id, dir) : null;
-    if (!next) return;
-    setItems(next);
-    const ok = await run(item.id, 'Не удалось переставить пункт', async () => {
-      await api.reorderPlan(clientId, next.map((i) => i.id));
-    });
-    if (!ok && alive.current) void refetch();
-  };
-
   return {
     items, failed, busyId, error, reload, pendingLinks,
     clearError: () => setError(''),
-    ...phaseActions(() => ({ clientId, alive, run, patch, add, setItems, replace })),
-    add, setStatus, remove, linkTask, move,
+    ...phaseActions(() => ({ clientId, alive, run, patch, setItems, replace })),
+    setStatus, remove, linkTask,
     saveText: (id: number, text: string) => patch(id, { text }),
     /** Повтор отметки «выдано заданием» — только PATCH, без нового задания. */
     retryLink: (id: number) => (pendingLinks[id] != null ? linkTask(id, pendingLinks[id]) : Promise.resolve(false)),
