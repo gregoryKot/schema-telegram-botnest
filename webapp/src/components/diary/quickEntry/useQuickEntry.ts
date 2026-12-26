@@ -20,9 +20,9 @@ class GratitudeFullError extends Error {}
  * Состояние «Дневника одной страницей»: текст (черновик в localStorage), тег, экран и сохранение.
  * Отказ не закрывает лист и возвращает на первый экран с текстом: иначе он неотличим от успеха.
  */
-export function useQuickEntry(onSaved?: () => void) {
+export function useQuickEntry(onSaved?: () => void, initialTag: QuickTag = 'thought') {
   const [text, setText] = useState(loadQuickDraft);
-  const [tag, setTag] = useState<QuickTag>('thought');
+  const [tag, setTag] = useState<QuickTag>(initialTag);
   const [stage, setStage] = useState<QuickStage>('write');
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<QuickError | null>(null);
@@ -87,7 +87,7 @@ export function useQuickEntry(onSaved?: () => void) {
     else void saveSchema([]);
   };
 
-  const restart = () => { setTag('thought'); setError(null); setStage('write'); };
+  const restart = () => { setTag(initialTag); setError(null); setStage('write'); };
 
   return {
     text, setText, tag, setTag, stage, setStage, saving, error, setError, crisis, saved,
