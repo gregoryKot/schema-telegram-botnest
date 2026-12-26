@@ -10,6 +10,7 @@ import type { PlanItemView, PlanSource } from './therapy-plan.types';
 import { encryptPlan, toView } from './therapy-plan.view';
 import { assertPhaseOfPair } from './therapy-plan.phase';
 import { removePlanItemWithTask } from './therapy-plan.remove';
+import { keepDoneDate } from './therapy-plan.keep-date';
 
 export interface PlanItemInput {
   rubric: string;
@@ -133,6 +134,7 @@ export class TherapyPlanService {
       ...(patch.rubric !== undefined && { rubric: patch.rubric }),
       ...(patch.taskId !== undefined && { taskId: patch.taskId }),
       ...(patch.phaseId !== undefined && { phaseId: patch.phaseId }),
+      ...keepDoneDate(item, patch),
     });
     const row = await this.prisma.therapyPlanItem.update({
       where: { id: item.id },
@@ -172,7 +174,13 @@ export class TherapyPlanService {
   private async owned(therapistId: bigint, id: number) {
     const item = await this.prisma.therapyPlanItem.findFirst({
       where: { id, therapistId },
-      select: { id: true, clientId: true, taskId: true },
+      select: {
+        id: true,
+        clientId: true,
+        taskId: true,
+        status: true,
+        updatedAt: true,
+      },
     });
     if (!item) throw new NotFoundException('Plan item not found');
     await this.relationsService.assertHasClient(therapistId, item.clientId);

@@ -204,6 +204,7 @@ export const THERAPY_RULES: Rule[] = [
     'POST',
     /^\/api\/therapy\/path\/phases\/\d+\/(?:advance|reopen)$/,
     PATHS,
+    PLANS, // reopen возвращает дела отменённой фазы в «намечено»
   ),
   simple('DELETE', /^\/api\/therapy\/path\/phases\/\d+$/, PATHS, PLANS),
   // «Про клиента» (#1484): отметка меняет и список клиента, и «уже отмечено» по адресу.

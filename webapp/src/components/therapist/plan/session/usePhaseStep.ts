@@ -20,6 +20,7 @@ export function usePhaseStep(path: PathState, plan: PlanItems, rows: PhaseRow[],
     else if (row.action === 'advance') ok = await path.advance(row.phase, today);
     else ok = await path.finishPhase(row.phase, today);
     if (!ok) return false;
+    if (row.action === 'reopen') plan.reload(); // сервер вернул дела отменённой фазы в «намечено»
     const next = row.action === 'start' ? row : row.action === 'advance' ? rows[row.index + 1] : undefined;
     const picks = next ? fillFor(next) : [];
     if (next && picks.length > 0) await plan.take(picks, next.phase.id);

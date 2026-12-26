@@ -30,13 +30,23 @@ export function usePlanItems(clientId: UserId) {
   const inFlight = useRef(false);
   const alive = useRef(true);
   useEffect(() => { alive.current = true; return () => { alive.current = false; }; }, []);
-  const reload = () => void retry();
+  const [reloading, setReloading] = useState(false);
+  const reloads = useRef(0);
+  /** Перечитать план; пока ответ в пути, правки закрыты (иначе первые дела лягут дважды). */
+  const reload = () => {
+    reloads.current += 1;
+    setReloading(true);
+    void retry().finally(() => {
+      reloads.current -= 1;
+      if (alive.current && reloads.current === 0) setReloading(false);
+    });
+  };
 
   const replace = (next: PlanItem) => setItems((prev) => prev && prev.map((i) => (i.id === next.id ? next : i)));
 
   /** Общий путь правки: занятость, отказ строкой, true — сервер принял. */
   async function run(id: number | 'new', failText: string, work: () => Promise<void>): Promise<boolean> {
-    if (inFlight.current) return false;
+    if (inFlight.current || reloads.current > 0) return false;
     inFlight.current = true;
     setBusyId(id);
     setError('');
@@ -82,7 +92,7 @@ export function usePlanItems(clientId: UserId) {
   });
 
   return {
-    items, failed, busyId, error, reload, pendingLinks,
+    items, failed, busyId: busyId ?? (reloading ? ('new' as const) : null), error, reload, pendingLinks,
     clearError: () => setError(''),
     ...phaseActions(() => ({ clientId, alive, run, patch, setItems, replace })),
     setStatus, remove, linkTask,

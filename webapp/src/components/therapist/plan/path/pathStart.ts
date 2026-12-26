@@ -3,6 +3,7 @@ import { fillSession } from '../../../../../../shared/src/therapy/path/fillSessi
 import type { PathStartOptions } from '../../../../../../shared/src/therapy/path/pathCreateBody';
 import type { PathTemplatePhase } from '../../../../../../shared/src/therapy/path/templates';
 import type { PlanItem } from '../../../../../../shared/src/therapy/plan/planItem';
+import { autoRoom } from '../session/sessionModel';
 
 /** Старт в будущем — ни одна фаза не начата. `items` — что уже есть в плане (повторно не создаётся). */
 export function pathStart(
@@ -10,6 +11,7 @@ export function pathStart(
   items: readonly PlanItem[], titleOf: (address: string) => string | null,
 ): PathStartOptions {
   if (startDate > today) return {};
-  const picks = fillSession({ phaseId: -1, tpl, items, titleOf });
+  const room = autoRoom(items);
+  const picks = room > 0 ? fillSession({ phaseId: -1, tpl, items, titleOf }, room) : [];
   return { startPhase, items: picks.flatMap((p) => (p.kind === 'new' ? [p.seed] : [])) };
 }

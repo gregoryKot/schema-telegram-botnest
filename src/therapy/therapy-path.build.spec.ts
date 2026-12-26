@@ -126,4 +126,91 @@ describe('сборка пути одной транзакцией', () => {
       service.create(T, C, { ...base, replace: true }),
     ).rejects.toThrow(ConflictException);
   });
+
+  it.each<[string, (s: TherapyPathService, ids: number[]) => Promise<unknown>]>(
+    [
+      ['имя фазы', (s, ids) => s.updatePhase(T, ids[0], { name: 'Своя' })],
+      ['срок', (s, ids) => s.updatePhase(T, ids[0], { weeks: 3 })],
+      ['новая фаза', (s) => s.addPhase(T, C, { name: 'Ещё' })],
+      ['удалённая фаза', (s, ids) => s.removePhase(T, ids[2])],
+      ['порядок', (s, ids) => s.reorder(T, C, [ids[0], ids[2], ids[1]])],
+      ['переход', (s, ids) => s.advance(T, ids[0], '2026-12-02')],
+      ['старт', (s) => s.setStart(T, C, '2026-11-01')],
+      ['показан клиенту', (s) => s.setShown(T, C, true)],
+    ],
+  )('тронутый путь (%s) не заменяется', async (_name, edit) => {
+    const { service } = setup();
+    const path = await service.create(T, C, { ...base, startPhase: 0 });
+    expect(path.replaceable).toBe(true);
+    await edit(
+      service,
+      path.phases.map((p) => p.id),
+    );
+    expect((await service.get(T, C))?.replaceable).toBe(false);
+    await expect(
+      service.create(T, C, { ...base, replace: true }),
+    ).rejects.toThrow(ConflictException);
+  });
+
+  it('нетронутый путь заменяется', async () => {
+    const { service } = setup();
+    await service.create(T, C, { ...base, startPhase: 0, items: seed });
+    const next = await service.create(T, C, {
+      ...base,
+      startDate: '2026-11-01',
+      replace: true,
+    });
+    expect(next).toMatchObject({ startDate: '2026-11-01', replaceable: true });
+  });
+
+  it('путь без фаз: startPhase 0 не ошибка', async () => {
+    const { service } = setup();
+    const path = await service.create(T, C, {
+      ...base,
+      phases: [],
+      startPhase: 0,
+    });
+    expect(path.phases).toEqual([]);
+  });
+
+  it('перешёл → вернул: на листе прежние дела, дела отменённой фазы снова намечены', async () => {
+    const { service, plan } = setup();
+    const path = await service.create(T, C, {
+      ...base,
+      startPhase: 0,
+      items: seed,
+    });
+    await service.advance(T, path.phases[0].id, '2026-12-05');
+    await plan.create(T, [C], {
+      rubric: 'session',
+      text: 'Дело второй фазы',
+      phaseId: path.phases[1].id,
+      status: 'active',
+    });
+    await service.reopen(T, path.phases[0].id);
+    const found = await plan.list(T, C);
+    expect(texts(found.filter((i) => i.status === 'active'))).toEqual(
+      seed.map((s) => s.text),
+    );
+    expect(found.find((i) => i.text === 'Дело второй фазы')?.status).toBe(
+      'planned',
+    );
+  });
+
+  it('правка текста сделанного пункта не двигает дату отметки', async () => {
+    const { service, plan, items } = setup();
+    await service.create(T, C, { ...base, startPhase: 0, items: seed });
+    const [first] = await plan.list(T, C);
+    const marked = new Date('2026-12-01T10:00:00.000Z');
+    await items.update({
+      where: { id: first.id },
+      data: { status: 'done', updatedAt: marked },
+    });
+    await plan.update(T, first.id, { text: 'Иначе' });
+    expect(items.update).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        data: expect.objectContaining({ updatedAt: marked }) as unknown,
+      }),
+    );
+  });
 });

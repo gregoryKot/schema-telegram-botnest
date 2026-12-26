@@ -38,7 +38,14 @@ export async function fillPathFromOwnTemplate(
   let position = (last?.position ?? -1) + 1;
   for (const [index, phase] of body.phases.entries()) {
     const { id: phaseId } = await tx.therapyPathPhase.create({
-      data: phaseData(pathId, index, { name: phase.name, weeks: phase.weeks }),
+      data: {
+        ...phaseData(pathId, index, {
+          name: phase.name,
+          weeks: phase.weeks,
+        }),
+        createdAt: builtAt,
+        updatedAt: builtAt,
+      },
     });
     for (const item of phase.items) {
       await tx.therapyPlanItem.create({

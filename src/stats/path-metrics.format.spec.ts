@@ -3,6 +3,7 @@ import type { PathMetrics } from './path-metrics.types';
 
 const EMPTY: PathMetrics = {
   created30: 0,
+  quick30: 0,
   phasesStarted30: 0,
   phasesFinished30: 0,
   phasesReopened30: 0,
@@ -28,6 +29,7 @@ describe('formatPathMetrics', () => {
     const text = formatPathMetrics({
       ...EMPTY,
       created30: 3,
+      quick30: 1,
       phasesStarted30: 5,
       phasesReopened30: 2,
       shifted30: 1,
@@ -37,6 +39,7 @@ describe('formatPathMetrics', () => {
       clientOpened30: 2,
     });
     expect(text).toContain('Путей собрано: 3');
+    expect(text).toContain('Из них в одно нажатие: 1');
     expect(text).toContain('Этапов начато: 5');
     expect(text).toContain('Раз этап вернули в работу: 2');
     expect(text).toContain('Раз сдвигали сроки: 1');

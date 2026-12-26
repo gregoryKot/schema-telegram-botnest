@@ -117,7 +117,7 @@ describe('лист ближайшей сессии', () => {
 
 describe('без пути', () => {
   it('пустой план: «С чего начать?», «Собрать путь» уходит одним запросом с фазой и делами', async () => {
-    h.createTherapyPath.mockResolvedValue({ ...path, templateId: 'general' });
+    h.createTherapyPath.mockResolvedValue({ path: { ...path, templateId: 'general' } });
     show();
     fireEvent.click(await screen.findByRole('button', { name: 'Собрать путь' }));
     await waitFor(() => expect(h.createTherapyPath).toHaveBeenCalledTimes(1));
@@ -153,7 +153,80 @@ describe('путь', () => {
     fireEvent.click(await screen.findByRole('button', { name: /Фаза 2 из 2: Середина/ }));
     expect(screen.getByRole('region', { name: 'Пункты фазы' })).toBeTruthy();
     expect(screen.queryByRole('region', { name: /сессии/ })).toBeNull();
-    fireEvent.click(screen.getByRole('button', { name: 'К идущей фазе' }));
+    // на телефоне и компьютере своя кнопка, лишнюю прячет CSS
+    fireEvent.click(screen.getAllByRole('button', { name: 'К идущей фазе' })[0]);
     expect(sheet()).toBeTruthy();
+  });
+});
+
+describe('лист и списки после замечаний дизайнера', () => {
+  const now = () => new Date().toISOString();
+
+  it('первым — неотмеченное дело; отмеченные свёрнуты в «Сделано» и снимаются внутри; прошлой фазы их нет', async () => {
+    storedPath = { ...path, phases: [phase({ endedAt: '2026-01-20' }), phase({ id: 11, position: 1, name: 'Середина', startedAt: '2026-01-20' })] };
+    db = [
+      item({ id: 1, text: 'прошлое', status: 'done', phaseId: 10, updatedAt: now() }),
+      item({ id: 2, text: 'готово раз', status: 'done', phaseId: 11, position: 0, updatedAt: now() }),
+      item({ id: 3, text: 'готово два', status: 'done', phaseId: 11, position: 1, updatedAt: now() }),
+      item({ id: 4, text: 'впереди', status: 'active', phaseId: 11, position: 2 }),
+    ];
+    show();
+    await screen.findByText('впереди');
+    expect(within(sheet()).getAllByRole('checkbox').map((c) => c.getAttribute('aria-label'))).toEqual(['Сделано: впереди']);
+    const toggle = within(sheet()).getByRole('button', { name: '✓ Сделано: 2' });
+    expect(toggle.getAttribute('aria-expanded')).toBe('false');
+    fireEvent.click(toggle);
+    fireEvent.click(within(sheet()).getByRole('checkbox', { name: 'Сделано: готово раз' }));
+    await waitFor(() => expect(h.updatePlanItem).toHaveBeenCalledWith(2, { status: 'active' }));
+  });
+
+  it('всё отмечено, а предложить есть что — сверху предложение, ниже сделанное', async () => {
+    storedPath = path;
+    db = [item({ id: 1, text: 'стул', status: 'done', phaseId: 10, updatedAt: now() }), item({ id: 2, text: 'письмо', phaseId: 10 })];
+    show();
+    await screen.findByText('Что возьмём на сессию?');
+    expect(within(sheet()).getByRole('button', { name: '+ на сессию: письмо' })).toBeTruthy();
+    expect(within(sheet()).getByRole('checkbox', { name: 'Сделано: стул' })).toBeTruthy();
+  });
+
+  it('в фазе видны три строки, «Ещё 2 ›» раскрывает; «не нужно» — последним и с «вернуть»', async () => {
+    storedPath = path;
+    db = [
+      item({ id: 9, text: 'лишнее', status: 'dropped', phaseId: 10 }),
+      ...[1, 2, 3, 4].map((n) => item({ id: n, text: `дело ${n}`, phaseId: 10, position: n })),
+      item({ id: 8, text: 'на листе', status: 'active', phaseId: 10 }),
+    ];
+    show();
+    await screen.findByText('на листе');
+    expect(within(rest()).queryByText('дело 4')).toBeNull();
+    const more = within(rest()).getByRole('button', { name: /Ещё 2/ });
+    fireEvent.click(more);
+    expect(more.getAttribute('aria-expanded')).toBe('true');
+    expect(within(rest()).getAllByRole('listitem').at(-1)!.textContent).toContain('лишнее');
+    fireEvent.click(within(rest()).getByRole('button', { name: 'вернуть: лишнее' }));
+    await waitFor(() => expect(h.updatePlanItem).toHaveBeenCalledWith(9, { status: 'planned' }));
+  });
+
+  it('свои пункты без пути и с листа сразу на листе с галочкой и «×»', async () => {
+    db = [item({ id: 1, text: 'первое', status: 'active' })];
+    show();
+    fireEvent.click(await screen.findByRole('button', { name: '+ Свой пункт' }));
+    fireEvent.change(screen.getByRole('textbox'), { target: { value: 'второе' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Сохранить' }));
+    expect(await screen.findByRole('checkbox', { name: 'Сделано: второе' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Убрать с сессии: второе' })).toBeTruthy();
+  });
+
+  it('пока план перечитывается после сборки, действия листа закрыты', async () => {
+    h.createTherapyPath.mockImplementation(() => {
+      h.getTherapyPlan.mockImplementation(() => new Promise(() => {}));
+      storedPath = { ...path, templateId: 'general' };
+      return Promise.resolve({ path: { ...path, templateId: 'general' } });
+    });
+    db = [item({ id: 1, text: 'стул', status: 'active' })];
+    show();
+    fireEvent.click(await screen.findByRole('button', { name: 'Собрать путь' }));
+    await screen.findByRole('list', { name: 'Фазы пути' });
+    await waitFor(() => expect((screen.getByRole('checkbox', { name: 'Сделано: стул' }) as HTMLInputElement).disabled).toBe(true));
   });
 });

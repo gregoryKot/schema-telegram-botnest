@@ -31,12 +31,20 @@ export function leftSheet(item: PlanItem, clock: SheetClock): boolean {
   return !since || since < shiftCalendarDay(clock.today, -DONE_KEEP_DAYS) || meetingPassed(since, clock);
 }
 
-/** Лист сессии: всё «на сессии» (active) и только что отмеченное, по порядку плана. */
-export function sheetItems(items: readonly PlanItem[], clock: SheetClock): PlanItem[] {
+/** Лист сессии: всё «на сессии» (active), под ним только что отмеченное; отмеченное прошлых фаз не показывается. */
+export function sheetItems(items: readonly PlanItem[], clock: SheetClock, phaseId: number | null = null): PlanItem[] {
+  const ours = (i: PlanItem) => phaseId === null || i.phaseId === null || i.phaseId === phaseId;
   return items
-    .filter((i) => i.status === 'active' || (i.status === 'done' && !leftSheet(i, clock)))
-    .sort((a, b) => safetyFirst(a, b) || a.position - b.position || a.id - b.id);
+    .filter((i) => i.status === 'active' || (i.status === 'done' && ours(i) && !leftSheet(i, clock)))
+    .sort((a, b) => Number(a.status === 'done') - Number(b.status === 'done') || safetyFirst(a, b) || a.position - b.position || a.id - b.id);
 }
+
+/** Сколько неотмеченных дел лист набирает сам; руками можно больше. */
+export const SHEET_OPEN_MAX = 3;
+
+/** Сколько дел ещё можно подставить самим (не больше `want`). */
+export const autoRoom = (items: readonly PlanItem[], want = 2) =>
+  Math.max(0, Math.min(want, SHEET_OPEN_MAX - items.filter((i) => i.status === 'active').length));
 
 /** «Безопасность» всегда выше остального. */
 const safetyFirst = (a: PlanItem, b: PlanItem) => Number(b.rubric === 'safety') - Number(a.rubric === 'safety');
@@ -49,8 +57,7 @@ export function shortPhaseName(phase: Pick<PathPhase, 'name'>, tpl: PathTemplate
 
 /** Путь собран сегодня и в нём ещё ничего не отмечено и не записано: его можно заменить. */
 export function freshPath(path: TherapyPath, items: readonly PlanItem[], clock: SheetClock): boolean {
-  if (momentDayKey(path.createdAt) !== clock.today) return false;
-  if (path.phases.some((p) => p.criteriaDone.length > 0 || p.note)) return false;
+  if (!path.replaceable || momentDayKey(path.createdAt) !== clock.today) return false;
   if (items.some((i) => i.status === 'done' && i.updatedAt >= path.createdAt)) return false;
   return !clock.notes.some((n) => n.createdAt >= path.createdAt);
 }

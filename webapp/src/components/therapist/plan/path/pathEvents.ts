@@ -7,7 +7,7 @@ import { trackPathCreated, trackPathDatesShifted, trackPathPhaseFinished, trackP
 
 interface PathCore {
   path: TherapyPath | null | undefined;
-  create: (startDate: string, templateId: string | null, phases: PathPhaseDraft[], ownTemplateId?: number, start?: PathStartOptions) => Promise<boolean>;
+  create: (startDate: string, templateId: string | null, phases: PathPhaseDraft[], ownTemplateId?: number, start?: PathStartOptions, quick?: boolean) => Promise<boolean>;
   patchPhase: (id: number, body: PathPhasePatch, failText?: string) => Promise<boolean>;
   shiftPhase: (id: number, weeks: number) => Promise<boolean>;
   advance: (id: number, date: string) => Promise<boolean>;
@@ -21,9 +21,11 @@ const done = (p: Promise<boolean>, track: () => void) => p.then((ok) => { if (ok
 export function withPathEvents<C extends PathCore>(core: C) {
   return {
     ...(core as Omit<C, 'advance'>),
-    create: (startDate: string, templateId: string | null, phases: PathPhaseDraft[], ownTemplateId?: number, start?: PathStartOptions) =>
+    create: (startDate: string, templateId: string | null, phases: PathPhaseDraft[], ownTemplateId?: number, start?: PathStartOptions, quick?: boolean) =>
       done(core.create(startDate, templateId, phases, ownTemplateId, start), () => {
-        trackPathCreated(api, templateId);
+        // замена только что собранного пути — не новая сборка
+        if (start?.replace) return;
+        trackPathCreated(api, templateId, quick);
         if (ownTemplateId != null) trackPathTemplateUsed(api);
         if (start?.startPhase != null) trackPathPhaseStarted(api, phases[start.startPhase]?.templatePhaseId ?? null);
         start?.items?.forEach((i) => trackPlanItemAdded(api, i.rubric, i.sourceAddress));

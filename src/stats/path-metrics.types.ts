@@ -1,5 +1,6 @@
 export interface PathMetrics {
   created30: number; // блок /stats «Путь клиента», всё за месяц: путей собрано
+  quick30: number; // из них одним нажатием «Собрать путь»
   phasesStarted30: number; // фаз начато
   phasesFinished30: number; // фаз завершено
   phasesReopened30: number; // раз фазу вернули в работу

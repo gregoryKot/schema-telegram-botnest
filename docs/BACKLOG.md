@@ -48,6 +48,8 @@
 
 ## Следующее
 
+- ⬜ **План: нет ручного порядка пунктов и ручных «отложено»/«не нужно»** (убраны решением макета нового вида) — `webapp/src/components/therapist/plan/session/PlanListRow.tsx`, меню `plan/RowMoreMenu.tsx`; сервер (`/api/therapy/plan/order`, статусы) их по-прежнему принимает. Вернуть — только по просьбе владельца.
+
 - ⬜ **Заметка сессии: «Что сделали из плана» и следующие дела на сессию** (шаг после нового вида плана, макет put-maket v4) — `webapp/src/components/therapist/SessionPlanBlock.tsx`: после сохранения звать `shared/src/therapy/path/fillSession.ts`.
 - ⬜ **Приглашение терапевта пропадает, если закрыть вкладку до ответа о доступе** (живой проход 2026-12-25) — `useStartParam.ts`, `shared/src/host/startParam.ts`: код стирается при чтении; хранить до «Подключить» или явного отказа.
 - ⬜ **«Цикл режимов» заменяет написанный шаг названием режима и теряет остальные слова** (живой проход 2026-12-25) — `webapp/src/components/therapist/concept/conceptCycleModel.ts`.

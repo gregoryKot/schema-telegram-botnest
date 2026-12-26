@@ -37,7 +37,7 @@ export function SessionRow({ item, deps, big, onRemove }: Props) {
       </label>
       <span className="ps-row-main">
         {open
-          ? <button type="button" className="ps-open" onClick={open}>{item.text}<span aria-hidden> ›</span></button>
+          ? <button type="button" className="ps-open" onClick={open}>{item.text}<span aria-hidden>{'\u00a0›'}</span></button>
           : <span className="ps-text">{item.text}</span>}
         <ItemNotes item={item} deps={deps} />
       </span>

@@ -23,12 +23,14 @@ describe('лист сессии', () => {
     expect(leftSheet(item({}), clock({ today: '2026-12-29' }))).toBe(true); // неделя прошла
   });
 
-  it('на листе — active и свежее отмеченное, по порядку плана', () => {
+  it('на листе — active, под ним свежее отмеченное текущей фазы', () => {
     const items = [
       item({ id: 1, status: 'active', position: 2 }), item({ id: 2, position: 1 }),
       item({ id: 3, status: 'planned' }), item({ id: 4, updatedAt: '2026-11-01T12:00:00.000Z' }),
     ];
-    expect(sheetItems(items, clock()).map((i) => i.id)).toEqual([2, 1]);
+    expect(sheetItems(items, clock()).map((i) => i.id)).toEqual([1, 2]); // неотмеченное выше отмеченного
+    const old = [item({ id: 5, phaseId: 10 }), item({ id: 6, phaseId: 11 })];
+    expect(sheetItems(old, clock(), 11).map((i) => i.id)).toEqual([6]);
   });
 
   it('короткое имя: из шаблона, у переименованной — часть до двоеточия', () => {
@@ -38,7 +40,8 @@ describe('лист сессии', () => {
   });
 
   it('свежий путь — собран сегодня и ничего не отмечено', () => {
-    const path = { createdAt: '2026-12-22T08:00:00.000Z', phases: [{ criteriaDone: [], note: null }] } as unknown as TherapyPath;
+    const path = { createdAt: '2026-12-22T08:00:00.000Z', replaceable: true } as unknown as TherapyPath;
+    expect(freshPath({ ...path, replaceable: false }, [], clock())).toBe(false);
     expect(freshPath(path, [item({ updatedAt: '2026-12-01T00:00:00.000Z' })], clock())).toBe(true);
     expect(freshPath(path, [item({ updatedAt: '2026-12-22T09:00:00.000Z' })], clock())).toBe(false);
     expect(freshPath(path, [], clock({ notes: [{ createdAt: '2026-12-22T09:00:00.000Z' }] }))).toBe(false);

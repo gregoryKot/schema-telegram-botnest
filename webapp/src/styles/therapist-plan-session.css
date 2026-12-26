@@ -3,8 +3,9 @@
 
 .ps-strip { display: flex; align-items: flex-start; gap: 6px; }
 .ps-strip > .pl-menu-anchor { flex: none; margin-top: -18px; }
-.ps-segs { display: flex; flex: 1; gap: 6px; min-width: 0; margin: 0; padding: 0; list-style: none; }
-.ps-segs > li { flex: 1 1 0; min-width: 0; }
+.ps-segs { display: flex; flex: 1; gap: 6px; min-width: 0; margin: 0; padding: 2px; overflow-x: auto; list-style: none; }
+/* при многих фазах отрезки не уже 44px, лента прокручивается внутри себя */
+.ps-segs > li { flex: 1 0 0; min-width: 44px; }
 .ps-seg { display: block; width: 100%; min-height: 44px; padding: 0; border: 0; background: none; font: 600 var(--fs-small)/1.3 var(--sans); color: var(--text-sub); text-align: left; cursor: pointer; }
 .ps-seg i { display: block; height: 8px; margin-bottom: 8px; border-radius: var(--r-8); background: color-mix(in srgb, var(--text) 20%, transparent); }
 .ps-seg.is-done i { background: var(--c-moss); }
@@ -15,6 +16,8 @@
 .ps-where { display: none; margin: 0; font: 600 var(--fs-small)/1.3 var(--sans); color: var(--text); }
 .ps-built { display: flex; flex-wrap: wrap; align-items: center; gap: 0 14px; margin: -8px 0; font: 400 var(--fs-small)/1.4 var(--sans); color: var(--text-sub); }
 
+.ps-menu-slot { display: flex; flex: none; justify-content: center; width: 44px; }
+.ps-done-toggle { display: flex; }
 .ps-link { display: inline-flex; flex: none; align-items: center; min-height: 44px; min-width: 44px; padding: 0; border: 0; background: none; font: 600 var(--fs-small)/1.3 var(--sans); color: var(--accent); text-align: left; cursor: pointer; }
 .ps-link:disabled, .ps-x:disabled { cursor: default; opacity: .55; }
 
@@ -90,6 +93,7 @@
   .ps-strip { align-items: center; }
   .ps-seg i { margin-bottom: 0; }
   .ps-seg-name { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); }
+  .ps-desk { display: none; }
   .ps-where { display: flex; flex-wrap: wrap; align-items: center; gap: 0 4px; margin: -20px 0 -10px; }
   .pp-paper.ps-sheet { gap: 0; padding: 20px 18px 16px; }
   .ps-sheet:not(.ps-start) > .ps-sheet-art { display: none; }

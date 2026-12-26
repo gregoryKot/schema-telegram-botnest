@@ -12,6 +12,8 @@ export interface ListEntry {
   item?: PlanItem;
   address?: string;
   action?: { label: string; run: () => void };
+  /** «Всё сделано»: слово «✓ сделано» лишнее. */
+  hideWord?: boolean;
 }
 
 const WORD: Partial<Record<PlanItem['status'], string>> = { done: '✓ сделано', active: 'на сессии', postponed: 'отложено', dropped: 'не нужно' };
@@ -23,7 +25,7 @@ export function PlanListRow({ entry, deps }: { entry: ListEntry; deps: PlanDeps 
   const busy = deps.plan.busyId !== null;
   const open = item ? openOfItem(deps, item) : openOfAddress(deps, entry.address);
   const done = item?.status === 'done';
-  const word = item && !(action && done) ? WORD[item.status] : undefined;
+  const word = item && !entry.hideWord ? WORD[item.status] : undefined;
   if (editing && item) {
     return <li className="ps-row"><PlanItemForm initial={item.text} busy={busy} onSave={(t) => deps.plan.saveText(item.id, t)} onClose={() => setEditing(false)} /></li>;
   }
@@ -31,13 +33,13 @@ export function PlanListRow({ entry, deps }: { entry: ListEntry; deps: PlanDeps 
     <li className={`ps-row ps-row--list${done ? ' is-done' : ''}${item && item.id === deps.focusId ? ' is-focus' : ''}`}>
       <span className="ps-row-main">
         {open
-          ? <button type="button" className="ps-open" onClick={open}>{text}<span aria-hidden> ›</span></button>
+          ? <button type="button" className="ps-open" onClick={open}>{text}<span aria-hidden>{'\u00a0›'}</span></button>
           : <span className="ps-text">{text}</span>}
         {item && <ItemNotes item={item} deps={deps} />}
       </span>
       {word && <span className="ps-word">{word}</span>}
       {action && <button type="button" className="ps-link" disabled={busy} aria-label={`${action.label}: ${text}`} onClick={action.run}>{action.label}</button>}
-      {item && <ItemMenu item={item} deps={deps} onEdit={() => setEditing(true)} />}
+      <span className="ps-menu-slot">{item && <ItemMenu item={item} deps={deps} onEdit={() => setEditing(true)} />}</span>
     </li>
   );
 }

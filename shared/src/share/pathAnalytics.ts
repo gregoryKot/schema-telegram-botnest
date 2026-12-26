@@ -7,12 +7,16 @@ interface PathTracker {
   trackEvent(name: string, meta?: Record<string, unknown>): void;
 }
 
-/** Путь собран; templateId null — пустой путь. */
+/** Путь собран; templateId null — пустой путь, quick — кнопкой «Собрать путь» в одно нажатие. */
 export function trackPathCreated(
   api: PathTracker,
   templateId: string | null,
+  quick = false,
 ): void {
-  api.trackEvent('therapy_path_created', { template: templateId ?? 'empty' });
+  api.trackEvent('therapy_path_created', {
+    template: templateId ?? 'empty',
+    ...(quick && { quick }),
+  });
 }
 
 export function trackPathPhaseStarted(

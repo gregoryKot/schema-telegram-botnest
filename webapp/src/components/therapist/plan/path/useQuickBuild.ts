@@ -15,6 +15,6 @@ export function useQuickBuild(path: PathState, items: readonly PlanItem[], onBui
     if (!general) return;
     const today = todayStr();
     const start = pathStart(today, today, 0, general.phases[0], items, () => null);
-    if (await path.create(today, general.id, phaseDraftsFromTemplate(general), undefined, start)) onBuilt();
+    if (await path.create(today, general.id, phaseDraftsFromTemplate(general), undefined, start, true)) onBuilt();
   };
 }

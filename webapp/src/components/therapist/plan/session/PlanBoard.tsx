@@ -12,6 +12,8 @@ import { PathPhaseAsk } from '../path/PathPhaseAsk';
 import { buildPathView, toggleCriterion } from '../path/pathView';
 import type { PathState } from '../path/usePath';
 import { BoardSheet } from './BoardSheet';
+import { afterColon } from './listText';
+import { PhaseAddItem } from '../path/PhaseAddItem';
 import { boardModel, sessionEyebrow, titleOfAddress } from './boardModel';
 import { PathMenu } from './PathMenu';
 import { PhaseCriteria } from './PhaseCriteria';
@@ -48,12 +50,12 @@ export function PlanBoard({ client, path, current, items, deps, templates, clock
   const { shown, working } = m;
   const { justClosed, asking } = step;
   const fresh = !!current && freshPath(current, items, clock);
+  const first = !!current && momentDayKey(current.createdAt) === clock.today && working?.index === 0 && clock.notes.length === 0;
   const shownCriteria = shown?.tpl?.transition ?? [];
   const checked = shown?.phase.criteriaDone ?? [];
   const nextRow = shown && view ? view.rows[shown.index + 1] : undefined;
   const stepLabel = { advance: nextRow && `Перейти к фазе «${shortPhaseName(nextRow.phase, nextRow.tpl)}»`, finish: 'Завершить фазу', start: shown && `Начать фазу «${shortPhaseName(shown.phase, shown.tpl)}»`, reopen: undefined };
   const label = shown?.action ? stepLabel[shown.action] : undefined;
-  const createdDay = current ? momentDayKey(current.createdAt) : '';
 
   return (
     <div className="ps">
@@ -64,7 +66,13 @@ export function PlanBoard({ client, path, current, items, deps, templates, clock
             rows={view.rows} shownId={shown?.phase.id ?? null} onPick={setPicked}
             menu={<PathMenu client={client} path={path} current={current} rows={view.rows} items={items} work={work} onReopen={step.act} onRemoved={deps.plan.reload} />}
           />
-          {shown && (
+          {shown && !m.isWorking && (
+            <p className="ps-where">
+              {shown.done ? 'Пройдена' : 'Впереди'}: {shortPhaseName(shown.phase, shown.tpl)} · фаза {shown.index + 1} из {view.rows.length}
+              <button type="button" className="ps-link ps-where-back" onClick={() => setPicked(working?.phase.id ?? null)}>{working ? 'К идущей фазе' : 'К листу сессии'}</button>
+            </p>
+          )}
+          {shown && m.isWorking && (
             <p className="ps-where">
               {shortPhaseName(shown.phase, shown.tpl)} · фаза {shown.index + 1} из {view.rows.length}
               {shownCriteria.length > 0 && (
@@ -90,19 +98,21 @@ export function PlanBoard({ client, path, current, items, deps, templates, clock
       )}
       {shown?.overdue && <PathOverdueNote overdue={shown.overdue} busy={path.busy} onShift={(weeks) => void path.shiftPhase(shown.phase.id, weeks)} />}
       {shown && !m.isWorking ? (
-        <p className="ps-built">
+        <p className="ps-built ps-desk">
           Фаза «{shown.phase.name}» {shown.done ? 'пройдена' : 'впереди'}.
-          <button type="button" className="ps-link" onClick={() => setPicked(null)}>{working ? 'К идущей фазе' : 'К листу сессии'}</button>
+          <button type="button" className="ps-link" onClick={() => setPicked(working?.phase.id ?? null)}>{working ? 'К идущей фазе' : 'К листу сессии'}</button>
         </p>
       ) : (
         <BoardSheet
-          eyebrow={sessionEyebrow(fresh && createdDay !== '' && working?.index === 0 && clock.notes.length === 0, clock)}
-          deps={deps} items={items} onSheet={m.onSheet} candidates={m.candidates} offers={m.offers} phaseId={working?.phase.id ?? null} done={m.done}
+          eyebrow={sessionEyebrow(first, clock)}
+          deps={deps} onSheet={m.onSheet} candidates={m.candidates} offers={m.offers} phaseId={working?.phase.id ?? null} done={m.done}
         />
       )}
       {shown && (
         <div className="ps-cols">
-          <PlanList title={m.listTitle} goal={shown.phase.goal} entries={m.phaseEntries} deps={deps} />
+          <PlanList key={shown.phase.id} fold title={m.listTitle} goal={shown.phase.goal && afterColon(shown.phase.goal)} entries={m.phaseEntries} deps={deps}>
+            {!m.isWorking && <PhaseAddItem busy={deps.plan.busyId !== null} onAdd={(text) => deps.plan.addToPhase(shown.phase.id, 'custom', text)} />}
+          </PlanList>
           <PhaseCriteria
             key={shown.phase.id} anchor={criteria} criteria={shownCriteria} checked={checked} mistakes={shown.tpl?.mistakes ?? []} busy={path.busy}
             onToggle={(n) => void path.patchPhase(shown.phase.id, { criteriaDone: toggleCriterion(checked, n) }, 'Не удалось отметить критерий')}

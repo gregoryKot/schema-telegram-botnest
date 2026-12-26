@@ -1,7 +1,7 @@
 // Сборка пути одним действием: старт фазы и первые дела в той же транзакции, замена только что собранного.
 import { BadRequestException, ConflictException } from '@nestjs/common';
 import type { Prisma } from '@prisma/client';
-import { phasesInOrder } from './therapy-path.view';
+import { pathView, phasesInOrder } from './therapy-path.view';
 import { encryptPlan } from './therapy-plan.view';
 
 type Tx = Prisma.TransactionClient;
@@ -22,13 +22,20 @@ export async function startAt(
   pathId: number,
   index: number,
   date: string,
-): Promise<number> {
+  builtAt: Date,
+): Promise<number | null> {
   const phases = await phasesInOrder(tx, pathId);
+  // Свой шаблон может быть без фаз: начинать нечего.
+  if (phases.length === 0 && index === 0) return null;
   if (index >= phases.length) throw new BadRequestException('No such phase');
   for (const [i, phase] of phases.slice(0, index + 1).entries())
     await tx.therapyPathPhase.update({
       where: { id: phase.id },
-      data: { startedAt: date, ...(i < index && { endedAt: date }) },
+      data: {
+        startedAt: date,
+        updatedAt: builtAt,
+        ...(i < index && { endedAt: date }),
+      },
     });
   return phases[index].id;
 }
@@ -65,18 +72,13 @@ export async function seedItems(
 
 /**
  * «Другой путь или дата»: старый путь уходит вместе с пунктами, которые создала его сборка и никто не трогал.
- * Путь с отметками критериев или заметками фаз не заменяется — 409.
+ * Путь, который правили, вели или показали клиенту, не заменяется — 409.
  */
 export async function dropBuiltPath(tx: Tx, pair: Pair): Promise<void> {
   const path = await tx.therapyPath.findFirst({ where: { ...pair } });
   if (!path) return;
-  const phases = await phasesInOrder(tx, path.id);
-  const marked = phases.some(
-    (p) =>
-      p.note != null ||
-      (Array.isArray(p.criteriaDone) && p.criteriaDone.length > 0),
-  );
-  if (marked) throw new ConflictException('Path already in work');
+  const view = await pathView(tx, path);
+  if (!view.replaceable) throw new ConflictException('Path already in work');
 
   const rows = await tx.therapyPlanItem.findMany({
     where: { ...pair },
