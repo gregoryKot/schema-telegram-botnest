@@ -1,8 +1,5 @@
 import type { AnalyticsEventName } from '../analytics/analytics.constants';
-import {
-  SHEET_IDS,
-  SHEET_PLACES,
-} from '../analytics/sheet-events.constants';
+import { SHEET_IDS, SHEET_PLACES } from '../analytics/sheet-events.constants';
 import {
   SHARE_CARD_KIND_SET,
   CRISIS_SURFACE_SET,

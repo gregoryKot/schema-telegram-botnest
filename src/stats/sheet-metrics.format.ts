@@ -21,7 +21,6 @@ export function formatSheetMetrics(m: SheetMetrics): string {
     `За последний месяц скачали ${total} ${plural(total, 'лист', 'листа', 'листов')}: ` +
       `пустых ${m.blank30}, с ответами ${m.filled30}.`,
   );
-  if (m.forClient30 > 0)
-    lines.push(`Из карточки задания: ${m.forClient30}.`);
+  if (m.forClient30 > 0) lines.push(`Из карточки задания: ${m.forClient30}.`);
   return lines.join('\n');
 }
