@@ -199,6 +199,7 @@ export const FEATURES: readonly FeatureDef[] = [
       'therapy_path_created',
       'therapy_path_phase_started',
       'therapy_path_phase_finished',
+      'therapy_path_phase_reopened',
       'therapy_path_dates_shifted',
       'therapy_path_draft_built',
       'therapy_path_printed',

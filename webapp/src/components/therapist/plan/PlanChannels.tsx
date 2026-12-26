@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
 import type { PlanItem, PlanRubric } from '../../../../../shared/src/therapy/plan/planItem';
 import { useTr } from '../../../utils/addressForm';
 import { PaperEmpty } from '../../art/PaperEmpty';
@@ -14,12 +13,13 @@ interface Props {
   items: PlanItem[];
   plan: PlanItems;
   renderRow: RenderPlanRow;
+  /** «Собрать путь»; null — путь уже есть или ещё не пришёл. */
+  onBuildPath: (() => void) | null;
 }
 
-/** Раскладка «По каналам»: пункты по рубрикам справочника, «+ Свой пункт», приглашение у пустого плана. */
-export function PlanChannels({ items, plan, renderRow }: Props) {
+/** Раскладка «По каналам»: пункты по рубрикам справочника и «+ Свой пункт»; пути нет — «Собрать путь», у пустого плана главной кнопкой. */
+export function PlanChannels({ items, plan, renderRow, onBuildPath }: Props) {
   const tr = useTr();
-  const navigate = useNavigate();
   const [adding, setAdding] = useState(false);
   const [rubric, setRubric] = useState<PlanRubric>('custom');
   const addButton = (cls: string) => <button type="button" className={cls} onClick={() => setAdding(true)}>+ Свой пункт</button>;
@@ -41,14 +41,19 @@ export function PlanChannels({ items, plan, renderRow }: Props) {
       ) : isEmptyPlan(items) ? (
         <div>
           <PaperEmpty title="В плане пока пусто">
-            {tr('Добавь свой пункт или возьми идею из справочника: у неё есть кнопка «В план».', 'Добавьте свой пункт или возьмите идею из справочника: у неё есть кнопка «В план».')}
+            {onBuildPath && tr('Собери путь: терапия разложится по фазам, и будет видно, что делать сейчас. Или начни с одного пункта.', 'Соберите путь: терапия разложится по фазам, и будет видно, что делать сейчас. Или начните с одного пункта.')}
           </PaperEmpty>
           <div className="tb-actions tb-mt16">
-            <button type="button" className="ds-btn" onClick={() => navigate('/cabinet/guide')}>Открыть справочник</button>
+            {onBuildPath && <button type="button" className="ds-btn" onClick={onBuildPath}>Собрать путь</button>}
             {addButton('ds-btn ds-btn--secondary')}
           </div>
         </div>
-      ) : addButton('ds-link tcp-blank-more')}
+      ) : (
+        <div className="tb-actions">
+          {addButton('ds-link tcp-blank-more')}
+          {onBuildPath && <button type="button" className="ds-btn ds-btn--sm ds-btn--secondary" onClick={onBuildPath}>Собрать путь</button>}
+        </div>
+      )}
     </>
   );
 }

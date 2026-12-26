@@ -16,6 +16,7 @@ describe('PathMetricsService', () => {
       created30: 2,
       phasesStarted30: 5,
       phasesFinished30: 0,
+      phasesReopened30: 0,
       sessionsMarked30: 4,
       shifted30: 0,
       drafts30: 0,
