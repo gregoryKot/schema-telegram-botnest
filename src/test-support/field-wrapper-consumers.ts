@@ -15,7 +15,6 @@ export const WRAPPER_CONSUMERS: Record<string, string> = {
   [`${THERAPIST}/concept/ConceptBlankText.tsx → ConceptArea`]: CONCEPT,
   [`${THERAPIST}/concept/ConceptLegacyNotes.tsx → ConceptArea`]: CONCEPT,
   [`${THERAPIST}/plan/session/PlanGoalLine.tsx → ConceptArea`]: PLAN,
-  [`${THERAPIST}/plan/session/SessionRow.tsx → PlanItemForm`]: PLAN,
   [`${THERAPIST}/plan/session/PlanListRow.tsx → PlanItemForm`]: PLAN,
   [`${THERAPIST}/plan/path/PhaseAddItem.tsx → PlanItemForm`]: PLAN,
   'webapp/src/components/AppShell.tsx → CommandPalette':
