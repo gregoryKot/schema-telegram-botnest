@@ -67,7 +67,7 @@ describe('EntryFlows', () => {
     await waitFor(() => expect(screen.queryByText('Доступ открыт')).toBeNull());
   });
 
-  // Живой проход 2026-12-25: закрыл вкладку, не ответив, — приглашение пропадало навсегда.
+  // Закрыл вкладку, не ответив, — приглашение пропадало навсегда.
   const TITLE = 'Открыть доступ терапевту?';
   async function openAndClose(answer?: () => Promise<void> | void) {
     setup();

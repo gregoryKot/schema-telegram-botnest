@@ -5,7 +5,7 @@ import {
   rememberLaunchParam,
   showInvite,
   takeLaunchParam,
-} from '../host/startParam';
+} from '../host/pendingLaunch';
 
 beforeEach(() => {
   localStorage.clear();

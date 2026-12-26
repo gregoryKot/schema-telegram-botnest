@@ -40,7 +40,10 @@ describe('код приглашения: бэкенд ↔ поле ввода ф
 
   // Клиент хранит приглашение без ответа, пока сервер ещё примет код.
   it('срок ждущего приглашения на фронте равен сроку кода терапевта и пары', () => {
-    const product = sharedConst('PENDING_INVITE_TTL_MS', 'host/startParam.ts')
+    const product = sharedConst(
+      'PENDING_INVITE_TTL_MS',
+      'host/pendingLaunch.ts',
+    )
       .split('*')
       .reduce((acc, n) => acc * Number(n.trim().replace(/_/g, '')), 1);
     expect(product).toBe(INVITE_TTL_MS);

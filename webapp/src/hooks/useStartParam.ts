@@ -2,9 +2,8 @@ import { useEffect, useRef } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { getHost } from '../../../shared/src/host';
 import { freshHostParam, peekHostParam } from '../../../shared/src/host/handledHostParam';
-import {
-  keepInvite, LAUNCH_KEYS, parseStartParam, showInvite, takeLaunchParam, urlStartParam, type StartAction,
-} from '../../../shared/src/host/startParam';
+import { keepInvite, showInvite, takeLaunchParam } from '../../../shared/src/host/pendingLaunch';
+import { LAUNCH_KEYS, parseStartParam, urlStartParam, type StartAction } from '../../../shared/src/host/startParam';
 
 /** Куда ведёт действие само по себе, без экрана поверх: «Записи», «Ещё» (там «Задания»), сверка входа на сайт. */
 const PATH_OF: Partial<Record<StartAction['kind'], string>> = { diaries: '/diary', tasks: '/more', selfmap: '/more' };

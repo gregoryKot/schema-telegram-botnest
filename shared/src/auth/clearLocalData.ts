@@ -7,7 +7,7 @@ import {
   forgetShownInvite,
   PENDING_INVITE_KEY,
   PENDING_LAUNCH_KEY,
-} from '../host/startParam';
+} from '../host/pendingLaunch';
 
 // Переживают очистку только безобидные ключи: тема ('app_theme'), решение по
 // кукам-баннеру и отложенная ссылка запуска — она ждёт входа, а вход в другой

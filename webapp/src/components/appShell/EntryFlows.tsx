@@ -1,4 +1,4 @@
-import { forgetInvite } from '../../../../shared/src/host/startParam';
+import { forgetInvite } from '../../../../shared/src/host/pendingLaunch';
 import { ownTherapistRelation } from '../../../../shared/src/therapy/ownTherapist';
 import { useCallback, useEffect, useState } from 'react';
 import { api, reportClientError } from '../../api';

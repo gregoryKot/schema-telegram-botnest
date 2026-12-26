@@ -14,7 +14,7 @@ vi.mock('../api', () => ({
 import { AuthContext, type AuthState } from '../auth/authContext';
 import { RequireAuth } from './RequireAuth';
 import { StepUpContext } from './stepUp/stepUpContext';
-import { showInvite } from '../../../shared/src/host/startParam';
+import { showInvite } from '../../../shared/src/host/pendingLaunch';
 import { AUTH_RETURN_KEY } from '../auth/returnTo';
 
 const auth = (over: Partial<AuthState> = {}): AuthState => {

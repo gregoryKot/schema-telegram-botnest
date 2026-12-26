@@ -9,7 +9,7 @@ vi.mock('../../../shared/src/host', () => ({
   getHost: () => ({ startParam: () => startParam }),
 }));
 import { useStartParam } from './useStartParam';
-import { forgetInvite, rememberLaunchParam } from '../../../shared/src/host/startParam';
+import { forgetInvite, rememberLaunchParam } from '../../../shared/src/host/pendingLaunch';
 
 function setup(param: string | null, entry: string, enabled = true) {
   startParam = param;
@@ -164,7 +164,7 @@ describe('useStartParam', () => {
     expect(b.onAction).not.toHaveBeenCalled();
   });
 
-  // Живой проход 2026-12-25: код стирался при чтении, и закрытая без ответа вкладка теряла приглашение.
+  // Код стирался при чтении, и закрытая без ответа вкладка теряла приглашение.
   describe('приглашение ждёт ответа', () => {
     const JOIN = { kind: 'join', joinKind: 'therapy', code: 'XY' };
     const closeTab = () => { cleanup(); sessionStorage.clear(); };
