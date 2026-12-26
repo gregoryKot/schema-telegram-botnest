@@ -19,7 +19,8 @@ function allShown(block: Block, shown: string[]) {
 }
 
 export function FcPick({ block, doc, onChange }: { block: Block; doc: Doc; onChange: (next: Doc) => void }) {
-  const [all, setAll] = useState(false);
+  // Частых нет (данных о клиенте мало) — весь список открыт сразу.
+  const [all, setAll] = useState(() => block.quick.length === 0);
   const [removing, setRemoving] = useState<string | null>(null);
   const copy = COPY[block.catalog];
   const value = block.value(doc);
@@ -36,7 +37,7 @@ export function FcPick({ block, doc, onChange }: { block: Block; doc: Doc; onCha
     <div className="fc-block">
       <p className="ds-label">{block.label}</p>
       <div className="fc-chips" role="group" aria-label={block.label}>
-        {shown.map((id) => {
+        {!all && shown.map((id) => {
           const on = value.includes(id);
           return (
             <button key={id} type="button" className={`ds-chip ds-chip--toggle fc-chip${on ? ' is-on' : ''}`} aria-pressed={on} onClick={() => toggle(id)}>
@@ -45,11 +46,11 @@ export function FcPick({ block, doc, onChange }: { block: Block; doc: Doc; onCha
             </button>
           );
         })}
-        {!allShown(block, shown) && (
-          <button type="button" className={shown.length ? 'ds-link fc-take' : 'fc-add'} aria-expanded={all} onClick={() => setAll((v) => !v)}>{all ? 'Свернуть' : copy.all}</button>
+        {(all || !allShown(block, shown)) && (
+          <button type="button" className={all || shown.length ? 'ds-link fc-take' : 'fc-add'} aria-expanded={all} onClick={() => setAll((v) => !v)}>{all ? 'Свернуть' : copy.all}</button>
         )}
       </div>
-      {shown.some((id) => block.marked?.has(id)) && <p className="ds-sub"><span className="fc-dot" aria-hidden="true" /> высоко по тесту YSQ</p>}
+      {!all && shown.some((id) => block.marked?.has(id)) && <p className="ds-sub"><span className="fc-dot" aria-hidden="true" /> высоко по тесту YSQ</p>}
       {block.max > 1 && value.length >= block.max && <p className="ds-sub" role="status">Выбрано {value.length} из {block.max}, это предел.</p>}
       {all && (block.catalog === 'schema'
         ? <ConceptSchemaPicker activeIds={value} onToggle={toggle} />

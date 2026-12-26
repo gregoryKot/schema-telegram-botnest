@@ -7,6 +7,8 @@ function blockFilled(block: FcBlock, d: Doc): boolean {
       return block.fields.some((f) => f.value(d).trim() !== '');
     case 'scale':
       return block.value(d) !== undefined;
+    case 'levels':
+      return block.rows.some((r) => r.level.value(d) !== undefined || r.note.value(d).trim() !== '');
     case 'problems':
       return (d.life?.problems ?? []).some((p) => p.text?.trim());
     case 'columns':

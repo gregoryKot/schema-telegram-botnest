@@ -17,12 +17,12 @@ const main = itemList<FcMainSchema>(
   (schemaId) => ({ schemaId }),
 );
 
-function schemaQuestion(id: string, s: FcSources): FcQuestion {
+function schemaQuestion(id: string, s: FcSources, hint?: string): FcQuestion {
   const name = getSchemaById(id)?.name.split(' / ')[0] ?? id;
   const note = s.schemaNotes.find((n) => n.schemaId === id);
   return {
     id: `schema-${id}`, chapter: 'schemas', title: `Что происходит, когда включается «${name}»?`,
-    hint: PRIMARY_HINT, about: { kind: 'schema', id },
+    hint, about: { kind: 'schema', id },
     blocks: [{
       kind: 'texts',
       fields: [{
@@ -50,5 +50,6 @@ export function schemasQuestions(s: FcSources, doc: Doc): FcQuestion[] {
       quick: [...new Set([...fromNeeds, ...s.ysqTop, ...s.schemaIds])].slice(0, CANDIDATES), marked: new Set(s.ysqTop),
     }],
   };
-  return [pick, ...main.choice.value(doc).map((id) => schemaQuestion(id, s))];
+  // Подсказка про первичные и вторичные — один раз, у первой схемы.
+  return [pick, ...main.choice.value(doc).map((id, i) => schemaQuestion(id, s, i === 0 ? PRIMARY_HINT : undefined))];
 }

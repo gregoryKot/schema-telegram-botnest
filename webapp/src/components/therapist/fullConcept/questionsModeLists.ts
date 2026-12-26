@@ -95,7 +95,7 @@ function copingQuestion(id: string, s: FcSources, chosen: string[], cards: Cards
         field('situation', 'Пример ситуации', `Когда включается ${name}?`, suggestions([note?.triggers, FROM_CARD], [card?.triggers, FROM_BOOK])),
         field('behavior', 'Как переживается и что делает', `Что делает ${name}?`, suggestions([note?.behavior, FROM_CARD], [link?.manifest, FROM_CONCEPT], [card?.behavior, FROM_BOOK])),
         field('protects', 'От чего защищает', `От чего защищает ${name}?`, suggestions([note?.modeFunction, FROM_CARD])),
-        field('value', 'Чем ценен для клиента', `Чем ценен ${name}?`, []),
+        field('value', 'Ценность для клиента', `В чём ценность: ${name}?`, []),
         field('cost', 'Чем вредит', `Чем вредит ${name}?`, suggestions([card?.cost, FROM_BOOK])),
       ],
     }],

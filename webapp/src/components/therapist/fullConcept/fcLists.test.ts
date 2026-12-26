@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { makeClientDetail, partialConcept } from '../clientDetail.test-helpers';
 import { buildQuestions } from './fcChapters';
-import { initialOpen } from './fcModel';
+import { initialOpen, questionFilled } from './fcModel';
 import { fcSources } from './fcSources';
 import type { Doc, FcBlock, FcQuestion } from './fcTypes';
 
@@ -58,9 +58,31 @@ describe('главы 4–5: списки по выбору', () => {
     expect(find(list(three), 'coping-detached_protector').tabs).toHaveLength(3);
   });
 
+  it('копинг мужского и женского рода: заголовки без согласования с режимом', () => {
+    const doc = pick('copings').set({}, ['pollyanna']);
+    const titles = block(find(list(doc), 'coping-pollyanna'), 'texts').fields.map((f) => f.title);
+    expect(titles).toContain('В чём ценность: Поллианна?');
+  });
+
+  it('подсказка про первичные и вторичные — только у первой схемы', () => {
+    const doc = pick('schemas').set({}, ['mistrust', 'failure']);
+    expect(find(list(doc), 'schema-mistrust').hint).toContain('Первичные');
+    expect(find(list(doc), 'schema-failure').hint).toBeUndefined();
+  });
+
+  it('Здоровый Взрослый — один вопрос; отвечен, когда отмечена хоть одна сторона или есть пример', () => {
+    const questions = list();
+    const healthy = find(questions, 'healthy');
+    const { rows } = block(healthy, 'levels');
+    expect(rows).toHaveLength(8);
+    expect(questionFilled(healthy, {})).toBe(false);
+    expect(questionFilled(healthy, rows[1].level.set({}, 2))).toBe(true);
+    expect(questionFilled(healthy, rows[2].note.set({}, 'пример'))).toBe(true);
+  });
+
   it('спрятанный пример открыт, только если в нём что-то есть', () => {
-    const { fields, folded } = block(find(list(), 'healthy-feel'), 'texts');
-    expect(initialOpen(fields, folded, {})).toBeNull();
-    expect(initialOpen(fields, folded, fields[0].set({}, 'плакал на сессии'))).toBe('healthy-feel');
+    const { note } = block(find(list(), 'healthy'), 'levels').rows[1];
+    expect(initialOpen([note], '+ пример', {})).toBeNull();
+    expect(initialOpen([note], '+ пример', note.set({}, 'плакал на сессии'))).toBe('healthy-feel');
   });
 });

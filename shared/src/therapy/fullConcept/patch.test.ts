@@ -60,3 +60,91 @@ describe('rebaseDoc', () => {
     expect(rebaseDoc(base, local, base).person).toEqual({ age: '30' });
   });
 });
+
+describe('rebaseDoc: списки по выбору сливаются поэлементно', () => {
+  const was: FullConceptDoc = {
+    schemas: { main: [{ schemaId: 'mistrust' }, { schemaId: 'failure' }] },
+  };
+  const main = (...items: { schemaId: string; experience?: string }[]) => ({
+    schemas: { main: items },
+  });
+
+  it('тексты разных элементов из двух окон и чужое добавление остаются', () => {
+    const local = main(
+      { schemaId: 'mistrust', experience: 'моё' },
+      { schemaId: 'failure' },
+    );
+    const server = main(
+      { schemaId: 'mistrust' },
+      { schemaId: 'failure', experience: 'чужое' },
+      { schemaId: 'abandonment' },
+    );
+    expect(rebaseDoc(was, local, server)).toEqual(
+      main(
+        { schemaId: 'mistrust', experience: 'моё' },
+        { schemaId: 'failure', experience: 'чужое' },
+        { schemaId: 'abandonment' },
+      ),
+    );
+  });
+
+  it('своё удаление остаётся удалением; чужое — только если элемент не трогали', () => {
+    const local = main({ schemaId: 'mistrust' });
+    const server = main(
+      { schemaId: 'mistrust' },
+      { schemaId: 'failure', experience: 'чужое' },
+    );
+    expect(rebaseDoc(was, local, server)).toEqual(
+      main({ schemaId: 'mistrust' }),
+    );
+    const edited = main(
+      { schemaId: 'mistrust' },
+      { schemaId: 'failure', experience: 'моё' },
+    );
+    expect(rebaseDoc(was, edited, main())).toEqual(
+      main({ schemaId: 'failure', experience: 'моё' }),
+    );
+  });
+
+  it('поля одного элемента из двух окон; копинги и Критики — по режиму', () => {
+    const before: FullConceptDoc = {
+      modes: {
+        child: [{ id: 'a', modeId: 'angry_child' }],
+        critics: [{ modeId: 'guilt_critic' }],
+        copings: [{ modeId: 'detached_protector' }],
+      },
+    };
+    const local: FullConceptDoc = {
+      modes: {
+        child: [{ id: 'a', modeId: 'angry_child', trigger: 'моё' }],
+        critics: [{ modeId: 'guilt_critic' }, { modeId: 'punitive_critic' }],
+        copings: [{ modeId: 'detached_protector', cost: 'моё' }],
+      },
+    };
+    const server: FullConceptDoc = {
+      modes: {
+        child: [{ id: 'a', modeId: 'angry_child', experience: 'чужое' }],
+        critics: [{ modeId: 'guilt_critic', message: 'чужое' }],
+        copings: [{ modeId: 'detached_protector', value: 'чужое' }],
+      },
+    };
+    expect(rebaseDoc(before, local, server).modes).toEqual({
+      child: [
+        { id: 'a', modeId: 'angry_child', trigger: 'моё', experience: 'чужое' },
+      ],
+      critics: [
+        { modeId: 'guilt_critic', message: 'чужое' },
+        { modeId: 'punitive_critic' },
+      ],
+      copings: [{ modeId: 'detached_protector', cost: 'моё', value: 'чужое' }],
+    });
+  });
+
+  it('сверх предела список не растёт: своё остаётся', () => {
+    const copings = (...ids: string[]): FullConceptDoc => ({
+      modes: { copings: ids.map((modeId) => ({ modeId })) },
+    });
+    const merged = rebaseDoc(copings(), copings('a', 'b'), copings('c', 'd'));
+    expect(merged).toEqual(copings('a', 'b', 'c'));
+  });
+});

@@ -27,7 +27,7 @@ export function FcTexts({ fields, folded, openId, onOpen, doc, onChange }: Props
           return (
             <button key={f.id} type="button" className="fc-row" aria-expanded={false} onClick={() => onOpen(f.id)}>
               <span className="fc-row-label">{f.label}</span>
-              <span className="fc-row-value">{value || '+'}</span>
+              <span className={value ? 'fc-row-value is-filled' : 'fc-row-value'}>{value || '+'}</span>
             </button>
           );
         }

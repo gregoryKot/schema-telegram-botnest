@@ -41,7 +41,6 @@ export function FcBody({ detail, doc, onChange, onGuide }: Props) {
     setView('question');
     top.current?.closest('.cfs-body')?.scrollTo?.(0, 0);
   }
-  // Функцией от прошлого: шкала с переходом зовёт это из обработчика вместе с записью.
   const next = () => (index + 1 < questions.length ? go(questions[index + 1].id) : close?.());
 
   return (
@@ -53,7 +52,7 @@ export function FcBody({ detail, doc, onChange, onGuide }: Props) {
       </div>
       <div className="fc-main">
         <FcQuestionView key={question.id} chapter={chapter} question={question} questions={questions} doc={doc}
-          onChange={onChange} onNext={next} onToc={() => setView('toc')} onGo={go} onGuide={onGuide} />
+          onChange={onChange} onToc={() => setView('toc')} onGo={go} onGuide={onGuide} />
         <div className="fc-nav">
           <button type="button" className="ds-btn ds-btn--secondary" disabled={index === 0} onClick={() => go(questions[index - 1].id)}>← Назад</button>
           <button type="button" className="ds-btn ds-btn--primary" onClick={next}>{index + 1 < questions.length ? 'Дальше' : 'Готово'}</button>

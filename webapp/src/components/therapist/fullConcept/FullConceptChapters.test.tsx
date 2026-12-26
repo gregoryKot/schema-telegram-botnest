@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-// Главы 4–5 на экране: выбрал → разобрал → снял только через подтверждение; ответ тапом ведёт дальше.
+// Главы 4–5 на экране: выбрал → разобрал → снял только через подтверждение.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
@@ -50,7 +50,8 @@ describe('FullConcept: главы 4–5', () => {
     store.data = { schemas: { main: [{ schemaId: 'mistrust', experience: 'замирает' }] } };
     store.version = 1;
     await open(/Главные схемы/);
-    click('Все схемы');
+    // Частых схем нет — список открыт сразу, «Свернуть» на месте.
+    expect(screen.getByRole('button', { name: 'Свернуть' })).toBeTruthy();
     click(/^Покинутость/);
     unpick(/^Покинутость/);
     expect(screen.queryByRole('dialog', { name: /^Убрать/ })).toBeNull();
@@ -62,21 +63,26 @@ describe('FullConcept: главы 4–5', () => {
     await saved(() => expect(store.data.schemas?.main).toEqual([]));
   });
 
-  it('сторона Здорового Взрослого: тап сохраняет и ведёт к следующей', async () => {
+  it('Здоровый Взрослый: отметка сохраняется, под отмеченной стороной — «+ пример»', async () => {
     await open(/Режимы/);
     expect(heading()).toBe('Где оживает Счастливый Ребёнок?');
     click('Дальше');
-    expect(heading()).toBe('Смотреть на себя со стороны');
-    click('местами');
-    expect(heading()).toBe('Замечать и выдерживать чувства');
-    await saved(() => expect(store.data.modes?.healthy?.reflect?.level).toBe(2));
+    expect(heading()).toBe('На что уже можно опереться?');
+    expect(screen.queryByRole('button', { name: '+ пример' })).toBeNull();
+    const row = () => within(screen.getByRole('group', { name: 'Замечать и выдерживать чувства' }));
+    fireEvent.click(row().getByRole('button', { name: 'местами' }));
+    click('+ пример');
+    fireEvent.change(screen.getByLabelText('Пример из жизни'), { target: { value: 'назвала злость' } });
+    await saved(() => expect(store.data.modes?.healthy?.feel).toEqual({ level: 2, note: 'назвала злость' }));
+    fireEvent.click(row().getByRole('button', { name: /местами/ }));
+    await saved(() => expect(store.data.modes?.healthy?.feel?.level).toBeUndefined());
   });
 
   it('копинг: заголовок идёт за открытым полем; «В справочнике» открывает этот режим', async () => {
     store.data = { modes: { copings: [{ modeId: 'detached_protector' }] } };
     store.version = 1;
     await open(/Режимы/);
-    for (let i = 0; i < 11; i += 1) click('Дальше');
+    for (let i = 0; i < 4; i += 1) click('Дальше');
     expect(heading()).toBe('Какие копинги главные?');
     click('Дальше');
     expect(heading()).toBe('Когда включается Отстранённый Защитник?');

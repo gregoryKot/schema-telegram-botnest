@@ -35,11 +35,11 @@ export type FcBlock =
     options: FcOption<number>[];
     ends?: [string, string];
     unknown?: FcOption<number>;
-    /** Тап по ответу ведёт к следующему вопросу. */
-    advance?: boolean;
     /** Сведения рядом со шкалой (другая шкала, не подставляются). */
     facts?: string[];
   })
+  /** Стороны строками: отметка и пример под отмеченной. */
+  | { kind: 'levels'; options: FcOption<number>[]; rows: { name: string; level: Binding<number | undefined>; note: FcTextField }[] }
   | { kind: 'columns'; options: FcOption[]; columns: (Binding<string[]> & { label: string })[] }
   /** Пары противоположностей: в паре выбрано не больше одного. */
   | (Binding<string[]> & { kind: 'pairs'; label: string; pairs: [FcOption, FcOption][] })

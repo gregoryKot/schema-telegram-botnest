@@ -1,4 +1,4 @@
-// Глава 5 «Режимы»: Счастливый Ребёнок, стороны Здорового Взрослого, затем списки.
+// Глава 5 «Режимы»: Счастливый Ребёнок, Здоровый Взрослый одним списком, затем списки.
 import { FC_QUALITIES, type FcQualityId } from '../../../../../shared/src/therapy/fullConcept/ids';
 import { FC_MID } from '../../../../../shared/src/therapy/fullConcept/model';
 import type { FcHappyChild, FcQuality } from '../../../../../shared/src/therapy/fullConcept/types';
@@ -39,14 +39,18 @@ export function modesQuestions(s: FcSources, doc: Doc, cards?: Record<string, Mo
         fields: [happy('spontaneity', 'Спонтанность'), happy('play', 'Игра и удовольствие'), happy('creativity', 'Творчество и интерес')],
       }],
     },
-    ...FC_QUALITIES.map((id): FcQuestion => ({
-      id: `healthy-${id}`, chapter: 'modes', group: 'Здоровый Взрослый', title: QUALITY_NAMES[id],
-      about: { kind: 'mode', id: 'healthy_adult' },
-      blocks: [
-        { kind: 'scale', label: 'Насколько это уже получается?', options: LEVELS, advance: true, ...quality(id)('level', undefined as number | undefined) },
-        { kind: 'texts', folded: '+ пример', fields: [{ id: `healthy-${id}`, label: 'Пример из жизни', max: FC_MID, ...quality(id)('note', '') }] },
-      ],
-    })),
+    {
+      id: 'healthy', chapter: 'modes', group: 'Здоровый Взрослый', title: 'На что уже можно опереться?',
+      hint: 'Отметка на каждую сторону. Пример из жизни — по желанию.', about: { kind: 'mode', id: 'healthy_adult' },
+      blocks: [{
+        kind: 'levels', options: LEVELS,
+        rows: FC_QUALITIES.map((id) => ({
+          name: QUALITY_NAMES[id],
+          level: quality(id)('level', undefined as number | undefined),
+          note: { id: `healthy-${id}`, label: 'Пример из жизни', max: FC_MID, ...quality(id)('note', '') },
+        })),
+      }],
+    },
     ...modeListQuestions(s, doc, cards),
   ];
 }

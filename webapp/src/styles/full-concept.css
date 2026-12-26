@@ -56,6 +56,7 @@
 .fc-row { display: flex; align-items: baseline; gap: 16px; min-height: 48px; padding: 12px 0; border: 0; border-top: 1px solid var(--panel-line); background: none; color: var(--text); font: inherit; text-align: left; cursor: pointer; }
 .fc-row-label { flex: none; font-size: 0.875rem; color: var(--text-muted); }
 .fc-row-value { flex: 1; min-width: 0; overflow: hidden; text-align: right; text-overflow: ellipsis; white-space: nowrap; }
+.fc-row-value.is-filled { flex: 0 1 auto; margin-left: auto; padding: 6px 12px; border-radius: var(--r-12); background: var(--fc-tint); }
 .fc-fold { align-self: flex-start; min-height: 44px; margin-top: 16px; }
 .fc-add { align-self: stretch; min-height: 56px; padding: 0 16px; border: 0; border-radius: var(--r-12); background: var(--fc-tint); color: var(--text); text-align: left; cursor: pointer; font: inherit; }
 .fc-problem { display: flex; flex-direction: column; align-items: flex-end; }
@@ -88,5 +89,27 @@
   .fc[data-view="question"] { min-height: 100%; }
 }
 
-.fc-tabs { margin-top: 16px; }
-.fc-guide.fc-chip { align-self: flex-start; margin-top: 24px; }
+.fc-line--scale { grid-template-columns: repeat(3, 1fr); padding: 8px 0; }
+.fc-line--scale > span { grid-column: 1 / -1; }
+.fc-levels .fc-fields { margin: 0 0 8px; }
+.fc-levels .fc-fold { margin: 0; }
+@media (min-width: 900px) {
+  .fc-line--scale { grid-template-columns: minmax(0, 1fr) repeat(3, 96px); }
+  .fc-line--scale > span { grid-column: auto; }
+}
+
+/* «Все схемы» и «Все режимы» — плашками в цвете главы. */
+.fc .cg-groups .pa-chip.ds-chip--toggle { border: 0; border-radius: var(--r-12); background: var(--fc-tint); }
+.fc .cg-groups .pa-chip.ds-chip--toggle.is-on { background: var(--fc-ink); color: var(--on-accent); }
+
+/* Переключатель копингов — вкладки с чертой, а не ещё один ряд ответов. */
+.fc-tabs { column-gap: 20px; row-gap: 0; margin-top: 16px; }
+.fc-tabs .fc-chip.ds-chip--toggle { padding-inline: 0; border-radius: 0; border-bottom: 2px solid transparent; background: none; color: var(--text-muted); }
+.fc-tabs .fc-chip.ds-chip--toggle.is-on { border-bottom-color: var(--fc-ink); background: none; color: var(--text); }
+.fc-guide { align-self: flex-start; min-height: 44px; margin-top: 24px; }
+
+/* «Назад» и «Дальше» видны на длинном вопросе; на телефоне — правило ниже. */
+@media (min-width: 900px) {
+  /* Минус отступ тела листа: иначе под панелью просвечивает прокручиваемое. */
+  .fc-nav { position: sticky; bottom: calc(-1 * var(--space-20)); padding-bottom: 16px; background: var(--bg); }
+}

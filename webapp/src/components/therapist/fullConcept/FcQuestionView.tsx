@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { SignArt } from '../../art/SignArt';
 import { FcColumns, FcPairs, FcScale } from './FcChoices';
+import { FcLevels } from './FcLevels';
 import { FcPick } from './FcPick';
 import { FcProblems } from './FcProblems';
 import { FcTexts } from './FcTexts';
@@ -16,7 +17,6 @@ interface Props {
   questions: FcQuestion[];
   doc: Doc;
   onChange: (next: Doc) => void;
-  onNext: () => void;
   onToc: () => void;
   onGo: (id: string) => void;
   onGuide: (about: FcAbout) => void;
@@ -26,15 +26,15 @@ interface BlockProps {
   block: FcBlock;
   doc: Doc;
   onChange: (next: Doc) => void;
-  onNext: () => void;
   openId: string | null;
   onOpen: (id: string) => void;
 }
 
-function Block({ block, doc, onChange, onNext, openId, onOpen }: BlockProps) {
+function Block({ block, doc, onChange, openId, onOpen }: BlockProps) {
   switch (block.kind) {
     case 'texts': return <FcTexts fields={block.fields} folded={block.folded} openId={openId} onOpen={onOpen} doc={doc} onChange={onChange} />;
-    case 'scale': return <FcScale block={block} doc={doc} onChange={onChange} onAdvance={onNext} />;
+    case 'scale': return <FcScale block={block} doc={doc} onChange={onChange} />;
+    case 'levels': return <FcLevels block={block} doc={doc} onChange={onChange} />;
     case 'columns': return <FcColumns block={block} doc={doc} onChange={onChange} />;
     case 'pairs': return <FcPairs block={block} doc={doc} onChange={onChange} />;
     case 'pick': return <FcPick block={block} doc={doc} onChange={onChange} />;
@@ -42,7 +42,7 @@ function Block({ block, doc, onChange, onNext, openId, onOpen }: BlockProps) {
   }
 }
 
-export function FcQuestionView({ chapter, question, questions, doc, onChange, onNext, onToc, onGo, onGuide }: Props) {
+export function FcQuestionView({ chapter, question, questions, doc, onChange, onToc, onGo, onGuide }: Props) {
   const group = siblings(questions, question);
   const at = group.indexOf(question);
   const eyebrow = [chapter.title, question.group].filter(Boolean).join(' · ');
@@ -73,10 +73,10 @@ export function FcQuestionView({ chapter, question, questions, doc, onChange, on
         </div>
       )}
       {question.blocks.map((block, i) => (
-        <Block key={`${question.id}-${i}`} block={block} doc={doc} onChange={onChange} onNext={onNext} openId={openId} onOpen={setOpenId} />
+        <Block key={`${question.id}-${i}`} block={block} doc={doc} onChange={onChange} openId={openId} onOpen={setOpenId} />
       ))}
       {about && (
-        <button type="button" className="ds-chip ds-chip--toggle fc-chip fc-guide" onClick={() => onGuide(about)}>В справочнике →</button>
+        <button type="button" className="ds-link fc-guide" onClick={() => onGuide(about)}>В справочнике →</button>
       )}
     </>
   );

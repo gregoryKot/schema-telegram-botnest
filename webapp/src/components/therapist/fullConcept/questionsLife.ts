@@ -24,7 +24,7 @@ export function lifeQuestions(s: FcSources, doc: Doc): FcQuestion[] {
     id: `sphere-${id}`, chapter: 'life', group: 'Сферы жизни', title: SPHERE_NAMES[id],
     blocks: [
       {
-        kind: 'scale', label: 'Как здесь сейчас дела', ends: ['совсем плохо', 'всё хорошо'], advance: false,
+        kind: 'scale', label: 'Как здесь сейчас дела', ends: ['совсем плохо', 'всё хорошо'],
         options: [1, 2, 3, 4, 5, 6].map((n) => ({ id: n, label: String(n) })),
         ...sphere(id)('score', undefined as number | undefined),
       },
