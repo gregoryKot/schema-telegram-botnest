@@ -27,7 +27,9 @@ export const CONCEPT_MODELS: Readonly<Record<string, ModelLinks>> = {
     add: FULL_SERVICE,
     // PUT заменяет главу целиком: убранное из главы уходит из базы.
     remove: FULL_SERVICE,
-    openSource: { hole: 'CL21' },
+    openSource: {
+      where: 'webapp/src/components/therapist/fullConcept/FcQuestionView.tsx',
+    },
     onParentDelete: REMOVE_CLIENT,
     extra: { therapistLeaves: THERAPIST_LEAVES },
   },

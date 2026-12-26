@@ -1,5 +1,5 @@
 // Отвеченность и порядок вопросов: прогресс глав и место, где остановились.
-import type { Doc, FcBlock, FcQuestion } from './fcTypes';
+import type { Doc, FcBlock, FcQuestion, FcTextField } from './fcTypes';
 
 function blockFilled(block: FcBlock, d: Doc): boolean {
   switch (block.kind) {
@@ -7,6 +7,8 @@ function blockFilled(block: FcBlock, d: Doc): boolean {
       return block.fields.some((f) => f.value(d).trim() !== '');
     case 'scale':
       return block.value(d) !== undefined;
+    case 'levels':
+      return block.rows.some((r) => r.level.value(d) !== undefined || r.note.value(d).trim() !== '');
     case 'problems':
       return (d.life?.problems ?? []).some((p) => p.text?.trim());
     case 'columns':
@@ -34,3 +36,9 @@ export const chapterStart = (questions: FcQuestion[], chapter: string, d: Doc): 
 /** Вопросы того же подраздела — сегменты прогресса над заголовком. */
 export const siblings = (questions: FcQuestion[], q: FcQuestion): FcQuestion[] =>
   questions.filter((x) => x.chapter === q.chapter && x.group === q.group);
+
+/** Какое поле открыто сразу: первое пустое; спрятанное за кнопкой и пустое — никакое. */
+export function initialOpen(fields: FcTextField[], folded: string | undefined, d: Doc): string | null {
+  if (folded && !fields.some((f) => f.value(d))) return null;
+  return (fields.find((f) => !f.value(d)) ?? fields[0])?.id ?? null;
+}
