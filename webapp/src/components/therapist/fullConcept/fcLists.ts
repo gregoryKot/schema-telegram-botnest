@@ -4,7 +4,7 @@ import type { Binding, Doc } from './fcTypes';
 
 export const newId = () => Math.random().toString(36).slice(2, 10);
 
-const hasValue = (v: unknown) => (typeof v === 'string' ? v.trim() !== '' : Array.isArray(v) && v.length > 0);
+export const hasValue = (v: unknown) => (typeof v === 'string' ? v.trim() !== '' : Array.isArray(v) && v.length > 0);
 
 export function itemList<T extends object>(
   read: (d: Doc) => T[] | undefined,

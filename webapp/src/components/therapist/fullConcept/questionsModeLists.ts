@@ -9,10 +9,10 @@ import { FROM_CARD, FROM_CONCEPT, suggestions, type FcSources } from './fcSource
 import type { Doc, FcQuestion, FcTextField } from './fcTypes';
 
 type Cards = Record<string, ModeCard> | undefined;
-const COPING_GROUPS = ['coping_surrender', 'coping_avoidance', 'coping_overcompensation'];
-const CHILD_COMMON = ['vulnerable_child', 'angry_child', 'impulsive_child', 'undisciplined_child'];
-const CRITICS = ['demanding_critic', 'punitive_critic', 'guilt_critic'];
-const COPING_COMMON = ['compliant_surrenderer', 'detached_protector', 'detached_self_soother', 'self_aggrandiser'];
+export const COPING_GROUPS = ['coping_surrender', 'coping_avoidance', 'coping_overcompensation'];
+export const CHILD_COMMON = ['vulnerable_child', 'angry_child', 'impulsive_child', 'undisciplined_child'];
+export const CRITICS = ['demanding_critic', 'punitive_critic', 'guilt_critic'];
+export const COPING_COMMON = ['compliant_surrenderer', 'detached_protector', 'detached_self_soother', 'self_aggrandiser'];
 const FROM_BOOK = 'из справочника';
 
 const child = itemList<FcChildEpisode>(
@@ -27,7 +27,7 @@ const coping = itemList<FcCoping>(
 
 const modeName = (id: string) => getModeById(id)?.name ?? id;
 /** Свои режимы клиента — первыми, за ними частые. */
-const candidates = (s: FcSources, groups: string[], common: string[]) =>
+export const candidates = (s: FcSources, groups: string[], common: string[]) =>
   [...new Set([...s.modeIds.filter((id) => groups.includes(getModeById(id)?.groupId ?? '')), ...common])];
 const about = (s: FcSources, cards: Cards, id: string) => ({
   note: s.modeNotes.find((n) => n.modeId === id),
@@ -88,7 +88,7 @@ function copingQuestion(id: string, s: FcSources, chosen: string[], cards: Cards
   const tabs = chosen.map((x) => ({ to: `coping-${x}`, label: modeName(x), current: x === id }));
   return {
     id: `coping-${id}`, chapter: 'modes', group: 'Копинги', title: `Что делает ${name}?`, about: { kind: 'mode', id },
-    tabs: chosen.length < FC_MAX.copings ? [...tabs, { to: 'copings', label: '+ копинг', current: false }] : tabs,
+    tabs: chosen.length < FC_MAX.copings ? [...tabs, { to: 'copings', label: '+ копинг', current: false, add: true }] : tabs,
     blocks: [{
       kind: 'texts',
       fields: [
