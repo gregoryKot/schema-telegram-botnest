@@ -208,7 +208,7 @@ describe('отмеченное сделанным в записи', () => {
     const { p, items, status, finish } = setup({ 1: 'active' });
     const note = await finish([1]);
     const set = (to: string) =>
-      updatePlanRow(p, T, items[0] as never, { status: to as never });
+      updatePlanRow(p, T, items[0] as never, { status: to });
     await set('active');
     await set('done');
     await deleteOwnNote(p, T, note.id);

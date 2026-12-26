@@ -92,7 +92,11 @@ const notes: TherapistNotesPage = {
       work: [],
       planItemIds: [],
       createdAt: T,
-      ...{ activatedPlanItemIds: [], createdPlanItemIds: [], completedPlanItemIds: [] },
+      ...{
+        activatedPlanItemIds: [],
+        createdPlanItemIds: [],
+        completedPlanItemIds: [],
+      },
     },
   ],
   total: 1,
