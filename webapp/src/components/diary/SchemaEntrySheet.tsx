@@ -122,6 +122,7 @@ export function SchemaEntrySheet({ activeSchemaIds, initialTrigger, onClose, onS
       <ExScreen
         onBack={goBack}
         backLabel="Назад к дневнику"
+        sheetPlace="diary" sheets={[{ label: 'Бланк', request: { id: 'schema_diary' } }]}
         look="diary_schema" spread compact={!isFirst}
         eyebrow={hasSchemaDiaryDraft(saved) ? 'Дневник схем · продолжаем с того места' : 'Дневник схем · с чего начнём?'}
         title="Записать момент"

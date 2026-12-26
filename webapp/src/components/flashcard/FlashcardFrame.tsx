@@ -1,5 +1,5 @@
 import type { CSSProperties, ReactNode } from 'react';
-import { ExBar } from '../exercises/ExBar';
+import { ExBar, type ExSheets } from '../exercises/ExBar';
 import { EntitySheet } from '../paper/EntitySheet';
 import { SpreadLayout } from '../paper/SpreadLayout';
 import { CRISIS_HUE } from '../../../../shared/src/components/crisisCardStyle';
@@ -10,7 +10,7 @@ const SOS_PAPER = { '--h': CRISIS_HUE } as CSSProperties;
 /** Каркас экрана «Мне плохо»: полноэкранный лист, бар упражнения (ExBar), колонка контента.
  *  side — лист-герой: на ≥1024 разворотом слева (SpreadLayout), уже — над колонкой.
  *  aside — тихое действие справа в баре («История» на шаге 1). */
-export function FlashcardFrame({ onBack, label, children, side, aside }: {
+export function FlashcardFrame({ onBack, label, children, side, aside, sheets }: Pick<ExSheets, 'sheets'> & {
   onBack: () => void;
   label: string;
   children: ReactNode;
@@ -20,7 +20,7 @@ export function FlashcardFrame({ onBack, label, children, side, aside }: {
   return (
     <div className="u-sheet-grid sk-fc" style={SOS_PAPER}>
       <div className="sk-fc-bar">
-        <ExBar onBack={onBack} label={label} />
+        <ExBar onBack={onBack} label={label} sheets={sheets} />
         {aside && <div className="sk-fc-aside">{aside}</div>}
       </div>
       <div className="sk-fc-body">
