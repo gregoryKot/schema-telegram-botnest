@@ -127,6 +127,7 @@
 .fc-step-value { display: -webkit-box; max-width: 100%; padding: 6px 12px; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; border-radius: var(--r-12); background: var(--fc-tint); overflow-wrap: anywhere; }
 .fc-step.is-lead .fc-step-value { font: 400 var(--fs-heading)/1.3 var(--serif); }
 .fc-step-plus { color: var(--text-muted); }
+.fc-step:not(.is-filled):not(.is-open) .fc-step-head { flex-direction: row; justify-content: space-between; align-items: center; }
 .fc-step.is-open { padding-bottom: 8px; }
 .fc-step-body > .fc-block, .fc-step-body > .fc-fields { margin-top: 0; }
 .fc-step-body > * + .fc-block, .fc-step-body > * + .fc-fields { margin-top: 16px; }
@@ -135,8 +136,10 @@
 @media (min-width: 900px) {
   /* Название звена слева, ответ справа. */
   .fc-step { display: grid; grid-template-columns: 176px minmax(0, 1fr); column-gap: 16px; align-items: start; }
-  .fc-step:not(.is-open) .fc-step-head { grid-column: 1 / -1; flex-direction: row; align-items: center; gap: 16px; }
+  /* Подпись держится у кружка, даже когда ответ в две строки. */
+  .fc-step:not(.is-open) .fc-step-head { grid-column: 1 / -1; flex-direction: row; justify-content: flex-start; align-items: flex-start; gap: 16px; }
   .fc-step:not(.is-open) .fc-step-label { flex: 0 0 176px; }
+  .fc-step:not(.is-open) .fc-step-values { margin-top: -5px; }
   .fc-step.is-open .fc-step-body { padding-top: 12px; }
 }
 
