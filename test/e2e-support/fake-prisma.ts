@@ -16,7 +16,7 @@ import { withThrottleHit } from './fake-throttle-hit';
 import { makeFakeExecuteRaw } from './fake-cron-lease';
 import { fakeQueryRawFor } from '../../src/test-support/fake-active-days';
 import { makeTable, withDefaults } from './fake-prisma-engine';
-import { makePathTables } from './fake-path-tables';
+import { makeCaseworkTables } from './fake-casework-tables';
 import { withUserJoin } from './fake-user-join';
 import { withCreatedAt, withUpdatedAt } from './fake-updated-at';
 
@@ -116,12 +116,7 @@ export function makeFakePrisma() {
       })),
       userTable,
     ),
-    therapistNote: withDefaults(makeTable(), { planItemIds: [] }), // @default([])
-    ...makePathTables(),
-    clientConceptualization: withUpdatedAt(makeTable()),
-    modeMap: makeTable(),
-    guideMark: withUpdatedAt(makeTable()),
-    therapistCustomMode: makeTable(),
+    ...makeCaseworkTables(), // записи терапевта о клиенте
     // TherapyTasksService.scheduleTaskNotification (POST /api/therapy/tasks
     // с clientId вызывает notificationService.schedule).
     scheduledNotification: makeTable(),

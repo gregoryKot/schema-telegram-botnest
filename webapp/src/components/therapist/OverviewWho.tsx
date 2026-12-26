@@ -4,11 +4,11 @@ import { hueStyle } from '../../lib/tone';
 import { useTr } from '../../utils/addressForm';
 import { SignArt } from '../art/SignArt';
 import type { RecallMode } from './overviewRecallModel';
+import { hasLongWord } from './overviewTextFit';
 
 /** Запроса словами нет — названия отмеченных запросов справочника (тексты справочника грузятся только тогда). */
 function ConcernRequest({ ids }: { ids: readonly string[] }) {
-  const tr = useTr();
-  const guide = useGuide();
+  const tr = useTr(); const guide = useGuide();
   const names = guide?.buildConcernGuides(tr).filter((c) => ids.includes(c.id)).map((c) => c.name) ?? [];
   return names.length > 0 ? <p className="ov-req">{names.join(' · ')}</p> : null;
 }
@@ -39,7 +39,7 @@ export function OverviewWho({ request, concernIds, modes, memoShown, children, o
             <li key={m.id}>
               <button type="button" className="ov-mode" onClick={onMode}>
                 <span className="pp-paper ov-mode-sign" style={hueStyle(m.hue)}><SignArt sign={m.sign} size="row" /></span>
-                <span>{m.name}</span>
+                <span className={`ov-mode-name${hasLongWord(m.name) ? ' is-long' : ''}`}>{m.name}</span>
               </button>
             </li>
           ))}

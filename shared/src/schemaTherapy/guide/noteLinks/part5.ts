@@ -65,4 +65,24 @@ export const PRACTICE_NOTE_LINKS_5: Record<string, NoteLinks> = {
     modeIds: ['demanding_critic', 'punitive_critic'],
     techniques: ['chairwork'],
   },
+  silent_client: {
+    modeIds: [
+      'detached_protector',
+      'avoidant_protector',
+      'punitive_critic',
+      'stubborn_child',
+      'compliant_surrenderer',
+    ],
+    schemaIds: ['subjugation'],
+    techniques: ['limited_reparenting', 'empathic_confrontation'],
+  },
+  advice_seeking: {
+    modeIds: [
+      'dependent_child',
+      'helpless_surrenderer',
+      'compliant_surrenderer',
+    ],
+    schemaIds: ['dependence', 'emotional_deprivation', 'negativity'],
+    techniques: ['limited_reparenting'],
+  },
 };

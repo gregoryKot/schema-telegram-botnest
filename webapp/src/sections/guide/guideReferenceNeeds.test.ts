@@ -83,8 +83,8 @@ describe('buildNeedGuides', () => {
 describe('раздел «Потребности» в справочнике', () => {
   const ref = buildReference(texts(), tr);
 
-  it('третья вкладка, карточками; строка — знак потребности, название и подпись на бумаге своего домена', () => {
-    expect(REFERENCE_TABS.map((t) => t.label)).toEqual(['Режимы', 'Схемы', 'Потребности', 'Техники', 'Запросы', 'Путь терапии', 'Для терапевта']);
+  it('вкладка после «Техник», карточками; строка — знак потребности, название и подпись на бумаге своего домена', () => {
+    expect(REFERENCE_TABS.map((t) => t.label)).toEqual(['Режимы', 'Схемы', 'Техники', 'Потребности', 'Диагнозы и темы', 'Путь терапии', 'Для терапевта']);
     expect(referenceLayout('needs', false)).toBe('tiles');
     expect(ref.needs).toEqual(needGroups(buildNeedGuides(texts(), tr)));
     expect(ref.needs).toHaveLength(1);

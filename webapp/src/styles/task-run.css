@@ -1,0 +1,14 @@
+/* Название задания в шапке и строка «засчитано» — тихий текст на токенах, без плашек. */
+.task-name { margin: 4px 0 0; min-width: 0; display: flex; flex-direction: column; }
+.task-name-text { margin: 0; -webkit-line-clamp: 2; color: var(--text-sub); font-size: var(--fs-small); line-height: 1.35; }
+.task-name .ds-label { margin-right: 6px; color: var(--text-sub); }
+.ds-sheet-head:has(> .task-name) { flex-wrap: wrap; }
+.ds-sheet-head > .task-name { flex-basis: 100%; margin: 0 0 8px; }
+/* Вне шапки листа — по полю полосы трекера и дневника. */
+.tq-bar + .task-name { margin-inline: 24px; }
+@media (max-width: 767px), (pointer: coarse) and (max-height: 500px) { .tq-bar + .task-name { margin-inline: 16px; } }
+.ss-test-head > .task-name { margin: 0; }
+.task-line { display: flex; flex-direction: column; color: var(--text); font: 600 0.9375rem/1.4 var(--sans); }
+.task-line-text { display: flex; gap: 8px; text-wrap: balance; }
+.task-line-text > svg { flex-shrink: 0; margin-top: 3px; }
+.task-line-retry { align-self: flex-start; min-height: 44px; }

@@ -18,7 +18,6 @@ export function SessionWorkBlock({ detail, customModes }: { detail: Detail; cust
   const clientSchemaIds = [...detail.activeSchemaIds, ...detail.ysqSchemaIds, ...detail.selfSchemaIds];
   return (
     <section className="sw-block" aria-label="Что делали">
-      {work.length > 0 && <div className="ds-label">Что делали</div>}
       {work.map(item => (
         <SessionWorkItemCard
           key={item.id} item={item} onChange={change}
@@ -29,7 +28,7 @@ export function SessionWorkBlock({ detail, customModes }: { detail: Detail; cust
       {picking
         ? <SessionWorkPicker onPick={add} onClose={() => setPicking(false)} />
         : work.length < WORK_ITEMS_MAX && (
-        <button type="button" className="ds-chip ds-chip--toggle tsd-chip tsd-add" onClick={() => setPicking(true)}>
+        <button type="button" className="tsd-link tsd-add" onClick={() => setPicking(true)}>
           {work.length === 0 ? '+ что делали на сессии' : '+ добавить ещё'}
         </button>
       )}

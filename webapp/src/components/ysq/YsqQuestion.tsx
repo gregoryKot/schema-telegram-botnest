@@ -3,6 +3,7 @@ import { ANSWER_LABELS, QUESTIONS, TOTAL_PAGES } from '../../hooks/useYsqTest';
 import { ENTITY_LOOK } from '../../../../shared/src/theme/entityLook';
 import { glue } from '../../../../shared/src/utils/typo';
 import { sheetEnter } from '../../hooks/openSheets';
+import { TaskName } from '../taskRun/TaskName';
 
 interface Props {
   page: number;
@@ -12,8 +13,7 @@ interface Props {
   onClose: () => void;
 }
 
-/** Полноэкранная фаза теста: прогресс, вопрос на листе глины (ENTITY_LOOK.ysq), шкала 1–6, «Назад».
- *  Название шкалы и домен над утверждением не показываем: они подсказывают, что измеряет вопрос (B-М11). */
+/** Фаза вопросов. Название шкалы и домен не показываем: подсказывают, что измеряет вопрос (B-М11). */
 export function YsqQuestion({ page, answer, onSelect, onBack, onClose }: Props) {
   const pct = ((page + 1) / TOTAL_PAGES) * 100;
   return (
@@ -23,11 +23,11 @@ export function YsqQuestion({ page, answer, onSelect, onBack, onClose }: Props) 
           <span className="ds-label ss-test-count">Вопрос {page + 1} из {TOTAL_PAGES}</span>
           <button onClick={onClose} aria-label="Закрыть" className="ds-btn ds-btn--icon">✕</button>
         </div>
+        <TaskName />
         <div className="ss-progress" role="progressbar" aria-label="Вопрос теста" aria-valuemin={1} aria-valuemax={TOTAL_PAGES} aria-valuenow={page + 1}>
           <span style={{ width: `${pct}%` }} />
         </div>
       </div>
-
       <div className="ss-test-body">
         {/* key: новый узел на каждый вопрос, фокус и наведение не переезжают на следующий */}
         <div key={page} className="ss-test-col">

@@ -1,21 +1,13 @@
 import { useEffect, useState } from 'react';
 import { useFindRequest, type FoundOnPage } from './useFindRequest';
 import { revealRange, scrollToRange } from './pageRanges';
+import { paintFound } from './findHighlight';
 import '../../styles/find-in-page.css';
 
-type Highlights = { set(name: string, h: unknown): void; delete(name: string): void };
-type HighlightCtor = new (...ranges: Range[]) => unknown;
-/** CSS Custom Highlight API: подсветка без правки DOM; нет его (старый iOS) — только прокрутка. */
-const highlightApi = () => {
-  const registry = (globalThis.CSS as unknown as { highlights?: Highlights } | undefined)?.highlights;
-  const Ctor = (globalThis as unknown as { Highlight?: HighlightCtor }).Highlight;
-  return registry && Ctor ? { registry, Ctor } : null;
-};
-
 /**
- * Найденное на открытом листе или статье (запрос — findRequest.ts): все совпадения подсвечены, текущее ярче
- * и прокручено к середине экрана; полоса снизу — «2 из 5», к предыдущему и следующему, убрать.
- * Лист закрылся — полоса уходит сама.
+ * Найденное на открытом листе или статье (запрос — findRequest.ts): все совпадения подсвечены. Лист остаётся
+ * сверху, с названием, — к совпадению ведёт кнопка; статья прокручивается сразу. Полоса снизу — «2 из 5»,
+ * к предыдущему и следующему, убрать. Лист закрылся — полоса уходит сама.
  */
 export function FindInPage() {
   const [found, close] = useFindRequest();
@@ -24,17 +16,15 @@ export function FindInPage() {
 }
 
 function FindBar({ found, close }: { found: FoundOnPage; close: () => void }) {
-  const [at, setAt] = useState(0);
+  const [at, setAt] = useState(() => (found.root.matches('.art-page--read') ? 0 : -1)); // -1 — ещё не переходили
 
   useEffect(() => {
-    const api = highlightApi();
-    const current = found.ranges[at];
-    revealRange(current);
+    const current: Range | undefined = found.ranges[at];
+    const clear = paintFound(found.ranges, current);
+    if (current) revealRange(current);
     // Вкладка открывается рендером React — прокрутка после него.
-    const t = setTimeout(() => scrollToRange(current), 60);
-    api?.registry.set('find-hit', new api.Ctor(...found.ranges));
-    api?.registry.set('find-current', new api.Ctor(current));
-    return () => { clearTimeout(t); api?.registry.delete('find-hit'); api?.registry.delete('find-current'); };
+    const t = setTimeout(() => current && scrollToRange(current), 60);
+    return () => { clearTimeout(t); clear(); };
   }, [found, at]);
 
   useEffect(() => {
@@ -44,11 +34,14 @@ function FindBar({ found, close }: { found: FoundOnPage; close: () => void }) {
   }, [found, close]);
 
   const n = found.ranges.length;
+  // Заголовок и так перед глазами — первый переход ведёт к совпадению в тексте, если такое есть.
+  const jump = () => setAt(Math.max(0, found.ranges.findIndex((r) => !r.startContainer.parentElement?.closest('h1, h2'))));
   const go = (step: number) => setAt((i) => (i + step + n) % n);
   return (
     <div className="find-bar" role="status">
-      <span className="find-bar-text">«{found.query}» · {at + 1} из {n}</span>
-      {n > 1 && (
+      <span className="find-bar-text">«{found.query}» · {at < 0 ? `найдено: ${n}` : `${at + 1} из ${n}`}</span>
+      {at < 0 && <button type="button" className="ds-btn ds-btn--secondary find-bar-jump" onClick={jump}>К совпадению</button>}
+      {at >= 0 && n > 1 && (
         <>
           <button type="button" className="ds-btn ds-btn--icon find-bar-btn" aria-label="Предыдущее совпадение" onClick={() => go(-1)}>↑</button>
           <button type="button" className="ds-btn ds-btn--icon find-bar-btn" aria-label="Следующее совпадение" onClick={() => go(1)}>↓</button>

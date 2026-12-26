@@ -4,7 +4,7 @@ import { fmtDate } from '../../utils/format';
 import { Disclosure } from '../../../../shared/src/components/Disclosure';
 import { MMIcon } from '../modeMapIcons';
 import { SessionNoteExtras } from './SessionNoteExtras';
-import { notePreview } from './sessionArchiveModel';
+import { noteLine } from './noteLine';
 import type { NamedMode } from './useCustomModeNames';
 
 const CLASSES = { root: 'tb-sn', btn: 'ds-list-row ds-list-row--hover tb-sn-head', label: 'tb-sn-date', chev: 'ds-fold-chev tb-sn-chev', body: 'tb-sn-body' };
@@ -33,7 +33,7 @@ export function SessionNoteRow({ note, number, focus, open, rowRef, onToggle, on
         classes={CLASSES} className={focus ? 'tsd-fold--focus' : undefined} open={shown} onToggle={() => { setShown(!shown); onToggle?.(!shown); }}
         title={fmtDate(note.date)}
         sub={<>
-          <span className={shown ? 'tb-sn-prev tsd-text' : 'tb-sn-prev'}>{shown ? note.text : notePreview(note.text ?? '')}</span>
+          <span className={shown ? 'tb-sn-prev tsd-text' : 'tb-sn-prev'}>{shown ? note.text : noteLine(note)}</span>
           {number !== undefined && <span className="tb-sn-num">Сессия {number}</span>}
         </>}
       >

@@ -8,6 +8,8 @@ import { SpreadLayout } from '../paper/SpreadLayout';
 import { DayBars } from './DayBars';
 import { CompletionLinks } from './CompletionLinks';
 import '../../styles/tracker-done.css';
+import { TaskName } from '../taskRun/TaskName';
+import { TaskOutcomeLine } from '../taskRun/TaskOutcomeLine';
 import { completionHeadline, completionNextStep, lowestObservation, lowestPicture, nextUnrated, persistentLowNote, summarizeDay } from './trackerFlow';
 import { usePastDays } from './usePastDays';
 import { persistentLowNeeds } from '../../../../shared/src/needs/persistentLow';
@@ -16,25 +18,13 @@ import { DAY_INDEX_DEFINITION } from '../../../../shared/src/onboarding/onboardi
 import { trackDoneNextStep } from '../../sections/today/trackHomeTile';
 import { sheetEnter } from '../../hooks/openSheets';
 
-// QA B-З9: на 5xx и без сети оценка ложится в очередь, а экран писал «Готово», не сказав, что
-// сервер её ещё не видел. Очередь уходит сама — на старте и по возврату сети (useOutboxFlushOnOnline).
+// QA B-З9: на 5xx и без сети оценка ждёт в очереди и уходит сама — экран обязан это сказать.
 const QUEUED_TEXT = glue('Оценки пока не дошли до сервера. Они сохранены на этом устройстве и отправятся сами');
 
-/** Экран «Готово»: лист шалфея без знака-полосок (картинка листа — сами столбики) — индекс дня (или «N из M», пока оценены не все), одно наблюдение (если оценены все),
- *  пять столбиков; рядом (на компьютере — разворотом справа, на телефоне — под листом) куда дальше. */
+/** Экран «Готово»: индекс дня (или «N из M»), наблюдение и столбики; рядом (на телефоне — под листом) куда дальше. */
 export function CompletionScreen({
-  needs,
-  effectiveRatings,
-  isBackfill,
-  date,
-  onDone,
-  goBack,
-  onReview,
-  onOpenNote,
-  onOpenHistory,
-  onOpenCase,
-  onOpenPractice,
-  queued,
+  needs, effectiveRatings, isBackfill, date, onDone, goBack, onReview, onOpenNote,
+  onOpenHistory, onOpenCase, onOpenPractice, queued,
 }: {
   needs: Need[];
   effectiveRatings: Record<string, number>;
@@ -84,6 +74,7 @@ export function CompletionScreen({
   const sheet = (
     <div className="tq-day pp-paper">
       <p className="tq-eyebrow">Трекер · {when}</p>
+      <TaskName />
       <div className="tq-index" aria-label={headline.aria}>{headline.big}</div>
       <p className="tq-index-cap">{headline.caption}</p>
       {complete && <p className="tq-index-cap">{glue(DAY_INDEX_DEFINITION)}</p>}
@@ -100,6 +91,7 @@ export function CompletionScreen({
       <div className="tq-body">
         <div className="tq-fin">
           <SpreadLayout side={sheet}>
+            <TaskOutcomeLine />
             <div className="tq-acts">
               <button type="button" className="ds-btn tq-fin-btn" onClick={close}>{isBackfill ? 'Готово' : 'На главную'}</button>
               <button type="button" className="ds-btn ds-btn--secondary tq-fin-btn" onClick={() => onReview(complete ? 0 : (firstEmpty ?? 0))}>

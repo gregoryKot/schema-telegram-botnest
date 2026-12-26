@@ -94,6 +94,14 @@ export function matchesWhere(row: Row, where: Where = {}): boolean {
           typeof cond.contains === 'string' &&
           value.includes(cond.contains)
         );
+      if ('hasSome' in cond) {
+        const list = cond.hasSome;
+        return (
+          Array.isArray(value) &&
+          Array.isArray(list) &&
+          list.some((x) => value.includes(x))
+        );
+      }
       return Object.entries(cond).every(([k, v]) => row[k] === v);
     }
     return value === cond;

@@ -2,9 +2,10 @@
 // сессии. Реестр рядом с фичей (правило №10), в allow-list попадает через CABINET_EVENTS. Только сайт.
 // Название фазы, текст пункта, клиент и сам пункт в событие не попадают (правило №7).
 // Санитайзер — src/api/analytics-meta.sanitize-path.ts, блок в /stats — src/stats/path-metrics.*.
-//   therapy_path_created       — путь собран; meta { template }: id шаблона или 'empty' (пустой путь).
+//   therapy_path_created       — путь собран; meta { template }: id шаблона или 'empty' (пустой путь); quick: true — в одно нажатие. Замена пути событие не шлёт.
 //   therapy_path_phase_started — фаза начата (в том числе следующая при «Завершить и перейти»); meta { phase }.
 //   therapy_path_phase_finished — фаза завершена; meta { phase }. phase — ключ фазы шаблона или 'custom'.
+//   therapy_path_phase_reopened — «Вернуть в работу»: переход отменён; без meta.
 //   therapy_path_dates_shifted — «Сдвинуть сроки» у фазы, что идёт дольше плана; без meta.
 //   therapy_path_draft_built   — из листа черновика собран путь; meta { picked }: сколько пунктов выбрано (0..50).
 //   therapy_path_printed       — лист пути открыт на печать (супервизия); meta { phases }: число фаз 0..20.
@@ -31,6 +32,7 @@ export const PATH_EVENTS = [
   'therapy_path_created',
   'therapy_path_phase_started',
   'therapy_path_phase_finished',
+  'therapy_path_phase_reopened',
   'therapy_path_dates_shifted',
   'therapy_path_draft_built',
   'therapy_path_printed',

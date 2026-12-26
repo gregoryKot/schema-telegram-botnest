@@ -5,6 +5,7 @@ import {
   ArrayUnique,
   IsArray,
   IsBoolean,
+  IsIn,
   IsInt,
   IsOptional,
   IsString,
@@ -24,7 +25,11 @@ import {
   PATH_PHASE_NOTE_MAX,
   PATH_PHASE_WEEKS_MAX,
   PATH_TEMPLATE_ID_MAX,
+  PATH_SEED_ITEMS_MAX,
 } from '../therapy-path.types';
+import { PLAN_ITEM_TEXT_MAX } from '../../utils/text-limits';
+import { PLAN_RUBRICS } from '../therapy-plan.types';
+import { GUIDE_ADDRESS_MAX, IsGuideAddress } from './guide-address.validator';
 
 const INT32_MAX = 2_147_483_647;
 // id шаблона и его фазы — слаг из shared/src/therapy/path/templates.
@@ -54,6 +59,24 @@ export class PathPhaseDraftDto {
   templatePhaseId?: string | null;
 }
 
+/** Дело «на сессию», создаваемое вместе с путём. */
+export class PathSeedItemDto {
+  @IsString()
+  @IsIn(PLAN_RUBRICS)
+  rubric!: string;
+
+  @IsString()
+  @Matches(/\S/)
+  @MaxLength(PLAN_ITEM_TEXT_MAX)
+  text!: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(GUIDE_ADDRESS_MAX)
+  @IsGuideAddress()
+  sourceAddress?: string;
+}
+
 export class CreatePathDto {
   @IsString()
   @MaxLength(10)
@@ -80,6 +103,24 @@ export class CreatePathDto {
   @ValidateNested({ each: true })
   @Type(() => PathPhaseDraftDto)
   phases!: PathPhaseDraftDto[];
+
+  // Старт фазы и первые дела — в той же транзакции, что и путь.
+  @IsOptional()
+  @IsInt()
+  @Min(0)
+  @Max(PATH_PHASES_MAX - 1)
+  startPhase?: number;
+
+  @IsOptional()
+  @IsArray()
+  @ArrayMaxSize(PATH_SEED_ITEMS_MAX)
+  @ValidateNested({ each: true })
+  @Type(() => PathSeedItemDto)
+  items?: PathSeedItemDto[];
+
+  @IsOptional()
+  @IsBoolean()
+  replace?: boolean;
 }
 
 export class UpdatePathDto {

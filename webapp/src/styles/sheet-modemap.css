@@ -29,6 +29,8 @@
 .ds-menu-item.mm2-more-item { justify-content: space-between; }
 .mm2-more-dots { font-size: 1.125rem; line-height: 1; }
 /* Масштаб (ZoomBar) — внизу слева, легенда над ним колонкой; подсказки кнопок — над ними. */
+/* Стили React Flow лежат в @layer, и общий сброс margin: 0 их перебивает: панели прилипали к краям. */
+.react-flow__panel { margin: 15px; }
 .react-flow__panel.mm2-corner { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
 .mm2-zoombar .mm2-tip { top: auto; bottom: 42px; }
 .ds-btn.mm2-tb-btn.mm2-zoom-pct { min-width: 50px; padding: 0 6px; font: 600 0.75rem var(--sans); font-variant-numeric: tabular-nums; color: var(--text-sub); }

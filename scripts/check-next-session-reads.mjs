@@ -49,6 +49,17 @@ export const ALLOWED_READS = [
     count: 2,
   },
   { file: 'src/therapy/session-info-data.ts', fn: 'sessionInfoData', count: 2 },
+  // Лист сессии (план и новая заметка): прошедшая сохранённая дата снимает отмеченное дело с листа.
+  {
+    file: 'webapp/src/components/therapist/plan/session/sheetClock.ts',
+    fn: 'sheetClock',
+    count: 1,
+  },
+  {
+    file: 'webapp/src/components/therapist/plan/session/sessionModel.ts',
+    fn: 'meetingPassed',
+    count: 1,
+  },
 ];
 
 function walk(rel, acc = []) {

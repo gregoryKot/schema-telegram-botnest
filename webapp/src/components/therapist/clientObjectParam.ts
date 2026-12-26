@@ -4,7 +4,6 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import { parseClientRef } from '../../../../shared/src/utils/clientRef';
 import type { ClientTab } from './clientSheetTypes';
 import { clientCardPath } from './clientTabRoute';
-import { keepLayoutSearch } from './plan/keepLayoutSearch';
 
 export type CardObjectParam = 'session' | 'item' | 'map' | 'task';
 
@@ -39,11 +38,11 @@ export function useCardObjectId(name: CardObjectParam): [number | null, (id: num
 }
 
 /** Адрес вкладки `tab` с объектом `id` у карточки из `pathname`; не карточка или у вкладки нет объекта — null. */
-export function cardObjectHref(pathname: string, search: string, tab: ClientTab, id: number): { pathname: string; search: string } | null {
+export function cardObjectHref(pathname: string, tab: ClientTab, id: number): { pathname: string; search: string } | null {
   const ref = pathname.match(/^\/cabinet\/([^/]+)/)?.[1];
   const name = TAB_OBJECT[tab];
   if (!ref || !name || !parseClientRef(ref)) return null;
-  return { pathname: clientCardPath(ref, tab), search: withObjectId(keepLayoutSearch(search), name, id) };
+  return { pathname: clientCardPath(ref, tab), search: withObjectId('', name, id) };
 }
 
 /**
@@ -51,10 +50,10 @@ export function cardObjectHref(pathname: string, search: string, tab: ClientTab,
  * в эффекте пишет адрес без объекта, а здесь путь уже совпадает и эффект его не трогает.
  */
 export function useOpenCardObject(): (tab: ClientTab, id: number) => void {
-  const { pathname, search, state } = useLocation();
+  const { pathname, state } = useLocation();
   const navigate = useNavigate();
   return (tab, id) => {
-    const to = cardObjectHref(pathname, search, tab, id);
+    const to = cardObjectHref(pathname, tab, id);
     if (to) navigate(to, { replace: true, state });
   };
 }

@@ -389,4 +389,18 @@ describe('applyMutationInvalidation: офлайн-клиент сохранил 
       '/api/therapy/mode-maps/map/3': 2,
     });
   });
+
+  // Живой стенд 2026-12: дела сборки создались, а экран показал старый план из кэша.
+  it.each([
+    ['POST', '/api/therapy/path/57'],
+    ['DELETE', '/api/therapy/path/57'],
+    ['DELETE', '/api/therapy/path/phases/4'],
+  ])('%s %s перечитывает и путь, и план клиента', async (method, url) => {
+    const f = await seed(['/api/therapy/path/57', '/api/therapy/plan/57']);
+    applyMutationInvalidation(method, url, undefined);
+    expect(await refetched(f)).toEqual({
+      '/api/therapy/path/57': 2,
+      '/api/therapy/plan/57': 2,
+    });
+  });
 });

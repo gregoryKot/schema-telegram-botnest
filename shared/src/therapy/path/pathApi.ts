@@ -53,6 +53,9 @@ export const createPathApi = (t: PathTransport) => ({
   /** Закрывает фазу днём `date` и начинает следующую тем же днём. */
   advancePathPhase: (id: number, date: string) =>
     t.postJson<PathResponse>(`${BASE}/phases/${id}/advance`, { date }),
+  /** «Вернуть в работу»: отмена перехода; следующая фаза снова впереди. */
+  reopenPathPhase: (id: number) =>
+    t.postJson<PathResponse>(`${BASE}/phases/${id}/reopen`, {}),
   /** DELETE ответа не читает (транспорт), поэтому путь перечитывается следом. */
   deletePathPhase: (clientId: UserId, id: number) =>
     t.del(`${BASE}/phases/${id}`).then(() => t.get<PathResponse>(at(clientId))),

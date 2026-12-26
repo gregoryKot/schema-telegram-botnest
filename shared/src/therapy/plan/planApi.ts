@@ -29,6 +29,7 @@ export const createPlanApi = (t: PlanTransport) => ({
     text: string;
     sourceAddress?: string; // раздел справочника
     phaseId?: number; // фаза пути, только при одном клиенте
+    status?: PlanStatus; // «+ на сессию» — сразу active
   }) =>
     t.postJson<{ items: PlanItem[] }>(BASE, {
       ...body,

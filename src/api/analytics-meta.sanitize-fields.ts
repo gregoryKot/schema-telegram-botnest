@@ -1,4 +1,5 @@
 import type { AnalyticsEventName } from '../analytics/analytics.constants';
+import { SHEET_IDS, SHEET_PLACES } from '../analytics/sheet-events.constants';
 import {
   SHARE_CARD_KIND_SET,
   CRISIS_SURFACE_SET,
@@ -51,6 +52,14 @@ const FIELD_RULES: ReadonlyMap<
     {
       action: oneOf(HOME_SCREEN_ACTION_SET),
       surface: oneOf(HOME_SCREEN_SURFACE_SET),
+    },
+  ],
+  [
+    'sheet_download',
+    {
+      sheet: oneOf(new Set(SHEET_IDS)),
+      filled: bool,
+      place: oneOf(new Set(SHEET_PLACES)),
     },
   ],
   ['mode_card_saved', { modeId: slug, filledFields: int(0, 7) }],

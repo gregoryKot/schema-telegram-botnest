@@ -35,6 +35,8 @@ const mods = loadWithKeys({ key: 'c4'.repeat(32) }, () => ({
     require('../therapy/path-templates.service') as typeof import('../therapy/path-templates.service'),
   marks:
     require('../therapy/guide-marks.service') as typeof import('../therapy/guide-marks.service'),
+  fullConcept:
+    require('../therapy/full-concept.service') as typeof import('../therapy/full-concept.service'),
 }));
 /* eslint-enable @typescript-eslint/no-require-imports */
 
@@ -73,6 +75,7 @@ function makeServices() {
     modeMap: table({ nodes: [], edges: [] }),
     therapistCustomMode: table(),
     clientConceptualization: table(),
+    fullConcept: table(),
     userTask: table(),
   };
   prisma.$transaction = createFakeTransaction(prisma);
@@ -96,6 +99,7 @@ function makeServices() {
     tasks: new mods.tasks.TherapyTasksService(db, {} as never),
     plan: new mods.plan.TherapyPlanService(db, relations),
     path: new mods.path.TherapyPathService(db, relations),
+    fullConcept: new mods.fullConcept.FullConceptService(db, relations),
     templates: new mods.templates.PathTemplatesService(db, relations),
     marks: new mods.marks.GuideMarksService(db, relations, {
       track: async () => undefined,
@@ -363,6 +367,15 @@ const CASES: Case[] = [
         },
       ]),
     read: (s) => s.therapyNotes.getConceptualization(THERAPIST, USER),
+  },
+  {
+    model: 'FullConcept',
+    route: 'PUT /api/therapy/full-concept/:clientId',
+    write: (s) =>
+      s.fullConcept.save({ therapistId: THERAPIST, clientId: USER }, null, {
+        person: { reasonNow: 'тревога', impressionNow: ['скованность'] },
+      }),
+    read: (s) => s.fullConcept.get({ therapistId: THERAPIST, clientId: USER }),
   },
   {
     model: 'ModeMap',

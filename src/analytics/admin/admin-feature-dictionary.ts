@@ -1,5 +1,4 @@
-// Словарь «событие аналитики → фича продукта» для админки. Названия — как у блоков /stats (stats-sections.ts), без имён
-// событий. Сверка — admin-feature-dictionary.spec.ts (№4): новое событие красит тест, пока его нет здесь или в OTHER_EVENTS.
+// «Событие аналитики → фича» для админки, названия — как у блоков /stats; новое событие без строки красит spec (№4).
 import type { AnalyticsEventName } from '../analytics.constants';
 
 export interface FeatureDef {
@@ -15,6 +14,11 @@ export const FEATURES: readonly FeatureDef[] = [
     id: 'share',
     title: 'Поделиться карточкой',
     events: ['share_card', 'share_result'],
+  },
+  {
+    id: 'sheets',
+    title: 'Печатные листы',
+    events: ['sheet_download'],
   },
   {
     id: 'crisis',
@@ -133,6 +137,9 @@ export const FEATURES: readonly FeatureDef[] = [
       'concept_canvas_open',
       'concept_save_retry',
       'concept_brief_open',
+      'concept_full_open',
+      'concept_full_printed',
+      'concept_full_copied',
       'concept_sync_to_map',
       'concept_sync_from_map',
       'concept_needs_rated',
@@ -160,6 +167,7 @@ export const FEATURES: readonly FeatureDef[] = [
       'cabinet_guide_concern_open',
       'cabinet_guide_phase_open',
       'cabinet_guide_table_open',
+      'cabinet_guide_prep_open',
       'cabinet_guide_answer_show',
       'cabinet_guide_answer_link',
       'guide_client_context_open',
@@ -199,6 +207,7 @@ export const FEATURES: readonly FeatureDef[] = [
       'therapy_path_created',
       'therapy_path_phase_started',
       'therapy_path_phase_finished',
+      'therapy_path_phase_reopened',
       'therapy_path_dates_shifted',
       'therapy_path_draft_built',
       'therapy_path_printed',

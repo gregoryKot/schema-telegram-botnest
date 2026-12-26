@@ -134,10 +134,6 @@ button.cd-tracker:focus-visible { outline: 2px solid var(--accent); outline-offs
 .ds-link.cd-more { align-self: center; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 14px; font-size: 0.875rem; }
 .cd-more-sign { display: inline-flex; }
 
-/* Лист «Дневники» (DiariesOverlay): под шапкой с «Назад» — прокрутка, лента по центру листа. */
-.cd-sheet-scroll { min-height: 0; overflow-y: auto; }
-.cd-sheet-scroll .cd-page { margin: 0 auto; }
-
 /* Месяц над днями ленты: eyebrow с волосяной линией; плотный gap ленты (28) оставляет воздух сверху. */
 .cd-month { padding-top: 10px; border-top: 1px solid var(--panel-line); margin-top: 4px; }
 /* Тихая строка трекера дня: без плашки, мелким текстом, чтобы разборы и режимы читались первыми. */

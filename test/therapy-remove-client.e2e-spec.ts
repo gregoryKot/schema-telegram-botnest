@@ -28,8 +28,8 @@ const [A, B, C, D, U, E, F] = [1n, 2n, 3n, 4n, 5n, 6n, 7n].map(
 jest.setTimeout(60_000);
 
 const ID = (x: bigint) => Number(x);
-const FULL = { notes: 1, concept: 1, maps: 1, tasks: 1 };
-const EMPTY = { notes: 0, concept: 0, maps: 0, tasks: 0 };
+const FULL = { notes: 1, concept: 1, full: 1, maps: 1, tasks: 1 };
+const EMPTY = { notes: 0, concept: 0, full: 0, maps: 0, tasks: 0 };
 
 describe('e2e: терапевт удаляет клиента (все сценарии)', () => {
   let app: INestApplication;
@@ -45,6 +45,7 @@ describe('e2e: терапевт удаляет клиента (все сцена
       get: (u: string) => send(http().get(u)),
       post: (u: string, b: object = {}) => send(http().post(u)).send(b),
       del: (u: string) => send(http().delete(u)),
+      put: (u: string, b: object) => send(http().put(u)).send(b),
     };
   };
   const ref = (t: bigint, cid: bigint, status: 'active' | 'ended' = 'active') =>
@@ -58,6 +59,9 @@ describe('e2e: терапевт удаляет клиента (все сцена
       where: { therapistId: t, clientId: cid },
     }),
     concept: await prisma.clientConceptualization.count({
+      where: { therapistId: t, clientId: cid },
+    }),
+    full: await prisma.fullConcept.count({
       where: { therapistId: t, clientId: cid },
     }),
     maps: await prisma.modeMap.count({
@@ -105,6 +109,11 @@ describe('e2e: терапевт удаляет клиента (все сцена
       () =>
         h.post(`/api/therapy/conceptualization/${n}`, {
           earlyExperience: `опыт ${t}/${cid}`,
+        }),
+      () =>
+        h.put(`/api/therapy/full-concept/${n}`, {
+          baseVersion: null,
+          patch: { person: { age: '30' } },
         }),
       () =>
         h.post(`/api/therapy/mode-maps/${n}`, { title: `карта ${t}/${cid}` }),
@@ -317,7 +326,12 @@ describe('e2e: терапевт удаляет клиента (все сцена
 
     it('у A для C пусто: ни заметок, ни концептуализации, ни карт', async () => {
       expect(await relCount(A, C)).toBe(1);
-      expect(await data(A, C)).toMatchObject({ notes: 0, concept: 0, maps: 0 });
+      expect(await data(A, C)).toMatchObject({
+        notes: 0,
+        concept: 0,
+        full: 0,
+        maps: 0,
+      });
       const a = act(A);
       expect(
         (await a.get(`/api/therapy/notes/${await ref(A, C)}`)).body,

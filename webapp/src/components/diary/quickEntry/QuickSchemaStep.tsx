@@ -1,14 +1,12 @@
+import { TaskName } from '../../taskRun/TaskName';
 import { useState } from 'react';
 import { haptic } from '../../../haptic';
 import { CrisisCard } from '../../CrisisCard';
 import { EntitySheet } from '../../paper/EntitySheet';
 import { SchemaChipsStep } from '../SchemaChipsStep';
 
-/**
- * Второй экран тега «Схема»: какая схема сработала. Лист тот же, что на первом шаге, — полосой
- * (compact) и на глине дневника схем с Layers: выбран тег «Схема». Чипы по доменам — SchemaChipsStep
- * (общий с мастером схем). «Пропустить» — тихая ссылка под «Сохранить»: сохраняет запись без схемы.
- */
+/** Второй экран тега «Схема»: чипы по доменам общие с мастером схем (SchemaChipsStep).
+ *  «Пропустить» сохраняет запись без схемы. */
 export function QuickSchemaStep({ activeSchemaIds, saving, crisis, onBack, onSave }: {
   activeSchemaIds?: string[];
   saving: boolean;
@@ -29,6 +27,7 @@ export function QuickSchemaStep({ activeSchemaIds, saving, crisis, onBack, onSav
         <span />
         <span />
       </div>
+      <TaskName />
       <div className="tq-body">
         <div className="qe-flow">
           <EntitySheet look="diary_schema" label="Дневник" title="Какая схема сработала?" titleAs="h1" compact

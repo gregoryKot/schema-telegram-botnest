@@ -31,7 +31,7 @@ export function BeliefDoneScreen({ goBack, belief, forList, againstList, reframe
   onOpenSchema?: () => void;
 }) {
   return (
-    <ExDonePage onBack={goBack} side={
+    <ExDonePage onBack={goBack} sheets={[{ label: 'С ответами', request: { id: 'belief', answers: { belief, forList, againstList, reframe } } }]} side={
       <>
         <CardDialogue look={LOOK}
           voice={{ label: 'Убеждение', text: <>«{glueSpaces(belief)}»</> }}

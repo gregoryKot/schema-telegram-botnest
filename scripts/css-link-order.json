@@ -1,6 +1,7 @@
 {
   "webapp/dist/index.html": [
     "sheet-tasks",
+    "task-run",
     "sceneKit",
     "useTherapyTarget",
     "index"

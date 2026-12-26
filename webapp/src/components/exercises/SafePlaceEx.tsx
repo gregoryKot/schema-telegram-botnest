@@ -1,3 +1,4 @@
+import { buildSafePlaceLede, SAFE_PLACE_QUESTION } from './exerciseTexts';
 import { useState, useEffect, useRef } from 'react';
 import { useAsyncData } from '../../hooks/useAsyncData';
 import { api } from '../../api';
@@ -83,7 +84,7 @@ export function SafePlaceEx({
   const described = Object.fromEntries(SENSES.map((s) => [s.k, Boolean(senses[s.k].trim())]));
   return (
     <FocusTrap label="Безопасное место"><ExScreen
-      onBack={goBack} caution spread look="safe_place"
+      onBack={goBack} sheets={[{ label: 'Бланк', request: { id: 'safe' } }]} caution spread look="safe_place"
       heroArt={<SceneHaven place={Boolean(overview.trim())} senses={described} />}
       heroFoot={overview.trim() ? <p className="ex2-haven-name">«{glueSpaces(overview)}»</p> : undefined}
       eyebrow={exerciseCard('safe').eyebrow}
@@ -94,10 +95,7 @@ export function SafePlaceEx({
           <span className="it">место</span>
         </>
       }
-      lede={tr(
-        'Опиши место, где тебе спокойно – реальное или воображаемое. Чтобы было куда вернуться мысленно, когда становится тревожно.',
-        'Опишите место, где вам спокойно – реальное или воображаемое. Чтобы было куда вернуться мысленно, когда становится тревожно.',
-      )}
+      lede={buildSafePlaceLede(tr)}
       aside={
         <ExHint label="Совет" title="Конкретика важнее красоты">
           <ExHintText>«Дача у бабушки, веранда, скрипящие половицы» работает лучше, чем «прекрасный лес». Чем больше деталей – тем легче вернуться.</ExHintText>
@@ -109,7 +107,7 @@ export function SafePlaceEx({
       <div className="ex2-safe" style={hueStyle(ENTITY_LOOK.safe_place.hue)}>
         <div className="ex2-ask">
           <span className="ex2-ask-n">1.</span>
-          <div className="ex2-prompt-label">Что это за место?</div>
+          <div className="ex2-prompt-label">{SAFE_PLACE_QUESTION}</div>
           <p className="ex2-prompt-hint">
             Одно-два предложения. Общее впечатление.
           </p>

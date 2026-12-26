@@ -118,7 +118,7 @@ describe('TherapistClientSheet — подсказки терапевту', () =>
     expect(tracked(CONCEPT_GUIDE_ASSIGN_EVENT)).toBe(1);
   });
 
-  it('«Подробнее» → лист режима, техника → лист техники поверх, «Закрыть» возвращает к режиму', async () => {
+  it('«Подробнее» → лист режима, техника → лист техники поверх, «Назад» возвращает к режиму', async () => {
     await openPlaque();
     fireEvent.click(screen.getByRole('button', { name: /^Справочник: (?!Схема )/ }));
     const mode = screen.getByRole('dialog', { name: 'Уязвимый Ребёнок' });
@@ -130,7 +130,7 @@ describe('TherapistClientSheet — подсказки терапевту', () =>
     // тот же слой и позже в DOM — лист техники лежит над листом режима
     expect(zOf(technique)).toBe(zOf(mode));
     expect(isAfter(technique, mode)).toBe(true);
-    fireEvent.click(within(technique).getByRole('button', { name: 'Закрыть' }));
+    fireEvent.click(within(technique).getByRole('button', { name: 'Назад' }));
     expect(await screen.findByRole('dialog', { name: 'Уязвимый Ребёнок' })).toBeTruthy();
     expect(screen.queryByRole('dialog', { name: 'Рескриптинг образов' })).toBeNull();
   });
@@ -152,7 +152,7 @@ describe('TherapistClientSheet — подсказки терапевту', () =>
     expect(isAfter(sheet, mode)).toBe(true);
   });
 
-  it('схема: «Подробнее о схеме» → лист схемы, техника из него — поверх, «Закрыть» возвращает к схеме', async () => {
+  it('схема: «Подробнее о схеме» → лист схемы, техника из него — поверх, «Назад» возвращает к схеме', async () => {
     await openSchemaPlaque();
     fireEvent.click(screen.getByRole('button', { name: /^Справочник: Схема / }));
     const schema = screen.getByRole('dialog', { name: SCHEMA });
@@ -164,7 +164,7 @@ describe('TherapistClientSheet — подсказки терапевту', () =>
     expect(tracked(CONCEPT_GUIDE_TECHNIQUE_OPEN_EVENT)).toBe(1);
     expect(zOf(technique)).toBe(zOf(schema));
     expect(isAfter(technique, schema)).toBe(true);
-    fireEvent.click(within(technique).getByRole('button', { name: 'Закрыть' }));
+    fireEvent.click(within(technique).getByRole('button', { name: 'Назад' }));
     expect(await screen.findByRole('dialog', { name: SCHEMA })).toBeTruthy();
     expect(screen.queryByRole('dialog', { name: 'Работа со стульями' })).toBeNull();
   });

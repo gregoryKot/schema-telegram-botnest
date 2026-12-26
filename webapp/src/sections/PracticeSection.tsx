@@ -1,7 +1,7 @@
 import { readLocal } from '../../../shared/src/utils/safeLocalStorage';
 import { useCallback, useState, lazy, Suspense } from 'react';
 import { useAsyncData } from '../hooks/useAsyncData';
-import { api, type TherapyRelationInfo } from '../api';
+import { api, type TherapyRelationInfo, type UserTask } from '../api';
 import { CHILDHOOD_DONE_KEY } from '../utils/storageKeys';
 import { useTr } from '../utils/addressForm';
 import { useTaskActions } from './today/useTaskActions';
@@ -30,18 +30,17 @@ import '../styles/client-practice.css';
 const ToolsCustomizeSheet = lazy(() => import('../components/quickActions/ToolsCustomizeSheet').then(m => ({ default: m.ToolsCustomizeSheet })));
 
 interface Props {
-  onOpenChildhoodWheel: () => void;
+  onOpenChildhoodWheel: (task?: UserTask) => void;
   onOpenPractices: () => void;
   /** `focus` — план из общего поиска (practiceRoute). */
   onOpenPlans: (focus?: PlanFocus) => void;
-  onOpenTracker: () => void;
-  onOpenDiaries: () => void;
+  onOpenTracker: (task?: UserTask) => void;
   onOpenSchema?: (opts?: { startTest?: boolean; tab?: 'needs'|'schemas'|'modes' }) => void;
   refreshKey?: number;
   onTasksChanged?: () => void;
 }
 
-export function PracticeSection({ onOpenChildhoodWheel, onOpenPractices, onOpenPlans, onOpenTracker, onOpenDiaries, onOpenSchema, refreshKey, onTasksChanged }: Props) {
+export function PracticeSection({ onOpenChildhoodWheel, onOpenPractices, onOpenPlans, onOpenTracker, onOpenSchema, refreshKey, onTasksChanged }: Props) {
   const tr = useTr();
   const phone = useIsMobile();
   const childhoodDone = !!readLocal(CHILDHOOD_DONE_KEY);
@@ -51,7 +50,7 @@ export function PracticeSection({ onOpenChildhoodWheel, onOpenPractices, onOpenP
   const [showTasks, setShowTasks] = useState(false);
   const { tasks, completeTask } = useTaskActions(refreshKey, 'practice.tasks');
   // Задание открывает своё упражнение — маршрут общий с «Сегодня» (useTaskLauncher).
-  const launcher = useTaskLauncher({ onOpenDiaries, onOpenTracker, onOpenChildhoodWheel, onTaskDone: id => completeTask(id, onTasksChanged) });
+  const launcher = useTaskLauncher({ onOpenTracker, onOpenChildhoodWheel, onTaskDone: id => completeTask(id, onTasksChanged) });
   const openFlashcard = () => launcher.openExercise({ ex: 'flashcard' });
   const [showCustomize,  setShowCustomize]  = useState(false);
   const { tools, cards, catalogRows } = usePracticeTools({
@@ -74,7 +73,7 @@ export function PracticeSection({ onOpenChildhoodWheel, onOpenPractices, onOpenP
 
   // Открытое упражнение — на весь экран вместо страницы.
   if (launcher.open) {
-    return <TaskExerciseHost open={launcher.open} onBack={launcher.close} onComplete={launcher.complete} onOpenTracker={onOpenTracker} onOpenExercise={launcher.openExercise} />;
+    return <TaskExerciseHost open={launcher.open} run={launcher.run} onSaveFailed={launcher.saveFailed} onBack={launcher.close} onComplete={launcher.complete} onOpenTracker={onOpenTracker} onOpenExercise={launcher.openExercise} />;
   }
 
   const therapistTasks = tasks.filter(t => t.assignedBy !== null && !t.doneToday);
@@ -122,7 +121,6 @@ export function PracticeSection({ onOpenChildhoodWheel, onOpenPractices, onOpenP
         <TasksHub
           onClose={() => setShowTasks(false)}
           onOpenTracker={onOpenTracker}
-          onOpenDiaries={onOpenDiaries}
           onOpenChildhoodWheel={onOpenChildhoodWheel}
           refreshKey={refreshKey}
           onTasksChanged={onTasksChanged}
