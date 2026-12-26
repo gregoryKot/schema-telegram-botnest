@@ -10,11 +10,21 @@ beforeEach(() => localStorage.clear());
 
 describe('черновик заметки: ключ по коду карточки', () => {
   it('черновик под кодом читается, другого клиента — пустой', () => {
-    saveDraftAt(KEY, { text: 'недописанное', planIds: [3] });
+    saveDraftAt(KEY, { text: 'недописанное', donePlanIds: [3] });
     const d = restoreNoteDraft('ghjkmnpq');
     expect(d.text).toBe('недописанное');
-    expect(d.planIds).toEqual([3]);
+    expect(d.donePlanIds).toEqual([3]);
     expect(restoreNoteDraft('abcdefgh').text).toBe('');
+  });
+
+  it('старый черновик с planIds читается, отметки из него не берутся', () => {
+    saveDraftAt(KEY, { text: 'старое', planIds: [3] });
+    expect(restoreNoteDraft('ghjkmnpq')).toEqual({
+      text: 'старое',
+      date: '',
+      work: [],
+      donePlanIds: [],
+    });
   });
 
   it('после сохранения заметки черновика нет', () => {

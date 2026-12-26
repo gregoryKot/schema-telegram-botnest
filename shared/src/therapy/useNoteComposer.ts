@@ -7,16 +7,14 @@ import { useNotesPage } from './useNotesPage';
 import { normalizeSessionWork } from './sessionWork/normalize';
 import type { SessionWorkItem } from './sessionWork/types';
 
-// «Новая заметка» по сессии у терапевта — одна механика на оба фронта (правило №3). Черновик (noteDraft.ts)
-// подменяется сменой клиента; ответ после перехода в карточку другого клиента не попадает. Дата пустая — сегодня.
-
+// «Новая заметка» сессии: черновик (noteDraft.ts) меняется с клиентом, ответ в чужую карточку не попадает; дата пустая — сегодня.
 export interface NoteSenders {
   create: (
     clientId: string,
     date: string,
     text: string,
     work: SessionWorkItem[],
-    planItemIds: number[],
+    donePlanItemIds: number[],
   ) => Promise<TherapistNote>;
   remove: (noteId: number) => Promise<unknown>;
   /** Запись сохранена с пунктами «Что делали» — событие аналитики. */
@@ -41,12 +39,13 @@ export function useNoteComposer(
     setNoteSaving(false);
   }
 
-  async function addNote() {
+  /** `doneIds` — отметки дел, что есть в списке формы; `onSaved` — запись легла на сервер. */
+  async function addNote(doneIds: number[] = [], onSaved?: () => void) {
     const clientId = openClientIdRef.current;
     const work = normalizeSessionWork(d.work);
     if (
       clientId == null ||
-      (!d.text.trim() && work.length === 0 && d.planIds.length === 0)
+      (!d.text.trim() && work.length === 0 && doneIds.length === 0)
     )
       return;
     setNoteSaving(true);
@@ -57,9 +56,10 @@ export function useNoteComposer(
         d.date || todayStr(),
         d.text.trim(),
         work,
-        d.planIds,
+        doneIds,
       );
       if (work.length > 0) send.onWorkSaved?.(work);
+      onSaved?.();
       if (!isOpen(clientId)) return clearNoteDraft(clientId); // сохранено, пока открыт другой
       np.onNoteSaved(note);
       d.clear();
@@ -94,8 +94,8 @@ export function useNoteComposer(
     setNewNoteDate: d.setDate,
     newNoteWork: d.work,
     setNewNoteWork: d.setWork,
-    newNotePlanIds: d.planIds,
-    setNewNotePlanIds: d.setPlanIds,
+    newNoteDonePlanIds: d.donePlanIds,
+    setNewNoteDonePlanIds: d.setDonePlanIds,
     noteSaving,
     noteError,
     setNoteError,

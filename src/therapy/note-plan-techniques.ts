@@ -17,7 +17,7 @@ const rank = (status: string) => (RANK.indexOf(status) + 3) % 3;
 
 /**
  * Техники записи сессии → пункты плана пары: есть пункт с этой техникой — он отмечается,
- * нет — создаётся «в работе» в идущей фазе пути (идущей нет — «без фазы»). Без пути план не трогается.
+ * нет — создаётся сделанным в идущей фазе пути (идущей нет — «без фазы»). Без пути план не трогается.
  */
 export async function planItemsForTechniques(
   tx: Prisma.TransactionClient,
@@ -67,7 +67,7 @@ export async function planItemsForTechniques(
         ...pair,
         rubric: t.rubric,
         text: t.text,
-        status: 'active',
+        status: 'done',
         position,
         sourceAddress: t.sourceAddress,
         phaseId,

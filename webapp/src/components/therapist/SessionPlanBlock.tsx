@@ -1,63 +1,38 @@
-import '../../styles/therapist-path.css';
-import type { UserId } from '../../api';
-import type { PlanItem, PlanStatus } from '../../../../shared/src/therapy/plan/planItem';
+import type { ReactNode } from 'react';
 import { Skeleton } from '../Skeleton';
-import { PLAN_STATUS_LABEL } from './plan/planModel';
-import { RowMenu, RowMenuItem } from '../RowMenu';
-import { useSessionPlan } from './useSessionPlan';
-const QUICK = [['done', 'Сделано'], ['postponed', 'Отложить']] as const;
+import type { useSessionPlan } from './useSessionPlan';
 
-interface Props {
-  clientId: UserId;
-  selected: number[];
-  onChange: (ids: number[]) => void;
-  /** Меняется после сохранения записи: статусы пунктов перечитываются. */
-  reloadKey?: number;
-}
-
-/** «Из плана» в форме итогов (#1522): чипы-отметки «работали» по пунктам плана; «Сделано» / «Отложить» — в меню «···». Нет кандидатов — ничего. */
-export function SessionPlanBlock({ clientId, selected, onChange, reloadKey }: Props) {
-  const plan = useSessionPlan(clientId, reloadKey);
-  if (plan.loading) {
-    return (
-      <div className="tsd-chips" aria-hidden>
-        {[150, 120, 170].map((w) => <Skeleton key={w} width={w} height={36} />)}
-      </div>
-    );
-  }
-  if (plan.groups.length === 0) return null;
-  const flip = (id: number) => onChange(selected.includes(id) ? selected.filter((x) => x !== id) : [...selected, id]);
-  const shown = (item: PlanItem): PlanStatus => plan.statuses[item.id] ?? (selected.includes(item.id) && item.status === 'planned' ? 'active' : item.status);
-  // Пункт — чип-отметка «работали» (подпись «Над чем работали» — у формы); статус, кроме «в работе», — тихим словом в чипе.
+/** «Что сделали»: дела листа сессии отметками; `children` («что делали на сессии») стоят под ними, на широком — в ряд. `expanded` — там карточки: подсказка про отметки остаётся у отметок. */
+export function SessionPlanBlock({ plan, expanded, children }: { plan: ReturnType<typeof useSessionPlan>; expanded: boolean; children: ReactNode }) {
+  const { loading, items } = plan;
+  const has = items.length > 0;
+  const hint = has && <p className={`tsd-done-hint${items.every(plan.checked) ? ' is-hidden' : ''}`}>Неотмеченное останется на следующую встречу</p>;
   return (
-    <>
-      {plan.groups.map((g) => (
-        <div key={g.phaseId ?? 'none'} className="tsd-plan-group" role="group" aria-label={g.name ?? 'Без фазы'}>
-          {plan.hasPath && <div className="tb-meta">{g.name ?? 'Без фазы'}{g.current && ' · сейчас'}</div>}
-          <div className="tsd-chips">
-            {g.items.map((item) => {
-              const status = shown(item);
-              const on = selected.includes(item.id);
-              return (
-                <span key={item.id} className="tsd-chip-item">
-                  <label className={`ds-chip ds-chip--toggle tsd-chip${on ? ' is-on' : ''}`}>
-                    <input type="checkbox" className="tsd-vh" checked={on} onChange={() => flip(item.id)} />
-                    {on && <span aria-hidden="true">✓</span>}
-                    {item.text}
-                    {status !== 'planned' && <>{' '}<span className={status === 'active' ? 'tsd-vh' : 'tsd-chip-st'}>{PLAN_STATUS_LABEL[status]}</span></>}
-                  </label>
-                  <RowMenu label={`Статус пункта «${item.text}»`} menuLabel="Статус пункта" busy={plan.busyId !== null}>
-                    {(pick) => QUICK.map(([target, label]) => (
-                      <RowMenuItem key={target} checked={status === target} onClick={pick(() => void plan.toggle(item, target))}>{label}</RowMenuItem>
-                    ))}
-                  </RowMenu>
-                </span>
-              );
-            })}
+    <div className="tsd-done">
+      {has && <div className="tsd-done-label">Что сделали</div>}
+      <div className="tsd-done-row">
+        {loading && (
+          <div className="tsd-done-list tsd-done-skel" aria-hidden>
+            {[0, 1].map((n) => <div key={n}><Skeleton width="100%" height={50} radius={16} /></div>)}
           </div>
-        </div>
-      ))}
+        )}
+        {has && (
+          <div className="tsd-done-list" role="group" aria-label="Что сделали">
+            {items.map((item) => (
+              <button key={item.id} type="button" className="tsd-done-item" aria-pressed={plan.checked(item)} onClick={() => plan.toggle(item)}>
+                <span className="tsd-done-mark" aria-hidden="true">
+                  <svg viewBox="0 0 16 16" width="15" height="15"><path d="M3 8.5l3.2 3.2L13 4.8" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" /></svg>
+                </span>
+                {item.text}
+              </button>
+            ))}
+          </div>
+        )}
+        {expanded && hint}
+        {children}
+      </div>
+      {!expanded && hint}
       {plan.error && <div className="tb-error" role="alert">{plan.error}</div>}
-    </>
+    </div>
   );
 }

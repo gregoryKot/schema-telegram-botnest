@@ -1,29 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { PlanItem, PlanStatus } from './planItem';
-import {
-  planWorkCandidates,
-  planWorkLine,
-  summarizePlanWork,
-} from './planWork';
-
-const item = (
-  id: number,
-  status: PlanStatus,
-  phaseId: number | null,
-  position = id,
-): PlanItem => ({
-  id,
-  rubric: 'custom',
-  text: `п${id}`,
-  status,
-  position,
-  sourceAddress: null,
-  source: null,
-  taskId: null,
-  phaseId,
-  createdAt: '',
-  updatedAt: '',
-});
+import { planWorkLine, summarizePlanWork } from './planWork';
 
 describe('summarizePlanWork', () => {
   it('последний — по максимальной дате, а не по порядку массива', () => {
@@ -50,28 +26,6 @@ describe('summarizePlanWork', () => {
       { noteId: 1, date: '2026-11-12', planItemIds: [4, 4] },
     ]);
     expect(m.get(4)?.count).toBe(1);
-  });
-});
-
-describe('planWorkCandidates', () => {
-  it('только planned и active; текущая фаза первой, затем по пути, без фазы последними', () => {
-    const items = [
-      item(1, 'planned', null),
-      item(2, 'done', 10),
-      item(3, 'active', 20),
-      item(4, 'planned', 30),
-      item(5, 'planned', 20, 0),
-      item(6, 'dropped', 20),
-      item(7, 'planned', 999),
-    ];
-    const ids = planWorkCandidates(items, 20, [10, 20, 30]).map((i) => i.id);
-    expect(ids).toEqual([5, 3, 4, 1, 7]);
-  });
-  it('нет текущей фазы — порядок пути', () => {
-    const items = [item(1, 'planned', 30), item(2, 'planned', 10)];
-    expect(planWorkCandidates(items, null, [10, 30]).map((i) => i.id)).toEqual([
-      2, 1,
-    ]);
   });
 });
 

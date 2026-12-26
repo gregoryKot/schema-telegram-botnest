@@ -36,6 +36,7 @@ export interface StatsBlockDeps {
   signupSource: Renderable;
   game: Renderable;
   dataExport: Renderable;
+  sheets: Renderable;
   bookingRetention: Renderable;
   introLeads: Renderable;
   therapyNudge: Renderable;
@@ -84,6 +85,7 @@ export function statsBlocks(d: StatsBlockDeps): StatsBlock[] {
     { name: 'Откуда пришли новенькие', svc: d.signupSource },
     { name: 'Игра', svc: d.game },
     { name: 'Забирают свои данные', svc: d.dataExport },
+    { name: 'Печатные листы', svc: d.sheets },
     { name: 'Данные записей', svc: d.bookingRetention },
     { name: 'Заявки с формы знакомства', svc: d.introLeads },
     { name: 'Мост к терапевту', svc: d.therapyNudge },

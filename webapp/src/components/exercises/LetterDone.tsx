@@ -21,7 +21,7 @@ export function LetterDone({ text, others, lede, onEdit, onClose }: {
 }) {
   const date = formatMoment(new Date(), { day: 'numeric', month: 'long', year: 'numeric' });
   return (
-    <ExDonePage onBack={onClose} side={others.length > 0 && (
+    <ExDonePage onBack={onClose} sheets={[{ label: 'С ответами', request: { id: 'letter', answers: { text } } }]} side={others.length > 0 && (
       <ExPastList label={<>Прошлые письма · {others.length}</>}>
         {others.slice(0, 2).map((l) => (
           <ExPastRow key={l.id} sign="sheets" date={fmtAgo(l.createdAt)} quote={`${l.text.slice(0, 120)}…`} />

@@ -6,11 +6,12 @@ import { upcomingSession } from '../../../../../../shared/src/therapy/upcomingSe
 import type { PhaseRow, PathView } from '../path/pathView';
 import { autoRoom, sheetItems, type SheetClock } from './sessionModel';
 import { pickEntry } from './pickEntry';
+import { fillInput } from './fillInput';
 import { repeatLead } from './sheetText';
 import type { ListEntry } from './PlanListRow';
 import type { PlanDeps } from './planDeps';
 
-export const titleOfAddress = ({ texts, tr }: PlanDeps) => (address: string): string | null =>
+export const titleOfAddress = ({ texts, tr }: Pick<PlanDeps, 'texts' | 'tr'>) => (address: string): string | null =>
   texts?.resolveAddress(address, tr)?.articleTitle ?? null;
 
 export function sessionEyebrow(first: boolean, clock: SheetClock): string {
@@ -25,8 +26,7 @@ export function boardModel(view: PathView | null, picked: number | null, items: 
   const onSheet = sheetItems(items, clock, working?.phase.id ?? null);
   const onIds = new Set(onSheet.map((i) => i.id));
   const titleOf = titleOfAddress(deps);
-  const inputOf = (row: PhaseRow | null) => ({ phaseId: row?.phase.id ?? null, tpl: row?.tpl ?? null, items, titleOf });
-  const candidates = sessionCandidates(inputOf(working));
+  const candidates = sessionCandidates(fillInput(working, items, titleOf));
   // пустой лист предлагает первые два дела — в списках под ним они не повторяются
   const offers = onSheet.every((i) => i.status === 'done') ? candidates.slice(0, 2) : [];
   const offered = new Set(offers.map((p) => (p.kind === 'item' ? `i${p.item.id}` : `n${p.seed.text}`)));
@@ -52,7 +52,7 @@ export function boardModel(view: PathView | null, picked: number | null, items: 
   // отмеченное, что стоит на листе, в колонке не повторяется
   const phaseEntries = !shown ? [] : ordered([
     ...shown.items.filter((i) => !isWorking || !onIds.has(i.id)).map((i) => entryOf(i, shown.phase.id)),
-    ...(shown.done ? [] : sessionCandidates(inputOf(shown)).filter((c) => c.kind === 'new').map((c) => pickEntry(c, shown.phase.id, deps))),
+    ...(shown.done ? [] : sessionCandidates(fillInput(shown, items, titleOf)).filter((c) => c.kind === 'new').map((c) => pickEntry(c, shown.phase.id, deps))),
   ]);
   const loose = ordered((view ? view.unphased : [...items].sort((a, b) => a.position - b.position))
     .filter((i) => !onIds.has(i.id))
@@ -63,7 +63,7 @@ export function boardModel(view: PathView | null, picked: number | null, items: 
   /** Первые дела фазы, в которую переходят: если своих в ней ещё нет и лист не полон. */
   const fillFor = (row: PhaseRow) => {
     const room = items.some((i) => i.status === 'active' && i.phaseId === row.phase.id) ? 0 : autoRoom(items);
-    return room > 0 ? fillSession(inputOf(row), room) : [];
+    return room > 0 ? fillSession(fillInput(row, items, titleOf), room) : [];
   };
   return { working, shown, isWorking, onSheet, candidates, offers, done, phaseEntries: isWorking ? unoffered(phaseEntries) : phaseEntries, loose: unoffered(loose), listTitle, fillFor };
 }

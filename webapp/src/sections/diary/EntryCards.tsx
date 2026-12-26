@@ -4,6 +4,7 @@ import { ModeEntryShare } from '../../components/diary/ModeEntryShare';
 import { GratitudeShare } from '../../components/diary/GratitudeShare';
 import { fmtTime, fmtDateKey, fmtDayMonth } from './dateHelpers';
 import { schemaEntryRows, modeEntryRows } from './entryRows';
+import { SheetButton } from '../../worksheets/SheetButton';
 import { DeleteBtn } from './DeleteBtn';
 import { modeEntryKind, schemaEntryKind } from './entryKind';
 import { entryLook } from './feedLook';
@@ -31,7 +32,7 @@ export function SchemaEntry({ entry, onDelete, onOpenPattern }: { entry: SchemaD
       text={entry.trigger}
       preview={emotions.length > 0 && <div className="cd-entry-meta">{emotions.slice(0, 4).map(e => e.label).join(' · ')}</div>}
     >
-      {open => open && <EntryMore fields={<EntryFields rows={schemaEntryRows(entry)} />} links={<PatternLinks links={entryPatternLinks({ _type: 'schema', entry })} onOpen={onOpenPattern} />} remove={<DeleteBtn onClick={onDelete} />} />}
+      {open => open && <EntryMore fields={<EntryFields rows={schemaEntryRows(entry)} />} links={<PatternLinks links={entryPatternLinks({ _type: 'schema', entry })} onOpen={onOpenPattern} />} share={<SheetButton place="diary" sheets={[{ label: 'С ответами', request: { id: 'schema_diary', answers: entry } }]} />} remove={<DeleteBtn onClick={onDelete} />} />}
     </EntryShell>
   );
 }
@@ -50,7 +51,7 @@ export function ModeEntry({ entry, onDelete, onOpenPattern }: { entry: ModeDiary
         <EntryMore
           fields={<EntryFields rows={modeEntryRows(entry)} />}
           links={<PatternLinks links={entryPatternLinks({ _type: 'mode', entry })} onOpen={onOpenPattern} />}
-          share={<ModeEntryShare mode={mode} healthyResponse={entry.healthyResponse} entry={entry} dateLabel={fmtDayMonth(fmtDateKey(entry.createdAt))} />}
+          share={<><ModeEntryShare mode={mode} healthyResponse={entry.healthyResponse} entry={entry} dateLabel={fmtDayMonth(fmtDateKey(entry.createdAt))} /><SheetButton place="diary" sheets={[{ label: 'С ответами', request: { id: 'mode_diary', answers: entry } }]} /></>}
           remove={<DeleteBtn onClick={onDelete} />}
         />
       ) : entry.actualNeed && <div className="cd-entry-meta">Что было нужно: {glueSpaces(entry.actualNeed.slice(0, 80))}</div>}
@@ -74,7 +75,7 @@ export function GratitudeEntry({ entry, onDelete }: { entry: GratitudeDiaryEntry
             ))}
             {!open && n > 2 && <li className="cd-grat-more">ещё {n - 2}</li>}
           </ul>
-          {open && <EntryMore share={<GratitudeShare items={entry.items} dateLabel={fmtDayMonth(entry.date)} />} remove={<DeleteBtn onClick={onDelete} />} />}
+          {open && <EntryMore share={<><GratitudeShare items={entry.items} dateLabel={fmtDayMonth(entry.date)} /><SheetButton place="diary" sheets={[{ label: 'С ответами', request: { id: 'gratitude', answers: entry } }]} /></>} remove={<DeleteBtn onClick={onDelete} />} />}
         </>
       )}
     </EntryShell>

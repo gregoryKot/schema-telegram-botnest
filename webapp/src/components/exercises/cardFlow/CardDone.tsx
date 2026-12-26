@@ -39,7 +39,7 @@ export function CardDone({ entity, subject, questions, data, onClose, onEdit }: 
     </>
   );
   return (
-    <ExDonePage onBack={onClose} side={written}>
+    <ExDonePage onBack={onClose} side={written} sheets={[{ label: 'С ответами', request: entity === 'schema_card' ? { id: 'schema', schemaId: subject.id, answers: data } : { id: 'mode', modeId: subject.id, answers: data } }]}>
       <DoneSheet entity={entity} hue={look.hue} titleAs="h1"
         scene={look.sign ? <Sprout sign={look.sign} hue={look.hue} /> : undefined}
         label={<>Карточка сохранена · {date}</>} title={subject.name}
