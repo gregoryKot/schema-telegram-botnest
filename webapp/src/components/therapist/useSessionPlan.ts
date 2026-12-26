@@ -1,51 +1,48 @@
 import { useCallback, useState } from 'react';
 import { useAsyncData } from '../../hooks/useAsyncData';
-import { api, reportClientError, type UserId } from '../../api';
-import type { PlanItem, PlanStatus } from '../../../../shared/src/therapy/plan/planItem';
-import type { TherapyPath } from '../../../../shared/src/therapy/path/pathModel';
-import { currentPhaseIndex } from '../../../../shared/src/therapy/path/pathPlan';
-import { planWorkCandidates } from '../../../../shared/src/therapy/plan/planWork';
+import type { TherapyClientSummary } from '../../api';
+import type { PlanItem } from '../../../../shared/src/therapy/plan/planItem';
+import { buildPathView } from './plan/path/pathView';
+import { sheetItems } from './plan/session/sessionModel';
+import { sheetClock } from './plan/session/sheetClock';
+import { savePlanStatus } from './plan/planWrites';
+import { loadSessionPlan, reportSessionPlan, type SessionPlanData } from './sessionPlanLoad';
 
-export interface PlanWorkGroup { phaseId: number | null; name: string | null; current: boolean; items: PlanItem[] }
+/** Дела листа ближайшей сессии для «Новой заметки»; `selected` — отметки черновика, `reloadKey` — сигнал перечитать. */
+export function useSessionPlan(
+  client: TherapyClientSummary | null, notes: readonly { createdAt: string }[],
+  selected: number[], onChange: (ids: number[]) => void, reloadKey: string,
+) {
+  const clientId = client?.urlCode;
+  const fetcher = useCallback(
+    () => (clientId == null ? Promise.resolve(null) : loadSessionPlan(clientId)),
+    [clientId, reloadKey], // eslint-disable-line react-hooks/exhaustive-deps -- reloadKey: сигнал перечитать
+  );
+  const { data, reload } = useAsyncData<SessionPlanData | null>(fetcher, null, clientId);
+  const [reopened, setReopened] = useState<readonly number[]>([]); // снятые «сделано», пока список не перечитан
+  const [error, setError] = useState('');
 
-type PlanData = { items: PlanItem[]; path: TherapyPath | null; statuses: Record<number, PlanStatus> };
+  const view = data?.path ? buildPathView(data.path, [], []) : null;
+  const items = sheetItems(data?.items ?? [], sheetClock(client, notes), view?.rows[view.openIndex]?.phase.id ?? null);
+  const wasDone = (i: PlanItem) => i.status === 'done' && !reopened.includes(i.id);
+  const checked = (i: PlanItem) => wasDone(i) || selected.includes(i.id);
 
-/** Группы кандидатов «Из плана» (текущая фаза первой) и быстрая смена статуса; сбой загрузки — пустой список, блок скрыт. */
-export function useSessionPlan(clientId: UserId, reloadKey?: number) {
-  const fetcher = useCallback(async (): Promise<PlanData> => {
-    const path = api.getTherapyPath(clientId).then((r) => r.path, () => null);
-    try {
-      const [items, p] = await Promise.all([api.getTherapyPlan(clientId), path]);
-      return { items, path: p, statuses: {} };
-    } catch { return { items: [], path: null, statuses: {} }; }
-  }, [clientId, reloadKey]); // eslint-disable-line react-hooks/exhaustive-deps -- reloadKey: сигнал перечитать
-  const { data, setData } = useAsyncData<PlanData | null>(fetcher, null, clientId);
-  const [busyId, setBusyId] = useState<number | null>(null), [error, setError] = useState('');
-  const statuses = data?.statuses ?? {};
-  const phases = data?.path?.phases ?? [];
-  const current = phases[currentPhaseIndex(phases)];
-  const groups: PlanWorkGroup[] = [];
-  for (const item of planWorkCandidates(data?.items ?? [], current?.id ?? null, phases.map((p) => p.id))) {
-    const phase = phases.find((p) => p.id === item.phaseId);
-    const last = groups[groups.length - 1];
-    if (last && last.phaseId === (phase?.id ?? null)) last.items.push(item);
-    else groups.push({ phaseId: phase?.id ?? null, name: phase?.name ?? null, current: phase?.id === current?.id && !!phase, items: [item] });
-  }
-
-  /** Тап по уже выбранному статусу возвращает статус, с каким пункт пришёл. */
-  async function toggle(item: PlanItem, target: PlanStatus) {
-    const next = (statuses[item.id] ?? item.status) === target ? item.status : target;
-    setBusyId(item.id);
+  function toggle(item: PlanItem) {
+    const rest = selected.filter((id) => id !== item.id);
+    if (!wasDone(item)) return onChange(checked(item) ? rest : [...rest, item.id]);
+    onChange(rest);
     setError('');
-    try {
-      await api.updatePlanItem(item.id, { status: next });
-      setData((d) => d && { ...d, statuses: { ...d.statuses, [item.id]: next } });
-    } catch (e) {
-      setError('Не удалось сохранить статус пункта');
-      reportClientError({ message: 'session plan status save failed', section: 'therapist.sessionPlan', error: e });
-    } finally {
-      setBusyId(null);
-    }
+    setReopened((ids) => [...ids, item.id]);
+    savePlanStatus(item, 'active').catch((e: unknown) => {
+      setReopened((ids) => ids.filter((id) => id !== item.id));
+      setError('Не удалось снять отметку');
+      reportSessionPlan('session plan unmark failed', e);
+    });
   }
-  return { loading: data === null, groups, hasPath: !!data?.path, statuses, busyId, error, toggle };
+  return {
+    loading: clientId != null && data === null,
+    items, checked, toggle, error, reload,
+    // список не пришёл — отметки черновика не теряем: чужие id сервер отбросит
+    doneIds: data?.failed ? selected : items.filter(checked).map((i) => i.id),
+  };
 }
