@@ -49,8 +49,8 @@ function GuideReferenceLoaded({ texts, client: fixedClient, openAddress }: { tex
   const schemaGuides = useMemo(() => texts.buildSchemaDomainGuides(tr), [texts, tr]);
   const [tab, setTab] = useState<ReferenceTab>('modes');
   const [query, setQuery] = useState(''); const [schemaView, setSchemaView] = useState<SchemaView>('list');
-  const { client, scope } = useReferenceClient(fixedClient);
-  const { open, sheets, markCoping } = useReferenceSheets(texts, tr, client);
+  const { client, scope, leave } = useReferenceClient(fixedClient);
+  const { open, sheets, markCoping } = useReferenceSheets(texts, tr, client, { onLeaveSheet: leave });
   const tabs = REFERENCE_TABS.filter((t) => ref[t.id].length > 0);
   const body = useMemo(() => buildReferenceBody(texts, tr), [texts, tr]);
   const found = useMemo(() => searchReference(ref, query, body), [ref, query, body]);

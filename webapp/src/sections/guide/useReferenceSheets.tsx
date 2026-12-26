@@ -1,52 +1,33 @@
-import { useState } from 'react';
+import { useEffect } from 'react';
 import { api } from '../../api';
 import type { Guide } from '../../../../shared/src/therapy/conceptGraph/guideLoader';
 import type { Tr } from '../../../../shared/src/needs/types';
 import { useConceptGuide, type GuideOpenTrack } from '../../components/therapist/guide/useConceptGuide';
-import { GuideMarkContext } from '../../components/therapist/guide/marks/GuideSectionMark';
-import { PracticeNoteSheet } from '../../components/therapist/guide/PracticeNoteSheet';
 import type { GuideMarkClient } from '../../components/therapist/guide/marks/useClientGuideMarks';
 import type { ReferenceItem } from './guideReferenceModel';
-import { useListSheets } from './useListSheets';
+import { ReferenceSheet } from './ReferenceSheet';
 import { CABINET_GUIDE_SHEET_EVENTS } from '../../../../shared/src/share/analyticsCabinetGuide';
+
+const event = (kind: keyof typeof CABINET_GUIDE_SHEET_EVENTS) => () => api.trackEvent(CABINET_GUIDE_SHEET_EVENTS[kind]);
+const OWN_TRACK: GuideOpenTrack = { need: event('need'), concern: event('concern'), phase: event('phase'), note: event('note') };
 // Открытия листов из «Справочника» — свои события, не concept_guide_* схемы случая.
-const REFERENCE_TRACK: GuideOpenTrack = {
-  mode: () => api.trackEvent(CABINET_GUIDE_SHEET_EVENTS.mode),
-  schema: () => api.trackEvent(CABINET_GUIDE_SHEET_EVENTS.schema),
-  technique: () => api.trackEvent(CABINET_GUIDE_SHEET_EVENTS.technique),
-};
+const REFERENCE_TRACK: GuideOpenTrack = { mode: event('mode'), schema: event('schema'), technique: event('technique') };
 
 /**
- * Листы «Справочника»: `open` открывает лист строки списка, `sheets` — открытые листы. Режим, схема и техника —
+ * Листы «Справочника»: `open` открывает лист строки списка, `sheets` — открытые листы стопкой. Режим, схема и техника —
  * те же листы, что в схеме случая (useConceptGuide), без клиента, пока он не выбран («У клиентов»): без «Дать заданием» и истории;
- * «В план» — с выбором клиентов. Потребность, запрос, фаза (useListSheets) и раздел «Для терапевта» — свои листы.
+ * «В план» — с выбором клиентов. Потребность, запрос, фаза и раздел «Для терапевта» — ReferenceSheet.
+ * `onLeaveSheet` — сверху стал другой лист или листов не осталось: выбранный на прежнем листе клиент дальше не идёт.
  */
-export function useReferenceSheets(texts: Guide | null, tr: Tr, client?: GuideMarkClient, opts: { track?: GuideOpenTrack; onAdded?: () => void } = {}) {
-  const [noteId, setNoteId] = useState<string | null>(null);
-  const note = texts && noteId ? texts.practiceNotes(tr).find((n) => n.id === noteId) : undefined;
-  const list = useListSheets(texts, tr);
-  const openNote = (id: string) => {
-    api.trackEvent(CABINET_GUIDE_SHEET_EVENTS.note);
-    setNoteId(id);
-  };
+export function useReferenceSheets(
+  texts: Guide | null, tr: Tr, client?: GuideMarkClient, opts: { track?: GuideOpenTrack; onAdded?: () => void; onLeaveSheet?: () => void } = {},
+) {
   // plan и «Про клиента» без клиента: листы дают выбрать клиентов; лист «Для терапевта» — с тем же «Про клиента»
   const guide = useConceptGuide({
-    track: opts.track ?? REFERENCE_TRACK, plan: { clientId: client?.id, onAdded: opts.onAdded }, pickClient: !client, client,
-    onOpenConcern: (id) => list.open({ kind: 'concern', id, name: '' }), onOpenNote: openNote,
-    over: (onPlan) => note && <PracticeNoteSheet note={note} onPlan={onPlan} onClose={() => setNoteId(null)} />,
+    track: { ...OWN_TRACK, ...(opts.track ?? REFERENCE_TRACK) }, plan: { clientId: client?.id, onAdded: opts.onAdded }, pickClient: !client, client,
+    extra: (entry, on) => texts && <ReferenceSheet texts={texts} tr={tr} entry={entry} on={on} />,
   });
-  const open = (item: ReferenceItem) => {
-    if (list.open(item)) return;
-    if (item.kind === 'mode') guide.actions.onOpenMode(item.id);
-    else if (item.kind === 'schema') guide.actions.onOpenSchema(item.id);
-    else if (item.kind === 'technique') guide.actions.onOpenTechnique(item.id);
-    else openNote(item.id);
-  };
-  const sheets = (
-    <>
-      <GuideMarkContext.Provider value={guide.marking.ctx}>{list.under({ ...guide.actions, onOpenNote: openNote, onPlan: guide.planFrom })}</GuideMarkContext.Provider>
-      {guide.sheets}
-    </>
-  );
-  return { open, sheets, markCoping: guide.markCoping };
+  const { onLeaveSheet } = opts;
+  useEffect(() => { onLeaveSheet?.(); }, [guide.top, onLeaveSheet]);
+  return { open: (item: ReferenceItem) => guide.open({ kind: item.kind, id: item.id }), sheets: guide.sheets, markCoping: guide.markCoping };
 }

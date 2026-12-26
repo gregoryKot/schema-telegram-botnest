@@ -4,15 +4,15 @@ import { planFieldRule } from '../../../../../shared/src/therapy/plan/planRegist
 import { betweenRubricSeed, betweenSeed, channelSeed, interventionSeed, planDraft, pointLabel, seedFor, sessionSeed, techniqueDraft } from './guidePlan';
 
 describe('guidePlan — заготовка пункта плана из статьи справочника', () => {
-  it('направление «Как работать»: рубрика и поле — ключ направления, текст по предложениям', () => {
-    const seed = channelSeed('cognitive', 'Оценить риск [Арнтц, 5.1.1]. Потом — за и против.');
+  it('направление «Как работать»: рубрика и поле — ключ направления, по части на абзац-совет, пояснение и строки «—» при нём', () => {
+    const seed = channelSeed('cognitive', 'Оценить риск [Арнтц, 5.1.1]. Потом — за и против.\nСпросить о прошлом:\nчто помогало;\n— кто был рядом.');
     expect(seed).toMatchObject({ rubric: 'cognitive', field: 'cognitive', label: 'Когнитивные (через понимание)' });
-    expect(seed.parts).toEqual(['Оценить риск.', 'Потом — за и против.']);
+    expect(seed.parts).toEqual(['Оценить риск. Потом — за и против.', 'Спросить о прошлом:\nчто помогало;\n— кто был рядом.']);
   });
 
   it('метки книг не попадают в части пункта: ни скобок, ни двойных пробелов, ни висящей точки', () => {
     const seed = interventionSeed('Объяснить, как растут дети [Арнтц, табл. 6.1; Арнтц ПРЛ, гл. 9]. Ребёнок не виноват [Арнтц]  .');
-    expect(seed.parts).toEqual(['Объяснить, как растут дети.', 'Ребёнок не виноват.']);
+    expect(seed.parts).toEqual(['Объяснить, как растут дети. Ребёнок не виноват.']);
     for (const p of seed.parts) expect(p).not.toMatch(/\[|\]|\s{2}|\s\./);
   });
 
@@ -21,9 +21,9 @@ describe('guidePlan — заготовка пункта плана из стат
     expect(sessionSeed(techniques)).toMatchObject({ rubric: 'session', parts: ['Рескриптинг', 'Работа со стульями'] });
   });
 
-  it('«Между сессиями»: название первой частью, дальше пояснение; без пояснения — одно название', () => {
+  it('«Между сессиями»: одно задание — один пункт, пояснение под названием; без пояснения — одно название', () => {
     expect(betweenSeed({ kind: 'custom', title: 'Письмо себе', text: 'Написать письмо. Прочитать вслух.' }).parts)
-      .toEqual(['Письмо себе', 'Написать письмо.', 'Прочитать вслух.']);
+      .toEqual(['Письмо себе\nНаписать письмо. Прочитать вслух.']);
     expect(betweenSeed({ kind: 'task', type: 'mode_card' as never, title: 'Карточка режима' }).parts).toEqual(['Карточка режима']);
   });
 
@@ -35,7 +35,7 @@ describe('guidePlan — заготовка пункта плана из стат
   it('пункт «Что делать» схемы: рубрика по смыслу пункта, её можно сменить; адрес — раздел «Что делать»', () => {
     const seed = interventionSeed('Рескриптинг сцен ухода [Янг, гл. 7]. Сначала безопасное место.');
     expect(seed).toMatchObject({ rubric: 'experiential', field: 'interventions', label: 'Что делать', pickRubric: true });
-    expect(seed.parts).toEqual(['Рескриптинг сцен ухода.', 'Сначала безопасное место.']);
+    expect(seed.parts).toEqual(['Рескриптинг сцен ухода. Сначала безопасное место.']);
     expect(planDraft(seed, { kind: 'schema', id: 'abandonment' }).sourceAddress).toBe('schema:abandonment/interventions');
     expect(pointLabel('Рескриптинг сцен ухода [Янг, гл. 7]. Сначала безопасное место.')).toBe('Рескриптинг сцен ухода.');
   });
