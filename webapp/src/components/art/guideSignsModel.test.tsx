@@ -39,6 +39,8 @@ const NOTE_IDS = [
   'deliberate_practice',
   'frame_additions',
   'angry_client',
+  'silent_client',
+  'advice_seeking',
   'suicidal_thoughts',
   'romance_and_partner',
   'online_format',

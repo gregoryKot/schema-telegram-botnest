@@ -21,9 +21,12 @@
 .tk-ov .ds-textarea.tsd-area { field-sizing: content; }
 @supports not (field-sizing: content) { .tk-ov .ds-textarea.tsd-area { min-height: 14em; } }
 
-.ov-modes { display: flex; flex: none; gap: 22px; margin: 0; padding: 0; list-style: none; }
-.ov-modes li { width: 100px; }
-.ov-mode { display: flex; flex-direction: column; align-items: center; gap: 8px; width: 100%; margin: -4px 0; font-size: 0.875rem; line-height: 1.25; text-align: center; overflow-wrap: anywhere; }
+.ov-modes { display: flex; flex: none; gap: 0; margin: 0; padding: 0; list-style: none; }
+.ov-modes li { width: 128px; }
+.ov-mode { display: flex; flex-direction: column; align-items: center; gap: 8px; width: 100%; margin: -4px 0; padding: 4px 0; font-size: 0.875rem; line-height: 1.25; text-align: center; overflow-wrap: anywhere; }
+/* Соседние подписи не слипаются в одну строку; длинному слову — вся ширина. */
+.ov-mode-name { max-width: 116px; }
+.ov-mode-name.is-long { max-width: none; }
 .pp-paper.ov-mode-sign { display: grid; place-items: center; width: 76px; height: 76px; border-radius: 50%; }
 .ov-mode-sign .pp-art { width: 54px; height: auto; }
 
@@ -44,6 +47,7 @@
 .ov-t, .ov-quote, .ov-now-text { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; line-clamp: 4; overflow: hidden; overflow-wrap: anywhere; }
 .ov-t { font: 400 1.0625rem/1.45 var(--serif); }
 .ov-quote { margin-top: 10px; font: italic 400 1rem/1.45 var(--serif); color: var(--text-sub); -webkit-line-clamp: 3; line-clamp: 3; }
+.ov-quote:first-child { margin-top: 0; }
 .ov-spark { display: block; width: 120px; height: 34px; margin-bottom: 8px; }
 .ov-spark polyline { fill: none; stroke: var(--c-moss); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
 .ov-spark circle { fill: var(--c-moss); }
@@ -51,7 +55,10 @@
 
 .pp-paper.ov-now { display: flex; align-items: center; gap: 24px; width: 100%; padding: 30px 30px 32px; text-align: left; }
 .ov-now .pp-art { flex: none; width: 104px; height: auto; }
-.ov-now-text { margin: 0; font: 400 var(--fs-display)/1.25 var(--serif); }
+/* Высота строки 1.35: при меньшей обрезка по строкам срезает хвосты «у», «р». */
+.ov-now-text { margin: 0; font: 400 var(--fs-display)/1.35 var(--serif); }
+.ov-now.is-long .pp-art { width: 72px; }
+.ov-now.is-long .ov-now-text { font-size: 1.375rem; }
 
 /* Кнопки разделов. */
 .ov-more { display: flex; flex-wrap: wrap; gap: 8px 10px; padding-top: 4px; }
@@ -72,11 +79,12 @@
   .tk-ov { --tk-tab-top: 16px; }
   .ov-who { flex-direction: column; align-items: stretch; gap: 16px; }
   .ov-who-text { flex: none; }
-  .ov-req { font-size: 1.1875rem; }
+  .ov-req { font-size: 1.1875rem; -webkit-line-clamp: 2; line-clamp: 2; }
   .ov-memo-line { max-width: calc(100% + 4px); margin-top: -7px; font-size: var(--fs-small); }
-  .ov-modes { gap: 14px; }
+  .ov-modes { gap: 4px; }
   .ov-modes li { flex: 1 1 0; width: auto; min-width: 0; }
   .ov-mode { gap: 5px; font-size: 0.8125rem; }
+  .ov-mode-name.is-long { font-size: 0.75rem; }
   .pp-paper.ov-mode-sign { width: 56px; height: 56px; }
   .ov-mode-sign .pp-art { width: 40px; }
   .ov-seq { flex-direction: column; gap: 16px; }
@@ -86,10 +94,14 @@
   .ov-seq > li.is-now::after { top: 2px; left: -2px; }
   .ov-seq > li:only-child { max-width: none; padding-left: 0; }
   .ov-seq h2 { margin-bottom: 4px; }
-  .ov-t { font-size: var(--fs-body); line-height: 1.4; }
+  .ov-t { font-size: var(--fs-body); line-height: 1.4; -webkit-line-clamp: 2; line-clamp: 2; }
   .ov-quote { margin-top: 4px; font-size: 0.9375rem; }
   .ov-spark { width: 96px; height: 24px; margin-bottom: 2px; }
   .pp-paper.ov-now { gap: 14px; padding: 18px; }
   .ov-now .pp-art { width: 62px; }
   .ov-now-text { font-size: 1.3125rem; }
+  .ov-now.is-long .pp-art { width: 48px; }
+  .ov-now.is-long .ov-now-text { font-size: 1.125rem; }
+  .ov-more { display: grid; grid-template-columns: 1fr 1fr; }
+  .ov-invite { grid-column: 1 / -1; }
 }

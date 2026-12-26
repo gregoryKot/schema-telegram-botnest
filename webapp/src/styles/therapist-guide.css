@@ -112,6 +112,7 @@
 .pa-block { display: flex; flex-direction: column; gap: 10px; }
 .pa-set { border: 0; margin: 0; padding: 0; min-width: 0; }
 .pa-check { display: flex; align-items: flex-start; gap: 12px; min-height: 44px; padding: 10px 0; font-size: 1rem; line-height: 1.5; color: var(--text); cursor: pointer; }
+.pa-check > span { white-space: pre-line; }
 .pa-check + .pa-check { border-top: 1px solid var(--paper-sunk); }
 .pa-check > input { flex: none; width: 20px; height: 20px; margin: 2px 0 0; accent-color: var(--accent); }
 /* Черновик пути из концептуализации: строка «галочка — что и откуда — открыть в справочнике». */
