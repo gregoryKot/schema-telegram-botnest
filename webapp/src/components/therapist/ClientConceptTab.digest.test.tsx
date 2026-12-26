@@ -158,6 +158,15 @@ describe('ClientConceptTab: «Бланк случая»', () => {
     expect(within(section('Триггеры')).getByText('Письмо от начальника')).toBeTruthy();
   });
 
+  it('«Схемы» и «Режимы» из ряда открывают выбор, фокус переходит в него', async () => {
+    await openTab(concept({ schemaIds: [], modeIds: [], modeLinks: [], schemaLinks: [] }));
+    for (const [add, picker] of [['Схемы', 'Все схемы'], ['Режимы', 'Все режимы']]) {
+      fireEvent.click(screen.getByRole('button', { name: `Добавить: ${add}` }));
+      expect(document.activeElement).toBe(within(section(add)).getByRole('region', { name: picker }));
+      expect(adds()).not.toContain(`+ ${add}`);
+    }
+  });
+
   it('открыли и ничего не написали: «Готово» возвращает раздел в ряд', async () => {
     await openTab(concept());
     fireEvent.click(screen.getByRole('button', { name: 'Добавить: Ранний опыт' }));

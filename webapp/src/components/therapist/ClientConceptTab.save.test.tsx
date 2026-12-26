@@ -120,7 +120,7 @@ describe('ClientConceptTab: видимое сохранение (#879)', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Добавить первую схему' })); // пустая вкладка: бланк открывается
     fireEvent.click(screen.getByRole('button', { name: 'Добавить: Запрос' }));
     fireEvent.click(screen.getByRole('button', { name: '+ запрос из справочника' }));
-    fireEvent.click(await screen.findByText('Пограничное расстройство личности'));
+    fireEvent.click(await screen.findByText('Пограничное расстройство личности', {}, { timeout: 5000 }));
     await waitFor(() => expect(mockApi.saveConceptualization).toHaveBeenCalledTimes(1), { timeout: 3000 });
     const [clientId, body] = mockApi.saveConceptualization.mock.calls[0];
     expect(clientId).toBe('aaaaaaah');

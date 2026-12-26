@@ -39,7 +39,7 @@ export function ConceptBlank({ detail, records, onOpen, notes, picker: pickerAtS
   const hasModes = sheets.some((s) => s.items.length > 0);
   const request = shown('currentProblems') || detail.activeConcernIds.length > 0 || editing.has('concern');
   const picked = (kind: RecordKind) => picker === kind && <ConceptPicker kind={kind} detail={detail} onDone={() => setPicker(null)} />;
-  const add = (kind: RecordKind, label: string) => <button type="button" className="ds-link tcp-add tcp-blank-more" onClick={() => setPicker(kind)}>{label}</button>;
+  const add = (kind: RecordKind, label: string) => <button type="button" className="ds-link tcp-add tcp-blank-act" onClick={() => setPicker(kind)}>{label}</button>;
   return (
     <>
     <ConceptBlankAdds items={[

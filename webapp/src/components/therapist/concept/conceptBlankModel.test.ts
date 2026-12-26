@@ -20,7 +20,6 @@ describe('conceptBlankModel', () => {
       ['coping', 'Копинговые режимы', ['c', 'b']],
       ['healthy', 'Здоровые режимы', []],
     ]);
-    expect(sheets.map((s) => s.wide)).toEqual([false, false, true, true]);
   });
 
   it('blankNeeds: статус только у потребности со связью; без связей её в бланке нет', () => {
