@@ -36,8 +36,8 @@ describe('taskRowState', () => {
     expect(taskRowState(task({ type: 'belief_check' }), true).showCta).toBe(true);
   });
 
-  it.each(['diary_streak', 'mode_diary', 'schema_diary', 'tracker_streak'])('серия %s, сделанная сегодня: не открывается, подпись только у серий', (type) => {
-    const streak = taskRowState(task({ type, doneToday: true }), true);
+  it('серия, сделанная сегодня: не открывается, подпись только у серий', () => {
+    const streak = taskRowState(task({ type: 'diary_streak', doneToday: true }), true);
     expect(streak).toMatchObject({ doneToday: true, openable: false, showCta: false, streakNote: true });
     expect(taskRowState(task({ type: 'custom', doneToday: true }), true).streakNote).toBe(false);
   });

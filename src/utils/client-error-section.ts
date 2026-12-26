@@ -34,7 +34,7 @@ const KNOWN: Readonly<Record<string, ClientErrorSection>> = {
   'today.tasks': 'today', // webapp/src/sections/today/useTaskActions.ts
   'practice.tasks': 'practice', // webapp/src/sections/PracticeSection.tsx (useTaskActions)
   Сегодня: 'today', // старые клиенты
-  Дневник: 'diary', // webapp/src/components/AppShell.tsx
+  Дневник: 'diary', // webapp/src/components/AppShell.tsx, DiariesOverlay.tsx
   Паттерны: 'schemas', // webapp/src (раздел «Паттерны»)
   Практика: 'practice', // webapp/src/components/AppShell.tsx
   Практики: 'practice', // старые клиенты
