@@ -582,10 +582,10 @@ a { color: inherit; text-decoration: none; }
   --tk-max: 1440px; --tk-gutter: clamp(20px, 4vw, 48px);
   --tk-center: max(0px, (100vw - var(--sidebar-w) - var(--tk-max)) / 2);
 }
-/* Кабинет терапевта: колонка прижата к меню, потолок растёт с окном (пустота — только справа; --tk-end — правый отступ шапки).
-   База --tk-* на .main — для клиентских страниц (client-frame.css): у них 1440 по центру. */
+/* Кабинет терапевта: одна колонка на все экраны, по центру места справа от меню (--tk-center — с .main, решение владельца);
+   потолок растёт с окном, --tk-end — правый отступ шапки. */
 /* Верхней строки в кабинете нет (поиск — в боковом меню, SidebarSearch): холст — единственная строка сетки. */
-.main--cabinet { grid-template-rows: 1fr; --tk-max: clamp(1440px, 76vw, 1760px); --tk-center: 0px; --tk-end: max(0px, calc(100vw - var(--sidebar-w) - var(--tk-max))); }
+.main--cabinet { grid-template-rows: 1fr; --tk-max: clamp(1440px, 76vw, 1760px); --tk-end: var(--tk-center); }
 
 .topbar {
   height: 56px;
