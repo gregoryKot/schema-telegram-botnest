@@ -37,7 +37,7 @@ export function useTodayTaskLayer(screens: TaskScreens, { refreshKey, onOpenTrac
   const layers = (
     <>
       <TaskExerciseHost open={launcher.open} run={launcher.run} onSaveFailed={launcher.saveFailed} onComplete={launcher.complete}
-        onBack={() => { launcher.close(); reload(); reloadDiaries(); }} onOpenTracker={onOpenTracker} onOpenExercise={launcher.openExercise} />
+        onBack={() => { launcher.close(); reload(); reloadDiaries(); }} onOpenTracker={onOpenTracker} onOpenExercise={launcher.openExercise} backLabel="Назад" />
       {allTasks && (
         <Suspense fallback={null}>
           <TasksHub onClose={() => { setAllTasks(false); reload(); }} onTasksChanged={reload}

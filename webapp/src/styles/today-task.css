@@ -7,10 +7,9 @@
 .tk-label { padding-right: 56px; font: 600 0.8125rem/1.3 var(--sans); letter-spacing: .02em; }
 .tk-card > .pp-art { position: absolute; top: 13px; right: 8px; width: 60px; height: auto; }
 .tk-title {
-  margin: 12px 0 0; font: 400 1.75rem/1.18 var(--serif); text-wrap: balance; overflow-wrap: break-word;
-  display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
+  margin: 12px 0 0; font: 400 1.75rem/1.18 var(--serif); text-wrap: balance; --clamp: 3;
 }
-.tk-meta { margin: 8px 0 0; font: 500 0.875rem/1.3 var(--sans); color: var(--text-sub); }
+.tk-meta { margin: 8px 0 0; font: 500 0.875rem/1.3 var(--sans); color: var(--text-sub); white-space: pre-line; }
 .tk-card > .pa-alert { margin-top: 12px; }
 .tk-card .tk-go { width: 100%; margin-top: 16px; }
 .tk-done {
@@ -43,6 +42,7 @@
 @media (max-width: 767px), (pointer: coarse) and (max-height: 500px) {
   .ct-page .ct-home.ct-home--task { gap: calc(8px + var(--fit-size) * .0333); }
   .tk-card { padding-top: calc(12px + var(--fit-size) * .05); }
+  .tk-card > .pp-art { top: calc(8px + var(--fit-size) * .0417); width: calc(42px + var(--fit-size) * .15); }
   .tk-title { margin-top: calc(6px + var(--fit-size) * .05); font-size: calc(1.375rem + var(--fit-size) * .05); }
   .tk-meta { margin-top: calc(4px + var(--fit-size) * .0333); }
   .tk-card .tk-go, .tk-done { margin-top: calc(10px + var(--fit-size) * .05); }

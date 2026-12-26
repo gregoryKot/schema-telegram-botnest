@@ -39,6 +39,13 @@ describe('pickTodayTask', () => {
   });
 });
 
+describe('подпись своего задания', () => {
+  it('поясняет кнопку «Готово»; срок — строкой выше, если он есть', () => {
+    expect(todayTaskMeta(task(1, { type: 'custom' }), '2026-12-25')).toBe('Отметить, когда сделано');
+    expect(todayTaskMeta(task(1, { type: 'custom', dueDate: '2026-12-29' }), '2026-12-25').split('\n')).toHaveLength(2);
+  });
+});
+
 describe('todayTaskMeta', () => {
   it('срок — календарный день с днём недели', () => {
     expect(todayTaskMeta(task(1, { dueDate: '2026-12-29' }), '2026-12-26')).toMatch(/^до вторника, 29 декабря/);

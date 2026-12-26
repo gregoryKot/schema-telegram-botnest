@@ -5,13 +5,14 @@ import { render, screen, fireEvent, cleanup, act } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom';
 import { AddressFormContext } from '../../utils/addressForm';
 import { TodaySection } from '../TodaySection';
-import { MARKED_MS } from './useTodayTask';
+import { MARKED_MS, useTodayTask } from './useTodayTask';
 import { WHY_SEEN_KEY } from './whySeen';
 import { plain } from '../../test-support/plainText';
 
 vi.mock('../../api', () => ({
   api: {
     getTasks: vi.fn(), getTaskHistory: vi.fn(), completeTask: vi.fn(), createTask: vi.fn(), trackEvent: vi.fn(),
+    getRemovableTaskIds: vi.fn(), createFlashcard: vi.fn().mockResolvedValue({}),
     updateSettings: vi.fn().mockResolvedValue(undefined), getFlashcards: vi.fn().mockResolvedValue([]),
     getSchemaNotes: vi.fn().mockResolvedValue([]), getModeNotes: vi.fn().mockResolvedValue([]),
     getSchemaDiary: vi.fn().mockResolvedValue([]), getModeDiary: vi.fn().mockResolvedValue([]),
@@ -43,6 +44,7 @@ beforeEach(() => {
   localStorage.clear();
   localStorage.setItem(WHY_SEEN_KEY, '1');
   mockApi.getTaskHistory.mockResolvedValue([]);
+  mockApi.getRemovableTaskIds.mockResolvedValue([]);
   mockApi.completeTask.mockResolvedValue({ ok: true });
 });
 afterEach(() => { cleanup(); vi.useRealTimers(); });
@@ -56,6 +58,28 @@ describe('«Сегодня» с заданием терапевта', () => {
     expect(await screen.findByText('Уязвимый Ребёнок')).toBeTruthy();
     expect(screen.getAllByText('Письмо 1').length).toBeGreaterThan(1);
     expect(mockApi.trackEvent).toHaveBeenCalledWith('home_tile', { tile: 'task' });
+  });
+
+  it('сохранённое задание уходит с карточки, даже если список не перечитался', async () => {
+    mockApi.getTasks.mockResolvedValueOnce([task(1, { type: 'belief_check' }), task(2)]).mockRejectedValue(new Error('503'));
+    let launch: { complete: () => void } | null = null;
+    function Probe() {
+      const todo = useTodayTask(0, { onOpenTracker: vi.fn(), onOpenChildhoodWheel: vi.fn() });
+      launch = todo.launcher;
+      return <button onClick={() => todo.task && todo.start(todo.task)}>{todo.task?.text ?? 'пусто'}</button>;
+    }
+    render(<Probe />);
+    fireEvent.click(await screen.findByText('Письмо 1'));
+    await act(async () => { launch!.complete(); });
+    expect(await screen.findByText('Письмо 2')).toBeTruthy();
+  });
+
+  it('задание терапевта, с которым связи больше нет, карточку не занимает', async () => {
+    mockApi.getTasks.mockResolvedValue([task(1)]);
+    mockApi.getRemovableTaskIds.mockResolvedValue([1]);
+    renderToday();
+    await act(async () => {});
+    expect(screen.queryByRole('region', { name: 'Задание от терапевта' })).toBeNull();
   });
 
   it('серия трекера уходит в трекер вместе с заданием', async () => {

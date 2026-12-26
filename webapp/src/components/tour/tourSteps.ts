@@ -10,12 +10,13 @@ export interface TourStep {
   text: string;
 }
 
-export const buildTourSteps = (tr: Tr): TourStep[] => [
+/** onTask — над плитками карточка задания терапевта: начать — с неё, а трекер — дальше. */
+export const buildTourSteps = (tr: Tr, onTask = false): TourStep[] => [
   {
     id: 'tracker',
     target: '[data-tour="tracker"]',
     title: 'Трекер',
-    text: tr('Начни отсюда: минута в день — как ты сейчас по пяти потребностям.',
+    text: onTask ? tr('Минута в день — как ты сейчас по пяти потребностям.', 'Минута в день — как вы сейчас по пяти потребностям.') : tr('Начни отсюда: минута в день — как ты сейчас по пяти потребностям.',
       'Начните отсюда: минута в день — как вы сейчас по пяти потребностям.'),
   },
   {

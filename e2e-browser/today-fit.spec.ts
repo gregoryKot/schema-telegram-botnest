@@ -125,28 +125,38 @@ for (const phone of PHONES) {
     await page.setViewportSize({ width: phone.width, height: phone.height });
     await page.goto('/today');
     await expect(page.getByText(/^запись /)).toBeVisible();
-    await expect(page.getByRole('button', { name: 'Ещё 2 задания →' })).toBeVisible();
+    await expect(
+      page.getByRole('button', { name: 'Ещё 2 задания →' }),
+    ).toBeVisible();
     await page.addStyleTag({
       content: `:root { --safe-top: ${phone.top}px !important; --safe-bottom: ${phone.bottom}px !important; }`,
     });
     await page.evaluate(() => document.fonts.ready);
 
     const m = await page.evaluate(() => {
-      const box = (s: string) => document.querySelector(s)!.getBoundingClientRect();
+      const box = (s: string) =>
+        document.querySelector(s)!.getBoundingClientRect();
       return {
         scroll: document.documentElement.scrollHeight,
         viewport: window.innerHeight,
         tilesBottom: box('.pp-squares').bottom,
         startBottom: box('.tk-go').bottom,
         navTop: box('.mobile-nav').top,
-        targets: ['.tk-go', '.tk-all', '.ct-main', '.pp-square'].map(
-          (s) => box(s).height,
-        ),
+        targets: [
+          '.clamp-more',
+          '.tk-go',
+          '.tk-all',
+          '.ct-main',
+          '.pp-square',
+        ].map((s) => box(s).height),
       };
     });
     expect(m.scroll, 'появилась прокрутка').toBeLessThanOrEqual(m.viewport);
-    expect(m.tilesBottom, 'низ плиток ушёл под панель').toBeLessThanOrEqual(m.navTop);
+    expect(m.tilesBottom, 'низ плиток ушёл под панель').toBeLessThanOrEqual(
+      m.navTop,
+    );
     expect(m.startBottom, '«Начать» не видна').toBeLessThanOrEqual(m.navTop);
-    for (const h of m.targets) expect(h, 'тап-цель меньше 44').toBeGreaterThanOrEqual(44);
+    for (const h of m.targets)
+      expect(h, 'тап-цель меньше 44').toBeGreaterThanOrEqual(44);
   });
 }

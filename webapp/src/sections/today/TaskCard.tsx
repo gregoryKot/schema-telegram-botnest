@@ -1,5 +1,6 @@
 import type { UserTask } from '../../api';
 import { Sheets } from '../../components/art/PaperArt';
+import { ClampText } from '../../components/ClampText';
 import { Skeleton } from '../../components/Skeleton';
 import { GlyphCheck } from '../../components/exercises/ExGlyphs';
 import { hueStyle } from '../../lib/tone';
@@ -34,7 +35,7 @@ export function TaskCard({ task, more, busy, done, failed, onStart, onAll }: Pro
     <section className="tk-card pp-paper" style={PAPER} aria-label="Задание от терапевта">
       <span className="tk-label">Задание от терапевта</span>
       <Sheets />
-      <h2 className="tk-title">{glueSpaces(taskTitleText(task, tr))}</h2>
+      <ClampText key={task.id} as="h2" className="tk-title">{glueSpaces(taskTitleText(task, tr))}</ClampText>
       {meta && <p className="tk-meta">{meta}</p>}
       {failed && <TaskSaveError />}
       {done

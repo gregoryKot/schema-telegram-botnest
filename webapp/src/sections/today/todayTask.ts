@@ -10,9 +10,9 @@ const byUrgency = (a: UserTask, b: UserTask) =>
   (a.dueDate?.slice(0, 10) ?? '9999').localeCompare(b.dueDate?.slice(0, 10) ?? '9999')
   || a.createdAt.localeCompare(b.createdAt) || a.id - b.id;
 
-// «Сделано сегодня» — серия ждёт завтра; 'none' — ни открыть, ни закрыть.
-export const pickTodayTask = (tasks: readonly UserTask[]): UserTask | null =>
-  tasks.filter(t => t.assignedBy !== null && t.done === null && !t.doneToday && taskRoute(t).kind !== 'none')
+// «Сделано сегодня» — серия ждёт завтра; 'none' — ни открыть, ни закрыть; former — от терапевта, с которым связи больше нет.
+export const pickTodayTask = (tasks: readonly UserTask[], former: ReadonlySet<number> = new Set()): UserTask | null =>
+  tasks.filter(t => t.assignedBy !== null && !former.has(t.id) && t.done === null && !t.doneToday && taskRoute(t).kind !== 'none')
     .sort(byUrgency)[0] ?? null;
 
 /** Остальные задания терапевта, которые человек увидит в списке. */
@@ -23,8 +23,12 @@ const WEEKDAY_GENITIVE = ['воскресенья', 'понедельника', 
 
 /** Подпись под названием: у серии — прогресс, иначе срок; прошедший назван прямо. */
 export function todayTaskMeta(task: UserTask, today: string): string {
+  if (taskRoute(task).kind === 'self') return [dueText(task, today), 'Отметить, когда сделано'].filter(Boolean).join('\n');
   const progress = taskProgressLabel(task);
-  if (progress) return progress;
+  return progress ?? dueText(task, today);
+}
+
+function dueText(task: UserTask, today: string): string {
   if (!task.dueDate) return '';
   const day = task.dueDate.slice(0, 10);
   const weekday = WEEKDAY_GENITIVE[new Date(`${day}T00:00:00Z`).getUTCDay()];

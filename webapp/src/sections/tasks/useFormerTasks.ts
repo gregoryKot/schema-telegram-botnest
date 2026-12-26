@@ -11,12 +11,13 @@ let inflight: Promise<number[]> | null = null;
 export function useFormerTasks() {
   const fetcher = useCallback(() => (inflight ??= Promise.resolve().then(() => api.getRemovableTaskIds()).finally(() => { inflight = null; }))
     .catch((e: unknown) => { reportClientError({ message: 'former tasks load failed', section: 'tasks.former', error: e }); throw e; }), []);
-  const { data, reload } = useAsyncData<number[]>(fetcher, []);
+  const { data, reload, failed } = useAsyncData<number[] | null>(fetcher, null);
   const ids: ReadonlySet<number> = useMemo(() => new Set(Array.isArray(data) ? data : []), [data]);
   useTasksChanged(() => void reload());
   const remove = useCallback(
     (id: number) => api.removeFormerTherapistTask(id).then(notifyTasksChanged),
     [],
   );
-  return { ids, remove };
+  // ready — ответ пришёл (или отказ): до него о бывших заданиях ничего не известно.
+  return { ids, ready: data !== null || failed, remove };
 }
