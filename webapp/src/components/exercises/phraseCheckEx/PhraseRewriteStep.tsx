@@ -3,6 +3,7 @@
 // «Тёплые слова». Вид (b18) — разговор: вердикт листом со знаком голоса (PhraseVerdict), исходная фраза
 // репликой «Было» (переписывали по памяти), поле «стало» — лист с тенью мха. При «самокоррекции» поле
 // свёрнуто под тихую ссылку: экран не спорит с собственным «Можно сохранить как есть».
+import { buildPhraseRewriteHint, PHRASE_REWRITE } from '../exerciseTexts';
 import { useState } from 'react';
 import { GlyphCheck } from '../ExScreen';
 import { detectCrisisAny } from '../../../utils/crisisMarkers';
@@ -17,8 +18,6 @@ import { buildVerdict } from '../../../../../shared/src/phraseCheck/verdict';
 import type { PhraseMarkId } from '../../../../../shared/src/phraseCheck/criteria';
 import { LimitedTextarea } from '../../../../../shared/src/components/LimitedTextarea';
 import { EXERCISE_TEXT_MAX } from '../../../../../shared/src/limits/textLimits';
-
-const ASK_REWRITE = 'Как сказать то же самое иначе?';
 
 export function PhraseRewriteStep({
   phrase,
@@ -52,14 +51,11 @@ export function PhraseRewriteStep({
       <PhraseSaid label="Было" text={phrase} />
 
       <div className="ex2-prompt-label ex2-prompt-label--sm">
-        {verdict.suggestRewrite ? ASK_REWRITE : 'Можно сохранить как есть'}
+        {verdict.suggestRewrite ? PHRASE_REWRITE : 'Можно сохранить как есть'}
       </div>
       <p className="ex2-prompt-hint">
         {verdict.suggestRewrite
-          ? tr(
-              'Скажи то же самое голосом, который помогает: что случилось (факт), на что это влияет, что делаешь дальше.',
-              'Скажите то же самое голосом, который помогает: что случилось (факт), на что это влияет, что делаете дальше.',
-            )
+          ? buildPhraseRewriteHint(tr)
           : 'Фраза уже звучит как забота о себе — можно оставить её образцом.'}
       </p>
 
@@ -81,7 +77,7 @@ export function PhraseRewriteStep({
           <PhraseWarmToggle rewrite={rewrite} checked={inWarmWords} onChange={setInWarmWords} />
         </div>
       ) : (
-        <button type="button" className="ds-link pa-quiet ex2-open" onClick={() => setOpen(true)}>{ASK_REWRITE}</button>
+        <button type="button" className="ds-link pa-quiet ex2-open" onClick={() => setOpen(true)}>{PHRASE_REWRITE}</button>
       )}
 
       {saveError && (

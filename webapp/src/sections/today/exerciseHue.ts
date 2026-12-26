@@ -1,6 +1,5 @@
-// Бумага силуэта упражнения (ExScreenSkeleton), пока грузится его чанк: тот же оттенок, что у
-// листа-героя упражнения (ENTITY_LOOK), — картинка «уже на месте», а не серый лист, который потом
-// перекрашивается. Карточки схемы и режима без выбора открываются листом своей семьи (глина, небо).
+// Бумага силуэта упражнения, пока грузится чанк, — тот же оттенок, что у листа-героя (ENTITY_LOOK).
+// Карточки схемы и режима без выбора — листом своей семьи (глина, небо).
 import { ENTITY_LOOK, type EntityId } from '../../../../shared/src/theme/entityLook';
 import type { OpenExercise } from './useTaskLauncher';
 
@@ -14,6 +13,7 @@ const ENTITY_OF: Record<OpenExercise['ex'], EntityId> = {
   phrase: 'phrase_check',
   flashcard: 'sos',
   ysq: 'ysq',
+  diary: 'diary',
 };
 
 export function exerciseHue(open: OpenExercise): number {

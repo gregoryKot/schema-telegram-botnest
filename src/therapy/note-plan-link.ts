@@ -1,57 +1,62 @@
 import { PrismaService } from '../prisma/prisma.service';
 import { requireAffected } from '../utils/require-affected';
+import { handOverPlanMarks } from './note-plan-handover';
 
-type Tx = Pick<PrismaService, 'therapistNote' | 'therapyPlanItem'>;
-
-/** Удаление записи сессии: пункт, который записи перевели в «в работе», возвращается в «planned»,
- * когда удалена последняя живая запись с ним; до того память о переводе переходит к живым записям. */
+/** Удаление записи сессии: сделанное ею снова открыто, взятое из «намечено» возвращается туда,
+ * созданное из техники удаляется, пока не выдано заданием; отмеченные другими записями остаются. */
 export async function deleteNoteRevertingPlan(
   prisma: PrismaService,
   therapistId: bigint,
   note: { id: number; clientId: bigint },
 ): Promise<void> {
-  await prisma.$transaction(async (tx: Tx) => {
+  await prisma.$transaction(async (tx) => {
     const row = await tx.therapistNote.findFirst({
       where: { id: note.id, therapistId },
-      select: { activatedPlanItemIds: true },
+      select: {
+        activatedPlanItemIds: true,
+        createdPlanItemIds: true,
+        completedPlanItemIds: true,
+      },
     });
     await requireAffected(
       tx.therapistNote.deleteMany({ where: { id: note.id, therapistId } }),
     );
-    const ids = row?.activatedPlanItemIds ?? [];
-    if (ids.length === 0) return;
-    const others = await tx.therapistNote.findMany({
-      where: {
-        therapistId,
-        clientId: note.clientId,
-        planItemIds: { hasSome: ids },
-      },
-      select: { id: true, planItemIds: true, activatedPlanItemIds: true },
+    const activated = row?.activatedPlanItemIds ?? [];
+    const created = row?.createdPlanItemIds ?? [];
+    const completed = row?.completedPlanItemIds ?? [];
+    if (activated.length + created.length + completed.length === 0) return;
+    const pair = { therapistId, clientId: note.clientId };
+    const { marked, done } = await handOverPlanMarks(tx, pair, {
+      id: note.id,
+      activated,
+      created,
+      completed,
     });
-    for (const o of others) {
-      const inherit = ids.filter(
-        (id) =>
-          o.planItemIds.includes(id) && !o.activatedPlanItemIds.includes(id),
-      );
-      if (inherit.length > 0)
-        await tx.therapistNote.update({
-          where: { id: o.id },
-          data: {
-            activatedPlanItemIds: [...o.activatedPlanItemIds, ...inherit],
-          },
-        });
-    }
-    const marked = new Set(others.flatMap((o) => o.planItemIds));
-    const back = ids.filter((id) => !marked.has(id));
-    if (back.length === 0) return;
-    await tx.therapyPlanItem.updateMany({
-      where: {
-        id: { in: back },
-        therapistId,
-        clientId: note.clientId,
-        status: 'active',
-      },
-      data: { status: 'planned' },
-    });
+    const free = (ids: number[]) => ids.filter((id) => !marked.has(id));
+    const back = async (ids: number[], from: string, to: string) => {
+      if (ids.length === 0) return;
+      await tx.therapyPlanItem.updateMany({
+        where: { id: { in: ids }, ...pair, status: from },
+        data: { status: to },
+      });
+    };
+    const reopened = completed.filter((id) => !done.has(id));
+    const planned = free(reopened).filter((id) => activated.includes(id));
+    await back(planned, 'done', 'planned');
+    await back(
+      reopened.filter((id) => !planned.includes(id)),
+      'done',
+      'active',
+    );
+    await back(free(activated), 'active', 'planned');
+    if (free(created).length > 0)
+      await tx.therapyPlanItem.deleteMany({
+        where: {
+          id: { in: free(created) },
+          ...pair,
+          status: { in: ['active', 'done'] },
+          taskId: null,
+        },
+      });
   });
 }

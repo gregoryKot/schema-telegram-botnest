@@ -21,6 +21,7 @@ import {
   unlinkedMentions,
   type MentionSource,
 } from './mentions';
+import { SCHEMA_NAME_VARIANTS } from './schemaNameVariants.test-helpers';
 
 const tr: Tr = (t) => t;
 
@@ -36,14 +37,39 @@ describe('unlinkedMentions', () => {
   });
 });
 
+describe('SCHEMA_NAME_VARIANTS', () => {
+  const found = (text: string, linked: string[] = []) =>
+    unlinkedMentions([{ key: 'mode:x', text, linked }], SCHEMA_NAME_VARIANTS);
+
+  it('узнаёт другие переводы названий в косвенных падежах', () => {
+    expect(found('При Эмоциональной депривированности.')).toEqual([
+      'mode:x→emotional_deprivation',
+    ]);
+    expect(found('При Запутанности.')).toEqual(['mode:x→enmeshment']);
+    expect(found('При Подавлении эмоций и подавленности эмоций.')).toEqual([
+      'mode:x→emotional_inhibition|emotion_inhibition_fear',
+    ]);
+    expect(found('При Пунитивности.')).toEqual([
+      'mode:x→punitiveness_self|punitiveness_others',
+    ]);
+  });
+
+  it('вариант на пару схем закрывается любой из них', () => {
+    expect(found('При Пунитивности.', ['punitiveness_others'])).toEqual([]);
+    expect(found('Подавление эмоций.', ['emotion_inhibition_fear'])).toEqual(
+      [],
+    );
+  });
+});
+
 describe('названия в текстах записей стоят и в полях связей', () => {
   // Здоровые режимы и Хищник (theory в MODES_WITHOUT_SCHEMA) — не следствие схемы: их не ищут.
   const sick = (id: string) => MODES_WITHOUT_SCHEMA[id]?.kind !== 'theory';
   const modes = ALL_MODES.filter((m) => sick(m.id));
-  const schemas = ALL_SCHEMAS.map((s) => ({
-    id: s.id,
-    name: schemaSearchName(s.name),
-  }));
+  const schemas = [
+    ...ALL_SCHEMAS.map((s) => ({ id: s.id, name: schemaSearchName(s.name) })),
+    ...SCHEMA_NAME_VARIANTS,
+  ];
   const techniques = buildTechniqueGuides(tr)
     .filter((t) => t.name.length >= 12)
     .map((t) => ({ id: t.id, name: t.name }));

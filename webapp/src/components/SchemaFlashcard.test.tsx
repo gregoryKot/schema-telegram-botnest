@@ -44,6 +44,12 @@ afterEach(() => {
 });
 
 describe('SchemaFlashcard — первый экран (C-К1)', () => {
+  it('из задания — сразу к шагам, без вступления', () => {
+    render(<MemoryRouter><SchemaFlashcard onClose={vi.fn()} fromTask /></MemoryRouter>);
+    expect(screen.getByText('Уязвимый Ребёнок')).toBeTruthy();
+    expect(screen.queryByText(/разобраться →/)).toBeNull();
+  });
+
   it('телефоны доверия видны сразу, без раскрытия: обе линии с tel-ссылками', () => {
     render(<MemoryRouter><SchemaFlashcard onClose={vi.fn()} /></MemoryRouter>);
     expect(screen.getByText(CRISIS_HOTLINE_DISPLAY).getAttribute('href')).toBe('tel:88001004994');

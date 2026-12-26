@@ -15,6 +15,8 @@ interface Opts {
   card?: Record<string, unknown> | null;
   target?: Record<string, unknown> | null;
   offlineConc?: { id: number; updatedAt: Date } | null;
+  offlineFull?: { id: number; updatedAt: Date; data?: unknown } | null;
+  existingFull?: { id: number; updatedAt: Date; data?: unknown } | null;
   existingConc?: { id: number; updatedAt: Date } | null;
   accountPath?: { id: number } | null;
 }
@@ -85,6 +87,15 @@ function make(o: Opts) {
       findFirst: conc,
       update: rec('conc.update'),
       delete: rec('conc.delete'),
+    },
+    fullConcept: {
+      findFirst: jest.fn(async (args: { where: { clientId: bigint } }) =>
+        args.where.clientId === -7n
+          ? (o.offlineFull ?? null)
+          : (o.existingFull ?? null),
+      ),
+      update: rec('full.update'),
+      delete: rec('full.delete'),
     },
   };
   const prisma = {
@@ -194,6 +205,43 @@ describe('attachOfflineCard', () => {
     expect(tx.clientConceptualization.update).not.toHaveBeenCalled();
   });
 
+  it('полная концептуализация: остаётся новее, карточная переезжает на аккаунт', async () => {
+    const { tx, prisma } = make({
+      offlineFull: { id: 3, updatedAt: recent, data: {} },
+      existingFull: { id: 4, updatedAt: old, data: {} },
+    });
+    await attachOfflineCard(prisma, TH, CLIENT, 7);
+    expect(tx.fullConcept.delete).toHaveBeenCalledWith({ where: { id: 4 } });
+    expect(tx.fullConcept.update).toHaveBeenCalledWith({
+      where: { id: 3 },
+      data: { clientId: CLIENT },
+    });
+    expect(tx.clientConceptualization.update).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ['карточка новее', recent, old, 3, 4],
+    ['аккаунт новее', old, recent, 4, 3],
+  ])(
+    'полная концептуализация, %s: главы проигравшего уходят победителю',
+    async (_n, off, ex, winner, loser) => {
+      const chapter = (id: number) =>
+        id === 3 ? { person: { age: '3' } } : { roots: { childhood: '4' } };
+      const { tx, prisma } = make({
+        offlineFull: { id: 3, updatedAt: off, data: chapter(3) },
+        existingFull: { id: 4, updatedAt: ex, data: chapter(4) },
+      });
+      await attachOfflineCard(prisma, TH, CLIENT, 7);
+      expect(tx.fullConcept.update).toHaveBeenCalledWith({
+        where: { id: winner, updatedAt: recent },
+        data: { data: expect.any(String) },
+      });
+      expect(tx.fullConcept.delete).toHaveBeenCalledWith({
+        where: { id: loser },
+      });
+    },
+  );
+
   it('поля связи копируются в пустые, заполненные не затираются', async () => {
     const empty = make({});
     await attachOfflineCard(empty.prisma, TH, CLIENT, 7);
@@ -298,8 +346,12 @@ describe('attachOfflineCard: покрытие моделей схемы', () => 
     join(__dirname, '../../prisma/schema.prisma'),
     'utf8',
   );
-  // Перенос отметок справочника вынесен (guide-mark-move.ts) — читаем оба файла.
-  const source = ['./therapy-invite-attach.ts', './guide-mark-move.ts']
+  // Перенос отметок и концептуализаций вынесен — читаем все три файла.
+  const source = [
+    './therapy-invite-attach.ts',
+    './guide-mark-move.ts',
+    './therapy-invite-attach.concept.ts',
+  ]
     .map((f) => readFileSync(join(__dirname, f), 'utf8'))
     .join('\n');
   const models = [...schema.matchAll(/^model (\w+) \{([\s\S]*?)^\}/gm)]
@@ -323,6 +375,6 @@ describe('attachOfflineCard: покрытие моделей схемы', () => 
 
   it.each(models)('%s переносится в attachOfflineCard', (model) => {
     const delegate = model[0].toLowerCase() + model.slice(1);
-    expect(source).toContain(`tx.${delegate}.`);
+    expect(source).toMatch(new RegExp(`\\btx\\.${delegate}\\b`));
   });
 });

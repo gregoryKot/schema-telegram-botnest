@@ -10,7 +10,6 @@ import { api } from '../../api';
 
 vi.mock('../../api', () => ({ api: { getTherapistNote: vi.fn(), listCustomModes: vi.fn() }, reportClientError: vi.fn() }));
 import type { TherapistNote } from '../../api';
-import { paperSignName } from '../../test-support/paperSign';
 
 // Подтверждение пишет запись в историю (HistoryConfirmDialog) — нужен роутер.
 const render = (ui: React.ReactElement) => rtlRender(<MemoryRouter>{ui}</MemoryRouter>);
@@ -54,11 +53,10 @@ describe('SessionArchive', () => {
     expect(screen.getByText('Сессия 1')).toBeTruthy();
   });
 
-  it('пустая история: «Заметок пока нет» со знаком заметки (Pebbles — как у формы и «Заметки сессии», r1), без строки о срезе', () => {
-    const { container } = render(<SessionArchive page={{ notes: [], total: 0 }} removeNote={vi.fn()} />);
+  it('пустая история: одна строка «Заметок пока нет», без строки о срезе', () => {
+    render(<SessionArchive page={{ notes: [], total: 0 }} removeNote={vi.fn()} />);
     expect(screen.getByText('Заметок пока нет')).toBeTruthy();
     expect(screen.queryByText(/^Архив ·/)).toBeNull(); // одна строка вместо «Архив · 0 заметок» + «пусто»
-    expect(paperSignName(container.querySelector('.tb-empty-row svg'))).toBe('Pebbles');
     expect(screen.queryByRole('note')).toBeNull();
   });
 

@@ -3,9 +3,9 @@
    начале файла, поэтому их правила идут раньше здешних; общих элементов с правилами
    этого файла у них нет (сверка порядка — при раскрое). Порядок @import не менять. */
 @import './concept-graph.css';
-/* Колонка вкладки — ширина списка справочника (.gr-column): шапка, статус, вкладки и содержимое кончаются на одной вертикали. */
-.tcp-col { width: 1120px; max-width: 100%; min-width: 0; }
-.tcp-panel { padding-top: 16px; }
+/* Вкладка занимает всю колонку кабинета: шапка, статус и бланк кончаются на одной вертикали. */
+.tcp-col { width: 100%; max-width: 100%; min-width: 0; }
+.tcp-panel { padding-top: 8px; }
 /* Бланк — во всю колонку; панели «⋯» и пустое состояние — шириной списка справочника. */
 .tcp-panel > .tcp-empty, .tcp-col > .tcp-extra { max-width: 690px; }
 /* Пункт меню: иконка действия слева, справа название и подсказка под ним (подсказка переносится): ширина 220 — у .ds-menu, тап-цель 44 — у .ds-menu-item. */
@@ -102,7 +102,7 @@
   .tcp-tile-body { padding-left: 0; }
 }
 
-/* «Бланк случая»: две колонки с широкого экрана, на телефоне разделы стопкой. */
+/* «Бланк»: колонки на широком экране, на телефоне разделы стопкой; колонки «Концептуализации» — .tcp-blank--case. */
 .tcp-blank { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 32px 56px; align-items: start; }
 .tcp-blank-col { display: flex; flex-direction: column; gap: 28px; min-width: 0; }
 .tcp-blank-h { display: flex; align-items: center; gap: 10px; padding-bottom: 12px; border-bottom: 1px solid var(--paper-sunk); margin-bottom: 14px; }
@@ -138,16 +138,51 @@ button.tcp-blank-need { width: 100%; min-height: 44px; border-left: 0; border-ri
 /* не больше двух колонок: при 4 треках узкие группы оставляли пустую половину ряда */
 .tcp-modes { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, max(240px, calc(50% - 5px))), 1fr)); gap: 10px; }
 .pp-paper.tcp-kg { display: flex; flex-direction: column; gap: 8px; min-width: 0; padding: 14px 16px; border-radius: var(--r-16); }
-.tcp-kg--wide { grid-column: 1 / -1; }
 .tcp-kg-head { display: flex; align-items: center; gap: 12px; margin: 0; font-size: var(--fs-caption); font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: color-mix(in srgb, var(--text) 70%, transparent); }
 .tcp-kg-head .pp-art { width: 40px; height: auto; flex: none; }
 .tcp-kg-modes { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; }
-.tcp-kg--wide .tcp-kg-modes { grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr)); column-gap: 20px; }
 .tcp-kg-m { display: flex; flex-direction: column; justify-content: center; min-height: 44px; padding: 4px 0; border: 0; background: none; font: inherit; color: inherit; text-align: left; cursor: pointer; }
 .tcp-kg-m b { font: 400 var(--fs-body)/1.25 var(--serif); }
 .tcp-kg-m em { font-style: normal; font-size: var(--fs-small); color: color-mix(in srgb, var(--text) 62%, transparent); }
 .tcp-kg-m span { margin-top: 2px; font-size: var(--fs-small); line-height: 1.4; color: color-mix(in srgb, var(--text) 78%, transparent); }
+.tcp-blank-sch, .tcp-kg-m { overflow-wrap: anywhere; } /* слово длиннее колонки (ссылка, слитный текст) переносится */
 @media (max-width: 767px), (pointer: coarse) and (max-height: 500px) {
   .tcp-blank-big { font-size: var(--fs-heading); }
   .tcp-blank-h h3 { font-size: var(--fs-heading); }
 }
+
+/* ── Пустое — ряд кнопок, заполненное — колонками ── */
+.tcp-blank .tcp-picker { scroll-margin: 88px; }
+.tcp-blank-adds { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 24px; }
+.tcp-col .tcp-head-actions { margin-left: 0; }
+.tcp-col .tcp-status-line { justify-content: flex-start; }
+/* Зона нажатия 44 — полями кнопки, отрицательные внешние поля держат высоту заголовка. */
+.tcp-blank-h > .tcp-blank-act { align-self: center; min-height: 44px; padding: 0 8px; margin: -12px -8px -12px -2px; }
+.tcp-blank--case > .tcp-blank-col:empty { display: none; }
+.tcp-blank--case .tcp-blank-h { padding-bottom: 8px; margin-bottom: 10px; }
+.tcp-blank--case .tcp-blank-line { padding: 7px 0; }
+.tcp-blank--case .tcp-blank-sch { padding: 7px 0; }
+.tcp-blank--case .tcp-blank-sch:first-of-type { padding-top: 0; }
+.tcp-blank--case .tcp-blank-h { min-height: 37px; box-sizing: border-box; }
+.tcp-blank--case .tcp-kg-m em { white-space: nowrap; }
+.tcp-blank-adds > .ds-chip.ds-chip--toggle { min-height: 40px; padding: 0 14px 0 8px; gap: 8px; border-color: transparent; background: color-mix(in srgb, var(--paper-sunk) 55%, transparent); font-size: var(--fs-small); }
+.tcp-blank-adds .pp-art { width: 24px; height: auto; }
+@media (hover: hover) and (pointer: fine) { .tcp-blank-adds > .ds-chip.ds-chip--toggle:hover { background: var(--paper-sunk); } }
+@media (pointer: coarse) { .tcp-blank-adds > .ds-chip.ds-chip--toggle { min-height: 44px; } }
+.tcp-blank--case .tcp-blank-needs { display: flex; flex-wrap: wrap; gap: 0 24px; margin-top: -8px; }
+.tcp-blank--case .tcp-blank-needs .tcp-blank-need { border: 0; padding: 0; }
+.tcp-blank--case .tcp-blank-concern { margin-top: 4px; }
+.tcp-blank--case .tcp-kg-modes { gap: 6px; }
+.tcp-blank--case .tcp-kg-m { justify-content: flex-start; min-height: 44px; padding: 2px 0; }
+/* Поля строки режима убраны: кольцо фокуса отодвигается само. */
+.tcp-blank--case .tcp-kg-m:focus-visible { outline-offset: var(--space-8); }
+@media (min-width: 768px) and (min-height: 501px), (min-width: 768px) and (pointer: fine) {
+  .tcp-blank--case { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); grid-template-rows: auto 1fr; gap: 24px 48px; }
+  .tcp-blank--case > .tcp-blank-col { grid-column: 1; gap: 24px; }
+  .tcp-blank--case > .tcp-blank-col:last-child { grid-column: 2; grid-row: 1 / span 2; }
+}
+@media (min-width: 1680px) {
+  .tcp-blank--case { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.3fr); grid-template-rows: auto; }
+  .tcp-blank--case > .tcp-blank-col, .tcp-blank--case > .tcp-blank-col:last-child { grid-column: auto; grid-row: auto; }
+}
+@media (hover: hover) and (pointer: fine) { .tcp-blank--case .tcp-kg-modes { gap: 10px; } .tcp-blank--case .tcp-kg-m { min-height: 24px; padding: 0; } }

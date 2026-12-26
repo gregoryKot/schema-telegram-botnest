@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from 'react';
 import type { PlanItem } from '../../../../../shared/src/therapy/plan/planItem';
-import { BlankRow } from '../blank/BlankRow'; import { BlankSection } from '../blank/BlankSection';
+import { BlankRow } from '../blank/BlankRow';
 import { GuideForClientSheet } from '../guide/marks/GuideForClientSheet'; import type { GuideMarkClient } from '../guide/marks/useClientGuideMarks';
 import { useGuideClient } from '../guide/guideClientContext';
 import { PlanAdviceBlock } from './PlanAdviceBlock'; import type { PlanSourceLink } from './planSource';
@@ -20,13 +20,14 @@ export function PlanGuide({ client, items, openSource, onOpenConcept, onChanged,
   const ctx = useGuideClient();
   if (!client && !extra && !ctx) return null;
   return (
-    <BlankSection sign="spotlight" title="Подсказки">
+    <details className="ps-fold">
+      <summary>Подсказки</summary>
       <div className="pl-hints">
         <PlanAdviceBlock items={items} openSource={openSource} onOpenConcept={onOpenConcept} />
         {extra}
         {client && <BlankRow title="Найти в справочнике →" onClick={() => setSearching(true)} />}
       </div>
       {client && searching && <GuideForClientSheet client={client} onClose={() => { setSearching(false); onChanged(); }} />}
-    </BlankSection>
+    </details>
   );
 }

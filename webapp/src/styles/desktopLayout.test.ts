@@ -39,6 +39,7 @@ const LG: Record<string, ['own' | 'stretch' | 'content', string]> = {
   'pages/login/MaxLoginStep.tsx': ['own', '.ds-btn.al-btn-main'],
   'pages/TwoFactorChallengePage.tsx': ['own', '.ds-btn.al-submit'],
   'pages/login/TelegramRetry.tsx': ['own', '.ds-btn.pa-outcome-action'],
+  'pages/SheetPage.tsx': ['content', '.shp > .ds-btn'], // бланк по ссылке: кнопка по тексту на ≥768
   'pages/service/TicketNotFound.tsx': ['own', '.ds-btn.pa-outcome-action'],
   'components/practice/BreathActions.tsx': ['stretch', '.qb-actions'], // лист дыхания: колонка, на широком листе — строкой
   'components/practice/QuickStepBody.tsx': ['stretch', '.qs-actions'], // пошаговый лист: «Дальше» во всю ширину, как DoneSheet
@@ -50,9 +51,9 @@ const LG: Record<string, ['own' | 'stretch' | 'content', string]> = {
   'pages/subscribe/CancelControl.tsx': ['own', '.ap-main .ds-btn--lg'],
   'pages/DonatePage.tsx': ['own', '.ap-main .ds-btn--lg'],
   'pages/InstallPage.tsx': ['own', '.ds-btn.ip-cta'], // во всю колонку шагов /install
+  'sections/today/TaskCard.tsx': ['own', '.tk-card .tk-go'], // «Начать» во всю ширину карточки задания и на компьютере
   'sections/today/AllTasksOverlay.tsx': ['own', '.sk-wide-btn'], // «+ Поставить цель» во всю колонку листа «задания» (b20)
   'components/plans/PlanConfirm.tsx': ['own', '.sk-ics'], // «Сохранить план» и календарь — во всю колонку разворота (b20)
-  'components/therapist/ClientSessionsTab.tsx': ['content', '.ds-btn.tsd-save'], // «Сохранить итог сессии»: на телефоне во всю ширину, на ≥768 по тексту
   'components/TaskCreateSheet.tsx': ['content', '.sk-submit .ds-btn'], // полоса внизу листа: справа по содержимому (b20)
   'components/journey/WebJourneyHero.tsx': ['content', '.ds-btn.jr-hero-cta'], // пустой «Мой путь»: «Оценить день» по тексту на ≥768
   'journey/JourneyItemDetail.tsx': ['content', '.ds-btn.jr-share'], // shared: «Поделиться карточкой» — на телефоне во всю ширину, на ≥768 по тексту

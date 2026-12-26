@@ -29,19 +29,3 @@ export async function assignedTasks(
     (a, b) => b.createdAt.getTime() - a.createdAt.getTime(),
   );
 }
-
-/** Записей дневников (схемы, режимы, благодарности) за сегодня. */
-export async function diaryCount(
-  prisma: PrismaService,
-  userId: bigint,
-  today: string,
-  startOfDay: Date,
-) {
-  const since = { userId, createdAt: { gte: startOfDay } };
-  const [s, m, g] = await Promise.all([
-    prisma.schemaDiaryEntry.count({ where: since }),
-    prisma.modeDiaryEntry.count({ where: since }),
-    prisma.gratitudeDiaryEntry.count({ where: { userId, date: today } }),
-  ]);
-  return s + m + g;
-}

@@ -39,6 +39,8 @@ const NOTE_IDS = [
   'deliberate_practice',
   'frame_additions',
   'angry_client',
+  'silent_client',
+  'advice_seeking',
   'suicidal_thoughts',
   'romance_and_partner',
   'online_format',
@@ -273,7 +275,7 @@ describe('знаки листов подсказок', () => {
   });
 
   it('готовый мотив там, где он точно подходит', () => {
-    expect(TECHNIQUE_SIGN.chairwork).toBe('talk');
+    expect(TECHNIQUE_SIGN.chairwork).toBe('two_chairs');
     expect(TECHNIQUE_SIGN.letters).toBe('sheets');
     expect(TECHNIQUE_SIGN.mindfulness).toBe('breath');
     expect(TECHNIQUE_SIGN.self_compassion).toBe('heart');
@@ -321,7 +323,6 @@ describe('знаки листов подсказок', () => {
       'scales',
       'sheets',
       'spotlight',
-      'talk',
       'talk_past',
     ]);
   });

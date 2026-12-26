@@ -1,10 +1,10 @@
 // @vitest-environment jsdom
 // Карточка «Запрос из справочника» вида «Поля»: в покое — только отмеченное, «Изменить» раскрывает
-// все статьи вкладки «С чем приходят клиенты»; клик по чипу зовёт toggleConcernId с id статьи.
+// все статьи вкладки «Диагнозы и темы»; клик по чипу зовёт toggleConcernId с id статьи.
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { buildConcernGuides } from '../../../../../shared/src/schemaTherapy/guide';
-import { ConceptConcernCard } from './ConceptConcernCard';
+import { CONCERN_CARD_HINT, ConceptConcernCard } from './ConceptConcernCard';
 import { ConceptPaperProvider } from './ConceptPaperProvider';
 
 afterEach(() => cleanup());
@@ -24,13 +24,23 @@ function show(activeConcernIds: string[]) {
 const edit = () => fireEvent.click(screen.getByRole('button', { name: 'Изменить: Запрос из справочника' }));
 
 describe('ConceptConcernCard', () => {
-  it('ничего не отмечено: карточка с «Добавить»; тап раскрывает перечень, «Готово» его сворачивает', async () => {
+  it('ничего не отмечено: одна ссылка; тап раскрывает перечень с пояснением, «Готово» сворачивает обратно в ссылку', async () => {
     show([]);
-    expect(screen.getByText(/^Не отмечен\./)).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', { name: 'Добавить: Запрос из справочника' }));
+    expect(screen.queryByText(CONCERN_CARD_HINT)).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: '+ запрос из справочника' }));
+    expect(screen.getByText(CONCERN_CARD_HINT)).toBeTruthy();
     await screen.findByText(BPD);
     fireEvent.click(screen.getByRole('button', { name: 'Готово: Запрос из справочника' }));
     expect(screen.queryByText(BPD)).toBeNull();
+    expect(screen.getByRole('button', { name: '+ запрос из справочника' })).toBeTruthy();
+  });
+
+  it('сняли последнюю отметку при правке — перечень остаётся открытым', async () => {
+    const card = (ids: string[]) => <ConceptPaperProvider><ConceptConcernCard detail={{ activeConcernIds: ids, toggleConcernId: vi.fn() }} /></ConceptPaperProvider>;
+    const { rerender } = render(card(['bpd']));
+    edit();
+    rerender(card([]));
+    expect(await screen.findByText('Работа с парами')).toBeTruthy();
   });
 
   it('в покое — только отмеченные, по названиям статей', async () => {

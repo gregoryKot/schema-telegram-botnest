@@ -1,9 +1,10 @@
 import { PrismaService } from '../prisma/prisma.service';
 import { endClientRelations } from './end-client-relations';
 import { THERAPIST_REMOVED } from './relation-end-reason';
+import { WIPED_RELATION_FIELDS } from './remove-client.relation-fields';
 
 // Удаление клиента терапевтом (правило №10: вынесено из TherapyClientDataService).
-// Насовсем стираются заметки по сессиям, концептуализация, план работы с путём
+// Насовсем стираются заметки по сессиям, обе концептуализации, план работы с путём
 // по фазам, отметки справочника (GuideMark) и карты режимов (ModeMap): это записи
 // терапевта о клиенте.
 // Иначе карты остались бы сиротами (офлайн-клиент) или всплыли при повторном
@@ -29,6 +30,7 @@ export async function removeTherapistClient(
     await prisma.$transaction(async (tx) => {
       await tx.therapistNote.deleteMany({ where: own });
       await tx.clientConceptualization.deleteMany({ where: own });
+      await tx.fullConcept.deleteMany({ where: own });
       await tx.modeMap.deleteMany({ where: own });
       await tx.therapyPlanItem.deleteMany({ where: own });
       await tx.therapyPath.deleteMany({ where: own });
@@ -38,13 +40,7 @@ export async function removeTherapistClient(
       // а записи терапевта о клиенте на ней стираются, как у офлайн-клиента.
       await tx.therapyRelation.updateMany({
         where: { ...own, status: 'ended' },
-        data: {
-          therapistMemo: null,
-          clientAlias: null,
-          therapyStartDate: null,
-          nextSession: null,
-          meetingDays: [],
-        },
+        data: WIPED_RELATION_FIELDS,
       });
     });
     return;
@@ -53,6 +49,7 @@ export async function removeTherapistClient(
   await prisma.$transaction([
     prisma.therapistNote.deleteMany({ where: own }),
     prisma.clientConceptualization.deleteMany({ where: own }),
+    prisma.fullConcept.deleteMany({ where: own }),
     prisma.modeMap.deleteMany({ where: own }),
     prisma.therapyPlanItem.deleteMany({ where: own }),
     prisma.therapyPath.deleteMany({ where: own }),

@@ -4,6 +4,7 @@ import { isOverlayQuickAction, type OverlayQuickActionId } from '../quickActions
 import type { PlanFocus } from '../plans/planFocus';
 import { useSettingsOpen } from '../settingsSheet/settingsLaunch';
 import { useOpenFlags, type OverlayId } from './openOverlays';
+import { useTaskOverlays } from '../taskRun/useTaskOverlays';
 
 type TrackerTab = 'today' | 'history';
 
@@ -22,15 +23,13 @@ export function useOverlays() {
   const [schemaHighlight, setSchemaHighlight] = useState<string | undefined>();
   const [trackerNeedId, setTrackerNeedId] = useState<string | null>(null);
   const [trackerTab, setTrackerTab] = useState<TrackerTab>('today');
+  const task = useTaskOverlays(set, setTrackerNeedId);
 
   const open = new Set<OverlayId>(flags);
   if (showSettings) open.add('settings');
   if (quickAction !== null) open.add('quickAction');
   if (celebrationStreak !== null) open.add('celebration');
   const isOpen = (ids: readonly OverlayId[]) => ids.some((id) => open.has(id));
-
-  // Трекер: без id — как был, с id — сразу на этой потребности (мост из «Записано» разбора).
-  const openTracker = (needId?: string) => { setTrackerNeedId(needId ?? null); set.tracker(true); };
 
   // Один вход для «+» и палитры: трекер — своим флагом, остальное — оверлеем.
   const runQuickAction = (id: QuickActionId) => {
@@ -54,16 +53,15 @@ export function useOverlays() {
     schemaInitialTab,
     schemaHighlight, setSchemaHighlight,
     showTracker: flags.has('history'), setShowTracker: set.history,
-    showTrackerOverlay: flags.has('tracker'), setShowTrackerOverlay: set.tracker,
+    showTrackerOverlay: flags.has('tracker'),
     trackerNeedId, setTrackerNeedId,
     trackerTab, setTrackerTab,
-    showDiaries: flags.has('diaries'), setShowDiaries: set.diaries,
-    showChildhoodWheel: flags.has('childhoodWheel'), setShowChildhoodWheel: set.childhoodWheel,
+    showChildhoodWheel: flags.has('childhoodWheel'),
     showTodayNote: flags.has('todayNote'), setShowTodayNote: set.todayNote,
     showTherapistDisclaimer: flags.has('therapistDisclaimer'), setShowTherapistDisclaimer: set.therapistDisclaimer,
     showSosCard: flags.has('sosCard'), setShowSosCard: set.sosCard,
     cmdOpen: flags.has('palette'), setCmdOpen: set.palette,
     celebrationStreak, setCelebrationStreak,
-    quickAction, setQuickAction, runQuickAction, openSchema, openTracker,
+    quickAction, setQuickAction, runQuickAction, openSchema, ...task,
   };
 }

@@ -1,0 +1,150 @@
+/* «Полная концептуализация» (components/therapist/fullConcept): оглавление и один вопрос крупно.
+   Оттенок главы — --h; тинты смешаны с фоном, поэтому читаются и в тёмной теме. */
+.tcp-full-entry { display: flex; align-items: center; gap: 16px; width: 100%; min-height: 72px; margin-top: 32px; padding: 16px 0; border: 0; border-top: 1px solid var(--panel-line); border-bottom: 1px solid var(--panel-line); background: none; color: var(--text); font: inherit; text-align: left; cursor: pointer; }
+.tcp-full-entry-text { display: flex; flex-direction: column; flex: 1; min-width: 0; }
+.tcp-full-entry-title { font: 400 var(--fs-heading)/1.3 var(--serif); }
+.tcp-full-entry-go { flex: none; font-size: 0.875rem; font-weight: 600; color: var(--accent); }
+
+.cfs-head-row:has(.fc-save) { flex-wrap: nowrap; }
+.cfs-head-row:has(.fc-save) .cfs-title { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fc-save { display: inline-flex; align-items: center; gap: 8px; font-size: 0.8125rem; color: var(--text-muted); white-space: nowrap; }
+.fc-plain { display: flex; flex-direction: column; gap: 16px; max-width: 640px; margin: 0 auto; }
+
+.fc { display: grid; grid-template-columns: 272px minmax(0, 660px); justify-content: center; align-items: start; gap: 56px; --fc-tint: color-mix(in oklab, oklch(0.62 0.11 var(--h)) 14%, var(--bg)); --fc-ink: oklch(0.55 0.09 var(--h)); }
+.fc-aside { position: sticky; top: 0; }
+.fc-toc { display: flex; flex-direction: column; gap: 6px; }
+.fc-toc-item { --fc-item: color-mix(in oklab, oklch(0.62 0.11 var(--h)) 14%, var(--bg)); display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 8px 12px; border: 0; border-radius: var(--r-16); background: transparent; color: var(--text); font: inherit; text-align: left; cursor: pointer; }
+.fc-toc-item.is-on { background: var(--fc-item); }
+.fc-toc-text { display: flex; flex-direction: column; flex: 1; min-width: 0; }
+.fc-toc-title { font: 400 var(--fs-heading)/1.25 var(--serif); }
+.fc-toc-sub { display: none; }
+.fc-toc-count { font-size: 0.8125rem; color: var(--text-muted); white-space: nowrap; }
+.fc-resume { display: none; }
+@media (min-width: 900px) { .fc-toc-title { font-size: 1rem; } }
+
+.fc-main { display: flex; flex-direction: column; min-width: 0; padding-bottom: 8px; }
+.fc-eyebrow { align-self: flex-start; min-height: 44px; margin-top: -12px; padding: 0; border: 0; background: none; font: 600 0.75rem/1.4 var(--sans); letter-spacing: .08em; text-transform: uppercase; color: var(--text-muted); text-align: left; cursor: pointer; }
+.fc-segments { display: flex; gap: 4px; margin-bottom: 20px; }
+.fc-segments span { flex: 1; height: 5px; border-radius: 3px; background: var(--line); }
+.fc-segments span.is-done { background: var(--fc-ink); }
+.fc-segments span.is-now { background: var(--text); }
+.fc-head { display: flex; align-items: center; gap: 14px; }
+.fc-sign { flex: none; }
+.fc-head .fc-title.ds-h2 { min-width: 0; margin: 0; overflow-wrap: anywhere; }
+.fc-hint { max-width: 60ch; margin: 8px 0 0; font-size: 0.875rem; color: var(--text-muted); }
+
+.fc-block, .fc-fields { display: flex; flex-direction: column; gap: 10px; margin-top: 28px; }
+.fc-block > .ds-label, .fc-field > .ds-label { margin: 0; }
+.fc-block:has(.fc-line) { gap: 0; }
+.fc-scale { display: flex; gap: 8px; }
+.fc-cell { flex: 1; min-width: 0; min-height: 56px; border: 0; border-radius: var(--r-12); background: var(--fc-tint); color: var(--text); font: 400 var(--fs-heading)/1.2 var(--serif); cursor: pointer; }
+.fc-cell.is-on { background: var(--fc-ink); color: var(--on-accent); font-weight: 600; }
+.fc-ends { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.fc-unknown { align-self: flex-start; }
+.fc-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.fc-chip.ds-chip--toggle { min-height: 44px; padding: 8px 14px; border: 0; border-radius: var(--r-12); background: var(--fc-tint); }
+.fc-chip.ds-chip--toggle.is-on { background: var(--fc-ink); color: var(--on-accent); }
+.fc-chip.is-on .fc-dot { background: var(--on-accent); }
+.fc-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.fc-pair .fc-chip { justify-content: center; }
+.fc-line { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 8px; min-height: 52px; border-top: 1px solid var(--panel-line); }
+.fc-line .fc-chip { justify-content: center; min-width: 96px; }
+.fc-dot { display: inline-block; flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); }
+
+.fc-field { display: flex; flex-direction: column; gap: 8px; padding-bottom: 8px; }
+.fc-area { box-sizing: border-box; width: 100%; min-height: 96px; padding: 14px 16px; border: 0; border-radius: var(--r-12); background: var(--fc-tint); color: var(--text); font: 0.9375rem/1.5 var(--sans); resize: vertical; field-sizing: content; }
+.fc-row { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 16px; min-height: 48px; padding: 12px 0; border: 0; border-top: 1px solid var(--panel-line); background: none; color: var(--text); font: inherit; text-align: left; cursor: pointer; }
+.fc-row-label { flex: none; font-size: 0.875rem; color: var(--text-muted); }
+.fc-row-value { flex: 1; min-width: 0; overflow: hidden; text-align: right; text-overflow: ellipsis; white-space: nowrap; }
+.fc-row-value.is-filled { flex: 0 1 auto; max-width: 100%; margin-left: auto; padding: 6px 12px; border-radius: var(--r-12); background: var(--fc-tint); }
+.fc-fold { align-self: flex-start; min-height: 44px; margin-top: 16px; }
+.fc-add { align-self: stretch; min-height: 56px; padding: 0 16px; border: 0; border-radius: var(--r-12); background: var(--fc-tint); color: var(--text); text-align: left; cursor: pointer; font: inherit; }
+.fc-problem { display: flex; flex-direction: column; align-items: flex-end; }
+.fc-remove { min-height: 44px; }
+
+.fc-quotes { display: flex; flex-direction: column; gap: 12px; margin: 4px 0 0; padding: 0; list-style: none; }
+.fc-quote { display: flex; align-items: center; gap: 12px; padding-left: 14px; border-left: 3px solid var(--fc-ink); }
+.fc-quote-body { flex: 1; min-width: 0; }
+.fc-quote-text { display: -webkit-box; margin: 0; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 4; font-size: 0.875rem; line-height: 1.5; overflow-wrap: anywhere; white-space: pre-line; }
+.fc-quote-body .ds-sub { margin: 2px 0 0; }
+.fc-take { flex: none; min-width: 44px; min-height: 44px; }
+
+.fc-nav { display: flex; justify-content: space-between; gap: 12px; margin-top: 36px; padding-top: 16px; border-top: 1px solid var(--panel-line); }
+.fc-nav .ds-btn { min-height: 48px; min-width: 128px; }
+.fc-nav .ds-btn--secondary { min-width: 0; padding-left: 0; }
+
+@media (max-width: 899px) {
+  .tcp-full-entry-word { display: none; }
+  .fc-save-done { font-size: 0; }
+  .fc-save-done::after { content: "✓"; font-size: 0.875rem; }
+  .cfs-head-row:has(.fc-save) .cfs-title { font-size: var(--fs-heading); }
+  .fc { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .fc[data-view="toc"] .fc-main, .fc[data-view="question"] .fc-aside { display: none; }
+  .fc-aside { position: static; }
+  .fc-toc-item { background: var(--fc-item); }
+  .fc-toc-sub { display: block; }
+  .fc-resume { display: block; position: sticky; bottom: 0; width: 100%; min-height: 48px; margin-top: 16px; }
+  .fc-main { min-height: 100%; padding-bottom: 0; }
+  .fc-nav { position: sticky; bottom: calc(-1 * var(--space-20)); margin: auto calc(-1 * var(--space-20)) calc(-1 * var(--space-20)); padding: 12px var(--space-20) calc(12px + var(--safe-bottom)); background: var(--bg); }
+  .fc[data-view="question"] { min-height: 100%; }
+}
+
+.fc-line--scale { grid-template-columns: repeat(3, 1fr); padding: 8px 0; }
+.fc-line--scale > span { grid-column: 1 / -1; }
+.fc-levels .fc-fields { margin: 0 0 8px; }
+.fc-levels .fc-fold { margin: 0; }
+@media (min-width: 900px) {
+  .fc-line--scale { grid-template-columns: minmax(0, 1fr) repeat(3, 96px); }
+  .fc-line--scale > span { grid-column: auto; }
+}
+
+/* «Все схемы» и «Все режимы» — плашками в цвете главы. */
+.fc .cg-groups .pa-chip.ds-chip--toggle { border: 0; border-radius: var(--r-12); background: var(--fc-tint); }
+.fc .cg-groups .pa-chip.ds-chip--toggle.is-on { background: var(--fc-ink); color: var(--on-accent); }
+
+/* Переключатель копингов — вкладки с чертой, а не ещё один ряд ответов. */
+.fc-tabs { column-gap: 20px; row-gap: 0; margin-top: 16px; }
+.fc-tabs .fc-chip.ds-chip--toggle { padding-inline: 0; border-radius: 0; border-bottom: 2px solid transparent; background: none; color: var(--text-muted); }
+.fc-tabs .fc-chip.ds-chip--toggle.is-on { border-bottom-color: var(--fc-ink); background: none; color: var(--text); }
+.fc-guide { align-self: flex-start; min-height: 44px; margin-top: 24px; }
+
+/* «Назад» и «Дальше» видны на длинном вопросе; на телефоне — правило ниже. */
+@media (min-width: 900px) {
+  /* Минус отступ тела листа: иначе под панелью просвечивает прокручиваемое. */
+  .fc-nav { position: sticky; bottom: calc(-1 * var(--space-20)); padding-bottom: 16px; background: var(--bg); }
+}
+
+/* Нить глав 6 и 8: тонкая линия, кружки в цвете главы. */
+.fc-steps { display: flex; flex-direction: column; margin: 20px 0 0; padding: 0; list-style: none; }
+.fc-step { position: relative; min-width: 0; padding-left: 28px; }
+.fc-step::before { content: ""; position: absolute; top: 20px; left: 2px; box-sizing: border-box; width: 11px; height: 11px; border: 2px solid var(--fc-ink); border-radius: 50%; background: var(--bg); }
+.fc-step.is-filled::before { background: var(--fc-ink); }
+.fc-step:not(:last-child)::after { content: ""; position: absolute; top: 35px; bottom: -16px; left: 7px; width: 1px; background: var(--panel-line); }
+.fc-step-head { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; width: 100%; min-height: 52px; padding: 14px 0 10px; border: 0; background: none; color: var(--text); font: inherit; text-align: left; cursor: pointer; }
+.fc-step-label { font-size: 0.875rem; line-height: 1.4; color: var(--text-muted); }
+.fc-step.is-open .fc-step-label { font-weight: 600; color: var(--text); }
+.fc-step-values { display: flex; flex-wrap: wrap; gap: 6px; max-width: 100%; min-width: 0; }
+.fc-step-value { max-width: 100%; min-width: 0; padding: 6px 12px; border-radius: var(--r-12); background: var(--fc-tint); }
+/* Обрезка на вложенном: в отступе плашки иначе виден верх третьей строки. */
+.fc-step-clamp { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow-wrap: anywhere; }
+.fc-step.is-lead .fc-step-value { font: 400 var(--fs-heading)/1.3 var(--serif); }
+.fc-step-plus { color: var(--text-muted); }
+.fc-step:not(.is-filled):not(.is-open) .fc-step-head { flex-direction: row; justify-content: space-between; align-items: center; }
+.fc-step.is-open { padding-bottom: 8px; }
+.fc-step-body > .fc-block, .fc-step-body > .fc-fields { margin-top: 0; }
+.fc-step-body > * + .fc-block, .fc-step-body > * + .fc-fields { margin-top: 16px; }
+.fc-step-body > .fc-fold { margin-top: 8px; }
+.fc-step-note { display: flex; flex-wrap: wrap; align-items: center; gap: 0 8px; margin: 0 0 4px; }
+@media (min-width: 900px) {
+  /* Название звена слева, ответ справа. */
+  .fc-step { display: grid; grid-template-columns: 176px minmax(0, 1fr); column-gap: 16px; align-items: start; }
+  /* Подпись держится у кружка, даже когда ответ в две строки. */
+  .fc-step:not(.is-open) .fc-step-head { grid-column: 1 / -1; flex-direction: row; justify-content: flex-start; align-items: flex-start; gap: 16px; }
+  .fc-step:not(.is-open) .fc-step-label { flex: 0 0 176px; }
+  .fc-step:not(.is-open) .fc-step-values { margin-top: -5px; }
+  .fc-step.is-open .fc-step-body { padding-top: 12px; }
+}
+
+.fc-goal { display: flex; flex-direction: column; gap: 4px; min-height: 56px; padding: 12px 0; border: 0; border-top: 1px solid var(--panel-line); background: none; color: var(--text); font: inherit; text-align: left; cursor: pointer; }
+.fc-goal-title { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 3; font: 400 var(--fs-heading)/1.3 var(--serif); overflow-wrap: anywhere; }
+.fc-goal-tags { font-size: 0.8125rem; color: var(--fc-ink); }

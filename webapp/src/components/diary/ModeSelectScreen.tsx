@@ -1,3 +1,4 @@
+import { MODE_DIARY_SHEETS } from '../../worksheets/taskSheets';
 import { useState } from 'react';
 import { ExScreen } from '../exercises/ExScreen';
 import { useTr } from '../../utils/addressForm';
@@ -28,6 +29,7 @@ export function ModeSelectScreen({ modeId, onPick, onBack, crisis = false }: {
     <ExScreen
       onBack={onBack}
       backLabel="Назад к дневнику"
+      sheetPlace="diary" sheets={MODE_DIARY_SHEETS}
       look="diary_mode"
       spread
       eyebrow="Дневник режимов · новая запись"

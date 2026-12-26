@@ -43,23 +43,19 @@ describe('useNoteComposer', () => {
     expect(result.current.newNoteText).toBe('');
   });
 
-  it('«Из плана»: отмеченные id уходят в create, после сохранения отметки сброшены', async () => {
+  it('отметки: в create уходят только переданные id, после сохранения черновые сброшены', async () => {
     const { result, create } = setup();
+    const onSaved = vi.fn();
     act(() => {
       result.current.setNewNoteText('т');
-      result.current.setNewNotePlanIds([4, 9]);
+      result.current.setNewNoteDonePlanIds([4, 9]);
     });
     await act(async () => {
-      await result.current.addNote();
+      await result.current.addNote([4], onSaved);
     });
-    expect(create).toHaveBeenCalledWith(
-      'abcdefgh',
-      todayStr(),
-      'т',
-      [],
-      [4, 9],
-    );
-    expect(result.current.newNotePlanIds).toEqual([]);
+    expect(create).toHaveBeenCalledWith('abcdefgh', todayStr(), 'т', [], [4]);
+    expect(onSaved).toHaveBeenCalledTimes(1);
+    expect(result.current.newNoteDonePlanIds).toEqual([]);
   });
 
   it('пункты «Что делали» сохраняются без текста, в каноническом виде; форма очищается', async () => {
@@ -91,13 +87,15 @@ describe('useNoteComposer', () => {
     expect(result.current.newNoteWork).toEqual([]);
   });
 
-  it('одни отмеченные пункты плана сохраняются без текста', async () => {
+  it('одни отметки сохраняются без текста; отказ — onSaved не зовётся', async () => {
     const { result, create } = setup();
-    act(() => result.current.setNewNotePlanIds([4]));
+    const onSaved = vi.fn();
+    create.mockRejectedValueOnce(new Error('network'));
     await act(async () => {
-      await result.current.addNote();
+      await result.current.addNote([4], onSaved);
     });
     expect(create).toHaveBeenCalledWith('abcdefgh', todayStr(), '', [], [4]);
+    expect(onSaved).not.toHaveBeenCalled();
   });
 
   it('пустой текст или нет открытого клиента — ничего не отправляет', async () => {

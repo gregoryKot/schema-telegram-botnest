@@ -7,6 +7,7 @@ import {
   undeclaredEncFields,
 } from './export-policy.therapist';
 import { exportTherapistSide } from './data-export.therapist-side';
+import { encryptJson } from '../utils/crypto';
 
 const schemaText = readFileSync(
   join(__dirname, '..', '..', 'prisma', 'schema.prisma'),
@@ -65,5 +66,20 @@ describe('exportTherapistSide', () => {
     const data = await exportTherapistSide(prisma, 7n);
     const [concept] = Object.values(data).flat();
     expect(concept).toMatchObject({ id: 3, therapistId: 7n, clientId: 9n });
+  });
+
+  it('полная концептуализация уходит в файл расшифрованным документом', async () => {
+    const prisma: Record<string, unknown> = {};
+    for (const m of Object.keys(THERAPIST_EXPORT_POLICY))
+      prisma[m[0].toLowerCase() + m.slice(1)] = {
+        findMany: jest.fn().mockResolvedValue([]),
+      };
+    const doc = { person: { age: '34' } };
+    // Колонка Json приходит строкой — как шифротекст (или JSON без ключа).
+    prisma.fullConcept = {
+      findMany: jest.fn().mockResolvedValue([{ data: encryptJson(doc) }]),
+    };
+    const data = await exportTherapistSide(prisma, 7n);
+    expect(data['asTherapist.FullConcept']).toEqual([{ data: doc }]);
   });
 });

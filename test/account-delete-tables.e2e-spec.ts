@@ -32,6 +32,7 @@ describe('удаление аккаунта на живом Postgres: табли
       },
     };
     await prisma.clientConceptualization.deleteMany(sides);
+    await prisma.fullConcept.deleteMany(sides);
     await prisma.therapistNote.deleteMany(sides);
     await prisma.therapyPlanItem.deleteMany(sides);
     await prisma.therapyPath.deleteMany(sides);
@@ -88,6 +89,7 @@ describe('удаление аккаунта на живом Postgres: табли
         data: { ...pair, code: `del-${i}` },
       });
       await prisma.clientConceptualization.create({ data: pair });
+      await prisma.fullConcept.create({ data: pair });
       await prisma.modeMap.create({ data: pair });
       await prisma.therapistNote.create({
         data: { ...pair, date: '2026-01-01', text: 'x' },

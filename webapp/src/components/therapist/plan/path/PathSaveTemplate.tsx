@@ -1,4 +1,4 @@
-import { useId, useMemo, useState } from 'react';
+import { useId, useState } from 'react';
 import { api, reportClientError, type UserId } from '../../../../api';
 import { LimitedInput } from '../../../../../../shared/src/components/LimitedTextarea';
 import { OWN_TEMPLATE_NAME_MAX } from '../../../../../../shared/src/therapy/path/ownTemplate';
@@ -11,30 +11,26 @@ import { useTr } from '../../../../utils/addressForm';
 interface Props {
   clientId: UserId;
   path: TherapyPath;
+  onClose: () => void;
 }
 
 /** «Сохранить как шаблон»: структура пути (фазы, сроки, пункты плана) уходит в личные шаблоны терапевта, без данных клиента. */
-export function PathSaveTemplate({ clientId, path }: Props) {
+export function PathSaveTemplate({ clientId, path, onClose }: Props) {
   const tr = useTr();
   const id = useId();
-  const builtIn = useMemo(
-    () => (path.templateId ? pathTemplate(tr, path.templateId)?.name : null),
-    [path.templateId, tr],
-  );
-  const [name, setName] = useState<string | null>(null);
+  const [name, setName] = useState(() => defaultOwnTemplateName(path.templateId ? pathTemplate(tr, path.templateId)?.name : null));
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [saved, setSaved] = useState(false);
 
   const save = async () => {
-    const clean = (name ?? '').trim();
+    const clean = name.trim();
     if (!clean || busy) return;
     setBusy(true);
     setError('');
     try {
       await api.savePathAsTemplate(clientId, clean);
       trackPathTemplateSaved(api, path.phases.length);
-      setName(null);
       setSaved(true);
     } catch (e) {
       reportClientError({ message: 'path template save failed', section: 'therapist.path', error: e });
@@ -44,19 +40,12 @@ export function PathSaveTemplate({ clientId, path }: Props) {
     }
   };
 
-  if (name === null) {
+  if (saved) {
     return (
-      <>
-        <button
-          type="button"
-          className="ds-btn ds-btn--sm ds-btn--secondary"
-          title="Структура пути без заметок и данных клиента"
-          onClick={() => { setSaved(false); setError(''); setName(defaultOwnTemplateName(builtIn)); }}
-        >
-          Сохранить как шаблон
-        </button>
-        {saved && <span role="status" className="ph-saved">Шаблон сохранён</span>}
-      </>
+      <div className="ph-start">
+        <span role="status" className="ph-saved">Шаблон сохранён</span>
+        <button type="button" className="ds-btn ds-btn--sm ds-btn--secondary ph-quiet" onClick={onClose}>Готово</button>
+      </div>
     );
   }
   return (
@@ -66,7 +55,7 @@ export function PathSaveTemplate({ clientId, path }: Props) {
         <LimitedInput id={`${id}-name`} max={OWN_TEMPLATE_NAME_MAX} className="ds-input" value={name} onChange={(e) => setName(e.target.value)} />
       </div>
       <button type="button" className="ds-btn ds-btn--sm ph-quiet" disabled={!name.trim() || busy} aria-busy={busy || undefined} onClick={() => void save()}>Сохранить</button>
-      <button type="button" className="ds-btn ds-btn--sm ds-btn--secondary ph-quiet" disabled={busy} onClick={() => setName(null)}>Отмена</button>
+      <button type="button" className="ds-btn ds-btn--sm ds-btn--secondary ph-quiet" disabled={busy} onClick={onClose}>Отмена</button>
       {error && <span className="tb-error" role="alert">{error}</span>}
     </div>
   );

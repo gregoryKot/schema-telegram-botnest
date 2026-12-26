@@ -6,6 +6,8 @@
 // (@@id([userId, type])) задаётся массивом: ротация обновляет строку через
 // updateMany с условием по всем колонкам ключа, поэтому от того, как Prisma
 // называет составной аргумент (`userId_type`), она не зависит.
+import { CONCEPT_TARGETS } from './targets.concept';
+
 export interface RotationTarget {
   name: string;
   fields: string[];
@@ -95,27 +97,7 @@ export const TARGETS: RotationTarget[] = [
   { name: 'therapyPlanItem', fields: ['text'] },
   { name: 'therapyPathPhase', fields: ['name', 'goal', 'note'] },
   { name: 'guideMark', fields: ['note', 'snapshot'] },
-  {
-    name: 'clientConceptualization',
-    // history — вложенные снапшоты: rotate-history.ts (общий цикл — только строки).
-    fields: [
-      'earlyExperience',
-      'unmetNeeds',
-      'triggers',
-      'copingStyles',
-      'goals',
-      'currentProblems',
-      'modeTransitions',
-      'schemaIds',
-      'modeIds',
-      'concernIds',
-      'modeMapNodes',
-      'modeMapEdges',
-      'modeLinks',
-      'schemaLinks',
-      'needLinks',
-    ],
-  },
+  ...CONCEPT_TARGETS,
   // ── Достроено аудитом 2026-07-20 (H4): целые модели, которые ротация
   //    пропускала → при удалении ENCRYPTION_KEY_OLD их данные превращались бы
   //    в мусор. Все перечисленные поля хранятся как зашифрованные строки

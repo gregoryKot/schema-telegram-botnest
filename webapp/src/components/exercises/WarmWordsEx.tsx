@@ -10,8 +10,16 @@ import { PaperEmpty } from '../art/PaperEmpty';
 import { ChildCare } from '../art/GuideSignsModes';
 import { useWarmWords } from '../../../../shared/src/warmWords/useWarmWords';
 import { pluralEntries } from '../../../../shared/src/share/shareTexts';
-import { buildWarmWordsTexts } from '../../../../shared/src/warmWords/warmWordsText';
+import { buildWarmWordsTexts, warmWordTitle } from '../../../../shared/src/warmWords/warmWordsText';
+import type { WarmWordsItem } from '../../../../shared/src/warmWords/collectWarmWords';
+import { getModeById } from '../../schemaTherapyData';
+import type { SheetOption } from '../../worksheets/taskSheets';
 import { FocusTrap } from '../FocusTrap';
+
+/** Слова уже есть — лист с ними; ещё нет или не загрузились — пустой бланк. */
+const warmSheets = (items: WarmWordsItem[] | null): SheetOption[] => [{ label: 'Лист', request: {
+  id: 'warm', answers: items?.length ? items.map((i) => ({ source: warmWordTitle(i, getModeById(i.modeId)?.name), text: i.text })) : undefined,
+} }];
 
 /** Силуэт записок, пока слова грузятся: те же колонки и разная высота, а не три одинаковые плашки. */
 const SKELETON_HEIGHTS = [132, 104, 156];
@@ -28,7 +36,7 @@ export function WarmWordsEx({ onBack, onOpenModeCard }: { onBack: () => void; on
 
   return (
     <FocusTrap label="Тёплые слова"><ExScreen
-      onBack={goBack} caution look="warm_words"
+      onBack={goBack} sheets={warmSheets(items)} caution look="warm_words"
       eyebrow="Ресурс"
       title={<>Тёплые<br /><span className="it">слова</span></>}
       lede={text.lede}

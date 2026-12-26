@@ -55,14 +55,13 @@ function task(overrides: Partial<{ id: number; assignedBy: number | null; type: 
   };
 }
 
-function renderHub(overrides: Partial<{ onOpenTracker: () => void; onOpenDiaries: () => void; onOpenChildhoodWheel: () => void; onClose: () => void }> = {}) {
+function renderHub(overrides: Partial<{ onOpenTracker: () => void; onOpenChildhoodWheel: () => void; onClose: () => void }> = {}) {
   return render(
     <AddressFormContext.Provider value={{ form: 'ty', setForm: vi.fn() }}>
       <MemoryRouter>
         <TasksHub
           onClose={overrides.onClose ?? vi.fn()}
           onOpenTracker={overrides.onOpenTracker ?? vi.fn()}
-          onOpenDiaries={overrides.onOpenDiaries ?? vi.fn()}
           onOpenChildhoodWheel={overrides.onOpenChildhoodWheel ?? vi.fn()}
         />
       </MemoryRouter>
@@ -154,12 +153,11 @@ describe('TasksHub — каждый тип «начать →» открывае
     await clickStart();
     expect(onOpenTracker).toHaveBeenCalledTimes(1);
   });
-  it('diary_streak → onOpenDiaries', async () => {
-    const onOpenDiaries = vi.fn();
+  it('diary_streak → лист быстрой записи, а не список «Записи»', async () => {
     mockApi.getTasks.mockResolvedValue([task({ type: 'diary_streak', text: 'Дневник 7 дней' })]);
-    renderHub({ onOpenDiaries });
+    renderHub();
     await clickStart();
-    expect(onOpenDiaries).toHaveBeenCalledTimes(1);
+    expect(await screen.findByRole('dialog', { name: 'Дневник' })).toBeTruthy();
   });
   it('childhood_wheel → onOpenChildhoodWheel', async () => {
     const onOpenChildhoodWheel = vi.fn();

@@ -45,6 +45,13 @@ describe.each([
     }
   });
 
+  it('первые дела фазы ведут в существующие разделы', () => {
+    for (const t of templates)
+      for (const p of t.phases)
+        for (const f of p.first ?? [])
+          if (f.address) expect(addresses.has(f.address), f.address).toBe(true);
+  });
+
   it('недели — целые и положительные', () => {
     for (const t of templates)
       for (const p of t.phases) {
