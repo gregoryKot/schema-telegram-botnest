@@ -1,10 +1,9 @@
 import { Prisma } from '@prisma/client';
 import { foldConceptConflicts } from './merge-concept-fold';
+import { foldFullConceptConflicts } from './merge-full-concept-fold';
 
-// Слияние аккаунтов терапевта: записи, которые при конфликте ключа раньше молча
-// удалялись (аудит 2026-11-29, Т6), переезжают на итоговый аккаунт.
-// Вызывается ДО общих DELETE в merge.service.ts / merge-therapist-side.ts:
-// проигравшая строка после этого пуста или дублирует уже сохранённое.
+// Записи терапевта, которые при конфликте ключа не должны пропасть, переезжают на
+// итоговый аккаунт ДО общих DELETE в merge.service.ts / merge-therapist-side.ts.
 
 // Заявка терапевта: unique по userId, при коллизии побеждал target. Одобренная
 // заявка source проигрывала pending у target, и «отклонено» потом снимало роль.
@@ -73,5 +72,6 @@ export async function foldTherapistConflicts(
 ): Promise<void> {
   await reconcileTherapistRequests(tx, sourceId, targetId);
   await foldConceptConflicts(tx, sourceId, targetId);
+  await foldFullConceptConflicts(tx, sourceId, targetId);
   await foldPathConflicts(tx, sourceId, targetId);
 }

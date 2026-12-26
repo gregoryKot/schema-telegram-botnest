@@ -18,9 +18,8 @@ import {
 import { guardOverwrite } from '../utils/crypto-record';
 import type { ConceptKey } from './concept-access';
 import { conceptStale } from './concept-save';
+import { FULL_CONCEPT_SCHEMA as SCHEMA } from './full-concept.fold';
 import { TherapyRelationsService } from './therapy-relations.service';
-
-const SCHEMA = { jsonArrays: ['data'], model: 'FullConcept' };
 
 function view(row: FullConcept | null): FullConceptView {
   if (!row) return { data: {}, version: null, unreadable: false };
