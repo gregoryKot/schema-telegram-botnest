@@ -5,8 +5,7 @@ import type { StubApiHandle } from './stubApi';
 
 /** Клиент терапевта «Анна» (stubTherapy.ts): номер — id его аккаунта. */
 export const LIVE_CLIENT = { telegramId: 4300000000002, name: 'Ирина' };
-/** Номер карты от терапевта в путях стаба. */
-export const LIVE_MAP_ID = 7101;
+export const LIVE_MAP_ID = 7101; // номер карты от терапевта в путях стаба
 /** Код карточки бывшего клиента: им сайт адресует его записи (`urlCode`). */
 export const LIVE_FORMER_CODE = 'mnpqrsab';
 const T = '2026-11-01T09:00:00.000Z';
