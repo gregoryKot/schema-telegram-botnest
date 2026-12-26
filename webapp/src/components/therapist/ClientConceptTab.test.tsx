@@ -146,7 +146,7 @@ afterEach(() => cleanup());
 describe('ClientConceptTab: поля — выбор режимов', () => {
   it('режим выбирается общим пикером и уходит в modeIds автосохранения', async () => {
     await openTab(concept({ modeIds: [], modeLinks: [] }));
-    fireEvent.click(screen.getByRole('button', { name: '+ режим' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Добавить: Режимы' }));
     fireEvent.click(screen.getByRole('button', { name: /Уязвимый Ребёнок/ }));
     await waitFor(() => expect(saved()).toBeTruthy(), { timeout: 2500 });
     expect(saved().modeIds).toEqual(['vulnerable_child']);

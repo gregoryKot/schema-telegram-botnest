@@ -91,9 +91,9 @@
 .sks-brief-more { display: flex; flex-wrap: wrap; gap: 8px 10px; }
 /* Лист вкладки без обводки (заметки, задания) — белый. */
 .sks-leaf { border-radius: var(--r-16); background: var(--surface); }
-/* «Концептуализация» (ConceptTabSkeleton): форма «Бланка случая» — строка статуса и две колонки разделов (сетка — .tcp-blank). */
-.sks-ov--concept { max-width: calc(1120px + 2 * var(--tk-gutter)); }
-.sks-tcp-line { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 52px; }
+/* «Концептуализация» (ConceptTabSkeleton): форма «Бланка случая» — строка статуса и колонки разделов (сетка — .tcp-blank--case). */
+.sks-ov--concept { max-width: var(--tk-max); }
+.sks-tcp-line { display: flex; align-items: center; gap: 16px; min-height: 52px; }
 .sks-tcp-part { display: flex; flex-direction: column; gap: 12px; }
 .sks-tcp-card { display: flex; flex-direction: column; gap: 10px; min-height: 84px; padding: 14px; box-sizing: border-box; border-radius: var(--r-12); }
 .pp-paper.sks-tcp-card { border-radius: var(--r-12); }

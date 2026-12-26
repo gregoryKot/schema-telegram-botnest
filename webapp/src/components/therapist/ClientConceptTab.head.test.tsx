@@ -214,8 +214,8 @@ describe('шапка: «Схема случая» в меню', () => {
   it('внутренних вкладок нет: разделы бланка стоят на одном экране', async () => {
     await openTab();
     expect(screen.queryByRole('tablist', { name: 'Разделы концептуализации' })).toBeNull();
-    const names = ['Запрос', 'Ранний опыт', 'Потребности', 'Схемы', 'Триггеры', 'Режимы', 'Цель'];
-    for (const n of names) expect(screen.getByRole('region', { name: n })).toBeTruthy();
+    const names = ['Запрос', 'Ранний опыт', 'Схемы', 'Триггеры', 'Режимы', 'Цель'];
+    for (const n of names) expect(screen.queryByRole('region', { name: n }) ?? screen.queryByRole('button', { name: `Добавить: ${n}` }), n).toBeTruthy();
   });
 });
 
