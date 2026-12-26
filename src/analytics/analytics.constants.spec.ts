@@ -101,6 +101,7 @@ describe('CABINET_EVENTS ⊆ ANALYTICS_EVENTS', () => {
         'cabinet_guide_concern_open',
         'cabinet_guide_phase_open',
         'cabinet_guide_table_open',
+        'cabinet_guide_prep_open',
         'cabinet_guide_answer_show',
         'cabinet_guide_answer_link',
         'guide_client_context_open',
