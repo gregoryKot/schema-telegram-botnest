@@ -47,7 +47,13 @@ export const PRACTICE_NOTE_LINKS_2: Record<string, NoteLinks> = {
   },
   group_formats: { techniques: ['empathic_confrontation'] },
   group_inpatient: {
-    schemaIds: ['abandonment', 'mistrust', 'defectiveness', 'subjugation'],
+    schemaIds: [
+      'abandonment',
+      'mistrust',
+      'defectiveness',
+      'subjugation',
+      'enmeshment',
+    ],
     techniques: ['empathic_confrontation'],
   },
   group_brief_cbt: {
@@ -163,6 +169,7 @@ export const PRACTICE_NOTE_LINKS_2: Record<string, NoteLinks> = {
       'entitlement',
       'subjugation',
       'self_sacrifice',
+      'punitiveness_self',
     ],
   },
   temperament: { modeIds: ['compliant_surrenderer', 'bully_attack'] },
@@ -194,6 +201,7 @@ export const PRACTICE_NOTE_LINKS_2: Record<string, NoteLinks> = {
       'failure',
       'entitlement',
       'subjugation',
+      'emotional_deprivation',
     ],
     techniques: ['empathic_confrontation'],
   },
@@ -212,7 +220,10 @@ export const PRACTICE_NOTE_LINKS_2: Record<string, NoteLinks> = {
       'punitive_critic',
     ],
   },
-  schema_vs_mode_vs_belief: { modeIds: ['punitive_critic'] },
+  schema_vs_mode_vs_belief: {
+    modeIds: ['punitive_critic'],
+    schemaIds: ['punitiveness_self'],
+  },
   therapy_aims: {
     modeIds: ['vulnerable_child', 'impulsive_child', 'punitive_critic'],
     schemaIds: ['unrelenting_standards'],

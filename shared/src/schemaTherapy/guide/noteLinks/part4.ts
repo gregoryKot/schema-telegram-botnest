@@ -25,6 +25,7 @@ export const PRACTICE_NOTE_LINKS_4: Record<string, NoteLinks> = {
       'mistrust',
       'defectiveness',
       'failure',
+      'punitiveness_self',
     ],
     techniques: ['chairwork'],
   },
@@ -41,7 +42,7 @@ export const PRACTICE_NOTE_LINKS_4: Record<string, NoteLinks> = {
   },
   couple_therapy_stages: {
     modeIds: ['vulnerable_child', 'demanding_critic'],
-    schemaIds: ['entitlement'],
+    schemaIds: ['entitlement', 'enmeshment'],
     techniques: ['empathic_confrontation'],
   },
   couple_session_setup: { techniques: ['healthy_adult_imagery'] },
@@ -148,6 +149,8 @@ export const PRACTICE_NOTE_LINKS_4: Record<string, NoteLinks> = {
       'mistrust',
       'subjugation',
       'dependence',
+      'emotional_inhibition',
+      'enmeshment',
     ],
   },
   eating_recovery_blocks: {
