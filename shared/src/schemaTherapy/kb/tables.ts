@@ -71,6 +71,10 @@ export const KB_SCAN_IGNORE: readonly KbIgnore[] = [
     why: 'частые режимы первыми чипами в разборе случая: короткий список быстрого выбора, полный — из MODE_GROUPS по кнопке «Все режимы»',
   },
   {
+    file: 'webapp/src/components/therapist/fullConcept/questionsRelation.ts',
+    why: 'частые схемы и режимы самого терапевта (кандидаты плиток), не перечень записей справочника',
+  },
+  {
     file: 'webapp/src/components/therapist/fullConcept/questionsRoots.ts',
     why: 'ключи — потребности полной концептуализации (FcNeedId) с id схем-кандидатов, не перечень записей справочника; полноту держит Record<FcNeedId, …>',
   },

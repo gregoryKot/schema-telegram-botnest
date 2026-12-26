@@ -6,6 +6,9 @@ import { FcColumns, FcPairs, FcScale } from './FcChoices';
 import { FcLevels } from './FcLevels';
 import { FcPick } from './FcPick';
 import { FcProblems } from './FcProblems';
+import { FcGoalList } from './FcGoalList';
+import { FcRemove } from './FcRemove';
+import { FcSteps } from './FcSteps';
 import { FcTexts } from './FcTexts';
 import { initialOpen, questionFilled, siblings } from './fcModel';
 import type { FcChapter } from './fcChapters';
@@ -28,9 +31,10 @@ interface BlockProps {
   onChange: (next: Doc) => void;
   openId: string | null;
   onOpen: (id: string) => void;
+  onGo: (id: string) => void;
 }
 
-function Block({ block, doc, onChange, openId, onOpen }: BlockProps) {
+function Block({ block, doc, onChange, openId, onOpen, onGo }: BlockProps) {
   switch (block.kind) {
     case 'texts': return <FcTexts fields={block.fields} folded={block.folded} openId={openId} onOpen={onOpen} doc={doc} onChange={onChange} />;
     case 'scale': return <FcScale block={block} doc={doc} onChange={onChange} />;
@@ -38,6 +42,8 @@ function Block({ block, doc, onChange, openId, onOpen }: BlockProps) {
     case 'columns': return <FcColumns block={block} doc={doc} onChange={onChange} />;
     case 'pairs': return <FcPairs block={block} doc={doc} onChange={onChange} />;
     case 'pick': return <FcPick block={block} doc={doc} onChange={onChange} />;
+    case 'steps': return <FcSteps steps={block.steps} doc={doc} onChange={onChange} onGo={onGo} />;
+    case 'goals': return <FcGoalList block={block} doc={doc} onChange={onChange} onGo={onGo} />;
     case 'problems': return <FcProblems suggest={block.suggest} doc={doc} onChange={onChange} />;
   }
 }
@@ -67,14 +73,15 @@ export function FcQuestionView({ chapter, question, questions, doc, onChange, on
       {question.tabs && (
         <div className="fc-chips fc-tabs" role="group" aria-label={question.group}>
           {question.tabs.map((t) => (
-            <button key={t.to} type="button" className={t.to === 'copings' ? 'ds-link fc-take' : `ds-chip ds-chip--toggle fc-chip${t.current ? ' is-on' : ''}`}
-              aria-current={t.current || undefined} onClick={() => onGo(t.to)}>{t.label}</button>
+            <button key={t.to} type="button" className={t.add ? 'ds-link fc-take' : `ds-chip ds-chip--toggle fc-chip${t.current ? ' is-on' : ''}`}
+              aria-current={t.current || undefined} onClick={() => { if (t.create) onChange(t.create(doc)); onGo(t.to); }}>{t.label}</button>
           ))}
         </div>
       )}
       {question.blocks.map((block, i) => (
-        <Block key={`${question.id}-${i}`} block={block} doc={doc} onChange={onChange} openId={openId} onOpen={setOpenId} />
+        <Block key={`${question.id}-${i}`} block={block} doc={doc} onChange={onChange} openId={openId} onOpen={setOpenId} onGo={onGo} />
       ))}
+      {question.remove && <FcRemove remove={question.remove} doc={doc} onChange={onChange} onGo={onGo} />}
       {about && (
         <button type="button" className="ds-link fc-guide" onClick={() => onGuide(about)}>В справочнике →</button>
       )}

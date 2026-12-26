@@ -6,8 +6,9 @@ import { fcSources, suggestions } from './fcSources';
 import { openSuggestions, takeSuggestion } from './fcSuggestText';
 import type { Doc, FcQuestion } from './fcTypes';
 
+const BUILD = { concerns: '', extra: { plan: [], work: [] }, draft: { cycle: 'c1', goal: 'g1' } };
 const empty = fcSources(makeClientDetail());
-const list = (doc: Doc = {}, sources = empty) => buildQuestions(sources, doc, '');
+const list = (doc: Doc = {}, sources = empty) => buildQuestions(sources, doc, BUILD);
 const find = (questions: FcQuestion[], id: string) => questions.find((q) => q.id === id)!;
 
 describe('вопросы и прогресс', () => {
