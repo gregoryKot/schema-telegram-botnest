@@ -2,6 +2,7 @@ import { exerciseCard } from '../../../../shared/src/exercises/exerciseCatalog';
 import { buildModeIntroQuestions } from '../../../../shared/src/mode/modeIntroQuestions';
 import { buildModes } from '../../../../shared/src/flashcard/modes';
 import { SCHEMA_QUESTIONS } from '../../components/exercises/flashcardQuestions';
+import { FLASHCARD_NEED, buildFlashcardAction } from '../../components/exercises/exerciseTexts';
 import { findMode, findSchema } from '../../components/exercises/cardFlow/cardEntities';
 import type { Sheet, SheetRow } from '../types';
 import type { SheetRequest } from './request';
@@ -39,8 +40,8 @@ export function flashcardSheet(tr: SheetTr): Sheet {
     blocks: [{ kind: 'rows', rows: [
       { title: 'Какой режим сейчас включился?', hint: buildModes(tr).map((m) => m.label).join(', ') },
       { title: 'Что скажет Здоровый Взрослый?', hint: tr('Слова, которые помогают именно тебе', 'Слова, которые помогают именно вам') },
-      { title: 'Какая потребность сейчас не удовлетворена?' },
-      { title: tr('Что одно маленькое действие ты можешь сделать прямо сейчас?', 'Что одно маленькое действие вы можете сделать прямо сейчас?') },
+      { title: FLASHCARD_NEED },
+      { title: buildFlashcardAction(tr) },
     ] }],
   };
 }

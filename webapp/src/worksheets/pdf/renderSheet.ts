@@ -1,6 +1,6 @@
 import { jsPDF } from 'jspdf';
 import type { Sheet, SheetBlock } from '../types';
-import { FONT, FAINT, M, SOFT } from './theme';
+import { FONT, FAINT, INK, M, SOFT, lineH } from './theme';
 import { Pen } from './pen';
 import { drawRows } from './rows';
 import { drawGrid } from './grid';
@@ -22,30 +22,40 @@ function addFonts(doc: jsPDF, f: SheetFonts) {
   add('manrope-bold.ttf', f.bold, FONT.text, 'bold');
 }
 
+/** Место под «Дата» и линию рядом с названием; у недели полей два. */
+const DATE_W = 55;
 const META = { size: 11, color: SOFT } as const;
 
-/** Поля справа: линия под дату от руки либо дата записи. Возвращает левый край. */
-function drawDate(pen: Pen, date: Sheet['date'], y: number): number {
+/** Поля справа: линия под дату от руки либо дата записи. */
+function drawDate(pen: Pen, date: Sheet['date'], y: number): void {
   const slot = (label: string, end: number, line: number) => {
     pen.line(end - line, y + 1.8, end, y + 1.8, FAINT, 0.35);
     const x = end - line - 2.2;
     pen.text(label, x, y, META, 'right');
     return x - pen.width(label, META);
   };
-  if (date.kind === 'week') return slot('Неделя с', slot('по', pen.right, 34) - 6, 34);
-  if (date.value) { pen.text(date.value, pen.right, y, META, 'right'); return pen.right - pen.width(date.value, META); }
-  return slot('Дата', pen.right, 34);
+  if (date.kind === 'week') slot('Неделя с', slot('по', pen.right, 34) - 6, 34);
+  else if (date.value) pen.text(date.value, pen.right, y, META, 'right');
+  else slot('Дата', pen.right, 34);
 }
 
 function drawHead(pen: Pen, sheet: Sheet) {
   pen.eyebrow(sheet.eyebrow, M + 1);
-  const title = { size: 28, face: 'serif' } as const;
-  const dateX = drawDate(pen, sheet.date, M + 11);
-  const lines = pen.wrap(sheet.title, dateX - M - 6, title);
-  lines.forEach((l, i) => pen.text(l, M, M + 12.5 + i * 11.5, title));
-  const lede = { size: 11, color: SOFT } as const;
-  const top = M + 12.5 + (lines.length - 1) * 11.5 + 4.2;
-  pen.y = pen.lines(pen.wrap(sheet.lede, pen.inner, lede), M, top, lede) + 3.4;
+  const title = { size: 24, face: 'serif' } as const;
+  // Длинное название берёт всю ширину, а дата поднимается к надзаголовку: иначе одно слово повисает второй строкой.
+  const oneLine = pen.width(sheet.title, title) <= pen.inner - (sheet.date.kind === 'week' ? 2 : 1) * DATE_W;
+  drawDate(pen, sheet.date, oneLine ? M + 10 : M + 1);
+  const lines = pen.wrap(sheet.title, pen.inner, title);
+  const first = oneLine ? M + 11 : M + 13;
+  lines.forEach((l, i) => pen.text(l, M, first + i * 10, title));
+  const lede = sheet.task ? { size: 13, color: INK } as const : { size: 11, color: SOFT } as const;
+  const top = first + (lines.length - 1) * 10 + (sheet.task ? 5 : 4);
+  pen.y = top;
+  for (const l of pen.wrap(sheet.lede, pen.inner, lede)) {
+    if (pen.left < lineH(lede.size)) pen.nextPage(); // своё задание бывает длиннее страницы
+    pen.y = pen.lines([l], M, pen.y, lede);
+  }
+  pen.y += 3.4;
 }
 
 /** Блок, который занимает остаток страницы; короткие (note) стоят по высоте текста. */

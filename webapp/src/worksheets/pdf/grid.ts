@@ -1,9 +1,9 @@
 import type { SheetBlock, SheetCell } from '../types';
-import { FAINT, INK, M, WHITE, lineH } from './theme';
+import { FAINT, HINT_INK, INK, M, WHITE, lineH } from './theme';
 import type { Pen } from './pen';
 
 const HEAD = { size: 12, face: 'serif' } as const;
-const HINT = { size: 8.2, color: FAINT } as const;
+const HINT = { size: 9, color: HINT_INK } as const;
 const LABEL = { size: 10.5, face: 'medium' } as const;
 const CELL = { size: 9.6, color: INK } as const;
 const PAD = 2.3;
@@ -24,7 +24,7 @@ export function drawGrid(pen: Pen, g: Grid) {
     x += w;
     return col;
   });
-  const count = Math.max(g.rows ?? 0, g.labels?.length ?? 0, g.cells?.length ?? 0);
+  const count = Math.max(1, g.rows ?? 0, g.labels?.length ?? 0, g.cells?.length ?? 0);
   const source = Array.from({ length: count }, (_, i) => {
     const cells = cols.map((c, k) => measure(pen, g.cells?.[i]?.[k], c.x + c.w - c.tx - PAD));
     const label = g.labels?.[i] ? pen.wrap(g.labels[i], labelW, LABEL) : [];

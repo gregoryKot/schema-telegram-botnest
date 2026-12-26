@@ -4,6 +4,7 @@ import { NEED_COLOR_ORDER } from '../../../../shared/src/needs/needColors';
 import { NEED_NAMES } from '../../../../shared/src/needs/needNames';
 import { SCHEMA_DIARY_STEP_ORDER, buildSchemaDiaryChipLabels, buildSchemaDiarySteps } from '../../../../shared/src/schema/schemaDiarySteps';
 import { EMOTIONS, getSchemaById } from '../../schemaTherapyData';
+import { GRATITUDE_LEDE } from '../../components/exercises/exerciseTexts';
 import type { Sheet, SheetRow } from '../types';
 import type { SheetRequest } from './request';
 import { day, type SheetTr } from './day';
@@ -57,7 +58,7 @@ export function modeWeekSheet(tr: SheetTr): Sheet {
 }
 
 export function gratitudeSheet({ answers: a }: Of<'gratitude'>): Sheet {
-  const base = { file: 'dnevnik-blagodarnosti', title: 'Дневник благодарности', lede: 'Даже самое маленькое. Особенно самое маленькое. Запоминается то, что удалось назвать.' };
+  const base = { file: 'dnevnik-blagodarnosti', title: 'Дневник благодарности', lede: GRATITUDE_LEDE };
   if (a) return { ...base, eyebrow: 'За что спасибо', date: day(a, a.date), blocks: [{ kind: 'grid', columns: [{ title: 'За что спасибо' }], cells: a.items.filter((i) => i.trim()).map((text) => [{ text }]) }] };
   return {
     ...base, eyebrow: 'Дневник на неделю', date: { kind: 'week' }, landscape: true,
@@ -80,5 +81,5 @@ export function trackerWeekSheet(tr: SheetTr): Sheet {
 
 /** «Своё задание» терапевта: формулировка и линейки под ответ. */
 export function ownTaskSheet({ text }: Of<'own_task'>): Sheet {
-  return { file: 'zadanie', eyebrow: 'Между встречами', title: 'Задание', lede: text, date: { kind: 'day' }, blocks: [{ kind: 'lines' }] };
+  return { file: 'zadanie', eyebrow: 'Между встречами', title: 'Задание', lede: text, task: true, date: { kind: 'day' }, blocks: [{ kind: 'lines' }] };
 }

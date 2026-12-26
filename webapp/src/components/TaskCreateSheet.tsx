@@ -98,7 +98,7 @@ export function TaskCreateSheet({ clientId, clientName, clientOffline, defaultTy
     <FocusTrap label="Новое задание"><div className="sk-sheet" style={zIndex === undefined ? undefined : { zIndex }}>
       <div className="ds-sheet-head">
         <button type="button" className="ds-back" onClick={goBack}><GlyphArrowLeft /> {clientId !== undefined ? 'Назад к карточке' : 'Назад'}</button>
-        <SheetButton place="assign" sheets={taskSheets({ type, text: type === 'schema_intro' ? selectedSchemaId : type === 'mode_intro' ? selectedModeId : text })} />
+        <SheetButton place="assign" label="Бланк PDF" sheets={taskSheets({ type, text: type === 'schema_intro' ? selectedSchemaId : type === 'mode_intro' ? selectedModeId : text })} />
       </div>
 
       <div className="sk-scroll">

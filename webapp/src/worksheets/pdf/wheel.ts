@@ -1,12 +1,12 @@
 import type { SheetBlock, WheelSector } from '../types';
-import { FAINT, INK, LINE, M, WHITE, lineH, type Rgb } from './theme';
+import { FAINT, HINT_INK, INK, LINE, M, WHITE, lineH, type Rgb } from './theme';
 import type { Pen } from './pen';
 
 const RINGS = 10;
 const R = 37;
 const NUM = { size: 15, face: 'serif' } as const;
 const TITLE = { size: 11, face: 'medium' } as const;
-const HINT = { size: 9, color: FAINT } as const;
+const HINT = { size: 9, color: HINT_INK } as const;
 
 type Point = [number, number];
 /** Точка на луче: угол по часовой от верха. */

@@ -8,6 +8,7 @@ const TEXT = { size: 11.5, color: INK } as const;
 
 /** Письмо: пустой лист — линейки до низа, написанное — текстом с переходом на следующую страницу. */
 export function drawLines(pen: Pen, { lead, text }: Extract<SheetBlock, { kind: 'lines' }>) {
+  if (pen.left < 4 * STEP) pen.nextPage();
   pen.rule(pen.y);
   pen.y += 3;
   if (lead) pen.y = pen.lines([lead], M, pen.y + 1, LEAD_STYLE) + 1;

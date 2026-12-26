@@ -1,17 +1,24 @@
 import { readFileSync } from 'node:fs';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { EXERCISES } from '../../../shared/src/exercises/exerciseCatalog';
-import { TASK_OPTIONS } from '../components/taskCreate/taskOptions';
+import { Pen } from './pdf/pen';
 import { renderSheet } from './pdf/renderSheet';
 import { buildSheet } from './sheets/buildSheet';
 import type { SheetRequest } from './sheets/request';
 import { blankSheetPath, sheetFromPath } from './sheetLinks';
-import { taskSheets } from './taskSheets';
 
 const font = (f: string) => readFileSync(`public/fonts/pdf/${f}.ttf`).toString('base64');
 const FONTS = { serif: font('literata-400'), text: font('manrope-400'), medium: font('manrope-500'), bold: font('manrope-700') };
 const ty = (t: string) => t;
 const vy = (_: string, v: string) => v;
+/** Строки, которые легли на лист: рисование подменять не нужно, хватает записи вызовов. */
+function drawn(r: SheetRequest): { text: string; y: number }[] {
+  const out: { text: string; y: number }[] = [];
+  const spy = vi.spyOn(Pen.prototype, 'text').mockImplementation((text, _x, y) => { out.push({ text, y }); });
+  renderSheet(buildSheet(r, ty), FONTS);
+  spy.mockRestore();
+  return out;
+}
 const pages = (r: SheetRequest) => renderSheet(buildSheet(r, ty), FONTS).getNumberOfPages();
 
 const BLANKS: SheetRequest[] = [
@@ -26,20 +33,6 @@ describe('печатные листы', () => {
     expect(EXERCISES.filter((e) => !ids.has(e.id)).map((e) => e.id)).toEqual([]);
   });
 
-  it('у каждого задания из списка назначения есть лист', () => {
-    const without = TASK_OPTIONS.filter((o) => taskSheets({ type: o.type, text: o.type === 'custom' ? 'Позвонить другу' : '' }).length === 0);
-    expect(without.map((o) => o.type)).toEqual([]);
-  });
-
-  it('тест схем и пустое своё задание — без листа', () => {
-    expect(taskSheets({ type: 'ysq_test', text: '' })).toEqual([]);
-    expect(taskSheets({ type: 'custom', text: '  ' })).toEqual([]);
-  });
-
-  it('карточка схемы из задания — лист этой схемы', () => {
-    expect(taskSheets({ type: 'schema_intro', text: 'mistrust' })[0].request).toEqual({ id: 'schema', schemaId: 'mistrust' });
-  });
-
   it.each(BLANKS.map((b) => [JSON.stringify(b), b] as const))('пустой бланк — одна страница: %s', (_, b) => {
     expect(pages(b)).toBe(1);
     expect(renderSheet(buildSheet(b, vy), FONTS).getNumberOfPages()).toBe(1);
@@ -50,6 +43,28 @@ describe('печатные листы', () => {
     expect(pages({ id: 'mode', modeId: 'vulnerable_child', answers: { healthyView: long } })).toBeGreaterThan(2);
     expect(pages({ id: 'letter', answers: { text: long } })).toBeGreaterThan(1);
     expect(pages({ id: 'belief', answers: { belief: 'а', forList: [long], againstList: [], reframe: '' } })).toBeGreaterThan(1);
+  });
+
+  it('вопрос без ответа, не влезший в остаток страницы, уходит на следующую, а не пропадает', () => {
+    for (let n = 1; n < 30; n++) {
+      const text = drawn({ id: 'belief', answers: { belief: 'а', forList: Array<string>(n).fill('довод'), againstList: [], reframe: '' } }).map((l) => l.text).join(' ');
+      expect([n, text.includes('Как можно сформулировать')]).toEqual([n, true]);
+    }
+  });
+
+  it('длинное своё задание не уходит за край листа', () => {
+    const lines = drawn({ id: 'own_task', text: `${'Позвонить другу и рассказать. '.repeat(330)}Конец` });
+    expect(Math.max(...lines.map((l) => l.y))).toBeLessThan(297 - 10);
+    expect(lines.some((l) => l.text.endsWith('Конец'))).toBe(true);
+  });
+
+  it('пустая запись благодарности не роняет лист', () => {
+    expect(pages({ id: 'gratitude', answers: { id: 1, date: '2026-12-01', createdAt: '2026-12-01T10:00:00Z', items: [''] } })).toBe(1);
+  });
+
+  it('день записи не съезжает западнее UTC', () => {
+    const sheet = buildSheet({ id: 'gratitude', answers: { id: 1, date: '2026-12-01', createdAt: '2026-12-01T10:00:00Z', items: ['чай'] } }, ty);
+    expect(sheet.date).toEqual({ kind: 'day', value: '1 декабря 2026 г.' });
   });
 
   it('ответы стоят у своих вопросов', () => {

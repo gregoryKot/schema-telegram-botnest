@@ -9,6 +9,7 @@ import { detectCrisisAny } from '../../utils/crisisMarkers';
 import { CrisisCard } from '../CrisisCard';
 import { SignArt } from '../art/SignArt';
 import { SignHero } from '../paper/SignHero';
+import { FLASHCARD_NEED, buildFlashcardAction } from '../exercises/exerciseTexts';
 import { FlashcardFrame, FlashcardStepHead } from './FlashcardFrame';
 import { flashcardModeLook, flashcardNeedLook } from './flashcardLook';
 import type { ModeData, NeedData } from '../schemaFlashcard/types';
@@ -86,7 +87,7 @@ export function StepNeed({ needs, selected, onPick, ...c }: Common & {
   return (
     <FlashcardFrame onBack={c.onBack} label={c.backLabel}
       side={<FlashcardStepHead n={c.stepIndex + 1} total={c.total} title="Что за этим стоит?" />}>
-      <p className="sk-fc-ask">{glue('Какая потребность сейчас не удовлетворена?')}</p>
+      <p className="sk-fc-ask">{glue(FLASHCARD_NEED)}</p>
       <div className="sk-fc-tiles sk-fc-tiles--needs">
         {needs.map(n => {
           const look = flashcardNeedLook(n.id);
@@ -122,7 +123,7 @@ export function StepAction({ tr, need, action, setAction, onSave, ...c }: Common
         </div>
       )}
       <p className="sk-fc-ask">
-        {glue(tr('Что одно маленькое действие ты можешь сделать прямо сейчас?', 'Что одно маленькое действие вы можете сделать прямо сейчас?'))}
+        {glue(buildFlashcardAction(tr))}
       </p>
       <LimitedTextarea aria-label="Что сделать"
         max={EXERCISE_TEXT_MAX}

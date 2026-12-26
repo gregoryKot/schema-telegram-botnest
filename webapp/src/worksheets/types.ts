@@ -30,6 +30,8 @@ export interface Sheet {
   lede: string;
   /** Поля справа от заголовка: одна дата или «неделя с … по …». */
   date: { kind: 'day'; value?: string } | { kind: 'week' };
+  /** lede — само задание, а не пояснение: крупно и чёрным. */
+  task?: boolean;
   landscape?: boolean;
   /** Бежевый лист — для листов с картинкой; бланки под ручку белые. */
   cream?: boolean;

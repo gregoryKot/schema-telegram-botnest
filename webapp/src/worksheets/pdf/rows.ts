@@ -1,10 +1,10 @@
 import type { SheetBlock, SheetRow } from '../types';
-import { ACCENT, FAINT, INK, M, lineH } from './theme';
+import { ACCENT, FAINT, HINT_INK, INK, M, lineH } from './theme';
 import type { Pen } from './pen';
 
 const NUM = { size: 13, face: 'serif', color: ACCENT } as const;
 const Q = { size: 11, face: 'medium' } as const;
-const HINT = { size: 9.2, color: FAINT } as const;
+const HINT = { size: 9.2, color: HINT_INK } as const;
 const A = { size: 10.5, color: INK } as const;
 const PAD = 3.4;
 const Q_X = M + 9;
@@ -12,6 +12,8 @@ const Q_X = M + 9;
 const MIN_BLANK = 18;
 /** Ответ длиннее стольких строк начинается на этой же странице и продолжается на следующей. */
 const LONG = 14;
+/** Меньше места длинный ответ на странице не начинает, мм. */
+const LONG_MIN = 60;
 
 /** Вопросы слева, место для ответа справа. Пустые строки делят остаток страницы поровну, как в бумажном бланке. */
 export function drawRows(pen: Pen, { rows, plain = false, blankH }: Extract<SheetBlock, { kind: 'rows' }>) {
@@ -21,16 +23,26 @@ export function drawRows(pen: Pen, { rows, plain = false, blankH }: Extract<Shee
   const fit = (part: number) => { const at = M + pen.inner * part; return { split: at, measured: rows.map((r) => measure(pen, r, at, qx)) }; };
   let { split, measured } = fit(0.353);
   if (!filled && measured.reduce((s, m) => s + Math.max(blankH ?? MIN_BLANK, m.need), 0) > pen.left) ({ split, measured } = fit(0.44));
+  const min = (n: number) => (filled ? measured[n].need : Math.max(blankH ?? MIN_BLANK, measured[n].need));
+  // Чёрная линия — только края таблицы на странице; пока следующая строка встаёт на эту же страницу, линия обычная.
+  const stays = (n: number) => n < rows.length && pen.left > (measured[n].answer.length > LONG ? LONG_MIN : min(n));
+  const close = (n: number) => { if (stays(n)) pen.line(M, pen.y, pen.right, pen.y); else pen.rule(pen.y); return stays(n); };
   let i = 0;
+  let joined = false;
   while (i < rows.length) {
-    const min = (n: number) => (filled ? measured[n].need : Math.max(blankH ?? MIN_BLANK, measured[n].need));
     let end = i;
     let sum = 0;
     while (end < rows.length && sum + min(end) <= pen.left) sum += min(end++);
-    if (end === i) { drawLong(pen, rows[i], measured[i], i, split, qx); i++; if (i < rows.length && pen.left < 30) pen.nextPage(); continue; }
+    if (end === i && (measured[i].answer.length <= LONG || pen.left < LONG_MIN)) { pen.nextPage(); joined = false; continue; }
+    if (end === i) {
+      drawLong(pen, rows[i], measured[i], i, split, qx, joined);
+      joined = close(++i);
+      if (!joined && i < rows.length) pen.nextPage();
+      continue;
+    }
     const even = filled || blankH ? 0 : (pen.left - sum) / (end - i);
     const top = pen.y;
-    pen.rule(top);
+    if (!joined) pen.rule(top);
     for (; i < end; i++) {
       const h = min(i) + even;
       drawRow(pen, rows[i], measured[i], i, split, qx, measured[i].answer);
@@ -38,8 +50,8 @@ export function drawRows(pen: Pen, { rows, plain = false, blankH }: Extract<Shee
       if (i < end - 1) pen.line(M, pen.y, pen.right, pen.y);
     }
     pen.line(split, top, split, pen.y);
-    pen.rule(pen.y);
-    if (i < rows.length && !(measured[i].answer.length > LONG && pen.left > 60)) pen.nextPage();
+    joined = close(i);
+    if (!joined && i < rows.length) pen.nextPage();
   }
 }
 
@@ -63,21 +75,19 @@ function drawRow(pen: Pen, r: SheetRow, m: Measured, n: number, split: number, q
   pen.lines(answer, split + 5, top, A);
 }
 
-/** Ответ длиннее страницы: режется по строкам, вопрос повторяется на каждой. */
-function drawLong(pen: Pen, r: SheetRow, m: Measured, n: number, split: number, qx: number) {
+/** Ответ длиннее страницы: режется по строкам, вопрос повторяется на каждой. Нижнюю линию последнего куска ставит вызывающий. */
+function drawLong(pen: Pen, r: SheetRow, m: Measured, n: number, split: number, qx: number, joined: boolean) {
   let rest = m.answer;
-  if (pen.left < 60) pen.nextPage();
   while (rest.length) {
     const fit = Math.max(1, Math.floor((pen.left - 2 * PAD) / lineH(A.size)));
     const part = rest.slice(0, fit);
     rest = rest.slice(fit);
     const top = pen.y;
-    pen.rule(top);
+    if (!joined || rest.length + part.length < m.answer.length) pen.rule(top);
     drawRow(pen, r, m, n, split, qx, part);
     const q = m.title.length * lineH(Q.size) + m.hint.length * lineH(HINT.size) + 0.6;
     pen.y += Math.max(q, part.length * lineH(A.size)) + 2 * PAD;
     pen.line(split, top, split, pen.y);
-    pen.rule(pen.y);
-    if (rest.length) pen.nextPage();
+    if (rest.length) { pen.rule(pen.y); pen.nextPage(); }
   }
 }
