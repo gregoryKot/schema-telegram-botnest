@@ -536,7 +536,7 @@ a { color: inherit; text-decoration: none; }
 /* Кольцо внутрь (-2px, как у .sb-item) ложилось на имя: у аккаунта поля по высоте 6px. */
 .sb-account:focus-visible { outline-offset: var(--space-2); }
 .sb-avatar { width: 32px; height: 32px; font-size: 0.875rem; }
-.sb-acc-name { font-size: 0.875rem; font-weight: 600; line-height: 1.2; color: var(--on-panel); }
+.sb-acc-name { font-size: 0.875rem; font-weight: 600; line-height: 1.2; color: var(--on-panel); overflow-wrap: anywhere; }
 .sb-acc-role { font-size: 0.75rem; color: var(--on-panel-faint); margin-top: var(--space-2); }
 /* Ряд мелких ссылок подвала: Настройки · Аккаунт · Выйти. Текст мелкий, подложки у ссылок нет.
    Мышь — как до #912 (отступ строки 6px) и зона не меньше 24px по высоте (WCAG 2.5.8);
