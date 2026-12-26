@@ -13,14 +13,29 @@
   .gr-head .pp-hero { grid-template-columns: minmax(0, 1fr); }
   .gr-head .pp-hero-body { gap: 6px; }
   .gr-head .pp-hero-title { font-size: 1.75rem; }
-  .gr-head .pp-hero-text { font-size: 0.875rem; line-height: 1.4; }
 }
+/* «Перед сессией» (GuidePrepTiles): крупные плитки частых случаев — знак сверху, название внизу. Две в ряд, с 640 — три. */
+.gr-prep { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.gr-tile {
+  display: flex; flex-direction: column; justify-content: space-between; align-items: flex-start; gap: 14px;
+  min-height: 132px; padding: 16px; border: 0; text-align: left; cursor: pointer;
+  transition: background .12s, transform var(--dur-press) var(--ease-out);
+}
+.gr-tile:active { transform: scale(.98); }
+@media (hover: hover) and (pointer: fine) { .gr-tile:hover { background: oklch(0.895 0.04 var(--h)); } }
+.gr-tile .pp-art { width: 84px; height: 45px; margin-left: -6px; }
+.gr-tile-name { font: 500 1.1875rem/1.2 var(--serif); text-wrap: balance; }
+.gr-search::placeholder { color: var(--text-sub); opacity: 1; }
 /* Строка со знаком: знак у названия, название с сутью, шеврон по центру. */
 .gr-row { grid-template-columns: 44px minmax(0, 1fr) auto; align-items: start; min-height: 56px; }
 .gr-row > .pp-row-art { padding-top: 1px; }
 .gr-row > .ds-chev { align-self: center; }
 .gr-row .ds-list-sub { line-height: 1.45; }
 @container (min-width: 640px) {
+  .gr-prep { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+  .gr-tile { min-height: 148px; padding: 20px 24px; }
+  .gr-tile .pp-art { width: 128px; height: 68px; }
+  .gr-tile-name { font-size: 1.5rem; }
   .gr-list .gr-rows { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .gr-list--rows .gr-rows { grid-template-columns: minmax(0, 1fr); } /* выдача поиска — столбиком */
 }

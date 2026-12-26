@@ -1,5 +1,4 @@
-// Словарь «событие аналитики → фича продукта» для админки. Названия — как у блоков /stats (stats-sections.ts), без имён
-// событий. Сверка — admin-feature-dictionary.spec.ts (№4): новое событие красит тест, пока его нет здесь или в OTHER_EVENTS.
+// «Событие аналитики → фича» для админки, названия — как у блоков /stats; новое событие без строки красит spec (№4).
 import type { AnalyticsEventName } from '../analytics.constants';
 
 export interface FeatureDef {
@@ -166,6 +165,7 @@ export const FEATURES: readonly FeatureDef[] = [
       'cabinet_guide_concern_open',
       'cabinet_guide_phase_open',
       'cabinet_guide_table_open',
+      'cabinet_guide_prep_open',
       'cabinet_guide_answer_show',
       'cabinet_guide_answer_link',
       'guide_client_context_open',

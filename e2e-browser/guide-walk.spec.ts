@@ -118,6 +118,7 @@ for (const size of SIZES) {
       const sectionName = (await section.innerText()).trim();
       await section.click();
       await expect(section).toHaveAttribute('aria-selected', 'true');
+      if (sectionName === 'Перед сессией') continue; // плитки-ярлыки: их листы обходятся в своих разделах
       const cards = page.locator('.gr-list button.gr-card');
       const cardCount = await cards.count();
       // Без карточек групп (плитки) — один проход по всем строкам.

@@ -56,7 +56,7 @@ describe('справочник: на вкладке листы разного о
     expect([huesNeeded(20, 6), huesNeeded(8, 1), huesNeeded(2, 2), huesNeeded(1, 5), huesNeeded(40, 40)]).toEqual([6, 3, 2, 1, Object.keys(PAPER_HUE).length]);
   });
 
-  it('вкладка «Запросы»: у каждой статьи свой оттенок', () => {
+  it('вкладка «Диагнозы и темы»: у каждой статьи свой оттенок', () => {
     const sheets = tabSheets(ref.concerns);
     const dup = sheets.filter((s, i) => sheets.findIndex((o) => o.hue === s.hue) !== i).map((s) => s.id);
     expect(dup).toEqual([]);

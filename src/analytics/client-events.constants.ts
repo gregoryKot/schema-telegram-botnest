@@ -1,5 +1,4 @@
-// События, которые вправе слать клиент через POST /api/event. Остальное из ANALYTICS_EVENTS (вход, слияние, крон, бот,
-// анонимные) пишет только сервер или /api/public-event — иначе клиент подделал бы /stats. Сверка — client-events.spec.ts.
+// Что клиент вправе слать через POST /api/event: остальное из ANALYTICS_EVENTS пишет сервер или /api/public-event, иначе /stats подделали бы (client-events.spec.ts).
 import type { ANALYTICS_EVENTS } from './analytics.constants';
 
 export const CLIENT_ANALYTICS_EVENTS = [
@@ -64,6 +63,7 @@ export const CLIENT_ANALYTICS_EVENTS = [
   'cabinet_guide_concern_open',
   'cabinet_guide_phase_open',
   'cabinet_guide_table_open',
+  'cabinet_guide_prep_open',
   'cabinet_guide_answer_show',
   'cabinet_guide_answer_link',
   'guide_client_context_open',

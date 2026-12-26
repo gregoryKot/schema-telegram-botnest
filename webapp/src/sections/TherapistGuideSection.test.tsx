@@ -55,11 +55,11 @@ const trackEvent = api.trackEvent as unknown as ReturnType<typeof vi.fn>;
 const tracked = () => trackEvent.mock.calls.map((c) => c[0]);
 const SCHEMA_NAME = getSchemaById('abandonment')!.name;
 
-beforeEach(() => vi.clearAllMocks());
+beforeEach(() => { vi.clearAllMocks(); sessionStorage.clear(); });
 
 async function mount() {
   const view = render(<MemoryRouter><TherapistGuideSection /></MemoryRouter>);
-  await screen.findByRole('tab', { name: 'Режимы' });
+  fireEvent.click(await screen.findByRole('tab', { name: 'Режимы' }));
   return view;
 }
 
@@ -74,11 +74,14 @@ function expectNoClientControls() {
 }
 
 describe('TherapistGuideSection', () => {
-  it('пока тексты грузятся — силуэт списка; потом «откуда и зачем» и режимы по группам', async () => {
+  it('пока тексты грузятся — силуэт; потом «Перед сессией», вкладки и режимы по группам', async () => {
     const { container } = render(<MemoryRouter><TherapistGuideSection /></MemoryRouter>);
     expect(container.querySelector('.skel')).not.toBeNull();
     expect(screen.queryByRole('tablist')).toBeNull();
-    const card = await screen.findByRole('button', { name: /^Детские режимы/ });
+    const prep = await screen.findByRole('tab', { name: 'Перед сессией' });
+    expect(prep.getAttribute('aria-selected')).toBe('true'); // с плиток
+    fireEvent.click(screen.getByRole('tab', { name: 'Режимы' }));
+    const card = screen.getByRole('button', { name: /^Детские режимы/ });
     expect(container.querySelector('.skel')).toBeNull();
     expect(screen.queryByRole('button', { name: /^Уязвимый Ребёнок/ })).toBeNull(); // записей до тапа по группе нет
     fireEvent.click(card);
@@ -86,11 +89,10 @@ describe('TherapistGuideSection', () => {
     expect(screen.getByRole('button', { name: /^Уязвимый Ребёнок/ })).toBeTruthy();
     // режим без своего раздела в справочнике в список не попадает
     expect(screen.queryByRole('button', { name: 'Одинокий Ребёнок' })).toBeNull();
-    expect(screen.getByText(/Что делают со схемами и режимами — по книгам/)).toBeTruthy();
     // оговорка об источниках и адрес для ошибок — сразу под шапкой (на сайте — Telegram автора)
     expect(screen.getByText(/могут содержать ошибки/).textContent).toMatch(/обязательно напиши: @kotlarewski$/);
     expect(screen.getByRole('link', { name: '@kotlarewski' }).getAttribute('href')).toBe('https://t.me/kotlarewski');
-    expect(screen.getAllByRole('tab').map((t) => t.textContent)).toEqual(['Режимы', 'Схемы', 'Потребности', 'Техники', 'Запросы', 'Путь терапии', 'Для терапевта']);
+    expect(screen.getAllByRole('tab').map((t) => t.textContent)).toEqual(['Перед сессией', 'Режимы', 'Схемы', 'Техники', 'Потребности', 'Диагнозы и темы', 'Путь терапии', 'Для терапевта']);
     expect(tracked()).toEqual([CABINET_GUIDE_OPEN_EVENT]);
   });
 
@@ -188,9 +190,9 @@ describe('TherapistGuideSection', () => {
     expect(tracked()).toContain(CABINET_GUIDE_SHEET_EVENTS.note);
   });
 
-  it('«Запросы»: подпись группы «что это и зачем», тап по строке — лист с сутью и критериями; «Закрыть» — обратно', async () => {
+  it('«Диагнозы и темы»: подпись группы «что это и зачем», тап по строке — лист с сутью и критериями; «Закрыть» — обратно', async () => {
     await mount();
-    fireEvent.click(screen.getByRole('tab', { name: 'Запросы' }));
+    fireEvent.click(screen.getByRole('tab', { name: 'Диагнозы и темы' }));
     expect(screen.getByRole('button', { name: new RegExp(`^${CONCERN_GROUPS[0].title}`) }).textContent).toContain(CONCERN_GROUPS[0].hint);
     openGroup(CONCERN_GROUPS[0].title);
     const row = screen.getByRole('button', { name: /^Пограничное расстройство личности/ });

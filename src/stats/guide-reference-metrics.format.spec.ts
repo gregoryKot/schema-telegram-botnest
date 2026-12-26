@@ -12,6 +12,7 @@ const EMPTY: GuideReferenceMetrics = {
   concerns30: 0,
   phases30: 0,
   tables30: 0,
+  prep30: 0,
 };
 
 describe('formatGuideReferenceMetrics', () => {
@@ -48,11 +49,12 @@ describe('formatGuideReferenceMetrics', () => {
       phases30: 3,
     });
     expect(text).toContain(
-      'Читали оттуда — режимы: 5, потребности: 4, техники: 2, «Для терапевта»: 1, запросы и расстройства: 2, путь терапии: 3',
+      'Читали оттуда — режимы: 5, потребности: 4, техники: 2, «Для терапевта»: 1, диагнозы и темы: 2, путь терапии: 3',
     );
     expect(text).not.toContain('схемы');
     expect(text).not.toContain('Пока никто');
     expect(text).not.toContain('таблицу');
+    expect(text).not.toContain('Перед сессией');
   });
 
   it('таблицу схем открывали — своя строка', () => {
@@ -63,5 +65,18 @@ describe('formatGuideReferenceMetrics', () => {
       tables30: 2,
     });
     expect(text).toContain('Общую таблицу схем открывали: 2');
+  });
+
+  it('открытия с плиток «Перед сессией» — последними в той же строке', () => {
+    const text = formatGuideReferenceMetrics({
+      ...EMPTY,
+      opens30: 3,
+      therapists30: 1,
+      notes30: 5,
+      prep30: 4,
+    });
+    expect(text).toContain(
+      'Читали оттуда — «Для терапевта»: 5, из них с плиток «Перед сессией»: 4',
+    );
   });
 });
