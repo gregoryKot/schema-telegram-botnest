@@ -8,7 +8,9 @@ const isRecord = (v: unknown): v is Record<string, unknown> =>
 const stable = (v: unknown): string =>
   JSON.stringify(v, (_key, value: unknown) =>
     isRecord(value)
-      ? Object.fromEntries(Object.entries(value).sort(([a], [b]) => (a < b ? -1 : 1)))
+      ? Object.fromEntries(
+          Object.entries(value).sort(([a], [b]) => (a < b ? -1 : 1)),
+        )
       : value,
   );
 const same = (a: unknown, b: unknown) => stable(a) === stable(b);

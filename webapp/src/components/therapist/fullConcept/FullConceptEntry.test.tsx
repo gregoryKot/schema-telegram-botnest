@@ -83,15 +83,14 @@ describe('FullConceptEntry', () => {
 
 });
 
-const F = 'webapp/src/components/therapist/fullConcept';
 const type = (text: string) => fireEvent.change(screen.getAllByRole('textbox')[0], { target: { value: text } });
 
-describeCrisisField(`${F}/FcTexts.tsx`, {
+describeCrisisField('webapp/src/components/therapist/fullConcept/FcTexts.tsx', {
   open: async () => { await open(); fireEvent.click(screen.getByRole('button', { name: 'Продолжить' })); },
   enter: type,
 });
 
-describeCrisisField(`${F}/FcProblems.tsx`, {
+describeCrisisField('webapp/src/components/therapist/fullConcept/FcProblems.tsx', {
   open: async () => {
     await open();
     fireEvent.click(within(screen.getByRole('navigation', { name: 'Главы' })).getByRole('button', { name: /Жизнь сейчас/ }));

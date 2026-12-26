@@ -10,11 +10,21 @@ export const FC_NEED_LINKS: Record<
 > = {
   attachment: {
     needId: 'attachment',
-    schemaIds: ['emotional_deprivation', 'abandonment', 'social_isolation', 'defectiveness'],
+    schemaIds: [
+      'emotional_deprivation',
+      'abandonment',
+      'social_isolation',
+      'defectiveness',
+    ],
   },
   expression: {
     needId: 'expression',
-    schemaIds: ['subjugation', 'self_sacrifice', 'emotional_inhibition', 'approval_seeking'],
+    schemaIds: [
+      'subjugation',
+      'self_sacrifice',
+      'emotional_inhibition',
+      'approval_seeking',
+    ],
   },
   safety: {
     needId: 'attachment',
@@ -26,7 +36,12 @@ export const FC_NEED_LINKS: Record<
   },
   play: {
     needId: 'play',
-    schemaIds: ['emotional_inhibition', 'negativity', 'unrelenting_standards', 'punitiveness_self'],
+    schemaIds: [
+      'emotional_inhibition',
+      'negativity',
+      'unrelenting_standards',
+      'punitiveness_self',
+    ],
   },
   competence: {
     needId: 'autonomy',
@@ -42,6 +57,10 @@ export const FC_NEED_LINKS: Record<
   },
   model: {
     needId: 'limits',
-    schemaIds: ['emotional_deprivation', 'insufficient_self_control', 'dependence'],
+    schemaIds: [
+      'emotional_deprivation',
+      'insufficient_self_control',
+      'dependence',
+    ],
   },
 };

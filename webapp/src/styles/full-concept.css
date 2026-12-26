@@ -30,7 +30,7 @@
 .fc-segments span.is-now { background: var(--text); }
 .fc-head { display: flex; align-items: center; gap: 14px; }
 .fc-sign { flex: none; }
-.fc-head .fc-title.ds-h2 { min-width: 0; margin: 0; font-size: var(--fs-display); overflow-wrap: anywhere; }
+.fc-head .fc-title.ds-h2 { min-width: 0; margin: 0; overflow-wrap: anywhere; }
 .fc-hint { max-width: 60ch; margin: 8px 0 0; font-size: 0.875rem; color: var(--text-muted); }
 
 .fc-block, .fc-fields { display: flex; flex-direction: column; gap: 10px; margin-top: 28px; }
@@ -73,7 +73,6 @@
 .fc-nav .ds-btn--secondary { min-width: 0; padding-left: 0; }
 
 @media (max-width: 899px) {
-  .fc-head .fc-title.ds-h2 { font-size: 1.5rem; }
   .tcp-full-entry-word { display: none; }
   .fc-save-done { font-size: 0; }
   .fc-save-done::after { content: "✓"; font-size: 0.875rem; }

@@ -78,7 +78,7 @@ export class FullConceptService {
           stored = decryptRecord({ data: row.data }, SCHEMA).data as object;
         }
         const data = encryptRecord(
-          { data: { ...stored, ...parsed.patch } as unknown },
+          { data: { ...stored, ...parsed.patch } },
           SCHEMA,
         ).data as string;
         return view(
