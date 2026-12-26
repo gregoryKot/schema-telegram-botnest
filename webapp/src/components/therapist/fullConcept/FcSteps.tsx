@@ -45,7 +45,7 @@ export function FcSteps({ steps, doc, onChange, onGo }: Props) {
               {!open && (
                 <span className="fc-step-values">
                   {shown.length === 0 ? <span className="fc-step-plus" aria-hidden="true">+</span>
-                    : shown.map((v, i) => <span key={i} className="fc-step-value">{v}</span>)}
+                    : shown.map((v, i) => <span key={i} className="fc-step-value"><span className="fc-step-clamp">{v}</span></span>)}
                 </span>
               )}
             </button>

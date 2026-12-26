@@ -51,7 +51,7 @@ function chain(id: string, s: FcSources, doc: Doc): FcStep[] {
           ...episodes.map((c): [string | undefined, string] => [c.trigger, FROM_MODES]),
           ...copings.map((c): [string | undefined, string] => [c.situation, FROM_MODES]),
           ...notes.map((n): [string, string] => [n.triggers, FROM_CARD]),
-          ...s.diary.slice(0, 2).map((e): [string, string] => [e.excerpt, diaryFrom(e.date)]),
+          ...s.diary.filter((e) => e.type !== 'gratitude').slice(0, 2).map((e): [string, string] => [e.excerpt, diaryFrom(e.date)]),
           [s.triggers, FROM_CONCEPT],
         ))],
       }],
@@ -85,7 +85,6 @@ function chain(id: string, s: FcSources, doc: Doc): FcStep[] {
         kind: 'texts',
         fields: [text('effect', 'Что вышло между людьми', suggestions(
           ...copings.map((c): [string | undefined, string] => [c.cost, `${FROM_MODES} · ${getModeById(c.modeId)?.name ?? ''}`]),
-          ...notes.map((n): [string, string] => [n.needsMet, FROM_CARD]),
         ))],
       }],
     },
@@ -102,7 +101,12 @@ function chain(id: string, s: FcSources, doc: Doc): FcStep[] {
           value: (d) => { const v = schema.value(d); return v ? [v] : []; },
           set: (d, v) => schema.set(d, v[0] ?? ''),
         },
-        { kind: 'texts', fields: [text('why', 'Почему потребность снова без ответа', suggestions(), 'Что подтвердилось или так и не проверилось?')] },
+        {
+          kind: 'texts',
+          fields: [text('why', 'Почему потребность снова без ответа',
+            suggestions(...notes.map((n): [string, string] => [n.needsMet, FROM_CARD])),
+            'Что подтвердилось или так и не проверилось?')],
+        },
       ],
     },
   ];

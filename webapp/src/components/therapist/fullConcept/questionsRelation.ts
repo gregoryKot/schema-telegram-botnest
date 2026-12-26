@@ -6,7 +6,6 @@ import { suggestions, type FcSources } from './fcSources';
 import type { FcExtra } from './useFcExtra';
 import type { Binding, Doc, FcQuestion, FcSuggestion } from './fcTypes';
 
-const COMMON_REACTION = 'частая реакция';
 /** Что чаще включается у самих помогающих: данные клиента сюда не подставляются. */
 const MY_SCHEMAS = ['self_sacrifice', 'unrelenting_standards', 'subjugation', 'approval_seeking', 'failure'];
 const MY_MODES = ['demanding_critic', 'compliant_surrenderer', 'detached_protector', 'self_aggrandiser', 'vulnerable_child'];
@@ -32,8 +31,7 @@ export function relationQuestions(s: FcSources, extra: FcExtra): FcQuestion[] {
   const done = given.filter((t) => t.done).length;
   const relationship = extra.plan.filter((p) => p.rubric === 'relationship' && p.status !== 'dropped');
   const text = (field: 'helpful' | 'difficult' | 'other', label: string, words: string[] = []) => ({
-    id: `relation-${field}`, label, max: FC_MID, ...chapterText('relation', field),
-    suggest: suggestions(...words.map((w): [string, string] => [w, COMMON_REACTION])),
+    id: `relation-${field}`, label, words, max: FC_MID, ...chapterText('relation', field),
   });
   const q = (id: string, title: string, blocks: FcQuestion['blocks'], hint?: string): FcQuestion =>
     ({ id: `relation-${id}`, chapter: 'relation', title, hint, blocks });

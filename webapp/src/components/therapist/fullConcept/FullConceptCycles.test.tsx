@@ -83,6 +83,13 @@ describe('FullConcept: главы 6–8', () => {
     await saved(() => expect(store.data.relation?.bond?.improve).toBe('называть паузу'));
   });
 
+  it('типовое слово тапом дописывается в поле и из ряда пропадает', async () => {
+    await open(/Мы с клиентом/);
+    click('тепло и интерес');
+    await saved(() => expect(store.data.relation?.helpful).toBe('тепло и интерес'));
+    expect(screen.queryByRole('button', { name: 'тепло и интерес' })).toBeNull();
+  });
+
   it('цель из концептуализации: взял, открыл, удалил с подтверждением', async () => {
     await open(/Цели/);
     click('Взять: говорить о своём');

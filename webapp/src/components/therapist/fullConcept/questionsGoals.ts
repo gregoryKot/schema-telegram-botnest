@@ -69,7 +69,8 @@ function steps(id: string, s: FcSources, doc: Doc, extra: FcExtra): FcStep[] {
       ],
     },
     one('behavior', 'Что сделает Здоровый Взрослый', 'Как он поступит', suggestions(
-      ...weak.map((q): [string, string] => [modes?.healthy?.[q]?.note?.trim() || QUALITY_NAMES[q], 'из главы 5 · пока слабо']),
+      // Только название: пример из жизни под «слабо» часто показывает, как не выходит.
+      ...weak.map((q): [string, string] => [QUALITY_NAMES[q], 'из главы 5 · пока слабо']),
       ...s.schemaNotes.filter((n) => schemaIds.includes(n.schemaId)).map((n): [string, string] => [n.healthyView, FROM_CARD]),
       ...s.modeNotes.filter((n) => modeIds.includes(n.modeId)).map((n): [string, string] => [n.healthyView, FROM_CARD]),
     )),
@@ -88,7 +89,7 @@ export function goalsQuestions(s: FcSources, doc: Doc, extra: FcExtra, draftId: 
   const items = goals.all(doc);
   const taken = new Set(items.map((g) => g.title?.trim()));
   const overview: FcQuestion = {
-    id: 'goals', chapter: 'goals', title: 'К чему идём?', hint: 'Обычно хватает четырёх целей.',
+    id: 'goals', chapter: 'goals', title: 'К чему идём?',
     blocks: [
       {
         kind: 'goals', items, names,

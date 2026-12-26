@@ -18,6 +18,8 @@ export interface FcTextField extends Binding<string> {
   max: number;
   placeholder?: string;
   suggest?: FcSuggestion[];
+  /** Типовые слова плашками под полем: это не данные клиента, источника у них нет. */
+  words?: string[];
   /** Заголовок вопроса, пока открыто это поле. */
   title?: string;
 }
