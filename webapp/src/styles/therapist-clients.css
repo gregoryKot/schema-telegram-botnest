@@ -85,6 +85,7 @@
 .tc-archive .gr-rows { align-items: start; }
 /* «Ждут подключения» плиткой: строки приглашений под заголовком. */
 .gr-list .gr-rows > .gr-row.gr-row--paper.tc-invites { grid-template-columns: 44px minmax(0, 1fr); align-items: start; }
+.tc-invites li { overflow-wrap: anywhere; }
 .tc-paper-skel { min-height: 72px; padding: 18px 20px; border-radius: var(--r-16); background: var(--surface-3); }
 .tc-papers { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 .tc-error { margin-top: 4px; }
