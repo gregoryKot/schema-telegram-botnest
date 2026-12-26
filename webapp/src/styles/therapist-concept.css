@@ -145,6 +145,7 @@ button.tcp-blank-need { width: 100%; min-height: 44px; border-left: 0; border-ri
 .tcp-kg-m b { font: 400 var(--fs-body)/1.25 var(--serif); }
 .tcp-kg-m em { font-style: normal; font-size: var(--fs-small); color: color-mix(in srgb, var(--text) 62%, transparent); }
 .tcp-kg-m span { margin-top: 2px; font-size: var(--fs-small); line-height: 1.4; color: color-mix(in srgb, var(--text) 78%, transparent); }
+.tcp-blank-sch, .tcp-kg-m { overflow-wrap: anywhere; } /* слово длиннее колонки (ссылка, слитный текст) переносится */
 @media (max-width: 767px), (pointer: coarse) and (max-height: 500px) {
   .tcp-blank-big { font-size: var(--fs-heading); }
   .tcp-blank-h h3 { font-size: var(--fs-heading); }

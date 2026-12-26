@@ -54,6 +54,7 @@
 /* Пункт «Что делали» — строка между линиями, не коробка. */
 .sw-item { padding: 14px 0 6px; }
 .sw-item + .sw-item { border-top: 1px solid var(--panel-line); }
+.sw-done, .spb-note { min-width: 0; max-width: 100%; overflow-wrap: anywhere; }
 .sw-item-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
 /* Вид строки-ссылки — общий с .tb-journal-link (правило выше). */
 .sw-pick-all { align-self: flex-start; }
