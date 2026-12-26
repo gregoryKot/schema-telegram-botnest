@@ -25,7 +25,7 @@ const sameBox = (a: Box | null, r: DOMRect) =>
 // подпись «что это и зачем», «Дальше» / «Пропустить» и счётчик. Esc, «Назад» и «Пропустить» — пропуск.
 export function FirstRunTour({ auto, onClose }: Props) {
   const tr = useTr();
-  const steps = useMemo(() => buildTourSteps(tr).filter(s => findTarget(s.target)), []); // eslint-disable-line react-hooks/exhaustive-deps
+  const steps = useMemo(() => buildTourSteps(tr, !!document.querySelector('.tk-card')).filter(s => findTarget(s.target)), []); // eslint-disable-line react-hooks/exhaustive-deps
   const [idx, setIdx] = useState(0);
   const [rect, setRect] = useState<Box | null>(null);
   const [capH, setCapH] = useState(CAP_GUESS);

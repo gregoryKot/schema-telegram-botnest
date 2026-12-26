@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
-// Главная «Сегодня»: три плитки (трекер / Что случилось / дневник) и «Зачем это?»,
-// больше ничего (владелец 2026-11-05). Задания — sections/tasks/TasksHub.test.tsx,
+// Главная «Сегодня»: три плитки (трекер / Что случилось / дневник) и «Зачем это?».
+// Карточка задания терапевта — today/TodayTask.test.tsx, список — tasks/TasksHub.test.tsx,
 // мост к терапевту — MoreSection.test.tsx. Только реальные данные: на чистом
 // аккаунте — «Ещё не заполнен», а не выдуманные цифры.
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
@@ -112,7 +112,7 @@ function renderSection(props: Partial<{ ratings: Record<string, number>; refresh
           ratings={props.ratings ?? {}}
           refreshKey={props.refreshKey}
           onOpenSchema={vi.fn()}
-          onOpenTracker={onOpenTracker}
+          onOpenTracker={onOpenTracker} onOpenTaskTracker={vi.fn()} onOpenChildhoodWheel={vi.fn()}
         />
       </MemoryRouter>
     </AddressFormContext.Provider>,
@@ -149,8 +149,8 @@ afterEach(() => {
 });
 
 describe('TodaySection — пустой аккаунт: ничего выдуманного', () => {
-  it('три плитки с честными подписями и больше ничего: ни ленты, ни заданий, ни «Подышим»', async () => {
-    mockApi.getTasks.mockResolvedValue([task({ id: 1, assignedBy: 9, type: 'custom', text: 'Задание терапевта' })]);
+  it('три плитки с честными подписями и больше ничего: ни ленты, ни своих целей, ни «Подышим»', async () => {
+    mockApi.getTasks.mockResolvedValue([task({ id: 1, assignedBy: null, type: 'custom', text: 'Своя цель' })]);
     renderSection();
     expect(screen.getByRole('button', { name: /Трекер/ })).toBeTruthy();
     expect(screen.getByRole('button', { name: /Что случилось/ })).toBeTruthy();
@@ -161,10 +161,11 @@ describe('TodaySection — пустой аккаунт: ничего выдум�
     await waitFor(() => expect(document.querySelector('.pp-meta--skeleton')).toBeNull()); // дневники пришли: пустая подпись
     expect(screen.getAllByRole('button')).toHaveLength(5); // три плитки, «Зачем это?» и знак «Карты себя»
     expect(screen.queryByText(/Пока ничего/)).toBeNull();
-    expect(screen.queryByText('Задание терапевта')).toBeNull();
+    expect(screen.queryByText('Своя цель')).toBeNull();
+    expect(screen.queryByText('Задание от терапевта')).toBeNull();
     expect(screen.queryByText(/Подышим/)).toBeNull();
     expect(screen.queryByText(/самопомощь, не замена терапии/)).toBeNull();
-    expect(mockApi.getTasks).not.toHaveBeenCalled();
+    expect(document.querySelector('.ct-home--task, .tk-card, .ds-h2.ct-h1')).toBeNull();
     expect(document.body.textContent).not.toMatch(/NaN|undefined/);
   });
 
@@ -247,7 +248,7 @@ describe('TodaySection — плитка дневника', () => {
     view.rerender(
       <AddressFormContext.Provider value={{ form: 'ty', setForm: vi.fn() }}>
         <MemoryRouter>
-          <TodaySection needs={NEEDS} ratings={{}} refreshKey={1} onOpenSchema={vi.fn()} onOpenTracker={onOpenTracker} />
+          <TodaySection needs={NEEDS} ratings={{}} refreshKey={1} onOpenSchema={vi.fn()} onOpenTracker={onOpenTracker} onOpenTaskTracker={vi.fn()} onOpenChildhoodWheel={vi.fn()} />
         </MemoryRouter>
       </AddressFormContext.Provider>,
     );
