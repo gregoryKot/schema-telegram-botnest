@@ -3490,7 +3490,7 @@
   "webapp/src/components/therapist/fullConcept/FcToc.tsx": 36,
   "webapp/src/components/therapist/fullConcept/fcTypes.ts": 65,
   "webapp/src/components/therapist/fullConcept/FullConceptEntry.tsx": 29,
-  "webapp/src/components/therapist/fullConcept/FullConceptScreen.tsx": 39,
+  "webapp/src/components/therapist/fullConcept/FullConceptScreen.tsx": 41,
   "webapp/src/components/therapist/fullConcept/questionsLife.ts": 49,
   "webapp/src/components/therapist/fullConcept/questionsPerson.ts": 71,
   "webapp/src/components/therapist/fullConcept/questionsRoots.ts": 94,

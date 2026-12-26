@@ -4,6 +4,7 @@ import { ConceptFullscreenSheet } from '../ConceptFullscreenSheet';
 import type { ClientDetail } from '../clientSheetTypes';
 import { conceptClientName } from '../concept/conceptClientName';
 import { Skeleton } from '../../Skeleton';
+import { useIsMobile } from '../../useIsMobile';
 import { FcBody } from './FcBody';
 import { useFullConcept, type FcSaveState } from './useFullConcept';
 
@@ -17,6 +18,7 @@ export function FullConceptScreen({ detail, client, onClose }: Props) {
   const clientId = client.urlCode;
   const full = useFullConcept(clientId);
   const name = conceptClientName(client);
+  const short = useIsMobile(); // на телефоне полное название не помещается рядом с именем
   const status = (
     <span className="fc-save" role="status">
       <span className={full.saveState === 'saved' ? 'fc-save-done' : undefined}>{SAVE_TEXT[full.saveState]}</span>
@@ -24,7 +26,7 @@ export function FullConceptScreen({ detail, client, onClose }: Props) {
     </span>
   );
   return (
-    <ConceptFullscreenSheet title={name ? `${name} · полная концептуализация` : 'Полная концептуализация'} closeLabel="Закрыть" onClose={onClose} toolbar={status}>
+    <ConceptFullscreenSheet title={name ? `${name} · ${short ? 'разбор' : 'полная концептуализация'}` : 'Полная концептуализация'} closeLabel="Закрыть" onClose={onClose} toolbar={status}>
       {full.load === 'loading' && <div className="fc-plain" aria-busy="true"><Skeleton height={32} /><Skeleton height={56} /><Skeleton height={120} /></div>}
       {full.load === 'failed' && (
         <div className="fc-plain" role="alert">

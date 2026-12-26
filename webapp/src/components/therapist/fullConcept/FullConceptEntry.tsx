@@ -21,7 +21,7 @@ export function FullConceptEntry({ detail }: { detail: ClientDetail }) {
         <span className="tcp-full-entry-title">Полная концептуализация</span>
         <span className="ds-sub">Разбор случая по одному вопросу. Запись отдельная, эта вкладка не меняется.</span>
       </span>
-      <span className="tcp-full-entry-go" aria-hidden="true">открыть →</span>
+      <span className="tcp-full-entry-go" aria-hidden="true"><span className="tcp-full-entry-word">открыть </span>→</span>
     </button>
     {open && <Suspense fallback={null}><FullConceptScreen detail={detail} client={client} onClose={() => setOpen(false)} /></Suspense>}
     </>
