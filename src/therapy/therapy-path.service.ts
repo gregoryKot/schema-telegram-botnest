@@ -23,6 +23,7 @@ import {
   assertPatchDates,
   phasePatchData,
 } from './therapy-path.phase-patch';
+import { assertPhaseOrder, reopenChanges } from './therapy-path.progress';
 import { NoActiveRelationError } from './therapy-errors';
 
 export interface PathInput {
@@ -198,6 +199,25 @@ export class TherapyPathService {
     });
   }
 
+  /** Зеркало advance: пройденная фаза снова идёт, следующая снова впереди; критерии и пункты прежние. */
+  async reopen(therapistId: bigint, id: number): Promise<TherapyPathView> {
+    const { phase, path } = await this.ownedPhase(therapistId, id);
+    return this.prisma.$transaction(async (tx) => {
+      const phases = await phasesInOrder(tx, path.id);
+      const { startedAt, clearStartIds } = reopenChanges(phases, phase.id);
+      await tx.therapyPathPhase.update({
+        where: { id: phase.id },
+        data: { startedAt, endedAt: null },
+      });
+      for (const next of clearStartIds)
+        await tx.therapyPathPhase.update({
+          where: { id: next },
+          data: { startedAt: null },
+        });
+      return pathView(tx, path);
+    });
+  }
+
   /** Новый порядок: ids — все фазы пути, в нужной последовательности. */
   async reorder(
     therapistId: bigint,
@@ -206,11 +226,7 @@ export class TherapyPathService {
   ): Promise<TherapyPathView> {
     const path = await this.mine(therapistId, clientId);
     return this.prisma.$transaction(async (tx) => {
-      const known = new Set(
-        (await phasesInOrder(tx, path.id)).map((p) => p.id),
-      );
-      if (ids.length !== known.size || ids.some((id) => !known.has(id)))
-        throw new BadRequestException('Path phases mismatch');
+      assertPhaseOrder(await phasesInOrder(tx, path.id), ids);
       for (const [position, id] of ids.entries()) {
         await tx.therapyPathPhase.update({ where: { id }, data: { position } });
       }

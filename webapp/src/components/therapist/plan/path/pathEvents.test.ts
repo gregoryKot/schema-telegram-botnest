@@ -8,6 +8,7 @@ const core = (ok: boolean) => ({
   patchPhase: vi.fn(),
   shiftPhase: vi.fn(),
   advance: vi.fn(),
+  reopen: vi.fn(),
 });
 
 describe('withPathEvents.create', () => {
