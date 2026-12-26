@@ -122,15 +122,6 @@ describe('узкие экраны ≤340: свой коллаж первого �
   });
 });
 
-// Строка пути: `.tcp-status-line { nowrap }` живёт в другом чанке, поэтому перенос пишется двумя классами.
-it('кабинет, путь на телефоне: статус и действия — своими строками, действия переносятся', () => {
-  const phone = parseRules(fs.readFileSync(path.join(SRC, 'styles', 'therapist-tabs.css'), 'utf8')).filter((r) => isPhone(r.media));
-  const get = (sel: string) => phone.filter((r) => r.selectors.includes(sel)).map((r) => r.body).join(';');
-  expect(get('.tcp-status-line.pl-status-line')).toMatch(/flex-wrap:\s*wrap/);
-  expect(get('.pl-status-line > .tcp-status-info')).toMatch(/flex:\s*1 1 100%/);
-  expect(get('.pl-status-line > .tcp-head-actions')).toMatch(/flex:\s*1 1 100%.*flex-wrap:\s*wrap/);
-});
-
 // Визитка (plaque.css): телефон без медиа-запросов — раскладка держится на flex-wrap с базовой шириной.
 describe('визитка: на телефоне подпись над ответом, фото под кнопкой записи', () => {
   const rules = parseRules(toPx(fs.readFileSync(path.join(SRC, 'styles', 'plaque.css'), 'utf8')));

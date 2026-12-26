@@ -4,6 +4,7 @@ import type { PathMetrics } from './path-metrics.types';
 
 const ROWS: [keyof PathMetrics, string][] = [
   ['created30', 'Путей собрано'],
+  ['quick30', 'Из них в одно нажатие'],
   ['drafts30', 'Черновиков собрано'],
   ['phasesStarted30', 'Этапов начато'],
   ['phasesFinished30', 'Этапов завершено'],

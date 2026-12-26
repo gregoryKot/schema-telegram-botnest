@@ -31,8 +31,18 @@ export class PathMetricsService {
     return formatPathMetrics(await this.getMetrics());
   }
 
-  getMetrics(): Promise<PathMetrics> {
+  async getMetrics(): Promise<PathMetrics> {
     const createdAt = { gte: new Date(Date.now() - 30 * 86_400_000) };
-    return countEventsGrouped(this.prisma, COUNTED, createdAt);
+    const [counted, quick30] = await Promise.all([
+      countEventsGrouped(this.prisma, COUNTED, createdAt),
+      this.prisma.analyticsEvent.count({
+        where: {
+          name: 'therapy_path_created',
+          createdAt,
+          meta: { path: ['quick'], equals: true },
+        },
+      }),
+    ]);
+    return { ...(counted as Omit<PathMetrics, 'quick30'>), quick30 };
   }
 }
