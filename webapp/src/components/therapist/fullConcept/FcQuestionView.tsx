@@ -1,12 +1,18 @@
 // Один вопрос крупно: сегменты подраздела, заголовок со знаком главы и блоки ответов.
+// Открытое поле держит вопрос: от него зависит заголовок (копинг).
+import { useState } from 'react';
 import { SignArt } from '../../art/SignArt';
 import { FcColumns, FcPairs, FcScale } from './FcChoices';
+import { FcLevels } from './FcLevels';
 import { FcPick } from './FcPick';
 import { FcProblems } from './FcProblems';
+import { FcGoalList } from './FcGoalList';
+import { FcRemove } from './FcRemove';
+import { FcSteps } from './FcSteps';
 import { FcTexts } from './FcTexts';
-import { questionFilled, siblings } from './fcModel';
+import { initialOpen, questionFilled, siblings } from './fcModel';
 import type { FcChapter } from './fcChapters';
-import type { Doc, FcBlock, FcQuestion } from './fcTypes';
+import type { Doc, FcAbout, FcBlock, FcQuestion } from './fcTypes';
 
 interface Props {
   chapter: FcChapter;
@@ -14,25 +20,41 @@ interface Props {
   questions: FcQuestion[];
   doc: Doc;
   onChange: (next: Doc) => void;
-  onNext: () => void;
   onToc: () => void;
+  onGo: (id: string) => void;
+  onGuide: (about: FcAbout) => void;
 }
 
-function Block({ block, doc, onChange, onNext }: { block: FcBlock; doc: Doc; onChange: (next: Doc) => void; onNext: () => void }) {
+interface BlockProps {
+  block: FcBlock;
+  doc: Doc;
+  onChange: (next: Doc) => void;
+  openId: string | null;
+  onOpen: (id: string) => void;
+  onGo: (id: string) => void;
+}
+
+function Block({ block, doc, onChange, openId, onOpen, onGo }: BlockProps) {
   switch (block.kind) {
-    case 'texts': return <FcTexts fields={block.fields} folded={block.folded} doc={doc} onChange={onChange} />;
-    case 'scale': return <FcScale block={block} doc={doc} onChange={onChange} onAdvance={onNext} />;
+    case 'texts': return <FcTexts fields={block.fields} folded={block.folded} openId={openId} onOpen={onOpen} doc={doc} onChange={onChange} />;
+    case 'scale': return <FcScale block={block} doc={doc} onChange={onChange} />;
+    case 'levels': return <FcLevels block={block} doc={doc} onChange={onChange} />;
     case 'columns': return <FcColumns block={block} doc={doc} onChange={onChange} />;
     case 'pairs': return <FcPairs block={block} doc={doc} onChange={onChange} />;
     case 'pick': return <FcPick block={block} doc={doc} onChange={onChange} />;
+    case 'steps': return <FcSteps steps={block.steps} doc={doc} onChange={onChange} onGo={onGo} />;
+    case 'goals': return <FcGoalList block={block} doc={doc} onChange={onChange} onGo={onGo} />;
     case 'problems': return <FcProblems suggest={block.suggest} doc={doc} onChange={onChange} />;
   }
 }
 
-export function FcQuestionView({ chapter, question, questions, doc, onChange, onNext, onToc }: Props) {
+export function FcQuestionView({ chapter, question, questions, doc, onChange, onToc, onGo, onGuide }: Props) {
   const group = siblings(questions, question);
   const at = group.indexOf(question);
   const eyebrow = [chapter.title, question.group].filter(Boolean).join(' · ');
+  const texts = question.blocks.find((b) => b.kind === 'texts');
+  const [openId, setOpenId] = useState(() => (texts ? initialOpen(texts.fields, texts.folded, doc) : null));
+  const { about } = question;
   return (
     <>
       <button type="button" className="fc-eyebrow" onClick={onToc}>
@@ -45,10 +67,24 @@ export function FcQuestionView({ chapter, question, questions, doc, onChange, on
       )}
       <div className="fc-head">
         <span className="pp-row-art fc-sign"><SignArt sign={chapter.sign} size="row" /></span>
-        <h3 className="ds-h2 fc-title">{question.title}</h3>
+        <h3 className="ds-h2 fc-title">{texts?.fields.find((f) => f.id === openId)?.title ?? question.title}</h3>
       </div>
       {question.hint && <p className="fc-hint">{question.hint}</p>}
-      {question.blocks.map((block, i) => <Block key={`${question.id}-${i}`} block={block} doc={doc} onChange={onChange} onNext={onNext} />)}
+      {question.tabs && (
+        <div className="fc-chips fc-tabs" role="group" aria-label={question.group}>
+          {question.tabs.map((t) => (
+            <button key={t.to} type="button" className={t.add ? 'ds-link fc-take' : `ds-chip ds-chip--toggle fc-chip${t.current ? ' is-on' : ''}`}
+              aria-current={t.current || undefined} onClick={() => { if (t.create) onChange(t.create(doc)); onGo(t.to); }}>{t.label}</button>
+          ))}
+        </div>
+      )}
+      {question.blocks.map((block, i) => (
+        <Block key={`${question.id}-${i}`} block={block} doc={doc} onChange={onChange} openId={openId} onOpen={setOpenId} onGo={onGo} />
+      ))}
+      {question.remove && <FcRemove remove={question.remove} doc={doc} onChange={onChange} onGo={onGo} />}
+      {about && (
+        <button type="button" className="ds-link fc-guide" onClick={() => onGuide(about)}>В справочнике →</button>
+      )}
     </>
   );
 }

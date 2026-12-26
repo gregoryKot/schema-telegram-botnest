@@ -12,6 +12,8 @@ const base: ConceptGraphMetrics = {
   saveRetry30: 0,
   brief30: 0,
   fullOpens30: 0,
+  fullPrints30: 0,
+  fullCopies30: 0,
   syncToMap30: 0,
   syncFromMap30: 0,
   needsRated30: 0,
@@ -113,6 +115,19 @@ describe('formatConceptGraphMetrics', () => {
     expect(text).not.toContain('Пока никто');
     expect(text).toContain('Открывали «Главное» на одном экране 7 раз');
     expect(text).not.toMatch(/NaN|undefined|null/);
+  });
+
+  it('печать и копирование «Всего случая»: строки есть, только когда было', () => {
+    const text = formatConceptGraphMetrics({
+      ...base,
+      fullPrints30: 4,
+      fullCopies30: 5,
+    });
+    expect(text).not.toContain('Пока никто');
+    expect(text).toContain('Печатали весь случай 4 раз');
+    expect(text).toContain('Копировали весь случай текстом 5 раз');
+    const empty = formatConceptGraphMetrics({ ...base });
+    expect(empty).not.toContain('весь случай');
   });
 
   it('пустая БД не упоминает «Главное»', () => {

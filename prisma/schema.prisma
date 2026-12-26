@@ -644,6 +644,7 @@ model TherapistNote {
   planItemIds Int[]    @default([]) // пункты плана (TherapyPlanItem.id), над которыми работали; без FK, как clientId
   activatedPlanItemIds Int[] @default([]) // из planItemIds: пункты, которые эта запись перевела planned → active; удаление записи вернёт их
   createdPlanItemIds Int[] @default([]) // из planItemIds: пункты, созданные этой записью из техник; удаление записи уберёт их
+  completedPlanItemIds Int[] @default([]) // из planItemIds: пункты, которые эта запись отметила сделанными; удаление записи снимет отметку
   createdAt   DateTime @default(now())
 
   @@index([therapistId, clientId, createdAt])

@@ -22,10 +22,15 @@ const FOCUSABLE_SELECTOR = [
   '[tabindex]:not([tabindex="-1"])',
 ].join(', ');
 
+// Скрытый (display: none, visibility) край Tab не достаёт: круг не замкнулся бы и фокус ушёл бы в фон.
+// checkVisibility нет в старых браузерах — там элемент считается видимым.
+const isShown = (el: HTMLElement) =>
+  el.checkVisibility?.({ visibilityProperty: true }) ?? true;
+
 function focusableIn(container: HTMLElement): HTMLElement[] {
   return Array.from(
     container.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR),
-  ).filter((el) => !el.hasAttribute('disabled'));
+  ).filter((el) => !el.hasAttribute('disabled') && isShown(el));
 }
 
 // Ленивый лист: пока качается чанк, фон уже inert, и браузер снимает фокус с открывателя — к монтированию

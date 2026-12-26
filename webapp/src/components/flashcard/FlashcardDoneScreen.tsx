@@ -27,7 +27,7 @@ interface Props {
 
 export function FlashcardDoneScreen({ parts, action, syncFailed, onOpenTracker, goBack, handleNew, tr }: Props) {
   return (
-    <FlashcardFrame onBack={goBack} label="Закрыть">
+    <FlashcardFrame onBack={goBack} label="Закрыть" sheets={[{ label: 'Бланк', request: { id: 'flashcard' } }]}>
       <DoneSheet
         entity="sos"
         titleAs="h1"

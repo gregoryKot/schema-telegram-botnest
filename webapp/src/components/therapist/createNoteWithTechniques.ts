@@ -15,10 +15,10 @@ export function techniqueSeedsOfWork(work: SessionWorkItem[]): NotePlanTechnique
   });
 }
 
-export function createNoteWithTechniques(clientId: UserId, date: string, text: string, work: SessionWorkItem[], planItemIds: number[]) {
+export function createNoteWithTechniques(clientId: UserId, date: string, text: string, work: SessionWorkItem[], donePlanItemIds: number[]) {
   const seeds = techniqueSeedsOfWork(work);
   const extra: [NotePlanTechnique[]?] = seeds.length ? [seeds] : [];
-  return api.createTherapistNote(clientId, date, text, work, planItemIds, ...extra);
+  return api.createTherapistNote(clientId, date, text, work, donePlanItemIds, ...extra);
 }
 
 /** Чем кабинет сохраняет и удаляет итог сессии (useNoteComposer), с событиями аналитики. */

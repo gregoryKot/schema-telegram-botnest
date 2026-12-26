@@ -1,16 +1,16 @@
-// Переход к листу «Справочника» по адресу: общий поиск (палитра ⌘K) ведёт на /cabinet/guide с
-// состоянием маршрута { guideSheet }, а справочник открывает лист и состояние очищает —
-// «Назад» и обновление страницы лист повторно не открывают.
+// Переход к листу «Справочника»: палитра ⌘K ведёт на /cabinet/guide с состоянием { guideSheet },
+// справочник открывает лист и состояние очищает — «Назад» и перезагрузка его не повторяют.
 import { useRouteStateOnce } from '../../hooks/useRouteStateOnce';
 import { THERAPIST_NAV } from '../../components/appShell/navLook';
 import type { Reference, ReferenceItem } from './guideReferenceModel';
+import { sheetClient } from './guideSheetClient';
 
-export type GuideSheetTarget = Pick<ReferenceItem, 'kind' | 'id'>;
+export type GuideSheetTarget = Pick<ReferenceItem, 'kind' | 'id'> & { client?: string };
 
 export const GUIDE_PATH = THERAPIST_NAV.guide.to;
 
-/** Состояние маршрута для navigate(GUIDE_PATH, { state }). */
-export const guideSheetState = (item: GuideSheetTarget) => ({ guideSheet: { kind: item.kind, id: item.id } });
+/** Состояние маршрута для navigate(GUIDE_PATH, { state }); `from` — адрес, откуда зовут (sheetClient). */
+export const guideSheetState = (item: GuideSheetTarget, from = '') => ({ guideSheet: { kind: item.kind, id: item.id, ...sheetClient(from) } });
 
 function targetOf(state: unknown): GuideSheetTarget | null {
   const sheet = (state as { guideSheet?: Partial<GuideSheetTarget> } | null)?.guideSheet;
@@ -29,9 +29,9 @@ export function findReferenceItem(ref: Reference, target: GuideSheetTarget): Ref
 }
 
 /** Открывает лист из состояния маршрута — один раз на переход (useRouteStateOnce). */
-export function useRouteGuideSheet(ref: Reference, open: (item: ReferenceItem) => void): void {
+export function useRouteGuideSheet(ref: Reference, open: (item: ReferenceItem) => void, pickClient?: (code: string) => void): void {
   useRouteStateOnce(targetOf, (target) => {
     const item = findReferenceItem(ref, target);
-    if (item) open(item);
+    if (item) { if (target.client) pickClient?.(target.client); open(item); }
   }, (target) => `${target.kind}:${target.id}`);
 }

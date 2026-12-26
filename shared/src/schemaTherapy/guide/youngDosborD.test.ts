@@ -3,7 +3,7 @@ import { describe, it, expect } from 'vitest';
 import { buildModeGuides, buildTechniqueGuides, practiceNotes } from './index';
 import { buildConcernGuides } from './concerns/all';
 import type { Tr } from './types';
-import { bpdPsychoeducationYoung } from './concerns/bpdYoung2';
+import { bpdPsychoeducationYoung } from './concerns/bpd';
 import { punitiveCriticYoung3 } from './modes/punitiveCriticYoung3';
 import { dpY3 } from './modes/detachedProtectorYoung3';
 import { aggrYoung3 } from './modes/selfAggrandiserYoung3';
@@ -20,7 +20,7 @@ import {
   bpdCritY,
   bpdCrisisYoung,
   bpdDiffY,
-} from './concerns/bpdYoung2';
+} from './concerns/bpd';
 import {
   narcDiffY3,
   narcPsyY3,

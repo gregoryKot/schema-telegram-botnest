@@ -62,7 +62,13 @@ export const CABINET_FIXTURES: Record<string, unknown> = {
   },
   [`GET /api/therapy/tasks/client/${ref}`]: [],
   [`GET /api/therapy/notes/${ref}`]: { notes: [], total: 0 },
+  [`GET /api/therapy/notes/${ref}/work`]: { entries: [] },
   [`GET /api/therapy/conceptualization/${ref}`]: null,
+  [`GET /api/therapy/full-concept/${ref}`]: {
+    data: {},
+    version: null,
+    unreadable: false,
+  },
   // У офлайн-клиента нет аккаунта: имени, списков и опросника сервер не отдаёт.
   [`GET /api/therapy/client-data/${ref}`]: {
     name: null,

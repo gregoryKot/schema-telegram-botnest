@@ -12,6 +12,7 @@ import { withPhraseCheck, withRatings } from './clientData';
 import { withFormerClient, withTherapistMap } from './liveClientData';
 import { withSubscription } from './subscriptionData';
 import { withTotp } from './totpData';
+import { OFFLINE_CLIENT } from './therapistCabinet';
 
 const rated = withRatings;
 const DAY = 86_400_000;
@@ -46,6 +47,24 @@ const fourToday = (api: StubApiHandle) =>
     autonomy: 6,
     expression: 6,
     play: 6,
+  });
+
+/** В разборе выбрана схема с записью: снять её можно только через подтверждение. */
+const withFullConceptSchema = (api: StubApiHandle) =>
+  api.overrides.set(`GET /api/therapy/full-concept/${OFFLINE_CLIENT.urlCode}`, {
+    data: {
+      schemas: { main: [{ schemaId: 'mistrust', experience: 'запись' }] },
+    },
+    version: '2026-11-01T09:00:00.000Z',
+    unreadable: false,
+  });
+
+/** В разборе есть цель с названием: удаление спросит подтверждение. */
+const withFullConceptGoal = (api: StubApiHandle) =>
+  api.overrides.set(`GET /api/therapy/full-concept/${OFFLINE_CLIENT.urlCode}`, {
+    data: { goals: { items: [{ id: 'g', title: 'говорить о своём' }] } },
+    version: '2026-11-01T09:00:00.000Z',
+    unreadable: false,
   });
 
 /** id → что положить в стаб (и в страницу: хранилище, API устройства) до перехода; промис ждут. */
@@ -93,6 +112,8 @@ export const SCREEN_DATA: Record<
   'best-day-dialog': rated,
   'portrait-sheet': rated,
   'journey-detail-layer': rated,
+  'therapist-full-concept-remove': withFullConceptSchema,
+  'therapist-full-concept-delete': withFullConceptGoal,
   'phrase-history-card': withPhraseCheck,
   'note-sheet': fourToday,
   'tracker-completion': fourToday,

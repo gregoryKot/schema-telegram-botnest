@@ -4,7 +4,6 @@ import { sessionNumbers } from './sessionNumbers';
 import { HistoryConfirmDialog } from '../HistoryConfirmDialog';
 import { NotesTruncationHint } from '../../../../shared/src/therapy/NotesTruncationHint';
 import type { TherapistNotesPage } from '../../../../shared/src/therapy/notesPage';
-import { Sign } from './SignArt';
 import { BlankSection } from './blank/BlankSection';
 import { SessionNoteRow } from './SessionNoteRow'; import { useSessionPlanTitles } from './useSessionPlanTitles';
 import { EarlySessionNote } from './EarlySessionNote';
@@ -43,11 +42,10 @@ export function SessionArchive({ page, removeNote, takeFocus, customModes, clien
     return true;
   };
   return (
-    <BlankSection sign="talk_past" title="Прошлые сессии" meta={total > 0 ? total : undefined /* пусто — одна строка «Заметок пока нет» без «0» */}>
+    <BlankSection title="Прошлые сессии" meta={total > 0 ? total : undefined /* пусто — одна строка «Заметок пока нет» без «0» */}>
       <NotesTruncationHint page={page} />
       {notes.length === 0 ? (
-        // Пусто — тихо: знак строкой и текст; знак — Pebbles, как у формы и «Заметки сессии» на «Обзоре» (r1).
-        <p className="ds-empty tb-empty-row"><Sign kind="pebbles" />Заметок пока нет</p>
+        <p className="ds-empty tb-empty-row">Заметок пока нет</p>
       ) : (
         <div className="tcp-rows">{notes.map(note => (
           <SessionNoteRow

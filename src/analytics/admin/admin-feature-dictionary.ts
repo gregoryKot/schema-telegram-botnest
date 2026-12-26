@@ -16,6 +16,11 @@ export const FEATURES: readonly FeatureDef[] = [
     events: ['share_card', 'share_result'],
   },
   {
+    id: 'sheets',
+    title: 'Печатные листы',
+    events: ['sheet_download'],
+  },
+  {
     id: 'crisis',
     title: 'Кризисная карточка',
     events: ['crisis_card_shown', 'crisis_hotline_tapped'],
@@ -133,6 +138,8 @@ export const FEATURES: readonly FeatureDef[] = [
       'concept_save_retry',
       'concept_brief_open',
       'concept_full_open',
+      'concept_full_printed',
+      'concept_full_copied',
       'concept_sync_to_map',
       'concept_sync_from_map',
       'concept_needs_rated',
