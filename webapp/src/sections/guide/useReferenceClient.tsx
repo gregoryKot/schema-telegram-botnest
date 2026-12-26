@@ -42,7 +42,8 @@ function useConceptClients(skip: boolean) {
 
 /**
  * Клиент контекста «Справочника»: заданный карточкой (`fixed`) или выбранный тапом по имени в блоке «У клиентов»
- * листа. `scope` оборачивает раздел: плашка «Для клиента» (с «Выйти» только у выбранного здесь) или блок «У клиентов».
+ * листа — только для этого листа: другой лист или список зовёт `leave`. `scope` оборачивает раздел: плашка «Для клиента»
+ * (с «Ко всем клиентам» только у выбранного здесь) или блок «У клиентов».
  * Запись листа дописывается в концептуализацию клиента (`add`) и снимается оттуда (`remove`) — из плашки или из блока «У клиентов».
  */
 export function useReferenceClient(fixed?: GuideMarkClient) {
@@ -80,5 +81,5 @@ export function useReferenceClient(fixed?: GuideMarkClient) {
       </GuideClientScope>
     </GuideClientsPickContext.Provider>
   ));
-  return { client: fixed ?? picked ?? undefined, scope };
+  return { client: fixed ?? picked ?? undefined, scope, leave };
 }

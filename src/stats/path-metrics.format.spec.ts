@@ -5,6 +5,7 @@ const EMPTY: PathMetrics = {
   created30: 0,
   phasesStarted30: 0,
   phasesFinished30: 0,
+  phasesReopened30: 0,
   sessionsMarked30: 0,
   shifted30: 0,
   drafts30: 0,
@@ -28,6 +29,7 @@ describe('formatPathMetrics', () => {
       ...EMPTY,
       created30: 3,
       phasesStarted30: 5,
+      phasesReopened30: 2,
       shifted30: 1,
       printed30: 2,
       templatesSaved30: 4,
@@ -36,6 +38,7 @@ describe('formatPathMetrics', () => {
     });
     expect(text).toContain('Путей собрано: 3');
     expect(text).toContain('Этапов начато: 5');
+    expect(text).toContain('Раз этап вернули в работу: 2');
     expect(text).toContain('Раз сдвигали сроки: 1');
     expect(text).toContain('Раз печатали путь: 2');
     expect(text).toContain('Клиенты открыли свой путь, раз: 2');

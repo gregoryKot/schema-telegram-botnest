@@ -47,6 +47,7 @@ function makePrisma() {
     'userAchievement',
     // отдельно обрабатываемые
     'clientConceptualization',
+    'fullConcept',
     'therapistNote',
     'therapyPlanItem',
     'therapyPath',
@@ -106,6 +107,7 @@ describe('AccountService.deleteAllUserData — right-to-erasure', () => {
 
     for (const table of [
       'clientConceptualization',
+      'fullConcept',
       'therapistNote',
       'therapyPlanItem',
       'therapyPath',

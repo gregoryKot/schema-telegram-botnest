@@ -13,4 +13,7 @@ export const TECHNIQUE_OWN_SIGN_KEYS_TAIL = [
   'feeling_scale',
   'chair_backing',
   'role_row',
+  // PracticeSignsTalk.tsx — «Клиент молчит», «Клиент просит совета»
+  'quiet_reply',
+  'returned_choice',
 ] as const;

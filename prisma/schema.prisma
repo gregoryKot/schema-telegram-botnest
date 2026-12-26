@@ -184,6 +184,7 @@ model User {
   planItems              TherapyPlanItem[]
   therapyPaths           TherapyPath[]
   conceptualizations     ClientConceptualization[]
+  fullConcepts           FullConcept[]
   customModes            TherapistCustomMode[]
   modeMaps               ModeMap[]
 }
@@ -642,6 +643,7 @@ model TherapistNote {
   work        Json     @default("[]") // «Что делали»: шифротекст-строка (SessionWorkItem[]), [] — пунктов нет
   planItemIds Int[]    @default([]) // пункты плана (TherapyPlanItem.id), над которыми работали; без FK, как clientId
   activatedPlanItemIds Int[] @default([]) // из planItemIds: пункты, которые эта запись перевела planned → active; удаление записи вернёт их
+  createdPlanItemIds Int[] @default([]) // из planItemIds: пункты, созданные этой записью из техник; удаление записи уберёт их
   createdAt   DateTime @default(now())
 
   @@index([therapistId, clientId, createdAt])
@@ -768,6 +770,19 @@ model ClientConceptualization {
   // клиент видит её в «Мой терапевт» без истоков и задач терапии (src/therapy/client-concept-view.ts).
   sharedWithClientAt DateTime?
   updatedAt       DateTime @updatedAt
+
+  @@unique([therapistId, clientId])
+}
+
+// «Полная концептуализация»: документ пары терапевт–клиент, клиенту не показывается.
+// Отдельная таблица: колонка в ClientConceptualization двигала бы её версию.
+model FullConcept {
+  id          Int      @id @default(autoincrement())
+  therapistId BigInt
+  therapist   User     @relation(fields: [therapistId], references: [id], onDelete: Cascade)
+  clientId    BigInt   // без FK: у офлайн-клиента отрицательный
+  data        Json     @default("{}") // FullConceptDoc — encrypted JSON
+  updatedAt   DateTime @updatedAt
 
   @@unique([therapistId, clientId])
 }

@@ -60,6 +60,8 @@ function usePathCore(clientId: UserId) {
     /** «Сдвинуть сроки»: у текущей фазы больше недель — плановый конец не раньше сегодня. */
     shiftPhase: (id: number, weeks: number) => patchPhase(id, { weeks }, 'Не удалось сдвинуть сроки'),
     advance: (id: number, date: string) => run('Не удалось перейти к следующей фазе', () => api.advancePathPhase(id, date)),
+    /** «Вернуть в работу»: отмена перехода. */
+    reopen: (id: number) => run('Не удалось вернуть фазу', () => api.reopenPathPhase(id)),
     addPhase: (draft: PathPhaseDraft) => run('Не удалось добавить фазу', () => api.addPathPhase(clientId, draft)),
     removePath: () => run('Не удалось удалить путь', () => api.deleteTherapyPath(clientId).then(() => ({ path: null }))), // DELETE без тела: пути нет,
     removePhase: (id: number) => run('Не удалось удалить фазу', () => api.deletePathPhase(clientId, id)),

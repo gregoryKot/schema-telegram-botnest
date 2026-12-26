@@ -3,6 +3,7 @@ import { hueStyle } from '../../lib/tone';
 import { SignArt } from '../art/SignArt';
 import type { ClientTab } from './clientSheetTypes';
 import { SPARK, type Since } from './overviewRecallModel';
+import { isLongPlan } from './overviewTextFit';
 
 interface Props {
   /** Последняя фраза прошлой сессии; нет — ''. */
@@ -36,10 +37,9 @@ export function OverviewTrail({ past, since, next, onTab }: Props) {
       )}
       {since && (
         <li>
-          <h2>С тех пор</h2>
+          <h2>{past ? 'С тех пор' : 'С прошлой встречи'}</h2>
           <button type="button" className="ov-node" onClick={() => onTab('client_notes')}>
-            {since.word && <Spark points={since.points} />}
-            {since.word && <span className="ov-t">{since.word}</span>}
+            {since.word && <><Spark points={since.points} /><span className="ov-t">{since.word}</span></>}
             {since.entry && <span className="ov-quote">«{since.entry}»</span>}
           </button>
         </li>
@@ -48,7 +48,7 @@ export function OverviewTrail({ past, since, next, onTab }: Props) {
         <li className="is-now">
           <h2>{next.title}</h2>
           {next.text ? (
-            <button type="button" className="pp-paper ov-now" style={hueStyle(PAPER_HUE.sand)} onClick={() => onTab('plan')}>
+            <button type="button" className={`pp-paper ov-now${isLongPlan(next.text) ? ' is-long' : ''}`} style={hueStyle(PAPER_HUE.sand)} onClick={() => onTab('plan')}>
               <SignArt sign="rescript" size="row" />
               <span className="ov-now-text">{next.text}</span>
             </button>

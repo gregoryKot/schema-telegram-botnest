@@ -11,7 +11,7 @@ import { todayStr } from '../../../../../../shared/src/utils/format';
 import type { PlanItem } from '../../../../../../shared/src/therapy/plan/planItem';
 
 const h = vi.hoisted(() => ({
-  getTherapyPath: vi.fn(), getPathTemplates: vi.fn().mockResolvedValue({ templates: [] }), createTherapyPath: vi.fn(), updatePathPhase: vi.fn(), advancePathPhase: vi.fn(),
+  getTherapyPath: vi.fn(), getPathTemplates: vi.fn().mockResolvedValue({ templates: [] }), createTherapyPath: vi.fn(), updatePathPhase: vi.fn(), advancePathPhase: vi.fn(), reopenPathPhase: vi.fn(),
   addPathPhase: vi.fn(), setTherapyPathStart: vi.fn(), deletePathPhase: vi.fn(), deleteTherapyPath: vi.fn(), reorderPathPhases: vi.fn(), trackEvent: vi.fn(),
 }));
 vi.mock('../../../../api', () => ({ api: h, reportClientError: vi.fn() }));
@@ -84,11 +84,53 @@ describe('PathLayout', () => {
     fireEvent.click(screen.getByRole('checkbox', { name: 'Клиент согласен на курс' }));
     await waitFor(() => expect(h.updatePathPhase).toHaveBeenCalledWith(1, { criteriaDone: [1] }));
     fireEvent.click(screen.getByRole('button', { name: 'Завершить и перейти к следующей' }));
+    // не всё отмечено — сначала вопрос со списком
+    expect(h.advancePathPhase).not.toHaveBeenCalled();
+    expect(screen.getByRole('dialog').textContent).toContain('Клиент согласен на курс');
+    fireEvent.click(screen.getByRole('button', { name: 'Перейти' }));
     await waitFor(() => expect(h.advancePathPhase).toHaveBeenCalledWith(1, todayStr()));
     await waitFor(() => expect(h.trackEvent.mock.calls).toEqual([
       ['therapy_path_phase_finished', { phase: 'assessment' }],
       ['therapy_path_phase_started', { phase: 'custom' }],
     ]));
+  });
+
+  it('критериев нет — переход сразу, рядом «Вернуть»: фаза снова идёт', async () => {
+    const own = { templatePhaseId: null };
+    const before = path([phase({ id: 1, ...own, startedAt: '2026-11-02' }), phase({ id: 2, position: 1, name: 'Дальше', ...own })]);
+    const after = path([{ ...before.phases[0], endedAt: todayStr() }, { ...before.phases[1], startedAt: todayStr() }]);
+    h.getTherapyPath.mockResolvedValue({ path: before });
+    h.advancePathPhase.mockResolvedValue({ path: after });
+    h.reopenPathPhase.mockResolvedValue({ path: before });
+    renderLayout();
+    fireEvent.click(await screen.findByRole('button', { name: 'Завершить и перейти к следующей' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Вернуть' }));
+    await screen.findByRole('button', { name: /Фаза 1 · идёт сейчас/ });
+    expect(h.reopenPathPhase).toHaveBeenCalledWith(1);
+    expect(h.trackEvent).toHaveBeenCalledWith('therapy_path_phase_reopened');
+    expect(screen.queryByRole('button', { name: 'Вернуть' })).toBeNull();
+  });
+
+  it('пройденная фаза: «Вернуть в работу» — через вопрос, если следующая началась не сегодня', async () => {
+    const back = path([phase({ id: 1, startedAt: '2026-10-01' }), phase({ id: 2, position: 1, name: 'Дальше' })]);
+    h.getTherapyPath.mockResolvedValue({ path: path([{ ...back.phases[0], endedAt: '2026-11-01' }, { ...back.phases[1], startedAt: '2026-11-01' }]) });
+    h.reopenPathPhase.mockResolvedValue({ path: back });
+    renderLayout();
+    fireEvent.click(await screen.findByRole('button', { name: /Фаза 1 · пройдена/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'Вернуть в работу' }));
+    expect(h.reopenPathPhase).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('button', { name: 'Вернуть' }));
+    await waitFor(() => expect(h.reopenPathPhase).toHaveBeenCalledWith(1));
+    await screen.findByRole('button', { name: /Фаза 1 · идёт сейчас/ });
+  });
+
+  it('пути нет, а пункты есть — они видны под «Собрать путь»', async () => {
+    h.getTherapyPath.mockResolvedValue({ path: null });
+    items.push({ id: 9, text: 'Стул Критика', phaseId: null, position: 0, status: 'planned' } as PlanItem);
+    renderLayout();
+    await screen.findByRole('button', { name: 'Собрать путь' });
+    expect(screen.getByText('Стул Критика')).toBeTruthy();
+    items.length = 0;
   });
 
   it('листы фаз идут по порядку пути: пройдена, идёт сейчас, впереди; под ними — пункты текущей', async () => {
@@ -143,6 +185,7 @@ describe('PathLayout', () => {
     });
 
     it('«Фазу ниже» шлёт весь порядок; удаление — через подтверждение', async () => {
+      h.getTherapyPath.mockResolvedValue({ path: path([{ ...two.phases[0], startedAt: null }, two.phases[1]]) });
       h.reorderPathPhases.mockResolvedValue({ path: two });
       h.deletePathPhase.mockResolvedValue({ path: path([two.phases[1]]) });
       renderLayout();

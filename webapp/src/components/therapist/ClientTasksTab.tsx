@@ -54,7 +54,7 @@ export function ClientTasksTab({ detail, onAssign, takeJournalFocus, onOpenSessi
   );
 
   return (
-    <div className="ds-page tk-tab">
+    <div className="ds-page tk-tab tk-tab--tasks">
       <div className="tcp-blank tcp-blank--lead">
         <div className="tcp-blank-col">
           <BlankSection sign="check" title="Задания" meta={clientTasks.length > 0 ? open.length : undefined}>

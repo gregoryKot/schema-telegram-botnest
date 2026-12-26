@@ -21,7 +21,7 @@ import { usePlanItems } from './usePlanItems'; import { usePlanWork } from './us
 import { PlanSkeleton } from './PlanSkeleton'; import { isEmptyPlan } from './planModel';
 import { PlanGuide } from './PlanGuide';
 import { DetailGuideScope } from '../guide/GuideClientScope';
-import { PathLayout } from './path/PathLayout'; import { PathDraftEntry } from './path/PathDraftEntry';
+import { PathLayout } from './path/PathLayout'; import { PathDraftEntry } from './path/PathDraftEntry'; import { PathCreateFlow } from './path/PathCreateFlow';
 import { usePath } from './path/usePath'; import { PlanSide } from './PlanSide'; import { usePlanItemFocus } from './usePlanItemFocus';
 import { PathPrint } from './path/PathPrint'; import { PathSaveTemplate } from './path/PathSaveTemplate';
 
@@ -45,14 +45,14 @@ export function ClientPlanTab({ selectedClient, detail, onOpenSession }: Props) 
   const guide = useReferenceSheets(texts ?? null, tr, guideMarkClient(selectedClient), { track: CONCEPT_TRACK, onAdded: plan.reload });
   const [layout, setLayout] = useState<PlanLayout | null>(useLayoutFromUrl());
   const [assignItem, setAssignItem] = useState<PlanItem | null>(null); const [confirmDelete, setConfirmDelete] = useState<PlanItem | null>(null);
-  const [removingPath, setRemovingPath] = useState(false);
+  const [removingPath, setRemovingPath] = useState(false); const [buildingPath, setBuildingPath] = useState(false);
   const { items } = plan; const focusId = usePlanItemFocus(items);
 
   // Источник пункта — те же листы, что в «Справочнике»; лист находит запись по kind+id, имя строки ему не нужно
   const openSource = (open: NonNullable<PlanSourceLink['open']>) => guide.open({ ...open, name: '' } as ReferenceItem);
   const renderRow = makeRenderPlanRow({ plan, texts, tr, openSource, onAssign: setAssignItem, onDelete: setConfirmDelete, work, onOpenSession, focusId });
-  // Раскладку выбирают руками; до выбора — по фазам, если путь есть. Ждём путь, чтобы раскладка не прыгала.
-  const shown: PlanLayout = layout ?? (path.path ? 'phases' : 'channels');
+  // Раскладку выбирают руками; до выбора и на пустом плане — по фазам, если путь есть. Ждём путь, чтобы раскладка не прыгала.
+  const shown: PlanLayout = (items && isEmptyPlan(items) && path.path ? null : layout) ?? (path.path ? 'phases' : 'channels');
   const ready = items !== null && !plan.failed;
   const openConcept = () => detail.setClientTab('concept');
 
@@ -75,7 +75,8 @@ export function ClientPlanTab({ selectedClient, detail, onOpenSession }: Props) 
         ) : items === null || (path.path === undefined && !path.failed && layout === null) ? <PlanSkeleton /> : (
           shown === 'phases'
             ? <PathLayout path={path} plan={plan} items={items} renderRow={renderRow} quietError={removingPath} />
-            : <PlanChannels items={items} plan={plan} renderRow={renderRow} />
+            // выбор раскладки сброшен: собранный путь откроется сам
+            : <PlanChannels items={items} plan={plan} renderRow={renderRow} onBuildPath={path.path === null ? () => { path.clearError(); setLayout(null); setBuildingPath(true); } : null} />
         )}
         {plan.error && !confirmDelete && <div className="tb-error" role="alert">{plan.error}</div>}
         {ready && (
@@ -95,6 +96,7 @@ export function ClientPlanTab({ selectedClient, detail, onOpenSession }: Props) 
         </div>
       </div>
       {guide.sheets}
+      {buildingPath && <PathCreateFlow path={path} onClose={() => setBuildingPath(false)} />}
       {assignItem && (
         <TaskCreateSheet
           clientId={selectedClient.urlCode} clientOffline={selectedClient.offline} clientName={selectedClient.name ?? undefined}

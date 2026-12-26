@@ -9,7 +9,7 @@ const FAILED = { add: 'Не удалось добавить в концепту�
 /**
  * Плашка шапки листа справочника, открытого для клиента: «Для клиента: имя» и, если режим, схема или запрос листа есть в его
  * концептуализации, строка об этом и «Убрать из концептуализации», иначе «Добавить в концептуализацию» (контекст «Справочника» и
- * карточка клиента); «Выйти» — из контекста, если он выбран в «Справочнике». Без клиента у режима, схемы и запроса — блок
+ * карточка клиента); «Ко всем клиентам» — снять клиента, если он выбран в «Справочнике» (действует только на этот лист). Без клиента у режима, схемы и запроса — блок
  * «У клиентов» и «В плане у». У техники `kind` не передают (только первая строка), её id — `technique`: для «В плане у».
  */
 export function GuideClientBadge({ kind, id, technique }: { kind?: GuideEntryKind; id?: string; technique?: string }) {
@@ -35,7 +35,8 @@ export function GuideClientBadge({ kind, id, technique }: { kind?: GuideEntryKin
     <div className="gd-for-client">
       <div className="gd-for-client-text">
         <span className="gd-for-client-name">Для клиента: {ctx.client.name}</span>
-        {has && <span className="gd-for-client-has">Есть в концептуализации {ctx.client.name}</span>}
+        {ctx.onLeave && <span className="gd-for-client-has">Отметки и «В план» на этом листе — этому клиенту</span>}
+        {has && <span className="gd-for-client-has">Уже в концептуализации</span>}
         {run && (
           <button type="button" className="ds-btn ds-btn--secondary" disabled={state === 'busy'} onClick={onRun}>
             {has ? 'Убрать из концептуализации' : 'Добавить в концептуализацию'}
@@ -43,7 +44,7 @@ export function GuideClientBadge({ kind, id, technique }: { kind?: GuideEntryKin
         )}
         {(state === 'add' || state === 'remove') && <span className="tb-error" role="alert">{FAILED[state]}</span>}
       </div>
-      {ctx.onLeave && <button type="button" className="gd-for-client-leave" aria-label="Выйти из контекста клиента" onClick={ctx.onLeave}>Выйти</button>}
+      {ctx.onLeave && <button type="button" className="gd-for-client-leave" onClick={ctx.onLeave}>Ко всем клиентам</button>}
     </div>
   );
 }
