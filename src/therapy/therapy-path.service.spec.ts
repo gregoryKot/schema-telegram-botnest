@@ -34,6 +34,7 @@ function setup() {
         ...stamps(),
       }),
     }),
+    therapistNote: { findMany: async () => [], update: async () => ({}) },
     therapyPlanItem: createFakeTable([], {
       defaults: () => ({
         status: 'planned',
