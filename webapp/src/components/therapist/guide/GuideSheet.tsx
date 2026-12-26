@@ -1,16 +1,17 @@
-import { useRef, type CSSProperties, type MutableRefObject, type ReactNode } from 'react';
+import { useContext, useRef, type CSSProperties, type ReactNode } from 'react';
 import type { BetweenSessionsItem, TechniqueId } from '../../../../../shared/src/schemaTherapy/guide';
 import type { GuideNotes } from '../../../../../shared/src/therapy/conceptGraph/guideHistory';
 import type { SheetLook } from '../../../../../shared/src/theme/entityLook';
 import { SignHero } from '../../paper/SignHero';
 import { Disclosure, DS_FOLD } from '../../../../../shared/src/components/Disclosure';
-import { ConceptFullscreenSheet, type SheetBack } from '../ConceptFullscreenSheet';
+import { ConceptFullscreenSheet } from '../ConceptFullscreenSheet';
 import { GuideSection } from './GuideSection';
 import { GuideSelectionBar } from './marks/GuideSelectionBar';
 import { GuideSources } from './GuideSources';
 import { Cited } from './GuideText';
 import { GuideTabs, type GuideTabsProps } from './GuideTabs';
 import { splitLede } from './guideLede';
+import { GuideBackContext, GuideNestedContext } from './guideNested';
 import type { PlanSeed } from './guidePlan';
 import { GuidePoints } from './GuidePoints';
 import '../../../styles/therapist-guide.css';
@@ -37,22 +38,21 @@ export interface PageProps {
   /** Разделы «Подробнее» после пунктов. */
   moreParts?: GuideMorePart[];
   sources: string;
-  /** Сюда лист кладёт свой goBack: «журнал →» сначала закрывает листы (useConceptGuide). */
-  backRef?: MutableRefObject<SheetBack | null>;
   /** Вкладки листа: «Подробнее» и источники ложатся на «Теорию»; нет — разделы одной лентой (`children`). */
   tabs?: GuideTabsProps;
   badge?: ReactNode; // плашка «Для клиента» под героем (GuideClientBadge)
-  alert?: ReactNode; // предупреждение выше остатка сути («Когда не делать» у техники)
+  alert?: ReactNode; // выше остатка сути («В план клиента» у техники)
   children?: ReactNode;
 }
 
 /**
- * Каркас листа подсказок (#995) — один на все листы: в шапке подпись и «Закрыть», крупный герой (заголовок Literata,
+ * Каркас листа подсказок (#995) — один на все листы: в шапке подпись и «Закрыть» (из другого листа — «Назад»), крупный герой (заголовок Literata,
  * суть, знак на квадратике бумаги группы или домена — SignHero). Длинный лист — вкладки (`tabs`, GuideTabs): «Подробнее»
  * и источники на «Теории» на виду; короткий — разделы лентой, «Подробнее» и «Источники» свёрнуты внизу. Оболочка —
  * ConceptFullscreenSheet `panel` (useHistorySheet): на компьютере — панель справа, на телефоне — весь экран.
  */
-export function GuidePage({ label, title, lede, look, onClose, more = [], moreParts = [], sources, backRef, tabs, alert, badge, children }: PageProps) {
+export function GuidePage({ label, title, lede, look, onClose, more = [], moreParts = [], sources, tabs, alert, badge, children }: PageProps) {
+  const nested = useContext(GuideNestedContext), back = useContext(GuideBackContext);
   const { head, rest } = splitLede(lede);
   const intro = <>{alert}{rest && <p className="gd-text"><Cited text={rest} /></p>}</>;
   const items = more.filter((m) => m.trim());
@@ -61,7 +61,7 @@ export function GuidePage({ label, title, lede, look, onClose, more = [], morePa
   const points = items.length > 0 && <GuidePoints items={items} />;
   const pageRef = useRef<HTMLDivElement>(null);
   return (
-    <ConceptFullscreenSheet title={title} label={label} column={GUIDE_COLUMN} closeLabel="Закрыть" onClose={onClose} backRef={backRef} panel>
+    <ConceptFullscreenSheet title={title} label={label} column={GUIDE_COLUMN} closeLabel={nested ? 'Назад' : 'Закрыть'} onClose={onClose} backRef={back} panel>
       <GuideSelectionBar pageRef={pageRef} />
       <div className="gd-page" ref={pageRef} style={look ? { '--h': look.hue } as CSSProperties : undefined}>
         <div className="gd-hero">
@@ -104,6 +104,4 @@ export interface GuideSheetActions {
   notes?: GuideNotes;
   /** «журнал →» за «делали …» — журнал техник карточки клиента; нет — без ссылки. */
   onOpenJournal?: () => void;
-  /** Сюда лист кладёт свой goBack: «журнал →» сначала закрывает листы (useConceptGuide). */
-  backRef?: MutableRefObject<SheetBack | null>;
 }
