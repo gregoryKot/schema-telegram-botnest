@@ -3431,7 +3431,7 @@
   "webapp/src/components/therapist/concept/conceptClientName.ts": 21,
   "webapp/src/components/therapist/concept/ConceptConcernCard.tsx": 62,
   "webapp/src/components/therapist/concept/ConceptConcernSheet.tsx": 24,
-  "webapp/src/components/therapist/concept/conceptCycleModel.ts": 30,
+  "webapp/src/components/therapist/concept/conceptCycleModel.ts": 26,
   "webapp/src/components/therapist/concept/ConceptExtraPanel.tsx": 25,
   "webapp/src/components/therapist/concept/conceptExtras.ts": 16,
   "webapp/src/components/therapist/concept/ConceptGuideBlock.tsx": 43,
