@@ -63,6 +63,14 @@ const PART = (table: string) =>
 /** Файлы, где обнаружитель видит ≥4 id, но своей таблицы по id нет. */
 export const KB_SCAN_IGNORE: readonly KbIgnore[] = [
   {
+    file: 'shared/src/therapy/fullConcept/needs.ts',
+    why: 'ключи — потребности полной концептуализации (FcNeedId) с id схем-кандидатов, не перечень записей справочника; полноту держит Record<FcNeedId, …>',
+  },
+  {
+    file: 'webapp/src/components/therapist/fullConcept/questionsRoots.ts',
+    why: 'ключи — потребности полной концептуализации (FcNeedId) с id схем-кандидатов, не перечень записей справочника; полноту держит Record<FcNeedId, …>',
+  },
+  {
     file: 'shared/src/schemaTherapy/guide/noteLinks/',
     why: 'поля связей заметок «Для терапевта» (modeIds, schemaIds, techniques, concernIds): ключи — id заметки, сверка — guide/practiceNoteLinks.test.ts, kb/links.test.ts и kb/mentions.test.ts',
   },

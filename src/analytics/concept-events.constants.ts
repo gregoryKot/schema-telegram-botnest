@@ -9,6 +9,7 @@
 //                              карты типа «Концептуализация» в выборе типа «Графических карт» (#963).
 //   concept_save_retry       — «Повторить» после ошибки сохранения (SaveStatusLine, #879); три
 //                              места на обоих фронтах: вкладка сайта, холст, кнопка мини-аппа.
+//   concept_full_open        — открыл экран «Полная концептуализация» (кнопка внизу вкладки).
 //   concept_brief_open       — открыл экран «Главное» (кнопка в шапке вкладки).
 //   concept_sync_to_map      — «Добавить на карту» в строке связи над холстом: поля → холст (#963).
 //   concept_sync_from_map    — холст дописал в концептуализацию режим, схему или связь (#963).
@@ -32,6 +33,7 @@ export const CONCEPT_EVENTS = [
   'concept_canvas_open',
   'concept_save_retry',
   'concept_brief_open',
+  'concept_full_open',
   'concept_sync_to_map',
   'concept_sync_from_map',
   'concept_needs_rated',

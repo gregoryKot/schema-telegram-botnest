@@ -117,8 +117,8 @@ export async function patchJson<T>(path: string, body: unknown, opts?: SendOptio
   return readJsonBody<T>(res);
 }
 
-export async function putJson<T>(path: string, body: unknown): Promise<T> {
-  const res = await authedFetch(path, { method: 'PUT', body: JSON.stringify(body) });
+export async function putJson<T>(path: string, body: unknown, opts?: SendOptions): Promise<T> {
+  const res = await authedFetch(path, withKeepalive({ method: 'PUT', body: JSON.stringify(body) }, opts));
   if (!res.ok) throw await apiError(res);
   return readJsonBody<T>(res);
 }

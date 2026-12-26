@@ -26,6 +26,7 @@ const PLANS = { prefix: `${T}/plan/` };
 const TASK_PLAN = [...TASK_KEYS, PLANS];
 const PATHS = { prefix: `${T}/path/` };
 const GUIDE_MARKS = { prefix: `${T}/guide-marks` };
+const FULL_CONCEPTS = { prefix: `${T}/full-concept` };
 const CODE = CLIENT_CODE_RE.source.replace(/^\^|\$$/g, '');
 /** Ручка `/api/therapy/<tail>`; `:c` — клиент (группа 1: id или код). */
 const route = (tail: string) =>
@@ -208,6 +209,7 @@ export const THERAPY_RULES: Rule[] = [
   ),
   simple('DELETE', /^\/api\/therapy\/path\/phases\/\d+$/, PATHS, PLANS),
   // «Про клиента» (#1484): отметка меняет и список клиента, и «уже отмечено» по адресу.
+  simple('PUT', route('full-concept/:c'), FULL_CONCEPTS),
   simple('PUT', route('guide-marks/:c'), GUIDE_MARKS),
   simple('DELETE', /^\/api\/therapy\/guide-marks\/items\/\d+$/, GUIDE_MARKS),
   simple('POST', /^\/api\/therapy\/custom-modes$/, `${T}/custom-modes`),
