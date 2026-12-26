@@ -80,6 +80,7 @@ export const buildProposedOvercompensationMoreGuides: ModeGuideBuilder = (
   },
   {
     modeId: 'detached_self_stimulator',
+    divergenceIds: ['self_stimulator_group'],
     goal: 'Найти пустоту, которую заглушает азарт, и другие источники живости',
     what: 'Человек ищет острых ощущений поверх пустоты: риск, азарт, скорость, игры, сделки.\nПредложенный режим: в официальный список режимов Янга как отдельный не входит. От Отстранённого Самоутешителя он отличается тем, что не успокаивается, а возбуждается [Эдвардс, 2022].',
     relationship:
