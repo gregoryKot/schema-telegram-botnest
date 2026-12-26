@@ -1,6 +1,6 @@
 import { lazy } from 'react';
 
-// Код упражнений — отдельными чанками (рисует TaskExerciseHost).
+// Код упражнений (рисует TaskExerciseHost) и списка заданий — отдельными чанками.
 export const BeliefCheckEx = lazy(() => import('../../components/exercises/BeliefCheckEx').then(m => ({ default: m.BeliefCheckEx })));
 export const SchemaEx = lazy(() => import('../../components/exercises/FlashcardEx').then(m => ({ default: m.SchemaEx })));
 export const ModeEx = lazy(() => import('../../components/exercises/FlashcardEx').then(m => ({ default: m.ModeEx })));
@@ -11,3 +11,4 @@ export const PhraseCheckEx = lazy(() => import('../../components/exercises/Phras
 export const SchemaFlashcard = lazy(() => import('../../components/SchemaFlashcard').then(m => ({ default: m.SchemaFlashcard })));
 export const YSQTestSheet = lazy(() => import('../../components/YSQTestSheet').then(m => ({ default: m.YSQTestSheet })));
 export const QuickEntrySheet = lazy(() => import('../../components/diary/QuickEntrySheet').then(m => ({ default: m.QuickEntrySheet })));
+export const TasksHub = lazy(() => import('../tasks/TasksHub').then(m => ({ default: m.TasksHub })));

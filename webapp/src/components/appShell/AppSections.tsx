@@ -108,7 +108,7 @@ export function AppSections({
             needs={needs}
             ratings={ratings}
             onOpenSchema={ov.openSchema}
-            onOpenTracker={ov.openTracker}
+            onOpenTracker={ov.openTracker} onOpenTaskTracker={ov.openTrackerTask} onOpenChildhoodWheel={ov.openChildhoodWheel}
             refreshKey={todayRefreshKey} onSearch={() => ov.setCmdOpen(true)}
           />
           </ErrorBoundary>
