@@ -146,6 +146,7 @@ describe('MergeService — конфликт подписок сообщаетс�
             findUnique: jest.fn().mockResolvedValue(null),
             delete: jest.fn(),
           },
+          fullConcept: { findMany: jest.fn().mockResolvedValue([]) },
           clientConceptualization: {
             findMany: jest.fn().mockResolvedValue([]),
           },
@@ -188,6 +189,7 @@ describe('MergeService — конфликт подписок сообщаетс�
             findUnique: jest.fn().mockResolvedValue(null),
             delete: jest.fn(),
           },
+          fullConcept: { findMany: jest.fn().mockResolvedValue([]) },
           clientConceptualization: {
             findMany: jest.fn().mockResolvedValue([]),
           },

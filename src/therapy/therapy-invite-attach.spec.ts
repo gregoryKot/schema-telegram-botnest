@@ -15,8 +15,8 @@ interface Opts {
   card?: Record<string, unknown> | null;
   target?: Record<string, unknown> | null;
   offlineConc?: { id: number; updatedAt: Date } | null;
-  offlineFull?: { id: number; updatedAt: Date } | null;
-  existingFull?: { id: number; updatedAt: Date } | null;
+  offlineFull?: { id: number; updatedAt: Date; data?: unknown } | null;
+  existingFull?: { id: number; updatedAt: Date; data?: unknown } | null;
   existingConc?: { id: number; updatedAt: Date } | null;
   accountPath?: { id: number } | null;
 }
@@ -207,8 +207,8 @@ describe('attachOfflineCard', () => {
 
   it('полная концептуализация: остаётся новее, карточная переезжает на аккаунт', async () => {
     const { tx, prisma } = make({
-      offlineFull: { id: 3, updatedAt: recent },
-      existingFull: { id: 4, updatedAt: old },
+      offlineFull: { id: 3, updatedAt: recent, data: {} },
+      existingFull: { id: 4, updatedAt: old, data: {} },
     });
     await attachOfflineCard(prisma, TH, CLIENT, 7);
     expect(tx.fullConcept.delete).toHaveBeenCalledWith({ where: { id: 4 } });
@@ -218,6 +218,29 @@ describe('attachOfflineCard', () => {
     });
     expect(tx.clientConceptualization.update).not.toHaveBeenCalled();
   });
+
+  it.each([
+    ['карточка новее', recent, old, 3, 4],
+    ['аккаунт новее', old, recent, 4, 3],
+  ])(
+    'полная концептуализация, %s: главы проигравшего уходят победителю',
+    async (_n, off, ex, winner, loser) => {
+      const chapter = (id: number) =>
+        id === 3 ? { person: { age: '3' } } : { roots: { childhood: '4' } };
+      const { tx, prisma } = make({
+        offlineFull: { id: 3, updatedAt: off, data: chapter(3) },
+        existingFull: { id: 4, updatedAt: ex, data: chapter(4) },
+      });
+      await attachOfflineCard(prisma, TH, CLIENT, 7);
+      expect(tx.fullConcept.update).toHaveBeenCalledWith({
+        where: { id: winner, updatedAt: recent },
+        data: { data: expect.any(String) },
+      });
+      expect(tx.fullConcept.delete).toHaveBeenCalledWith({
+        where: { id: loser },
+      });
+    },
+  );
 
   it('поля связи копируются в пустые, заполненные не затираются', async () => {
     const empty = make({});

@@ -58,7 +58,6 @@ const noopProps = {
   onOpenPractices: vi.fn(),
   onOpenPlans: vi.fn(),
   onOpenTracker: vi.fn(),
-  onOpenDiaries: vi.fn(),
   onOpenSchema: vi.fn(),
 };
 

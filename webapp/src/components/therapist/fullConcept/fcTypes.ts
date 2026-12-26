@@ -1,0 +1,65 @@
+// Вопрос «Полной концептуализации» — данные, а не разметка: блоки с чтением и записью
+// в документ; прогресс главы и «отвечено» считаются из блоков (fcModel.ts).
+import type { FcChapterKey, FullConceptDoc } from '../../../../../shared/src/therapy/fullConcept/types';
+
+export type Doc = FullConceptDoc;
+export interface FcSuggestion {
+  text: string;
+  /** Откуда взято: показывается под цитатой. */
+  from: string;
+}
+export interface Binding<T> {
+  value: (d: Doc) => T;
+  set: (d: Doc, v: T) => Doc;
+}
+export interface FcTextField extends Binding<string> {
+  id: string;
+  label: string;
+  max: number;
+  placeholder?: string;
+  suggest?: FcSuggestion[];
+}
+export interface FcOption<V = string> {
+  id: V;
+  label: string;
+}
+
+export type FcBlock =
+  /** Поля: одно открыто, остальные — строками. `folded` — подпись кнопки, за которой поле спрятано. */
+  | { kind: 'texts'; fields: FcTextField[]; folded?: string }
+  | (Binding<number | undefined> & {
+    kind: 'scale';
+    label: string;
+    options: FcOption<number>[];
+    ends?: [string, string];
+    unknown?: FcOption<number>;
+    /** Тап по ответу ведёт к следующему вопросу. */
+    advance?: boolean;
+    /** Сведения рядом со шкалой (другая шкала, не подставляются). */
+    facts?: string[];
+  })
+  | { kind: 'columns'; options: FcOption[]; columns: (Binding<string[]> & { label: string })[] }
+  /** Пары противоположностей: в паре выбрано не больше одного. */
+  | (Binding<string[]> & { kind: 'pairs'; label: string; pairs: [FcOption, FcOption][] })
+  | (Binding<string[]> & {
+    kind: 'pick';
+    catalog: 'schema' | 'mode';
+    label: string;
+    /** Кандидаты чипами; остальные — за «Все …». */
+    quick: string[];
+    groupIds?: string[];
+    max: number;
+    /** Высоко по тесту YSQ — точка на чипе. */
+    marked?: ReadonlySet<string>;
+  })
+  | { kind: 'problems'; suggest: FcSuggestion[] };
+
+export interface FcQuestion {
+  id: string;
+  chapter: FcChapterKey;
+  /** Подраздел главы: сегменты прогресса и надзаголовок считаются по нему. */
+  group?: string;
+  title: string;
+  hint?: string;
+  blocks: FcBlock[];
+}

@@ -1,15 +1,11 @@
-// «Лист готово» — один экран исхода для разбора, дневников, практик, упражнений, плана, «Мне
-// плохо» и трекера (docs/design/APP_2026-11.md, принцип 8 и таблица ENTITY_LOOK): бумага сущности,
-// сцена «готово» из ENTITY_LOOK (DoneScene: Sprout со знаком сущности, камешек лёг, дыхание
-// улеглось, лист дня в серии) или своя сцена экрана, надпись («Записано»), заголовок Literata,
-// подпись, одна залитая кнопка и тихая ссылка. Кризисная карточка (CrisisCard) — отдельным листом
-// над «готово», через зазор: бережная роза 25 рядом с глиной 28 иначе читалась бы одним листом.
-// На телефоне лист во всю ширину, на компьютере 480–560 по центру первого экрана. Тексты передаёт
-// экран — у примитива своих слов нет; надпись и подпись-строки склеиваются здесь (glueIf).
+// «Лист готово» — один экран исхода на все сущности (docs/design/APP_2026-11.md, принцип 8, ENTITY_LOOK).
+// Кризисная карточка — отдельным листом с зазором: бережная роза 25 рядом с глиной 28 читалась бы одним.
+// Тексты передаёт экран, своих слов у примитива нет; подписи склеиваются здесь (glueIf).
 import type { CSSProperties, ReactNode } from 'react';
 import { ENTITY_LOOK, type EntityId, type PaperHue } from '../../../../shared/src/theme/entityLook';
 import { DoneScene } from '../art/AppScenesMore';
 import { glueIf } from '../../../../shared/src/utils/typo';
+import { TaskOutcomeLine } from '../taskRun/TaskOutcomeLine';
 
 export interface DoneAction {
   label: ReactNode;
@@ -48,6 +44,7 @@ export function DoneSheet({ entity, hue, scene, days, label, title, sub, primary
         <Title className="pa-done-title">{title}</Title>
         {sub && <p className="pa-done-sub">{glueIf(sub)}</p>}
         {children}
+        <TaskOutcomeLine />
         <div className="pa-done-actions">
           <button type="button" className="ds-btn ds-btn--lg pa-done-primary" onClick={primary.onClick}>{primary.label}</button>
           {secondary && <button type="button" className="ds-link pa-quiet" onClick={secondary.onClick}>{secondary.label}</button>}

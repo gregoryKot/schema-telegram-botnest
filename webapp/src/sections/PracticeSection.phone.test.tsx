@@ -32,7 +32,7 @@ const mockApi = api as unknown as Record<string, ReturnType<typeof vi.fn>>;
 
 const noop = {
   onOpenChildhoodWheel: vi.fn(), onOpenPractices: vi.fn(), onOpenPlans: vi.fn(),
-  onOpenTracker: vi.fn(), onOpenDiaries: vi.fn(), onOpenSchema: vi.fn(),
+  onOpenTracker: vi.fn(), onOpenSchema: vi.fn(),
 };
 
 function renderPhone(form: 'ty' | 'vy' = 'ty') {

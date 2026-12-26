@@ -20,6 +20,7 @@ import { useConceptRecords } from './concept/useConceptRecords';
 import { ConceptBlank } from './concept/ConceptBlank';
 import { ConceptRecordSheet } from './concept/ConceptRecordSheet';
 import { BLANK_FIELDS, useLegacyKeys, type ConceptValues } from './concept/conceptSections';
+import { FullConceptEntry } from './fullConcept/FullConceptEntry';
 
 interface Props {
   detail: ClientDetail; onOpenCanvas?: (mapId: number) => void; onAssign?: (preset: AssignPreset) => void;
@@ -59,6 +60,7 @@ function ConceptTabBody({ detail, onOpenCanvas, onAssign, onOpenJournal }: Props
             : <ConceptBlank detail={detail} records={records} onOpen={setRecord} notes={notes} picker={started ? 'schema' : null} />}
         </div>
         {extra && <ConceptExtraPanel detail={detail} which={extra} onClose={() => setExtra(null)} />}
+        <FullConceptEntry detail={detail} />
       </div>
       {schemaOpen && (
         <ConceptSchemaSheet detail={detail} onOpenCanvas={onOpenCanvas} onAssign={onAssign} onOpenJournal={onOpenJournal} onClose={() => setSchemaOpen(false)} />
