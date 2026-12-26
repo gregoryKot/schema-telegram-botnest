@@ -54,6 +54,21 @@ describe('связанный лист поверх прежнего', () => {
     expect(within(mode).getByRole('tab', { name: 'На сессии' }).getAttribute('aria-selected')).toBe('true');
   });
 
+  it('режим → запрос → тот же режим: лист запроса закрывается, режим один, второе открытие не считается', async () => {
+    const mode = await openMode();
+    fireEvent.click(within(mode).getByRole('region', { name: 'Запросы' }).querySelector<HTMLElement>('.ds-list-row')!);
+    await waitFor(() => expect(screen.getAllByRole('dialog')).toHaveLength(2));
+    const concern = screen.getAllByRole('dialog')[1];
+    const all = within(concern).queryAllByRole('button', { name: /^Показать все/ });
+    all.forEach((b) => fireEvent.click(b));
+    const opened = () => h.trackEvent.mock.calls.filter(([e]) => e === 'cabinet_guide_mode_open').length;
+    const before = opened();
+    const row = [...concern.querySelectorAll<HTMLElement>('.ds-list-row')].find((b) => b.querySelector('.ds-list-title')?.textContent?.startsWith('Уязвимый Ребёнок'));
+    fireEvent.click(row!);
+    await waitFor(() => expect(screen.getAllByRole('dialog')).toEqual([mode]));
+    expect(opened()).toBe(before);
+  });
+
   it('клиент выбран на листе — на связанном листе и после возврата его нет', async () => {
     const mode = await openMode();
     fireEvent.click(await within(mode).findByRole('button', { name: 'Анна' }));
@@ -69,27 +84,27 @@ describe('useGuideStack', () => {
 
   it('лист, уже лежащий в стопке, не дублируется: закрывается то, что над ним', () => {
     const { result } = renderHook(() => useGuideStack());
-    act(() => result.current.start({ kind: 'mode', id: 'a' }));
-    act(() => result.current.push({ kind: 'schema', id: 'b' }));
-    act(() => result.current.push({ kind: 'technique', id: 'c' }));
+    act(() => { result.current.start({ kind: 'mode', id: 'a' }); });
+    act(() => { result.current.push({ kind: 'schema', id: 'b' }); });
+    act(() => { result.current.push({ kind: 'technique', id: 'c' }); });
     const back = vi.fn();
     result.current.stack[1].back.current = back;
-    act(() => result.current.push({ kind: 'mode', id: 'a' }));
+    act(() => { expect(result.current.push({ kind: 'mode', id: 'a' })).toBe(false); });
     expect(back).toHaveBeenCalledTimes(1);
     expect(kinds(result.current.stack)).toEqual(['mode:a', 'schema:b', 'technique:c']);
   });
 
   it('закрытие снимает лист и всё над ним, чужой и снятый ключ — ничего; start начинает заново', () => {
     const { result } = renderHook(() => useGuideStack());
-    act(() => result.current.start({ kind: 'mode', id: 'a' }));
-    act(() => result.current.push({ kind: 'schema', id: 'b' }));
-    act(() => result.current.push({ kind: 'note', id: 'c' }));
+    act(() => { result.current.start({ kind: 'mode', id: 'a' }); });
+    act(() => { result.current.push({ kind: 'schema', id: 'b' }); });
+    act(() => { result.current.push({ kind: 'note', id: 'c' }); });
     const [, b, c] = result.current.stack;
     act(() => { result.current.close(b.key); result.current.close(c.key); });
     expect(kinds(result.current.stack)).toEqual(['mode:a']);
     act(() => { result.current.start({ kind: 'phase', id: 'p' }); result.current.close(b.key); });
     expect(kinds(result.current.stack)).toEqual(['phase:p']);
-    act(() => result.current.replace(result.current.stack[0].key, 'q'));
+    act(() => { result.current.replace(result.current.stack[0].key, 'q'); });
     expect(kinds(result.current.stack)).toEqual(['phase:q']);
   });
 });

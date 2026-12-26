@@ -23,11 +23,13 @@ const same = (a: GuideTarget, b: GuideTarget) => a.kind === b.kind && a.id === b
  */
 export function useGuideStack() {
   const [stack, setStack] = useState<GuideEntry[]>([]);
-  const start = useCallback((target: GuideTarget) => setStack([entry(target)]), []);
+  const start = useCallback((target: GuideTarget) => { setStack([entry(target)]); return true; }, []);
+  /** true — открыт новый лист, false — возврат к уже открытому. */
   const push = (target: GuideTarget) => {
     const at = stack.findIndex((e) => same(e, target));
     if (at < 0) setStack((s) => [...s, entry(target)]);
     else stack[at + 1]?.back.current?.();
+    return at < 0;
   };
   // Лист снят — сняты и все над ним; запись ищется по ключу: закрытия приходят по одному и в любом порядке.
   const close = useCallback((key: number) => setStack((s) => {

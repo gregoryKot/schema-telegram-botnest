@@ -33,7 +33,7 @@ export function ConceptGuideEntry({ entry, actions, journal, onPlan, onPlanTechn
 }) {
   const tr = useTr();
   const texts = useGuide();
-  const { kind, id, from: markFrom, back } = entry;
+  const { kind, id, from: markFrom } = entry;
   const modeView = useModeGuide(kind === 'mode' ? id : '');
   const schemaView = useSchemaGuide(kind === 'schema' ? id : '');
   const technique = texts && kind === 'technique' ? texts.techniqueGuide(tr, id as TechniqueId) : null;
@@ -41,7 +41,7 @@ export function ConceptGuideEntry({ entry, actions, journal, onPlan, onPlanTechn
   const notesOf = (from: GuideFrom) => guideNotes(from, actions.tasks, journal?.marksOf(from));
   const { onOpenMode, onOpenSchema, onOpenConcern, onOpenNote, onOpenJournal } = actions;
   const noteLinks = texts && onOpenNote && (kind === 'mode' || kind === 'schema' || kind === 'technique') ? texts.noteBacklinks(tr, kind, id) : [];
-  const links = { onOpenConcern, onOpenNote, noteLinks, onClose, backRef: back };
+  const links = { onOpenConcern, onOpenNote, noteLinks, onClose };
   // Колбэки листа раздела: техника и «Дать заданием» знают, чей это раздел.
   const sectionProps = (from: GuideFrom) => ({
     ...links,

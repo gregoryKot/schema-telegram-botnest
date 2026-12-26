@@ -11,7 +11,7 @@ import { guideAssignPreset } from './guideAssign';
 import { betweenRubricSeed, sessionSeed, techniqueDraft } from './guidePlan';
 import { guideJournal, type GuideGraph } from './guideJournal';
 import { ConceptGuideEntry } from './ConceptGuideEntry';
-import { GuideNestedContext } from './guideNested';
+import { GuideBackContext, GuideNestedContext } from './guideNested';
 import { GuideTextsPreload } from './GuideTextsPreload';
 import { useGuideStack, type GuideEntry, type GuideTarget } from './useGuideStack';
 import { CopingMarkSheet } from './CopingMarkSheet';
@@ -86,8 +86,8 @@ export function useConceptGuide({ onAssign, tasks, graph, track = CONCEPT_TRACK,
     else then();
   };
   // Одни и те же переходы: снаружи — стопка заново, с открытого листа — поверх него.
-  const actionsBy = (put: (target: GuideTarget) => void): ConceptGuideActions => {
-    const open = (target: GuideTarget) => { track[target.kind]?.(); put(target); };
+  const actionsBy = (put: (target: GuideTarget) => boolean): ConceptGuideActions => {
+    const open = (target: GuideTarget) => { if (put(target)) track[target.kind]?.(); };
     return {
       onOpenMode: (id) => open({ kind: 'mode', id }),
       onOpenSchema: (id) => open({ kind: 'schema', id }),
@@ -108,21 +108,21 @@ export function useConceptGuide({ onAssign, tasks, graph, track = CONCEPT_TRACK,
     };
   };
   const actions = actionsBy(start), inner = actionsBy(push);
-  const open = (target: GuideTarget) => { track[target.kind]?.(); start(target); };
+  const open = (target: GuideTarget) => { start(target); track[target.kind]?.(); };
   const journal = graph && guideJournal(graph, () => api.trackEvent(CONCEPT_GUIDE_MARK_DONE_EVENT));
   const sheets = (
     <>
       <GuideMarkContext.Provider value={marking.ctx}>
         <GuideTextsPreload />
         {stack.map((entry, i) => (
-          <GuideNestedContext.Provider key={entry.key} value={i > 0}>
+          <GuideNestedContext.Provider key={entry.key} value={i > 0}><GuideBackContext.Provider value={entry.back}>
             {entry.kind === 'mode' || entry.kind === 'schema' || entry.kind === 'technique' ? (
               <ConceptGuideEntry
                 entry={entry} actions={inner} journal={journal} onPlan={planFrom} copingFor={copingFor}
                 onPlanTechnique={plan && ((t) => setDraft(techniqueDraft(t)))} onClose={() => close(entry.key)}
               />
             ) : extra?.(entry, { ...inner, onPlan: planFrom, onClose: () => close(entry.key), onOpenPhase: (id) => { track.phase?.(); replace(entry.key, id); } })}
-          </GuideNestedContext.Provider>
+          </GuideBackContext.Provider></GuideNestedContext.Provider>
         ))}
       </GuideMarkContext.Provider>
       {planSheet}
