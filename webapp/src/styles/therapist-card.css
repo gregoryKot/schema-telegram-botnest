@@ -120,3 +120,14 @@
 }
 .tk-head .lt-strip--scroll { --lt-fade: 56px; } /* затухание у края видно: за ним ещё вкладки */
 .tk-tabs .ds-count.lt-count { font-size: var(--fs-small); color: var(--text-sub); } /* число вкладки — кеглем вкладки, не подстрочным */
+
+/* Шапка на компьютере — одна строка: назад, имя, встреча, действия рядом с именем; ниже вкладки. */
+@media (min-width: 768px) and (min-height: 501px), (min-width: 768px) and (pointer: fine) {
+  .tk-head { padding-top: 12px; display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 20px; row-gap: 4px; align-items: center; }
+  .tk-head > :not(.ds-back):not(.tk-head-row) { grid-column: 1 / -1; }
+  .tk-head > .ds-back { align-self: center; margin-bottom: 0; }
+  .tk-head-row { justify-content: flex-start; align-items: center; gap: 6px 28px; }
+  .tk-ident { flex: 0 1 auto; min-width: 0; flex-flow: row wrap; align-items: center; gap: 2px 14px; }
+  .tk-tabs-body > .tk-tab--tasks { max-width: calc(1000px + 2 * var(--tk-gutter)); } /* действие строки — рядом с её названием */
+  .tk-ident > :is(.tk-name, .tk-alias-form) { order: -1; }
+}

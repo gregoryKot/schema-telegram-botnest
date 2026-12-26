@@ -18,8 +18,6 @@ export const WRAPPER_CONSUMERS: Record<string, string> = {
   [`${THERAPIST}/plan/session/SessionRow.tsx → PlanItemForm`]: PLAN,
   [`${THERAPIST}/plan/session/PlanListRow.tsx → PlanItemForm`]: PLAN,
   [`${THERAPIST}/plan/path/PhaseAddItem.tsx → PlanItemForm`]: PLAN,
-  [`${THERAPIST}/SessionWorkBlock.tsx → SessionWorkItemCard`]:
-    'терапевт: итоги сессии',
   'webapp/src/components/AppShell.tsx → CommandPalette':
     'поиск по страницам и клиентам',
   'webapp/src/components/SettingsSheet.tsx → NameSection': 'имя в настройках',

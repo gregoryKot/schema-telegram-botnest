@@ -67,7 +67,7 @@
 @container (min-width: 640px) { .sks-tt-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @container (min-width: 1080px) { .sks-tt-tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 /* Карточка клиента (CardSkeleton.tsx, r1 L5): шапка — те же поля и высоты, что .tk-head (therapist-card.css):
-   компьютер 192px, телефон 224px; тело — «Обзор» (client-overview.css): запрос и режимы, дорожка, кнопки. */
+   компьютер 104px, телефон 224px; тело — «Обзор» (client-overview.css): запрос и режимы, дорожка, кнопки. */
 .sks-card-top {
   display: flex; flex-direction: column; gap: 22px; background: var(--paper-tint); border-bottom: 1px solid var(--line);
   padding: 28px calc(var(--tk-center) + var(--tk-gutter)) 0; padding-right: calc(var(--tk-end) + var(--tk-gutter));
@@ -119,3 +119,13 @@
 
 /* Нижняя панель телефона в силуэте — та же полоса .mobile-nav, место пункта той же высоты. */
 .sks-mobile-nav-item { flex: 1 1 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; min-height: max(44px, calc(var(--mobile-nav-h) - 1px)); }
+
+/* Компьютер: шапка в одну строку, под ней вкладки — как .tk-head. */
+@media (min-width: 768px) and (min-height: 501px), (min-width: 768px) and (pointer: fine) {
+  .sks-card-top { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 20px; row-gap: 4px; padding-top: 12px; }
+  .sks-card-back { margin-bottom: 0; }
+  .sks-card-back > :last-child, .sks-card-head > .sks-col > :first-child { display: none; }
+  .sks-card-head { height: 44px; }
+  .sks-card-head > .sks-col { flex: 0 0 240px; }
+  .sks-tabs { grid-column: 1 / -1; height: 43px; }
+}

@@ -105,7 +105,7 @@ export { TECHNIQUE_SIGN } from './techniqueSigns';
  * Horizon (взгляд вперёд), сложная травма — Shield (защита, которой ребёнку не дали). Выгорание (гл. 18) — Cup знаков приложения (пусто, и это повод отдохнуть), приёмы группы (гл. 17) — Join (одна часть на всех).
  */
 export const PRACTICE_NOTE_SIGN: Record<string, GuideSign> = {
-  angry_client: 'flare',
+  angry_client: 'flare', silent_client: 'quiet_reply', advice_seeking: 'returned_choice',
   case_conceptualization: 'sheets',
   change_blocks: 'split_step',
   chatting: 'chatter',
