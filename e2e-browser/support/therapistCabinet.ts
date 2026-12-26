@@ -62,6 +62,7 @@ export const CABINET_FIXTURES: Record<string, unknown> = {
   },
   [`GET /api/therapy/tasks/client/${ref}`]: [],
   [`GET /api/therapy/notes/${ref}`]: { notes: [], total: 0 },
+  [`GET /api/therapy/notes/${ref}/work`]: { entries: [] },
   [`GET /api/therapy/conceptualization/${ref}`]: null,
   [`GET /api/therapy/full-concept/${ref}`]: {
     data: {},

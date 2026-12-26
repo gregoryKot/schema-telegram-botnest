@@ -59,6 +59,14 @@ const withFullConceptSchema = (api: StubApiHandle) =>
     unreadable: false,
   });
 
+/** В разборе есть цель с названием: удаление спросит подтверждение. */
+const withFullConceptGoal = (api: StubApiHandle) =>
+  api.overrides.set(`GET /api/therapy/full-concept/${OFFLINE_CLIENT.urlCode}`, {
+    data: { goals: { items: [{ id: 'g', title: 'говорить о своём' }] } },
+    version: '2026-11-01T09:00:00.000Z',
+    unreadable: false,
+  });
+
 /** id → что положить в стаб (и в страницу: хранилище, API устройства) до перехода; промис ждут. */
 export const SCREEN_DATA: Record<
   string,
@@ -105,6 +113,7 @@ export const SCREEN_DATA: Record<
   'portrait-sheet': rated,
   'journey-detail-layer': rated,
   'therapist-full-concept-remove': withFullConceptSchema,
+  'therapist-full-concept-delete': withFullConceptGoal,
   'phrase-history-card': withPhraseCheck,
   'note-sheet': fourToday,
   'tracker-completion': fourToday,
