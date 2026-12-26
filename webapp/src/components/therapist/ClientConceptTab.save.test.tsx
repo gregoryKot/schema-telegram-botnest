@@ -118,7 +118,8 @@ describe('ClientConceptTab: видимое сохранение (#879)', () => {
     await openTab();
     vi.useRealTimers(); // названия запросов — ленивый чанк справочника
     fireEvent.click(screen.getByRole('button', { name: 'Добавить первую схему' })); // пустая вкладка: бланк открывается
-    fireEvent.click(screen.getByRole('button', { name: 'Добавить: Запрос из справочника' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Добавить: Запрос' }));
+    fireEvent.click(screen.getByRole('button', { name: '+ запрос из справочника' }));
     fireEvent.click(await screen.findByText('Пограничное расстройство личности'));
     await waitFor(() => expect(mockApi.saveConceptualization).toHaveBeenCalledTimes(1), { timeout: 3000 });
     const [clientId, body] = mockApi.saveConceptualization.mock.calls[0];

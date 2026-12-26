@@ -130,18 +130,49 @@ beforeEach(() => {
 afterEach(() => cleanup());
 
 describe('ClientConceptTab: «Бланк случая»', () => {
-  it('разделы на одном экране: запрос и цель крупно, потребности со статусом из связей, режимы четырьмя листами групп', async () => {
+  it('разделы на одном экране: запрос и цель крупно, потребности со статусом из связей, режимы — только группы, где что-то есть', async () => {
     await openTab(concept({ currentProblems: 'Тревога перед встречами' }));
     expect(brief().hasAttribute('data-export-skip')).toBe(true);
     expect(within(section('Запрос')).getByText('Тревога перед встречами').className).toBe('tcp-blank-big');
     expect(within(section('Цель')).getByText('Снизить тревогу перед работой')).toBeTruthy();
     expect(section('Потребности').textContent).toMatch(/Автономия.*Самоконтроль/);
     expect(section('Потребности').textContent).toMatch(/блокирована|есть опора/);
-    expect(section('Потребности').textContent).toMatch(/Статус виден по связям/);
     const sheets = Array.from(section('Режимы').querySelectorAll('.tcp-kg')).map((k) => k.getAttribute('aria-label'));
-    expect(sheets).toEqual(['Критикующие режимы', 'Детские режимы', 'Копинговые режимы', 'Здоровые режимы']);
+    expect(sheets).toEqual(['Критикующие режимы', 'Здоровые режимы']);
     expect(within(section('Режимы')).getByRole('region', { name: 'Критикующие режимы' }).textContent).toContain('Карающий Критик');
     expect(within(section('Режимы')).getByRole('region', { name: 'Здоровые режимы' }).textContent).not.toContain('Карающий');
+  });
+
+  const adds = () => within(screen.getByRole('group', { name: 'Добавить раздел' })).getAllByRole('button').map((b) => b.textContent);
+
+  it('пустые разделы — рядом кнопок, места в бланке не занимают; кнопка открывает раздел сразу с полем', async () => {
+    await openTab(concept());
+    expect(adds()).toEqual(['+ Запрос', '+ Ранний опыт', '+ Триггеры']);
+    expect(within(brief()).queryByRole('region', { name: 'Триггеры' })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Добавить: Триггеры' }));
+    const area = within(section('Триггеры')).getByRole('textbox');
+    expect(document.activeElement).toBe(area);
+    expect(adds()).toEqual(['+ Запрос', '+ Ранний опыт']);
+    fireEvent.change(area, { target: { value: 'Письмо от начальника' } });
+    fireEvent.click(within(section('Триггеры')).getByRole('button', { name: 'Готово' }));
+    expect(within(section('Триггеры')).getByText('Письмо от начальника')).toBeTruthy();
+  });
+
+  it('открыли и ничего не написали: «Готово» возвращает раздел в ряд', async () => {
+    await openTab(concept());
+    fireEvent.click(screen.getByRole('button', { name: 'Добавить: Ранний опыт' }));
+    fireEvent.click(within(section('Ранний опыт')).getByRole('button', { name: 'Готово' }));
+    expect(within(brief()).queryByRole('region', { name: 'Ранний опыт' })).toBeNull();
+    expect(adds()).toContain('+ Ранний опыт');
+  });
+
+  it('стёрли весь текст при правке — поле остаётся, пока не нажато «Готово»', async () => {
+    await openTab(concept());
+    fireEvent.click(screen.getByRole('button', { name: 'Изменить: Цель' }));
+    fireEvent.change(within(section('Цель')).getByRole('textbox'), { target: { value: '' } });
+    expect(within(section('Цель')).getByRole('textbox')).toBeTruthy();
+    fireEvent.click(within(section('Цель')).getByRole('button', { name: 'Готово' }));
+    expect(adds()).toContain('+ Цель');
   });
 
   it('тап по режиму открывает его лист', async () => {
