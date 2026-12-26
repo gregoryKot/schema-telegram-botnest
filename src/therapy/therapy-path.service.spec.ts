@@ -43,6 +43,7 @@ function setup() {
       }),
     }),
   };
+  prisma.therapistNote = createFakeTable([]);
   prisma.$transaction = createFakeTransaction(prisma);
   // Связи: T ведёт C1 и C2, OTHER_T — только C1.
   const clients = new Map([

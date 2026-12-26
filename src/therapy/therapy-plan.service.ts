@@ -20,6 +20,7 @@ export interface PlanItemInput {
   source?: PlanSource;
   /** Фаза пути клиента; допустима только при одном клиенте. */
   phaseId?: number;
+  status?: string;
 }
 
 export interface PlanItemPatch {
@@ -92,6 +93,7 @@ export class TherapyPlanService {
               sourceId: input.source?.id ?? null,
               sourceField: input.source?.field ?? null,
               phaseId: input.phaseId ?? null,
+              ...(input.status && { status: input.status }),
             }),
           }),
         );

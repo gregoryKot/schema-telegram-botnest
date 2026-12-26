@@ -17,6 +17,12 @@ import {
   fillPathFromOwnTemplate,
   loadOwnTemplate,
 } from './therapy-path.from-own';
+import {
+  dropBuiltPath,
+  seedItems,
+  startAt,
+  type PathSeedItem,
+} from './therapy-path.build';
 import { pathView, phaseData, phasesInOrder } from './therapy-path.view';
 import {
   assertDatesInOrder,
@@ -32,6 +38,12 @@ export interface PathInput {
   phases: PathPhaseDraft[];
   /** Личный шаблон терапевта: тогда `phases` не читаются. */
   ownTemplateId?: number | null;
+  /** Индекс идущей фазы: фазы до неё пройдены; нет — ни одна не начата. */
+  startPhase?: number;
+  /** Первые дела идущей фазы «на сессию». */
+  items?: PathSeedItem[];
+  /** Заменить только что собранный путь. */
+  replace?: boolean;
 }
 
 // Путь клиента: фазы со сроками, клиенту не показывается. Доступ — assertHasClient;
@@ -59,7 +71,12 @@ export class TherapyPathService {
     input: PathInput,
   ): Promise<TherapyPathView> {
     await this.relationsService.assertHasClient(therapistId, clientId);
+    if (input.items?.length && input.startPhase == null)
+      throw new BadRequestException('Items need a started phase');
     return this.prisma.$transaction(async (tx) => {
+      const pair = { therapistId, clientId };
+      if (input.replace) await dropBuiltPath(tx, pair);
+      const builtAt = new Date();
       // Гонку двух созданий добивает @@unique (P2002 → 409 в фильтре Prisma).
       const taken = await tx.therapyPath.findFirst({
         where: { therapistId, clientId },
@@ -77,12 +94,14 @@ export class TherapyPathService {
           startDate: input.startDate,
           templateId:
             input.ownTemplateId != null ? null : (input.templateId ?? null),
+          createdAt: builtAt,
+          updatedAt: builtAt,
         },
       });
       if (own) {
         await fillPathFromOwnTemplate(
           tx,
-          { therapistId, clientId, pathId: path.id },
+          { ...pair, pathId: path.id, builtAt },
           own,
         );
       } else {
@@ -91,6 +110,11 @@ export class TherapyPathService {
             data: phaseData(path.id, position, draft),
           });
         }
+      }
+      const { startPhase, startDate, items } = input;
+      if (startPhase != null) {
+        const phaseId = await startAt(tx, path.id, startPhase, startDate);
+        if (items?.length) await seedItems(tx, pair, phaseId, items, builtAt);
       }
       return pathView(tx, path);
     });
