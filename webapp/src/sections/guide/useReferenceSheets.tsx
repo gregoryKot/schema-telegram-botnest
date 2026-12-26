@@ -8,10 +8,9 @@ import type { ReferenceItem } from './guideReferenceModel';
 import { ReferenceSheet } from './ReferenceSheet';
 import { CABINET_GUIDE_SHEET_EVENTS } from '../../../../shared/src/share/analyticsCabinetGuide';
 
-const event = (kind: keyof typeof CABINET_GUIDE_SHEET_EVENTS) => () => api.trackEvent(CABINET_GUIDE_SHEET_EVENTS[kind]);
-const OWN_TRACK: GuideOpenTrack = { need: event('need'), concern: event('concern'), phase: event('phase'), note: event('note') };
+const OWN_TRACK: GuideOpenTrack = { need: () => api.trackEvent(CABINET_GUIDE_SHEET_EVENTS.need), concern: () => api.trackEvent(CABINET_GUIDE_SHEET_EVENTS.concern), phase: () => api.trackEvent(CABINET_GUIDE_SHEET_EVENTS.phase), note: () => api.trackEvent(CABINET_GUIDE_SHEET_EVENTS.note) };
 // Открытия листов из «Справочника» — свои события, не concept_guide_* схемы случая.
-const REFERENCE_TRACK: GuideOpenTrack = { mode: event('mode'), schema: event('schema'), technique: event('technique') };
+const REFERENCE_TRACK: GuideOpenTrack = { mode: () => api.trackEvent(CABINET_GUIDE_SHEET_EVENTS.mode), schema: () => api.trackEvent(CABINET_GUIDE_SHEET_EVENTS.schema), technique: () => api.trackEvent(CABINET_GUIDE_SHEET_EVENTS.technique) };
 
 /**
  * Листы «Справочника»: `open` открывает лист строки списка, `sheets` — открытые листы стопкой. Режим, схема и техника —
