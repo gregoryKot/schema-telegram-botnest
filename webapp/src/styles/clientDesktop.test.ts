@@ -28,10 +28,12 @@ describe('рамка клиентских страниц (client-frame.css)', ()
   it('--tk-* объявлены на .main (не только в кабинете) — рамка работает у клиента', () => {
     const main = indexCssRules().find((r) => r.media === '' && r.selectors.includes('.main'));
     expect(main?.body).toMatch(/--tk-max:\s*1440px/);
-    expect(main?.body).toMatch(/--tk-center:/);
+    expect(main?.body).toMatch(/--tk-center:\s*max\(0px, \(100vw - var\(--sidebar-w\) - var\(--tk-max\)\) \/ 2\)/);
     const cab = indexCssRules().find((r) => r.media === '' && r.selectors.includes('.main--cabinet'));
     expect(cab?.body).toMatch(/--tk-max:\s*clamp\(1440px,[^;]+\)/);
-    expect(cab?.body).toMatch(/--tk-center:\s*0px/);
+    // Центр кабинет берёт с .main: колонка по центру, а не прижата к меню.
+    expect(cab?.body).not.toMatch(/--tk-center\s*:/);
+    expect(cab?.body).toMatch(/--tk-end:\s*var\(--tk-center\)/);
     expect(cab?.body).not.toMatch(/--tk-gutter/);
   });
   it('телефон: общий .page > .ds-page без правил вне ≥768', () => {

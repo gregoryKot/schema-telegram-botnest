@@ -1,5 +1,6 @@
 import { useContext, useState } from 'react';
 import { GuideAddClientSheet } from './marks/GuideAddClientSheet';
+import { GuideNameButtons } from './GuideNameButtons';
 import { useScreenShare } from '../../appShell/screenShareMode';
 import { GuideClientsPickContext, clientsWith, type GuideEntryKind } from './guideClientsPick';
 
@@ -20,9 +21,7 @@ export function GuideClientsBlock({ kind, id }: { kind: GuideEntryKind; id: stri
     <section aria-label="У клиентов" className="gd-clients">
       <h3 className="ds-label gd-label">У клиентов</h3>
       <div className="gd-clients-list">
-        {list.map((c) => (
-          <button key={c.id} type="button" className="ds-btn ds-btn--secondary gd-clients-btn" onClick={() => ctx.pick(c, kind)}>{c.name}</button>
-        ))}
+        <GuideNameButtons key={`${kind}:${id}`} items={list.map((c) => ({ key: String(c.id), name: c.name, onClick: () => ctx.pick(c, kind) }))} />
         {free.length > 0 && <button type="button" className="ds-btn ds-btn--secondary gd-clients-btn" onClick={() => setSheet('add')}>+ Добавить клиенту</button>}
         {holders.length > 0 && <button type="button" className="ds-link gd-clients-remove" onClick={() => setSheet('remove')}>Убрать у клиента</button>}
       </div>

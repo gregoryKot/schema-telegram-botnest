@@ -93,7 +93,7 @@ describe('ClientConceptTab: концептуализация не загрузи
     render(<Harness />);
     await screen.findByRole('alert');
     fireEvent.click(screen.getByRole('button', { name: 'Повторить' }));
-    await screen.findByRole('region', { name: 'Запрос' });
+    await screen.findByRole('group', { name: 'Добавить раздел' });
     expect(screen.queryByText(FAILED)).toBeNull();
     expect(handle.current!.conceptLoad.failed).toBe(false); // handle — того же рендера, что поля
 

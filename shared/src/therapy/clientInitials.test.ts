@@ -25,6 +25,11 @@ describe('clientInitials', () => {
     expect(clientInitials('😀 Анна')).toBe('😀А');
   });
 
+  it('составной эмодзи — целиком: с тоном кожи и склейкой', () => {
+    expect(clientInitials('👩🏽‍💻 Лиса')).toBe('👩🏽‍💻Л');
+    expect(clientInitials('❤️ Оля')).toBe('❤️О');
+  });
+
   it('пустое имя → «?»', () => {
     expect(clientInitials('')).toBe('?');
     expect(clientInitials('   ')).toBe('?');

@@ -31,18 +31,16 @@ export interface ModeSheet {
   title: string;
   /** Группа данных, по которой берутся оттенок и знак листа. */
   lookId: string;
-  /** Три копинга — один лист и во всю ширину колонки, как здоровые. */
-  wide: boolean;
   items: RecordItem[];
 }
 
 const groupTitle = (id: string, fallback: string) => MODE_GROUPS.find((g) => g.id === id)?.group ?? fallback;
 
-const LAYOUT: { id: ModeSheet['id']; title: string; lookId: string; wide: boolean; groups: string[] }[] = [
-  { id: 'critic', title: groupTitle('critic', 'Критикующие режимы'), lookId: 'critic', wide: false, groups: ['critic'] },
-  { id: 'child', title: groupTitle('child', 'Детские режимы'), lookId: 'child', wide: false, groups: ['child'] },
-  { id: 'coping', title: 'Копинговые режимы', lookId: 'coping_avoidance', wide: true, groups: ['coping_surrender', 'coping_avoidance', 'coping_overcompensation'] },
-  { id: 'healthy', title: groupTitle('healthy', 'Здоровые режимы'), lookId: 'healthy', wide: true, groups: ['healthy'] },
+const LAYOUT: { id: ModeSheet['id']; title: string; lookId: string; groups: string[] }[] = [
+  { id: 'critic', title: groupTitle('critic', 'Критикующие режимы'), lookId: 'critic', groups: ['critic'] },
+  { id: 'child', title: groupTitle('child', 'Детские режимы'), lookId: 'child', groups: ['child'] },
+  { id: 'coping', title: 'Копинговые режимы', lookId: 'coping_avoidance', groups: ['coping_surrender', 'coping_avoidance', 'coping_overcompensation'] },
+  { id: 'healthy', title: groupTitle('healthy', 'Здоровые режимы'), lookId: 'healthy', groups: ['healthy'] },
 ];
 
 /** Режимы клиента по четырём листам бланка: все четыре всегда, пустой — с пустым списком. */
