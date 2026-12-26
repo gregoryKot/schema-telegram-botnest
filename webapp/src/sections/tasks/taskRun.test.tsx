@@ -131,6 +131,18 @@ describe('дневниковое задание', () => {
     expect(mockApi.completeTask).not.toHaveBeenCalled();
   });
 
+  it('сервер не ответил про серию — так и сказано, повтор показывает дни', async () => {
+    mockApi.getTasks.mockResolvedValue([streak({ type: 'diary_streak', doneToday: true })]);
+    openHub();
+    await screen.findByRole('radio', { name: /Режим/ });
+    mockApi.getTasks.mockRejectedValue(new Error('503'));
+    await saveThought();
+    expect(await screen.findByText('Не получилось проверить, засчиталось ли задание.')).toBeTruthy();
+    mockApi.getTasks.mockResolvedValue([streak({ type: 'diary_streak', doneToday: true, progress: 3 })]);
+    await click('Повторить');
+    expect(await screen.findByText('3 из 7 дней. Осталось 4 дня.')).toBeTruthy();
+  });
+
   it('серия ушла из открытых выполненной — «Серия закончена»', async () => {
     mockApi.getTasks.mockResolvedValueOnce([streak({ type: 'diary_streak' })]).mockResolvedValue([]);
     mockApi.getTaskHistory.mockResolvedValueOnce([]).mockResolvedValue([streak({ type: 'diary_streak', done: true })]);

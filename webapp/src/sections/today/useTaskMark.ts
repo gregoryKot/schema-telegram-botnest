@@ -25,9 +25,9 @@ export function useTaskMark(launch: Launch | null, onTaskDone: (taskId: number) 
     send();
   }, [launch, onTaskDone]);
 
-  /** Само сохранение не дошло (карточка «Мне плохо») — задание не отмечаем. */
+  /** Само сохранение не дошло (карточка «Мне плохо») — задание не отмечаем; уже отмеченное первой карточкой не трогаем. */
   const saveFailed = useCallback((retry: () => void) => {
-    if (!launch) return;
+    if (!launch || claimed.current.has(launch)) return;
     setMark({ launch, result: 'failed', retry: () => { setMark({ launch, result: 'pending' }); retry(); } });
   }, [launch]);
 

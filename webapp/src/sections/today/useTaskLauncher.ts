@@ -6,6 +6,9 @@ import { useTaskMark, type Launch } from './useTaskMark';
 
 export type { OpenExercise };
 
+/** Серию двигает только запись своего типа: форма сразу с её тегом. */
+const DIARY_TAG: Partial<Record<string, 'mode' | 'schema'>> = { mode_diary: 'mode', schema_diary: 'schema' };
+
 // Запуск задания и упражнений поверх экрана — один на «Задания» и «Практику».
 // Куда ведёт задание, решает shared/taskRoute; здесь — только состояние экрана.
 
@@ -37,7 +40,7 @@ export function useTaskLauncher(deps: TaskLauncherDeps) {
     const d = depsRef.current;
     const show = (ex: OpenExercise) => { setLaunch({ task }); setOpen(ex); };
     switch (route.kind) {
-      case 'diary': show({ ex: 'diary', tag: task.type === 'mode_diary' ? 'mode' : undefined }); return;
+      case 'diary': show({ ex: 'diary', tag: DIARY_TAG[task.type] }); return;
       case 'tracker': d.onOpenTracker(task); return;
       case 'childhood_wheel': d.onOpenChildhoodWheel(task); return;
       case 'exercise': show({ ex: EXERCISE_OF[route.exercise] }); return;

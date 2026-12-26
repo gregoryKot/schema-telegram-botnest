@@ -47,6 +47,8 @@ describe('useTaskLauncher', () => {
     expect(deps.onTaskDone).not.toHaveBeenCalled();
     act(() => result.current.openTask(task({ id: 4, type: 'mode_diary' })));
     expect(result.current.open).toEqual({ ex: 'diary', tag: 'mode' });
+    act(() => result.current.openTask(task({ id: 7, type: 'schema_diary' })));
+    expect(result.current.open).toEqual({ ex: 'diary', tag: 'schema' });
   });
 
   it('отметка: ждём → принято; отказ виден и повторяется', async () => {
@@ -58,6 +60,14 @@ describe('useTaskLauncher', () => {
     await act(async () => { result.current.run?.retry?.(); });
     expect(result.current.run?.result).toBe('ok');
     expect(deps.onTaskDone).toHaveBeenCalledTimes(2);
+  });
+
+  it('задание уже отмечено, вторая карточка не дошла — отметка остаётся', async () => {
+    const { result } = setup();
+    act(() => result.current.openTask(task({ id: 8, type: 'flashcard' })));
+    await act(async () => { result.current.complete(); });
+    act(() => result.current.saveFailed(vi.fn()));
+    expect(result.current.run?.result).toBe('ok');
   });
 
   it('сохранение дошло после «Назад» — задание всё равно отмечается', () => {
