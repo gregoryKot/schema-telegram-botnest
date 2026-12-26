@@ -82,7 +82,7 @@ export const CABINET_DATA_VOLATILE: Record<string, Record<string, string>> = {
   },
 };
 
-// activatedPlanItemIds и createdPlanItemIds сервер отдаёт, а сайт не читает: в типе TherapistNote их нет.
+// activatedPlanItemIds, createdPlanItemIds и completedPlanItemIds сервер отдаёт, а сайт не читает: в типе TherapistNote их нет.
 const notes: TherapistNotesPage = {
   notes: [
     {
@@ -92,7 +92,7 @@ const notes: TherapistNotesPage = {
       work: [],
       planItemIds: [],
       createdAt: T,
-      ...{ activatedPlanItemIds: [], createdPlanItemIds: [] },
+      ...{ activatedPlanItemIds: [], createdPlanItemIds: [], completedPlanItemIds: [] },
     },
   ],
   total: 1,
