@@ -2140,7 +2140,7 @@
   "src/stats/stats-infra-blocks.ts": 42,
   "src/stats/stats-report.blocks.ts": 99,
   "src/stats/stats-report.service.ts": 126,
-  "src/stats/stats-sections.ts": 138,
+  "src/stats/stats-sections.ts": 139,
   "src/stats/stats-settle.ts": 66,
   "src/stats/stats.internal-providers.ts": 90,
   "src/stats/stats.module.ts": 24,
