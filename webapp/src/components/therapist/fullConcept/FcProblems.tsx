@@ -27,7 +27,7 @@ export function FcProblems({ suggest, doc, onChange }: { suggest: FcSuggestion[]
         </div>
       ))}
       {!full && <button type="button" className="ds-btn ds-btn--secondary fc-add" onClick={() => write([...list, { id: newId(), text: '' }])}>+ трудность</button>}
-      {!full && <FcSuggestions items={open} onTake={(text) => write([...list, { id: newId(), text }])} />}
+      {!full && <FcSuggestions items={open} onTake={(text) => write([...list, { id: newId(), text: text.slice(0, FC_MID) }])} />}
     </div>
   );
 }

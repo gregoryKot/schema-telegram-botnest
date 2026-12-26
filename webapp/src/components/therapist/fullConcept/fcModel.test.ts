@@ -66,7 +66,8 @@ describe('предложения из данных клиента', () => {
     const next = takeSuggestion('устаёт', 'сон', 100);
     expect(next).toBe('устаёт\nсон');
     expect(takeSuggestion(next, 'сон', 100)).toBe(next);
-    expect(openSuggestions(next, items)).toEqual([]);
+    expect(openSuggestions(next, items, 100)).toEqual([]);
+    expect(openSuggestions('abc', [{ text: 'abcdef' }], 3)).toEqual([]);
     expect(takeSuggestion('', 'длинное', 3)).toBe('дли');
   });
 });

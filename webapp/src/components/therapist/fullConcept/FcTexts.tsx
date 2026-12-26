@@ -40,7 +40,7 @@ export function FcTexts({ fields, folded, doc, onChange }: Props) {
             <LimitedTextarea id={`fc-${f.id}`} max={f.max} className="fc-area" rows={3} value={value}
               placeholder={f.placeholder} onChange={(e) => onChange(f.set(doc, e.target.value))} />
             {detectCrisisAny(value) && <CrisisCard surface="note" compact />}
-            <FcSuggestions items={openSuggestions(value, f.suggest)}
+            <FcSuggestions items={openSuggestions(value, f.suggest, f.max)}
               onTake={(text) => onChange(f.set(doc, takeSuggestion(value, text, f.max)))} />
           </div>
         );

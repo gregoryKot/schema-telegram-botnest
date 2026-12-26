@@ -28,7 +28,7 @@ export function FcPick({ block, doc, onChange }: { block: Block; doc: Doc; onCha
           const on = value.includes(id);
           return (
             <button key={id} type="button" className={`ds-chip ds-chip--toggle fc-chip${on ? ' is-on' : ''}`} aria-pressed={on} onClick={() => toggle(id)}>
-              {on && <span aria-hidden="true">✓</span>}{copy.name(id)}
+              {on && <span aria-hidden="true">✓</span>}{copy.name(id)?.split(' / ')[0]}
               {block.marked?.has(id) && <span className="fc-dot" role="img" aria-label="высоко по тесту YSQ" />}
             </button>
           );

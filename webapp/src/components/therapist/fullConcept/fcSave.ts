@@ -51,6 +51,7 @@ export async function saveChapters(
     if (fresh.unreadable) throw e;
     const merged = rebaseDoc(saved.data, local(), fresh.data);
     onRebased(merged);
-    return saveChapters(server, clientId, fresh, () => merged, onRebased, keepalive, tries + 1);
+    // `local` после onRebased отдаёт слитое и всё набранное позже.
+    return saveChapters(server, clientId, fresh, local, onRebased, keepalive, tries + 1);
   }
 }

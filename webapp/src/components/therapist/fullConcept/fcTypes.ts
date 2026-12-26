@@ -38,7 +38,7 @@ export type FcBlock =
     /** Сведения рядом со шкалой (другая шкала, не подставляются). */
     facts?: string[];
   })
-  | (Binding<string[]> & { kind: 'chips'; label: string; options: FcOption[] })
+  | { kind: 'columns'; options: FcOption[]; columns: (Binding<string[]> & { label: string })[] }
   /** Пары противоположностей: в паре выбрано не больше одного. */
   | (Binding<string[]> & { kind: 'pairs'; label: string; pairs: [FcOption, FcOption][] })
   | (Binding<string[]> & {

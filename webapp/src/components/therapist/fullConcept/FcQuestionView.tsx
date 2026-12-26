@@ -1,6 +1,6 @@
 // Один вопрос крупно: сегменты подраздела, заголовок со знаком главы и блоки ответов.
 import { SignArt } from '../../art/SignArt';
-import { FcChips, FcPairs, FcScale } from './FcChoices';
+import { FcColumns, FcPairs, FcScale } from './FcChoices';
 import { FcPick } from './FcPick';
 import { FcProblems } from './FcProblems';
 import { FcTexts } from './FcTexts';
@@ -22,7 +22,7 @@ function Block({ block, doc, onChange, onNext }: { block: FcBlock; doc: Doc; onC
   switch (block.kind) {
     case 'texts': return <FcTexts fields={block.fields} folded={block.folded} doc={doc} onChange={onChange} />;
     case 'scale': return <FcScale block={block} doc={doc} onChange={onChange} onAdvance={onNext} />;
-    case 'chips': return <FcChips block={block} doc={doc} onChange={onChange} />;
+    case 'columns': return <FcColumns block={block} doc={doc} onChange={onChange} />;
     case 'pairs': return <FcPairs block={block} doc={doc} onChange={onChange} />;
     case 'pick': return <FcPick block={block} doc={doc} onChange={onChange} />;
     case 'problems': return <FcProblems suggest={block.suggest} doc={doc} onChange={onChange} />;

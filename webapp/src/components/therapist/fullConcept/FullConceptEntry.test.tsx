@@ -48,6 +48,19 @@ describe('FullConceptEntry', () => {
     expect((screen.getByLabelText('Тогда, в начале') as HTMLTextAreaElement).value).toBe('плохо спит');
   });
 
+  it('длинная трудность из предложения обрезается под предел; повторный тап снимает оценку', async () => {
+    store.data = { life: { spheres: { work: { score: 2, note: 'я'.repeat(1000) } } } };
+    store.version = 1;
+    await open();
+    fireEvent.click(within(screen.getByRole('navigation', { name: 'Главы' })).getByRole('button', { name: /Жизнь сейчас/ }));
+    fireEvent.click(screen.getByRole('button', { name: '1' }));
+    fireEvent.click(screen.getByRole('button', { name: '1' }));
+    expect(screen.getByRole('button', { name: '1' }).getAttribute('aria-pressed')).toBe('false');
+    for (let i = 0; i < 5; i += 1) fireEvent.click(screen.getByRole('button', { name: 'Дальше' }));
+    fireEvent.click(screen.getByRole('button', { name: /^Взять: Работа и учёба/ }));
+    await waitFor(() => expect(store.data.life?.problems?.[0]?.text).toHaveLength(1000), { timeout: 3000 });
+  });
+
   it('не загрузилось — полей нет, «Повторить» перечитывает', async () => {
     store.fail = true;
     render(<FullConceptEntry detail={detail()} />, { wrapper: MemoryRouter });

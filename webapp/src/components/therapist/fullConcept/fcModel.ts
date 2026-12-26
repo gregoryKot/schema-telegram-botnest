@@ -9,6 +9,8 @@ function blockFilled(block: FcBlock, d: Doc): boolean {
       return block.value(d) !== undefined;
     case 'problems':
       return (d.life?.problems ?? []).some((p) => p.text?.trim());
+    case 'columns':
+      return block.columns.some((c) => c.value(d).length > 0);
     default:
       return block.value(d).length > 0;
   }

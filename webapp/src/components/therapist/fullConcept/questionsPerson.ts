@@ -47,8 +47,13 @@ export function personQuestions(s: FcSources, concerns: string): FcQuestion[] {
     {
       id: 'impression', chapter: 'person', title: 'Какое впечатление на сессиях?',
       blocks: [
-        { kind: 'chips', label: 'Поначалу', options: IMPRESSIONS, ...chapterList('person', 'impressionFirst') },
-        { kind: 'chips', label: 'Сейчас', options: IMPRESSIONS, ...chapterList('person', 'impressionNow') },
+        {
+          kind: 'columns', options: IMPRESSIONS,
+          columns: [
+            { label: 'поначалу', ...chapterList('person', 'impressionFirst') },
+            { label: 'сейчас', ...chapterList('person', 'impressionNow') },
+          ],
+        },
         { kind: 'texts', fields: [field('impressionNote', 'Своими словами', FC_MID)] },
       ],
     },

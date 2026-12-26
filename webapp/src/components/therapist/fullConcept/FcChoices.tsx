@@ -11,9 +11,11 @@ interface Props<K extends FcBlock['kind']> {
 export function FcScale({ block, doc, onChange, onAdvance }: Props<'scale'> & { onAdvance: () => void }) {
   const value = block.value(doc);
   const { unknown } = block;
+  // Повторный тап по выбранному снимает ответ: случайная оценка не остаётся навсегда.
   const pick = (id: number) => {
-    onChange(block.set(doc, id));
-    if (block.advance) onAdvance();
+    const next = value === id ? undefined : id;
+    onChange(block.set(doc, next));
+    if (block.advance && next !== undefined) onAdvance();
   };
   return (
     <div className="fc-block">
@@ -24,16 +26,10 @@ export function FcScale({ block, doc, onChange, onAdvance }: Props<'scale'> & { 
             onClick={() => pick(o.id)}>{o.label}</button>
         ))}
       </div>
-      {(block.ends || block.unknown) && (
-        <div className="fc-ends">
-          <span className="ds-sub">{block.ends?.[0]}</span>
-          {unknown && (
-            <button type="button" className={`ds-link fc-unknown${value === unknown.id ? ' is-on' : ''}`}
-              aria-pressed={value === unknown.id} onClick={() => pick(unknown.id)}>{unknown.label}</button>
-          )}
-          <span className="ds-sub">{block.ends?.[1]}</span>
-        </div>
+      {block.ends && (
+        <div className="fc-ends"><span className="ds-sub">{block.ends[0]}</span><span className="ds-sub">{block.ends[1]}</span></div>
       )}
+      {unknown && <div className="fc-unknown"><Chip label={unknown.label} on={value === unknown.id} onClick={() => pick(unknown.id)} /></div>}
       {block.facts?.map((fact) => <p key={fact} className="ds-sub">{fact}</p>)}
     </div>
   );
@@ -47,15 +43,21 @@ function Chip({ label, on, onClick }: { label: string; on: boolean; onClick: () 
   );
 }
 
-export function FcChips({ block, doc, onChange }: Props<'chips'>) {
-  const value = block.value(doc);
-  const toggle = (id: string) => onChange(block.set(doc, value.includes(id) ? value.filter((v) => v !== id) : [...value, id]));
+/** Один список строк, у каждой — отметка по столбцу («поначалу», «сейчас»). */
+export function FcColumns({ block, doc, onChange }: Props<'columns'>) {
   return (
     <div className="fc-block">
-      <p className="ds-label">{block.label}</p>
-      <div className="fc-chips" role="group" aria-label={block.label}>
-        {block.options.map((o) => <Chip key={o.id} label={o.label} on={value.includes(o.id)} onClick={() => toggle(o.id)} />)}
-      </div>
+      {block.options.map((o) => (
+        <div key={o.id} className="fc-line" role="group" aria-label={o.label}>
+          <span>{o.label}</span>
+          {block.columns.map((column) => {
+            const value = column.value(doc);
+            const on = value.includes(o.id);
+            return <Chip key={column.label} label={column.label} on={on}
+              onClick={() => onChange(column.set(doc, on ? value.filter((v) => v !== o.id) : [...value, o.id]))} />;
+          })}
+        </div>
+      ))}
     </div>
   );
 }
