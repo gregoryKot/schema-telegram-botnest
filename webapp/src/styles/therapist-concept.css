@@ -155,8 +155,8 @@ button.tcp-blank-need { width: 100%; min-height: 44px; border-left: 0; border-ri
 .tcp-blank-adds { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 24px; }
 .tcp-col .tcp-head-actions { margin-left: 0; }
 .tcp-col .tcp-status-line { justify-content: flex-start; }
-.tcp-blank-h > .tcp-blank-act { align-self: center; min-height: 0; position: relative; margin-left: 6px; }
-.tcp-blank-h > .tcp-blank-act::before { content: ''; position: absolute; inset: -14px -8px; }
+/* Зона нажатия 44 — полями кнопки, отрицательные внешние поля держат высоту заголовка. */
+.tcp-blank-h > .tcp-blank-act { align-self: center; min-height: 44px; padding: 0 8px; margin: -12px -8px -12px -2px; }
 .tcp-blank--case > .tcp-blank-col:empty { display: none; }
 .tcp-blank--case .tcp-blank-h { padding-bottom: 8px; margin-bottom: 10px; }
 .tcp-blank--case .tcp-blank-line { padding: 7px 0; }
