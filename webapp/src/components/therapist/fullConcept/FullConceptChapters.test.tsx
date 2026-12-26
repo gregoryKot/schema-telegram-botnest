@@ -97,7 +97,7 @@ describe('FullConcept: главы 4–5', () => {
   });
 
   it('лист справочника из разбора не предлагает писать в концептуализацию', async () => {
-    const card = { client: { id: 'x', name: 'Елена' }, onAdd: vi.fn(), onRemove: vi.fn() };
+    const card = { client: { id: 'x', name: 'Елена' }, modeIds: [], schemaIds: [], concernIds: [], onAdd: vi.fn(), onRemove: vi.fn() };
     render(
       <GuideClientContext.Provider value={card}><FullConceptEntry detail={makeClientDetail({ selectedClient: makeClient() })} /></GuideClientContext.Provider>,
       { wrapper: MemoryRouter },
