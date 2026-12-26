@@ -1,0 +1,40 @@
+// «Полная концептуализация»: отдельный экран поверх вкладки. Своя запись на сервере;
+// концептуализацию, карточки и тесты клиента только читает.
+import { ConceptFullscreenSheet } from '../ConceptFullscreenSheet';
+import type { ClientDetail } from '../clientSheetTypes';
+import { conceptClientName } from '../concept/conceptClientName';
+import { Skeleton } from '../../Skeleton';
+import { FcBody } from './FcBody';
+import { useFullConcept, type FcSaveState } from './useFullConcept';
+import '../../../styles/full-concept.css';
+
+const SAVE_TEXT: Record<FcSaveState, string> = {
+  idle: '', pending: 'Сохраняю…', saving: 'Сохраняю…', saved: 'Сохранено', error: 'Не сохранилось',
+};
+
+interface Props { detail: ClientDetail; client: NonNullable<ClientDetail['selectedClient']>; onClose: () => void }
+
+export function FullConceptScreen({ detail, client, onClose }: Props) {
+  const clientId = client.urlCode;
+  const full = useFullConcept(clientId);
+  const name = conceptClientName(client);
+  const status = (
+    <span className="fc-save" role="status">
+      {SAVE_TEXT[full.saveState]}
+      {full.saveState === 'error' && <button type="button" className="ds-link" onClick={full.retrySave}>Повторить</button>}
+    </span>
+  );
+  return (
+    <ConceptFullscreenSheet title={`Полная концептуализация${name ? ` · ${name}` : ''}`} closeLabel="Закрыть" onClose={onClose} toolbar={status}>
+      {full.load === 'loading' && <div className="fc-plain" aria-busy="true"><Skeleton height={32} /><Skeleton height={56} /><Skeleton height={120} /></div>}
+      {full.load === 'failed' && (
+        <div className="fc-plain" role="alert">
+          <p>Не загрузилось. Записанное на месте.</p>
+          <button type="button" className="ds-btn ds-btn--secondary" onClick={full.reload}>Повторить</button>
+        </div>
+      )}
+      {full.load === 'unreadable' && <p className="fc-plain" role="alert">Записанное не прочиталось. Изменения закрыты, чтобы его не затереть.</p>}
+      {full.load === 'ready' && <FcBody detail={detail} doc={full.doc} onChange={full.change} />}
+    </ConceptFullscreenSheet>
+  );
+}

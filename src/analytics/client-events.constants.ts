@@ -37,6 +37,7 @@ export const CLIENT_ANALYTICS_EVENTS = [
   'concept_canvas_open',
   'concept_save_retry',
   'concept_brief_open',
+  'concept_full_open',
   'concept_sync_to_map',
   'concept_sync_from_map',
   'concept_needs_rated',

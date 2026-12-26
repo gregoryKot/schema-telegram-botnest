@@ -11,6 +11,7 @@ const base: ConceptGraphMetrics = {
   canvasOpen30: 0,
   saveRetry30: 0,
   brief30: 0,
+  fullOpens30: 0,
   syncToMap30: 0,
   syncFromMap30: 0,
   needsRated30: 0,
@@ -106,6 +107,9 @@ describe('formatConceptGraphMetrics', () => {
 
   it('только «Главное» (2026-11): блок не пустой, строка про экран стоит, мусора нет', () => {
     const text = formatConceptGraphMetrics({ ...base, brief30: 7 });
+    expect(
+      formatConceptGraphMetrics({ ...base, fullOpens30: 3 }),
+    ).toContain('Открывали «Полную концептуализацию» 3 раз');
     expect(text).not.toContain('Пока никто');
     expect(text).toContain('Открывали «Главное» на одном экране 7 раз');
     expect(text).not.toMatch(/NaN|undefined|null/);
