@@ -53,10 +53,10 @@
 
 .fc-field { display: flex; flex-direction: column; gap: 8px; padding-bottom: 8px; }
 .fc-area { box-sizing: border-box; width: 100%; min-height: 96px; padding: 14px 16px; border: 0; border-radius: var(--r-12); background: var(--fc-tint); color: var(--text); font: 0.9375rem/1.5 var(--sans); resize: vertical; field-sizing: content; }
-.fc-row { display: flex; align-items: baseline; gap: 16px; min-height: 48px; padding: 12px 0; border: 0; border-top: 1px solid var(--panel-line); background: none; color: var(--text); font: inherit; text-align: left; cursor: pointer; }
+.fc-row { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 16px; min-height: 48px; padding: 12px 0; border: 0; border-top: 1px solid var(--panel-line); background: none; color: var(--text); font: inherit; text-align: left; cursor: pointer; }
 .fc-row-label { flex: none; font-size: 0.875rem; color: var(--text-muted); }
 .fc-row-value { flex: 1; min-width: 0; overflow: hidden; text-align: right; text-overflow: ellipsis; white-space: nowrap; }
-.fc-row-value.is-filled { flex: 0 1 auto; margin-left: auto; padding: 6px 12px; border-radius: var(--r-12); background: var(--fc-tint); }
+.fc-row-value.is-filled { flex: 0 1 auto; max-width: 100%; margin-left: auto; padding: 6px 12px; border-radius: var(--r-12); background: var(--fc-tint); }
 .fc-fold { align-self: flex-start; min-height: 44px; margin-top: 16px; }
 .fc-add { align-self: stretch; min-height: 56px; padding: 0 16px; border: 0; border-radius: var(--r-12); background: var(--fc-tint); color: var(--text); text-align: left; cursor: pointer; font: inherit; }
 .fc-problem { display: flex; flex-direction: column; align-items: flex-end; }
@@ -113,3 +113,38 @@
   /* Минус отступ тела листа: иначе под панелью просвечивает прокручиваемое. */
   .fc-nav { position: sticky; bottom: calc(-1 * var(--space-20)); padding-bottom: 16px; background: var(--bg); }
 }
+
+/* Нить глав 6 и 8: тонкая линия, кружки в цвете главы. */
+.fc-steps { display: flex; flex-direction: column; margin: 20px 0 0; padding: 0; list-style: none; }
+.fc-step { position: relative; min-width: 0; padding-left: 28px; }
+.fc-step::before { content: ""; position: absolute; top: 20px; left: 2px; box-sizing: border-box; width: 11px; height: 11px; border: 2px solid var(--fc-ink); border-radius: 50%; background: var(--bg); }
+.fc-step.is-filled::before { background: var(--fc-ink); }
+.fc-step:not(:last-child)::after { content: ""; position: absolute; top: 35px; bottom: -16px; left: 7px; width: 1px; background: var(--panel-line); }
+.fc-step-head { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; width: 100%; min-height: 52px; padding: 14px 0 10px; border: 0; background: none; color: var(--text); font: inherit; text-align: left; cursor: pointer; }
+.fc-step-label { font-size: 0.875rem; line-height: 1.4; color: var(--text-muted); }
+.fc-step.is-open .fc-step-label { font-weight: 600; color: var(--text); }
+.fc-step-values { display: flex; flex-wrap: wrap; gap: 6px; max-width: 100%; min-width: 0; }
+.fc-step-value { max-width: 100%; min-width: 0; padding: 6px 12px; border-radius: var(--r-12); background: var(--fc-tint); }
+/* Обрезка на вложенном: в отступе плашки иначе виден верх третьей строки. */
+.fc-step-clamp { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow-wrap: anywhere; }
+.fc-step.is-lead .fc-step-value { font: 400 var(--fs-heading)/1.3 var(--serif); }
+.fc-step-plus { color: var(--text-muted); }
+.fc-step:not(.is-filled):not(.is-open) .fc-step-head { flex-direction: row; justify-content: space-between; align-items: center; }
+.fc-step.is-open { padding-bottom: 8px; }
+.fc-step-body > .fc-block, .fc-step-body > .fc-fields { margin-top: 0; }
+.fc-step-body > * + .fc-block, .fc-step-body > * + .fc-fields { margin-top: 16px; }
+.fc-step-body > .fc-fold { margin-top: 8px; }
+.fc-step-note { display: flex; flex-wrap: wrap; align-items: center; gap: 0 8px; margin: 0 0 4px; }
+@media (min-width: 900px) {
+  /* Название звена слева, ответ справа. */
+  .fc-step { display: grid; grid-template-columns: 176px minmax(0, 1fr); column-gap: 16px; align-items: start; }
+  /* Подпись держится у кружка, даже когда ответ в две строки. */
+  .fc-step:not(.is-open) .fc-step-head { grid-column: 1 / -1; flex-direction: row; justify-content: flex-start; align-items: flex-start; gap: 16px; }
+  .fc-step:not(.is-open) .fc-step-label { flex: 0 0 176px; }
+  .fc-step:not(.is-open) .fc-step-values { margin-top: -5px; }
+  .fc-step.is-open .fc-step-body { padding-top: 12px; }
+}
+
+.fc-goal { display: flex; flex-direction: column; gap: 4px; min-height: 56px; padding: 12px 0; border: 0; border-top: 1px solid var(--panel-line); background: none; color: var(--text); font: inherit; text-align: left; cursor: pointer; }
+.fc-goal-title { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 3; font: 400 var(--fs-heading)/1.3 var(--serif); overflow-wrap: anywhere; }
+.fc-goal-tags { font-size: 0.8125rem; color: var(--fc-ink); }
