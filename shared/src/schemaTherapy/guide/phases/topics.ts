@@ -55,7 +55,8 @@ const buildTechniquesTimeline: PhaseGuideBuilder = () => ({
     'flashcards',
     'pattern_breaking',
   ],
-  sources: '[Кембридж, гл. 1, 7, 9, 14], [Янг, гл. 2], [Bamelis et al., 2014]',
+  sources:
+    '[Кембридж, гл. 1, 7, 9, 14], [Янг, гл. 2], [Bamelis et al., 2014], Arntz A., Weertman A. Treatment of childhood memories: theory and practice. Behaviour Research and Therapy, 1999, 37, 715–740',
 });
 
 const buildSessionFrame: PhaseGuideBuilder = (tr) => ({
