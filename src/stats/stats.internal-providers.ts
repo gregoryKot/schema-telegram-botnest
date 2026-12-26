@@ -10,6 +10,7 @@ import { CaseMetricsService } from './case-metrics.service';
 import { ClientErrorMetricsService } from './client-error-metrics.service';
 import { ConceptGraphMetricsService } from './concept-graph-metrics.service';
 import { DataExportMetricsService } from './data-export-metrics.service';
+import { SheetMetricsService } from './sheet-metrics.service';
 import { EntryDeleteMetricsService } from './entry-delete-metrics.service';
 import { GameMetricsService } from './game-metrics.service';
 import { GuideReferenceMetricsService } from './guide-reference-metrics.service';
@@ -52,6 +53,7 @@ export const INTERNAL_PROVIDERS = [
   ClientErrorMetricsService,
   ConceptGraphMetricsService,
   DataExportMetricsService,
+  SheetMetricsService,
   EntryDeleteMetricsService,
   GameMetricsService,
   GuideReferenceMetricsService,

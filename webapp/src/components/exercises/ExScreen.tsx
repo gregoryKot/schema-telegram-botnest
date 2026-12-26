@@ -5,7 +5,7 @@ import { useExBackLabel } from './exBackLabel';
 import { Skeleton, SkeletonCard } from '../Skeleton';
 import { SpreadLayout } from '../paper/SpreadLayout';
 import { ExHead, type ExHeadProps } from './ExHead';
-import { ExBar } from './ExBar';
+import { ExBar, type ExSheets } from './ExBar';
 import '../../styles/sheet-exercises.css';
 import { sheetEnter } from '../../hooks/openSheets';
 
@@ -17,7 +17,7 @@ export { GlyphArrowLeft, GlyphArrowRight, GlyphCheck, GlyphChevron, GlyphPlus, G
 //  • hintBeforeField — на ≤900 подсказка (aside) между шапкой и полем, а не после «Сохранить»;
 //  • spread — разворот (SpreadLayout): на ≥1024 шапка и подсказка слева, форма справа; уже — aside после формы, кроме ExHint;
 //  • «самопомощь» у героя — наклейкой под кнопками (принцип 5), cautionAt="head" — под лист; без look — под шапкой.
-interface ExScreenProps extends ExHeadProps {
+interface ExScreenProps extends ExHeadProps, ExSheets {
   /** Предупреждение «самопомощь» — только на первом экране. */
   caution?: boolean;
   /** Где стоит «самопомощь»: под шапкой или под кнопками; по умолчанию у героя — под кнопками. */
@@ -31,7 +31,7 @@ interface ExScreenProps extends ExHeadProps {
   spread?: boolean;
 }
 
-function ExBody({ aside, foot, children, hintBeforeField, spread, caution, cautionAt, ...rest }: Omit<ExScreenProps, 'onBack' | 'backLabel'>) {
+function ExBody({ aside, foot, children, hintBeforeField, spread, caution, cautionAt, ...rest }: Omit<ExScreenProps, 'onBack' | 'backLabel' | keyof ExSheets>) {
   const hero = rest.look !== undefined;
   const warn = caution && <TherapyCaution place="exercise_start" compact={hero} />;
   const atFoot = (cautionAt ?? (hero ? 'foot' : 'head')) === 'foot';
@@ -62,12 +62,12 @@ function ExBody({ aside, foot, children, hintBeforeField, spread, caution, cauti
   );
 }
 
-export function ExScreen({ onBack, backLabel, ...body }: ExScreenProps) {
+export function ExScreen({ onBack, backLabel, sheets, sheetPlace, ...body }: ExScreenProps) {
   const hostBackLabel = useExBackLabel();
   // ex2-screen--hero: на телефоне вопрос (.ex2-prompt-label) ступенью ниже заголовка листа
   return (
     <div ref={sheetEnter} className={body.look === undefined ? 'ex2-screen' : 'ex2-screen ex2-screen--hero'}>
-      <ExBar onBack={onBack} label={backLabel ?? hostBackLabel} sticky />
+      <ExBar onBack={onBack} label={backLabel ?? hostBackLabel} sticky sheets={sheets} sheetPlace={sheetPlace} />
       <ExBody {...body} />
     </div>
   );

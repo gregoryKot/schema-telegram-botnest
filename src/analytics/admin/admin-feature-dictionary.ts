@@ -17,6 +17,11 @@ export const FEATURES: readonly FeatureDef[] = [
     events: ['share_card', 'share_result'],
   },
   {
+    id: 'sheets',
+    title: 'Печатные листы',
+    events: ['sheet_download'],
+  },
+  {
     id: 'crisis',
     title: 'Кризисная карточка',
     events: ['crisis_card_shown', 'crisis_hotline_tapped'],

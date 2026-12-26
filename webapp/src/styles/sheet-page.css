@@ -1,0 +1,6 @@
+/* Страница бланка по ссылке: одна колонка, одна кнопка. */
+.shp { max-width: 560px; margin: 0 auto; padding: calc(48px + var(--safe-top)) 20px 48px; display: flex; flex-direction: column; align-items: flex-start; gap: 14px; }
+.shp > .ds-h1, .shp > .ds-sub { margin: 0; }
+.shp > .ds-btn { margin-top: 10px; text-decoration: none; }
+.shp > .shp-wait { opacity: 0.6; pointer-events: none; }
+@media (min-width: 768px) { .shp > .ds-btn { width: auto; } }
