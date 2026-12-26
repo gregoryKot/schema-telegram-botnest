@@ -29,5 +29,6 @@ export function formatGuideReferenceMetrics(m: GuideReferenceMetrics): string {
       : 'Ни одного листа оттуда пока не открывали',
   );
   if (m.tables30 > 0) lines.push(`Общую таблицу схем открывали: ${m.tables30}`);
+  if (m.starts30 > 0) lines.push(`С первого захода пошли в путь терапии: ${m.starts30}`);
   return lines.join('\n');
 }

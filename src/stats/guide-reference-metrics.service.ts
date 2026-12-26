@@ -20,6 +20,7 @@ const COUNTED: [CountedKey, AnalyticsEventName][] = [
   ['concerns30', 'cabinet_guide_concern_open'],
   ['phases30', 'cabinet_guide_phase_open'],
   ['tables30', 'cabinet_guide_table_open'],
+  ['starts30', 'cabinet_guide_start_path'],
 ];
 
 // Счётчики «Справочника» терапевта для /stats (cabinet_guide_*); имена типизированы — опечатка не даст пустой отчёт.

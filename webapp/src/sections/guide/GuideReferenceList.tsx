@@ -29,16 +29,16 @@ const rows = (g: Pick<ReferenceGroup, 'items'>, onOpen: Open, client: GuideClien
  * Список «Справочника» (guide-reference.css). `cards` — сетка карточек групп, тап раскрывает записи группы в самой карточке
  * (открыта одна); `tiles` — листы сразу карточками под подписью группы; `rows` — поиск, совпавшее подсвечено (`highlight`, Hit).
  */
-export function GuideReferenceList({ groups, layout, onOpen, highlight }: { groups: ReferenceGroup[]; layout: ReferenceLayout; onOpen: Open; highlight?: string }) {
+export function GuideReferenceList({ groups, layout, onOpen, highlight, openGroup = null, onToggleGroup }: { groups: ReferenceGroup[]; layout: ReferenceLayout; onOpen: Open; highlight?: string; openGroup?: string | null; onToggleGroup?: (key: string | null) => void }) {
   const client = useGuideClient();
-  const [openKey, setOpenKey] = useState<string | null>(null);
+  const [openKey, setOpenKey] = useState(openGroup);
   return (
     <div className="gr-wrap">{/* контейнер для @container: колонки зависят от ширины списка, а не окна */}
       <div className={`gr-list gr-list--${layout}`}>
         {layout === 'cards' ? (
           <div className="gr-rows">
             {groups.map((g) => (
-              <GuideGroupCard key={g.key} group={g} open={openKey === g.key} onToggle={() => setOpenKey(openKey === g.key ? null : g.key)} onOpen={onOpen} />
+              <GuideGroupCard key={g.key} group={g} open={openKey === g.key} onToggle={() => { const next = openKey === g.key ? null : g.key; setOpenKey(next); onToggleGroup?.(next); }} onOpen={onOpen} />
             ))}
           </div>
         ) : groups.map((g) => (

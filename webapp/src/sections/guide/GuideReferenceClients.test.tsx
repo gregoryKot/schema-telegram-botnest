@@ -20,6 +20,7 @@ const secondRow = { telegramId: 8, urlCode: 'aaaaaaaj', name: 'Борис' };
 const index = { clients: [{ urlCode: 'aaaaaaah', modeIds: ['vulnerable_child'], schemaIds: ['failure'], concernIds: ['bpd'] }, { urlCode: 'aaaaaaaj', modeIds: ['vulnerable_child'], schemaIds: [], concernIds: [] }] };
 
 beforeEach(() => {
+  localStorage.clear(); // «Справочник» помнит вкладку и группу
   vi.clearAllMocks();
   h.getConceptIndex.mockResolvedValue(index);
   h.getTherapyClients.mockResolvedValue([clientRow]);

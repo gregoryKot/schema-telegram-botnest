@@ -16,6 +16,7 @@ vi.mock('../../../api', () => ({ api: h, reportClientError: vi.fn() }));
 
 beforeAll(async () => { await loadGuide(); }, 30_000);
 beforeEach(() => {
+  localStorage.clear(); // «Справочник» помнит вкладку и группу
   h.getConceptIndex.mockResolvedValue({ clients: [{ urlCode: 'aaaaaaah', modeIds: ['vulnerable_child'], schemaIds: ['abandonment'], concernIds: [] }] });
   h.getTherapyClients.mockResolvedValue([{ telegramId: 7, urlCode: 'aaaaaaah', name: 'Анна' }]);
 });

@@ -12,6 +12,7 @@ const EMPTY: GuideReferenceMetrics = {
   concerns30: 0,
   phases30: 0,
   tables30: 0,
+  starts30: 0,
 };
 
 describe('formatGuideReferenceMetrics', () => {
@@ -61,6 +62,7 @@ describe('formatGuideReferenceMetrics', () => {
       opens30: 3,
       therapists30: 1,
       tables30: 2,
+      starts30: 1,
     });
     expect(text).toContain('Общую таблицу схем открывали: 2');
   });

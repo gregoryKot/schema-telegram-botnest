@@ -53,6 +53,7 @@ describe('GuideReferenceMetricsService', () => {
         cabinet_guide_concern_open: 8,
         cabinet_guide_phase_open: 9,
         cabinet_guide_table_open: 6,
+        cabinet_guide_start_path: 3,
         // те же листы из схемы случая сюда не попадают
         concept_guide_mode_open: 99,
       },
@@ -69,6 +70,7 @@ describe('GuideReferenceMetricsService', () => {
       concerns30: 8,
       phases30: 9,
       tables30: 6,
+      starts30: 3,
     });
   });
 

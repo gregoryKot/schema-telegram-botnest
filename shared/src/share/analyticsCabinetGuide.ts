@@ -11,6 +11,8 @@ export const CABINET_GUIDE_SHEET_EVENTS = {
 } as const;
 // «Схемы» в «Справочнике» переключили на вид «Таблицей»: все схемы и три копинга рядом.
 export const CABINET_GUIDE_TABLE_EVENT = 'cabinet_guide_table_open';
+// Первый заход в «Справочник»: нажал «Открыть путь терапии» на листе «С чего начать».
+export const CABINET_GUIDE_START_EVENT = 'cabinet_guide_start_path';
 // Карточка-ответ над выдачей поиска «Справочника»: показана / переход по её ссылке. Без меты: ни листа, ни запроса.
 export const CABINET_GUIDE_ANSWER_EVENTS = {
   show: 'cabinet_guide_answer_show',

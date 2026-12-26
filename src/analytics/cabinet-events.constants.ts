@@ -15,6 +15,7 @@
 //     TASK_ASSIGN_SOURCES: плитка-упражнение, «Взять» из справочника, свой текст, «Дать заданием» из листа справочника, шаблон вкладки «Задания». Блок — src/stats/task-assign-metrics.*.
 //   search_result_open — в общем поиске (⌘K, у клиента и у терапевта) открыли результат; meta { kind, typed, recent }:
 //     вид из SEARCH_RESULT_KINDS (клиент, вкладка его карточки, раздел, лист справочника, задание из справочника, действие; у клиента — схема или режим «Паттернов», упражнение, свой план, своё задание; у всех — статья, настройка), был ли введён запрос и открыт ли результат из «Недавнего». Текста запроса, имени клиента, названий листа и задания нет. Блок — src/stats/search-metrics.*.
+//   cabinet_guide_start_path — первый заход в «Справочник»: нажал «Открыть путь терапии».
 import { PLAN_PATH_EVENTS } from './path-events.constants';
 export const CABINET_EVENTS = [
   'cabinet_session_work',
@@ -30,6 +31,7 @@ export const CABINET_EVENTS = [
   'cabinet_guide_concern_open',
   'cabinet_guide_phase_open',
   'cabinet_guide_table_open',
+  'cabinet_guide_start_path',
   'cabinet_guide_answer_show',
   'cabinet_guide_answer_link',
   'guide_client_context_open', // лист «для клиента»: guide-client-context.constants.ts

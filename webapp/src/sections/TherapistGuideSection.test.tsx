@@ -55,7 +55,7 @@ const trackEvent = api.trackEvent as unknown as ReturnType<typeof vi.fn>;
 const tracked = () => trackEvent.mock.calls.map((c) => c[0]);
 const SCHEMA_NAME = getSchemaById('abandonment')!.name;
 
-beforeEach(() => vi.clearAllMocks());
+beforeEach(() => { vi.clearAllMocks(); localStorage.clear(); });
 
 async function mount() {
   const view = render(<MemoryRouter><TherapistGuideSection /></MemoryRouter>);

@@ -5,6 +5,11 @@
 .gr-list { display: flex; flex-direction: column; gap: 16px; }
 .gr-column { display: flex; flex-direction: column; gap: var(--space-16); }
 .gr-more { align-self: flex-start; }
+/* Первый заход (GuideStartCard): лист с одним действием. */
+.gr-start { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-8); padding: var(--space-16); background: var(--paper-tint); border-radius: var(--r-12); }
+.gr-start-title { margin: 0; font-size: 1rem; }
+.gr-start-text { margin: 0; max-width: 65ch; line-height: 1.5; color: var(--text-sub); }
+.gr-start .ds-btn { min-height: 44px; }
 /* Оговорка (TherapistGuideSection): тексты из разных источников, куда писать об ошибке — под списком: сверху поиск
    и вкладки сразу под шапкой. На телефоне шапка без знака и плотнее: вкладки и первые листы видны без прокрутки. */
 .gr-page > .gr-note { order: 1; margin: 0; max-width: 65ch; line-height: 1.45; }
