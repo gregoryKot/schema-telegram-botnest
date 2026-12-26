@@ -1,6 +1,6 @@
 // Какой знак у листа подсказок терапевту (docs/design/PAPER_2026-11.md, «Язык
-// знаков»): режим — знак его группы, техника — свой знак (пять техник берут
-// мотив языка, который им точно подходит: стулья — Talk, письма — Sheets,
+// знаков»): режим — знак его группы, техника — свой знак (четыре техники берут
+// мотив языка, который им точно подходит: письма — Sheets,
 // осознанность — Breath, самосострадание — Heart, когнитивная работа — Pebbles), схема — знак домена (DomainArt), раздел «Для терапевта» — свой знак (PRACTICE_NOTE_SIGN).
 // Чистые функции; рисунки — реестр SignArt.tsx (режимы — GuideSignsModes.tsx, техники — GuideSignsTechniques.tsx,
 // «Для терапевта» — GuideSignsPractice.tsx). Тип техники — только тип: тексты подсказок грузятся отдельным чанком (guideLoader), и сюда они не тянутся.
@@ -131,7 +131,7 @@ export const PRACTICE_NOTE_SIGN: Record<string, GuideSign> = {
   impasse_polarity: 'polarity_beam',
   exact_scene: 'pebbles',
   experiential_avoidance: 'rescript',
-  first_session: 'child_care',
+  first_session: 'first_meeting',
   frame_additions: 'limits',
   group_therapy: 'cluster',
   history_interview: 'talk_past',
