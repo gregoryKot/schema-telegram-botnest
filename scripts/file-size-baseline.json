@@ -289,6 +289,7 @@
   "scripts/schema-terms-book.mjs": 62,
   "scripts/schema-terms-modes.mjs": 113,
   "scripts/schema-terms-rules.mjs": 206,
+  "scripts/schema-terms-technique.mjs": 15,
   "scripts/second-person-blanking.mjs": 140,
   "scripts/second-person-patterns.mjs": 266,
   "scripts/setup-git-hooks.mjs": 61,
