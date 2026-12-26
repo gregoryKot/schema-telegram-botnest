@@ -6,14 +6,14 @@
 // Стили — styles/ex-done.css. До сведения b17 рисовала итог в рамке дневника (sd-done-page), b18 — своей
 // сеткой, а списков прошлых было три (ex2-past, ex2-belief-past, PhraseHistoryRows).
 import type { ReactNode } from 'react';
-import { ExBar } from './ExBar';
+import { ExBar, type ExSheets } from './ExBar';
 import { useExBackLabel } from './exBackLabel';
 import { SignArt } from '../art/SignArt';
 import { pressable } from '../../utils/a11y';
 import type { SignKey } from '../../../../shared/src/theme/entityLook';
 import { sheetEnter } from '../../hooks/openSheets';
 
-export function ExDonePage({ onBack, children, side, sideLabel }: {
+export function ExDonePage({ onBack, children, side, sideLabel, sheets }: Pick<ExSheets, 'sheets'> & {
   onBack: () => void;
   children: ReactNode;
   /** Колонка справа на ≥1024; пусто (null/false) — колонки нет, лист по центру. */
@@ -23,7 +23,7 @@ export function ExDonePage({ onBack, children, side, sideLabel }: {
   const backLabel = useExBackLabel();
   return (
     <div ref={sheetEnter} className="ex2-screen">
-      <ExBar onBack={onBack} label={backLabel} sticky />
+      <ExBar onBack={onBack} label={backLabel} sticky sheets={sheets} />
       <div className={side ? 'ex2-done-page ex2-done-page--side' : 'ex2-done-page'}>
         <div className="ex2-done-main">{children}</div>
         {side && <section className="ex2-done-side" aria-label={sideLabel}>{side}</section>}

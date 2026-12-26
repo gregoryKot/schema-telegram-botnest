@@ -5,7 +5,7 @@ import { Pen } from './pdf/pen';
 import { renderSheet } from './pdf/renderSheet';
 import { buildSheet } from './sheets/buildSheet';
 import type { SheetRequest } from './sheets/request';
-import { sheetFromPath } from './sheetLinks';
+import { blankSheetPath, sheetFromPath } from './sheetLinks';
 
 const font = (f: string) => readFileSync(`public/fonts/pdf/${f}.ttf`).toString('base64');
 const FONTS = { serif: font('literata-400'), text: font('manrope-400'), medium: font('manrope-500'), bold: font('manrope-700') };
@@ -86,8 +86,15 @@ describe('печатные листы', () => {
 });
 
 describe('ссылка на бланк', () => {
-  it('разбирается: лист, схема и обращение', () => {
-    expect(sheetFromPath('schema', new URLSearchParams('of=mistrust&form=vy'))).toEqual({ request: { id: 'schema', schemaId: 'mistrust' }, form: 'vy' });
+  it('туда и обратно: лист, схема и обращение', () => {
+    const path = blankSheetPath({ id: 'schema', schemaId: 'mistrust' }, 'vy')!;
+    const url = new URL(path, 'https://x.test');
+    expect(sheetFromPath(url.pathname.split('/')[2], url.searchParams)).toEqual({ request: { id: 'schema', schemaId: 'mistrust' }, form: 'vy' });
+  });
+
+  it('ответы и текст своего задания в адрес не попадают', () => {
+    expect(blankSheetPath({ id: 'letter', answers: { text: 'личное' } }, 'ty')).toBeNull();
+    expect(blankSheetPath({ id: 'own_task', text: 'личное' }, 'ty')).toBeNull();
   });
 
   it('неизвестный лист — null', () => {
