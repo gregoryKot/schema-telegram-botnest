@@ -117,6 +117,19 @@ describe('formatConceptGraphMetrics', () => {
     expect(text).not.toMatch(/NaN|undefined|null/);
   });
 
+  it('печать и копирование «Всего случая»: строки есть, только когда было', () => {
+    const text = formatConceptGraphMetrics({
+      ...base,
+      fullPrints30: 4,
+      fullCopies30: 5,
+    });
+    expect(text).not.toContain('Пока никто');
+    expect(text).toContain('Печатали весь случай 4 раз');
+    expect(text).toContain('Копировали весь случай текстом 5 раз');
+    const empty = formatConceptGraphMetrics({ ...base });
+    expect(empty).not.toContain('весь случай');
+  });
+
   it('пустая БД не упоминает «Главное»', () => {
     expect(formatConceptGraphMetrics({ ...base })).not.toContain('Главное');
   });

@@ -32,7 +32,7 @@ describe('fcGaps', () => {
   it('находит все пять разрывов, каждый ведёт к существующему вопросу', () => {
     const gaps = fcGaps(FULL, questions(FULL));
     expect(gaps.map((g) => g.to)).toEqual(['need-safety', 'problems', 'child-vulnerable_child', 'cycle-k', 'goals']);
-    expect(gaps[1].text).toContain('«Семья»');
+    expect(gaps[1].text).toBe('Низких сфер: 2, а трудностей записано: 1');
     expect(gaps[4].text).toBe('«Покинутость»: пока без цели');
     const ids = new Set(questions(FULL).map((q) => q.id));
     expect(gaps.every((g) => ids.has(g.to))).toBe(true);
@@ -50,6 +50,25 @@ describe('fcGaps', () => {
     expect(fcGaps(linked, questions(linked))).toEqual([]);
   });
 
+  it('трудности не записаны — низкие сферы названы поимённо', () => {
+    const d: Doc = { life: { spheres: FULL.life?.spheres } };
+    expect(fcGaps(d, questions(d))[0].text).toBe('Оценка низкая, а трудности нет: «Работа и учёба», «Семья»');
+  });
+
+  it('две низкие сферы и трудность без названия сферы: ни одна не объявлена «без трудности»', () => {
+    const d: Doc = { life: { spheres: FULL.life?.spheres, problems: [{ id: 'p', text: 'ссоры с мамой' }] } };
+    expect(fcGaps(d, questions(d))[0].text).not.toMatch(/Семья|Работа/);
+  });
+
+  it('один Ребёнок, два копинга: второй ведёт в свой вопрос и закрывается «От чего защищает»', () => {
+    const copings = [{ modeId: 'detached_protector' }, { modeId: 'compliant_surrenderer' }];
+    const child = [{ id: 'c', modeId: 'vulnerable_child', copingModeId: 'detached_protector' }];
+    const d: Doc = { modes: { child, copings } };
+    expect(fcGaps(d, questions(d)).map((g) => g.to)).toEqual(['coping-compliant_surrenderer']);
+    const done: Doc = { modes: { child, copings: [copings[0], { ...copings[1], protects: 'от стыда' }] } };
+    expect(fcGaps(done, questions(done))).toEqual([]);
+  });
+
   it('пока глава целей не начата, схемы без цели не показываются', () => {
     const d: Doc = { schemas: FULL.schemas };
     expect(fcGaps(d, questions(d))).toEqual([]);
@@ -58,13 +77,21 @@ describe('fcGaps', () => {
 
 describe('fcCase и текст', () => {
   it('пустое не выводится, каждая запись ведёт к существующему вопросу', () => {
-    expect(fcCase({})).toEqual({ schemas: [], copings: [], parts: [] });
+    expect(fcCase({})).toEqual({ schemas: [], copings: [], parts: [], scales: '' });
     expect(fcCase({ person: { age: ' ' }, cycles: { items: [{ id: 'x' }] }, goals: { items: [{ id: 'y' }] } }).parts).toEqual([]);
     const model = fcCase(FULL);
     expect(model.parts.map((p) => p.id)).toEqual(['person', 'life', 'roots', 'schemas', 'modes', 'cycles', 'relation', 'goals']);
     const ids = new Set(questions(FULL).map((q) => q.id));
     const all = [...model.schemas, ...model.copings, ...model.parts.flatMap((p) => p.items)].map((i) => i.to);
     expect(all.filter((to) => !ids.has(to))).toEqual([]);
+  });
+
+  it('цели нумеруются по месту в списке, шкалы поясняются только при оценках', () => {
+    const model = fcCase({ goals: { items: [{ id: 'a' }, { id: 'b', title: 'отдыхать' }] } });
+    expect(model.parts[0].items[0].head).toBe('2. отдыхать');
+    expect(model.scales).toBe('');
+    expect(fcCaseText(model, 'т', 'д')).not.toContain('0–5');
+    expect(fcCase(FULL).scales).toContain('0–5');
   });
 
   it('текст несёт записанное словами, без пустых строк-заглушек', () => {

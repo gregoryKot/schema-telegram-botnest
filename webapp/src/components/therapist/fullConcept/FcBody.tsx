@@ -39,6 +39,7 @@ export function FcBody({ detail, doc, onChange, onGuide }: Props) {
   // Пришли из «Всего случая» — над вопросом ссылка назад, на то же место.
   const [fromCase, setFromCase] = useState(false);
   const caseScroll = useRef(0);
+  const [allGaps, setAllGaps] = useState(false);
   const top = useRef<HTMLDivElement>(null);
   const scroller = () => top.current?.closest('.cfs-body');
   useLayoutEffect(() => {
@@ -64,7 +65,7 @@ export function FcBody({ detail, doc, onChange, onGuide }: Props) {
   if (view === 'case' && client) {
     return (
       <div className="fc fc--case" ref={top}>
-        <FcCaseView doc={doc} questions={questions} client={client}
+        <FcCaseView doc={doc} questions={questions} client={client} allGaps={allGaps} onAllGaps={() => setAllGaps(true)}
           onGo={(id) => { caseScroll.current = scroller()?.scrollTop ?? 0; setFromCase(true); go(id); }}
           onToc={() => { setView('toc'); scroller()?.scrollTo?.(0, 0); }}
           onStart={() => go(questions[0].id)} />

@@ -48,6 +48,17 @@ describe('Весь случай', () => {
     expect(api.saveFullConcept).not.toHaveBeenCalled();
   });
 
+  it('раскрытое «ещё N» переживает переход к вопросу и назад', async () => {
+    const needs = { safety: { score: 1 }, play: { score: 1 }, worth: { score: 1 }, limits: { score: 1 }, autonomy: { score: 1 } };
+    await open({ ...DATA, roots: { needs } });
+    const region = () => screen.getByRole('region', { name: 'Что ещё связать' });
+    click(/^ещё \d+$/);
+    const count = within(region()).getAllByRole('button').length;
+    fireEvent.click(within(region()).getAllByRole('button')[0]);
+    click('‹ Весь случай');
+    expect(within(region()).getAllByRole('button')).toHaveLength(count);
+  });
+
   it('копирует и печатает без фамилии, «что ещё связать» наружу не уходит', async () => {
     await open(DATA);
     expect(screen.getByRole('region', { name: 'Что ещё связать' })).toBeTruthy();

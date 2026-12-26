@@ -29,10 +29,13 @@ export function fcGaps(d: Doc, questions: FcQuestion[]): FcGap[] {
     ...child.flatMap((c) => c.copingModeId ?? []),
     ...(d.cycles?.items ?? []).flatMap((c) => (c.childModeIds?.length ? c.copingModeIds ?? [] : [])),
   ]);
+  // Эпизод Ребёнка держит один копинг: когда все заняты, разбор копинга — «От чего защищает».
   const open = child.find((c) => c.modeId && !c.copingModeId)?.modeId;
-  const copings = (d.modes?.copings ?? []).filter((c) => !covered.has(c.modeId)).map((c): FcGap => (
-    { chapter: 'modes', to: open ? `child-${open}` : 'children', text: `${modeName(c.modeId)}: не видно, какого Ребёнка защищает` }
-  ));
+  const full = child.some((c) => c.modeId);
+  const copings = (d.modes?.copings ?? []).filter((c) => !covered.has(c.modeId) && !c.protects?.trim()).map((c): FcGap => ({
+    chapter: 'modes', to: open ? `child-${open}` : full ? `coping-${c.modeId}` : 'children',
+    text: `${modeName(c.modeId)}: не видно, какого Ребёнка защищает`,
+  }));
 
   // Трудность не привязана к сфере: сверяем по названию и молчим, когда их уже не меньше низких сфер.
   const low = FC_SPHERES.filter((id) => {
@@ -42,7 +45,10 @@ export function fcGaps(d: Doc, questions: FcQuestion[]): FcGap[] {
   const problems = (d.life?.problems ?? []).flatMap((p) => p.text?.trim().toLowerCase() || []);
   const unnamed = low.map((id) => SPHERE_NAMES[id]).filter((name) => !problems.some((p) => p.includes(name.toLowerCase())));
   const spheres: FcGap[] = problems.length < low.length && unnamed.length
-    ? [{ chapter: 'life', to: 'problems', text: `Оценка низкая, а трудности нет: ${quoted(unnamed)}` }] : [];
+    ? [{ chapter: 'life', to: 'problems', text: problems.length
+      // Какая трудность к какой сфере, неизвестно: поимённо — только когда не записано ни одной.
+      ? `Низких сфер: ${low.length}, а трудностей записано: ${problems.length}`
+      : `Оценка низкая, а трудности нет: ${quoted(unnamed)}` }] : [];
 
   const cycles = (d.cycles?.items ?? []).flatMap((c, i): FcGap[] => {
     const written = Object.entries(c).some(([k, v]) => k !== 'id' && (Array.isArray(v) ? v.length : String(v ?? '').trim()));

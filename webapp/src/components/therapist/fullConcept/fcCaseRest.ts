@@ -71,11 +71,13 @@ function relation(d: Doc): FcItem[] {
 }
 
 function goals(d: Doc): FcItem[] {
-  const items = (d.goals?.items ?? []).map((g): FcItem => ({
+  // Номер — по месту в списке, как на вкладках «Цель N».
+  const items = (d.goals?.items ?? []).map((g, i) => ({
+    n: i + 1,
     to: `goal-${g.id}`, head: g.title?.trim(), tags: [...(g.schemaIds ?? []).map(schemaName), ...tags(g.modeIds)],
     lines: lines(['Здоровый Взрослый сделает', g.behavior], ['Интервенции и почему', g.interventions], ['Прогресс и что мешает', g.progress]),
-  })).filter((g) => g.head || g.tags?.length || g.lines?.length)
-    .map((g, i) => ({ ...g, head: `${i + 1}. ${g.head || 'Без названия'}` }));
+  })).filter((g) => g.head || g.tags.length || g.lines.length)
+    .map(({ n, ...g }): FcItem => ({ ...g, head: `${n}. ${g.head || 'Без названия'}` }));
   return [...items, ...filled([{ to: 'goals', lines: lines(['Комментарий', d.goals?.comment]) }])];
 }
 

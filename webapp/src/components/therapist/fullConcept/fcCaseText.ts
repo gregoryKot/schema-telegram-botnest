@@ -1,5 +1,4 @@
 // «Весь случай» простым текстом — вставить в письмо или заметку для супервизии.
-import { FC_SCALES } from './fcCase';
 import type { FcCaseModel, FcItem } from './fcCaseBase';
 
 const item = ({ head, tags, lines }: FcItem) => [
@@ -13,7 +12,7 @@ export function fcCaseText(model: FcCaseModel, title: string, date: string): str
     ...(model.copings.length ? [`Копинги: ${model.copings.map((c) => c.name).join(', ')}`] : []),
   ].join('\n');
   return [
-    `${title}\n${date}\n${FC_SCALES}`,
+    [title, date, model.scales].filter(Boolean).join('\n'),
     brief,
     ...model.parts.map((p) => `${p.title.toUpperCase()}\n${p.items.map(item).join('\n\n')}`),
   ].filter(Boolean).join('\n\n');

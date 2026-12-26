@@ -10,7 +10,7 @@ import { IMPRESSIONS } from './questionsPerson';
 import { NEED_NAMES, TEMPERAMENT } from './questionsRoots';
 import type { Doc } from './fcTypes';
 
-export const FC_SCALES = 'Потребности — 0–5, сферы — 1–6, сотрудничество и связь — 1–5; чем больше, тем лучше.';
+const FC_SCALES = 'Потребности — 0–5, сферы — 1–6, сотрудничество и связь — 1–5; чем больше, тем лучше.';
 
 const labels = (ids: string[] | undefined, options: { id: string; label: string }[]) =>
   (ids ?? []).flatMap((id) => options.find((o) => o.id === id)?.label ?? []).join(', ');
@@ -55,6 +55,13 @@ function roots(d: Doc): FcItem[] {
   ]);
 }
 
+/** Пояснение шкал нужно, только когда есть хоть одна оценка. */
+const scales = (d: Doc) => ([
+  ...FC_SPHERES.map((id) => d.life?.spheres?.[id]?.score),
+  ...FC_NEEDS.map((id) => d.roots?.needs?.[id]?.score),
+  d.relation?.alliance?.score, d.relation?.bond?.score,
+].some((s) => s !== undefined && s >= 0) ? FC_SCALES : '');
+
 export function fcCase(d: Doc): FcCaseModel {
   const main = d.schemas?.main ?? [];
   const items: Record<FcChapterKey, FcItem[]> = {
@@ -69,5 +76,6 @@ export function fcCase(d: Doc): FcCaseModel {
     schemas: main.map((m) => ({ to: `schema-${m.schemaId}`, name: schemaName(m.schemaId) })),
     copings: (d.modes?.copings ?? []).map((c) => ({ to: `coping-${c.modeId}`, name: modeName(c.modeId) })),
     parts: FC_SCREEN_CHAPTERS.flatMap(({ id, title, hue }) => (items[id].length ? [{ id, title, hue, items: items[id] }] : [])),
+    scales: scales(d),
   };
 }

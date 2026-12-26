@@ -6,7 +6,7 @@ export interface FcLine { label?: string; text: string }
 export interface FcItem { to: string; head?: string; tags?: string[]; lines?: FcLine[] }
 export interface FcPart { id: FcChapterKey; title: string; hue: number; items: FcItem[] }
 export interface FcName { to: string; name: string }
-export interface FcCaseModel { schemas: FcName[]; copings: FcName[]; parts: FcPart[] }
+export interface FcCaseModel { schemas: FcName[]; copings: FcName[]; parts: FcPart[]; scales: string }
 
 export const schemaName = (id: string) => getSchemaById(id)?.name.split(' / ')[0] ?? id;
 export const modeName = (id: string) => getModeById(id)?.name ?? id;
