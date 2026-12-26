@@ -36,7 +36,7 @@ const buildAssessment: PhaseGuideBuilder = () => ({
   transition: assessmentTransition,
   more: assessmentYoungMore,
   mistakes: [
-    'Затягивать оценку дольше 5–8 сессий.',
+    'Затягивать оценку дольше 4–8 сессий.',
     'Строить концептуализацию по одним опросникам.',
     'Путать схемы и режимы, записывать поведение в схему.',
   ],
