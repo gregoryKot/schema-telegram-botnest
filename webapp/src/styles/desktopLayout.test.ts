@@ -39,6 +39,7 @@ const LG: Record<string, ['own' | 'stretch' | 'content', string]> = {
   'pages/login/MaxLoginStep.tsx': ['own', '.ds-btn.al-btn-main'],
   'pages/TwoFactorChallengePage.tsx': ['own', '.ds-btn.al-submit'],
   'pages/login/TelegramRetry.tsx': ['own', '.ds-btn.pa-outcome-action'],
+  'pages/SheetPage.tsx': ['content', '.shp > .ds-btn'], // бланк по ссылке: кнопка по тексту на ≥768
   'pages/service/TicketNotFound.tsx': ['own', '.ds-btn.pa-outcome-action'],
   'components/practice/BreathActions.tsx': ['stretch', '.qb-actions'], // лист дыхания: колонка, на широком листе — строкой
   'components/practice/QuickStepBody.tsx': ['stretch', '.qs-actions'], // пошаговый лист: «Дальше» во всю ширину, как DoneSheet
