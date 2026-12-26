@@ -1,4 +1,4 @@
-// Вкладка «Запросы»: статьи о том, с чем приходят клиенты (shared/…/guide/concerns/), группами по типу запроса
+// Вкладка «Диагнозы и темы»: статьи о том, с чем приходят клиенты (shared/…/guide/concerns/), группами по типу запроса
 // (CONCERN_GROUPS): у группы своя карточка со знаком и подписью; бумага и знак статьи — свои (CONCERN_HUE, CONCERN_SIGN).
 import type { ConcernGuide } from '../../../../shared/src/schemaTherapy/guide';
 import {

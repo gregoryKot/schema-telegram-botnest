@@ -53,7 +53,7 @@ describe('справочник: текст для чтения не полотн
   });
 
   it.each(REFERENCE_TABS.map((t) => t.id))('подписи групп вкладки %s', (tab) => {
-    const { container } = render(<GuideReferenceList groups={ref[tab]} layout="tiles" onOpen={() => {}} />);
+    const { container } = render(<GuideReferenceList groups={ref[tab]} layout="tiles" openKey={null} onToggle={() => {}} onOpen={() => {}} />);
     expect(wallProblems(container)).toEqual([]);
   });
 
