@@ -5,6 +5,7 @@ import { Prisma } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { telegramIdFor } from '../auth/telegram-identity';
 import { anonymizeSubscriptions } from '../subscription/subscription-anonymize';
+import { fullConceptSides } from '../therapy/full-concept.parked';
 import { USER_DATA_TABLES } from './user-data-tables';
 
 /**
@@ -45,14 +46,13 @@ export async function deleteAllUserData(
     // clientId важен не меньше therapistId — right-to-erasure клиента включает
     // конспектуализацию и заметки терапевта О НЁМ (аудит 2026-07, D-1).
     prisma.clientConceptualization.deleteMany(sides),
-    prisma.fullConcept.deleteMany(sides),
+    prisma.fullConcept.deleteMany(fullConceptSides(uid)),
     prisma.therapistNote.deleteMany(sides),
     prisma.therapyPlanItem.deleteMany(sides),
     prisma.therapyPath.deleteMany(sides),
     prisma.guideMark.deleteMany(sides),
     prisma.therapyRelation.deleteMany(sides),
-    // Карты режимов (о клиенте, созданы терапевтом) — убираем, если уходит
-    // любая из сторон.
+    // Карты режимов о клиенте — убираем, если уходит любая из сторон.
     prisma.modeMap.deleteMany(sides),
     prisma.therapistCustomMode.deleteMany({ where: { therapistId: uid } }),
     // Задания офлайн-клиентов (userId = -TherapyRelation.id, FK нет): каскад не достаёт.
