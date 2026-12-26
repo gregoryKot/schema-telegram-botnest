@@ -65,7 +65,7 @@ vi.mock('../sections/MoreSection', () => ({
       navigate: () => p.onNavigate('diary'),
       test: () => p.onOpenSchema({ startTest: true }),
       advanced: () => p.onOpenAdvanced(),
-      tracker: () => p.onOpenTracker(), diaries: () => p.onOpenDiaries(), childhood: () => p.onOpenChildhoodWheel(),
+      tracker: () => p.onOpenTracker(), childhood: () => p.onOpenChildhoodWheel(),
     }} />
   ),
 }));
@@ -95,7 +95,7 @@ vi.mock('../sections/PracticeSection', () => ({
       practices: () => p.onOpenPractices(),
       plans: () => p.onOpenPlans(),
       tracker: () => p.onOpenTracker(),
-      diaries: () => p.onOpenDiaries(),
+     
       schema: () => p.onOpenSchema?.({ startTest: true }),
       tasksChanged: () => p.onTasksChanged?.(),
     }} />
@@ -131,9 +131,6 @@ vi.mock('./HistorySheet', () => ({
     }} />
   ),
 }));
-vi.mock('./DiariesOverlay', () => ({ DiariesOverlay: (p: { onClose: () => void }) => (
-  <Btns testid="diaries-overlay" map={{ close: () => p.onClose() }} />
-) }));
 vi.mock('./SettingsSheet', () => ({
   SettingsSheet: (p: ComponentProps<typeof SettingsSheetT>) => (
     <Btns testid="settings-sheet" map={{

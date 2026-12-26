@@ -1,3 +1,4 @@
+import { TaskName } from '../../taskRun/TaskName';
 import { useEffect, useRef } from 'react';
 import { CrisisCard } from '../../CrisisCard';
 import { detectCrisisAny } from '../../../utils/crisisMarkers';
@@ -24,11 +25,8 @@ interface Props {
   onClose: () => void;
 }
 
-/**
- * Первый экран «Дневника одной страницей»: лист персика (плитка «Дневник» на главной) с Pebbles,
- * на нём белый лист поля — без контура, тень сплошным слоем, фокус мягким кольцом (quick-entry.css).
- * Под листом — теги со знаком типа записи, «Сохранить» и тихая ссылка «Заполнить подробно».
- */
+/** Первый экран «Дневника одной страницей»: лист поля, под ним теги, «Сохранить»
+ *  и «Заполнить подробно» (quick-entry.css). */
 export function QuickWriteStep({ text, tag, saving, error, onText, onTag, onSubmit, onDetailed, onClose }: Props) {
   const tr = useTr();
   // Правило №7: детекция прямо в файле с полем ввода (трипваер crisis-path.invariants).
@@ -42,6 +40,7 @@ export function QuickWriteStep({ text, tag, saving, error, onText, onTag, onSubm
         <span />
         <span />
       </div>
+      <TaskName />
       <div className="tq-body">
         <div className="qe-flow">
           <EntitySheet look="diary" label="Дневник" title="Что на уме?" titleAs="h1" className="qe-sheet">
