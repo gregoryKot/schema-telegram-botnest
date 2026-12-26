@@ -21,6 +21,7 @@ export interface PlanItemInput {
   source?: PlanSource;
   /** Фаза пути клиента; допустима только при одном клиенте. */
   phaseId?: number;
+  status?: string;
 }
 
 export interface PlanItemPatch {
@@ -93,6 +94,7 @@ export class TherapyPlanService {
               sourceId: input.source?.id ?? null,
               sourceField: input.source?.field ?? null,
               phaseId: input.phaseId ?? null,
+              ...(input.status && { status: input.status }),
             }),
           }),
         );
@@ -160,7 +162,13 @@ export class TherapyPlanService {
   private async owned(therapistId: bigint, id: number) {
     const item = await this.prisma.therapyPlanItem.findFirst({
       where: { id, therapistId },
-      select: { id: true, clientId: true, taskId: true, status: true },
+      select: {
+        id: true,
+        clientId: true,
+        taskId: true,
+        status: true,
+        updatedAt: true,
+      },
     });
     if (!item) throw new NotFoundException('Plan item not found');
     await this.relationsService.assertHasClient(therapistId, item.clientId);

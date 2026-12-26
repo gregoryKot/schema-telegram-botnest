@@ -10,7 +10,6 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import type { TherapyClientSummary } from '../../api';
 import { clientRef, matchesClientRef } from '../../../../shared/src/utils/clientRef';
 import type { ClientTab } from './clientSheetTypes';
-import { keepLayoutSearch } from './plan/keepLayoutSearch';
 import { clientCardPath, clientTabFromPath, LEGACY_TASKS_PATH } from './clientTabRoute';
 
 interface Params {
@@ -20,7 +19,7 @@ interface Params {
 }
 
 export function useClientTabRoute({ view, openClientRef, detail }: Params) {
-  const { pathname, search, state } = useLocation();
+  const { pathname, state } = useLocation();
   const navigate = useNavigate();
   const routeTab = clientTabFromPath(pathname);
   const { selectedClient, clientTab } = detail;
@@ -36,7 +35,7 @@ export function useClientTabRoute({ view, openClientRef, detail }: Params) {
   useEffect(() => {
     if (!onCard) return;
     const to = clientCardPath(clientRef(selectedClient), clientTab);
-    if (to !== pathname) navigate({ pathname: to, search: keepLayoutSearch(search) }, { replace: true, state });
+    if (to !== pathname) navigate({ pathname: to }, { replace: true, state });
     // onCard — в зависимостях: карточку открывают и сразу на вкладке (палитра → «Задания»), а
     // адрес /cabinet/<код> приходит следующим рендером — без него вкладка из адреса терялась.
   }, [clientTab, selectedClient, onCard]); // eslint-disable-line react-hooks/exhaustive-deps

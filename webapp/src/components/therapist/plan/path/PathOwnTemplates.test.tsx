@@ -29,7 +29,7 @@ describe('PathOwnTemplates в листе «Собрать путь»', () => {
     renderSheet();
     fireEvent.click(await screen.findByRole('radio', { name: /Для тревоги/ }));
     fireEvent.click(screen.getByRole('button', { name: 'Собрать' }));
-    await waitFor(() => expect(onCreate).toHaveBeenCalledWith(expect.any(String), { kind: 'own', ownTemplateId: 5 }));
+    await waitFor(() => expect(onCreate).toHaveBeenCalledWith(expect.any(String), { kind: 'own', ownTemplateId: 5 }, 0));
   });
 
   it('удаление с подтверждением: строка пропала, выбор вернулся на первый встроенный, событие ушло', async () => {

@@ -9,6 +9,8 @@ export const PATH_PHASE_NOTE_MAX = 4000;
 // Только сервер: длина id шаблона и его фазы, число отмеченных критериев фазы.
 export const PATH_TEMPLATE_ID_MAX = 64;
 export const PATH_CRITERIA_MAX = 50;
+/** Сколько первых дел можно создать вместе с путём. */
+export const PATH_SEED_ITEMS_MAX = 3;
 
 export interface PathPhaseView {
   id: number;
@@ -32,6 +34,8 @@ export interface TherapyPathView {
   phases: PathPhaseView[];
   createdAt: string;
   updatedAt: string;
+  /** «Другой путь или дата» не сотрёт ничьей работы. */
+  replaceable: boolean;
 }
 
 /** Фаза к созданию: из шаблона или своя. */

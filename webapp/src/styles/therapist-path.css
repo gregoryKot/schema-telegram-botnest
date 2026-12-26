@@ -1,39 +1,7 @@
-/* «План работы» по фазам пути клиента (префикс ph-) в языке «Бланка случая»: раздел «Фазы» — ряд листов бумаги по состоянию
-   (пройдена, идёт, впереди), под ним выбранная фаза — пункты и критерии перехода (.tcp-blank--lead). */
-.ph-sheets { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px; }
-.pp-paper.tcp-sheet-text.ph-sheet { padding: 0; gap: 0; }
-.ph-sheet.is-picked { box-shadow: 0 0 0 2px color-mix(in srgb, var(--text) 40%, transparent); }
-.ph-sheet-pick { display: flex; flex-direction: column; gap: 10px; width: 100%; min-height: 44px; box-sizing: border-box; padding: 20px 22px 22px; border: 0; border-radius: var(--r-16); background: none; font: inherit; color: inherit; text-align: left; cursor: pointer; }
-.ph-sheet-pick:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-.ph-eye { display: flex; align-items: center; gap: 12px; font-size: var(--fs-caption); font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: color-mix(in srgb, var(--text) 70%, transparent); }
-.ph-eye .pp-art { width: 40px; height: auto; flex: none; }
-.ph-sheet-name { font: 400 var(--fs-heading)/1.25 var(--serif); color: var(--text); overflow-wrap: anywhere; }
-.ph-sheet-when { font-size: var(--fs-small); line-height: 1.4; color: color-mix(in srgb, var(--text) 70%, transparent); }
-.ph-sheet-skel { gap: 12px; }
-.ph-sheet.is-drop, .ph-unphased.is-drop { outline: 2px dashed var(--accent); outline-offset: 2px; }
-.ph-unphased-slot { display: flex; align-items: center; min-height: 52px; padding: 0 16px; box-sizing: border-box; border: 1.5px dashed color-mix(in srgb, var(--text) 30%, transparent); border-radius: var(--r-16); font: 400 var(--fs-small)/1.4 var(--serif); color: color-mix(in srgb, var(--text) 70%, transparent); }
+/* Путь клиента (префикс ph-): формы фаз, старта и шаблонов, лист «Собрать путь», строка просрочки. */
 
-.ph-work { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
-.ph-goal { margin: 0 0 8px; font: 400 var(--fs-small)/1.5 var(--serif); color: var(--text); }
 .ph-set { display: flex; flex-direction: column; min-width: 0; }
-.ph-check { display: flex; align-items: center; gap: 14px; min-height: 52px; padding: 11px 0; box-sizing: border-box; border-top: 1px solid var(--paper-sunk); font: 400 var(--fs-body)/1.3 var(--serif); color: var(--text); cursor: pointer; }
-.ph-check:first-child { border-top: 0; padding-top: 0; }
-.ph-check > span { overflow-wrap: anywhere; }
-.ph-check > input { flex: none; appearance: none; display: grid; place-items: center; width: 20px; height: 20px; margin: 0; border: 1.5px solid color-mix(in srgb, var(--text) 40%, transparent); border-radius: 5px; background: none; font-size: var(--fs-small); color: var(--text); cursor: pointer; }
-.ph-check > input:checked::after { content: '✓'; }
-.ph-check > input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-.ph-check > input:disabled { cursor: default; opacity: .6; }
-.ph-foot { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 12px; margin-top: 4px; }
-.ph-foot > .pl-menu-anchor { margin-left: auto; }
-.ph-mistakes { min-width: 0; }
-.ph-mistakes > summary { display: flex; align-items: center; min-height: 44px; box-sizing: border-box; cursor: pointer; font: 600 var(--fs-small) var(--sans); color: var(--text-sub); }
-.ph-mistakes > summary::-webkit-details-marker { display: none; }
-.ph-mistakes > summary::after { content: ''; width: 6px; height: 6px; margin: -4px 0 0 8px; border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); }
-.ph-mistakes[open] > summary::after { margin-top: 3px; transform: rotate(-135deg); }
-.ph-mistakes ul { margin: 0 0 8px; padding-left: 20px; font-size: var(--fs-small); line-height: 1.5; color: var(--text-sub); }
-.ds-btn.ph-action { min-height: 44px; }
 .ph-form { display: flex; flex-direction: column; gap: 12px; }
-.ph-edit-card { margin-top: 12px; padding: 16px 18px; border: 1px solid var(--panel-line); border-radius: var(--r-12); }
 .ph-field { display: flex; flex-direction: column; gap: 6px; }
 .ph-field--weeks { max-width: 160px; }
 .ph-add-btn { align-self: flex-start; min-height: 44px; font-size: var(--fs-small); color: var(--text-sub); }
