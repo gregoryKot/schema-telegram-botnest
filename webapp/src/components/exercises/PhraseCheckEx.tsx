@@ -10,6 +10,7 @@
 // Вид (редизайн 2026-11, b18): герой — лист сливы со сценой двух голосов (ScenePhrase), со второго шага
 // компактнее и без подводки; ход — девять бусин на листе (PhraseBeads); подсказка — общая ExHint (на
 // телефоне — свёрнутой строкой после шага); итог — PhraseDoneScreen в общей рамке ExDonePage.
+import { buildPhraseLede } from './exerciseTexts';
 import { useState, useEffect, useRef } from 'react';
 import { useAsyncData } from '../../hooks/useAsyncData';
 import { api } from '../../api';
@@ -140,15 +141,12 @@ export function PhraseCheckEx({
   return (
     <FocusTrap label="Проверка фразы"><>
     <ExScreen
-      onBack={goBack} caution look="phrase_check" compact={markIndex >= 0} hintBeforeField={onMarks}
+      onBack={goBack} sheets={[{ label: 'Бланк', request: { id: 'phrase' } }]} caution look="phrase_check" compact={markIndex >= 0} hintBeforeField={onMarks}
       heroArt={<ScenePhrase />}
       heroFoot={<PhraseBeads marks={marks} markIndex={markIndex} step={stepNumber} total={TOTAL_STEPS} />}
       eyebrow={exerciseCard('phrase').eyebrow}
       title={<>Критик<br /><span className="it">или забота?</span></>}
-      lede={markIndex < 0 ? tr(
-        'Запиши дословно фразу, которую говоришь себе или слышишь от других. Разбери её по девяти приметам и перепиши голосом, который помогает.',
-        'Запишите дословно фразу, которую говорите себе или слышите от других. Разберите её по девяти приметам и перепишите голосом, который помогает.',
-      ) : undefined}
+      lede={markIndex < 0 ? buildPhraseLede(tr) : undefined}
       aside={
         <>
           <ExHint key={markIndex} title={asideCard.title}><ExHintText>{asideCard.body}</ExHintText></ExHint>

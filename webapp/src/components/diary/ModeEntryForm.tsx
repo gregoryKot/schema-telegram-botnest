@@ -1,3 +1,4 @@
+import { MODE_DIARY_SHEETS } from '../../worksheets/taskSheets';
 import { useState, useRef, useEffect } from 'react';
 import { ExScreen, GlyphArrowLeft } from '../exercises/ExScreen';
 import { useTr } from '../../utils/addressForm';
@@ -76,6 +77,7 @@ export function ModeEntryForm({ selectedMode, modeId, values, set, healthyRespon
     <ExScreen
       onBack={onBack}
       backLabel="Назад к дневнику"
+      sheetPlace="diary" sheets={MODE_DIARY_SHEETS}
       look={modeLookById(modeId)} spread compact={!isFirst}
       eyebrow={selectedMode?.groupName ?? 'Режим'}
       title={selectedMode?.name ?? ''}

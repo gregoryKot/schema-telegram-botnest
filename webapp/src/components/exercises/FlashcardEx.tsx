@@ -42,7 +42,7 @@ export function SchemaEx({ onBack, initialSchemaId, onComplete, initialData }: E
 
   if (!picked) {
     return (
-      <FocusTrap label="Карточка схемы"><ExScreen onBack={goBack} caution cautionAt="head" look="schema_card" eyebrow={exerciseCard('schema').eyebrow} title="Карточка схемы"
+      <FocusTrap label="Карточка схемы"><ExScreen onBack={goBack} sheets={[{ label: 'Бланк', request: { id: 'schema' } }]} caution cautionAt="head" look="schema_card" eyebrow={exerciseCard('schema').eyebrow} title="Карточка схемы"
         lede={tr('Выбери одну из схем. Семь вопросов, чтобы увидеть её во весь рост: триггеры, голос, истоки, реальность, поддержка.', 'Выберите одну из схем. Семь вопросов, чтобы увидеть её во весь рост: триггеры, голос, истоки, реальность, поддержка.')}
         aside={<ExHint label="Зачем это" title="Назвать – значит вернуть себе власть"><ExHintText>{tr('Схема работает в тени. Когда мы её называем – она становится паттерном, а не «правдой о тебе».', 'Схема работает в тени. Когда мы её называем – она становится паттерном, а не «правдой о вас».')}</ExHintText></ExHint>}
       >
@@ -56,7 +56,7 @@ export function SchemaEx({ onBack, initialSchemaId, onComplete, initialData }: E
   }
   const first = card.step === 0;
   return (
-    <FocusTrap label="Карточка схемы"><ExScreen onBack={goBack} caution={Boolean(initialSchemaId)} look={picked.look} spread compact={!first}
+    <FocusTrap label="Карточка схемы"><ExScreen onBack={goBack} sheets={[{ label: 'Бланк', request: { id: 'schema', schemaId: picked.id } }]} caution={Boolean(initialSchemaId)} look={picked.look} spread compact={!first}
       eyebrow={picked.group} title={picked.name} lede={first ? picked.desc : undefined}
       heroFoot={<CardHeroLinks changeLabel="Сменить схему" onChange={() => setPicked(null)} />}
       aside={<CardAside explainer={first ? buildSchemaIntroExplainer(tr) : undefined} eyebrow="Совет" title="Без правильных ответов"
@@ -81,7 +81,7 @@ export function ModeEx({ onBack, initialModeId, onComplete, initialData }: ExPro
 
   if (!picked) {
     return (
-      <FocusTrap label={MODE_TRAP_LABEL}><ExScreen onBack={goBack} caution cautionAt="head" look="mode_card" eyebrow={exerciseCard('mode').eyebrow} title="Карточка режима"
+      <FocusTrap label={MODE_TRAP_LABEL}><ExScreen onBack={goBack} sheets={[{ label: 'Бланк', request: { id: 'mode' } }]} caution cautionAt="head" look="mode_card" eyebrow={exerciseCard('mode').eyebrow} title="Карточка режима"
         lede="Режим – это эмоциональное состояние, которое включается целиком. Описать его – значит научиться его узнавать в моменте."
         aside={<ExHint label="Совет" title={tr('Начни с того, что чаще включается', 'Начните с того, что чаще включается')}><ExHintText>Не обязательно работать с трудным режимом. Иногда полезнее описать Здорового Взрослого – чтобы было что искать в себе в трудный момент.</ExHintText></ExHint>}
       >
@@ -100,7 +100,7 @@ export function ModeEx({ onBack, initialModeId, onComplete, initialData }: ExPro
   const seen = Boolean(modeCard) && Boolean(readLocal(portraitSeenKey(picked.id)));
   const first = card.step === 0;
   return (
-    <FocusTrap label={MODE_TRAP_LABEL}><ExScreen onBack={goBack} caution={Boolean(initialModeId)} look={picked.look} spread compact={!portrait && !first}
+    <FocusTrap label={MODE_TRAP_LABEL}><ExScreen onBack={goBack} sheets={[{ label: 'Бланк', request: { id: 'mode', modeId: picked.id } }]} caution={Boolean(initialModeId)} look={picked.look} spread compact={!portrait && !first}
       eyebrow={picked.group} title={picked.name} lede={portrait ? portrait.about : first ? picked.desc : undefined}
       heroFoot={<CardHeroLinks changeLabel="Сменить режим" onChange={() => setPicked(null)}
         about={!portrait && modeCard ? { sign: picked.look.sign, onClick: () => setShowPortrait(true) } : undefined} />}
