@@ -22,7 +22,7 @@ import { countedDrawing } from '../../../../shared/src/share/kit/countedSigns';
 
 type Art = (p: ArtProps & { plate?: CheckPlate }) => ReactElement | null;
 
-const need = (id: string): Art => function NeedSign({ size }) { return <NeedArt id={id} size={size} plain />; };
+const need = (id: string): Art => function NeedSign({ size }) { return <NeedArt id={id} size={size} />; };
 const domain = (n: number): Art => function DomainSign({ size }) { return <DomainArt domain={n} size={size} />; };
 
 const BY_KEY: Record<SignKey, Art> = {
