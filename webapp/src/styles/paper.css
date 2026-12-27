@@ -29,7 +29,7 @@
 /* ── Герой: текст слева, картинка справа ────────────────────────────────── */
 .pp-hero { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 16px; align-items: center; }
 .pp-hero-body { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
-.pp-hero-title { margin: 0; font-family: var(--serif); font-weight: 400; font-size: 2rem; line-height: 1.1; color: var(--text); text-wrap: balance; }
+.pp-hero-title { margin: 0; font-family: var(--serif); font-weight: 700; letter-spacing: -0.04em; font-size: 2rem; line-height: 1.04; color: var(--text); text-wrap: balance; }
 .pp-hero-text { margin: 0; font-size: 1rem; line-height: 1.45; color: var(--text-sub); max-width: 65ch; text-wrap: pretty; }
 
 /* ── Заголовок + картинка в строке (лист, шаг, шапка): заголовок сжимается, картинка — нет.
@@ -79,6 +79,18 @@
    этого листа (INK.sheet), а не бумаги вокруг сцены: персик праздника и фон карточки давали на белом цветное
    кольцо (ревью g2 r6). Сверка с INK.sheet — ValueStrokes.test.tsx. */
 .pp-strokes-sheet { --strokes-edge: var(--surface); }
+/* «3 · Яркий»: на «Сегодня», «Обзоре» клиента и главной клиента плитки — тихая заливка, не цветная бумага
+   («Справочник» остаётся цветным). */
+:is(.tt-page, .tk-ov, .ct-page) .pp-paper { background: var(--paper-tint); --strokes-edge: var(--paper-tint); }
+.tt-page .gr-row.gr-row--paper, .tt-page .gr-list .gr-rows > .gr-row.gr-row--paper { background: var(--paper-tint); border: 0; border-radius: var(--r-24); }
+@media (hover: hover) and (pointer: fine) {
+  :is(.tt-page, .tk-ov, .ct-page) .pp-paper.pp-square:hover, .tt-page .gr-list .gr-rows > .gr-row.gr-row--paper:hover { background: var(--paper-sunk); }
+}
+.tt-page .gr-list .gr-rows > .gr-row.gr-row--paper.tc-tile:has(.tc-alert) { background: color-mix(in srgb, var(--accent-red) 10%, var(--bg)); }
+/* Значки кабинета: фиолетовый с коралловым, чернила для контура. */
+:is(.tt-page, .tk-ov, .ct-page, .sidebar, .mobile-nav, .topbar) :is(.pp-art, .tc-letter) {
+  --c-moss: #5b3df5; --c-clay: #ff7a59; --c-slate: #3f3c4b; --c-amber: #8b73f7; --c-amber-strong: #8b73f7; --c-plum: #8b73f7; --text-sub: #3f3c4b;
+}
 .pp-strokes-values > [data-rated="no"] { fill: color-mix(in srgb, currentColor 34%, var(--bg)); stroke: var(--strokes-edge); stroke-width: 2.5; }
 .scn-sign > .pp-art:first-child .pp-strokes-values > [data-rated="no"] { visibility: hidden; }
 /* Камешек, который ещё не лёг (Pebbles filled, ScenePebbleLaid), — гнездо: бледный тон своего камешка

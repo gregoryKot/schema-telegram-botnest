@@ -21,6 +21,6 @@
   }
   var root = document.documentElement;
   if (t === 'dark') root.setAttribute('data-theme', 'dark');
-  root.style.background = t === 'dark' ? (card ? '#111111' : '#14141a') : card ? '#ffffff' : '#f6f2eb';
+  root.style.background = t === 'dark' ? (card ? '#111111' : '#14141a') : '#ffffff';
   root.style.colorScheme = t === 'dark' ? 'dark' : 'light';
 })();

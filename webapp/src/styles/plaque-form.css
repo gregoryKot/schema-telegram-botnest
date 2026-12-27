@@ -46,6 +46,7 @@
 .plaque .light-lock.pp-paper[data-crisis-card] {
   --accent: var(--pq-on-red); --text: var(--pq-on-red); --text-sub: var(--pq-on-red); --text-faint: var(--pq-on-red);
   --panel-line: color-mix(in srgb, var(--pq-on-red) 35%, transparent); --serif: var(--font-sans); --font-serif: var(--font-sans);
+  --font-sans: 'Manrope', system-ui, sans-serif;
   margin: 16px 0 0; background: var(--pq-red); color: var(--pq-on-red); border: 0; border-radius: 0; box-shadow: none;
 }
 .plaque [data-crisis-card] [aria-hidden="true"] { display: none; }

@@ -67,11 +67,11 @@ describe('чернила карточки = светлая тема сайта',
 });
 
 describe('resolveCardTheme', () => {
-  it('одна светлая тема на любую тему приложения: фон — бумага страницы, заголовки — Literata', () => {
+  it('одна светлая тема на любую тему приложения: фон — бумага страницы, заголовки — Geologica', () => {
     const th = resolveCardTheme();
     expect(th.bg).toBe(INK.page);
     expect(th.isLight).toBe(true);
-    expect(SERIF.startsWith("'Literata'")).toBe(true);
+    expect(SERIF.startsWith("'Geologica'")).toBe(true);
     expect(th.color('var(--accent-red)')).toBe(INK_VARS['--accent-red']);
     expect(th.color('#123456')).toBe('#123456');
   });
