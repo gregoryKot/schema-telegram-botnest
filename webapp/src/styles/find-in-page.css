@@ -7,11 +7,12 @@
 .find-bar {
   position: fixed; left: 50%; transform: translateX(-50%);
   bottom: calc(16px + env(safe-area-inset-bottom, 0px)); z-index: 500;
-  display: flex; align-items: center; gap: 4px; max-width: calc(100vw - 32px);
+  display: flex; align-items: center; gap: 4px; width: max-content; max-width: calc(100vw - 32px); /* без width fixed у left:50% не шире половины экрана */
   padding: 4px 4px 4px 16px; border-radius: var(--r-16);
   background: var(--surface); color: var(--text); border: 1px solid var(--paper-sunk);
 }
-.find-bar-text { font-size: 0.875rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-right: 4px; }
+.find-bar-text { display: flex; gap: 0.35em; min-width: 0; font-size: 0.875rem; white-space: nowrap; margin-right: 4px; }
+.find-bar-query { overflow: hidden; text-overflow: ellipsis; } /* длинный запрос режется, счётчик цел */
 /* Кнопки — .ds-btn--icon (44 на телефоне); здесь только размер на компьютере и знак. */
 .find-bar-btn { min-width: 44px; min-height: 44px; font-size: 1.125rem; }
 .find-bar-jump { min-height: 44px; flex: none; }
