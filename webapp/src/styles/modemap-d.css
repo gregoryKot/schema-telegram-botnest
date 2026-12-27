@@ -54,10 +54,11 @@
 
 /* Компьютер: карты — одной строкой над холстом, высота достаётся холсту. Имя открытой карты уже на её листе. */
 @media (min-width: 768px) and (min-height: 501px), (min-width: 768px) and (pointer: fine) {
-  .mm2-top { display: flex; align-items: center; gap: 8px; padding-block: 8px; }
+  .mm2-top { display: flex; align-items: flex-start; gap: 8px; padding-block: 8px; }
   .mm2-top > :first-child { min-width: 0; }
   .mm2-top > :first-child > .tcp-blank-h { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-  .mm2-sheets { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; }
+  /* Десятки карт — два ряда и край третьего с прокруткой: холст остаётся на экране. */
+  .mm2-sheets { display: flex; flex-wrap: wrap; gap: 8px; margin: -4px; padding: 4px; max-height: 122px; overflow-y: auto; }
   .mm2-sheet { flex-direction: row; align-items: center; gap: 10px; min-height: 44px; padding: 0 14px; border-radius: var(--r-12); }
   .mm2-sheet b { font-size: var(--fs-body); }
   .mm2-sheet-eye { font-size: 0; gap: 0; }

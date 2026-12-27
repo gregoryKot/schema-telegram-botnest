@@ -32,4 +32,11 @@ describe('ConceptBlank: Цикл режимов', () => {
     fireEvent.change(screen.getByRole('textbox'), { target: { value: 'Судья → Аня' } });
     expect(patchConcept).toHaveBeenCalledWith({ modeTransitions: 'Судья → Аня' });
   });
+
+  it('длинный текст свёрнут, нажатие по нему по-прежнему открывает правку', () => {
+    cycle(detail('слово '.repeat(80)));
+    expect(screen.getByRole('button', { name: 'Показать целиком: Цикл режимов' })).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Изменить: Цикл режимов' }));
+    expect(screen.getByRole('textbox')).toBeTruthy();
+  });
 });
