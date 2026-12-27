@@ -50,6 +50,16 @@ beforeEach(() => {
 afterEach(() => { cleanup(); vi.useRealTimers(); });
 
 describe('«Сегодня» с заданием терапевта', () => {
+  it('длинное задание показано целиком: кегль меньше, без «Читать целиком»', async () => {
+    const text = 'Записать по пунктам, что известно точно, а что додумано, '.repeat(6).trim();
+    mockApi.getTasks.mockResolvedValue([task(1, { text })]);
+    renderToday();
+    const title = (await card()).querySelector('h2')!;
+    expect(plain(title.textContent ?? '')).toBe(plain(text));
+    expect(title.className).toBe('tk-title tk-title--long');
+    expect(screen.queryByRole('button', { name: 'Читать целиком' })).toBeNull();
+  });
+
   it('«Начать» открывает упражнение с названием задания и считается', async () => {
     mockApi.getTasks.mockResolvedValue([task(1)]);
     renderToday();

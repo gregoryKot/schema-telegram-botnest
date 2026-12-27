@@ -6,3 +6,5 @@
 @media (min-width: 768px) and (min-height: 501px), (min-width: 768px) and (pointer: fine) {
   .page > .ds-page { margin-left: var(--tk-center); max-width: var(--tk-max); padding-inline: var(--tk-gutter); }
 }
+/* У Geologica нет курсива — наклон в названии листа был бы синтетическим. */
+.pa-sheet-title :is(i, em) { font-style: normal; }

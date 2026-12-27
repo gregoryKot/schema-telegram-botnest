@@ -21,7 +21,7 @@
 .cpf-head-sub { margin-top: 8px; }
 /* Имя читается целиком; без пробелов переносится внутри слова, а не уходит за край. */
 .cpf-head-name { overflow-wrap: anywhere; }
-.cpf-head .ds-h1 i { font-style: italic; color: var(--accent); }
+.cpf-head .ds-h1 i { font-style: normal; color: var(--accent); }
 .cpf-head-actions { display: flex; align-items: center; gap: 12px; margin-left: auto; }
 
 /* ── Пустой профиль: лист начала пути и одна кнопка (ProfileStart) ─────────────────────────── */

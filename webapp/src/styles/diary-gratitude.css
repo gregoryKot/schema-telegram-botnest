@@ -33,7 +33,7 @@
 .sd-grat-add:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: var(--r-8); }
 .sd-grat-add-glyph { display: inline-flex; justify-content: center; color: oklch(0.47 0.07 var(--h)); }
 .sd-grat-error { margin-top: 12px; }
-.sd-grat-it { font-style: italic; }
+.sd-grat-it { font-style: normal; }
 .sd-grat-nowrap { white-space: nowrap; } /* хвост заголовка «… – спасибо» — одной строкой (GratitudeTitle) */
 /* Знак-герой Pebbles filled: камешек, который ещё не лёг, — гнездо своего цвета без тени-вырезки
    (одно правило [data-laid="no"] в paper.css — и для строки ленты, чипа и сцены «Записано»). */
