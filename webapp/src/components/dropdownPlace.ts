@@ -1,8 +1,7 @@
 export interface AnchorBox { left: number; top: number; bottom: number; right?: number }
 export interface MenuSize { width: number; height: number }
 
-/** Поле меню от краёв экрана. CSS `.pl-menu` ограничивает высоту двумя такими полями. */
-export const MENU_MARGIN = 8;
+export const MENU_MARGIN = 8; // поле от краёв экрана; CSS .pl-menu вычитает из высоты два
 const GAP = 4;
 
 /** Место меню у якоря: под ним, прижато к краям экрана; не влезает вниз — над якорем, не влезает и туда — к нижнему краю.
