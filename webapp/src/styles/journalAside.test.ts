@@ -46,6 +46,6 @@ describe('кризисные строки без плашек', () => {
     expect(cr).not.toContain('border-radius');
     expect(cr).toContain('min-height: 44px');
     expect(read('../sections/MoreSection.tsx')).not.toContain('ds-card--crisis');
-    expect(decls('client-more.css', '.cm-crisis')).toContain('background: var(--sos-bg)');
+    expect(decls('client-more.css', 'button.cm-crisis')).toContain('background: var(--sos-bg)');
   });
 });

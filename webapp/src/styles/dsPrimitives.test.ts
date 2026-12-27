@@ -380,15 +380,8 @@ const glyphContentIn = (src: string) => [...src.replace(/\/\*[\s\S]*?\*\//g, '')
 const hasFlush = (src: string) => src.includes('ds-card--flush');
 const hasLeaf = (src: string) => /\bpp-leaf\b/.test(src);
 
-// Поле ввода — строка на бумаге с линией снизу, а не белая коробка или капсула (#1619, п.4).
+// Поле ввода — тихая плитка без линии.
 describe('поля ввода: тихая плитка', () => {
-  const dir = __dirname;
-  const sheets = [join(dir, '..', 'index.css'), ...readdirSync(dir).filter((f) => f.endsWith('.css')).map((f) => join(dir, f))]
-    .map((p) => toPx(readFileSync(p, 'utf8')).replace(/\/\*[\s\S]*?\*\//g, ''));
-  const rules = sheets.flatMap((src) => [...src.matchAll(/([^{}]+)\{([^{}]*)\}/g)])
-    .filter((m) => /\.ds-(input|textarea)\b/.test(m[1]));
-
-  // Исключение: в карточке техники «Что делали» (.sw-item) поля залиты — линии там старили экран («3 · Яркий»).
   it('база: плитка --field-bg со скруглением 20 без линии, фокус — акцент, с клавиатуры видна', () => {
     const base = decls(top, '.ds-input');
     expect(base).toContain('background: var(--field-bg)');
