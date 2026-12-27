@@ -70,11 +70,11 @@ describe('TherapistTodaySection — пустой аккаунт (без хард
     render(<TherapistTodaySection displayName={null} onOpenClient={vi.fn()} />);
     expect(screen.getByRole('status', { name: 'Загружаются клиенты' })).toBeTruthy();
     expect(screen.queryByText('Клиентов пока нет')).toBeNull();
-    expect(screen.queryByText('Сессий не запланировано')).toBeNull();
+    expect(screen.queryByText('Сегодня сессий нет')).toBeNull();
   });
 
   // Аудит 2026-11, U11: catch глушил сбой, и при плохой связи терапевт видел
-  // «Нет клиентов» и «Сессий не запланировано» — неправду о своей практике.
+  // «Нет клиентов» и «Сегодня сессий нет» — неправду о своей практике.
   it('сбой сети — сообщение и «Повторить», а не «нет клиентов»; повтор загружает клиентов', async () => {
     mockApi.getTherapyClients
       .mockRejectedValueOnce(new Error('network down'))
@@ -83,7 +83,7 @@ describe('TherapistTodaySection — пустой аккаунт (без хард
 
     expect((await screen.findByRole('alert')).textContent!.replace(/\u00a0/g, ' ')).toMatch(/Клиенты не загрузились/);
     expect(screen.queryByText(/Клиентов пока нет|Нет клиентов/)).toBeNull();
-    expect(screen.queryByText('Сессий не запланировано')).toBeNull();
+    expect(screen.queryByText('Сегодня сессий нет')).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Повторить' }));
     expect(await screen.findByRole('button', { name: /^Иван/ })).toBeTruthy();
     expect(screen.queryByRole('alert')).toBeNull();
@@ -167,7 +167,8 @@ describe('TherapistTodaySection — сессии сегодня', () => {
     ]);
     render(<TherapistTodaySection displayName={null} onOpenClient={vi.fn()} />);
 
-    await waitFor(() => expect(screen.getByText('Сессий не запланировано')).toBeTruthy());
+    await waitFor(() => expect(heroText()).toBe('Сегодня сессий нет'));
+    expect(screen.queryByRole('region', { name: 'Сессии сегодня' })).toBeNull(); // пустой день — без поля
   });
 
   it('без явного nextSession, но с meetingDays на сегодня — клиент в "Сессии сегодня"', async () => {
@@ -179,7 +180,7 @@ describe('TherapistTodaySection — сессии сегодня', () => {
     render(<TherapistTodaySection displayName={null} onOpenClient={vi.fn()} />);
 
     await waitFor(() => expect(screen.getAllByText('Клиент В').length).toBeGreaterThanOrEqual(1));
-    expect(screen.queryByText('Сессий не запланировано')).toBeNull();
+    expect(screen.getByRole('region', { name: 'Сессии сегодня' })).toBeTruthy();
   });
   // РЕГРЕССИЯ (TZ-класс): встреча — стенные часы терапевта (datetime-local без
   // зоны), «сегодня» — его местный день. До 2026-11 модель сверяла день с UTC,
@@ -200,7 +201,7 @@ describe('TherapistTodaySection — сессии сегодня', () => {
           const { unmount } = render(<TherapistTodaySection displayName={null} onOpenClient={vi.fn()} />);
           await waitFor(() => expect(screen.getByText('14:30')).toBeTruthy());
           expect(screen.queryByText('23:00'), tz).toBeNull();
-          expect(screen.queryByText('Сессий не запланировано'), tz).toBeNull();
+          expect(screen.queryByRole('region', { name: 'Сессии сегодня' }), tz).not.toBeNull();
           unmount();
         });
       }

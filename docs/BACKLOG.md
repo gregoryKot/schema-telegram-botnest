@@ -182,6 +182,7 @@
   - `08.6-maria` — на 1920 справа от колонки 690px вкладок «Режимы»/«Схемы» концептуализации пустое поле: решение по раскладке широкого экрана, не мелочь.
 
 ### P3 — внутреннее, ждёт книг или владельца
+- ⬜ **Флак под нагрузкой: `ClientOverviewTab.screenShare`** «запроса словами нет» (2026-12-27) — `findByText` ждёт 1 с, а динамический импорт текстов справочника (`guideLoader`) на перегруженной машине занял 116 с; с `await loadGuide()` в тесте проходит. Где: `webapp/src/components/therapist/ClientOverviewTab.screenShare.test.tsx`.
 - ⬜ **«5–8 сессий оценки» вне справочника расходится с Кембриджем** — книга: около 4–8 (гл. 3, с. 63, 82); в `shared/src/schemaTherapy/guide/phases/early.ts` и `phases/topicsCourse.ts` исправлено в волне 3б, но `shared/src/therapy/path/templates/general.ts:16` («[Кембридж, гл. 3]») и `:35` (sessionsHint, без метки) остались с «5–8».
 - ⬜ **Ночная проверка на macOS не выполняется** — джоба `macos-build` (`.github/workflows/nightly.yml`, `macos-26`) отменена 24, 25 и 26.12: «not acquired by Runner of type hosted», GitHub не дал раннер; прогон при этом не краснеет из-за неё. Решить: другой образ или сигнал о невыполненной джобе.
 - ⬜ **Флак на полуночи по Киеву** — `test/raw-sql-live-streak-days.e2e-spec.ts`: `today` считается при сборе тестов, `read()` может выполниться уже в следующих сутках (упал в #2622, джоба `migrations`); заморозить время.

@@ -34,7 +34,7 @@ export function OverviewTrail({ past, since, next, onTab }: Props) {
               <span className="ov-now-text">{next.text}</span>
             </button>
           ) : (
-            <button type="button" className="ds-link ov-link" onClick={() => onTab('plan')}>{next.action}</button>
+            <button type="button" className="ds-btn ov-link" onClick={() => onTab('plan')}>{next.action}</button>
           )}
         </li>
       )}

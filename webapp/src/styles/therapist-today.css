@@ -10,7 +10,6 @@
 /* Фиолетовое поле с главным на экране; ближайшая встреча — белой плиткой. */
 .tt-sess-wrap { display: flex; flex-direction: column; gap: 14px; padding: 16px; border-radius: var(--r-28); background: var(--accent); color: var(--on-accent); }
 .tt-h2 { margin: 0; padding: 4px 4px 0; font: 600 1.125rem/1.3 var(--serif); }
-.tt-empty { margin: 0; padding: 0 4px 8px; font: 700 1.5rem/1.2 var(--serif); letter-spacing: -0.02em; text-wrap: balance; }
 /* Плитка сессии: время слева, имя справа; на два класса больше, чем у .gr-row--paper (paper.css). */
 .tt-page .gr-list .gr-rows.tt-sess { display: flex; flex-wrap: wrap; gap: 8px; }
 .tt-page .gr-list .gr-rows.tt-sess > .gr-row.gr-row--paper {
@@ -43,8 +42,7 @@
   .tt-page .tt-head h1.pp-hero-title { font-size: 4rem; }
   .tt-head .pp-hero-text { font-size: 1.25rem; }
   .tt-sess-wrap { padding: 28px; gap: 18px; }
-  .tt-h2, .tt-empty { padding-inline: 0; }
-  .tt-empty { padding-bottom: 0; font-size: 2rem; }
+  .tt-h2 { padding-inline: 0; }
   .tt-page .gr-list .gr-rows.tt-sess { gap: 16px; }
   .tt-page .gr-list .gr-rows.tt-sess > .gr-row.gr-row--paper { min-height: 136px; padding: 28px 24px; gap: 20px; }
   .tt-time { font-size: 2.5rem; }

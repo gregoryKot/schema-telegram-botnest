@@ -388,15 +388,23 @@ describe('поля ввода: линия снизу, без коробки', ()
   const rules = sheets.flatMap((src) => [...src.matchAll(/([^{}]+)\{([^{}]*)\}/g)])
     .filter((m) => /\.ds-(input|textarea)\b/.test(m[1]));
 
+  // Исключение: в карточке техники «Что делали» (.sw-item) поля залиты — линии там старили экран («3 · Яркий»).
+  const boxed = (selector: string, body: string) => {
+    if (selector.split(',').every((sel) => sel.trim().startsWith('.sw-item '))) return false;
+    const r = body.match(/border-radius:\s*(\d+)px/);
+    return (!!r && Number(r[1]) > 4) || /background(-color)?:\s*(var\(--surface\)|#fff|white)/i.test(body);
+  };
+
   it('у правил .ds-input/.ds-textarea нет скругления больше 4px и белой заливки', () => {
     expect(rules.length).toBeGreaterThan(10);
-    // Исключение: в карточке техники «Что делали» (.sw-item) поля залиты — линии там старили экран («3 · Яркий»).
-    const bad = rules.filter((m) => {
-      if (m[1].split(',').every((sel) => sel.trim().startsWith('.sw-item '))) return false;
-      const r = m[2].match(/border-radius:\s*(\d+)px/);
-      return (r && Number(r[1]) > 4) || /background(-color)?:\s*(var\(--surface\)|#fff|white)/i.test(m[2]);
-    }).map((m) => m[1].trim());
-    expect(bad).toEqual([]);
+    expect(rules.filter((m) => boxed(m[1], m[2])).map((m) => m[1].trim())).toEqual([]);
+  });
+  it('исключение узкое: только селекторы целиком внутри .sw-item', () => {
+    const box = 'border-radius: 16px; background: var(--surface);';
+    expect(boxed('.sw-item .ds-input, .sw-item .ds-textarea', box)).toBe(false);
+    for (const sel of ['.ds-input', '.sw-pick .ds-input', '.sw-item .ds-input, .tsd-note .ds-textarea', '.sw-item-x .ds-input']) {
+      expect(boxed(sel, box), sel).toBe(true);
+    }
   });
   it('база: прозрачная, линия --panel-line снизу, фокус — акцент, с клавиатуры видна', () => {
     const base = decls(top, '.ds-input');

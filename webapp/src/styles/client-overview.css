@@ -46,11 +46,11 @@
 .ov-spark { display: block; width: 120px; height: 34px; margin-bottom: 8px; }
 .ov-spark polyline { fill: none; stroke: var(--accent); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
 .ov-spark circle { fill: var(--accent); }
-.ov-seq .ov-link { color: inherit; }
+.ov-seq .ov-link { display: flex; width: max-content; min-height: 48px; background: var(--surface); color: var(--accent); }
 
 button.ov-now { display: block; width: 100%; min-height: 44px; padding: 0; background: none; color: inherit; text-align: left; }
 /* Высота строки 1.2+: при меньшей обрезка по строкам срезает хвосты «у», «р». */
-.ov-now-text { max-width: 24ch; margin: 0; font: 700 1.75rem/1.2 var(--serif); letter-spacing: -0.03em; }
+.ov-now-text { max-width: 24ch; margin: 0; padding-bottom: .08em; font: 700 1.75rem/1.15 var(--serif); letter-spacing: -0.03em; }
 .ov-now.is-long .ov-now-text { font-size: 1.375rem; }
 .ov-now:focus-visible, .ov-seq .ov-link:focus-visible { outline: 2px solid var(--on-accent); outline-offset: 4px; }
 
@@ -78,9 +78,9 @@ button.ov-now { display: block; width: 100%; min-height: 44px; padding: 0; backg
   .ov-modes li { flex: 1 1 0; width: auto; min-width: 0; }
   .ov-mode { gap: 5px; font-size: 0.8125rem; }
   .ov-mode-name.is-long { font-size: 0.75rem; }
-  .pp-paper.ov-mode-sign { width: 56px; height: 56px; }
-  .ov-mode-sign .pp-art { width: 40px; }
-  .ov-t { font-size: var(--fs-body); line-height: 1.4; -webkit-line-clamp: 2; line-clamp: 2; }
+  .pp-paper.ov-mode-sign { width: 40px; height: 40px; }
+  .ov-mode-sign .pp-art { width: 28px; }
+  .ov-t { font-size: var(--fs-body); line-height: 1.4; -webkit-line-clamp: 3; line-clamp: 3; }
   .ov-spark { width: 96px; height: 24px; margin-bottom: 2px; }
   .ov-more { display: grid; grid-template-columns: 1fr 1fr; }
   .ov-invite { grid-column: 1 / -1; }
@@ -106,7 +106,7 @@ button.ov-now { display: block; width: 100%; min-height: 44px; padding: 0; backg
   .ov-seq > li { padding: 22px 26px; }
   .ov-seq > li.is-now, .ov-field { grid-column: 1 / -1; padding: 28px 32px 32px; }
   .ov-seq > .is-now + li:last-child, .ov-seq > li:only-child { grid-column: 1 / -1; }
-  .ov-now-text { font-size: 2.5rem; }
+  .ov-now-text { font-size: 2.5rem; line-height: 1.1; }
   .ov-now.is-long .ov-now-text { font-size: 1.75rem; }
 }
 @media (min-width: 1100px) {

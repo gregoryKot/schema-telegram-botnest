@@ -8,11 +8,11 @@ import { clientDisplayName } from '../../../shared/src/therapy/clientInitials';
 export function SessionsBlock({ sessions, nowTime, onOpen }: {
   sessions: TherapyClientSummary[]; nowTime: string; onOpen: (code: string) => void;
 }) {
+  if (sessions.length === 0) return null; // пустой день называет подзаголовок шапки
   const next = sessions.find((c) => !sessionPast(sessionTime(c), nowTime));
   return (
     <section className="tt-sess-wrap" aria-label="Сессии сегодня">
       <h2 className="tt-h2">Сессии сегодня</h2>
-      {sessions.length === 0 ? <p className="tt-empty">Сессий не запланировано</p> : (
         <div className="gr-wrap"><div className="gr-list gr-list--cards"><div className="gr-rows tt-sess">
           {sessions.map((c) => {
             const time = sessionTime(c);
@@ -25,7 +25,6 @@ export function SessionsBlock({ sessions, nowTime, onOpen }: {
             );
           })}
         </div></div></div>
-      )}
     </section>
   );
 }
