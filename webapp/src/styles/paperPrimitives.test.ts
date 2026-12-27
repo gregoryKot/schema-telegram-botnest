@@ -14,6 +14,7 @@ import { describe, it, expect } from 'vitest';
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { parseRules, type Rule } from './cssRules.test-helpers';
+import { contrastRatio, extractBlock, hexToRgb, resolveToken } from '../test-support/cssContrast';
 
 const read = (name: string) => toPx(readFileSync(join(__dirname, name), 'utf8'));
 const rules = (name: string): Rule[] => parseRules(read(name));
@@ -61,6 +62,27 @@ describe('глобальные правки примитивов (cabinet.css)',
     expect(prop(idle, 'color')).not.toBe(prop(active, 'color'));
     expect(prop(idle, 'color')).toBe('var(--text-muted)');
     expect(prop(idle, 'background')).not.toBe(prop(active, 'background'));
+  });
+
+  it('занятая текстовая (aria-busy) — читаемый статус «Загружаю…» (≥4.5:1 к своей пилюле), не призрачная', () => {
+    const busy = ".ds-btn.ds-btn--secondary:disabled[aria-busy='true']";
+    const color = prop(decls(cabinet, busy), 'color') ?? prop(idle, 'color')!;
+    const light = extractBlock(toPx(read('../index.css')), ':root, html[data-theme="light"]');
+    const rgb = (v: string) => hexToRgb(resolveToken(light, v.slice(4, -1)));
+    expect(contrastRatio(rgb(color), rgb(prop(idle, 'background')!))).toBeGreaterThanOrEqual(4.5);
+    expect(decls(cabinet, `${busy}:hover`) || decls(cabinet, '.ds-btn.ds-btn--secondary:disabled:hover')).toBe(decls(cabinet, busy) || idle);
+    expect(decls(cabinet, ".ds-btn:disabled[aria-busy='true']")).toContain('cursor: progress');
+    expect(decls(cabinet, '.ds-btn.ds-btn--icon:disabled')).toContain('color: var(--text-ghost)');
+  });
+
+  it('на акцентной карточке текстовая светлая (--on-accent); неактивная и под мышью остаётся на той же пилюле', () => {
+    const on = decls(cabinet, '.ds-card--accent .ds-btn.ds-btn--secondary');
+    expect(prop(on, 'color')).toBe('var(--on-accent)');
+    const off = decls(cabinet, '.ds-card--accent .ds-btn.ds-btn--secondary:disabled');
+    expect(prop(off, 'color')).toMatch(/^color-mix\(in srgb, var\(--on-accent\) \d+%, transparent\)$/);
+    // без своей заливки выигрывает серая --field-bg общего неактивного :hover — светлая подпись на светлом
+    expect(prop(off, 'background')).toBe(prop(on, 'background'));
+    expect(decls(cabinet, '.ds-card--accent .ds-btn.ds-btn--secondary:disabled:hover')).toBe(off);
   });
 
   it('своя заливка у .ds-btn.x — с :not(:disabled) или с парой .ds-btn.x:disabled: исход не решает порядок файлов', () => {

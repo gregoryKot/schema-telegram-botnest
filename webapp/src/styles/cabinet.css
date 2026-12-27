@@ -169,8 +169,8 @@ button.ds-list-row, a.ds-list-row { width: 100%; box-sizing: border-box; border:
 @media (hover: hover) and (pointer: fine) { .ds-btn.ds-btn--secondary:disabled:hover { background: var(--field-bg); box-shadow: none; color: var(--text-muted); } }
 /* На акцентной карточке (ds-card--accent) пилюля и подпись — светлые: --text на --accent не читается. */
 .ds-card--accent .ds-btn.ds-btn--secondary { color: var(--on-accent); background: color-mix(in srgb, var(--on-accent) 16%, transparent); }
-.ds-card--accent .ds-btn.ds-btn--secondary:disabled { color: color-mix(in srgb, var(--on-accent) 70%, transparent); }
-@media (hover: hover) and (pointer: fine) { .ds-card--accent .ds-btn.ds-btn--secondary:disabled:hover { color: color-mix(in srgb, var(--on-accent) 70%, transparent); } }
+.ds-card--accent .ds-btn.ds-btn--secondary:disabled { color: color-mix(in srgb, var(--on-accent) 70%, transparent); background: color-mix(in srgb, var(--on-accent) 16%, transparent); }
+@media (hover: hover) and (pointer: fine) { .ds-card--accent .ds-btn.ds-btn--secondary:disabled:hover { color: color-mix(in srgb, var(--on-accent) 70%, transparent); background: color-mix(in srgb, var(--on-accent) 16%, transparent); } }
 .ds-btn.ds-btn--icon:disabled { background: transparent; box-shadow: none; color: var(--text-ghost); }
 @media (hover: hover) and (pointer: fine) { .ds-btn.ds-btn--icon:disabled:hover { background: transparent; box-shadow: none; color: var(--text-ghost); } }
 .ds-btn--sm { height: 40px; padding: 0 18px; }
