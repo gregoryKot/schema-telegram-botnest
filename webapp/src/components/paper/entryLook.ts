@@ -1,42 +1,35 @@
-// Вид окон первого входа (docs/archive/APP_2026-11.md, b06-entry): бумага и знак шапки EntryHead. Терапевт,
-// пара и исходы — строки ENTITY_LOOK и OUTCOME_LOOK; здесь — шаги согласий, «ты/вы», «Поддержать проект».
-// Три шага — три бумаги: приветствие на персике, данные и конфиденциальность — небо и рамка Limits (знак
-// «Доверия» лендинга), «не замена терапии» — шалфей и Check. Соседи — дальше 40°.
-import { OUTCOME_LOOK, type EntityId, type PaperHue, type SheetLook } from '../../../../shared/src/theme/entityLook';
+// Смысл окон первого входа (EntryHead): знак шагов согласий и исходы приглашения. Цвета здесь нет —
+// шапка окна белая, знак на лавандовой плашке (entry-flows.css).
+import { OUTCOME_LOOK, type EntityId, type SignKey } from '../../../../shared/src/theme/entityLook';
 import type { InvitePreview } from '../../../../shared/src/therapy/useInvitePreview';
 
 export type ConsentStep = 'welcome' | 'privacy' | 'not_therapy';
 
 export const CONSENT_STEPS: readonly ConsentStep[] = ['welcome', 'privacy', 'not_therapy'];
 
-export const CONSENT_LOOK: Record<ConsentStep, SheetLook> = {
-  welcome: { hue: 45 },
-  privacy: { hue: 240, sign: 'limits' },
-  not_therapy: { hue: 135, sign: 'check' },
+/** Вид окна — только знак: оттенок бумаги окну не передаётся. */
+export interface WindowLook {
+  sign?: SignKey;
+  hue?: never;
+}
+
+export const CONSENT_LOOK: Record<ConsentStep, WindowLook> = {
+  welcome: {},
+  privacy: { sign: 'limits' },
+  not_therapy: { sign: 'check' },
 };
 
-/** Оттенки шагов по порядку — бумажки EntrySteps. */
-export const CONSENT_HUES: readonly PaperHue[] = CONSENT_STEPS.map((s) => CONSENT_LOOK[s].hue);
-
-/** Выбор формы обращения — шапка персика; два ответа — шалфей и небо, плитки равного веса. */
-export const ENTRY_HUE: PaperHue = 45;
-export const ADDRESS_FORM_HUE: Record<'ty' | 'vy', PaperHue> = { ty: 135, vy: 240 };
-
-/** «Поддержать проект» — солома: просьба о самом продукте (знак продукта), не сущность кабинета. */
-export const DONATE_HUE: PaperHue = 70;
-
-/** Исходы «готово» и «устарело» — OUTCOME_LOOK (done, wait). */
-export const JOIN_DONE_LOOK: SheetLook = OUTCOME_LOOK.done;
-export const JOIN_STALE_LOOK: SheetLook = OUTCOME_LOOK.wait;
+/** Исходы «готово» и «устарело» — знаки OUTCOME_LOOK (done, wait). */
+export const JOIN_DONE_LOOK: WindowLook = { sign: OUTCOME_LOOK.done.sign };
+export const JOIN_STALE_LOOK: WindowLook = { sign: OUTCOME_LOOK.wait.sign };
 
 /** Слово не встаёт в строку рядом со знаком на телефоне («Присоединиться» 212px при колонке 190–210 на 370–390):
  *  знак — строкой над заголовком (`ef-long`, entry-flows.css), а не перенос по слогам — тот рвал и влезающие. */
 export const hasLongWord = (title: string): boolean => /\p{L}{13,}/u.test(title);
 
-/** Шапка приглашения по ссылке: пара — её вид (NeedArt attachment), терапевт — Talk на небе, в том
- *  числе «подключение уже есть» и «другой терапевт»; код не действует — исход «устарело» (Cup на
- *  соломе), а не красная строка; «Доступ открыт» — исход «готово» (Check на шалфее). */
-export function joinLook(isPair: boolean, preview: InvitePreview['state'], done = false): EntityId | SheetLook {
+/** Шапка приглашения по ссылке: пара — её вид (NeedArt attachment), терапевт — Talk, в том
+ *  числе «подключение уже есть» и «другой терапевт»; код не действует — исход «устарело» (знак Cup), а не красная строка; «Доступ открыт» — исход «готово» (знак Check). */
+export function joinLook(isPair: boolean, preview: InvitePreview['state'], done = false): EntityId | WindowLook {
   if (done) return JOIN_DONE_LOOK;
   if (isPair) return 'pair';
   return preview === 'invalid' ? JOIN_STALE_LOOK : 'therapist';

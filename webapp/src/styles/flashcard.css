@@ -104,7 +104,7 @@
 .ds-label.sk-fc-row-label { color: var(--text-sub); }
 .sk-fc-value { margin-top: 3px; font-size: 1rem; font-weight: 600; line-height: 1.45; color: var(--text); white-space: pre-wrap; overflow-wrap: anywhere; }
 .sk-fc-value--text { font: 400 1.125rem/1.5 var(--serif); text-wrap: pretty; }
-.pp-paper.sk-fc-alert { align-self: stretch; margin-top: 4px; }
+.pa-alert.sk-fc-alert { align-self: stretch; margin-top: 4px; }
 .sk-fc-card { position: relative; box-sizing: border-box; width: 100%; padding: 22px 24px 10px; }
 .pp-paper.sk-fc-card { border-radius: var(--r-16); }
 .sk-fc-card-sign { position: absolute; top: 22px; right: 22px; }

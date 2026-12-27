@@ -81,7 +81,7 @@ export function ProfileSection({ onOpenSettings, onOpenTracker, refreshKey, disp
       {!shown && <ProfileSkeleton />}
 
       {shown && failed && (
-        <PaperAlert className="cpf-error" sign={OUR_SIDE.sign} hue={OUR_SIDE.hue}
+        <PaperAlert className="cpf-error" sign={OUR_SIDE.sign}
           title={tr('Не удалось загрузить часть данных. Обнови страницу.', 'Не удалось загрузить часть данных. Обновите страницу.')} />
       )}
 

@@ -14,7 +14,7 @@ export function MergeSpread({ children }: { children: ReactNode }) {
   return (
     <div className="light-lock am-root" style={{ '--h': 240 } as CSSProperties}>
       <div className="am-spread">
-        <ProductBrand plate className="am-brand" />
+        <ProductBrand className="am-brand" />
         <div className="am-hero">
           <Suspense fallback={null}><SceneMerge hue={240} /></Suspense>
         </div>

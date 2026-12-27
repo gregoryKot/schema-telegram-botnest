@@ -38,7 +38,7 @@ describe('глобальные правки примитивов (cabinet.css)',
 
   it('неактивная залитая — тихая пилюля без рамки, приглушённый текст, без прозрачности; наведение её не красит', () => {
     const off = decls(cabinet, '.ds-btn:disabled');
-    expect(off).toContain('background: var(--field-bg)');
+    expect(off).toContain('background: var(--btn-off-bg)');
     expect(off).toContain('box-shadow: none');
     expect(off).toContain('color: var(--text-muted)');
     expect(off).not.toMatch(/line-strong|border/);
@@ -50,7 +50,7 @@ describe('глобальные правки примитивов (cabinet.css)',
     for (const v of ['secondary', 'icon']) {
       const off = decls(cabinet, `.ds-btn.ds-btn--${v}:disabled`);
       expect(off, v).not.toContain('--paper-sunk');
-      expect(off, v).toContain(v === 'icon' ? 'background: transparent' : 'background: var(--field-bg)');
+      expect(off, v).toContain(v === 'icon' ? 'background: transparent' : 'background: var(--btn-off-bg)');
       expect(off, v).toContain('box-shadow: none');
       expect(decls(cabinet, `.ds-btn.ds-btn--${v}:disabled:hover`), v).toBe(off);
     }
@@ -82,7 +82,7 @@ describe('глобальные правки примитивов (cabinet.css)',
     expect(prop(on, 'color')).toBe('var(--on-accent)');
     const off = decls(cabinet, '.ds-card--accent .ds-btn.ds-btn--secondary:disabled');
     expect(prop(off, 'color')).toMatch(/^color-mix\(in srgb, var\(--on-accent\) \d+%, transparent\)$/);
-    // без своей заливки выигрывает серая --field-bg общего неактивного :hover — светлая подпись на светлом
+    // без своей заливки выигрывает серая --btn-off-bg общего неактивного :hover — светлая подпись на светлом
     expect(prop(off, 'background')).toBe(prop(on, 'background'));
     expect(decls(cabinet, '.ds-card--accent .ds-btn.ds-btn--secondary:disabled:hover')).toBe(off);
   });
@@ -261,10 +261,10 @@ describe('paper-app.css — стили заготовок', () => {
 describe('заметка между линиями (.pp-block--note)', () => {
   const paper = rules('paper.css');
   const cssAll = [...readdirSync(__dirname).filter((n) => n.endsWith('.css')), '../index.css'].flatMap((n) => rules(n));
-  const NOTES = ['sb-today', 'th-card', 'tk-goal', 'tk-meet', 'aa-head-sign', 'su-sign'];
+  const NOTES = ['sb-today', 'th-card', 'tk-goal', 'tk-meet', 'aa-head-sign'];
   const FILES = [
     'components/therapy/TherapyCardFrame.tsx', 'components/appShell/SidebarFoot.tsx',
-    'pages/AccountPage.tsx', 'sections/profile/ShelfTile.tsx', 'components/stepUp/StepUpTitle.tsx',
+    'pages/AccountPage.tsx', 'sections/profile/ShelfTile.tsx',
   ];
   /** Плашка из списка нарисована цветной бумагой: в одном className с её классом стоит pp-paper. */
   const paperPlate = (tsx: string) => NOTES.some((c) => new RegExp(`className="[^"]*\\bpp-paper\\b[^"]*\\b${c}\\b`).test(tsx));

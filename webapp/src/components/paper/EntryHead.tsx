@@ -1,5 +1,5 @@
-// Шапка окон первого входа (docs/archive/APP_2026-11.md, b06-entry): лист цветной бумаги во всю ширину окна —
-// надпись, заголовок Literata и знак сущности в углу, как лист-герой потока (лист рисует EntitySheet, здесь —
+// Шапка окон первого входа (docs/archive/APP_2026-11.md, b06-entry): белый лист во всю ширину окна —
+// надпись, заголовок Literata и знак сущности в углу, на лавандовой плашке (лист рисует EntitySheet, здесь —
 // место в окне). Один каркас на «ты/вы», три шага согласий, приглашения, донат; вид — paper/entryLook.ts.
 //  • scene — сцена во всю ширину над надписью (коллаж приветствия): знак в углу её бы сжал;
 //  • sticker — наклейка на сцене (бета): текст, а не декор — сцена скрыта от чтения, наклейка нет;
@@ -8,23 +8,22 @@
 //    переноса; короткое слово не висит в конце строки («Данные и / конфиденциальность») — glue.
 // Окно (Dialog) отдаёт шапке свои поля: entry-flows.css — `.sk-dialog-box:has(> .ef-head)`.
 import type { ReactNode } from 'react';
-import type { EntityId, PaperHue, SheetLook } from '../../../../shared/src/theme/entityLook';
+import type { EntityId } from '../../../../shared/src/theme/entityLook';
 import { glue } from '../../../../shared/src/utils/typo';
-import { hueStyle } from '../../lib/tone';
 import { BrandMark } from '../art/BrandMark';
 import { EntitySheet } from './EntitySheet';
-import { hasLongWord } from './entryLook';
+import { hasLongWord, type WindowLook } from './entryLook';
 import '../../styles/entry-flows.css';
 
 export interface EntryHeadProps {
-  look: EntityId | SheetLook;
+  look: EntityId | WindowLook;
   label?: ReactNode;
   title: ReactNode;
   sub?: ReactNode;
   /** Своя картинка в углу листа вместо знака сущности (знак продукта). */
   art?: ReactNode;
-  /** Сцена во всю ширину над надписью; лист под ней — той же бумаги `hue`. */
-  scene?: { art: ReactNode; hue: PaperHue; sticker?: ReactNode };
+  /** Сцена во всю ширину над надписью; лист под ней — без знака. */
+  scene?: { art: ReactNode; sticker?: ReactNode };
 }
 
 export function EntryHead({ look, label, title, sub, art, scene }: EntryHeadProps) {
@@ -33,29 +32,29 @@ export function EntryHead({ look, label, title, sub, art, scene }: EntryHeadProp
   return (
     <div className="ef-head">
       {scene && (
-        <div className="pp-paper ef-head-scene" style={hueStyle(scene.hue)}>
+        <div className="ef-head-scene">
           <div className="ef-head-scene-art" aria-hidden="true">{scene.art}</div>
           {scene.sticker && <span className="ef-sticker">{scene.sticker}</span>}
         </div>
       )}
-      <EntitySheet look={scene ? { hue: scene.hue } : look} label={label} title={text ? glue(text) : title} sub={sub} art={art} className={cls} />
+      <EntitySheet surface="window" look={scene ? {} : look} label={label} title={text ? glue(text) : title} sub={sub} art={art} className={cls} />
     </div>
   );
 }
 
-/** Шаги потока бумажками их оттенков: пройденные и текущий — бумага шага, впереди — бледные.
+/** Шаги потока метками: пройденные и текущий — акцент, впереди — линия.
  *  Декор при надписи «Шаг 1 из 3» — номер читает она. */
-export function EntrySteps({ hues, at }: { hues: readonly PaperHue[]; at: number }) {
+export function EntrySteps({ count, at }: { count: number; at: number }) {
   return (
     <span className="ef-steps" aria-hidden="true">
-      {hues.map((h, i) => (
-        <i key={h} className={i < at ? 'is-done' : i === at ? 'is-on' : undefined} style={hueStyle(h)} />
+      {Array.from({ length: count }, (_, i) => (
+        <i key={i} className={i < at ? 'is-done' : i === at ? 'is-on' : undefined} />
       ))}
     </span>
   );
 }
 
-/** Знак продукта плиткой на бумаге — как значок приложения, с тенью-вырезкой тоном листа. */
+/** Знак продукта без белой плитки — прямо на лавандовой плашке. */
 export function EntryBrand() {
-  return <span className="ef-brand"><BrandMark size={64} /></span>;
+  return <span className="ef-brand"><BrandMark size={64} bare /></span>;
 }

@@ -49,7 +49,6 @@
 .tsd-note-foot { display: flex; align-items: center; gap: 20px; margin-top: 14px; }
 .tsd-note-foot .tsd-link { white-space: nowrap; }
 .ds-btn.tsd-save { flex: 1; height: 52px; border-radius: var(--r-pill); font-size: var(--fs-body); }
-.ds-btn.tsd-save:disabled { background: var(--panel-2); color: var(--text-muted); }
 @media (min-width: 768px) and (min-height: 501px), (min-width: 768px) and (pointer: fine) {
   .tcp-blank-h--plain h3 { font-size: 1.5rem; }
   .tsd-field { min-height: 190px; padding: 22px 24px; font-size: 1.1875rem; }

@@ -4,7 +4,6 @@ import { useHistorySheet } from '../hooks/useHistorySheet';
 import { useTr } from '../utils/addressForm';
 import { Dialog } from './Dialog';
 import { EntryBrand, EntryHead } from './paper/EntryHead';
-import { DONATE_HUE } from './paper/entryLook';
 import { ExternalLink } from '../host/ExternalLink';
 import '../styles/sheet-tasks.css';
 
@@ -48,7 +47,7 @@ function DonateNudgeSheet({ onClose }: { onClose: () => void }) {
   const close = () => { writeLocal(SHOWN_KEY, String(Date.now())); goBack(); };
   return (
     <Dialog label="Поддержать проект" onClose={close} closeOnEscape zIndex={200} maxWidth={440}>
-      <EntryHead look={{ hue: DONATE_HUE }} art={<EntryBrand />} title="Поддержать проект" />
+      <EntryHead look={{}} art={<EntryBrand />} title="Поддержать проект" />
       <p className="sk-dialog-text sk-nudge-text">
         {tr('«Всё по схеме» бесплатное и без рекламы. Если оно тебе помогает — поддержи развитие любой суммой. Это правда помогает.', '«Всё по схеме» бесплатное и без рекламы. Если оно вам помогает — поддержите развитие любой суммой. Это правда помогает.')}
       </p>

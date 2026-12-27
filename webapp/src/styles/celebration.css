@@ -1,29 +1,16 @@
-/* Праздник серии (CelebrationDialog): лист бумаги со сценой серии во всю ширину окна сверху
-   (солома; веха — персик и Leaf), число серии — бумажной наклейкой на краю листа, вывод,
-   конфетти. Глубина — сплошным сдвинутым слоем, без blur. Подключается сборником sheet-tasks.css. */
-.sk-celebr-top { display: flex; flex-direction: column; align-items: center; margin: -28px -24px 10px; }
-.sk-celebr-band {
-  position: relative; display: flex; align-items: flex-end; justify-content: center; box-sizing: border-box;
-  width: 100%; height: 188px; padding: 20px 24px 30px;
-}
-/* Полоса во всю ширину окна — без скругления; на два класса: .pp-paper (20px) из index.css встаёт в сборке позже. */
-.pp-paper.sk-celebr-band { border-radius: 0; }
-.sk-celebr-band > .scn { width: auto; height: 100%; max-width: 100%; }
-.sk-celebr-leaf { position: absolute; top: 16px; right: 18px; transform: rotate(10deg); }
-.sk-celebr-leaf .pp-art--square { width: 72px; height: 39px; }
-/* Наклейка: белый лист с тенью цвета бумаги под ним, чуть повёрнут, наезжает на край листа. */
-.sk-celebr-num {
-  position: relative; z-index: 1; min-width: 84px; box-sizing: border-box; margin-top: -30px;
-  padding: 6px 20px 8px; border-radius: var(--r-16); background: var(--surface); transform: rotate(-3deg);
-  box-shadow: 0 0 0 1px var(--panel-line); font-size: 4rem; letter-spacing: -.02em; color: var(--text);
-}
+/* Праздник серии (CelebrationDialog): сцена на общей плашке nt-art (веха — Leaf в углу), число серии крупно,
+   вывод, конфетти. Подключается сборником sheet-tasks.css. */
+.sk-celebr-top { display: flex; flex-direction: column; align-items: center; }
+.sk-celebr-band { position: relative; }
+.sk-celebr-leaf { position: absolute; top: -8px; right: -18px; transform: rotate(10deg); }
+.sk-celebr-leaf .pp-art--square { width: 56px; height: 30px; }
+.sk-celebr-num { font-size: 4rem; line-height: 1.05; letter-spacing: -.02em; color: var(--text); }
 .sk-celebr-insight { padding-top: 12px; border-top: 1px solid var(--paper-sunk); font-size: 0.8125rem; }
 .sk-celebr-canvas { position: absolute; inset: 0; pointer-events: none; }
 .sk-celebr-tight { margin-bottom: 12px; }
 .sk-celebr-check { display: inline-flex; margin-right: 2px; }
 .ds-btn.sk-celebr-share { height: auto; min-height: 52px; border-radius: var(--r-pill); font-size: 0.9375rem; }
 @media (max-width: 767px), (pointer: coarse) and (max-height: 500px) {
-  .sk-celebr-band { height: 168px; }
   .sk-celebr-num { font-size: 3.5rem; }
 }
 /* «Закрыть» по центру и на телефоне: там .ds-link — inline-flex (cabinet.css), и ссылка во всю ширину жалась влево. */

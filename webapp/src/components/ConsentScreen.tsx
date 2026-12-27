@@ -1,14 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
 import { api } from '../api';
 import { useTr } from '../utils/addressForm';
-import { hueStyle } from '../lib/tone';
 import { Dialog } from './Dialog';
 import { ConsentCheckLabel } from './ConsentCheckLabel';
 import { ConsentWelcome } from './ConsentWelcome';
 import { ConsentRenewNote } from './ConsentRenewNote';
 import { EntryHead, EntrySteps } from './paper/EntryHead';
 import { PaperAlert } from './paper/PaperAlert';
-import { CONSENT_HUES, CONSENT_LOOK, CONSENT_STEPS, type ConsentStep as Step } from './paper/entryLook';
+import { CONSENT_LOOK, CONSENT_STEPS, type ConsentStep as Step } from './paper/entryLook';
 import {
   CONSENT_NOT_THERAPY_CHECK, CONSENT_NOT_THERAPY_TEXT, CONSENT_NOT_THERAPY_TITLE,
   CONSENT_PRIVACY_PARAGRAPHS, CONSENT_PRIVACY_TITLE,
@@ -51,7 +50,7 @@ export function ConsentScreen({ onAccept, failed, startAt = 'welcome' }: Props) 
   }
 
   const at = CONSENT_STEPS.indexOf(step);
-  const label = <><EntrySteps hues={CONSENT_HUES} at={at} />Шаг {at + 1} из 3</>;
+  const label = <><EntrySteps count={CONSENT_STEPS.length} at={at} />Шаг {at + 1} из 3</>;
   if (step === 'welcome') {
     return (
       <Dialog label="Приветствие" zIndex={400} maxWidth={540}>
@@ -69,15 +68,15 @@ export function ConsentScreen({ onAccept, failed, startAt = 'welcome' }: Props) 
           ? CONSENT_PRIVACY_PARAGRAPHS.map((p) => <p key={p}>{p}</p>)
           : <p>{CONSENT_NOT_THERAPY_TEXT}</p>}
         {isPrivacy && startAt === 'privacy' && <ConsentRenewNote />}
-        {isPrivacy && (
-          <p>
-            <a className="ds-link ds-link--inline" href="/consent" target="_blank" rel="noopener noreferrer">Текст согласия →</a>
-            {' '}
-            <a className="ds-link ds-link--inline" href="/privacy" target="_blank" rel="noopener noreferrer">Политика конфиденциальности →</a>
-          </p>
-        )}
       </div>
-      <label className="pp-paper ef-check" style={hueStyle(CONSENT_LOOK[step].hue)}>
+      {isPrivacy && (
+        <p className="ef-consent-links">
+          <a className="ds-link ds-link--inline" href="/consent" target="_blank" rel="noopener noreferrer">Текст согласия →</a>
+          {' '}
+          <a className="ds-link ds-link--inline" href="/privacy" target="_blank" rel="noopener noreferrer">Политика конфиденциальности →</a>
+        </p>
+      )}
+      <label className="nt-tile ef-check">
         <input
           type="checkbox"
           checked={isPrivacy ? privacy : notTherapy}
