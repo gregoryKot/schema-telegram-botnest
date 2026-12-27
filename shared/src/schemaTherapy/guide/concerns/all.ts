@@ -6,7 +6,7 @@ import { buildAnxietyGuide } from './anxiety';
 import { buildCouplesGuide } from './couples';
 import { buildDepressionGuide } from './depression';
 import { buildInfantRegulationGuide } from './infantRegulation';
-import { buildEatingDisordersWithSimpsonK } from './eatingSimpsonKWrap';
+import { buildEatingDisordersGuide } from './eating_disorders';
 import {
   buildBpdWithSimpson,
   buildClusterCWithSimpson,
@@ -17,7 +17,7 @@ import { buildNarcissismGuide } from './narcissism';
 import { buildOlderAdultsGuide } from './older_adults';
 import { buildOcdGuide } from './ocd';
 import { buildOtherPersonalityDisordersGuide } from './other_personality_disorders';
-import { buildRelationshipGuide } from './relationshipStevens';
+import { buildRelationshipGuide } from './relationship';
 import type { ConcernGuide, ConcernGuideBuilder } from './types';
 
 export type { ConcernGuide, ConcernGuideBuilder } from './types';
@@ -34,7 +34,7 @@ export const CONCERN_BUILDERS: ConcernGuideBuilder[] = [
   buildAdolescentsGuide,
   buildCouplesGuide,
   buildPtsdWithSimpson,
-  buildEatingDisordersWithSimpsonK,
+  buildEatingDisordersGuide,
   buildNeurodivergenceWithSimpson,
   buildRelationshipGuide,
   buildInfantRegulationGuide,
