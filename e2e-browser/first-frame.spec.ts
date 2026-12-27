@@ -1,5 +1,5 @@
 // Первый кадр до бандла (инцидент 2026-12: белая вспышка на визитке, голый текст краулера).
-// Бандл (/assets/*.js) заблокирован — работает только theme.js: фон <html> равен бумаге
+// Бандл (/assets/*.js) заблокирован — работает только theme.js: фон <html> равен фону
 // своего домена, а в #root нет видимого текста, кроме экрана загрузки #boot.
 // kotlarewski.localhost — Chromium ведёт `*.localhost` на петлю, хост попадает под /kotlarewski\./.
 import { test, expect } from './support/test';
@@ -12,9 +12,9 @@ const FRAMES = [
   {
     name: 'продукт',
     host: '127.0.0.1',
-    light: 'rgb(246, 242, 235)',
-    // Продукт не следует теме системы: без выбора в localStorage — светлая бумага.
-    dark: 'rgb(246, 242, 235)',
+    light: 'rgb(255, 255, 255)',
+    // Продукт не следует теме системы: без выбора в localStorage — белый лист (стиль «3 · Яркий»).
+    dark: 'rgb(255, 255, 255)',
   },
   {
     name: 'визитка',
@@ -27,7 +27,7 @@ const FRAMES = [
 test.describe('первый кадр без бандла', () => {
   for (const f of FRAMES) {
     for (const scheme of ['light', 'dark'] as const) {
-      test(`${f.name}, система ${scheme}: фон бумаги и скрытый текст краулера`, async ({
+      test(`${f.name}, система ${scheme}: фон листа и скрытый текст краулера`, async ({
         page,
       }) => {
         await page.emulateMedia({ colorScheme: scheme });
@@ -38,7 +38,10 @@ test.describe('первый кадр без бандла', () => {
           // шлём на петлю, хост визитки — заголовком.
           const res = await route.fetch({
             url: `http://127.0.0.1:${PORT}/`,
-            headers: { ...route.request().headers(), host: `${f.host}:${PORT}` },
+            headers: {
+              ...route.request().headers(),
+              host: `${f.host}:${PORT}`,
+            },
           });
           const html = (await res.text()).replace(
             SPA_ROOT,
