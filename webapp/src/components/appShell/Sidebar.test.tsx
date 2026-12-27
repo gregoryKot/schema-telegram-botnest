@@ -25,10 +25,10 @@ const clients: TherapyClientSummary[] = NAMES.map((name, i) => ({
   nextSession: null, meetingDays: [], schemaIds: [],
 }));
 
-function renderSidebar(path = `/cabinet/${codeOf(1)}`) {
+function renderSidebar(path = `/cabinet/${codeOf(1)}`, userRole: 'CLIENT' | 'THERAPIST' = 'THERAPIST') {
   return render(
     <MemoryRouter initialEntries={[path]}>
-      <Sidebar items={[]} therapistMode userRole="THERAPIST" onSwitchMode={vi.fn()} therapistClients={clients}
+      <Sidebar items={[]} therapistMode userRole={userRole} onSwitchMode={vi.fn()} therapistClients={clients}
                needs={[]} ratings={{}} displayName="Григорий" onOpenTracker={vi.fn()} onOpenSettings={vi.fn()} />
     </MemoryRouter>,
   );
@@ -46,6 +46,11 @@ describe('Sidebar — «Все клиенты»', () => {
       expect(a.getAttribute('aria-current')).toBe(all ? 'page' : null);
       expect(screen.queryByText('Задания')).toBeNull();
     });
+
+  it('профиль ещё не пришёл (роль по умолчанию CLIENT) — кабинет не подписывает терапевта «Клиент»', () => {
+    const { container } = renderSidebar('/cabinet', 'CLIENT');
+    expect(container.querySelector('.sb-acc-role')!.textContent).toBe('');
+  });
 
   it('у каждого пункта меню — знак раздела, а не цветная точка', () => {
     renderSidebar('/cabinet');

@@ -164,7 +164,7 @@ button.tcp-blank-need { width: 100%; min-height: 44px; border-left: 0; border-ri
 .tcp-blank--case .tcp-blank-sch { padding: 7px 0; }
 .tcp-blank--case .tcp-blank-sch:first-of-type { padding-top: 0; }
 .tcp-blank--case .tcp-blank-h { min-height: 37px; box-sizing: border-box; }
-.tcp-blank--case .tcp-kg-m em { white-space: nowrap; }
+.tcp-blank--case .tcp-kg-m em { overflow-wrap: anywhere; }
 .tcp-blank-adds > .ds-chip.ds-chip--toggle { min-height: 40px; padding: 0 14px 0 8px; gap: 8px; border-color: transparent; background: color-mix(in srgb, var(--paper-sunk) 55%, transparent); font-size: var(--fs-small); }
 .tcp-blank-adds .pp-art { width: 24px; height: auto; }
 @media (hover: hover) and (pointer: fine) { .tcp-blank-adds > .ds-chip.ds-chip--toggle:hover { background: var(--paper-sunk); } }
