@@ -19,7 +19,9 @@ const doc: FullConceptDoc = {
     ],
   },
   goals: {
-    items: [{ id: 'g', title: 'говорить о своём', schemaIds: ['defectiveness'] }],
+    items: [
+      { id: 'g', title: 'говорить о своём', schemaIds: ['defectiveness'] },
+    ],
     comment: 'не спешить',
   },
 };

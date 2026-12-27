@@ -139,9 +139,7 @@ export function ModeMapSelector({ clientId, initialMapId, onPick }: Props) {
                 <h2 className="mm2-kinds-title">Пока нет графических карт</h2>
                 <p className="ds-sub">{tr('Выбери тип первой карты', 'Выберите тип первой карты')}</p>
               </div>
-              <div className="mm2-kinds">
-                <MapKindPicker variant="cards" concept={newMap.concept} disabled={creating} onPick={createMap} />
-              </div>
+              <div className="mm2-kinds"><MapKindPicker variant="cards" concept={newMap.concept} disabled={creating} onPick={createMap} /></div>
             </div>
           </div>
         )}

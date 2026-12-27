@@ -1,6 +1,5 @@
 import '../../styles/therapist-tabs.css';
 import '../../styles/therapist-concept.css'; // tcp-status-* — тихая строка статуса, как у концептуализации
-import '../../styles/cabinet-empty.css';
 import { SCHEMA_DOMAINS } from '../../schemaTherapyData';
 import { useTr } from '../../utils/addressForm';
 import type { CSSProperties } from 'react';
