@@ -79,8 +79,8 @@
 :root { --on-dark: #eceae5; --dark-bg: #1c1916; }
 /* Движение (issue #2563): кривые и длительности. Выходов листам не даём, --ease-sheet — только вход. */
 :root { --ease-out: cubic-bezier(.23, 1, .32, 1); --ease-sheet: cubic-bezier(.32, .72, 0, 1); --dur-press: 120ms; --dur-fade: 180ms; --dur-sheet: 260ms; }
-/* Подпись группы в записи (components/booking/fieldLabelStyle.ts): по умолчанию капсом, визитка («.plaque») — обычным текстом. */
-:root { --label-size: 0.6875rem; --label-weight: 700; --label-spacing: .1em; --label-transform: uppercase; --label-gap: 8px; --ta-resize: vertical; }
+/* Подпись группы в записи (components/booking/fieldLabelStyle.ts); визитка («.plaque») задаёт свои значения. */
+:root { --label-size: 0.8125rem; --label-weight: 600; --label-spacing: 0; --label-transform: none; --label-gap: 8px; --ta-resize: vertical; }
 
 :root, html[data-theme="light"], .light-lock {
   /* .light-lock — поддерево, которое держит светлую тему при любом
@@ -328,6 +328,9 @@ html[data-theme="dark"] {
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 html, body { height: 100%; }
 html { background: var(--bg); }
+/* У Onest и Geologica нет курсива: наклон не синтезируем; у визитки он остаётся. */
+body { font-synthesis: weight small-caps; }
+.plaque { font-synthesis: weight style small-caps; }
 body {
   background: var(--bg);
   color: var(--text);

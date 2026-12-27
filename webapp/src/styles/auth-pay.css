@@ -17,7 +17,7 @@
 /* Лист-герой: углы сцены прижаты к краям листа, текст держится левее правого угла. left/top — явно:
    product-landing.css (чанк лендинга в SPA) ставит углам свои left/top. */
 .pp-paper.ap-sheet { position: relative; overflow: hidden; padding: 22px 128px 26px 22px; }
-.ap-sheet .pa-sheet-title i { font-style: italic; }
+.ap-sheet .pa-sheet-title i { font-style: normal; }
 .ap-sheet .pl2-final-corner--a { position: absolute; left: auto; right: 18px; bottom: 0; width: 84px; height: auto; }
 .ap-sheet .pl2-final-corner--b { position: absolute; left: auto; right: 14px; top: 14px; width: 92px; height: auto; }
 .ap-lead { display: block; }
