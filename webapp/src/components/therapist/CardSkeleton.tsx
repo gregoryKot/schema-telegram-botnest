@@ -21,7 +21,7 @@ export function CardHeadSkeleton() {
         <div className="sks-col"><Skeleton width={120} height={12} /><Skeleton width="44%" height={28} radius={8} /></div>
         <Skeleton width={104} height={44} radius={12} />
       </div>
-      <div className="sks-tabs">{[64, 120, 112, 64, 72, 56].map((w, i) => <Skeleton key={i} width={w} height={14} />)}</div>
+      <div className="sks-tabs">{[56, 64, 72, 112, 60].map((w, i) => <Skeleton key={i} width={w} height={14} />)}</div>
     </div>
   );
 }

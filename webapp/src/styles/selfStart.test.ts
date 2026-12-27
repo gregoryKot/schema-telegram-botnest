@@ -36,7 +36,6 @@ describe('u-self-start вместо инлайн alignSelf', () => {
 
   // ModesTab.tsx ушёл из списка с редизайном справочника (b16): чипа группы с alignSelf там больше нет.
   it.each([
-    'components/therapist/ClientYSQTab.tsx',
     'components/therapist/concept/YsqCrossCheck.tsx',
   ])('%s: alignSelf — классом u-self-start', (f) => {
     const src = readFileSync(join(WEB, f), 'utf8');

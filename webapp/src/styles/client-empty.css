@@ -13,7 +13,7 @@
   min-height: 44px; padding: 8px 18px; border: 0; border-radius: var(--r-pill); cursor: pointer;
   background: var(--surface); color: var(--text); font: 500 var(--fs-small)/1.2 var(--sans);
 }
-.tk-empty + .tb-journal { margin-top: 28px; }
+.tk-empty + .tcp-blank { margin-top: 28px; }
 .tk-empty-extra { margin-top: 20px; }
 @media (max-width: 767px), (pointer: coarse) and (max-height: 500px) {
   .tk-empty { min-height: 0; padding: 36px 20px 32px; }

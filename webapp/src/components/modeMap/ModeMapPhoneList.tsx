@@ -5,7 +5,8 @@ import { Skeleton } from '../Skeleton';
 import { MapSheets } from './MapSheets';
 import { mapCardMeta } from './mapMeta';
 import { LoadFailed, PhoneMapLoader } from './PhoneMapOpen';
-import { ClientEmptyState } from '../therapist/ClientEmptyState'; import { Cluster } from '../art/PaperArtSigns';
+import { ClientEmptyState } from '../therapist/ClientEmptyState';
+import { Cluster } from '../art/PaperArtSigns';
 import '../../styles/sheet-modemap.css';
 import '../../styles/modemap-d.css';
 
@@ -21,9 +22,7 @@ export function ModeMapPhoneList({ clientId, initialMapId, onPick, onOpenConcept
   const [openId, setOpenId] = useState<number | null>(initialMapId ?? null);
   const open = (id: number | null) => { setOpenId(id); onPick?.(id); };
   const missing = !!maps && initialMapId !== undefined && !maps.some(m => m.id === initialMapId); // нет такой — показываем список
-  useEffect(() => {
-    if (missing) onPick?.(null);
-  }, [missing]); // eslint-disable-line react-hooks/exhaustive-deps -- onPick не повторяется на каждый рендер
+  useEffect(() => { if (missing) onPick?.(null); }, [missing]); // eslint-disable-line react-hooks/exhaustive-deps -- onPick не повторяется на каждый рендер
 
   if (openId !== null && !(missing && openId === initialMapId)) return <PhoneMapLoader mapId={openId} onBack={() => open(null)} />;
   if (failed) return <LoadFailed onRetry={() => void retry()} />;
