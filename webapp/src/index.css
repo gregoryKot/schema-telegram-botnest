@@ -810,10 +810,10 @@ body:has(.cookie-banner-wrap) .pl2-root { padding-bottom: calc(190px + var(--saf
    Во всю ширину колонки и в ритме .ds-page: шапка, лист бумаги тише экрана и строки списка.
    Шапка, лист и тихая бумага — общие с силуэтами разделов (ShellSkeletons, shell-skeletons.css): здесь,
    в главном CSS, потому что общий силуэт рисуется и без их чанка. Тихая бумага — тот же лист pp-paper,
-   что у экрана, хрома вдвое ниже (место уже цветное, а данных ещё нет); --sks-paper — для блока, который
+   что у экрана, тихий; --sks-paper — для блока, который
    бумагой становится только на компьютере (разворот «Сегодня»). */
 .sks-head { display: flex; flex-direction: column; gap: 12px; }
-.sks-paper { --sks-paper: oklch(0.94 0.015 var(--h, 70)); }
+.sks-paper { --sks-paper: var(--paper-tint); }
 .pp-paper.sks-paper { background: var(--sks-paper); cursor: default; }
 @media (hover: hover) and (pointer: fine) { .pp-paper.sks-paper:hover { background: var(--sks-paper); cursor: default; } }
 .sks-sheet { display: flex; flex-direction: column; gap: 14px; padding: 22px 20px; }

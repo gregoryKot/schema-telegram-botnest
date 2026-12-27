@@ -35,7 +35,7 @@
 /* Раздел — цветной лист со знаком и заголовком serif (пачка 3 кабинета, макет v2): бумага .pp-paper своего оттенка
    (--h из settingsNav.ts), строки через линию цвета текста; «Кабинет» терапевта (--lead) плотнее и крупнее. */
 .pp-paper.st-section { --st-rule: var(--line-strong); box-sizing: border-box; min-width: 0; padding: 18px 26px 10px; border-radius: var(--r-16); scroll-margin-top: 16px; }
-.pp-paper.st-section--lead { padding: 24px 28px 18px; margin-bottom: 12px; background: oklch(0.885 0.05 var(--h)); }
+.pp-paper.st-section--lead { padding: 24px 28px 18px; margin-bottom: 12px; }
 .st-sec-head { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; align-items: center; gap: 16px; padding-bottom: 6px; }
 .st-sec-head > .pp-art, .st-sec-head > .pp-art--row { width: 44px; height: auto; }
 .st-sec-title { margin: 0; font: 400 1.5rem/1.2 var(--serif); color: var(--text); text-wrap: balance; }
@@ -291,7 +291,7 @@
 .is-fail .st-step-badge { background: var(--err); }
 .st-form--become { gap: 20px; max-width: 600px; }
 .st-labeled { display: flex; flex-direction: column; gap: 6px; }
-.st-form--become :is(.ds-input, .ds-textarea) { background: oklch(0.965 0.012 var(--h)); }
+.st-form--become :is(.ds-input, .ds-textarea) { background: var(--surface); }
 .st-become-go { align-self: flex-start; }
 
 /* Телефон: строки «Профиля» — контрол под подписью, шаги — колонками со знаком над подписью */

@@ -36,15 +36,22 @@
 .pp-head > .pp-art { flex: none; }
 .pp-head > .pp-art--square { width: 84px; height: auto; }
 
-/* ── Цветная бумага: квадраты-кнопки и спокойные блоки ─────────────────── */
+/* ── Листы: квадраты-кнопки и спокойные блоки ─────────────────────────── */
 .pp-squares { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
-.pp-paper { background: oklch(0.915 0.03 var(--h)); color: var(--text); border-radius: var(--r-16); }
+/* Лист тихий по умолчанию: без оттенка, рамки и тени. Цвет — только в «Справочнике» (ниже). */
+.pp-paper { background: var(--paper-tint); color: var(--text); border: 0; box-shadow: none; border-radius: var(--r-16); }
+/* Листы вкладок «Справочника» и его карточек режима, схемы, техники (.tt-page берёт у него только раскладку).
+   :where — вес одного класса: свои фоны компонентов по-прежнему старше. Имена --sheet* берут и копии в guide-reference.css. */
+:where(.gr-page:not(.tt-page), .gd-page) .pp-paper {
+  --sheet: oklch(0.915 0.03 var(--h)); --sheet-hover: oklch(0.895 0.04 var(--h));
+  background: var(--sheet); --strokes-edge: var(--sheet);
+}
 .pp-square {
   display: flex; flex-direction: column; gap: 8px; min-height: 232px; box-sizing: border-box;
   padding: 22px 20px 18px; border: 0; text-align: left; cursor: pointer; font-family: var(--sans);
   transition: background .12s, transform var(--dur-press) var(--ease-out);
 }
-@media (hover: hover) and (pointer: fine) { .pp-square:hover { background: oklch(0.895 0.04 var(--h)); } }
+@media (hover: hover) and (pointer: fine) { .pp-square:hover { background: var(--paper-sunk); } }
 .pp-square .pp-art { margin-top: auto; align-self: flex-start; }
 .pp-square-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 10px; }
 .pp-arrow { font-size: 1.375rem; line-height: 1; color: var(--accent); }
@@ -71,20 +78,19 @@
    и без кромки сливались. Полупрозрачный PAPER.hollow темнел там, где полоски сходятся, и читался серым
    (ревью g1); тень-вырезку (SignScene) пустое место не отбрасывает. */
 :root { --strokes-edge: var(--bg); }
-.pp-paper { --strokes-edge: oklch(0.915 0.03 var(--h)); }
+.pp-paper { --strokes-edge: var(--paper-tint); }
 /* Полоски-оценки на белом листе сцены дня (SceneCheckIn values: праздник, «Карточка недели») — кромка цветом
    этого листа (INK.sheet), а не бумаги вокруг сцены: персик праздника и фон карточки давали на белом цветное
    кольцо (ревью g2 r6). Сверка с INK.sheet — ValueStrokes.test.tsx. */
 .pp-strokes-sheet { --strokes-edge: var(--surface); }
-/* «3 · Яркий»: в кабинете клиента и «Обзоре» клиента плитки — тихая заливка без рамки и тени-вырезки
-   («Справочник» остаётся цветным). :where держит вес правила равным .страница .pp-paper. */
-:is(.tt-page, .tk-ov, .main:where(:not(.main--cabinet))) .pp-paper, .pp-paper:is(.ty-card, .mm2-sheet) { background: var(--paper-tint); --strokes-edge: var(--paper-tint); border: 0; box-shadow: none; }
+/* «3 · Яркий»: в кабинете клиента и «Обзоре» клиента плитки крупнее скруглены и с полем 28.
+   :where держит вес правила равным .страница .pp-paper. */
 :is(.tt-page, .tk-ov, .main:where(:not(.main--cabinet))) .pp-paper:not(.cpf-pill, .sd-chain-chip, .tcp-chip, .offline-banner) { border-radius: var(--r-24); }
 .main:not(.main--cabinet) .pp-paper .scn-sign > .pp-art:first-child { visibility: hidden; }
 .main:not(.main--cabinet) .pp-paper:is(.pp-square, .cs-banner, .jr-hero, .sm-where, .ty-card, .cpf-therapist):not(.ct-tile) { padding: 28px; }
 .tt-page .gr-row.gr-row--paper, .tt-page .gr-list .gr-rows > .gr-row.gr-row--paper { background: var(--paper-tint); border: 0; border-radius: var(--r-24); }
 @media (hover: hover) and (pointer: fine) {
-  :is(.tt-page, .tk-ov, .main:where(:not(.main--cabinet))) .pp-paper.pp-square:hover, .tt-page .gr-list .gr-rows > .gr-row.gr-row--paper:hover { background: var(--paper-sunk); }
+  .tt-page .gr-list .gr-rows > .gr-row.gr-row--paper:hover { background: var(--paper-sunk); }
 }
 .tt-page .gr-list .gr-rows > .gr-row.gr-row--paper.tc-tile:has(.tc-alert) { background: color-mix(in srgb, var(--accent-red) 10%, var(--bg)); }
 /* «Схемы» и «Карты» кабинета: цвет домена и типа карты — только в круге знака. */

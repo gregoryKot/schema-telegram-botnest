@@ -51,7 +51,7 @@
   display: flex; align-items: center; gap: 16px; width: 100%; box-sizing: border-box; padding: 16px 16px 16px 22px;
   border: 0; text-align: left; cursor: pointer; font: inherit; color: var(--text); transition: background .12s;
 }
-@media (hover: hover) and (pointer: fine) { .ss-checkin-cta:hover, .ss-checkin-btn:hover { background: oklch(0.895 0.04 var(--h)); } }
+@media (hover: hover) and (pointer: fine) { .ss-checkin-cta:hover, .ss-checkin-btn:hover { background: var(--paper-sunk); } }
 .ss-checkin-eyebrow { color: var(--text-sub); }
 .ss-checkin-title { font-family: var(--serif); font-size: 1.375rem; line-height: 1.2; color: var(--text); }
 .ss-checkin-sign { display: flex; flex: none; width: 92px; }
@@ -59,13 +59,13 @@
 /* Группа режимов — SignGroup (sheet-schemas.css, sg-*): лист и белый список общие с «Паттернами». */
 .ss-mode { container: ss-mode / inline-size; }
 .ss-mode + .ss-mode { border-top: 1px solid var(--sg-rule); }
-.ss-mode.is-open { background: oklch(0.975 0.01 var(--h)); }
+.ss-mode.is-open { background: var(--paper-tint); }
 .ss-mode-head {
   display: flex; align-items: center; gap: 12px; width: 100%; min-height: 56px; box-sizing: border-box;
   padding: 10px 16px; border: 0; background: none; text-align: left; cursor: pointer; font: inherit; color: var(--text);
 }
 .ss-mode-head:focus-visible { outline-offset: -2px; }
-@media (hover: hover) and (pointer: fine) { .ss-mode-head:hover { background: oklch(0.96 0.015 var(--h)); } }
+@media (hover: hover) and (pointer: fine) { .ss-mode-head:hover { background: var(--paper-sunk); } }
 .ss-mode-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
 .ss-mode-name { font-family: var(--serif); font-size: 1.0625rem; line-height: 1.25; color: var(--text); overflow-wrap: anywhere; }
 /* Без переноса по слогам (ревью g5 r2: на 390 «Импульсивный / Недисциплинированный Ребёнок» рвался внутри слова, а
@@ -117,7 +117,7 @@
 .ss-progress > span { display: block; height: 100%; background: var(--accent); border-radius: 3px; transition: width .25s ease; }
 .ss-test-body { flex: 1; min-height: 0; overflow-y: auto; padding: 20px clamp(16px, 4vw, 32px) 24px; }
 .ss-test-col { max-width: 760px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
-.ss-q { padding: 32px 32px 36px; display: flex; flex-direction: column; gap: 14px; box-shadow: 0 0 0 1px var(--panel-line); }
+.ss-q { padding: 32px 32px 36px; display: flex; flex-direction: column; gap: 14px; }
 /* Вопрос в 1–4 строки — balance: pretty в Chromium оставлял одно слово в последней строке (ревью g5 r5, 768). */
 .ss-q-text { margin: 0; font-family: var(--serif); font-size: 1.625rem; line-height: 1.35; letter-spacing: -.01em; color: var(--text); text-wrap: balance; }
 .ss-scale { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; }
@@ -179,7 +179,7 @@
 .ss-bar-fill { display: block; height: 100%; border-radius: var(--r-4); background: var(--need-ink); }
 .ss-res-meta { font-size: 0.75rem; color: var(--text-sub); }
 .ss-res-desc { font-size: 0.875rem; line-height: 1.55; color: var(--text-sub); }
-.ss-res-tip { padding: 10px 14px; border-radius: var(--r-12); background: oklch(0.965 0.014 var(--h)); font-size: 0.875rem; line-height: 1.5; color: var(--text); }
+.ss-res-tip { padding: 10px 14px; border-radius: var(--r-12); background: var(--surface); font-size: 0.875rem; line-height: 1.5; color: var(--text); }
 .ss-res-hint { display: flex; align-items: center; gap: 8px; padding: 8px 12px; border-radius: var(--r-12); font-size: 0.8125rem; line-height: 1.4; color: var(--text); }
 .ss-res-hint-sign { display: inline-flex; flex: none; }
 .ss-res-link { display: flex; align-items: center; justify-content: space-between; min-height: 44px; cursor: pointer; }
@@ -228,7 +228,7 @@
 }
 @media (max-width: 767px), (pointer: coarse) and (max-height: 500px) {
   .ss-test { padding-top: var(--safe-top); } /* статус-бар установленного приложения (#902) */
-  .ss-q { padding: 22px 20px 24px; box-shadow: 0 0 0 1px var(--panel-line); }
+  .ss-q { padding: 22px 20px 24px; }
   .ss-q-text { font-size: 1.375rem; }
   .ss-scale { grid-template-columns: 1fr; }
   .ss-scale-btn { flex-direction: row; min-height: 56px; justify-content: flex-start; padding: 8px 16px; gap: 14px; }

@@ -5,7 +5,7 @@
 @import './task-row.css';
 /* Редизайн b14 (docs/archive/APP_2026-11.md): герой дыхания, квадраты бумаги быстрых практик,
    кризисная полоса, бенто библиотеки. Белые ds-card остались у плотных строк (задания, цели,
-   каталоги); цвет — бумага oklch(0.915 0.03 var(--h)), мелкий текст на ней — --text-sub. */
+   каталоги); плитки — тихий лист .pp-paper, мелкий текст на нём — --text-sub. */
 .cp-page { max-width: 1100px; }
 .cp-open-card { display: contents; } /* обёртка не участвует в flex-gap .cp-block (телефон как в main) */
 .cp-block { display: flex; flex-direction: column; gap: 14px; scroll-margin-top: 16px; }
@@ -59,7 +59,7 @@
   text-align: left; cursor: pointer; font-family: var(--sans); transition: background .12s, transform var(--dur-press) var(--ease-out);
 }
 .pp-paper.cp-ex { border-radius: var(--r-16); } /* на два класса: .pp-paper (20px) не зависит от порядка чанков */
-@media (hover: hover) and (pointer: fine) { .cp-ex:hover { background: oklch(0.895 0.04 var(--h)); } }
+@media (hover: hover) and (pointer: fine) { .cp-ex:hover { background: var(--paper-sunk); } }
 .cp-ex-art { grid-area: art; display: block; width: 104px; margin: 0 0 8px -8px; }
 .cp-ex-art .scn-sign { width: 100%; }
 .cp-ex-time { grid-area: time; justify-self: end; font-size: 0.8125rem; font-weight: 600; color: var(--text-sub); white-space: nowrap; }
@@ -122,7 +122,7 @@
   min-height: 0; padding: 14px 14px 12px 16px; border-radius: var(--r-16); row-gap: 4px;
   grid-template-areas: "art art" "title title" "time time" "desc desc" "foot foot"; grid-template-rows: auto auto auto auto 1fr;
 }
-@media (hover: hover) and (pointer: fine) { .cp-page--phone .cp-ex:hover { background: oklch(0.915 0.03 var(--h)); } }
+@media (hover: hover) and (pointer: fine) { .cp-page--phone .cp-ex:hover { background: var(--paper-tint); } }
 .cp-page--phone .cp-ex-art { width: 78px; margin: -2px 0 6px -6px; }
 .cp-page--phone .cp-ex-title { font-size: 1.1875rem; line-height: 1.15; }
 .cp-page--phone .cp-ex-time { justify-self: start; font-size: 0.8125rem; }

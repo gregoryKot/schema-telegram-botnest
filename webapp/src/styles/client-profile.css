@@ -182,7 +182,7 @@
 
 /* Карточка «Терапевт» (b24): лист неба (ENTITY_LOOK.therapist), шапка — буква, имя, знак Talk один раз;
    ниже колонкой — билет сессии (SessionTicket, client-booking.css), кнопка записи, строка «Схема случая». */
-.cpf-therapist { --h: 240; --cbk-cut: oklch(0.915 0.03 var(--h)); display: flex; flex-direction: column; gap: 16px; align-items: stretch; border-radius: var(--r-16); padding: 20px 22px; }
+.cpf-therapist { --h: 240; --cbk-cut: var(--paper-tint); display: flex; flex-direction: column; gap: 16px; align-items: stretch; border-radius: var(--r-16); padding: 20px 22px; }
 .cpf-therapist-head { display: flex; align-items: center; gap: 14px; }
 .cpf-therapist-ava { width: 48px; height: 48px; font-size: 1.25rem; }
 .cpf-therapist-body { flex: 1; min-width: 0; }

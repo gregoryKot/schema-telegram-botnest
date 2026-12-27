@@ -127,7 +127,7 @@ h1.pa-sheet-title { font-size: 2rem; }
   .pa-spread-side .pa-sheet--compact .pa-sheet-title { font-size: 1.75rem; }
   .pa-spread-side .pa-sheet--compact .pa-sheet-art { width: 120px; }
   .pa-spread-side .pa-sheet--compact[data-sign] > .pa-sheet-art { margin-left: -13px; }
-  .pa-spread-side .pp-paper.pa-sheet--white { background: oklch(0.915 0.03 var(--h)); --strokes-edge: oklch(0.915 0.03 var(--h)); box-shadow: none; }
+  .pa-spread-side .pp-paper.pa-sheet--white { background: var(--sheet, var(--paper-tint)); --strokes-edge: var(--sheet, var(--paper-tint)); box-shadow: none; }
 }
 
 /* ── Лист «готово» (DoneSheet) ───────────────────────────────────────────── */
