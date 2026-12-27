@@ -11,7 +11,7 @@
 :is(.sk-priv, .am-root) .scn :is(.scn-sheet, .scn-patch) { fill: var(--accent-soft); }
 :is(.sk-priv, .am-root) .scn :is(.scn-sheet-under, .scn-patch-under, .scn-shade) { display: none; }
 /* У окна нет оттенка --h: слой тени под знаком рисовался чёрным. */
-.pa-sheet--window .scn-sign > .pp-art:first-child { visibility: hidden; }
+:is(.pa-sheet--window, .cpf-ach-detail) .scn-sign > .pp-art:first-child { visibility: hidden; }
 /* Сбой — один знак: «!» вторым цветом в полную силу (знак рисует CSS — в текст плашки он не попадает). */
 .pa-alert-sign.is-error {
   opacity: 1; width: 24px; height: 24px; border-radius: 50%; align-items: center; justify-content: center;

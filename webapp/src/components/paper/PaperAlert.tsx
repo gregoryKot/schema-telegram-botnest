@@ -22,7 +22,7 @@ export interface PaperAlertProps {
 }
 
 export function PaperAlert({ title, text, sign, onRetry, retryLabel = 'Повторить', retrying, role = 'alert', className }: PaperAlertProps) {
-  // Cup бледным на плитке не виден — вариант мотива с плашкой, в полную силу и по ширине чашки.
+  // Cup бледным на плитке не виден — в полную силу и по ширине чашки.
   const solid = sign === 'cup';
   return (
     <div className={className ? `nt-tile pa-alert ${className}` : 'nt-tile pa-alert'} role={role}>
@@ -30,7 +30,7 @@ export function PaperAlert({ title, text, sign, onRetry, retryLabel = 'Повт�
         <span className="pa-alert-sign is-error" aria-hidden="true" />
       ) : sign && (
         <span className={solid ? 'pa-alert-sign is-solid' : 'pa-alert-sign'} aria-hidden="true">
-          <SignArt sign={sign} size="row" plate={solid ? 'surface' : undefined} />
+          <SignArt sign={sign} size="row" />
         </span>
       )}
       <div className="pa-alert-body">

@@ -245,7 +245,7 @@
 .mm2-step.is-click { cursor: pointer; }
 @media (hover: hover) and (pointer: fine) { .mm2-step.is-click:hover { background: color-mix(in srgb, var(--paper-tint) 60%, var(--surface)); } }
 .mm2-step-n { flex-shrink: 0; width: 20px; height: 20px; margin-top: 1px; border-radius: 50%; font-size: 0.65625rem; font-weight: 700; display: flex; align-items: center; justify-content: center; background: var(--paper-sunk); color: var(--text-faint); }
-.mm2-step-n.is-done { --h: 135; background: oklch(0.915 0.03 var(--h)); color: var(--ok); } /* шаг сделан — листок шалфея с галочкой */
+.mm2-step-n.is-done { background: var(--accent-soft); color: var(--accent); }
 .mm2-step-n.is-click { background: var(--paper-tint); color: var(--accent); }
 .mm2-step-t { display: block; font-size: 0.8125rem; font-weight: 600; color: var(--text-sub); }
 .mm2-step-t.is-done { color: var(--text); }
@@ -253,7 +253,7 @@
 .mm2-alerts { margin-top: 10px; display: flex; flex-direction: column; gap: 6px; }
 .mm2-alert { display: flex; gap: 7px; font-size: 0.75rem; line-height: 1.4; color: var(--text); padding: 7px 9px; border-radius: var(--r-10); background: var(--field-bg); }
 .mm2-alert b { flex-shrink: 0; color: var(--accent); }
-.mm2-alert.is-warn b { color: var(--art-coral); }
+.mm2-alert.is-warn { font-weight: 600; }
 .mm2-tips-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 7px; }
 .mm2-tips-head button { width: 32px; height: 32px; margin: -8px -6px -8px 0; border: none; background: none; color: var(--text-faint); font-size: 0.875rem; cursor: pointer; }
 .mm2-tip-row { display: flex; gap: 8px; font-size: 0.75rem; line-height: 1.4; color: var(--text-sub); margin-bottom: 8px; }
