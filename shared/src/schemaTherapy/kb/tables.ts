@@ -194,14 +194,6 @@ export const KB_SCAN_IGNORE: readonly KbIgnore[] = [
     ),
   },
   {
-    file: 'webapp/src/components/art/couplesTechniqueSign.ts',
-    why: PART('TECHNIQUE_SIGN (art/techniqueSigns.ts)'),
-  },
-  {
-    file: 'webapp/src/components/art/kelloggTechniqueSign.ts',
-    why: PART('TECHNIQUE_SIGN (art/techniqueSigns.ts)'),
-  },
-  {
     file: 'shared/src/therapy/sessionWork/techniqueWorkKellogg.ts',
     why: PART('TECHNIQUE_WORK (sessionWork/techniqueWork.ts)'),
   },
