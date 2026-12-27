@@ -14,6 +14,7 @@ const base: ConceptGraphMetrics = {
   fullOpens30: 0,
   fullPrints30: 0,
   fullCopies30: 0,
+  fullExamples30: 0,
   syncToMap30: 0,
   syncFromMap30: 0,
   needsRated30: 0,
@@ -122,12 +123,15 @@ describe('formatConceptGraphMetrics', () => {
       ...base,
       fullPrints30: 4,
       fullCopies30: 5,
+      fullExamples30: 6,
     });
     expect(text).not.toContain('Пока никто');
     expect(text).toContain('Печатали весь случай 4 раз');
     expect(text).toContain('Копировали весь случай текстом 5 раз');
+    expect(text).toContain('Открывали пример заполнения 6 раз');
     const empty = formatConceptGraphMetrics({ ...base });
     expect(empty).not.toContain('весь случай');
+    expect(empty).not.toContain('пример заполнения');
   });
 
   it('пустая БД не упоминает «Главное»', () => {

@@ -17,19 +17,19 @@ export interface ConceptTabHeadProps {
   /** Открыть сверку с YSQ или историю версий (панель под вкладкой). */
   onExtra: (k: ConceptExtra) => void;
   /** Открыть схему случая поверх вкладки. */
-  onSchema: () => void;
+  onSchema: () => void; empty: boolean;
 }
 
-export function ConceptTabHead({ detail, onExtra, onSchema }: ConceptTabHeadProps) {
+export function ConceptTabHead({ detail, empty, onExtra, onSchema }: ConceptTabHeadProps) {
   const { saveStatus, savedAt, retrySave, conceptError, exportCopied, exportEmpty, handleExport, selectedClient } = detail;
-  const share = useClientConceptShare(detail);
+  const live = useClientConceptShare(detail);
+  const share = empty && !live?.shared ? null : live; // пустое показывать нечего, показанное можно скрыть
   const [brief, setBrief] = useState(false);
   // Пока идёт «Показ экрана», имени в строке статуса нет.
   const named = !useScreenShare() && selectedClient;
   const who = named ? clientDisplayName(selectedClient) : 'Клиент';
   const openBrief = () => {
-    api.trackEvent(CONCEPT_BRIEF_OPEN_EVENT);
-    setBrief(true);
+    api.trackEvent(CONCEPT_BRIEF_OPEN_EVENT); setBrief(true);
   };
   return (
     <>
