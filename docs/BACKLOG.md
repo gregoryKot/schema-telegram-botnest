@@ -307,6 +307,7 @@
 
 ## Сделано
 - ✅ **Справочник: файлы-продолжения записей и реестров слиты** — каждая запись `guide/concerns/*` и каждый реестр техник по книгам (`guide/techniqueIds`, `webapp/src/components/art/techniqueSigns.ts`, `src/therapy/session-work-technique-keys.ts`, `shared/src/theme/techniqueSignKeys.ts`) — один файл; дамп строителя до и после совпал. PR: #2748–#2766 (поезда #2764, #2767, #2770, #2771); пути в `docs/guide-sources/*.md` обновлены. Спутник `simpsonConcernsWrap.ts` с `??` остался: логика.
+- ✅ **«Полная концептуализация»: объяснения и пример заполнения** — у главы «зачем она», у каждого вопроса строка «как отвечать» и раскрываемое «Зачем и пример», у шкал расшифровка отметок, вымышленный сквозной случай целиком по ссылке «Пример заполнения» (`webapp/src/components/therapist/fullConcept/help/`); в запись, «Весь случай», печать и текст пример не попадает (`fcHelp.test.ts`, `FullConceptHelp.test.tsx`).
 - ✅ **Справочник: мужской род в реплике Критика** — `chairworkStevens9.ts:3` переписана нейтрально (сверка волны 3 Стивенс–Рёдигер, ветка `claude/verify-stevens`)
 - ✅ **«Справочник»: над `h1` — `ds-eyebrow`** — `webapp/src/sections/TherapistGuideSection.tsx`, как у героев других страниц.
 - ✅ **«Из справочника» в схеме случая: длинная заметка без пробелов** — `overflow-wrap: anywhere` у `.gd-marks-item > .gd-min`; снимок с 1000 знаков: на 393 строка была 10640px при колонке 305px, стала 305px.

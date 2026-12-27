@@ -1,4 +1,4 @@
-// Оглавление: главы с тем, сколько отвечено. На телефоне это первый экран.
+// Оглавление: главы с тем, сколько отвечено; у открытой главы — зачем она. На телефоне это первый экран.
 import { SignArt } from '../../art/SignArt';
 import { chapterProgress } from './fcModel';
 import type { FcChapter } from './fcChapters';
@@ -28,6 +28,7 @@ export function FcToc({ chapters, questions, doc, currentChapter, onOpen }: Prop
             </span>
             {full ? <span className="fc-toc-count" role="img" aria-label="всё отвечено">✓</span>
               : done > 0 && <span className="fc-toc-count">{done} из {total}</span>}
+            {c.id === currentChapter && <span className="ds-sub fc-toc-about">{c.about}</span>}
           </button>
         );
       })}

@@ -1,6 +1,11 @@
 // Вопрос «Полной концептуализации» — данные, а не разметка: блоки с чтением и записью
 // в документ; прогресс главы и «отвечено» считаются из блоков (fcModel.ts).
 import type { FcChapterKey, FcGoal, FullConceptDoc } from '../../../../../shared/src/therapy/fullConcept/types';
+import type { FcHelpKey } from './help/fcHelpTypes';
+import type { FcMarks } from './help/fcMarks';
+import type { FcAbout, FcTab } from './fcTypesNav';
+
+export type { FcAbout, FcTab };
 
 export type Doc = FullConceptDoc;
 export interface FcSuggestion {
@@ -35,7 +40,8 @@ export type FcBlock =
     kind: 'scale';
     label: string;
     options: FcOption<number>[];
-    ends?: [string, string];
+    /** Что значат отметки. */
+    marks: FcMarks;
     unknown?: FcOption<number>;
     /** Сведения рядом со шкалой (другая шкала, не подставляются). */
     facts?: string[];
@@ -74,27 +80,14 @@ export interface FcStep {
   note?: { text: string; to: string; link: string };
 }
 
-export interface FcTab {
-  to: string;
-  label: string;
-  current: boolean;
-  /** «+ …» — ссылкой; create добавляет запись перед переходом. */
-  add?: boolean;
-  create?: (d: Doc) => Doc;
-}
-
-export interface FcAbout {
-  kind: 'schema' | 'mode';
-  id: string;
-}
-
 export interface FcQuestion {
   id: string;
   chapter: FcChapterKey;
   /** Подраздел главы: сегменты прогресса и надзаголовок считаются по нему. */
   group?: string;
   title: string;
-  hint?: string;
+  /** Объяснение и пример: help/fcHelp.ts, help/fcExample.ts. */
+  help: FcHelpKey;
   /** Про какую схему или режим вопрос — кнопка «В справочнике». */
   about?: FcAbout;
   /** Соседние вопросы плашками над заголовком. */
