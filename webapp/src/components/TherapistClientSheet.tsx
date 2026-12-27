@@ -69,7 +69,7 @@ export function TherapistClientSheet({ view, openClientRef, onViewChange, onOpen
       reportClientError({ message: 'therapy clients load failed', section: 'therapist.clients', error: e });
     }).finally(() => setLoading(false));
   };
-  useEffect(() => { loadRoster(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  const retryRoster = () => { setLoading(true); loadRoster(); }; useEffect(() => { loadRoster(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   // ─── Sync sidebar when clients list changes (e.g. after adding a client) ──────
   useEffect(() => {
@@ -123,7 +123,7 @@ export function TherapistClientSheet({ view, openClientRef, onViewChange, onOpen
           animKey={animKey}
           clients={clients}
           loading={loading}
-          loadFailed={loadFailed} onRetry={() => { setLoading(true); loadRoster(); }}
+          loadFailed={loadFailed} onRetry={retryRoster}
           searchQuery={searchQuery} setSearchQuery={setSearchQuery}
           filterStatus={filterStatus} setFilterStatus={setFilterStatus}
           openClient={detail.openClient}
@@ -132,7 +132,7 @@ export function TherapistClientSheet({ view, openClientRef, onViewChange, onOpen
       )}
 
       {/* ── CLIENT VIEW ────────────────────────────────────────────────────────── */}
-      {view === 'client' && cardState !== 'card' && <ClientCardFallback state={cardState} onBack={() => switchView('list')} />}
+      {view === 'client' && cardState !== 'card' && <ClientCardFallback state={cardState} onRetry={retryRoster} onBack={() => switchView('list')} />}
       {view === 'client' && cardState === 'card' && selectedClient && (
         <div className="therapist-scroll therapist-scroll--client" key={`client-${animKey}`}>
           <ClientHeader selectedClient={selectedClient} detail={detail} switchView={switchView} />

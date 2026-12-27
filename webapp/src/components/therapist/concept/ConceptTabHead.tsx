@@ -18,11 +18,14 @@ export interface ConceptTabHeadProps {
   onExtra: (k: ConceptExtra) => void;
   /** Открыть схему случая поверх вкладки. */
   onSchema: () => void;
+  empty: boolean;
 }
 
-export function ConceptTabHead({ detail, onExtra, onSchema }: ConceptTabHeadProps) {
+export function ConceptTabHead({ detail, empty, onExtra, onSchema }: ConceptTabHeadProps) {
   const { saveStatus, savedAt, retrySave, conceptError, exportCopied, exportEmpty, handleExport, selectedClient } = detail;
-  const share = useClientConceptShare(detail);
+  const live = useClientConceptShare(detail);
+  // Пустое показывать нечего; уже показанное — можно скрыть и пустым.
+  const share = empty && !live?.shared ? null : live;
   const [brief, setBrief] = useState(false);
   // Пока идёт «Показ экрана», имени в строке статуса нет.
   const named = !useScreenShare() && selectedClient;

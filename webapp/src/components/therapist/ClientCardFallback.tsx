@@ -10,9 +10,10 @@ import '../../styles/therapist-card.css';
 interface Props {
   state: Exclude<ClientCardState, 'card'>;
   onBack: () => void;
+  onRetry: () => void;
 }
 
-export function ClientCardFallback({ state, onBack }: Props) {
+export function ClientCardFallback({ state, onBack, onRetry }: Props) {
   const tr = useTr();
   if (state === 'loading') {
     return (
@@ -31,9 +32,10 @@ export function ClientCardFallback({ state, onBack }: Props) {
         className="tk-outcome"
         title={failed ? 'Карточка не открылась' : 'Клиент не найден'}
         lead={failed
-          ? tr('Не удалось загрузить карточку клиента. Проверь соединение и обнови страницу', 'Не удалось загрузить карточку клиента. Проверьте соединение и обновите страницу')
+          ? tr('Не удалось загрузить карточку клиента. Проверь соединение и попробуй ещё раз', 'Не удалось загрузить карточку клиента. Проверьте соединение и попробуйте ещё раз')
           : 'Карточку удалили, или ссылка ведёт не в этот кабинет.'}
-        action={{ label: 'К списку клиентов', onClick: onBack }}
+        action={failed ? { label: 'Повторить', onClick: onRetry } : { label: 'К списку клиентов', onClick: onBack }}
+        link={failed ? { label: 'К списку клиентов', onClick: onBack } : undefined}
       />
     </div>
   );

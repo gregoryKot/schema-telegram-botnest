@@ -81,7 +81,8 @@ export function useDialogA11y(opts: LayerOpts = {}): DialogA11yProps {
       container.parentElement?.closest<HTMLElement>('[role="dialog"]');
     const first = focusableIn(container)[0];
     if (!container.contains(document.activeElement))
-      (first ?? container).focus();
+      // Лист открывается с начала: единственная кнопка внизу длинного текста не прокручивает его к себе.
+      (first ?? container).focus({ preventScroll: true });
 
     function trapTab(e: KeyboardEvent) {
       if (e.key !== 'Tab' || !layer.isTop()) return;
