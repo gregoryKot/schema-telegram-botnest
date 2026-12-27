@@ -7,4 +7,7 @@ export const MOVED_SECTION_RENAMES: Readonly<Record<string, string>> = {
   // Расхождение «Где сидит терапевт» снято: место терапевта — в шагах техники.
   'technique:body_mode_positions/divergences':
     'technique:body_mode_positions/steps',
+  // Расхождение о порядке работы с уходом снято: порядок — в пунктах заметки.
+  'note:avoidant_dropout_prevention/divergences':
+    'note:avoidant_dropout_prevention/points',
 };
