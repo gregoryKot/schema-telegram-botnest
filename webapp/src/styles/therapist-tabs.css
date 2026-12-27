@@ -43,10 +43,6 @@
 }
 
 /* ── YSQ ──────────────────────────────────────────────────────────────── */
-.tb-empty-paper { max-width: 640px; align-items: flex-start; border-top: 0; padding-top: 8px; } /* верхняя линия — двойник линии вкладок */
-.ds-btn.ds-btn--secondary.tb-sent:disabled { color: var(--text-sub); }
-@media (hover: hover) and (pointer: fine) { .ds-btn.ds-btn--secondary.tb-sent:disabled:hover { color: var(--text-sub); } }
-
 /* ── «Что делали» в итогах сессии (#1330) ─────────────────────────────── */
 .sw-block, .sw-item, .sw-picker, .sw-with { display: flex; flex-direction: column; gap: 12px; }
 /* Панель выбора на компьютере — без заливки и рамки: линия сверху, группы — свёртки на линиях, как в справочнике. */

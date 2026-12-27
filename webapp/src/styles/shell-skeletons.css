@@ -67,15 +67,14 @@
 @container (min-width: 640px) { .sks-tt-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @container (min-width: 1080px) { .sks-tt-tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 /* Карточка клиента (CardSkeleton.tsx, r1 L5): шапка — те же поля и высоты, что .tk-head (therapist-card.css):
-   компьютер 104px, телефон 224px; тело — «Обзор» (client-overview.css): запрос и режимы, дорожка, кнопки. */
+   компьютер 118px, телефон 176px; тело — «Обзор» (client-overview.css): запрос и режимы, дорожка, кнопки. */
 .sks-card-top {
-  display: flex; flex-direction: column; gap: 22px; background: var(--paper-tint); border-bottom: 1px solid var(--line);
-  padding: 28px calc(var(--tk-center) + var(--tk-gutter)) 0; padding-right: calc(var(--tk-end) + var(--tk-gutter));
+  display: flex; flex-direction: column; gap: 10px;
+  padding: 20px calc(var(--tk-center) + var(--tk-gutter)) 0; padding-right: calc(var(--tk-end) + var(--tk-gutter));
 }
-.sks-card-back { display: flex; align-items: center; justify-content: space-between; height: 44px; margin-bottom: -8px; }
-.sks-card-head { display: flex; align-items: center; gap: 18px; height: 48px; }
-.sks-card-head > .sks-col { gap: 8px; }
-.sks-tabs { display: flex; align-items: center; gap: 22px; height: 35px; overflow: hidden; }
+.sks-card-head { display: flex; align-items: center; gap: 8px; }
+.sks-card-name { flex: 1; min-width: 0; display: flex; align-items: center; gap: 18px; margin-left: 6px; }
+.sks-tabs { display: flex; align-items: center; gap: 22px; height: 44px; overflow: hidden; }
 .sks-ov {
   display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); align-items: start; gap: 40px;
   margin-left: var(--tk-center); max-width: var(--tk-max); padding: 40px var(--tk-gutter) 64px; box-sizing: border-box;
@@ -101,11 +100,12 @@
 @media (max-width: 767px), (pointer: coarse) and (max-height: 500px) {
   .sks-today-th { gap: 24px; }
   .sks-tt-tile--client { min-height: 64px; padding-block: 10px; }
-  .sks-card-top { padding: 6px 16px 0; gap: 12px; }
-  .sks-card-back { margin-bottom: 0; }
-  .sks-card-head { flex-direction: column; align-items: flex-start; justify-content: center; gap: 10px; height: 104px; }
-  .sks-card-head > .sks-col { flex: none; width: 100%; }
-  .sks-tabs { gap: 20px; height: 44px; }
+  /* Ряд 1 — «←» и действия, ряд 2 — имя со встречей. */
+  .sks-card-top { padding: 8px 16px 0; gap: 8px; }
+  .sks-card-head { flex-wrap: wrap; }
+  .sks-card-name { order: 1; flex: 0 0 100%; flex-direction: column; align-items: flex-start; justify-content: center; gap: 12px; height: 64px; margin-left: 0; }
+  .sks-card-note { margin-left: auto; }
+  .sks-tabs { gap: 20px; }
   .sks-ov { padding: 20px 16px 24px; gap: 16px; margin-left: 0; }
   .sks-ov > .sks-col { gap: 16px; }
   .sks-ov--brief { gap: 24px; padding-top: 16px; }
@@ -119,13 +119,3 @@
 
 /* Нижняя панель телефона в силуэте — та же полоса .mobile-nav, место пункта той же высоты. */
 .sks-mobile-nav-item { flex: 1 1 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; min-height: max(44px, calc(var(--mobile-nav-h) - 8px)); }
-
-/* Компьютер: шапка в одну строку, под ней вкладки — как .tk-head. */
-@media (min-width: 768px) and (min-height: 501px), (min-width: 768px) and (pointer: fine) {
-  .sks-card-top { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 20px; row-gap: 4px; padding-top: 12px; }
-  .sks-card-back { margin-bottom: 0; }
-  .sks-card-back > :last-child, .sks-card-head > .sks-col > :first-child { display: none; }
-  .sks-card-head { height: 44px; }
-  .sks-card-head > .sks-col { flex: 0 0 240px; }
-  .sks-tabs { grid-column: 1 / -1; height: 43px; }
-}

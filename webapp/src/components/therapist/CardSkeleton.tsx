@@ -1,4 +1,4 @@
-// Силуэт карточки клиента по форме экрана (r1, L5): шапка той же высоты, что tk-head (телефон 224, компьютер 104),
+// Силуэт карточки клиента по форме экрана (r1, L5): шапка той же высоты, что tk-head (телефон 176, компьютер 118),
 // и тело вкладки по форме «Обзора». Одна форма на загрузку раздела (ClientCardSkeleton оболочки), списка
 // (ClientCardFallback) и данных вкладки (TherapistClientSheet) — силуэт не меняется третьей формой.
 // Стили — styles/shell-skeletons.css (главный чанк: CSS карточки к силуэту ещё не приехал).
@@ -7,19 +7,19 @@ import { hueStyle } from '../../lib/tone';
 import { Skeleton } from '../Skeleton';
 import { ConceptTabSkeleton } from './ConceptTabSkeleton';
 import '../../styles/shell-skeletons.css';
-
 const Sheet = ({ h, cls, children }: { h: number; cls: string; children: ReactNode }) => (
   <div className={`pp-paper sks-paper sks-sheet ${cls}`} style={hueStyle(h)}><Skeleton width={110} height={11} />{children}</div>
 );
 
-/** Шапка: «← Все клиенты» и «⋯», дата встречи и имя с кнопками, полоса вкладок. */
+/** Шапка: круглая «←», имя со встречей, «+ Заметка» и «⋯», полоса вкладок. */
 export function CardHeadSkeleton() {
   return (
     <div className="sks-card-top">
-      <div className="sks-card-back"><Skeleton width={110} height={13} /><Skeleton width={44} height={44} radius="50%" /></div>
       <div className="sks-card-head">
-        <div className="sks-col"><Skeleton width={120} height={12} /><Skeleton width="44%" height={28} radius={8} /></div>
-        <Skeleton width={104} height={44} radius={12} />
+        <Skeleton width={44} height={44} radius="50%" />
+        <div className="sks-card-name"><Skeleton width={180} height={28} radius={8} /><Skeleton width={120} height={14} /></div>
+        <Skeleton className="sks-card-note" width={120} height={44} radius="var(--r-pill)" />
+        <Skeleton width={44} height={44} radius="50%" />
       </div>
       <div className="sks-tabs">{[56, 64, 72, 112, 60].map((w, i) => <Skeleton key={i} width={w} height={14} />)}</div>
     </div>
