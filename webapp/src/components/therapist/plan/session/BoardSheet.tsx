@@ -35,7 +35,7 @@ export function BoardSheet({ eyebrow, deps, onSheet, candidates, offers, phaseId
   };
   const finished = todo.length === 0 && offers.length === 0 ? done : null;
   const folded = done_.length > 1;
-  const row = (item: PlanItem, big: boolean) => <SessionRow key={item.id} item={item} deps={deps} big={big} onRemove={removeOf(item)} />;
+  const row = (item: PlanItem) => <SessionRow key={item.id} item={item} deps={deps} onRemove={removeOf(item)} />;
   // пока предложений нет, отмеченное живёт в том же списке: галочка не теряет фокус
   const inline = offers.length === 0 && !folded;
   const list = inline ? [...todo, ...done_] : todo;
@@ -43,9 +43,9 @@ export function BoardSheet({ eyebrow, deps, onSheet, candidates, offers, phaseId
   if (!title && todo.length === 0 && (offers.length > 0 || done_.length === 0)) title = 'Что возьмём на сессию?';
   return (
     <SessionSheet eyebrow={eyebrow} title={title} lead={finished?.lead}>
-      {list.length > 0 && <ul className="ps-rows ps-rows--sheet">{list.map((item, n) => row(item, n === 0 && item.status !== 'done'))}</ul>}
+      {list.length > 0 && <ul className="ps-rows">{list.map(row)}</ul>}
       {offers.length > 0 && (
-        <ul className="ps-rows ps-rows--sheet">
+        <ul className="ps-rows">
           {offers.map((pick) => { const e = pickEntry(pick, phaseId, deps); return <PlanListRow key={e.key} entry={e} deps={deps} />; })}
         </ul>
       )}
@@ -54,7 +54,7 @@ export function BoardSheet({ eyebrow, deps, onSheet, candidates, offers, phaseId
           ✓ Сделано: {done_.length}{'\u00a0›'}
         </button>
       )}
-      {done_.length > 0 && !inline && (!folded || showDone) && <ul className="ps-rows ps-rows--sheet">{done_.map((item) => row(item, false))}</ul>}
+      {done_.length > 0 && !inline && (!folded || showDone) && <ul className="ps-rows">{done_.map(row)}</ul>}
       <PhaseAddItem busy={plan.busyId !== null} onAdd={(text) => plan.addToPhase(phaseId, 'custom', text, 'active')} />
     </SessionSheet>
   );
