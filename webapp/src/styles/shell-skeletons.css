@@ -90,7 +90,7 @@
 .sks-brief-now { min-height: 142px; }
 .sks-brief-more { display: flex; flex-wrap: wrap; gap: 8px 10px; }
 /* Лист вкладки без обводки (заметки, задания) — белый. */
-.sks-leaf { border-radius: var(--r-16); background: var(--surface); }
+.sks-leaf { display: flex; flex-direction: column; gap: 12px; box-sizing: border-box; padding: 20px; border-radius: var(--r-16); background: var(--surface); }
 /* «Концептуализация» (ConceptTabSkeleton): форма «Бланка случая» — строка статуса и колонки разделов (сетка — .tcp-blank--case). */
 .sks-ov--concept { max-width: var(--tk-max); }
 .sks-tcp-line { display: flex; align-items: center; gap: 16px; min-height: 52px; }

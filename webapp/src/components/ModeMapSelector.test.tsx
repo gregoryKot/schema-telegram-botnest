@@ -274,6 +274,7 @@ describe('ModeMapSelector — переименование и удаление �
     fireEvent.click(screen.getByRole('menuitem', { name: 'Удалить карту' }));
     const dialog = screen.getByRole('dialog');
     expect(dialog.getAttribute('aria-modal')).toBe('true');
+    expect(within(dialog).getByText(/«Карта А» исчезнет насовсем/)).toBeTruthy();
     expect(deleteModeMap).not.toHaveBeenCalled();
     fireEvent.click(within(dialog).getByText('Удалить'));
     expect(deleteModeMap).toHaveBeenCalledWith(1);

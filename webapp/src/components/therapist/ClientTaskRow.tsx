@@ -11,7 +11,7 @@ import { useSheetDownload } from '../../worksheets/useSheetDownload';
 import { isOpenStatus, taskStatus } from './taskModel';
 import { taskDueLabel } from './tasksTabModel';
 import { TaskArt } from './TabTitle';
-import { TaskTitleText } from './TaskTitleText';
+import { FoldedTaskTitle } from './FoldedTaskTitle';
 
 interface Props {
   task: UserTask;
@@ -53,8 +53,8 @@ export function ClientTaskRow({ task: t, today, planItem, onOpenPlan, busy = fal
   return (
     <BlankRow className={focus ? 'tb-task--focus' : undefined}
       lead={<BlankChip hue={ENTITY_LOOK.task.hue}><TaskArt task={t} pending={status !== 'done'} /></BlankChip>}
-      title={<TaskTitleText task={t} />} sub={sub || undefined}
-      right={taskDueLabel(t, status, today)} att={status === 'overdue'} done={!isOpenStatus(status)} actions={actions || undefined}
+      title={<FoldedTaskTitle task={t} />} sub={sub || undefined}
+      right={taskDueLabel(t, status, today)?.replace(/(\d) (?=\p{L})/gu, '$1\u00a0')} att={status === 'overdue'} done={!isOpenStatus(status)} actions={actions || undefined}
     />
   );
 }
