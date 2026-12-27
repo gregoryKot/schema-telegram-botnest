@@ -17,7 +17,7 @@ export function FormerClientCard({ client, onClose }: { client: FormerClient; on
   const { data, retry } = useFormerClientData(client.urlCode);
   return (
     <BottomSheetShell goBack={goBack} zIndex={310} label={formerName(client)}>
-      <EntitySheet look="case" surface="window" title={formerName(client)} sub={endedLabel(client.endedAt)} compact />
+      <EntitySheet look="case" surface="tile" title={formerName(client)} sub={endedLabel(client.endedAt)} compact />
       <p className="fc-note">{tr(
         'Клиент отключился. Твои записи сохранены и видны только тебе; данных самого клиента здесь нет.',
         'Клиент отключился. Ваши записи сохранены и видны только вам; данных самого клиента здесь нет.',
