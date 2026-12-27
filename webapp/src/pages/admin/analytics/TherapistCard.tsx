@@ -30,7 +30,7 @@ export function TherapistCard({ row, now, days }: { row: AdminTherapistRow; now:
         Заходов: {row.activeDays} из {daysWord(days)}. Клиенты: {c.active} действующих, {c.pending} ждут ответа, {c.ended} завершённых, {c.virtual} без приложения.
       </div>
       {row.total === 0 ? (
-        <div style={{ ...sub, fontStyle: 'italic' }}>За период действий нет</div>
+        <div style={sub}>За период действий нет</div>
       ) : (
         <>
           <MiniBars values={row.daily} />
