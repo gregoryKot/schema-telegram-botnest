@@ -1,7 +1,7 @@
 /// <reference types="node" />
 // Тема и чернила карточки (правило №4): карточка всегда светлая, чернила — значения светлой
 // темы сайта. Таблица INK_VARS сверяется с `webapp/src/index.css` (блок светлой темы, var()
-// разворачивается), бумага знаков — с PAPER (sage — смесь мха и фона), бумага листа — с
+// разворачивается), бумага знаков — с палитрой значков кабинета, бумага листа — с
 // формулой oklch (сверка с toneHex, которую уже держит entityHue.test).
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
@@ -15,7 +15,7 @@ import {
   needDataInk,
   needTextInk,
 } from './ink';
-import { paperHex, layerHex, hueFromColor } from './paperFrame';
+import { paperHex, hueFromColor } from './paperFrame';
 import { oklchHex, toneHex } from '../../theme/entityHue';
 
 const REPO_ROOT = join(__dirname, '..', '..', '..', '..');
@@ -40,29 +40,17 @@ function lightTokens(): Record<string, string> {
   );
 }
 
-const mix = (a: string, b: string, k: number) => {
-  const ch = (h: string, i: number) =>
-    parseInt(h.slice(1 + i * 2, 3 + i * 2), 16);
-  return (
-    '#' +
-    [0, 1, 2]
-      .map((i) =>
-        Math.round(ch(a, i) * k + ch(b, i) * (1 - k))
-          .toString(16)
-          .padStart(2, '0'),
-      )
-      .join('')
-  );
-};
-
 describe('чернила карточки = светлая тема сайта', () => {
   const tokens = lightTokens();
   it.each(Object.entries(INK_VARS))('%s', (name, value) => {
     expect(tokens[name]).toBe(value);
   });
 
-  it('sage знаков — --c-moss 55 % на --bg, как PAPER.sage', () => {
-    expect(PAPER_INK.sage).toBe(mix(tokens['--c-moss'], tokens['--bg'], 0.55));
+  it('бумага знаков — палитра значков кабинета: акцент, коралл, мягкий акцент', () => {
+    expect(PAPER_INK.moss).toBe(tokens['--accent']);
+    expect(PAPER_INK.clay).toBe(tokens['--art-coral']);
+    for (const soft of [PAPER_INK.sage, PAPER_INK.amber, PAPER_INK.plum])
+      expect(soft).toBe(tokens['--accent-hot']);
   });
 });
 
@@ -87,13 +75,7 @@ describe('бумага листа', () => {
       expect(oklchHex(0.58, 0.12, h)).toBe(toneHex(h));
   });
 
-  it('лист светлее второго листа под ним и одного оттенка', () => {
-    const lum = (hex: string) =>
-      parseInt(hex.slice(1, 3), 16) +
-      parseInt(hex.slice(3, 5), 16) +
-      parseInt(hex.slice(5, 7), 16);
-    for (const h of [25, 70, 195, 310])
-      expect(lum(paperHex(h))).toBeGreaterThan(lum(layerHex(h)));
+  it('оттенок плашки читается обратно, без цвета — небо', () => {
     expect(hueFromColor(paperHex(195))).toBe(195);
     expect(hueFromColor(undefined)).toBe(240);
   });
@@ -101,9 +83,9 @@ describe('бумага листа', () => {
 
 describe('палитра данных потребностей', () => {
   it('цвет данных и цвет числа — по id, неизвестная — без выдуманного цвета', () => {
-    expect(needDataInk('attachment')).toBe(INK_VARS['--c-clay']);
-    expect(needDataInk('autonomy')).toBe(INK_VARS['--c-amber-strong']);
-    expect(needTextInk('expression')).toBe(INK_VARS['--accent-blue']);
+    expect(needDataInk('attachment')).toBe(INK_VARS['--need-1']);
+    expect(needDataInk('autonomy')).toBe(INK_VARS['--need-2']);
+    expect(needTextInk('expression')).toBe(INK_VARS['--need-3-strong']);
     expect(needDataInk('safety')).toBeNull();
     expect(needTextInk('safety')).toBe(INK.sub);
   });

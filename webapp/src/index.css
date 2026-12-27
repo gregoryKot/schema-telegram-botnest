@@ -79,8 +79,8 @@
 :root { --on-dark: #eceae5; --dark-bg: #1c1916; }
 /* Движение (issue #2563): кривые и длительности. Выходов листам не даём, --ease-sheet — только вход. */
 :root { --ease-out: cubic-bezier(.23, 1, .32, 1); --ease-sheet: cubic-bezier(.32, .72, 0, 1); --dur-press: 120ms; --dur-fade: 180ms; --dur-sheet: 260ms; }
-/* Подпись группы в записи (components/booking/fieldLabelStyle.ts): по умолчанию капсом, визитка («.plaque») — обычным текстом. */
-:root { --label-size: 0.6875rem; --label-weight: 700; --label-spacing: .1em; --label-transform: uppercase; --label-gap: 8px; --ta-resize: vertical; }
+/* Подпись группы в записи (components/booking/fieldLabelStyle.ts); визитка («.plaque») задаёт свои значения. */
+:root { --label-size: 0.8125rem; --label-weight: 600; --label-spacing: 0; --label-transform: none; --label-gap: 8px; --ta-resize: vertical; }
 
 :root, html[data-theme="light"], .light-lock {
   /* .light-lock — поддерево, которое держит светлую тему при любом
@@ -139,7 +139,8 @@
   --paper-sunk:     #efedf5;
   --scrim:          color-mix(in srgb, color-mix(in srgb, var(--accent) 24%, var(--text)) 38%, transparent); /* подложка окон: тон акцента в тени */
   --paper-tint:     #f4f3f8;
-  --line-hover:     #c3bed6;
+  --field-bg:       var(--paper-tint); /* поля, чипы, неактивные кнопки, строки-плитки */
+  --line-hover:     #c3bed6; --line-control: #8f8aa3;
 
   /* ── Тона по hue: один L/C на всю гамму, разный оттенок. Компонент задаёт
      только `--h` (см. webapp/src/lib/tone.ts), цвета считает .tone-* в
@@ -176,6 +177,10 @@
   --c-moss-strong:  #5a6e48; /* 5.01:1 к --bg, 5.50:1 к --surface, 4.69:1 к --bg-rail */
   --c-amber-strong: #8c601e; /* 4.94:1 к --bg, 5.43:1 к --surface, 4.63:1 к --bg-rail */
   --c-clay-strong:  #8f5b3c; /* 5.05:1 к --bg, 5.54:1 к --surface, 4.73:1 к --bg-rail */
+
+  /* Пять потребностей в порядке NEED_ORDER: N — графика, N-strong — число текстом (needInk.test.ts). */
+  --need-1: #dc512e; --need-2: #a86f00; --need-3: #2a6fdb; --need-4: #b43db4; --need-5: #0f8a6d;
+  --need-1-strong: #b83a1a; --need-2-strong: #855700; --need-3-strong: #1d57b5; --need-4-strong: #8f2a8f; --need-5-strong: #0a6b54;
 
   /* Legacy accent-color aliases (used in existing components).
      --accent-indigo теперь = --accent (shared/theme/tokens.css). */
@@ -264,6 +269,7 @@ html[data-theme="dark"] {
   --text-faint:    rgba(236,234,229,0.52); /* ≥4.5:1 к --bg (аудит 2026-08) */
   --text-ghost:    rgba(236,234,229,0.20);
 
+  --field-bg:      rgba(255,255,255,0.08);
   /* Акцент — светлый фиолетовый: светлый блок выше матчит и :root, поэтому повторён здесь. */
   --accent:        #a594ff;
   --accent-rgb:    165, 148, 255;
@@ -271,10 +277,9 @@ html[data-theme="dark"] {
   --accent-line:   rgba(165, 148, 255, 0.3);
   --accent-hi:     #bcaeff;
 
-  /* Тёмная тема прежняя: эти значения она берёт свои, а не новые светлые. */
-  --text-muted: #6b6258; --line-input: #e0d8cb; --line-hover: #c9bba7;
-  --panel: #ebe5d9; --panel-2: #e2dbcc; --panel-3: #d9d0bf; --paper-sunk: #ede7dd; --paper-tint: #f1ece3;
-  --on-panel: #1f1b17; --on-panel-sub: #4a433b; --on-panel-faint: #5c544c; --on-panel-danger: #9a3626;
+  --text-muted: rgba(236,234,229,0.62); --line-input: rgba(255,255,255,0.16); --line-hover: rgba(255,255,255,0.3); --line-control: rgba(255,255,255,0.42);
+  --panel: #1d1d24; --panel-2: #24242c; --panel-3: #2c2c35; --paper-sunk: #2a2a33; --paper-tint: #1d1d24;
+  --on-panel: #eceae5; --on-panel-sub: rgba(236,234,229,0.72); --on-panel-faint: rgba(236,234,229,0.62); --on-panel-danger: #e49a9a;
 
   --c-rose:    #d68585;
   /* тёмная тема: обычный --c-rose и так читается — 6.60:1 к --bg, 6.03:1 к
@@ -292,6 +297,9 @@ html[data-theme="dark"] {
   --c-moss-strong:  var(--c-moss);
   --c-amber-strong: var(--c-amber);
   --c-clay-strong:  var(--c-clay);
+  /* Потребности — те же оттенки светлее: текст ≥4.5:1, графика ≥3:1 (needInk.test.ts). */
+  --need-1: #ec7a5c; --need-2: #d39a2e; --need-3: #5b96ee; --need-4: #d169d1; --need-5: #2fae8d;
+  --need-1-strong: #f49a82; --need-2-strong: #e5b45a; --need-3-strong: #8ab5f5; --need-4-strong: #e397e3; --need-5-strong: #5cc9ab;
 
   --accent-blue:   var(--c-slate);
   --accent-green:  var(--c-moss-strong);
@@ -322,6 +330,9 @@ html[data-theme="dark"] {
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 html, body { height: 100%; }
 html { background: var(--bg); }
+/* У Onest и Geologica нет курсива: наклон не синтезируем; у визитки он остаётся. */
+body { font-synthesis: weight small-caps; }
+.plaque { font-synthesis: weight style small-caps; }
 body {
   background: var(--bg);
   color: var(--text);
@@ -743,12 +754,11 @@ input.sb-search {
   --h: 70;
   width: 100%; margin: 0; box-sizing: border-box; pointer-events: auto;
   display: flex; flex-direction: column; align-items: flex-start; gap: 12px; padding: 14px 16px;
-  border-top: 1px solid var(--panel-line);
   animation: cookie-in .35s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 .cookie-banner--compact { flex-direction: row; align-items: center; padding: 10px 16px; }
 /* Полоса без скругления; на два класса: .pp-paper (r-16) из paper.css встаёт в сборке позже. */
-.pp-paper.cookie-banner { border-radius: 0; }
+.pp-paper.cookie-banner { border-radius: var(--r-24) var(--r-24) 0 0; background: var(--paper-tint); }
 /* Карточка: заголовок и «Понятно» в одной строке, текст под ними — баннер ниже на высоту кнопки. */
 .cookie-banner:not(.cookie-banner--compact) { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 12px; row-gap: 4px; }
 .cookie-banner:not(.cookie-banner--compact) .cookie-body { display: contents; }
