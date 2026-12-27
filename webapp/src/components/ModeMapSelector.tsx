@@ -134,12 +134,14 @@ export function ModeMapSelector({ clientId, initialMapId, onPick }: Props) {
         {!loading && failed && <PaperAlert title="Карты не загрузились." text={tr('Проверь связь и нажми «Повторить».', 'Проверьте связь и нажмите «Повторить».')} onRetry={retry} />}
         {!loading && !failed && maps.length === 0 && (
           <div className="mm2-center mm2-center--kinds">{/* без знака у заголовка: Cluster уже стоит в плитке «Карта режимов» */}
-            <div className="mm2-kinds-head">
-              <h2 className="mm2-kinds-title">Пока нет графических карт</h2>
-              <p className="ds-sub">{tr('Выбери тип первой карты', 'Выберите тип первой карты')}</p>
-            </div>
-            <div className="mm2-kinds">
-              <MapKindPicker variant="cards" concept={newMap.concept} disabled={creating} onPick={createMap} />
+            <div className="mm2-kinds-tile">
+              <div className="mm2-kinds-head">
+                <h2 className="mm2-kinds-title">Пока нет графических карт</h2>
+                <p className="ds-sub">{tr('Выбери тип первой карты', 'Выберите тип первой карты')}</p>
+              </div>
+              <div className="mm2-kinds">
+                <MapKindPicker variant="cards" concept={newMap.concept} disabled={creating} onPick={createMap} />
+              </div>
             </div>
           </div>
         )}

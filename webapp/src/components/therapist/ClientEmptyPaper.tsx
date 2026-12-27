@@ -2,6 +2,7 @@ import type { CSSProperties, ReactNode } from 'react';
 import { ENTITY_LOOK } from '../../../../shared/src/theme/entityLook';
 import { PaperEmpty } from '../art/PaperEmpty';
 import { Layers, Pebbles } from '../art/PaperArt';
+import '../../styles/cabinet-empty.css';
 
 const KINDS = { diary: { hue: ENTITY_LOOK.diary.hue, art: Pebbles }, ysq: { hue: ENTITY_LOOK.ysq.hue, art: Layers } };
 

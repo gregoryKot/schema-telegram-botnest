@@ -1,6 +1,7 @@
 /* «Весь случай» (FcCaseView.tsx): документ для чтения и он же лист печати. Оттенок главы — точкой. */
 .fc-tone { --fc-tint: var(--paper-tint); --fc-ink: var(--accent); }
 .fc-tone .fc-dot { background: var(--fc-ink); }
+.fc-tone .fc-case-title .fc-dot { width: 10px; height: 10px; background: oklch(0.5 0.16 var(--h)); }
 .fc.fc--case { display: block; max-width: 680px; margin: 0 auto; }
 .fc-case { display: flex; flex-direction: column; align-items: stretch; }
 .fc-case-back, .fc-from-case { align-self: flex-start; min-height: 44px; }
