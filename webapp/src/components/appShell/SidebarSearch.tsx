@@ -1,10 +1,11 @@
 // «Перейти к… ⌘K» в боковом меню кабинета терапевта (палитра команд): под «Клиент / Терапевт»; в свёрнутом
 // меню — одна лупа. У клиента поиск стоит в верхней строке (ShellTopbar), на телефоне — FindButton.
 import { useEffect } from 'react';
+import { preloadPalette } from './paletteChunk';
 
 export function SidebarSearch({ rail, onSearch }: { rail?: boolean; onSearch: () => void }) {
   // Палитра грузится отдельным куском: заранее, иначе первые буквы после ⌘K теряются.
-  useEffect(() => { void import('../CommandPalette'); }, []);
+  useEffect(preloadPalette, []);
   return (
     <button type="button" className={`sb-item sb-search${rail ? ' sb-rail-item' : ''}`} aria-label={rail ? 'Перейти к…' : undefined} onClick={onSearch}>
       <svg className="sb-search-ic" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false">
