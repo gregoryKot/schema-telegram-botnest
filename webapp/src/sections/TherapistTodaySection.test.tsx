@@ -131,6 +131,8 @@ describe('TherapistTodaySection — сессии сегодня', () => {
     mockApi.getTherapyClients.mockResolvedValue([
       client({ telegramId: 1, urlCode: 'aaaaaaab', name: 'Клиент А', nextSession: `${today}T14:30`, todayIndex: 6 }),
     ]);
+    const noon = new Date(); noon.setHours(12, 0, 0, 0); // «ближайшая» — только пока 14:30 впереди
+    vi.useFakeTimers({ toFake: ['Date'] }); vi.setSystemTime(noon);
     render(<TherapistTodaySection displayName={null} onOpenClient={vi.fn()} />);
 
     const tile = await screen.findByRole('button', { name: /^14:30/ });
@@ -138,6 +140,7 @@ describe('TherapistTodaySection — сессии сегодня', () => {
     expect(tile.classList.contains('is-next')).toBe(true);
     expect(heroText()).toBe('1 сессия сегодня');
     expect(screen.queryByRole('heading', { name: 'Остальные клиенты' })).toBeNull();
+    vi.useRealTimers();
   });
 
   it('прошедшая сессия подписана «прошла», будущая — нет и выделена как ближайшая', async () => {
