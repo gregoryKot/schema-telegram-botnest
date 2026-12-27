@@ -32,7 +32,7 @@
   position: sticky; top: 56px; z-index: 1;
   display: grid; grid-template-columns: minmax(0, 1fr) 112px; align-items: center; column-gap: 12px;
   margin: 0 calc(-1 * clamp(16px, 4vw, 56px)); padding: 6px clamp(16px, 4vw, 56px);
-  background: var(--bg); border-bottom: 1px solid var(--paper-sunk);
+  background: var(--bg);
 }
 .chw-strip > .ex2-cw-scale { flex-direction: column; justify-content: center; }
 @media (max-width: 767px), (pointer: coarse) and (max-height: 500px) { .chw-strip { top: calc(56px + var(--safe-top)); } }

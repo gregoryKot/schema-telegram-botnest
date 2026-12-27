@@ -39,7 +39,7 @@
 .sd-day-grid { display: flex; flex-direction: column; gap: 16px; }
 .sd-wheel { display: flex; flex-direction: column; gap: 4px; padding: 16px 12px 10px; border-radius: var(--r-16); }
 .nw-shade, .nw-petal-shade { display: none; }
-.nw-sector { fill: var(--surface); stroke: var(--line-strong); stroke-width: 2; }
+.nw-sector { fill: var(--surface); stroke: color-mix(in srgb, var(--accent) 30%, var(--bg)); stroke-width: 2; }
 .nw-rule { fill: none; stroke: var(--paper-sunk); stroke-width: 1; }
 .nw-childhood { fill: none; stroke: var(--text-sub); stroke-width: 1.5; stroke-opacity: .8; stroke-linejoin: round; }
 .nw-center { fill: var(--surface); }

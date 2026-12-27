@@ -13,7 +13,7 @@
 }
 .ns-word::before {
   content: ''; flex: none; width: 22px; height: 22px; border-radius: 50%; box-sizing: border-box;
-  border: 2px solid var(--line-hover);
+  border: 2px solid var(--line-control);
 }
 @media (hover: hover) and (pointer: fine) { .ns-word:hover:not(.is-selected)::before { border-color: var(--text-sub); } }
 /* Подпись под словом («что означает ответ»): якоря шкалы, трекер — этап простого клиента. */

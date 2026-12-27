@@ -140,7 +140,7 @@
   --scrim:          color-mix(in srgb, color-mix(in srgb, var(--accent) 24%, var(--text)) 38%, transparent); /* подложка окон: тон акцента в тени */
   --paper-tint:     #f4f3f8;
   --field-bg:       var(--paper-tint); /* поля, чипы, неактивные кнопки, строки-плитки */
-  --line-hover:     #c3bed6;
+  --line-hover:     #c3bed6; --line-control: #8f8aa3;
 
   /* ── Тона по hue: один L/C на всю гамму, разный оттенок. Компонент задаёт
      только `--h` (см. webapp/src/lib/tone.ts), цвета считает .tone-* в
@@ -277,7 +277,7 @@ html[data-theme="dark"] {
   --accent-line:   rgba(165, 148, 255, 0.3);
   --accent-hi:     #bcaeff;
 
-  --text-muted: rgba(236,234,229,0.62); --line-input: rgba(255,255,255,0.16); --line-hover: rgba(255,255,255,0.3);
+  --text-muted: rgba(236,234,229,0.62); --line-input: rgba(255,255,255,0.16); --line-hover: rgba(255,255,255,0.3); --line-control: rgba(255,255,255,0.42);
   --panel: #1d1d24; --panel-2: #24242c; --panel-3: #2c2c35; --paper-sunk: #2a2a33; --paper-tint: #1d1d24;
   --on-panel: #eceae5; --on-panel-sub: rgba(236,234,229,0.72); --on-panel-faint: rgba(236,234,229,0.62); --on-panel-danger: #e49a9a;
 

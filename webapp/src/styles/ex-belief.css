@@ -10,7 +10,7 @@
 /* Живые весы на листе-герое крупнее знака: камешки доводов должны читаться и на полосе второго шага. */
 .ex2-hero.pa-sheet > .pa-sheet-art:has(> .ex2-belief-scales) { width: 112px; }
 @media (min-width: 1024px) and (min-height: 501px), (min-width: 1024px) and (pointer: fine) { .pa-spread-side .ex2-hero.pa-sheet > .pa-sheet-art:has(> .ex2-belief-scales) { width: 220px; } }
-.ex2-belief-body > .ex2-foot { margin-top: 12px; }
+.ex2-belief-body > .ex2-foot { margin-top: 12px; padding-top: 0; border-top: 0; }
 
 /* ── Камешек чаши (Pebble): «за» — мох, «против» — глина, как на весах листа-героя ── */
 .ex2-pebble { flex: none; width: 16px; height: 11px; }
