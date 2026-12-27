@@ -10,6 +10,8 @@ import { PaperAlert } from '../../paper/PaperAlert';
 import { HistoryConfirmDialog } from '../../HistoryConfirmDialog';
 import { LimitedTextarea } from '../../../../../shared/src/components/LimitedTextarea';
 import { NOTE_CARD_FIELD_MAX } from '../../../../../shared/src/limits/textLimits';
+import { useCardDraft } from './useCardDraft';
+import type { MyCardsKind } from '../../../../../shared/src/pattern/useMyCards';
 import type { Q } from '../flashcardQuestions';
 import type { SignKey } from '../../../../../shared/src/theme/entityLook';
 
@@ -19,7 +21,9 @@ import type { SignKey } from '../../../../../shared/src/theme/entityLook';
 // Шаг держит экран: лист-герой со второго вопроса компактнее.
 // Аудит 2026-08-22 (находка №2): сохранение с состоянием отправки, защитой от двойного нажатия
 // и видимым сбоем — человек должен понимать, приняли ли нажатие.
-export function CardQuestions({ questions, hue, sign, step, onStep, initial, onSave, onSaved, onDelete, onDeleted }: {
+export function CardQuestions({ kind, id, questions, hue, sign, step, onStep, initial, onSave, onSaved, onDelete, onDeleted }: {
+  /** Чья карточка: под этим именем живёт черновик (useCardDraft). */
+  kind: MyCardsKind; id: string;
   questions: Q[]; hue: number; step: number; onStep: (n: number) => void;
   /** Знак карточки у сбоя сохранения — тот же, что у сбоя загрузки (SavedNoteGate): Layers или Cluster. */
   sign: SignKey;
@@ -32,7 +36,7 @@ export function CardQuestions({ questions, hue, sign, step, onStep, initial, onS
   onDeleted?: () => void;
 }) {
   const tr = useTr();
-  const [data, setData] = useState<Record<string, string>>(() => ({ ...Object.fromEntries(questions.map(q => [q.key, ''])), ...initial }));
+  const { data, setField, restored, clearDraft } = useCardDraft(kind, id, questions.map(q => q.key), initial);
   const areaRef = useRef<HTMLTextAreaElement>(null);
   useEffect(() => { areaRef.current?.focus(); }, []);
 
@@ -46,10 +50,13 @@ export function CardQuestions({ questions, hue, sign, step, onStep, initial, onS
   const deleted = useRef(false);
   const canDelete = !!onDelete && Object.values(initial ?? {}).some(v => v.trim());
   async function handleSave() {
-    if (await run(() => onSave(data, cleared))) onSaved(data);
+    if (!await run(() => onSave(data, cleared))) return;
+    clearDraft();
+    onSaved(data);
   }
 
   return (<>
+    {restored && <p className="ex2-prompt-hint" role="status">Здесь есть правки, которых ещё нет в карточке. Они попадут туда после «Сохранить карточку».</p>}
     <DiaryTicks unit="Вопрос" filled={filled} active={step} hue={hue} onJump={onStep} />
     <section className="sd-step" style={hueStyle(hue)}>
       <div className="sd-step-head">
@@ -58,7 +65,7 @@ export function CardQuestions({ questions, hue, sign, step, onStep, initial, onS
         <span className="sd-step-count">{filled.filter(x => x).length} / {questions.length} заполнено</span>
       </div>
       <DiaryStepQ title={q.label} hint={q.hint} />
-      <LimitedTextarea aria-label={q.label} max={NOTE_CARD_FIELD_MAX} ref={areaRef} className="ds-textarea sd-area" rows={5} value={data[q.key]} onChange={e => setData(d => ({ ...d, [q.key]: e.target.value }))} placeholder={q.placeholder} />
+      <LimitedTextarea aria-label={q.label} max={NOTE_CARD_FIELD_MAX} ref={areaRef} className="ds-textarea sd-area" rows={5} value={data[q.key]} onChange={e => setField(q.key, e.target.value)} placeholder={q.placeholder} />
     </section>
     {detectCrisisAny(...Object.values(data)) && <CrisisCard surface="flashcard" />}
     {isLast && error && <PaperAlert sign={sign} title={tr('Не удалось сохранить. Проверь связь и попробуй ещё раз.', 'Не удалось сохранить. Проверьте связь и попробуйте ещё раз.')} />}
@@ -82,7 +89,7 @@ export function CardQuestions({ questions, hue, sign, step, onStep, initial, onS
         error={del.error ? tr('Не удалось удалить. Проверь связь и попробуй ещё раз.', 'Не удалось удалить. Проверьте связь и попробуйте ещё раз.') : undefined}
         // onCancel = «диалог закрыт»: после удаления лист закрываем уже тут, не в одном такте с go(-1) диалога.
         onCancel={() => { setAskDelete(false); if (deleted.current) onDeleted?.(); }}
-        run={async () => { const ok = await del.run(() => onDelete!()); deleted.current = ok; return ok; }} />
+        run={async () => { const ok = await del.run(() => onDelete!()); deleted.current = ok; if (ok) clearDraft(); return ok; }} />
     )}
   </>);
 }
