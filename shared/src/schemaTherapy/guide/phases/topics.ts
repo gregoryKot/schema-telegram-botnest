@@ -100,7 +100,8 @@ const buildProgressMarkers: PhaseGuideBuilder = (tr) => ({
   ],
   modeIds: ['healthy_adult'],
   techniques: ['mode_map', 'progress_by_mode'],
-  sources: '[Кембридж, гл. 1], Zhang K., Hu X., Ma L. и др. The efficacy of schema therapy for personality disorders: a systematic review and meta-analysis. Nordic Journal of Psychiatry, 2023, 77(7), 641–650',
+  sources:
+    '[Кембридж, гл. 1], Zhang K., Hu X., Ma L. и др. The efficacy of schema therapy for personality disorders: a systematic review and meta-analysis. Nordic Journal of Psychiatry, 2023, 77(7), 641–650',
 });
 
 export const WORK_TOPICS: PhaseGuideBuilder[] = [
