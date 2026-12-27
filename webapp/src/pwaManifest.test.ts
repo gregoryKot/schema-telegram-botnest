@@ -145,7 +145,7 @@ describe('картинки запуска iOS (apple-touch-startup-image)', () =
   it('в палитре каждой картинки есть --bg её темы', () => {
     const css = read('./index.css');
     const bg: Record<string, string | undefined> = {
-      light: '#f6f2eb', // заставки перекрашиваются частью 7
+      light: /--bg:\s*(#[0-9a-f]{6});/i.exec(css)?.[1],
       dark: /html\[data-theme="dark"\]\s*\{[^}]*?--bg:\s*(#[0-9a-f]{6});/i.exec(css)?.[1],
     };
     for (const t of tags) {
