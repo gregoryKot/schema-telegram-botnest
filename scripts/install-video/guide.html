@@ -1,6 +1,7 @@
 <!doctype html><html lang="ru"><head><meta charset="utf-8"><title>install guide</title>
 <style>
-@font-face{font-family:Literata;font-weight:500;src:url(../../webapp/public/fonts/literata-500-normal.woff2)}
+@font-face{font-family:Geologica;font-weight:500;src:url(../../webapp/public/fonts/geologica-latin-500-normal.woff2)}
+@font-face{font-family:Geologica;font-weight:500;src:url(../../webapp/public/fonts/geologica-cyrillic-500-normal.woff2);unicode-range:U+0400-052F,U+2116}
 @font-face{font-family:Manrope;font-weight:200 800;src:url(../../webapp/public/fonts/manrope-latin.woff2)}
 @font-face{font-family:Manrope;font-weight:200 800;src:url(../../webapp/public/fonts/manrope-cyrillic.woff2);unicode-range:U+0400-052F,U+2116}
 :root{--bg:#f6f2eb;--text:#1f1b17;--accent:#8a3a2b;--muted:#7d746a;--line:#e4dccf;--ios:#007aff}
@@ -11,7 +12,7 @@ body{position:relative;background:radial-gradient(900px 620px at 50% 64%,#fffaf1
 .chip i{width:30px;height:30px;border-radius:50%;display:grid;place-items:center}
 .cap{position:absolute;top:128px;left:40px;right:40px;text-align:center}
 .cap small{display:block;font-size:20px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin-bottom:12px}
-.cap b{display:block;font-family:Literata,serif;font-weight:500;font-size:42px;line-height:1.16}
+.cap b{display:block;font-family:Geologica,sans-serif;font-weight:500;font-size:42px;line-height:1.16}
 .cap em{display:block;font-style:normal;font-size:22px;color:var(--muted);margin-top:10px;font-weight:600}
 .phone{position:absolute;left:150px;top:346px;width:420px;height:850px;border-radius:58px;background:#1f1b17;padding:10px;box-shadow:0 40px 80px -30px rgba(60,35,20,.45),0 0 0 2px #3a332c inset}
 .screen{position:relative;width:400px;height:830px;border-radius:48px;overflow:hidden;background:#fffdf9}
@@ -26,7 +27,7 @@ body{position:relative;background:radial-gradient(900px 620px at 50% 64%,#fffaf1
 .page{padding:18px 22px}
 .pgh{display:flex;align-items:center;gap:10px;font-weight:800;font-size:17px}
 .pgh img{width:34px;height:34px;border-radius:9px}
-.pgt{font-family:Literata,serif;font-size:30px;line-height:1.15;margin:26px 0 16px}
+.pgt{font-family:Geologica,sans-serif;font-size:30px;line-height:1.15;margin:26px 0 16px}
 .bar{height:11px;border-radius:6px;background:#ebe4d8;margin:10px 0}
 .card{height:112px;border-radius:18px;background:#f6f2eb;margin-top:16px;padding:16px}
 .card .bar{background:#e2d9ca}
@@ -221,5 +222,5 @@ function build(){
  window.seek=t=>{document.getAnimations().forEach(a=>{a.pause();a.currentTime=t;});return new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));};
  window.TIMES={total:T.total,done,taps:tap};window.TOTAL=T.total;window.ready=true;
 }
-Promise.all([document.fonts.load('500 42px Literata','Шаг'),document.fonts.load('700 20px Manrope','Шаг a'),...[...document.images].map(i=>i.decode().catch(()=>{}))]).then(build);
+Promise.all([document.fonts.load('500 42px Geologica','Шаг'),document.fonts.load('700 20px Manrope','Шаг a'),...[...document.images].map(i=>i.decode().catch(()=>{}))]).then(build);
 </script></body></html>

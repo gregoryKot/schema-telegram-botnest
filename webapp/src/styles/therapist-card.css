@@ -120,6 +120,7 @@
 }
 .tk-head .lt-strip--scroll { --lt-fade: 56px; } /* затухание у края видно: за ним ещё вкладки */
 .tk-tabs .ds-count.lt-count { font-size: var(--fs-small); color: var(--text-sub); } /* число вкладки — кеглем вкладки, не подстрочным */
+.tk-tabs .lt-tab[aria-selected="true"] .ds-count.lt-count { color: var(--accent); }
 
 /* Шапка на компьютере — одна строка: назад, имя, встреча, действия рядом с именем; ниже вкладки. */
 @media (min-width: 768px) and (min-height: 501px), (min-width: 768px) and (pointer: fine) {

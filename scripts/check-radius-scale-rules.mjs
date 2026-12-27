@@ -4,10 +4,17 @@
 // Исключения по пути: [причина, RegExp]. Пусто — визитка и админка приведены к шкале.
 export const EXEMPT = [];
 
-// Капсула — только у чипов: селектор правила называет чип, пилюлю или метку.
-export const CHIP_SELECTOR = /chip|(?<!search-)pill|[-.]tags?\b/i;
-// Чипы с другим именем класса.
-export const CHIP_ALLOW = new Set([
+// Капсула — у кнопок-действий и чипов: селектор правила называет кнопку, чип, пилюлю или метку.
+export const PILL_SELECTOR = /chip|pill|[-.]tags?\b|btn(?![a-z])/i;
+// Кнопки, вкладки, пункты меню и чипы с другим именем класса.
+export const PILL_ALLOW = new Set([
+  '.lt-tab', // line-tabs.css: выбранная вкладка — пилюля
+  '.lt-tab:focus-visible::after', // index.css: кольцо фокуса по форме вкладки
+  '.sb-item', // index.css: пункт бокового меню
+  '.sb-mode-switch .lt-strip', // index.css: подложка переключателя «Клиент / Терапевт»
+  'input.sb-search', // index.css: поле поиска клиента в меню
+  '.mobile-nav-item', // index.css: пункт нижнего меню
+  '.topbar-sos', // index.css: «Мне плохо»
   '.cd-tracker', // client-diary.css: индекс трекера дня — чип, а не карточка
   '.mm2-n--need > .mm2-n-face', // modemap-paper.css: капсула отличает потребность от режима на карте
 ]);
@@ -18,4 +25,4 @@ export const INLINE_PILL_ALLOW = new Set([
   'shared/src/therapy/conceptGraph/conceptChipStyle.ts', // пилюля-переключатель концепта
 ]);
 
-export const MAX_PX = 16;
+export const MAX_PX = 28;
