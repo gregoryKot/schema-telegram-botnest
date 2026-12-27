@@ -2,7 +2,7 @@
 import type { FcExample, FcHelpKey } from './fcHelpTypes';
 
 const need = (title: string, score: number, why: string, schemas: string): FcExample =>
-  ({ chapter: 'roots', title, lines: [['Хватало', String(score)], ['Что привело', why], ['Схемы', schemas]] });
+  ({ chapter: 'roots', title, lines: [['Хватало в детстве?', String(score)], ['Что к этому привело', why], ['Какие схемы из этого выросли', schemas]] });
 
 type Keys = Extract<FcHelpKey, 'childhood' | `need-${string}` | 'temperament' | 'culture' | 'schemas' | 'schema'>;
 

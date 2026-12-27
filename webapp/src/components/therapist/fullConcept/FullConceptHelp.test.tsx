@@ -21,6 +21,7 @@ import { makeClient, makeClientDetail } from '../clientDetail.test-helpers';
 import { FC_EXAMPLE } from './help/fcExample';
 import { FC_HELP } from './help/fcHelp';
 import { SPHERE_MARKS } from './help/fcMarks';
+import { FC_SCREEN_CHAPTERS } from './fcChapters';
 import { FullConceptEntry } from './FullConceptEntry';
 import { FC_HELP_WIDE } from './useFcHelp';
 
@@ -56,6 +57,8 @@ describe('FullConcept: объяснения', () => {
     expect(screen.queryByText(FC_HELP.person.why)).toBeNull();
     click('Зачем и пример');
     expect(screen.getByText(FC_HELP.person.why)).toBeTruthy();
+    expect(screen.queryByText('Пример · вымышленный случай')).toBeNull();
+    click('Показать пример ▾');
     expect(screen.getByText('Пример · вымышленный случай')).toBeTruthy();
     // Заголовок примера совпадает с вопросом — второй раз не пишется.
     expect(screen.getAllByText('Кто этот человек?')).toHaveLength(1);
@@ -64,16 +67,28 @@ describe('FullConcept: объяснения', () => {
     expect(screen.queryByText(FC_HELP.reason.why)).toBeNull();
   });
 
-  it('на широком экране раскрытое объяснение остаётся на следующем вопросе', async () => {
+  it('на широком экране объяснение с примером раскрыто сразу и остаётся на следующем вопросе', async () => {
     wide();
     const toc = await open();
     fireEvent.click(within(toc).getByRole('button', { name: /Человек и запрос/ }));
-    click('Зачем и пример');
+    expect(screen.getByText(FC_HELP.person.why)).toBeTruthy();
+    expect(screen.getByText('Пример · вымышленный случай')).toBeTruthy();
     click('Дальше');
     expect(screen.getByText(FC_HELP.reason.why)).toBeTruthy();
-    expect(screen.getByText(/^Вся глава:/)).toBeTruthy();
     click('Свернуть объяснение');
     expect(screen.queryByText(FC_HELP.reason.why)).toBeNull();
+  });
+
+  it('зачем глава — в оглавлении у открытой главы; длинный список «как отвечать» раскрывается по тапу', async () => {
+    const toc = await open();
+    fireEvent.click(within(toc).getByRole('button', { name: /Как это повторяется/ }));
+    const chapter = FC_SCREEN_CHAPTERS.find((c) => c.id === 'cycles');
+    expect(within(screen.getByRole('navigation', { name: 'Главы' })).getByText(chapter?.about ?? '')).toBeTruthy();
+    click('Зачем и пример');
+    const how = FC_HELP.cycle.how;
+    expect(screen.queryByText(how[how.length - 1])).toBeNull();
+    click(`Все ${how.length} пунктов ▾`);
+    expect(screen.getByText(how[how.length - 1])).toBeTruthy();
   });
 
   it('шкала: до выбора — опорные отметки, после — что значит выбранная', async () => {
@@ -103,7 +118,7 @@ describe('FullConcept: объяснения', () => {
 
   it('после просмотра примера в записи, «Всём случае» и тексте — только своё', async () => {
     await open();
-    click('Пример заполнения →');
+    click('Пример (вымышленный) →');
     click('‹ К главам');
     fireEvent.click(within(screen.getByRole('navigation', { name: 'Главы' })).getByRole('button', { name: /Человек и запрос/ }));
     click('Зачем и пример');

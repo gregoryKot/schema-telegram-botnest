@@ -1,4 +1,5 @@
 // Шкала тапом: клетки и строка под ними — опорные отметки, после выбора — что значит выбранная.
+import { Fragment } from 'react';
 import { Chip } from './FcChoices';
 import type { Doc, FcBlock } from './fcTypes';
 
@@ -19,7 +20,9 @@ export function FcScale({ block, doc, onChange }: { block: Block; doc: Doc; onCh
             onClick={() => pick(o.id)}>{o.label}</button>
         ))}
       </div>
-      <p className={`ds-sub fc-mark${meaning ? ' is-picked' : ''}`} role="status">{meaning ? `${value} — ${meaning}` : marks.legend}</p>
+      <p className={`ds-sub fc-mark${meaning ? ' is-picked' : ''}`} role="status">
+        {meaning ? `${value} — ${meaning}` : marks.legend.split(' · ').map((part, i) => <Fragment key={part}>{i > 0 && ' · '}<span>{part}</span></Fragment>)}
+      </p>
       {unknown && <div className="fc-unknown"><Chip label={unknown.label} on={value === unknown.id} onClick={() => pick(unknown.id)} /></div>}
       {block.facts?.map((fact) => <p key={fact} className="ds-sub">{fact}</p>)}
     </div>

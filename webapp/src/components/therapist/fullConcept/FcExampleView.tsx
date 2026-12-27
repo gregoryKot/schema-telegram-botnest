@@ -2,7 +2,7 @@
 import { useLayoutEffect, useRef } from 'react';
 import { SignArt } from '../../art/SignArt';
 import { FcExampleLines } from './FcExampleLines';
-import { EXAMPLE_INTRO, EXAMPLE_LABEL, FC_EXAMPLE } from './help/fcExample';
+import { EXAMPLE_BAR, EXAMPLE_INTRO, FC_EXAMPLE } from './help/fcExample';
 import type { FcHelpKey } from './help/fcHelpTypes';
 import { FC_SCREEN_CHAPTERS } from './fcChapters';
 import '../../../styles/full-concept-help.css';
@@ -22,9 +22,11 @@ export function FcExampleView({ from, current, onBack }: Props) {
   useLayoutEffect(() => { toTop(); }, []);
   return (
     <div className="fc fc--case fc-ex" ref={top}>
-      <button type="button" className="ds-link fc-ex-back" onClick={() => { toTop(); onBack(); }}>{from === 'question' ? '‹ К вопросу' : '‹ К главам'}</button>
+      <div className="fc-ex-bar">
+        <button type="button" className="ds-link fc-ex-back" onClick={() => { toTop(); onBack(); }}>{from === 'question' ? '‹ К вопросу' : '‹ К главам'}</button>
+        <span className="fc-ex-badge">{EXAMPLE_BAR}</span>
+      </div>
       <h2 className="ds-h2">Пример заполнения</h2>
-      <p className="fc-ex-badge">{EXAMPLE_LABEL}</p>
       <p className="fc-ex-intro">{EXAMPLE_INTRO}</p>
       {chapters.map((c) => (
         <details key={c.id} className="fc-ex-chapter" open={c.id === opened} style={{ '--h': c.hue } as React.CSSProperties}>

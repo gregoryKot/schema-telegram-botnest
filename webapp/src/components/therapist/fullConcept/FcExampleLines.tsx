@@ -1,7 +1,8 @@
 // Строки вымышленного примера: только читать, ни кнопок «взять», ни записи.
 import type { FcExample } from './help/fcHelpTypes';
 
-export function FcExampleLines({ example }: { example: FcExample }) {
+/** brief — под вопросом: без строки о связях, она нужна в примере целиком. */
+export function FcExampleLines({ example, brief }: { example: FcExample; brief?: boolean }) {
   return (
     <>
       <dl className="fc-example-lines">
@@ -12,7 +13,7 @@ export function FcExampleLines({ example }: { example: FcExample }) {
           </div>
         ))}
       </dl>
-      {example.link && <p className="fc-example-link">→ {example.link}</p>}
+      {example.link && !brief && <p className="fc-example-link">→ {example.link}</p>}
     </>
   );
 }
