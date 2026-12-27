@@ -1,7 +1,6 @@
 import '../../styles/therapist-tabs.css';
 import '../../styles/therapist-concept.css'; // tcp-status-* — тихая строка статуса, как у концептуализации
 import { SCHEMA_DOMAINS } from '../../schemaTherapyData';
-import { useTr } from '../../utils/addressForm';
 import type { CSSProperties } from 'react';
 import { DOMAIN_HUE } from '../../lib/tone';
 import { fmtDate, momentDayKey } from '../../utils/format';
@@ -28,7 +27,6 @@ interface Props {
 }
 
 export function ClientYSQTab({ clientData, selectedClient, selfSchemaIds, ysqRequested, ysqError, exportCopied, exportEmpty = false, handleRequestYsq, handleExport }: Props) {
-  const tr = useTr();
   const virtual = selectedClient.offline === true;
 
   if (!clientData?.ysqHistory || clientData.ysqHistory.length === 0) {
