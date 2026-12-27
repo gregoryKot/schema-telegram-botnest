@@ -15,6 +15,9 @@ export const CASE_TABS: [ClientTab, string][] = [
   ['concept', 'Концептуализация'], ['plan', 'План'], ['mode_map', 'Карты'], ['ysq', 'Тест'],
 ];
 
+/** Место в ряду подвкладок, куда вкладка кладёт своё «⋯». */
+export const CASE_ROW_END = 'tk-subtabs-end';
+
 export function topTabOf(tab: ClientTab): TopTab {
   return tab === 'overview' || tab === 'sessions' || tab === 'tasks' || tab === 'client_notes' ? tab : 'case';
 }

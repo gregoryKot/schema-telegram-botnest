@@ -168,7 +168,7 @@ describe('лист «Схема»: открытие и закрытие', () => 
 
 describe('пустая «Схема случая»', () => {
   it('без схем и режимов не предлагает скачать картинку и открыть на холсте', async () => {
-    mockApi.getConceptualization.mockResolvedValue({ ...concept(), schemaIds: [], modeIds: [], modeLinks: [] });
+    mockApi.getConceptualization.mockResolvedValue({ ...concept(), schemaIds: [], modeIds: [], modeLinks: [], currentProblems: 'Тревога' }); // бланк не пустой — «⋯» на месте
     await openTab();
     const dialog = openSheet();
     expect(within(dialog).queryByRole('button', { name: /Скачать картинкой/ })).toBeNull();

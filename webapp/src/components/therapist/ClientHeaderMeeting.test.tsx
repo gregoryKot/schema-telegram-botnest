@@ -89,11 +89,11 @@ describe('«⋯» шапки: редкие действия', () => {
     const setClientTab = vi.fn(); const handleExport = vi.fn(); const setMemoOpenedFor = vi.fn();
     renderHeader(client(), { setClientTab, handleExport, setMemoOpenedFor, exportCopied: true });
     fireEvent.click(screen.getByRole('button', { name: 'Действия с карточкой' }));
-    expect(menu()).toEqual(['Выдать задание', 'Добавить о клиенте', 'Запросить тест на схемы', 'Экспорт концепта ✓', 'Переименовать', 'Удалить клиента']);
+    expect(menu()).toEqual(['Выдать задание', 'Добавить о клиенте', 'Запросить тест на схемы', 'Экспорт концептуализации ✓', 'Переименовать', 'Удалить клиента']);
     fireEvent.click(screen.getByRole('menuitem', { name: 'Запросить тест на схемы' }));
     expect(setClientTab).toHaveBeenCalledWith('ysq');
     fireEvent.click(screen.getByRole('button', { name: 'Действия с карточкой' }));
-    fireEvent.click(screen.getByRole('menuitem', { name: 'Экспорт концепта ✓' }));
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Экспорт концептуализации ✓' }));
     expect(handleExport).toHaveBeenCalled();
     fireEvent.click(screen.getByRole('button', { name: 'Действия с карточкой' }));
     fireEvent.click(screen.getByRole('menuitem', { name: 'Добавить о клиенте' }));

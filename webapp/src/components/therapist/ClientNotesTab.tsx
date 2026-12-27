@@ -33,7 +33,7 @@ export function ClientNotesTab({ clientSchemaNotesData, clientModeNotesData, cli
   const empty = after.length + earlier.length + cards.length === 0;
   return (
     <div className="ds-page tk-tab">
-      <LineTabs look="scroll" label="Тип записей" value={filter} onPick={setFilter}
+      <LineTabs look="scroll" className="tk-subtabs" label="Тип записей" value={filter} onPick={setFilter}
         tabs={FILTERS.map(f => ({ id: f.id, label: f.label, count: counts[f.id] }))} />
       {empty ? <PaperEmpty>В этой категории записей нет</PaperEmpty> : (
         <div className="tcp-blank tcp-blank--lead">

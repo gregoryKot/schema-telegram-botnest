@@ -13,7 +13,13 @@
    объявлены на .main--cabinet в index.css). До 2026-10 «Обзор» и «Задания»
    прижимались влево с пустой половиной экрана справа, кнопки шапки уезжали к
    правому краю, а «Концептуализация» стояла по центру. */
-.tk-sheet { background: var(--bg); --tk-tab-top: 16px; }
+.tk-sheet { background: var(--bg); --tk-tab-top: 24px; }
+/* Содержимое всех вкладок начинается на одной высоте — --tk-tab-top от шапки. */
+.tk-tabs-body .tcp-panel:has(> .tk-empty) { padding-top: 0; }
+.tk-tabs-body .mm2-center--kinds { padding-top: var(--tk-tab-top); }
+.tk-tabs-body .mmd-phone { padding-top: var(--tk-tab-top); }
+/* Фильтр записей — на месте второго ряда вкладок шапки (как у «Схем и плана»). */
+.tk-tab > .tk-subtabs:first-child { margin-top: calc(10px - var(--tk-tab-top)); margin-bottom: 8px; }
 .tk-tabs-body { padding: 0; }
 /* Клиента нет или список не загрузился — исход на бумаге у верха колонки (ClientCardFallback.tsx), а не по
    центру окна высотой 100vh: карточка живёт в прокрутке кабинета. Два класса — сильнее .pa-outcome. */
@@ -27,6 +33,9 @@
   .tk-tabs-body .mm2-top, .tk-tabs-body .mm2-create-err { padding-inline: calc(var(--tk-center) + var(--tk-gutter)); padding-right: calc(var(--tk-end) + var(--tk-gutter)); }
   /* Пустые «Графические карты»: типы карт — в колонке шапки, от её левого края (sheet-modemap.css). */
   .tk-tabs-body .mm2-center--kinds { padding-inline: calc(var(--tk-center) + var(--tk-gutter)); padding-right: calc(var(--tk-end) + var(--tk-gutter)); }
+  .tk-tabs-body .mm2-kinds-tile { max-width: 69rem; }
+  .tk-tabs-body .mm2-kinds .mm2-kinds-note { max-width: 65ch; }
+  .tk-head .lt.tk-tabs { margin-left: -18px; } /* подпись первой вкладки — по левому краю колонки */
 }
 
 /* ── Шапка ───────────────────────────────────────────────────────────────── */
@@ -70,6 +79,9 @@
 .tk-tabs .lt-tab { padding: 0 18px; font-size: var(--fs-body); }
 .tk-tabs .ds-count.lt-count { margin-left: 6px; font-size: var(--fs-body); font-weight: 600; color: var(--accent); } /* число — кеглем вкладки */
 .tk-head .lt-strip--scroll { --lt-fade: 56px; } /* затухание у края видно: за ним ещё вкладки */
+.tk-subrow { display: flex; align-items: center; gap: 8px; }
+.tk-subrow > .tk-subtabs { flex: 1; min-width: 0; }
+.tk-subrow-end:empty { display: none; }
 .tk-subtabs { margin-left: -12px; }
 .tk-subtabs .lt-tab { justify-content: center; min-width: 44px; padding: 0 12px; }
 .tk-subtabs .lt-tab[aria-selected="true"] { background: none; color: var(--text); font-weight: 700; }
@@ -123,20 +135,26 @@
   .tk-head .lt-strip--scroll { --lt-fade: 32px; }
   .tk-head .lt.tk-tabs { margin: 0 -8px; }
   .tk-tabs .lt-strip { gap: 0; }
-  .tk-tabs .lt-tab { padding: 0 7px; font-size: var(--fs-small); }
+  .tk-tabs .lt-tab { padding: 0 clamp(4px, calc((100vw - 340px) / 6), 7px); font-size: var(--fs-small); } /* на 360 влезают все пять */
   .tk-tabs .lt-count-wait { display: none; } /* на телефоне числа нет — плашка не раздвигает вкладки */
   .tk-tabs .ds-count.lt-count {
-    position: absolute; top: 8px; right: 1px; width: 6px; height: 6px; margin: 0; border-radius: 50%;
+    position: absolute; top: 8px; right: 4px; width: 6px; height: 6px; margin: 0; border-radius: 50%;
     background: var(--accent); font-size: 0;
   }
   .tk-subtabs { margin: 0 -10px; }
   .tk-subtabs .lt-tab { padding: 0 10px; }
   /* Ссылка строки «Встреч» на телефоне — тап-цель 44, она и задаёт высоту строки: свои поля не нужны. */
-  .tk-meet-row { align-items: center; padding: 0; }
+  .tk-meet-row { flex-direction: column; align-items: flex-start; gap: 0; padding: 10px 0 0; }
+  .tk-meet-key { flex: none; }
+  .tk-meet-row > .tk-start { flex: none; margin: 0; }
   .tk-alias-input { flex-basis: 100%; font-size: var(--fs-heading); }
+  .tk-sheet { --tk-tab-top: 16px; }
   .pa-outcome.tk-outcome { padding: 16px 16px 24px; }
 }
 
+@media (min-width: 768px) and (max-width: 1199px) and (min-height: 501px) {
+  .tk-head h1.tk-name.tk-name--long { font-size: var(--fs-heading); line-height: 1.25; } /* не больше двух строк */
+}
 @media (min-width: 768px) and (min-height: 501px), (min-width: 768px) and (pointer: fine) {
   .tk-tabs-body > .tk-tab--tasks { max-width: calc(1000px + 2 * var(--tk-gutter)); } /* действие строки — рядом с её названием */
 }

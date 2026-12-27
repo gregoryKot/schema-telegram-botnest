@@ -73,7 +73,8 @@ const CABINET = [
     title: '«Графические карты»',
     shot: 'therapist-maps',
     path: `${CARD}/maps`,
-    ready: (p: Page) => p.getByRole('heading', { name: 'Карты рисуют на компьютере' }),
+    ready: (p: Page) =>
+      p.getByRole('heading', { name: 'Карты рисуют на компьютере' }),
   },
 ];
 

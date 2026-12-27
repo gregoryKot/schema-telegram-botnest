@@ -10,7 +10,7 @@ export function useHeaderInvite(client: TherapyClientSummary) {
     block: inviteFor === client.urlCode && (
       <div className="tk-invite">
         <OfflineInviteCard selectedClient={client} />
-        <button type="button" className="ds-link tk-meet-done" onClick={() => setInviteFor(null)}>Готово</button>
+        <button type="button" className="ds-btn ds-btn--secondary tk-meet-done" onClick={() => setInviteFor(null)}>Готово</button>
       </div>
     ),
   };

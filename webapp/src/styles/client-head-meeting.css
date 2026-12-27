@@ -1,13 +1,9 @@
-/* Встреча в шапке карточки клиента — акцентный текст-кнопка редактора под шапкой, тап-цель 44. «Готово» редактора —
-   тихая ссылка. */
+/* Встреча в шапке карточки клиента — акцентная текст-кнопка редактора под шапкой, тап-цель 44. */
 .tk-when { min-height: 44px; padding: 0; border: 0; background: none; cursor: pointer; text-align: left; font: 600 var(--fs-body)/1.3 var(--sans); color: var(--accent); }
 @media (hover: hover) and (pointer: fine) { .tk-when:hover { text-decoration: underline; text-underline-offset: 3px; } }
-.tk-meet-done { display: inline-flex; align-items: center; min-height: 44px; margin-block: -14px; text-underline-offset: 3px; color: var(--text-sub); font-size: var(--fs-small); }
-.tk-meet-done:focus-visible { color: var(--text); text-decoration: underline; }
-@media (hover: hover) and (pointer: fine) { .tk-meet-done:hover { color: var(--text); text-decoration: underline; } }
 .tk-meet-editor { max-width: 560px; display: flex; flex-direction: column; align-items: flex-start; gap: 0; }
 .tk-meet-editor .tk-meet { align-self: stretch; }
-.tk-meet-editor .tk-meet-done, .tk-invite .tk-meet-done { align-self: flex-end; margin-block: 4px 0; }
+.tk-meet-editor .tk-meet-done, .tk-invite .tk-meet-done { align-self: flex-end; min-height: 44px; margin-top: 8px; }
 .tk-invite { max-width: 560px; display: flex; flex-direction: column; align-items: flex-start; }
 /* Открытая строка — форма: подпись строки eyebrow-ом, поля — строки на линиях «подпись слева тихо, значение справа». */
 .tk-meet-row.tk-meet-row--edit { flex-direction: column; align-items: stretch; gap: 0; padding: 14px 0 16px; }

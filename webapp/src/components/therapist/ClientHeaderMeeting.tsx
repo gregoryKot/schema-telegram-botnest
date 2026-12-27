@@ -26,7 +26,7 @@ export function ClientMeetingEditor({ client, detail, onDone }: { client: Therap
   return (
     <div className="tk-meet-editor">
       <ClientMeetings selectedClient={client} detail={detail} />
-      <button type="button" className="ds-link tk-meet-done" onClick={onDone}>Готово</button>
+      <button type="button" className="ds-btn ds-btn--secondary tk-meet-done" onClick={onDone}>Готово</button>
     </div>
   );
 }

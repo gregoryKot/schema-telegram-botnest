@@ -12,7 +12,6 @@ import type { TherapyClientSummary } from '../../api';
 import { makeClientDetail } from './clientDetail.test-helpers';
 
 const DESKTOP = 1024;
-const PHONE = 390;
 beforeEach(() => { window.innerWidth = DESKTOP; });
 afterEach(cleanup);
 

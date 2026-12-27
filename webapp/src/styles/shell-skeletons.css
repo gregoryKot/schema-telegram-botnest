@@ -84,9 +84,11 @@
 .sks-ov--brief { display: flex; flex-direction: column; align-items: stretch; gap: 32px; padding-top: 28px; }
 .sks-brief-who { display: flex; justify-content: space-between; align-items: flex-start; gap: 24px 56px; }
 .sks-brief-who > .sks-col { flex: 1; min-width: 0; }
-.sks-brief-modes { display: flex; gap: 46px; padding-inline: 12px; }
-.sks-brief-seq { display: grid; grid-template-columns: 1fr 1fr 1.55fr; gap: 36px; align-items: start; }
-.sks-brief-now { min-height: 142px; }
+.sks-brief-modes { display: flex; gap: 24px; }
+.sks-brief-mode { display: flex; align-items: center; gap: 8px; }
+.sks-brief-seq { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: -4px; }
+.sks-brief-now { grid-column: 1 / -1; min-height: 180px; }
+.sks-brief-card { min-height: 195px; }
 .sks-brief-more { display: flex; flex-wrap: wrap; gap: 8px 10px; }
 /* Лист вкладки без обводки (заметки, задания) — белый. */
 .sks-leaf { display: flex; flex-direction: column; gap: 12px; box-sizing: border-box; padding: 20px; border-radius: var(--r-16); background: var(--surface); }
@@ -110,10 +112,11 @@
   .sks-ov > .sks-col { gap: 16px; }
   .sks-ov--brief { gap: 24px; padding-top: 16px; }
   .sks-brief-who { flex-direction: column; align-items: stretch; gap: 16px; }
-  .sks-brief-modes { justify-content: space-around; gap: 14px; padding: 0; }
-  .sks-brief-modes > .skel { width: 56px !important; height: 56px !important; }
-  .sks-brief-seq { grid-template-columns: minmax(0, 1fr); gap: 16px; }
-  .sks-brief-now { min-height: 92px; }
+  .sks-brief-modes { gap: 16px; }
+  .sks-brief-mode { flex-direction: column; align-items: flex-start; gap: 5px; }
+  .sks-brief-seq { grid-template-columns: minmax(0, 1fr); gap: 8px; margin-top: 0; }
+  .sks-brief-now { min-height: 176px; }
+  .sks-brief-card { min-height: 136px; }
   .sks-row { padding: 10px 14px; }
 }
 

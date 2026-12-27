@@ -96,9 +96,8 @@ describe('ClientConceptTab: видимое сохранение (#879)', () => {
       () => new Promise((resolve) => { resolveSave = resolve; }),
     );
     await openTab();
-    expect(statusText()).not.toMatch(/Изменения|Сохраняю/);
-
     fireEvent.click(screen.getByRole('button', { name: 'Добавить схему' })); // пустая вкладка: выбор схем открывается сразу
+    expect(statusText()).not.toMatch(/Изменения|Сохраняю/);
     fireEvent.click(screen.getByText('Эмоциональная депривация'));
     expect(statusText()).toBe('Изменения ещё не сохранены');
 

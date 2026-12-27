@@ -1,7 +1,6 @@
 /* «Обзор» карточки клиента: кто это (запрос, «О клиенте», режимы знаками), «сегодня» полем, под ним «в прошлый раз» и
    «с тех пор», кнопки разделов; у нового клиента — одна карточка «Первая сессия». */
-/* Верх выше общего --tk-tab-top (cabinet.css); промежутки между блоками — общий ритм ds-page. */
-.tk-ov { --tk-tab-top: 28px; }
+/* Промежутки между блоками — общий ритм ds-page. */
 .ov-mode, .ov-node, .ov-chip, .ov-memo-line, button.ov-now { border: 0; font-family: inherit; color: var(--text); cursor: pointer; }
 .ov-node { background: none; }
 /* Поля внутрь и столько же наружу: рамка фокуса не вплотную к тексту, раскладка та же. */
@@ -70,7 +69,6 @@ button.ov-now { display: block; width: 100%; min-height: 44px; padding: 0; backg
 .ov-field .ds-btn { margin-top: 18px; background: var(--surface); color: var(--accent); }
 
 @media (max-width: 767px), (pointer: coarse) and (max-height: 500px) {
-  .tk-ov { --tk-tab-top: 16px; }
   .ov-who { flex-direction: column; align-items: stretch; gap: 16px; }
   .ov-who-text { flex: none; }
   .ov-req { font-size: 1.1875rem; -webkit-line-clamp: 2; line-clamp: 2; }
@@ -91,7 +89,7 @@ button.ov-now { display: block; width: 100%; min-height: 44px; padding: 0; backg
 
 /* ── Широкое окно: верх и дорожка на одних вертикалях, имя режима рядом со знаком ── */
 @media (min-width: 768px) and (min-height: 501px), (min-width: 768px) and (pointer: fine) {
-  .ds-page.tk-ov { --ov-cols: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.4fr); --tk-tab-top: 24px; }
+  .ds-page.tk-ov { --ov-cols: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.4fr); }
   .ov-who { display: grid; grid-template-columns: var(--ov-cols); gap: 20px 36px; }
   .ov-who-text { grid-column: 1 / span 2; }
   .ov-who-text:not(:empty) + .ov-modes { grid-column: 3; }

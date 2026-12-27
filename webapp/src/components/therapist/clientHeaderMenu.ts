@@ -13,6 +13,6 @@ export function clientMenuItems(
     isVirtualClient(client) && { label: 'Пригласить в приложение', onClick: openInvite },
     !memo.open && { label: 'Добавить о клиенте', onClick: () => { memo.openMemo(); setClientTab('overview'); } },
     !isVirtualClient(client) && { label: 'Запросить тест на схемы', onClick: () => setClientTab('ysq') },
-    !exportEmpty && { label: `Экспорт концепта${exportCopied ? ' ✓' : ''}`, onClick: handleExport },
+    !exportEmpty && { label: `Экспорт концептуализации${exportCopied ? ' ✓' : ''}`, onClick: handleExport },
   ].filter((x): x is { label: string; onClick: () => void } => !!x);
 }
