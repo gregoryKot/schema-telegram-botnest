@@ -194,7 +194,7 @@ export function useYsqTest({ api, autoResume }: UseYsqTestOptions) {
         const kept = writeYsqResult(dateStr, newAnswers);
         // Локальный результат уже показан вне зависимости от ответа
         // сервера — resultSaveError показывает баннер с кнопкой повтора.
-        void submitResult(newAnswers, () => {
+        submitResult(newAnswers, () => {
           clearYsqProgress(); // сервер принял — черновик не нужен и без локального итога
           return api
             .getYsqHistory()
@@ -212,8 +212,9 @@ export function useYsqTest({ api, autoResume }: UseYsqTestOptions) {
     }, ANSWER_ADVANCE_DELAY);
   };
 
-  const submitResult = (a: number[], onSaved?: () => unknown) =>
-    submitYsqResult(api, a, setResultSaveError, onSaved);
+  const submitResult = (a: number[], onSaved?: () => unknown): void => {
+    void submitYsqResult(api, a, setResultSaveError, onSaved);
+  };
   // Повтор отправки после сбоя — локальные ответы уже верны.
   const retrySaveResult = () => submitResult(answers);
 
