@@ -9,10 +9,7 @@
    ───────────────────────────────────────────────────────────────────────── */
 
 /* ── Обёртка карточки ────────────────────────────────────────────────────── */
-/* Шапка и все вкладки — в колонке кабинета (--tk-max, --tk-center, --tk-gutter
-   объявлены на .main--cabinet в index.css). До 2026-10 «Обзор» и «Задания»
-   прижимались влево с пустой половиной экрана справа, кнопки шапки уезжали к
-   правому краю, а «Концептуализация» стояла по центру. */
+/* Ширина шапки и вкладок — класс tk-col (cabinet-column.css). */
 .tk-sheet { background: var(--bg); --tk-tab-top: 24px; }
 /* Содержимое всех вкладок начинается на одной высоте — --tk-tab-top от шапки. */
 .tk-tabs-body .tcp-panel:has(> .tk-empty) { padding-top: 0; }
@@ -26,22 +23,18 @@
 .pa-outcome.tk-outcome { min-height: 0; align-items: flex-start; padding: 56px var(--tk-gutter) 48px; background: transparent; }
 .pa-outcome.tk-outcome > .pa-outcome-card { margin-block: 0; } /* у верха колонки: .pa-outcome-card центрирует margin-block: auto */
 @media (min-width: 768px) and (min-height: 501px), (min-width: 768px) and (pointer: fine) {
-  .tk-tabs-body > .tk-ov, .tk-tabs-body > .ds-page { margin-left: var(--tk-center); padding-inline: var(--tk-gutter); }
   .therapist-scroll--list > .ds-page { margin-left: var(--tk-center); max-width: var(--tk-max); padding-inline: var(--tk-gutter); }
-  .tk-tabs-body > .page-inner-wide { margin: 0 0 0 var(--tk-center); max-width: var(--tk-max); padding-inline: var(--tk-gutter); }
-  /* «Графические карты»: холст во всю ширину, полоса карт — в колонке, на одной вертикали с шапкой. */
-  .tk-tabs-body .mm2-top, .tk-tabs-body .mm2-create-err { padding-inline: calc(var(--tk-center) + var(--tk-gutter)); padding-right: calc(var(--tk-end) + var(--tk-gutter)); }
-  /* Пустые «Графические карты»: типы карт — в колонке шапки, от её левого края (sheet-modemap.css). */
-  .tk-tabs-body .mm2-center--kinds { padding-inline: calc(var(--tk-center) + var(--tk-gutter)); padding-right: calc(var(--tk-end) + var(--tk-gutter)); }
-  .tk-tabs-body .mm2-kinds-tile { max-width: 69rem; }
-  .tk-tabs-body .mm2-kinds .mm2-kinds-note { max-width: 65ch; }
-  .tk-head .lt.tk-tabs { margin-left: -18px; } /* подпись первой вкладки — по левому краю колонки */
+  /* «Карты»: холст во всю ширину; поле поиска палитры, чипы справа и панель свойств — по краям колонки. */
+  .tk-canvas { --tk-edge: calc(var(--tk-center) + var(--tk-gutter)); }
+  .tk-canvas .mm2-pal-col { padding-left: calc(var(--tk-edge) - 10px); }
+  .tk-canvas .mm2-skel-bar { left: var(--tk-edge); }
+  .tk-canvas .mm2-canvas:last-child .react-flow__panel.right, .tk-canvas .ds-card.mm2-panel { margin-right: var(--tk-edge); }
 }
 
 /* ── Шапка ───────────────────────────────────────────────────────────────── */
 .tk-head {
   background: var(--bg);
-  padding: 20px calc(var(--tk-center) + var(--tk-gutter)) 0; padding-right: calc(var(--tk-end) + var(--tk-gutter)); flex-shrink: 0;
+  padding-top: 20px; flex-shrink: 0;
   display: flex; flex-direction: column; gap: 10px;
 }
 /* «←» · имя со встречей · действия; «←» и действия стоят по первой строке имени, а не посередине блока. */
@@ -75,7 +68,7 @@
 .tk-actions { grid-column: 3; display: flex; flex: none; gap: 8px; align-items: center; white-space: nowrap; }
 .tk-actions .ds-btn.tk-note { min-height: 44px; padding-inline: 24px; background: var(--text); color: var(--bg); }
 @media (hover: hover) and (pointer: fine) { .tk-actions .ds-btn.tk-note:hover { background: var(--text-sub); } }
-/* Вкладки: пилюли кеглем текста, край первой — под «←»; второй ряд «Схем и плана» — тихими словами по краю колонки. */
+/* Вкладки: пилюли кеглем текста, край первой — по краю «←»; второй ряд «Схем и плана» — тихими словами по краю колонки. */
 .tk-tabs .lt-tab { padding: 0 18px; font-size: var(--fs-body); }
 .tk-tabs .ds-count.lt-count { margin-left: 6px; font-size: var(--fs-body); font-weight: 600; color: var(--accent); } /* число — кеглем вкладки */
 .tk-head .lt-strip--scroll { --lt-fade: 56px; } /* затухание у края видно: за ним ещё вкладки */
@@ -85,13 +78,7 @@
 .tk-subtabs { margin-left: -12px; }
 .tk-subtabs .lt-tab { justify-content: center; min-width: 44px; padding: 0 12px; }
 .tk-subtabs .lt-tab[aria-selected="true"] { background: none; color: var(--text); font-weight: 700; }
-/* Шапка одна на все вкладки и не меняет поле. В #962 на «Графических картах»
-   она уходила во всю ширину (поле 16px), и при переходе на любую другую
-   вкладку или экран кабинета вся шапка прыгала вбок: на 32px на ноутбуке,
-   на 152px на мониторе 1920 (владелец 2026-11-06). Теперь холст по-прежнему
-   во всю ширину, а листы карт над ним (.mm2-top) и строка ошибки создания
-   встают в колонку кабинета, под «← Все клиенты» (правило — в блоке ≥768
-   выше: на телефоне холста нет). Сверка полей — therapistCard.test.ts. */
+/* Шапка одна на все вкладки и не меняет поле: иначе при переходе она прыгает вбок. */
 
 /* ── Обзор ───────────────────────────────────────────────────────────────── */
 /* Раскладка «Обзора» (.tk-ov, .ov-*) — client-overview.css. */
@@ -133,9 +120,10 @@
   .tk-head h1.tk-name { font-size: var(--fs-display); }
   .tk-head h1.tk-name.tk-name--long { font-size: var(--fs-heading); line-height: 1.2; margin-top: 0; }
   .tk-head .lt-strip--scroll { --lt-fade: 32px; }
-  .tk-head .lt.tk-tabs { margin: 0 -8px; }
+  .tk-head .lt.tk-tabs { margin-right: -8px; }
   .tk-tabs .lt-strip { gap: 0; }
-  .tk-tabs .lt-tab { padding: 0 clamp(4px, calc((100vw - 340px) / 6), 8px); font-size: var(--fs-small); } /* на 360 влезают все пять */
+  .tk-tabs .lt-tab { padding: 0 clamp(3px, calc((100vw - 348px) / 6), 7px); font-size: var(--fs-small); } /* на 360 влезают все пять */
+  .tk-tabs .lt-tab:focus-visible::after { inset: 2px -3px; } /* поля узкие: кольцо внутри пилюли ложилось бы на буквы */
   .tk-tabs .lt-count-wait { display: none; } /* на телефоне числа нет — плашка не раздвигает вкладки */
   .tk-tabs .ds-count.lt-count {
     position: absolute; top: 8px; right: 4px; width: 6px; height: 6px; margin: 0; border-radius: 50%;
@@ -154,5 +142,5 @@
 
 @media (min-width: 768px) and (min-height: 501px), (min-width: 768px) and (pointer: fine) {
   @media (max-width: 1199px) { .tk-head h1.tk-name.tk-name--long { font-size: var(--fs-heading); line-height: 1.25; } } /* не больше двух строк */
-  .tk-tabs-body > .tk-tab--tasks { max-width: calc(1000px + 2 * var(--tk-gutter)); } /* действие строки — рядом с её названием */
+  @media (max-width: 1023px) { .tk-tabs .lt-strip { gap: 0; } .tk-tabs .lt-tab { padding: 0 12px; font-size: var(--fs-small); } } /* на планшете влезают все пять */
 }

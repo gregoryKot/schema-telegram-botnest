@@ -53,7 +53,7 @@ function ConceptTabBody({ detail, onOpenCanvas, onAssign, onOpenJournal }: Props
   return (
     <ConceptPaperProvider emptyScene={<SceneConceptStart />}>
     <DetailGuideScope detail={detail}>
-    <div className="page-inner-wide tcp-page">
+    <div className="page-inner-wide tcp-page tk-col">
       <div className="tcp-col">
         <ConceptUnreadableNote fields={detail.concept?.unreadable} />
         <ConceptTabHead detail={detail} empty={empty} bare={empty && !started} onExtra={setExtra} onSchema={() => setSchemaOpen(true)} />
