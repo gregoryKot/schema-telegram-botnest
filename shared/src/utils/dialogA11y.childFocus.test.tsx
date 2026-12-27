@@ -38,10 +38,14 @@ describe('useDialogA11y — фокус, поставленный потомко�
     opener.remove();
   });
 
-
   it('первая кнопка получает фокус без прокрутки: длинный лист открывается с начала', () => {
     const focus = vi.spyOn(HTMLElement.prototype, 'focus');
-    const Long = () => <div {...useDialogA11y()}><p>Длинный текст</p><button type="button">Понятно</button></div>;
+    const Long = () => (
+      <div {...useDialogA11y()}>
+        <p>Длинный текст</p>
+        <button type="button">Понятно</button>
+      </div>
+    );
     const { getByText } = render(<Long />);
     expect(document.activeElement).toBe(getByText('Понятно'));
     expect(focus).toHaveBeenCalledWith({ preventScroll: true });
