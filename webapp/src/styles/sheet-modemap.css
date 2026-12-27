@@ -286,7 +286,8 @@
 .ds-list-row.mm2-kind-row { min-height: 64px; padding-block: 10px; cursor: pointer; }
 .mm2-kind-row .mm2-kind-name { font: 400 var(--fs-body)/1.25 var(--serif); }
 .mm2-kind-row .mm2-kind-hint { font-size: var(--fs-small); line-height: 1.4; }
-.pp-row-art.mm2-kind-sign { height: 36px; border-radius: var(--r-10); background: oklch(0.915 0.03 var(--h)); }
+.pp-row-art.mm2-kind-sign { height: 36px; border-radius: var(--r-10); background: var(--accent-soft); }
+:is(.mm2-fill, .mm2-kind-menu) .pp-art { --c-moss: var(--accent); --c-clay: var(--art-coral); --c-slate: var(--text-sub); --c-amber: var(--accent-hot); --c-plum: var(--accent-hot); --c-teal: var(--accent-hot); }
 .mm2-kind-row:disabled { cursor: default; }
 .mm2-kind-row:disabled > * { opacity: .5; }
 .mm2-kinds .mm2-kinds-note { max-width: none; margin-top: 12px; text-align: left; }
