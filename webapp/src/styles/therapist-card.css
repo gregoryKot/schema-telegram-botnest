@@ -55,7 +55,14 @@
 .tk-offline { display: inline-flex; align-items: center; gap: 6px; font-size: var(--fs-small); font-weight: 600; color: var(--text-sub); }
 /* Действия справа от имени: «+ Заметка» залитая, «+ Задание» — тихая ссылка-действие (.ds-link), «⋯». Тап-цель ≥44. */
 .tk-actions { display: flex; gap: 14px; align-items: center; white-space: nowrap; flex: none; }
-.tk-actions .tk-quick { flex-wrap: nowrap; align-items: center; gap: 18px; }
+.tk-actions .tk-quick { flex-wrap: nowrap; align-items: center; gap: 8px; }
+/* Фиолетовое поле на экране одно: кнопки шапки — чернильная и серая пилюли. */
+.tk-actions .tk-quick > .ds-btn { padding-inline: 22px; background: var(--text); color: var(--bg); }
+.tk-actions .tk-quick > .ds-link { padding: 0 20px; border-radius: var(--r-pill); background: var(--paper-tint); color: var(--text); text-decoration: none; }
+@media (hover: hover) and (pointer: fine) {
+  .tk-actions .tk-quick > .ds-btn:hover { background: var(--text-sub); }
+  .tk-actions .tk-quick > .ds-link:hover { background: var(--paper-sunk); }
+}
 .tk-actions .ds-btn:not(.ds-btn--icon) { min-height: 44px; }
 .tk-actions .ds-btn--icon { width: 44px; height: 44px; }
 .tk-quick > .ds-link { display: inline-flex; align-items: center; min-height: 44px; }
@@ -120,6 +127,7 @@
 }
 .tk-head .lt-strip--scroll { --lt-fade: 56px; } /* затухание у края видно: за ним ещё вкладки */
 .tk-tabs .ds-count.lt-count { font-size: var(--fs-small); color: var(--text-sub); } /* число вкладки — кеглем вкладки, не подстрочным */
+.tk-tabs .lt-tab[aria-selected="true"] .ds-count.lt-count { color: var(--accent); }
 
 /* Шапка на компьютере — одна строка: назад, имя, встреча, действия рядом с именем; ниже вкладки. */
 @media (min-width: 768px) and (min-height: 501px), (min-width: 768px) and (pointer: fine) {

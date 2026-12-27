@@ -1,13 +1,13 @@
-// Правила гейта check-radius-scale.mjs (решение 3 в #1619): что считать чипом
-// и что пока вне шкалы — с причиной у каждой строки.
-
+// Правила гейта check-radius-scale.mjs: где капсула законна и что вне шкалы — с причиной у каждой строки.
 // Исключения по пути: [причина, RegExp]. Пусто — визитка и админка приведены к шкале.
 export const EXEMPT = [];
 
-// Капсула — только у чипов: селектор правила называет чип, пилюлю или метку.
-export const CHIP_SELECTOR = /chip|(?<!search-)pill|[-.]tags?\b/i;
-// Чипы с другим именем класса.
-export const CHIP_ALLOW = new Set([
+// Капсула — у кнопок-действий и чипов: селектор правила называет кнопку, чип, пилюлю или метку.
+export const PILL_SELECTOR = /chip|pill|[-.]tags?\b|btn(?![a-z])/i;
+export const PILL_ALLOW = new Set([
+  '.lt-tab', '.lt-tab:focus-visible::after', // вкладка-пилюля и кольцо фокуса по её форме
+  '.sb-item', '.sb-mode-switch .lt-strip', 'input.sb-search', // боковое меню: пункт, переключатель, поиск
+  '.mobile-nav-item', '.topbar-sos', // пункт нижнего меню и «Мне плохо»
   '.cd-tracker', // client-diary.css: индекс трекера дня — чип, а не карточка
   '.mm2-n--need > .mm2-n-face', // modemap-paper.css: капсула отличает потребность от режима на карте
 ]);
@@ -18,4 +18,4 @@ export const INLINE_PILL_ALLOW = new Set([
   'shared/src/therapy/conceptGraph/conceptChipStyle.ts', // пилюля-переключатель концепта
 ]);
 
-export const MAX_PX = 16;
+export const MAX_PX = 28;

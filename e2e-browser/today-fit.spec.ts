@@ -82,8 +82,9 @@ for (const phone of PHONES) {
   });
 }
 
-// Карточка задания терапевта (today/TaskCard.tsx) — самый высокий вариант: три строки
-// названия и «Ещё N заданий».
+// Карточка задания терапевта (today/TaskCard.tsx) и «Ещё N заданий». Задание показано целиком:
+// обычное встаёт в один экран, очень длинное прокручивается страницей.
+const TITLE = 'Записать три ситуации, где включается Карающий Критик';
 const LONG_TITLE =
   'Собрать карточку о том вечере, когда партнёр долго не отвечает, и записать по пунктам, что известно точно, а что додумано';
 const therapistTask = (id: number, text: string) => ({
@@ -108,7 +109,7 @@ for (const phone of PHONES) {
     const profile = FIXTURES['GET /api/profile'] as Record<string, unknown>;
     api.overrides.set('GET /api/profile', { ...profile, name: 'Григорий' });
     api.overrides.set('GET /api/therapy/tasks', [
-      therapistTask(1, LONG_TITLE),
+      therapistTask(1, TITLE),
       therapistTask(2, 'Письмо себе'),
       therapistTask(3, 'Безопасное место'),
     ]);
@@ -142,13 +143,9 @@ for (const phone of PHONES) {
         tilesBottom: box('.pp-squares').bottom,
         startBottom: box('.tk-go').bottom,
         navTop: box('.mobile-nav').top,
-        targets: [
-          '.clamp-more',
-          '.tk-go',
-          '.tk-all',
-          '.ct-main',
-          '.pp-square',
-        ].map((s) => box(s).height),
+        targets: ['.tk-go', '.tk-all', '.ct-main', '.pp-square'].map(
+          (s) => box(s).height,
+        ),
       };
     });
     expect(m.scroll, 'появилась прокрутка').toBeLessThanOrEqual(m.viewport);
@@ -160,3 +157,27 @@ for (const phone of PHONES) {
       expect(h, 'тап-цель меньше 44').toBeGreaterThanOrEqual(44);
   });
 }
+
+test('очень длинное задание: целиком, вширь не распирает, «Готово» достижима', async ({
+  page,
+  api,
+}) => {
+  api.overrides.set('GET /api/therapy/tasks', [
+    therapistTask(1, LONG_TITLE.repeat(3)),
+  ]);
+  // Обучение первого входа иначе накрывает экран.
+  await page.addInitScript(() => localStorage.setItem('why_seen_v1', '1'));
+  await page.setViewportSize({ width: 360, height: 640 });
+  await page.goto('/today');
+  await expect(page.locator('.tk-title')).toBeVisible();
+  const m = await page.evaluate(() => {
+    const title = document.querySelector('.tk-title')!;
+    return {
+      cut: title.scrollHeight - title.clientHeight,
+      wide: document.documentElement.scrollWidth - window.innerWidth,
+    };
+  });
+  expect(m.cut, 'название обрезано').toBeLessThanOrEqual(2);
+  expect(m.wide, 'страница шире экрана').toBeLessThanOrEqual(0);
+  await page.locator('.tk-go').click({ trial: true });
+});

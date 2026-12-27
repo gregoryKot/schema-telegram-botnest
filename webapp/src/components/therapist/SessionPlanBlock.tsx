@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { Skeleton } from '../Skeleton';
 import type { useSessionPlan } from './useSessionPlan';
 
-/** «Что сделали»: дела листа сессии отметками; `children` («что делали на сессии») стоят под ними, на широком — в ряд. `expanded` — там карточки: подсказка про отметки остаётся у отметок. */
+/** «Что сделали»: дела листа сессии отметками; `children` («что делали на сессии») стоят под ними. `expanded` — там карточки: подсказка про отметки остаётся у отметок. */
 export function SessionPlanBlock({ plan, expanded, children }: { plan: ReturnType<typeof useSessionPlan>; expanded: boolean; children: ReactNode }) {
   const { loading, items } = plan;
   const has = items.length > 0;

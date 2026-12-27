@@ -46,7 +46,7 @@
 .cd-grat { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; font-size: 0.875rem; line-height: 1.55; color: var(--text); }
 .cd-grat li { overflow-wrap: anywhere; }
 .cd-grat-num { font-size: 0.6875rem; color: var(--text-sub); margin-right: 10px; font-variant-numeric: tabular-nums; }
-.cd-grat-more { color: var(--text-sub); font-style: italic; }
+.cd-grat-more { color: var(--text-sub); }
 
 /* Раскрытая запись: поля (на широкой странице в две колонки), голос Здорового Взрослого — вставкой мха на
    всю ширину (HealthyVoice, paper-app.css), действия одной строкой — «Поделиться» слева, «Удалить» справа. */

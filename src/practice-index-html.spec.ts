@@ -350,7 +350,7 @@ describe('theme-color визитки', () => {
       join(__dirname, '..', 'webapp', 'index.html'),
       'utf8',
     );
-    expect(src).toContain('content="#f6f2eb"');
+    expect(src).toContain('content="#14141a"'); // продуктовый тёмный — его визитка меняет
     const page = practicePreviewHtml(src);
     expect(page).toContain(
       '<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />',

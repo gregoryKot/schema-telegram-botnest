@@ -65,8 +65,6 @@ const LINE_OUTLINES: Record<string, string> = {
   '.ss-tabs': 'нижний край полосы вкладок справочника',
   '.mm2-bar': 'нижний край полосы выбора карт',
   '.pa-chips-line': 'нижний край полосы чипов на линии: выбранный чип подчёркнут по ней',
-  // index.css — каркас кабинета (подключён к сверке 2026-11-08):
-  '.topbar': 'нижний край верхней полосы кабинета',
 };
 const selectorsOf = (css: string, re: RegExp) => [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)]
   .filter((m) => re.test(m[2])).map((m) => m[1].trim());

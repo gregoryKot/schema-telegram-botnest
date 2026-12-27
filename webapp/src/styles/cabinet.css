@@ -11,23 +11,6 @@
    считает цвет. L/C общие на всю гамму — домены различаются только оттенком.
    ───────────────────────────────────────────────────────────────────────── */
 
-/* Literata — заголовки, цифры, имена. Свои файлы, не CDN (CSP 'self').
-   Кириллица и латиница слиты в один файл на начертание (~29 КБ): заголовки
-   почти всегда смешивают оба письма, так что раздельные подмножества грузились
-   бы оба. block, не swap: запасной шрифт другой ширины, подмена видна как скачок. */
-@font-face {
-  font-family: 'Literata'; font-style: normal; font-weight: 400; font-display: block;
-  src: url('/fonts/literata-400-normal.woff2') format('woff2');
-}
-@font-face {
-  font-family: 'Literata'; font-style: italic; font-weight: 400; font-display: block;
-  src: url('/fonts/literata-400-italic.woff2') format('woff2');
-}
-@font-face {
-  font-family: 'Literata'; font-style: normal; font-weight: 500 700; font-display: block;
-  src: url('/fonts/literata-500-normal.woff2') format('woff2');
-}
-
 /* ── Тона по hue ─────────────────────────────────────────────────────────── */
 .tone-fill   { background: oklch(0.58 0.12 var(--h)); }
 .tone-tint   { background: oklch(0.94 0.035 var(--h)); color: oklch(0.38 0.1 var(--h)); }
@@ -46,20 +29,18 @@
 /* Верх вкладки карточки клиента — одно поле на все вкладки (кроме «Обзора»): первая строка встаёт под полосой вкладок,
    текст в ней — на высоте подвкладок «Графических карт». */
 .tk-tabs-body > .ds-page, .tk-tabs-body > .page-inner-wide { padding-top: var(--tk-tab-top); }
-.ds-eyebrow {
-  font-size: var(--fs-caption); letter-spacing: .1em; text-transform: uppercase;
-  color: var(--accent); font-weight: 600;
-}
+.ds-eyebrow { font-size: var(--fs-body); color: var(--accent); font-weight: 600; }
+.ds-eyebrow .ds-link { font-size: inherit; }
 /* Врезка: линия слева на бумаге, без заливки и рамки (как .gst-about-body); заголовок врезки — .ds-aside-lead. */
 .ds-aside { margin: 12px 0; padding: 2px 0 2px 14px; border-left: 2px solid var(--line); font-size: 0.875rem; line-height: 1.5; color: var(--text-sub); max-width: 65ch; text-wrap: pretty; }
 .ds-aside-lead { margin: 0 0 2px; font-weight: 600; color: var(--text); }
 .ds-label {
-  font-size: var(--fs-caption); letter-spacing: .08em; text-transform: uppercase;
-  color: var(--text-faint); font-weight: 600;
+  font-family: var(--serif); font-size: var(--fs-heading); line-height: 1.3; letter-spacing: -0.02em;
+  color: var(--text); font-weight: 600;
 }
 .ds-h1 {
-  margin: 8px 0 0; font-family: var(--serif); font-weight: 400;
-  font-size: 2.5rem; line-height: 1.05; color: var(--text); text-wrap: balance;
+  margin: 8px 0 0; font-family: var(--serif); font-weight: 700; letter-spacing: -0.04em;
+  font-size: 2.5rem; line-height: 1.04; color: var(--text); text-wrap: balance;
 }
 .ds-h2 { margin: 0; font-family: var(--serif); font-weight: 400; font-size: var(--fs-display); line-height: 1.2; text-wrap: balance; }
 .ds-h3 { margin: 0; font-family: var(--serif); font-weight: 400; font-size: var(--fs-heading); line-height: 1.25; }
@@ -169,15 +150,15 @@ button.ds-list-row, a.ds-list-row { width: 100%; box-sizing: border-box; border:
 
 /* ── Кнопки ──────────────────────────────────────────────────────────────── */
 .ds-btn {
-  height: 44px; padding: 0 20px; border-radius: var(--r-12); border: none;
+  height: 44px; padding: 0 20px; border-radius: var(--r-pill); border: none;
   background: var(--accent); color: var(--on-accent);
   font: 600 0.875rem var(--sans); cursor: pointer; white-space: nowrap;
   display: inline-flex; align-items: center; justify-content: center; gap: 6px;
   transition: background .12s, border-color .12s, transform var(--dur-press) var(--ease-out);
 }
 @media (hover: hover) and (pointer: fine) { .ds-btn:hover { background: var(--accent-hi); } }
-/* Неактивная хранит силуэт своего варианта и гасит содержимое, без прозрачности (терракота на 50%
-   читалась розовой и активной). Залитая — тот же текст без заливки и контура, --text-muted: рамка
+/* Неактивная хранит силуэт своего варианта и гасит содержимое, без прозрачности (акцент на 50%
+   читается активным). Залитая — тот же текст без заливки и контура, --text-muted: рамка
    читалась белой капсулой; подпись занятости («Сохраняю…») — статус, её читают.
    Текстовая (--secondary) — подпись --text-faint 60% и бледная линия; занятая (aria-busy) — --text-faint
    (≥4.5:1). Знак (--icon) — --text-ghost. Своя заливка у .ds-btn.x — с :not(:disabled) или с парой
@@ -189,14 +170,14 @@ button.ds-list-row, a.ds-list-row { width: 100%; box-sizing: border-box; border:
 @media (hover: hover) and (pointer: fine) { .ds-btn.ds-btn--secondary:disabled:hover { background: transparent; box-shadow: none; color: color-mix(in srgb, var(--text-faint) 60%, transparent); text-decoration-color: var(--line); } }
 .ds-btn.ds-btn--secondary:disabled[aria-busy='true'] { color: var(--text-faint); }
 @media (hover: hover) and (pointer: fine) { .ds-btn.ds-btn--secondary:disabled[aria-busy='true']:hover { color: var(--text-faint); } }
-/* На терракотовой карточке (ds-card--accent) подпись и линия — светлые: --text на --accent не читается. */
+/* На акцентной карточке (ds-card--accent) подпись и линия — светлые: --text на --accent не читается. */
 .ds-card--accent .ds-btn.ds-btn--secondary { color: var(--on-accent); text-decoration-color: color-mix(in srgb, var(--on-accent) 50%, transparent); }
 .ds-card--accent .ds-btn.ds-btn--secondary:disabled { color: color-mix(in srgb, var(--on-accent) 70%, transparent); }
 @media (hover: hover) and (pointer: fine) { .ds-card--accent .ds-btn.ds-btn--secondary:disabled:hover { color: color-mix(in srgb, var(--on-accent) 70%, transparent); } }
 .ds-btn.ds-btn--icon:disabled { background: transparent; box-shadow: none; color: var(--text-ghost); }
 @media (hover: hover) and (pointer: fine) { .ds-btn.ds-btn--icon:disabled:hover { background: transparent; box-shadow: none; color: var(--text-ghost); } }
-.ds-btn--sm { height: 40px; padding: 0 18px; border-radius: var(--r-12); }
-.ds-btn--lg { height: auto; min-height: 48px; border-radius: var(--r-12); font-size: 0.9375rem; } /* на телефоне во всю колонку — в блоке ≤767; на компьютере по тексту */
+.ds-btn--sm { height: 40px; padding: 0 18px; }
+.ds-btn--lg { height: auto; min-height: 48px; font-size: 0.9375rem; } /* на телефоне во всю колонку — в блоке ≤767; на компьютере по тексту */
 /* Текстовая кнопка журнала: подпись над линией --line-strong, без коробки (#1674, К1); тап-зона — высота .ds-btn. */
 .ds-btn--secondary {
   background: transparent; color: var(--text); padding: 0 4px; min-width: 44px;
@@ -205,9 +186,9 @@ button.ds-list-row, a.ds-list-row { width: 100%; box-sizing: border-box; border:
 @media (hover: hover) and (pointer: fine) { .ds-btn--secondary:hover { background: transparent; text-decoration-color: currentColor; } }
 .ds-btn--accent { background: var(--accent); color: var(--on-accent); }
 @media (hover: hover) and (pointer: fine) { .ds-btn--accent:hover { background: var(--accent-hi); } }
-/* Знак без рамки и круга (#1674, К3): иконка в невидимой зоне, наведение — тихий квадрат бумаги. */
-.ds-btn--icon { width: 40px; height: 40px; padding: 0; border-radius: var(--r-8); background: transparent; color: var(--text-sub); }
-@media (hover: hover) and (pointer: fine) { .ds-btn--icon:hover { background: var(--paper-tint); color: var(--text); } }
+/* Знак на тихой круглой подложке («3 · Яркий»), без рамки; наведение — подложка гуще. */
+.ds-btn--icon { width: 40px; height: 40px; padding: 0; background: var(--surface-3); color: var(--text-sub); }
+@media (hover: hover) and (pointer: fine) { .ds-btn--icon:hover { background: color-mix(in srgb, var(--text) 10%, transparent); color: var(--text); } }
 
 /* ── Шапка листа и «Назад» ───────────────────────────────────────────────── */
 /* [ds-back][ds-h2][правый слот]: заголовок растягивается
@@ -224,10 +205,10 @@ button.ds-list-row, a.ds-list-row { width: 100%; box-sizing: border-box; border:
 .ds-sheet-head > .ds-back:first-child { margin-left: 0; } /* одинокий «← Назад» остаётся слева */
 .ds-back {
   display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0;
-  border: none; background: none; font: 600 var(--fs-small) var(--sans); color: var(--accent);
+  border: none; background: none; font: 500 var(--fs-small) var(--sans); color: var(--text-muted);
   cursor: pointer; white-space: nowrap; text-decoration: none;
 }
-@media (hover: hover) and (pointer: fine) { .ds-back:hover { color: var(--accent-hi); } }
+@media (hover: hover) and (pointer: fine) { .ds-back:hover { color: var(--text); } }
 
 /* ── Меню «⋯» и подложка ─────────────────────────────────────────────────── */
 /* Подложка ловит тап мимо меню; z-index ставит потребитель. */
@@ -262,11 +243,11 @@ button.ds-list-row, a.ds-list-row { width: 100%; box-sizing: border-box; border:
 .ds-badge--line { background: var(--line); color: var(--text-sub); }
 .ds-vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .ds-count { font-size: 0.6875rem; background: var(--line-input); border-radius: var(--r-8); padding: 1px 6px; margin-left: 6px; color: var(--text-sub); }
-/* Аватар (components/Avatar.tsx) — буква serif в тонком кольце без заливки (#1674, В5): один вид везде, размер — класс места. */
+/* Аватар (components/Avatar.tsx) — буква на тихой заливке в тонком кольце: один вид везде, размер — класс места. */
 .ds-avatar {
-  border-radius: 50%; flex-shrink: 0; color: var(--text); background: transparent;
+  border-radius: 50%; flex-shrink: 0; color: var(--text); background: var(--surface-3);
   box-shadow: inset 0 0 0 1px var(--line-strong);
-  display: flex; align-items: center; justify-content: center; font-family: var(--serif); font-weight: 400; line-height: 1;
+  display: flex; align-items: center; justify-content: center; font-family: var(--sans); font-weight: 600; line-height: 1;
 }
 .ds-dot { width: 10px; height: 10px; border-radius: 3px; flex-shrink: 0; }
 
