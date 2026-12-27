@@ -14,6 +14,7 @@ import { Hit } from './commandPalette/Hit';
 import { CMD_LIST_ID, cmdOptionId } from './commandPalette/listIds';
 import { pressable } from '../utils/a11y';
 import { Avatar } from './Avatar';
+import { CrisisCard } from './CrisisCard';
 
 export type { CmdMark, CmdRow };
 
@@ -50,7 +51,7 @@ function groupRuns(rows: CmdRow[]): { group: string; from: number; to: number }[
   return runs;
 }
 
-export function CmdList({ rows, sel, onSelect, onRun, note, emptyText = 'Ничего не нашлось', searching = false, help, examples = [], onExample, highlight = '', fixedQuery }: {
+export function CmdList({ rows, sel, onSelect, onRun, note, emptyText = 'Ничего не нашлось', searching = false, help, examples = [], onExample, highlight = '', fixedQuery, crisis = false }: {
   rows: CmdRow[];
   sel: number;
   onSelect: (i: number) => void;
@@ -69,11 +70,14 @@ export function CmdList({ rows, sel, onSelect, onRun, note, emptyText = 'Нич�
   highlight?: string;
   /** Запрос переведён из чужой раскладки: строка над списком говорит, по чему он показан. */
   fixedQuery?: string;
+  /** В запросе кризисные слова: над строками — карточка с телефонами доверия (правило №7). */
+  crisis?: boolean;
 }) {
   const empty = rows.length === 0;
   const chips = onExample && (!searching || empty) && <Examples examples={examples} onExample={onExample} />;
   return (
     <div className="cmd-list">
+      {crisis && <div className="cmd-crisis"><CrisisCard surface="search" compact /></div>}
       {!searching && help && <p className="ds-sub cmd-note">{help}</p>}
       {note && <p className="ds-sub cmd-note">{note}</p>}
       {fixedQuery && <p className="ds-sub cmd-note">Показаны результаты по запросу «{fixedQuery}»</p>}
