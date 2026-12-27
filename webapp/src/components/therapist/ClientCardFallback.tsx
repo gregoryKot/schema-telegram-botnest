@@ -9,17 +9,17 @@ import '../../styles/therapist-card.css';
 
 interface Props {
   state: Exclude<ClientCardState, 'card'>;
-  onBack: () => void; onRetry: () => void;
+  onBack: () => void; onRetry: () => void; tab?: string;
 }
 
-export function ClientCardFallback({ state, onBack, onRetry }: Props) {
+export function ClientCardFallback({ state, onBack, onRetry, tab }: Props) {
   const tr = useTr(); const failed = state === 'failed'; const toList = { label: 'К списку клиентов', onClick: onBack };
   if (state === 'loading') {
     return (
       // Шапка над прокручиваемым телом (therapist-scroll--tabs): силуэт выше окна не режется overflow: hidden.
       <div className="therapist-scroll therapist-scroll--client" aria-hidden data-testid="client-card-skeleton">
         <CardHeadSkeleton />
-        <div className="therapist-scroll therapist-scroll--tabs"><OverviewSkeleton /></div>
+        <div className="therapist-scroll therapist-scroll--tabs"><OverviewSkeleton tab={tab} /></div>
       </div>
     );
   }

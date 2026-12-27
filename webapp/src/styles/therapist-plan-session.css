@@ -87,6 +87,7 @@
 
 .ps-phase { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; min-height: 52px; border-top: 1px solid var(--paper-sunk); }
 .ps-phase > .ph-form { flex: 1; min-width: 0; }
+.ps-phase > .ps-row-main { flex-basis: 12rem; } /* на телефоне кнопки уходят строкой ниже, а не сжимают название в столбик */
 .ps-sep { height: 1px; margin: 8px 6px; background: var(--line); }
 .ps-danger { color: var(--accent-red); }
 
