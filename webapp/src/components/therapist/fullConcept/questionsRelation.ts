@@ -2,6 +2,7 @@
 import { FC_MAX, FC_MID } from '../../../../../shared/src/therapy/fullConcept/model';
 import type { FcRating } from '../../../../../shared/src/therapy/fullConcept/types';
 import { chapterList, chapterText, patchChapter } from './fcDoc';
+import { ALLIANCE_MARKS, BOND_MARKS } from './help/fcMarks';
 import { suggestions, type FcSources } from './fcSources';
 import type { FcExtra } from './useFcExtra';
 import type { Binding, Doc, FcQuestion, FcSuggestion } from './fcTypes';
@@ -18,7 +19,7 @@ function rating<F extends keyof FcRating, V>(key: 'alliance' | 'bond', field: F,
 }
 
 const scale = (key: 'alliance' | 'bond', label: string, ends: [string, string], facts?: string[]) => ({
-  kind: 'scale' as const, label, ends, facts,
+  kind: 'scale' as const, label, ends, facts, marks: key === 'alliance' ? ALLIANCE_MARKS : BOND_MARKS,
   options: [1, 2, 3, 4, 5].map((n) => ({ id: n, label: String(n) })),
   ...rating(key, 'score', undefined as number | undefined),
 });
@@ -33,8 +34,8 @@ export function relationQuestions(s: FcSources, extra: FcExtra): FcQuestion[] {
   const text = (field: 'helpful' | 'difficult' | 'other', label: string, words: string[] = []) => ({
     id: `relation-${field}`, label, words, max: FC_MID, ...chapterText('relation', field),
   });
-  const q = (id: string, title: string, blocks: FcQuestion['blocks'], hint?: string): FcQuestion =>
-    ({ id: `relation-${id}`, chapter: 'relation', title, hint, blocks });
+  const q = (id: 'reactions' | 'mine' | 'alliance' | 'bond', title: string, blocks: FcQuestion['blocks']): FcQuestion =>
+    ({ id: `relation-${id}`, chapter: 'relation', help: id, title, blocks });
   return [
     q('reactions', 'Что клиент вызывает во мне?', [{
       kind: 'texts',

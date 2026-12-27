@@ -89,7 +89,7 @@ export function goalsQuestions(s: FcSources, doc: Doc, extra: FcExtra, draftId: 
   const items = goals.all(doc);
   const taken = new Set(items.map((g) => g.title?.trim()));
   const overview: FcQuestion = {
-    id: 'goals', chapter: 'goals', title: 'К чему идём?',
+    id: 'goals', chapter: 'goals', help: 'goals', title: 'К чему идём?',
     blocks: [
       {
         kind: 'goals', items, names,
@@ -109,7 +109,7 @@ export function goalsQuestions(s: FcSources, doc: Doc, extra: FcExtra, draftId: 
     ],
   };
   return [overview, ...items.map((g, i): FcQuestion => ({
-    id: `goal-${g.id}`, chapter: 'goals', title: 'Что должно измениться?',
+    id: `goal-${g.id}`, chapter: 'goals', help: 'goal', title: 'Что должно измениться?',
     tabs: [
       ...items.map((x, n) => ({ to: `goal-${x.id}`, label: `Цель ${n + 1}`, current: x.id === g.id })),
       { to: 'goals', label: 'все цели', current: false, add: true },

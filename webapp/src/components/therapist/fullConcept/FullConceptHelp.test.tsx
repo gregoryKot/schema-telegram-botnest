@@ -1,0 +1,86 @@
+// @vitest-environment jsdom
+// Объяснения на экране: раскрываются тапом, пример только читается и никуда не пишется.
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
+import type { Doc } from './fcTypes';
+
+const save = vi.fn((_id: string, body: { patch: Doc }) => Promise.resolve({ data: body.patch, version: '1', unreadable: false }));
+const copied = vi.fn((_text: string) => Promise.resolve());
+vi.mock('../../../api', () => ({
+  reportClientError: vi.fn(),
+  api: {
+    trackEvent: vi.fn(),
+    getGuideMarks: vi.fn(() => Promise.resolve({ marks: [] })),
+    getFullConcept: vi.fn(() => Promise.resolve({ data: {}, version: null, unreadable: false })),
+    saveFullConcept: (id: string, body: { patch: Doc }) => save(id, body),
+  },
+}));
+import { makeClient, makeClientDetail } from '../clientDetail.test-helpers';
+import { FC_EXAMPLE } from './help/fcExample';
+import { FC_HELP } from './help/fcHelp';
+import { FullConceptEntry } from './FullConceptEntry';
+
+beforeEach(() => {
+  vi.clearAllMocks();
+  Object.assign(navigator, { clipboard: { writeText: copied } });
+});
+afterEach(cleanup);
+
+const click = (name: string | RegExp) => fireEvent.click(screen.getByRole('button', { name }));
+async function open() {
+  render(<FullConceptEntry detail={makeClientDetail({ selectedClient: makeClient() })} />, { wrapper: MemoryRouter });
+  click('Полная концептуализация');
+  return screen.findByRole('navigation', { name: 'Главы' }, { timeout: 20000 });
+}
+const EXAMPLE_TEXTS = Object.values(FC_EXAMPLE).flatMap((e) => e.lines.map(([, text]) => text)).filter((t) => t.length > 20);
+
+describe('FullConcept: объяснения', () => {
+  it('подсказка видна сразу, объяснение и пример — по тапу и остаются на следующем вопросе', async () => {
+    const toc = await open();
+    fireEvent.click(within(toc).getByRole('button', { name: /Человек и запрос/ }));
+    expect(screen.getByText(FC_HELP.person.hint)).toBeTruthy();
+    expect(screen.queryByText(FC_HELP.person.why)).toBeNull();
+    click('Зачем и пример');
+    expect(screen.getByText(FC_HELP.person.why)).toBeTruthy();
+    expect(screen.getByText('Пример · вымышленный случай')).toBeTruthy();
+    click('Дальше');
+    expect(screen.getByText(FC_HELP.reason.why)).toBeTruthy();
+    expect(screen.getByText(/^Вся глава:/)).toBeTruthy();
+    click('Свернуть объяснение');
+    expect(screen.queryByText(FC_HELP.reason.why)).toBeNull();
+  });
+
+  it('пример целиком: с вопроса раскрыта его глава, «назад» возвращает к вопросу, записи нет', async () => {
+    const toc = await open();
+    fireEvent.click(within(toc).getByRole('button', { name: /Цели/ }));
+    click('Зачем и пример');
+    click('Весь пример целиком →');
+    expect(screen.getByRole('heading', { name: 'Пример заполнения' })).toBeTruthy();
+    const chapters = [...document.querySelectorAll('details.fc-ex-chapter')] as HTMLDetailsElement[];
+    expect(chapters).toHaveLength(8);
+    expect(chapters.filter((d) => d.open).map((d) => d.querySelector('.fc-ex-title')?.textContent)).toEqual(['Цели']);
+    expect(within(document.querySelector('.fc-ex') as HTMLElement).queryByRole('textbox')).toBeNull();
+    click('‹ К вопросу');
+    expect(screen.getByRole('heading', { level: 3 }).textContent).toBe('К чему идём?');
+    await new Promise((r) => setTimeout(r, 1500));
+    expect(save).not.toHaveBeenCalled();
+  });
+
+  it('после просмотра примера в записи, «Всём случае» и тексте — только своё', async () => {
+    await open();
+    click('Пример заполнения →');
+    click('‹ К главам');
+    fireEvent.click(within(screen.getByRole('navigation', { name: 'Главы' })).getByRole('button', { name: /Человек и запрос/ }));
+    click('Зачем и пример');
+    fireEvent.change(screen.getByLabelText('Возраст'), { target: { value: '41' } });
+    await waitFor(() => expect(save).toHaveBeenCalled(), { timeout: 3000 });
+    expect(save.mock.calls[0][1].patch).toEqual({ person: { age: '41' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Весь случай целиком →' }));
+    click('Скопировать текст');
+    await waitFor(() => expect(copied).toHaveBeenCalled());
+    const shown = `${document.body.textContent}\n${copied.mock.calls[0][0]}`;
+    expect(EXAMPLE_TEXTS.length).toBeGreaterThan(30);
+    expect(EXAMPLE_TEXTS.filter((t) => shown.includes(t))).toEqual([]);
+  });
+});

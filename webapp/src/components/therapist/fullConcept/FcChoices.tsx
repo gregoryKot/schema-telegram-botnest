@@ -25,6 +25,11 @@ export function FcScale({ block, doc, onChange }: Props<'scale'>) {
       {block.ends && (
         <div className="fc-ends"><span className="ds-sub">{block.ends[0]}</span><span className="ds-sub">{block.ends[1]}</span></div>
       )}
+      {block.marks && (
+        <p className="ds-sub fc-mark" role="status">
+          {value !== undefined && block.marks.by[value] ? `${value} — ${block.marks.by[value]}` : block.marks.legend}
+        </p>
+      )}
       {unknown && <div className="fc-unknown"><Chip label={unknown.label} on={value === unknown.id} onClick={() => pick(unknown.id)} /></div>}
       {block.facts?.map((fact) => <p key={fact} className="ds-sub">{fact}</p>)}
     </div>

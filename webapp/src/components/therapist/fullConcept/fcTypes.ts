@@ -1,6 +1,8 @@
 // Вопрос «Полной концептуализации» — данные, а не разметка: блоки с чтением и записью
 // в документ; прогресс главы и «отвечено» считаются из блоков (fcModel.ts).
 import type { FcChapterKey, FcGoal, FullConceptDoc } from '../../../../../shared/src/therapy/fullConcept/types';
+import type { FcHelpKey } from './help/fcHelpTypes';
+import type { FcMarks } from './help/fcMarks';
 
 export type Doc = FullConceptDoc;
 export interface FcSuggestion {
@@ -36,6 +38,8 @@ export type FcBlock =
     label: string;
     options: FcOption<number>[];
     ends?: [string, string];
+    /** Что значат отметки. */
+    marks?: FcMarks;
     unknown?: FcOption<number>;
     /** Сведения рядом со шкалой (другая шкала, не подставляются). */
     facts?: string[];
@@ -94,7 +98,8 @@ export interface FcQuestion {
   /** Подраздел главы: сегменты прогресса и надзаголовок считаются по нему. */
   group?: string;
   title: string;
-  hint?: string;
+  /** Объяснение и пример: help/fcHelp.ts, help/fcExample.ts. */
+  help: FcHelpKey;
   /** Про какую схему или режим вопрос — кнопка «В справочнике». */
   about?: FcAbout;
   /** Соседние вопросы плашками над заголовком. */
