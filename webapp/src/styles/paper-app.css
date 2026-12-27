@@ -1,6 +1,6 @@
 /* Примитивы рабочих экранов на живой бумаге (редизайн приложения 2026-11,
    docs/design/APP_2026-11.md; компоненты — components/paper/*). Префикс pa-.
-   База — paper.css (.pp-paper: oklch(0.915 0.03 var(--h)), .pp-art--*) и знаки с тенью-вырезкой
+   База — paper.css (.pp-paper, .pp-art--*) и знаки с тенью-вырезкой
    (.scn-sign, paper-scenes.css). Глубина — сплошным сдвинутым слоем, без blur и filter.
    Файл подключает main.tsx после utilities.css — в главном чанке после cabinet.css и paper.css (из
    компонентов он уезжал в общий чанк перед index.css, и .ds-label/.pp-paper перебивали надписи и

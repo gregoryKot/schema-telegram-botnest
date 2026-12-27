@@ -21,7 +21,7 @@ import type { GuideMarkClient } from '../../components/therapist/guide/marks/use
 import { CABINET_GUIDE_TABLE_EVENT } from '../../../../shared/src/share/analyticsCabinetGuide';
 /**
  * Тело «Справочника»: пока чанк текстов грузится — силуэт списка, не
- * загрузился — лист соломы (PaperAlert) и «Повторить» (родитель монтирует тело заново).
+ * загрузился — плашка сбоя (PaperAlert) и «Повторить» (родитель монтирует тело заново).
  */
 export function GuideReference({ onRetry, client, openAddress, home = false }: {
   onRetry: () => void;
