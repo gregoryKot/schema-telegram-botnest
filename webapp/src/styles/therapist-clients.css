@@ -68,7 +68,6 @@
 /* ── Список клиентов: плитки Справочника (.gr-row--paper, guide-reference.css), цвет — состояние (clientStateLook.ts) ── */
 .gr-list .gr-rows > .gr-row.gr-row--paper.tc-tile { align-items: center; min-height: 72px; border-radius: var(--r-20); background: var(--paper-tint); }
 @media (hover: hover) and (pointer: fine) { .gr-list .gr-rows > .gr-row.gr-row--paper.tc-tile:hover { background: var(--paper-sunk); } }
-.gr-list .gr-rows > .gr-row.gr-row--paper.tc-tile[data-state="attention"] { background: color-mix(in srgb, var(--c-rose-strong) 10%, var(--bg)); }
 /* состояние — точка перед подписью и та же в легенде */
 .tc-tile[data-state="attention"], .tc-legend [data-state="attention"] { --tc-dot: var(--c-rose-strong); }
 .tc-tile[data-state="today"], .tc-legend [data-state="today"] { --tc-dot: var(--accent); }
@@ -84,7 +83,7 @@
   display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; text-overflow: ellipsis;
 }
 .tc-line { font-size: var(--fs-small); line-height: 1.4; color: var(--text-sub); }
-.tc-alert, .tc-alert b { font-weight: 600; color: var(--err); } /* на розе: --err 4.54:1, --accent-red 4.35:1 */
+.tc-alert, .tc-alert b { font-weight: 600; color: var(--err); }
 /* Легенда цветов над списком: точка состояния и подпись. */
 .tc-legend { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 0; padding: 0; list-style: none; font-size: var(--fs-small); color: var(--text-sub); }
 .tc-legend li { display: inline-flex; align-items: center; gap: 6px; }
