@@ -28,9 +28,11 @@ const paperApp = read('paper-app.css');
 const paperRules = rules('paper-app.css');
 
 describe('глобальные правки примитивов (cabinet.css)', () => {
-  it('включённый тумблер — мох (--c-moss), не --ok', () => {
+  // Стиль «3 · Яркий»: отмеченное и прогресс — акцентом (--progress объявлен в paper.css), не мхом.
+  it('включённый тумблер — цвет прогресса (акцент), не --ok', () => {
     const on = decls(cabinet, '.ds-switch[aria-checked="true"]');
-    expect(on).toContain('var(--c-moss)');
+    expect(on).toContain('var(--progress)');
+    expect(read('paper.css')).toContain('--progress: var(--accent)');
     expect(on).not.toContain('--ok');
   });
 

@@ -73,7 +73,8 @@
 
 /* «Все 20 схем» закрытой — плитка без линий; открытой плиток не добавляет: внутри свои серые. */
 .cs-allfold.ds-fold { border: 0; }
-.cs-allfold.ds-fold > .ds-fold-btn { min-height: 56px; padding: 16px 20px; border-radius: var(--r-20); background: var(--paper-tint); }
+.cs-allfold.ds-fold:has(> [aria-expanded="false"]) { border-radius: var(--r-20); background: var(--paper-tint); }
+.cs-allfold.ds-fold > .ds-fold-btn { min-height: 56px; padding: 16px 20px; }
 .cs-allfold.ds-fold > .ds-fold-body { border-top: 0; }
 .cs-block, .cs-map { display: flex; flex-direction: column; gap: 16px; }
 .cs-map { gap: 22px; }

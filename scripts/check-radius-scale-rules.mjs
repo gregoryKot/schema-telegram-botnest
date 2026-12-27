@@ -9,6 +9,9 @@ export const PILL_ALLOW = new Set([
   '.sb-item', '.sb-mode-switch .lt-strip', 'input.sb-search', // боковое меню: пункт, переключатель, поиск
   '.mobile-nav-item', '.topbar-sos', // пункт нижнего меню и «Мне плохо»
   '.cd-tracker', // client-diary.css: индекс трекера дня — чип, а не карточка
+  '.ds-link.sd-mode-link', '.tk-actions .tk-quick > .ds-link', // ссылки-действия видом кнопки
+  '.jr-filter.lt-q', '.ss-tabs .ds-tab', '.st-pick-opt', // чип фильтра, вкладка, кнопка варианта
+  '.settings-sidenav-item', '.settings-sidenav-item:focus-visible::after', // пункт меню настроек и кольцо фокуса
   '.mm2-n--need > .mm2-n-face', // modemap-paper.css: капсула отличает потребность от режима на карте
 ]);
 

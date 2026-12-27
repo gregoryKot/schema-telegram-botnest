@@ -12,7 +12,7 @@
 /* Шапка страницы: без верхнего отступа. */
 .pp-block--head { padding: 0 0 4px; gap: 18px; }
 /* Блок-кнопка (весь блок — тап-цель; «кнопка» внутри — span.pp-cta). */
-.pp-block--btn { padding: 20px; border: 0; border-radius: var(--r-24); background: var(--field-bg); color: var(--text); text-align: left; cursor: pointer; font-family: var(--sans); }
+.pp-block--btn { padding: 20px; border: 0; color: var(--text); text-align: left; cursor: pointer; font-family: var(--sans); }
 .pp-cta { pointer-events: none; }
 /* Заметка: баннер, виджет, служебный блок. Без заливки и коробки; оттенок сущности (--h) — только у знака. */
 .pp-block--note { gap: 8px; padding: 16px 0 18px; background: none; border-radius: 0; }
@@ -110,8 +110,8 @@
 :is(.pa-outcome-band, .ip-root, .sk-create-head) .scn-sign > .pp-art:first-child { visibility: hidden; }
 :is(.pa-outcome, .ap-page, .ip-root) .scn :is(.scn-sheet-under, .scn-patch-under, .scn-shade) { display: none; }
 .pp-art[data-art="sos"], .main:not(.main--cabinet) .pp-art[data-art="sos"] { --c-clay: var(--c-rose-strong); }
-/* Прогресс и отмеченное — акцентом (общие файлы читают --progress, в кабинете терапевта он не задан). */
-.main:not(.main--cabinet) { --progress: var(--accent); --progress-strong: var(--accent); }
+/* Прогресс и отмеченное — акцентом. */
+:root { --progress: var(--accent); --progress-strong: var(--accent); }
 /* Крупные сцены: подложка — бледный акцент, без второго листа и сдвинутой тени. */
 .main:not(.main--cabinet) .scn { --scn-sky: var(--accent-soft); }
 .main:not(.main--cabinet) .scn :is(.scn-sheet, .scn-patch) { fill: var(--accent-soft); }
