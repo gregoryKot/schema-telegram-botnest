@@ -39,7 +39,8 @@ describe('check-radius-scale.mjs', () => {
   it('карточка в одном правиле с кнопкой капсулу не получает — exit 1', () => {
     expect(
       runGate(GATE, {
-        'webapp/src/a.css': '.x-btn, .x-card { border-radius: var(--r-pill); }\n',
+        'webapp/src/a.css':
+          '.x-btn, .x-card { border-radius: var(--r-pill); }\n',
       }).status,
     ).toBe(1);
   });
