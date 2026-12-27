@@ -1,4 +1,4 @@
-// Шкала тапом: клетки, подписи краёв и что значит выбранная отметка.
+// Шкала тапом: клетки и строка под ними — опорные отметки, после выбора — что значит выбранная.
 import { Chip } from './FcChoices';
 import type { Doc, FcBlock } from './fcTypes';
 
@@ -9,7 +9,7 @@ export function FcScale({ block, doc, onChange }: { block: Block; doc: Doc; onCh
   const { unknown, marks } = block;
   // Повторный тап по выбранному снимает ответ: случайная оценка не остаётся навсегда.
   const pick = (id: number) => onChange(block.set(doc, value === id ? undefined : id));
-  const meaning = value === undefined ? undefined : marks?.by[value];
+  const meaning = value === undefined ? undefined : marks.by[value];
   return (
     <div className="fc-block">
       <p className="ds-label">{block.label}</p>
@@ -19,10 +19,7 @@ export function FcScale({ block, doc, onChange }: { block: Block; doc: Doc; onCh
             onClick={() => pick(o.id)}>{o.label}</button>
         ))}
       </div>
-      {block.ends && (
-        <div className="fc-ends"><span className="ds-sub">{block.ends[0]}</span><span className="ds-sub">{block.ends[1]}</span></div>
-      )}
-      {marks && <p className="ds-sub fc-mark" role="status">{meaning ? `${value} — ${meaning}` : marks.legend}</p>}
+      <p className={`ds-sub fc-mark${meaning ? ' is-picked' : ''}`} role="status">{meaning ? `${value} — ${meaning}` : marks.legend}</p>
       {unknown && <div className="fc-unknown"><Chip label={unknown.label} on={value === unknown.id} onClick={() => pick(unknown.id)} /></div>}
       {block.facts?.map((fact) => <p key={fact} className="ds-sub">{fact}</p>)}
     </div>

@@ -6,7 +6,9 @@ import { buildQuestions, FC_SCREEN_CHAPTERS } from './fcChapters';
 import { fcSources } from './fcSources';
 import { FC_EXAMPLE } from './help/fcExample';
 import { FC_HELP } from './help/fcHelp';
+import { ALLIANCE_MARKS, BOND_MARKS, NEED_MARKS, SPHERE_MARKS } from './help/fcMarks';
 import type { Doc } from './fcTypes';
+import { FC_HELP_WIDE } from './useFcHelp';
 
 // Документ, при котором есть все виды вопросов: выбранные схемы, режимы, случай и цель.
 const FULL: Doc = {
@@ -59,6 +61,20 @@ describe('FullConcept: объяснения и пример', () => {
     for (const path of ['fcSave.ts', 'useFullConcept.ts', 'fcCase.ts', 'fcCaseRest.ts', 'fcCaseText.ts', 'fcDoc.ts', 'FcCaseView.tsx', 'FcCaseParts.tsx']) {
       expect(file(path), path).not.toMatch(/fcExample|FcExample|\/example/);
     }
+  });
+
+  it('у каждой отметки каждой шкалы есть расшифровка', () => {
+    const marks = { 'sphere-work': SPHERE_MARKS, 'need-attachment': NEED_MARKS, 'relation-alliance': ALLIANCE_MARKS, 'relation-bond': BOND_MARKS };
+    for (const [id, expected] of Object.entries(marks)) {
+      const scale = questions.find((q) => q.id === id)?.blocks.find((b) => b.kind === 'scale');
+      if (scale?.kind !== 'scale') throw new Error(`нет шкалы у ${id}`);
+      expect(scale.marks).toBe(expected);
+      expect(scale.options.filter((o) => !scale.marks.by[o.id]).map((o) => o.id), id).toEqual([]);
+    }
+  });
+
+  it('ширина, с которой объяснение встаёт колонкой, одна в коде и в стилях', () => {
+    expect(file('../../../styles/full-concept-help.css')).toContain(`@media ${FC_HELP_WIDE} {`);
   });
 
   it('при печати объяснения и пример спрятаны', () => {

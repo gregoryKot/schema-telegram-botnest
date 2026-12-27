@@ -45,7 +45,7 @@ function needQuestion(id: FcNeedId, s: FcSources): FcQuestion {
     id: `need-${id}`, chapter: 'roots', help: `need-${id}`, group: 'Потребности', title: NEED_NAMES[id],
     blocks: [
       {
-        kind: 'scale', label: 'Хватало в детстве?', ends: ['почти не было', 'хватало вполне'], marks: NEED_MARKS,
+        kind: 'scale', label: 'Хватало в детстве?', marks: NEED_MARKS,
         options: [0, 1, 2, 3, 4, 5].map((n) => ({ id: n, label: String(n) })),
         unknown: { id: -1, label: 'мало данных' },
         facts: child === undefined ? [] : [`На «Колесе детства» у клиента: ${child} из 10`],

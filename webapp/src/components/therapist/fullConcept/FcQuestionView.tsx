@@ -61,7 +61,7 @@ export function FcQuestionView({ chapter, question, questions, doc, onChange, on
     <>
       <FcQuestionHead chapter={chapter} question={question} questions={questions} doc={doc} onToc={onToc}
         title={texts?.fields.find((f) => f.id === openId)?.title ?? question.title} about={first ? chapter.about : undefined} />
-      <FcHelpPanel help={question.help} about={first ? undefined : chapter.about} state={help} />
+      <FcHelpPanel help={question.help} title={question.title} about={first ? undefined : chapter.about} state={help} />
       {question.tabs && (
         <div className="fc-chips fc-tabs" role="group" aria-label={question.group}>
           {question.tabs.map((t) => (

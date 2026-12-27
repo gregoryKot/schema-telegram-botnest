@@ -40,9 +40,8 @@ export type FcBlock =
     kind: 'scale';
     label: string;
     options: FcOption<number>[];
-    ends?: [string, string];
     /** Что значат отметки. */
-    marks?: FcMarks;
+    marks: FcMarks;
     unknown?: FcOption<number>;
     /** Сведения рядом со шкалой (другая шкала, не подставляются). */
     facts?: string[];

@@ -18,8 +18,8 @@ function rating<F extends keyof FcRating, V>(key: 'alliance' | 'bond', field: F,
   };
 }
 
-const scale = (key: 'alliance' | 'bond', label: string, ends: [string, string], facts?: string[]) => ({
-  kind: 'scale' as const, label, ends, facts, marks: key === 'alliance' ? ALLIANCE_MARKS : BOND_MARKS,
+const scale = (key: 'alliance' | 'bond', label: string, facts?: string[]) => ({
+  kind: 'scale' as const, label, facts, marks: key === 'alliance' ? ALLIANCE_MARKS : BOND_MARKS,
   options: [1, 2, 3, 4, 5].map((n) => ({ id: n, label: String(n) })),
   ...rating(key, 'score', undefined as number | undefined),
 });
@@ -48,7 +48,7 @@ export function relationQuestions(s: FcSources, extra: FcExtra): FcQuestion[] {
       { kind: 'pick', catalog: 'mode', label: 'Мои режимы', max: FC_MAX.ids, quick: MY_MODES, ...chapterList('relation', 'myModeIds') },
     ]),
     q('alliance', 'Насколько мы заодно в работе?', [
-      scale('alliance', 'Сотрудничество', ['каждый сам по себе', 'идём вместе'],
+      scale('alliance', 'Сотрудничество',
         given.length ? [`Выполнено заданий: ${done} из ${given.length}`] : undefined),
       {
         kind: 'texts',
@@ -56,7 +56,7 @@ export function relationQuestions(s: FcSources, extra: FcExtra): FcQuestion[] {
       },
     ]),
     q('bond', 'Подпускает ли к заботе?', [
-      scale('bond', 'Связь и репарентинг', ['держится поодаль', 'опирается']),
+      scale('bond', 'Связь и репарентинг'),
       {
         kind: 'texts',
         fields: [

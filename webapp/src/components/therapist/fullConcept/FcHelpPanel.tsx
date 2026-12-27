@@ -8,12 +8,14 @@ import '../../../styles/full-concept-help.css';
 
 interface Props {
   help: FcHelpKey;
+  /** Заголовок вопроса: совпал с заголовком примера — пример его не повторяет. */
+  title: string;
   /** Зачем глава — там, где оно не стоит над вопросом. */
   about?: string;
   state: FcHelpState;
 }
 
-export function FcHelpPanel({ help, about, state }: Props) {
+export function FcHelpPanel({ help, title, about, state }: Props) {
   const { open } = state;
   const { hint, why, how } = FC_HELP[help];
   const example = FC_EXAMPLE[help];
@@ -33,7 +35,7 @@ export function FcHelpPanel({ help, about, state }: Props) {
           <ul>{how.map((line) => <li key={line}>{line}</li>)}</ul>
           <figure className="fc-example">
             <figcaption>Пример · {EXAMPLE_LABEL.toLowerCase()}</figcaption>
-            <p className="fc-example-title">{example.title}</p>
+            {example.title !== title && <p className="fc-example-title">{example.title}</p>}
             <FcExampleLines example={example} />
           </figure>
           <button type="button" className="ds-link fc-help-all" onClick={() => state.setExample('question')}>Весь пример целиком →</button>

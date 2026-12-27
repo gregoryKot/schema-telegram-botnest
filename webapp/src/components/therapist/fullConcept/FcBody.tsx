@@ -51,6 +51,7 @@ export function FcBody({ detail, doc, onChange, onGuide }: Props) {
   const chapter = FC_SCREEN_CHAPTERS.find((c) => c.id === question.chapter) ?? FC_SCREEN_CHAPTERS[0];
 
   function go(id: string) {
+    if (id !== currentId) help.leave();
     setCurrentId(id);
     setView('question');
     scroller()?.scrollTo?.(0, 0);

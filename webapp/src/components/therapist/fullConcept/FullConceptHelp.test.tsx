@@ -19,13 +19,23 @@ vi.mock('../../../api', () => ({
 import { makeClient, makeClientDetail } from '../clientDetail.test-helpers';
 import { FC_EXAMPLE } from './help/fcExample';
 import { FC_HELP } from './help/fcHelp';
+import { SPHERE_MARKS } from './help/fcMarks';
 import { FullConceptEntry } from './FullConceptEntry';
+import { FC_HELP_WIDE } from './useFcHelp';
 
 beforeEach(() => {
   vi.clearAllMocks();
   Object.assign(navigator, { clipboard: { writeText: copied } });
 });
-afterEach(cleanup);
+afterEach(() => { cleanup(); Reflect.deleteProperty(window, 'matchMedia'); });
+
+/** Широкий экран: объяснение стоит колонкой справа. */
+function wide() {
+  Object.defineProperty(window, 'matchMedia', {
+    configurable: true,
+    value: (q: string) => ({ matches: q === FC_HELP_WIDE, addEventListener: () => undefined, removeEventListener: () => undefined }),
+  });
+}
 
 const click = (name: string | RegExp) => fireEvent.click(screen.getByRole('button', { name }));
 async function open() {
@@ -36,7 +46,7 @@ async function open() {
 const EXAMPLE_TEXTS = Object.values(FC_EXAMPLE).flatMap((e) => e.lines.map(([, text]) => text)).filter((t) => t.length > 20);
 
 describe('FullConcept: объяснения', () => {
-  it('подсказка видна сразу, объяснение и пример — по тапу и остаются на следующем вопросе', async () => {
+  it('подсказка видна сразу, объяснение и пример — по тапу; под вопросом сворачиваются с переходом', async () => {
     const toc = await open();
     fireEvent.click(within(toc).getByRole('button', { name: /Человек и запрос/ }));
     expect(screen.getByText(FC_HELP.person.hint)).toBeTruthy();
@@ -44,11 +54,31 @@ describe('FullConcept: объяснения', () => {
     click('Зачем и пример');
     expect(screen.getByText(FC_HELP.person.why)).toBeTruthy();
     expect(screen.getByText('Пример · вымышленный случай')).toBeTruthy();
+    // Заголовок примера совпадает с вопросом — второй раз не пишется.
+    expect(screen.getAllByText('Кто этот человек?')).toHaveLength(1);
+    click('Дальше');
+    expect(screen.getByText(FC_HELP.reason.hint)).toBeTruthy();
+    expect(screen.queryByText(FC_HELP.reason.why)).toBeNull();
+  });
+
+  it('на широком экране раскрытое объяснение остаётся на следующем вопросе', async () => {
+    wide();
+    const toc = await open();
+    fireEvent.click(within(toc).getByRole('button', { name: /Человек и запрос/ }));
+    click('Зачем и пример');
     click('Дальше');
     expect(screen.getByText(FC_HELP.reason.why)).toBeTruthy();
     expect(screen.getByText(/^Вся глава:/)).toBeTruthy();
     click('Свернуть объяснение');
     expect(screen.queryByText(FC_HELP.reason.why)).toBeNull();
+  });
+
+  it('шкала: до выбора — опорные отметки, после — что значит выбранная', async () => {
+    const toc = await open();
+    fireEvent.click(within(toc).getByRole('button', { name: /Жизнь сейчас/ }));
+    expect(screen.getByRole('status').textContent).toBe(SPHERE_MARKS.legend);
+    click('4');
+    expect(screen.getByRole('status').textContent).toBe(`4 — ${SPHERE_MARKS.by[4]}`);
   });
 
   it('пример целиком: с вопроса раскрыта его глава, «назад» возвращает к вопросу, записи нет', async () => {
