@@ -41,7 +41,7 @@ describe('PaperAlert', () => {
 
   it('повтор идёт — кнопка неактивна; своя подпись и спокойная роль status', () => {
     render(<PaperAlert title="Сохраняем снова" onRetry={() => {}} retryLabel="Ещё раз" retrying role="status" />);
-    const box = screen.getByRole('status');
+    expect(screen.getByRole('status').textContent).toContain('Сохраняем снова');
     expect((screen.getByRole('button', { name: 'Ещё раз' }) as HTMLButtonElement).disabled).toBe(true);
   });
 
