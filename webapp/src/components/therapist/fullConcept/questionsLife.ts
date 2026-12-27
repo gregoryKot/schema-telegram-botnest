@@ -3,6 +3,7 @@ import { FC_SPHERES, type FcSphereId } from '../../../../../shared/src/therapy/f
 import { FC_MID } from '../../../../../shared/src/therapy/fullConcept/model';
 import type { FcSphere } from '../../../../../shared/src/therapy/fullConcept/types';
 import { entry, patchChapter } from './fcDoc';
+import { SPHERE_MARKS } from './help/fcMarks';
 import { FROM_CONCEPT, suggestions, type FcSources } from './fcSources';
 import type { Doc, FcQuestion } from './fcTypes';
 
@@ -21,10 +22,10 @@ export function lifeQuestions(s: FcSources, doc: Doc): FcQuestion[] {
     return !!score && score <= LOW_SPHERE;
   });
   const spheres: FcQuestion[] = FC_SPHERES.map((id) => ({
-    id: `sphere-${id}`, chapter: 'life', group: 'Сферы жизни', title: SPHERE_NAMES[id],
+    id: `sphere-${id}`, chapter: 'life', help: `sphere-${id}`, group: 'Сферы жизни', title: SPHERE_NAMES[id],
     blocks: [
       {
-        kind: 'scale', label: 'Как здесь сейчас дела', ends: ['совсем плохо', 'всё хорошо'],
+        kind: 'scale', label: 'Как здесь сейчас дела', marks: SPHERE_MARKS,
         options: [1, 2, 3, 4, 5, 6].map((n) => ({ id: n, label: String(n) })),
         ...sphere(id)('score', undefined as number | undefined),
       },
@@ -32,8 +33,7 @@ export function lifeQuestions(s: FcSources, doc: Doc): FcQuestion[] {
     ],
   }));
   const problems: FcQuestion = {
-    id: 'problems', chapter: 'life', group: 'Трудности', title: 'Какие трудности сейчас главные?',
-    hint: 'Лучше три и больше: потом по ним удобно разбирать, как всё повторяется.',
+    id: 'problems', chapter: 'life', help: 'problems', group: 'Трудности', title: 'Какие трудности сейчас главные?',
     blocks: [{
       kind: 'problems',
       suggest: suggestions(
