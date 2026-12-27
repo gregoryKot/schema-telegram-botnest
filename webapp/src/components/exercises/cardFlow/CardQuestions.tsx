@@ -56,7 +56,7 @@ export function CardQuestions({ kind, id, questions, hue, sign, step, onStep, in
   }
 
   return (<>
-    {restored && <p className="ex2-prompt-hint" role="status">Здесь есть текст, которого ещё нет в карточке. Он попадёт туда после «Сохранить карточку».</p>}
+    {restored && <p className="ex2-prompt-hint" role="status">Здесь есть правки, которых ещё нет в карточке. Они попадут туда после «Сохранить карточку».</p>}
     <DiaryTicks unit="Вопрос" filled={filled} active={step} hue={hue} onJump={onStep} />
     <section className="sd-step" style={hueStyle(hue)}>
       <div className="sd-step-head">

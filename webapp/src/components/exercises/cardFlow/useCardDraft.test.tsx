@@ -21,7 +21,7 @@ const openSchema = (id: string | undefined = SCHEMA) =>
 const field = async () => (await screen.findByRole('textbox')) as HTMLTextAreaElement;
 const write = async (value: string) => fireEvent.change(await field(), { target: { value } });
 const next = () => fireEvent.click(screen.getByRole('button', { name: /Дальше|Пропустить/ }));
-const NOTICE = /текст, которого ещё нет в карточке/;
+const NOTICE = /правки, которых ещё нет в карточке/;
 const drafts = () => Object.keys(localStorage).filter(k => k.startsWith('exercise_draft_card_'));
 
 beforeEach(() => {
@@ -81,6 +81,29 @@ describe('Черновик карточки схемы и режима', () => {
     expect((await field()).value).toBe('моя правка');
     next();
     expect((await field()).value).toBe('с телефона');
+  });
+
+  it('стёртое поле тоже переживает выход', async () => {
+    mocked.getSchemaNotes.mockResolvedValue([{ schemaId: SCHEMA, triggers: 'старое' }]);
+    openSchema();
+    await write('');
+    cleanup();
+    openSchema();
+    expect((await field()).value).toBe('');
+    expect(screen.getByText(NOTICE)).toBeTruthy();
+  });
+
+  it('то же поле изменили на другом устройстве — остаются оба текста, повторный заход их не множит', async () => {
+    mocked.getSchemaNotes.mockResolvedValue([{ schemaId: SCHEMA, triggers: 'старое' }]);
+    openSchema();
+    await write('моя правка');
+    cleanup();
+    mocked.getSchemaNotes.mockResolvedValue([{ schemaId: SCHEMA, triggers: 'с телефона' }]);
+    for (let i = 0; i < 2; i++) {
+      openSchema();
+      expect((await field()).value).toBe('с телефона\n\nмоя правка');
+      cleanup();
+    }
   });
 
   it('после сохранения черновика нет; сбой сохранения его оставляет', async () => {
