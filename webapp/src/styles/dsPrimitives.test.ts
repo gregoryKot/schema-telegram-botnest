@@ -382,6 +382,32 @@ const hasLeaf = (src: string) => /\bpp-leaf\b/.test(src);
 
 // Поле ввода — тихая плитка без линии.
 describe('поля ввода: тихая плитка', () => {
+  const dir = __dirname;
+  const fieldRules = [join(dir, '..', 'index.css'), ...readdirSync(dir).filter((f) => f.endsWith('.css')).map((f) => join(dir, f))]
+    .flatMap((p) => [...toPx(readFileSync(p, 'utf8')).replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/([^{}]+)\{([^{}]*)\}/g)])
+    .map((m) => ({ sel: m[1].trim(), body: m[2] }))
+    .filter((r) => /\.ds-(input|textarea)\b/.test(r.sel));
+  /** Поле на подложке того же --field-bg: своя заливка, иначе плитки не видно. */
+  const OWN_FILL: Record<string, string> = {
+    '.sw-item .ds-input, .sw-item .ds-textarea': 'var(--surface)', // белые поля в мягкой карточке «Что делали»
+    '.st-form--become :is(.ds-input, .ds-textarea)': 'oklch(0.965 0.012 var(--h))', // светлая на цветном листе настроек
+  };
+  const values = (body: string, prop: RegExp) => [...body.matchAll(new RegExp(`(?:^|;)\\s*(?:${prop.source})\\s*:\\s*([^;]+)`, 'g'))].map((m) => m[1].trim());
+  const ownField = (rules: { sel: string; body: string }[]) => rules.filter(({ sel, body }) =>
+    values(body, /background(?:-color)?/).some((v) => !['var(--field-bg)', 'none', 'transparent', OWN_FILL[sel]].includes(v))
+    || values(body, /border-radius/).some((v) => !/^(0|var\(--r-[a-z0-9-]+\))$/.test(v))).map((r) => r.sel);
+
+  it('чужой css не заводит своё поле: заливка — --field-bg, скругление — токен', () => {
+    expect(fieldRules.length).toBeGreaterThan(10);
+    expect(ownField(fieldRules)).toEqual([]);
+  });
+  it('сверка ловит белую заливку и своё скругление; список исключений без устаревших записей', () => {
+    expect(ownField([{ sel: '.x .ds-input', body: 'background: var(--surface)' }])).toEqual(['.x .ds-input']);
+    expect(ownField([{ sel: '.x .ds-textarea', body: 'border-radius: 12px' }])).toEqual(['.x .ds-textarea']);
+    expect(ownField([{ sel: '.ds-input', body: 'background: var(--field-bg); border-radius: var(--r-20)' }])).toEqual([]);
+    const live = fieldRules.filter((r) => values(r.body, /background(?:-color)?/).includes(OWN_FILL[r.sel])).map((r) => r.sel);
+    expect(live.sort()).toEqual(Object.keys(OWN_FILL).sort());
+  });
   it('база: плитка --field-bg со скруглением 20 без линии, фокус — акцент, с клавиатуры видна', () => {
     const base = decls(top, '.ds-input');
     expect(base).toContain('background: var(--field-bg)');
