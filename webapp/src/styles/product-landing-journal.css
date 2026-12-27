@@ -1,5 +1,5 @@
 /* Журнальные развороты продуктового лендинга (docs/design/PAPER_2026-11.md):
-   полосы цветной бумаги во всю ширину (PaperBand.tsx: «Как это работает» — солома,
+   серые полосы (PaperBand.tsx: «Как это работает» — солома,
    «Приложение» — небо, «Вопросы» — шалфей), между ними бумага страницы;
    «Как это работает» — шаг со сценой то слева, то справа, крупный засечный номер;
    «Возможности» и «Доверие» — плитки цветной бумаги (.pl2-tile) с крупной картинкой.
@@ -8,17 +8,10 @@
    HowSection.tsx, FeaturesSection.tsx, PaperBand.tsx. База — product-landing.css. */
 
 /* ── Полоса цветной бумаги, край — срез ножницами в два слоя ──────────────── */
-.pl2-band { --band-c: 0.045; position: relative; margin: 22px 0; background: oklch(0.93 var(--band-c) var(--h)); }
-/* Небо при той же насыщенности выходит голубее соломы и шалфея — на тон спокойнее (PaperBand calm). */
-.pl2-band--calm { --band-c: 0.034; }
-.pl2-edge { position: absolute; left: 0; top: -21px; display: block; width: 100%; height: 22px; pointer-events: none; }
-.pl2-edge--bottom { top: auto; bottom: -21px; transform: scaleY(-1); }
-.pl2-edge-top { fill: oklch(0.93 var(--band-c) var(--h)); }
-.pl2-edge-under { fill: oklch(0.83 calc(var(--band-c) + 0.02) var(--h)); }
-/* Разделители на цветной бумаге — тон панели, а не бумаги страницы (иначе светлее фона). */
-.pl2-band .pl2-faq, .pl2-band .pl2-faq-item { border-color: var(--panel-line); }
+.pl2-band { margin: 22px 12px; border-radius: var(--r-28); background: var(--paper-tint); }
+/* Внутри серой полосы плашки вопросов и установки — белые. */
+.pl2-band :is(.pl2-faq-item, .pl2-install) { background: var(--surface); }
 
-/* «Приложение»: заголовок слева, сцена «значок на экране» справа (на телефоне — над ним). */
 .pl2-app-head { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 280px); gap: 40px; align-items: center; }
 .pl2-app-art { margin-bottom: 36px; }
 
@@ -36,11 +29,9 @@
 /* Под номером — полоска бумаги того же оттенка, что лист сцены. */
 .pl2-spread-num::after {
   content: ''; display: block; width: 64px; height: 10px; margin-top: 22px; border-radius: 5px;
-  background: oklch(0.78 0.08 var(--h));
+  background: var(--accent-soft);
 }
-.pl2-spread--origin .pl2-spread-num { color: var(--c-clay-strong); }
-.pl2-spread--trigger .pl2-spread-num { color: var(--c-rose-strong); }
-.pl2-spread--notice .pl2-spread-num { color: var(--c-moss-strong); }
+.pl2-spread-num { color: var(--accent); }
 .pl2-spread-title {
   margin: 22px 0 14px; font-family: var(--serif); font-weight: 400;
   font-size: clamp(1.625rem, 3vw, 2.25rem); line-height: 1.1; color: var(--text);

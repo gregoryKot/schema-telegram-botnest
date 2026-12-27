@@ -8,8 +8,9 @@
 .lg-chapters { display: flex; flex-direction: column; gap: 40px; min-width: 0; }
 .lg-chapter { scroll-margin-top: 24px; }
 
-/* Оглавление: свёрнутое — строка на линиях бумаги с шевроном, без коробки; раскрытое — список пунктов. */
-.lg-toc { border-top: 1px solid var(--paper-sunk); border-bottom: 1px solid var(--paper-sunk); }
+/* Оглавление: серая плитка, свёрнутое — строка с шевроном. Врезка «Важно» — тоже плитка. */
+.lg-toc { padding: 0 18px; border-radius: var(--r-20); background: var(--paper-tint); }
+.lg-root .ds-aside { padding: 16px 18px; border: 0; border-radius: var(--r-20); background: var(--paper-tint); }
 .lg-toc-toggle {
   display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 48px;
   padding: 0; border: 0; background: none; color: var(--text); font: 600 0.875rem/1.3 var(--sans); cursor: pointer;
@@ -39,7 +40,7 @@
   .lg-chapters { grid-column: 1; grid-row: 1; }
   .lg-toc {
     grid-column: 2; grid-row: 1; position: sticky; top: 24px; max-height: calc(100vh - 48px); overflow-y: auto;
-    padding: 4px 0 8px; border: 0; border-left: 1px solid var(--line);
+    padding: 14px 0 8px;
   }
   .lg-toc-toggle { display: none; }
   .lg-toc-head { display: block; margin: 0 0 6px; padding: 0 16px; font-size: 0.875rem; font-weight: 600; color: var(--text-sub); }

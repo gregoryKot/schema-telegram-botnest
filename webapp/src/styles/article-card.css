@@ -2,12 +2,12 @@
    /articles, и обложка шапки статьи. Обложка — сцена статьи на цветной бумаге по --h
    (components/art/ArticleCover.tsx; docs/design/PAPER_MOTIFS_2026-11.md, «Обложки статей»).
    Префикс ac-. Раскладку 601–900 на лендинге держит product-landing.css. */
-/* Статья — блок на бумаге страницы: тонкая линия сверху, без белой коробки, рамки и тени (#1674, К22). */
-.ac-card { display: flex; flex-direction: column; gap: 16px; overflow-wrap: anywhere; padding-top: 20px; border-top: 1px solid var(--panel-line); text-decoration: none; color: inherit; }
+/* Статья — обложка и текст на странице, без линий, рамок и теней. */
+.ac-card { display: flex; flex-direction: column; gap: 16px; overflow-wrap: anywhere; text-decoration: none; color: inherit; }
 @media (hover: hover) and (pointer: fine) { .ac-card:hover .ac-title { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; } }
 .ac-cover {
   display: flex; align-items: center; justify-content: center;
-  overflow: hidden; background: oklch(0.9 0.045 var(--h)); border-radius: var(--r-12);
+  overflow: hidden; background: var(--paper-tint); border-radius: var(--r-24);
 }
 /* Пропорция — одним правилом у обложки и у её силуэта загрузки (ArticlesPage): форма не прыгает. */
 .ac-cover, .ac-skel-cover { aspect-ratio: 16 / 9; }
@@ -55,3 +55,6 @@
   .art-grid > .ac-card { flex-direction: column; gap: 16px; }
   .art-grid > .ac-card .ac-cover, .art-grid > .ac-card .ac-skel-cover { flex: none; width: 100%; }
 }
+.ac-cover .scn { --c-moss: var(--accent); --c-clay: var(--art-coral); --c-amber: var(--accent-hot); --c-teal: var(--accent-hot); --c-plum: var(--accent-hot); --scn-sky: var(--accent-soft); }
+.ac-cover .scn :is(.scn-sheet, .scn-patch) { fill: var(--accent-soft); }
+.ac-cover .scn :is(.scn-sheet-under, .scn-patch-under, .scn-shade) { display: none; }
