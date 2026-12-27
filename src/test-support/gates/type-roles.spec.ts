@@ -3,6 +3,7 @@
 import { readFileSync } from 'fs';
 import { join } from 'path';
 import { cleanupTmp, runGate } from './gate-sandbox';
+import { loadRegexList } from './pattern-loader';
 
 const GATE = 'check-type-roles.mjs';
 const files = (css: string, tsx = '') => ({
@@ -89,6 +90,20 @@ describe('check-type-roles.mjs', () => {
   });
 
   describe('исключения', () => {
+    // Сам список scripts/type-roles-rules.mjs: оба исхода.
+    it.each([
+      ['shared/src/theme/type.css', true],
+      ['webapp/src/styles/plaque-form.css', true],
+      ['shared/src/theme/tokens.css', false],
+      ['webapp/src/styles/cabinet.css', false],
+      ['webapp/src/components/plaqueRows.tsx', false],
+    ])('EXCLUDED: %s — вне гейта: %s', (file, out) => {
+      const list = loadRegexList('type-roles-rules.mjs', 'EXCLUDED');
+      expect(list.some((r) => new RegExp(r.source, r.flags).test(file))).toBe(
+        out,
+      );
+    });
+
     const own = '.p { font-family: Manrope; font-size: 18px; }\n';
 
     it.each([

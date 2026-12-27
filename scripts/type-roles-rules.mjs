@@ -4,7 +4,7 @@ import { parseCssRules } from './css-rules-parse.mjs';
 
 // Вне гейта. Canvas и PDF рисуют из .ts, где CSS-переменных нет, — .ts не сканируется вовсе.
 // @font-face и объявления чужих токенов не считаются; `--type-*` объявляет только type.css.
-const EXCLUDED = [
+export const EXCLUDED = [
   /^shared\/src\/theme\/type\.css$/, // сами роли
   /(^|\/)plaque[\w-]*\.css$/, // визитка kotlarewski.gr: свои шрифты и свой стиль
 ];
