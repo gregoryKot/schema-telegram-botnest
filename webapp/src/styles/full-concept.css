@@ -39,7 +39,6 @@
 .fc-scale { display: flex; gap: 8px; }
 .fc-cell { flex: 1; min-width: 0; min-height: 56px; border: 0; border-radius: var(--r-12); background: var(--fc-tint); color: var(--text); font: 400 var(--fs-heading)/1.2 var(--serif); cursor: pointer; }
 .fc-cell.is-on { background: var(--fc-ink); color: var(--on-accent); font-weight: 600; }
-.fc-ends { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .fc-unknown { align-self: flex-start; }
 .fc-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .fc-chip.ds-chip--toggle { min-height: 44px; padding: 8px 14px; border: 0; border-radius: var(--r-12); background: var(--fc-tint); }
