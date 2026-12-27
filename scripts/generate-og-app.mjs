@@ -3,10 +3,10 @@
 import { chromium } from '@playwright/test';
 import { readFileSync } from 'fs';
 import { join } from 'path';
-import { BRAND_HEX, brandMarkSvg } from '../shared/src/share/kit/brandMark.ts';
+import { brandMarkSvg } from '../shared/src/share/kit/brandMark.ts';
 
 const PUBLIC = join(import.meta.dirname, '..', 'webapp', 'public');
-const mark = brandMarkSvg().replace(BRAND_HEX.paper, '#ffffff');
+const mark = brandMarkSvg();
 const face = (family, file, weight) =>
   ['latin', 'cyrillic']
     .map((set) => {
@@ -42,5 +42,5 @@ const browser = await chromium.launch({ executablePath: process.env.PW_CHROMIUM_
 const page = await browser.newPage({ viewport: { width: 1200, height: 630 } });
 await page.setContent(html);
 await page.evaluate(() => document.fonts.ready);
-await page.screenshot({ path: join(PUBLIC, 'og-app-v2.jpg'), type: 'jpeg', quality: 92 });
+await page.screenshot({ path: join(PUBLIC, 'og-app-v3.jpg'), type: 'jpeg', quality: 92 });
 await browser.close();

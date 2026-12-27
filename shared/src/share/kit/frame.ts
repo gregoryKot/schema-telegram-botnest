@@ -176,7 +176,7 @@ export function footer(c: Card, label: string, o: FooterOpts = {}) {
     ctx.fillStyle = INK.sub;
     ctx.fillText(o.brand, CARD_PAD, y);
   } else {
-    drawBrandMark(ctx, CARD_PAD, y - 16, 22, true);
+    drawBrandMark(ctx, CARD_PAD, y - 16, 22);
     ctx.font = cardFont(12, 'bold');
     ctx.fillStyle = INK.sub;
     ctx.fillText(BRAND, CARD_PAD + 30, y);

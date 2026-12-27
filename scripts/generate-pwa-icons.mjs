@@ -10,12 +10,11 @@
 import sharp from 'sharp';
 import { writeFileSync } from 'fs';
 import { join } from 'path';
+import { writeIco } from './pwa-ico.mjs';
 import { BRAND_HEX, brandMarkSvg } from '../shared/src/share/kit/brandMark.ts';
 
 const PUBLIC_DIR = join(import.meta.dirname, '..', 'webapp', 'public');
 
-// Вкладка браузера и выдача поисковика — 16–32 px: простой знак, без полоски фона.
-const FAVICON = brandMarkSvg({ simple: true });
 // Плитка со скруглёнными углами, углы прозрачные (purpose: any — форму решает ОС).
 const TILE = brandMarkSvg();
 // Квадрат без скругления: маску накладывает система (maskable у Android; iOS скругляет
@@ -30,9 +29,10 @@ async function png(svg, size, name, { opaque = false } = {}) {
   console.log(`✓ ${name}`);
 }
 
-writeFileSync(join(PUBLIC_DIR, 'favicon.svg'), FAVICON);
+writeFileSync(join(PUBLIC_DIR, 'favicon.svg'), TILE);
 console.log('✓ favicon.svg');
-await png(FAVICON, 96, 'favicon-96.png');
+await writeIco(TILE, [16, 32, 48], join(PUBLIC_DIR, 'favicon.ico'));
+await png(TILE, 96, 'favicon-96.png');
 await png(TILE, 192, 'icon-192.png');
 await png(TILE, 512, 'icon-512.png');
 await png(BLEED, 512, 'icon-512-maskable.png', { opaque: true });

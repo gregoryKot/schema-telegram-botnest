@@ -2,7 +2,7 @@
 import { describe, it, expect } from 'vitest';
 import { existsSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
-import { BRAND_HEX, brandMarkSvg } from '../../shared/src/share/kit/brandMark';
+import { brandMarkSvg } from '../../shared/src/share/kit/brandMark';
 
 const SCRIPTS = resolve(__dirname, '../../scripts');
 const source = readFileSync(join(SCRIPTS, 'generate-og-app.mjs'), 'utf8')
@@ -24,11 +24,12 @@ describe('generate-og-app.mjs', () => {
       }),
     };
     const run = Object.getPrototypeOf(async () => {}).constructor as new (...a: string[]) => (...a: unknown[]) => Promise<void>;
-    await new run('chromium', 'readFileSync', 'join', 'BRAND_HEX', 'brandMarkSvg', source)(chromium, readFileSync, join, BRAND_HEX, brandMarkSvg);
+    await new run('chromium', 'readFileSync', 'join', 'brandMarkSvg', source)(chromium, readFileSync, join, brandMarkSvg);
 
     expect(shot.viewport).toEqual({ width: 1200, height: 630 });
     expect(shot.html).toContain('data:font/woff2;base64,');
-    expect(shot.html).not.toContain(BRAND_HEX.paper);
+    // Знак — шапкой и крупной плиткой, дословно из модуля.
+    expect(shot.html!.split(brandMarkSvg())).toHaveLength(3);
     const file = shot.path!.split('/').pop()!;
     expect(existsSync(shot.path!)).toBe(true);
     expect(readFileSync(resolve(__dirname, '../index.html'), 'utf8')).toContain(`https://schemehappens.ru/${file}`);

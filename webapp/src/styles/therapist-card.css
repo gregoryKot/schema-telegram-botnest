@@ -54,7 +54,7 @@
 .tk-badges { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; white-space: nowrap; }
 .tk-offline { display: inline-flex; align-items: center; gap: 6px; font-size: var(--fs-small); font-weight: 600; color: var(--text-sub); }
 /* Метка статуса, не логотип: знак одним серым 16px (light-lock знака переназначает токены, поэтому на svg). */
-.tk-offline svg { width: 16px; height: 16px; --c-moss: var(--text-muted); --c-clay: var(--text-muted); }
+.tk-offline svg { width: 16px; height: 16px; --accent: var(--text-muted); --art-coral: var(--text-muted); }
 /* Действия справа от имени: «+ Заметка» залитая, «+ Задание» — тихая ссылка-действие (.ds-link), «⋯». Тап-цель ≥44. */
 .tk-actions { display: flex; gap: 14px; align-items: center; white-space: nowrap; flex: none; }
 .tk-actions .tk-quick { flex-wrap: nowrap; align-items: center; gap: 8px; }

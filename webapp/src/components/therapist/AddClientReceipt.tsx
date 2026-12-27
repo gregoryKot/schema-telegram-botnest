@@ -20,7 +20,7 @@ export function AddClientReceipt({ addClient }: { addClient: ReturnType<typeof u
     <section className="pp-paper tc-receipt" style={hueStyle(invite ? INVITES_LOOK.hue : CLIENT_STATE_HUE.offline)}
       aria-label={invite ? 'Приглашение создано' : 'Клиент добавлен'}>
       <span className="gr-mark tc-receipt-sign" aria-hidden="true">
-        {invite ? <SignArt sign={INVITE_SIGN} size="row" /> : <BrandMark size={60} simple bare />}
+        {invite ? <SignArt sign={INVITE_SIGN} size="row" /> : <BrandMark size={60} bare />}
       </span>
       <div className="ds-eyebrow">{invite ? 'Приглашение создано' : 'Клиент добавлен'}</div>
       <h2 className="tc-receipt-name">{created.name}</h2>

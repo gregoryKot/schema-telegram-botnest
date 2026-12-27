@@ -26,7 +26,7 @@ const root = JSON.parse(read('../public/manifest.webmanifest')) as Manifest;
 
 /** Заголовок PNG (IHDR): ширина, высота и есть ли альфа (тип цвета 4 или 6). */
 function png(src: string) {
-  const buf = readFileSync(resolve(__dirname, '../public', src.replace(/^\//, '')));
+  const buf = readFileSync(resolve(__dirname, '../public', src.replace(/^\//, '').replace(/\?v=\d+$/, '')));
   return { w: buf.readUInt32BE(16), h: buf.readUInt32BE(20), alpha: (buf[25] & 4) !== 0 };
 }
 const indexHtml = read('../index.html');
@@ -56,12 +56,12 @@ describe('корневой manifest.webmanifest', () => {
     const maskable = root.icons.find((i) => i.purpose === 'maskable');
     expect(maskable).toBeTruthy();
     expect(png(maskable!.src).alpha).toBe(false);
-    expect(indexHtml).toContain('<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />');
+    expect(indexHtml).toContain('<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=2" />');
     expect(png('/apple-touch-icon.png')).toEqual({ w: 180, h: 180, alpha: false });
   });
 
   it('favicon-96.png — 96×96, как в index.html', () => {
-    expect(indexHtml).toContain('<link rel="icon" type="image/png" sizes="96x96" href="/favicon-96.png" />');
+    expect(indexHtml).toContain('<link rel="icon" type="image/png" sizes="96x96" href="/favicon-96.png?v=2" />');
     expect(png('/favicon-96.png')).toMatchObject({ w: 96, h: 96 });
   });
 
@@ -69,6 +69,18 @@ describe('корневой manifest.webmanifest', () => {
   it('favicon.ico — настоящий ICO в корне сайта', () => {
     const ico = readFileSync(resolve(__dirname, '../public/favicon.ico'));
     expect([...ico.subarray(0, 4)]).toEqual([0, 0, 1, 0]);
+    const sizes = Array.from({ length: ico.readUInt16LE(4) }, (_, i) => ico[6 + 16 * i]);
+    expect(sizes).toEqual([16, 32, 48]);
+  });
+});
+
+// Браузер и установленное приложение держат значок по адресу: сменили картинку — сменили ?v=.
+describe('версия значков', () => {
+  it('все ссылки на значки знака несут одну версию', () => {
+    const sources = indexHtml + JSON.stringify(root.icons) + read('../public/sw.js');
+    const links = [...sources.matchAll(/\/(?:favicon|favicon-96|apple-touch-icon|icon-\d+(?:-maskable)?)\.(?:png|svg)(\?v=\d+)?/g)];
+    expect(links.length).toBeGreaterThanOrEqual(8);
+    expect(new Set(links.map((m) => m[1]))).toEqual(new Set(['?v=2']));
   });
 });
 
@@ -80,14 +92,13 @@ describe('цвет оболочки PWA — один на все места', ()
   const metaDark = /name="theme-color" content="(#[0-9a-f]{6})" media="\(prefers-color-scheme: dark\)"/i.exec(indexHtml)?.[1];
   const metaDynamic = /id="theme-color-meta" content="(#[0-9a-f]{6})"/i.exec(indexHtml)?.[1];
 
-  // Манифест и заставки пока на прежней бумаге — вместе со значками, отдельным PR.
-  it('manifest: background_color = theme_color = бумага значков', () => {
-    expect(root.background_color).toBe('#f6f2eb');
-    expect(root.theme_color).toBe('#f6f2eb');
+  it('manifest: background_color = theme_color = --bg светлого блока', () => {
+    expect(bgToken).toBeTruthy();
+    expect(root.background_color).toBe(bgToken);
+    expect(root.theme_color).toBe(bgToken);
   });
 
   it('index.html — тот же цвет, что --bg светлого блока', () => {
-    expect(bgToken).toBeTruthy();
     expect(metaLight).toBe(bgToken);
     expect(metaDynamic).toBe(bgToken);
   });
@@ -130,11 +141,11 @@ describe('картинки запуска iOS (apple-touch-startup-image)', () =
     }
   });
 
-  // Фон картинки своей темы (№4): сменили цвет — генератор надо перезапустить.
+  // Фон картинки — --bg своей темы (№4): сменили токен — генератор надо перезапустить.
   it('в палитре каждой картинки есть --bg её темы', () => {
     const css = read('./index.css');
     const bg: Record<string, string | undefined> = {
-      light: '#f6f2eb',
+      light: '#f6f2eb', // заставки перекрашиваются частью 7
       dark: /html\[data-theme="dark"\]\s*\{[^}]*?--bg:\s*(#[0-9a-f]{6});/i.exec(css)?.[1],
     };
     for (const t of tags) {
