@@ -112,11 +112,11 @@
      названия, знак крупно в нижнем правом углу, мета — внизу слева (строка ног раскрыта в сетку). */
   .ct-home .pp-square {
     display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto auto 1fr auto;
-    column-gap: 20px; row-gap: 8px; min-height: 0; padding: 28px 30px 26px 32px;
+    column-gap: 20px; row-gap: 8px; min-height: 0; padding: 22px 30px 20px 32px;
   }
   .ct-home .pp-square > .pp-title { grid-column: 1 / -1; grid-row: 1; padding-right: 40px; }
   .ct-home .pp-square > .pp-text { grid-column: 1 / -1; grid-row: 2; }
-  .ct-home .pp-square > .pp-art { grid-column: 2; grid-row: 3 / 5; align-self: end; margin: 0 -4px -2px 0; width: 168px; height: auto; }
+  .ct-home .pp-square > .pp-art { grid-column: 2; grid-row: 3 / 5; align-self: end; margin: 0 -4px -2px 0; width: 140px; height: auto; }
   .ct-home .pp-square > .pp-square-foot { display: contents; }
   .ct-home .pp-square-foot > .pp-meta { grid-column: 1; grid-row: 4; align-self: end; }
   .ct-home .pp-square-foot > .pp-arrow { grid-column: 2; grid-row: 1; justify-self: end; align-self: center; }
