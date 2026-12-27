@@ -23,7 +23,7 @@
 }
 
 /* Новая заметка: дата и номер сессии — мелкой подписью заголовка; поле даты без рамки. */
-.tcp-blank--one { grid-template-columns: minmax(0, 1fr); max-width: 900px; }
+.tcp-blank--one { grid-template-columns: minmax(0, 1fr); }
 .tb-note-meta { display: inline-flex; align-items: center; gap: 4px; }
 .tb-note-meta .ds-date { padding-right: 0; border-bottom: 0; font: inherit; color: inherit; }
 .tb-note-meta .ds-date:focus-within { text-decoration: underline; text-underline-offset: 3px; }

@@ -84,6 +84,5 @@ div.sw-item[role="group"] .sw-picker { padding-top: 0; border: 0; }
 }
 /* Широкое окно: форма и прошлые сессии рядом. */
 @media (min-width: 1680px) {
-  .tcp-blank.tsd-split { width: 100%; max-width: none; }
   .tsd-split > .tcp-blank-col { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 48px; align-items: start; }
 }

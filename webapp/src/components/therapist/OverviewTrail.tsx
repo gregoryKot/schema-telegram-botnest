@@ -27,7 +27,7 @@ export function OverviewTrail({ past, since, next, onTab }: Props) {
   return (
     <ol className="ov-seq">
       {next && (
-        <li className="is-now">
+        <li className={next.text ? 'is-now' : 'is-now is-bare'}>
           <h2>{next.title}</h2>
           {next.text ? (
             <button type="button" className={`ov-now${isLongPlan(next.text) ? ' is-long' : ''}`} onClick={() => onTab('plan')}>

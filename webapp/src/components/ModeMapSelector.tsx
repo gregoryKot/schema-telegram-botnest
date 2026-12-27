@@ -88,7 +88,7 @@ export function ModeMapSelector({ clientId, initialMapId, onPick }: Props) {
 
   return (
     <div className="mm2-fill">
-      {maps.length > 0 && <div className="mm2-top">
+      {maps.length > 0 && <div className="mm2-top tk-col">
         <MapSheets maps={maps} activeId={activeId} onPick={id => void selectMap(id)}
           metaOf={id => mapEditedLabel(maps.find(m => m.id === id)?.updatedAt ?? '')}
           tail={(
@@ -121,10 +121,10 @@ export function ModeMapSelector({ clientId, initialMapId, onPick }: Props) {
       )}
 
       {newMap.failed && (
-        <p role="alert" className="mm2-create-err">{tr('Не получилось создать карту. Попробуй ещё раз.', 'Не получилось создать карту. Попробуйте ещё раз.')}</p>
+        <p role="alert" className="mm2-create-err tk-col">{tr('Не получилось создать карту. Попробуй ещё раз.', 'Не получилось создать карту. Попробуйте ещё раз.')}</p>
       )}
       {mapFail && (
-        <p role="alert" className="mm2-create-err">
+        <p role="alert" className="mm2-create-err tk-col">
           {mapFail === 'open' ? 'Не получилось открыть карту.' : mapFail === 'rename' ? 'Не получилось переименовать карту.' : 'Не получилось удалить карту.'}{' '}
           {tr('Попробуй ещё раз.', 'Попробуйте ещё раз.')}
         </p>
@@ -133,7 +133,7 @@ export function ModeMapSelector({ clientId, initialMapId, onPick }: Props) {
         {loading && <ModeMapSkeleton />}
         {!loading && failed && <PaperAlert title="Карты не загрузились." text={tr('Проверь связь и нажми «Повторить».', 'Проверьте связь и нажмите «Повторить».')} onRetry={retry} />}
         {!loading && !failed && maps.length === 0 && (
-          <div className="mm2-center mm2-center--kinds">{/* без знака у заголовка: Cluster уже стоит в плитке «Карта режимов» */}
+          <div className="mm2-center mm2-center--kinds tk-col">{/* без знака у заголовка: Cluster уже стоит в плитке «Карта режимов» */}
             <div className="mm2-kinds-tile">
               <div className="mm2-kinds-head">
                 <h2 className="mm2-kinds-title">Пока нет графических карт</h2>

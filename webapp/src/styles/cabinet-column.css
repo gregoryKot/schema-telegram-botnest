@@ -1,0 +1,10 @@
+/* Колонка карточки клиента — единственное место, где задана её ширина (сверка — cabinetColumn.test.tsx).
+   Класс tk-col стоит на шапке, на корне каждой вкладки и подвкладки, пустых разделов, силуэтов и на полосе карт;
+   своих max-width и боковых полей у них нет. Во всю ширину — только холст (.tk-canvas, therapist-card.css).
+   Переменные — .main и .main--cabinet в index.css. Телефон: поля дают сами экраны (16px). */
+@media (min-width: 768px) and (min-height: 501px), (min-width: 768px) and (pointer: fine) {
+  .main--cabinet .tk-col { box-sizing: border-box; width: auto; max-width: var(--tk-max); margin: 0 0 0 var(--tk-center); padding-inline: var(--tk-gutter); }
+  /* Шапка не прокручивается, вкладка — да: место под полосу прокрутки занято у обеих, иначе правый край расходится на её ширину. */
+  .main--cabinet .therapist-scroll--tabs, .tk-head-bar { scrollbar-gutter: stable; }
+  .tk-head-bar { flex: none; overflow: hidden; }
+}

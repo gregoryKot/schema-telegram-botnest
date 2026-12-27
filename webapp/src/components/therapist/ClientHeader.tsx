@@ -36,7 +36,7 @@ export function ClientHeader({ selectedClient, detail, switchView }: Props) {
   const startRename = () => { setRenamingAlias(true); setAliasInput(selectedClient.clientAlias ?? selectedClient.name ?? ''); };
 
   return (
-    <div className="tk-head">
+    <div className="tk-head-bar"><div className="tk-head tk-col">
       <div className="tk-head-row">
         <button type="button" className="tk-back" aria-label="Все клиенты" onClick={() => switchView('list')}>←</button>
         <div className="tk-ident">
@@ -69,6 +69,6 @@ export function ClientHeader({ selectedClient, detail, switchView }: Props) {
       {confirmingDelete && (
         <HistoryConfirmDialog title={removeCopy.title} message={removeCopy.message} confirmLabel="Удалить" onConfirm={deleteClient} onCancel={cancelDeleteClient} />
       )}
-    </div>
+    </div></div>
   );
 }

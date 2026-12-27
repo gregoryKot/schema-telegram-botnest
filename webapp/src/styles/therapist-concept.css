@@ -6,8 +6,6 @@
 /* Вкладка занимает всю колонку кабинета: шапка, статус и бланк кончаются на одной вертикали. */
 .tcp-col { width: 100%; max-width: 100%; min-width: 0; }
 .tcp-panel { padding-top: 8px; }
-/* Бланк — во всю колонку; панели «⋯» и пустое состояние — шириной списка справочника. */
-.tcp-col > .tcp-extra { max-width: 690px; }
 /* Пункт меню: иконка действия слева, справа название и подсказка под ним (подсказка переносится): ширина 220 — у .ds-menu, тап-цель 44 — у .ds-menu-item. */
 .tcp-menu .ds-menu-item { align-items: flex-start; gap: 8px; padding: 8px 10px; line-height: 1.3; }
 .tcp-menu-icon { margin-top: 1px; color: var(--text-sub); }
