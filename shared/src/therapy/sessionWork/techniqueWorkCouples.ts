@@ -1,4 +1,4 @@
-import type { CouplesTechniqueId } from '../../schemaTherapy/guide/techniqueIdsCouples';
+import type { CouplesTechniqueId } from '../../schemaTherapy/guide/techniqueIds';
 import type { TechniqueWorkDef } from './techniqueWork';
 
 /** «Что делали»: техники из книги о схема-терапии пар. */
