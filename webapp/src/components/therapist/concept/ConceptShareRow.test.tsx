@@ -88,7 +88,7 @@ describe('ConceptShareRow: «Показать клиенту»', () => {
     expect(toggle().getAttribute('aria-checked')).toBe('false');
     const hint = document.getElementById(toggle().getAttribute('aria-describedby')!)!;
     expect(hint.textContent).toMatch(/Клиент увидит схему случая в «Мой терапевт», без истоков и задач терапии/);
-    expect(line()).toBe('Анна не видит схему');
+    expect(line()).toBe('Клиент не видит схему');
   });
 
   it('включение зовёт PATCH и отражает ответ: тумблер включён, подпись с днём показа, событие { on: true }', async () => {
@@ -97,7 +97,7 @@ describe('ConceptShareRow: «Показать клиенту»', () => {
     fireEvent.click(toggle());
     await waitFor(() => expect(toggle().getAttribute('aria-checked')).toBe('true'));
     expect(mockApi.shareConceptualization).toHaveBeenCalledWith('aaaaaaah', true);
-    expect(line()).toMatch(/^Анна видит схему с 6 ноя/);
+    expect(line()).toMatch(/^Клиент видит схему с 6 ноя/);
     expect(CONCEPT_SHARED_EVENT).toBe('concept_shared');
     expect(mockApi.trackEvent).toHaveBeenCalledWith(CONCEPT_SHARED_EVENT, { on: true });
   });
@@ -118,7 +118,7 @@ describe('ConceptShareRow: «Показать клиенту»', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Показать' }));
     await waitFor(() => expect(screen.getByRole('button', { name: 'Скрыть' })).toBeTruthy());
     expect(mockApi.shareConceptualization).toHaveBeenCalledWith('aaaaaaah', true);
-    expect(line()).toMatch(/^Анна видит схему/);
+    expect(line()).toMatch(/^Клиент видит схему/);
   });
 
   it('отказ сети — строка ошибки, положение прежнее, события нет', async () => {

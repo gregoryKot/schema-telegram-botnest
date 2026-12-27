@@ -90,7 +90,7 @@ async function openPlaque(figure = 'Уязвимый Ребёнок: связи'
   render(<MemoryRouter><Wrapper /></MemoryRouter>);
   fireEvent.click(await screen.findByText('Анна'));
   await screen.findByText('Обзор');
-  fireEvent.click(screen.getByText('Концептуализация'));
+  fireEvent.click(screen.getByRole('tab', { name: 'Схемы и план' }));
   await screen.findByRole('button', { name: 'Ещё действия' });
   openSchemaSheet(); // граф — только в листе «Схема случая»
   fireEvent.click(await screen.findByRole('button', { name: figure }));

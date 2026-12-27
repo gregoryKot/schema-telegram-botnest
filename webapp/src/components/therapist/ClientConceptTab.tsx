@@ -7,6 +7,9 @@ import { ConceptExtraPanel } from './concept/ConceptExtraPanel';
 import type { ConceptExtra } from './concept/conceptExtras';
 import { ConceptPaperProvider } from './concept/ConceptPaperProvider';
 import { SceneConceptStart } from '../art/AppScenesMore';
+import { Cluster } from '../art/PaperArtSigns';
+import { ClientEmptyState } from './ClientEmptyState';
+import { useTr } from '../../utils/addressForm';
 import '../../styles/guide-reference.css';
 import '../../styles/therapist-guide.css';
 import '../../styles/therapist-concept.css';
@@ -75,16 +78,8 @@ function ConceptTabBody({ detail, onOpenCanvas, onAssign, onOpenJournal }: Props
   );
 }
 
-// Пустая концептуализация: откуда это и зачем — одной подсказкой, и одно действие — первая схема.
+// Пустая концептуализация: одно действие — первая схема.
 function ConceptEmpty({ onAdd }: { onAdd: () => void }) {
-  return (
-    <section className="tcp-empty" aria-label="Концептуализация пуста">
-      <span className="tcp-empty-art" aria-hidden="true"><SceneConceptStart /></span>
-      <p className="tcp-empty-text">
-        Здесь схемы, режимы и цели собираются в одну карту случая: видно, что включается, откуда это и над чем работать.
-        Начать удобнее со схем — по YSQ или по рассказу на сессии.
-      </p>
-      <button type="button" className="ds-btn ds-btn--primary tcp-empty-btn" onClick={onAdd}>Добавить первую схему</button>
-    </section>
-  );
+  const tr = useTr();
+  return <ClientEmptyState art={Cluster} title={tr('Начни с одной схемы', 'Начните с одной схемы')} text="По рассказу на сессии" action="Добавить схему" onAction={onAdd} />;
 }

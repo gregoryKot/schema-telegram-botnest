@@ -5,8 +5,7 @@
 import { describe, it, expect, vi, afterEach, beforeEach } from 'vitest';
 import { render, screen, fireEvent, cleanup } from '@testing-library/react';
 import { NextSessionCard, StartDateCard } from './ClientSessionInfoCards';
-import { ClientHeaderBadges } from './ClientHeaderBadges';
-import { meetingEyebrow } from './clientMeetingsModel';
+import { meetingLabel } from './clientMeetingsModel';
 import { upcomingSession } from '../../../../shared/src/therapy/upcomingSession';
 import type { TherapyClientSummary } from '../../api';
 import { makeClientDetail } from './clientDetail.test-helpers';
@@ -40,16 +39,16 @@ describe('ближайшая сессия в карточке клиента', (
 
   it('прошедшая дата без дней встреч — «Не установлена», строки «Встреча» в шапке нет', () => {
     const c = client({ nextSession: '2026-10-17T07:00' });
-    render(<><NextSessionCard selectedClient={c} detail={detail()} /><ClientHeaderBadges client={c} /></>);
+    render(<NextSessionCard selectedClient={c} detail={detail()} />);
     // Незаполненное — тихо (--text-sub через tk-meet-none), не крупным текстом на тёмной плитке (b30).
     expect(screen.getByText('Не установлена').className).toBe('tk-meet-none');
     expect(screen.getByText('Указать →')).toBeTruthy();
     expect(screen.queryByText('Встреча')).toBeNull();
   });
 
-  it('eyebrow шапки показывает ту же ближайшую дату, что строка «Следующая сессия»', () => {
+  it('шапка показывает ту же ближайшую дату, что строка «Следующая сессия»', () => {
     const c = client({ nextSession: '2026-10-17T07:00', meetingDays: [6] });
-    expect(meetingEyebrow(upcomingSession(c.nextSession, c.meetingDays)!)).toBe('Сб, 31 окт в 07:00');
+    expect(meetingLabel(upcomingSession(c.nextSession, c.meetingDays)!)).toBe('Сб, 31 октября, 07:00');
   });
 
   it('«Начало терапии»: без даты — «Не указана» и «Указать →», с датой — «Изменить →»', () => {

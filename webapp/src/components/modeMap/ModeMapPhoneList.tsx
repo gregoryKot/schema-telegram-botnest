@@ -5,14 +5,14 @@ import { Skeleton } from '../Skeleton';
 import { MapSheets } from './MapSheets';
 import { mapCardMeta } from './mapMeta';
 import { LoadFailed, PhoneMapLoader } from './PhoneMapOpen';
+import { ClientEmptyState } from '../therapist/ClientEmptyState'; import { Cluster } from '../art/PaperArtSigns';
 import '../../styles/sheet-modemap.css';
 import '../../styles/modemap-d.css';
 
 export const MODE_MAP_PHONE_NOTE = 'Править карты удобнее на компьютере или планшете. Здесь — посмотреть.';
 
-// Карты клиента на телефоне: правка на узком экране тесна (владелец 2026-11-05), поэтому список с превью —
-// миниатюра, название, день правки и число фигур; тап открывает карту только для чтения (onPick: null — список; карты initialMapId нет — список).
-export function ModeMapPhoneList({ clientId, initialMapId, onPick }: { clientId: UserId; initialMapId?: number; onPick?: (id: number | null) => void }) {
+// На телефоне карты только смотрят: список с превью, тап — просмотр (onPick: null — список; нет карты initialMapId — тоже список).
+export function ModeMapPhoneList({ clientId, initialMapId, onPick, onOpenConcept }: { clientId: UserId; initialMapId?: number; onPick?: (id: number | null) => void; onOpenConcept: () => void }) {
   // Число фигур приходит в списке — карта целиком грузится только при открытии.
   const fetcher = useCallback(() => api.listModeMaps(clientId).catch((e: unknown) => {
     reportClientError({ message: 'mode map phone list: load failed', section: 'modeMap.phoneList', error: e }); throw e;
@@ -27,7 +27,7 @@ export function ModeMapPhoneList({ clientId, initialMapId, onPick }: { clientId:
 
   if (openId !== null && !(missing && openId === initialMapId)) return <PhoneMapLoader mapId={openId} onBack={() => open(null)} />;
   if (failed) return <LoadFailed onRetry={() => void retry()} />;
-  if (maps && maps.length === 0) return <p className="mmd-phone-note">Графических карт пока нет — их создают на компьютере или планшете.</p>;
+  if (maps && maps.length === 0) return <div className="mmd-phone"><ClientEmptyState art={Cluster} title="Карты рисуют на компьютере" text="Схемы и режимы для них можно отметить здесь" action="Открыть концептуализацию" onAction={onOpenConcept} /></div>;
   return (
     <div className="mmd-phone">
       <p className="mmd-phone-note">{MODE_MAP_PHONE_NOTE}</p>

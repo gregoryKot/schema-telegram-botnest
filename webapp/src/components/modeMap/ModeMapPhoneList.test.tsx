@@ -15,8 +15,8 @@ describe('ModeMapPhoneList', () => {
   it('карты из адреса нет — onPick(null) один раз, на экране список', async () => {
     listModeMaps.mockResolvedValue([]);
     const onPick = vi.fn();
-    const { findByText } = render(<ModeMapPhoneList clientId={1} initialMapId={7} onPick={onPick} />);
-    expect(await findByText(/Графических карт пока нет/)).toBeTruthy();
+    const { findByText } = render(<ModeMapPhoneList clientId={1} initialMapId={7} onPick={onPick} onOpenConcept={vi.fn()} />);
+    expect(await findByText(/Карты рисуют на компьютере/)).toBeTruthy();
     await waitFor(() => expect(onPick).toHaveBeenCalledTimes(1));
     expect(onPick).toHaveBeenCalledWith(null);
   });

@@ -10,8 +10,7 @@ import { todayStr } from '../../utils/format';
 import { resolveTaskDisplayText } from '../../../../shared/src/tasks/taskTitle';
 import type { ClientDetail } from './clientSheetTypes';
 import { CLOSED_SHOWN, splitTasks } from './tasksTabModel';
-import { PaperEmpty } from '../art/PaperEmpty';
-import { Check } from '../art/PaperArtSigns';
+import { ClientTasksEmpty } from './ClientTasksEmpty';
 import { BlankRows } from './blank/BlankRow';
 import { BlankSection } from './blank/BlankSection';
 import { AssignTemplateTiles } from './AssignTemplateTiles';
@@ -36,7 +35,6 @@ export function ClientTasksTab({ detail, onAssign, takeJournalFocus, onOpenSessi
   const planItems = useTaskPlanItems(selectedClient?.urlCode, clientTasks);
   const today = todayStr();
   const actions = useTherapistTaskActions(api, setClientTasks);
-  // Одна кнопка назначения — «+ Задание» шапки (ClientQuickActions, любая ширина); на вкладке своей нет.
   const [confirmDelete, setConfirmDelete] = useState<UserTask | null>(null);
   // Офлайн-клиенту шаблоны не подходят (shared/tasks/assignCopy): колонки шаблонов нет.
   const offline = selectedClient?.offline === true;
@@ -55,17 +53,17 @@ export function ClientTasksTab({ detail, onAssign, takeJournalFocus, onOpenSessi
 
   return (
     <div className="ds-page tk-tab tk-tab--tasks">
+      {clientTasks.length === 0 && <ClientTasksEmpty offline={offline} onAssign={onAssign} />}
       <div className="tcp-blank tcp-blank--lead">
         <div className="tcp-blank-col">
-          <BlankSection sign="check" title="Задания" meta={clientTasks.length > 0 ? open.length : undefined}>
-            {clientTasks.length === 0 && <PaperEmpty art={Check}>Нет назначенных заданий</PaperEmpty>}
+          {clientTasks.length > 0 && <BlankSection sign="check" title="Задания" meta={open.length} action={<button type="button" className="ds-link" onClick={() => onAssign()}>+ Задание</button>}>
             <BlankRows>{[...open, ...shownClosed].map(row)}</BlankRows>
             {hidden > 0 && <button type="button" className="ds-link tcp-more tcp-blank-more" onClick={() => setAllClosed(true)}>Ещё {hidden} {pluralRu(hidden, 'сделанное или закрытое', 'сделанных и закрытых', 'сделанных и закрытых')}</button>}
             {actions.error && !confirmDelete && <div className="tb-error" role="alert">{actions.error}</div>}
-          </BlankSection>
+          </BlankSection>}
           <TechniqueJournalBlock detail={detail} takeFocus={takeJournalFocus} onOpenSession={onOpenSession} />
         </div>
-        {!offline && (
+        {!offline && clientTasks.length > 0 && (
           <BlankSection sign="sheets" title="Выдать новое">
             <AssignTemplateTiles onAssign={onAssign} />
           </BlankSection>

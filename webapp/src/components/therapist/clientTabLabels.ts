@@ -1,5 +1,5 @@
-// Подписи вкладок карточки клиента в порядке показа: одни и те же в полосе вкладок (ClientTabs.tsx)
-// и в общем поиске (commandPalette/clientTabRows.ts). Слаги вкладок в адресе — clientTabRoute.ts.
+// Полные названия разделов карточки клиента для общего поиска (commandPalette/clientTabRows.ts);
+// полоса вкладок — clientTabModel.ts, слаги в адресе — clientTabRoute.ts.
 import type { ClientTab } from './clientSheetTypes';
 
 export const CLIENT_TAB_LABELS: [ClientTab, string][] = [
@@ -9,6 +9,6 @@ export const CLIENT_TAB_LABELS: [ClientTab, string][] = [
   ['mode_map', 'Графические карты'],
   ['sessions', 'Сессии'],
   ['tasks', 'Задания'],
-  ['ysq', 'Схемы'],
+  ['ysq', 'Тест на схемы'],
   ['client_notes', 'Записи клиента'],
 ];

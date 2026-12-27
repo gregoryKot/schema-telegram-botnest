@@ -1,7 +1,6 @@
 // @vitest-environment jsdom
-// Действия карточки клиента (#906, #1840 П3). «+ Заметка» (залитая) и «+ Задание» — один компонент ClientQuickActions,
-// в шапке на любой ширине (на телефоне — строкой над вкладками); «Обзор» их не повторяет. Редкие действия —
-// переименовать и удалить — в меню «⋯», подтверждение удаления — прежний ConfirmDialog.
+// Действия карточки клиента: «+ Заметка» и «⋯» в шапке;
+// «Обзор» их не повторяет; задание, приглашение и редкие действия — в «⋯», удаление — через ConfirmDialog.
 import { useState } from 'react';
 import { describe, it, expect, vi, afterEach, beforeEach } from 'vitest';
 import { render, screen, fireEvent, cleanup, within, act } from '@testing-library/react';
@@ -26,56 +25,67 @@ const renderHeader = (detail: ClientDetail) =>
       <ClientHeader selectedClient={client} detail={detail} switchView={vi.fn()} />
     </MemoryRouter>,
   );
-const quick = () => [screen.queryByRole('button', { name: '+ Задание' }), screen.queryByRole('button', { name: '+ Заметка' })];
+const openMenu = () => fireEvent.click(screen.getByRole('button', { name: 'Действия с карточкой' }));
+const menu = () => screen.getAllByRole('menuitem').map(el => el.textContent);
 
-describe('«+ Заметка / + Задание»', () => {
-  it('ноутбук: кнопки в шапке — «+ Задание» открывает назначение, «+ Заметка» — вкладку сессий; «Обзор» их не повторяет', () => {
-    const setShowAssign = vi.fn();
+describe('действия шапки', () => {
+  it('в шапке — «Все клиенты», «+ Заметка» и «⋯»; «+ Задания» и метки «офлайн» нет', () => {
+    const switchView = vi.fn();
     const setClientTab = vi.fn();
-    const detail = detailOf({ setShowAssign, setClientTab });
-    renderHeader(detail);
-    expect(screen.getByRole('button', { name: '+ Заметка' }).className).toBe('ds-btn ds-btn--sm');
-    fireEvent.click(screen.getByRole('button', { name: '+ Задание' }));
-    expect(setShowAssign).toHaveBeenCalledWith(true);
+    render(<MemoryRouter><ClientHeader selectedClient={client} detail={detailOf({ setClientTab })} switchView={switchView} /></MemoryRouter>);
+    expect(screen.queryByRole('button', { name: '+ Задание' })).toBeNull();
+    expect(screen.queryByText('офлайн')).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: '+ Заметка' }));
     expect(setClientTab).toHaveBeenCalledWith('sessions');
-    cleanup();
-    render(<ClientOverviewTab selectedClient={client} detail={detail} />, { wrapper: MemoryRouter });
-    expect(quick()).toEqual([null, null]);
+    fireEvent.click(screen.getByRole('button', { name: 'Все клиенты' }));
+    expect(switchView).toHaveBeenCalledWith('list');
   });
 
-  it('телефон: те же кнопки в шапке (строка над вкладками), «Обзор» их не повторяет; «+ Задание» — тихая ссылка, «+ Заметка» залитая', () => {
-    window.innerWidth = PHONE;
-    const detail = detailOf();
-    renderHeader(detail);
-    const [assign, note] = quick();
-    expect([assign!.className, note!.className]).toEqual(['ds-link', 'ds-btn ds-btn--sm']);
-    expect(screen.getAllByRole('button').findIndex(b => b === note)).toBeLessThan(screen.getAllByRole('button').findIndex(b => b === assign));
-    cleanup();
-    render(<ClientOverviewTab selectedClient={client} detail={detail} />, { wrapper: MemoryRouter });
-    expect(quick()).toEqual([null, null]);
+  it('«Обзор» не повторяет «+ Заметку» и «+ Задание»', () => {
+    render(<ClientOverviewTab selectedClient={client} detail={detailOf()} />, { wrapper: MemoryRouter });
+    expect(screen.queryByRole('button', { name: '+ Задание' })).toBeNull();
+    expect(screen.queryByRole('button', { name: '+ Заметка' })).toBeNull();
   });
 });
 
 describe('меню «⋯» шапки', () => {
-  it('содержит «Добавить о клиенте» (офлайн-клиент: без теста), «Переименовать» и «Удалить клиента»; пункт закрывает меню и зовёт прежний обработчик', () => {
+  it('без аккаунта: задание, приглашение, «О клиенте»; пункт закрывает меню и зовёт свой обработчик', () => {
+    const setShowAssign = vi.fn();
     const setRenamingAlias = vi.fn();
     const setAliasInput = vi.fn();
     const requestDeleteClient = vi.fn();
-    renderHeader(detailOf({ setRenamingAlias, setAliasInput, requestDeleteClient, exportEmpty: true }));
+    renderHeader(detailOf({ setShowAssign, setRenamingAlias, setAliasInput, requestDeleteClient, exportEmpty: true }));
     expect(screen.queryByRole('menu')).toBeNull();
-    const more = screen.getByRole('button', { name: 'Действия с карточкой' });
-    expect(more.className).toContain('ds-btn--icon');
-    fireEvent.click(more);
-    expect(screen.getAllByRole('menuitem').map(el => el.textContent)).toEqual(['Добавить о клиенте', 'Переименовать', 'Удалить клиента']);
+    openMenu();
+    expect(menu()).toEqual(['Выдать задание', 'Пригласить в приложение', 'Добавить о клиенте', 'Переименовать', 'Удалить клиента']);
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Выдать задание' }));
+    expect(setShowAssign).toHaveBeenCalledWith(true);
+    openMenu();
     fireEvent.click(screen.getByRole('menuitem', { name: 'Переименовать' }));
     expect(setRenamingAlias).toHaveBeenCalledWith(true);
     expect(setAliasInput).toHaveBeenCalledWith('Анна');
-    expect(screen.queryByRole('menu')).toBeNull();
-    fireEvent.click(more);
+    openMenu();
     fireEvent.click(screen.getByRole('menuitem', { name: 'Удалить клиента' }));
     expect(requestDeleteClient).toHaveBeenCalledTimes(1);
     expect(screen.queryByRole('menu')).toBeNull();
+  });
+
+  it('с аккаунтом вместо приглашения — запрос теста', () => {
+    const setClientTab = vi.fn();
+    render(<MemoryRouter><ClientHeader selectedClient={{ ...client, offline: false }} detail={detailOf({ setClientTab, exportEmpty: true })} switchView={vi.fn()} /></MemoryRouter>);
+    openMenu();
+    expect(menu()).toEqual(['Выдать задание', 'Добавить о клиенте', 'Запросить тест на схемы', 'Переименовать', 'Удалить клиента']);
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Запросить тест на схемы' }));
+    expect(setClientTab).toHaveBeenCalledWith('ysq');
+  });
+
+  it('«Пригласить в приложение» раскрывает приглашение под шапкой, «Готово» сворачивает', async () => {
+    renderHeader(detailOf());
+    openMenu();
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Пригласить в приложение' }));
+    const done = await screen.findByRole('button', { name: 'Готово' });
+    fireEvent.click(done);
+    expect(screen.queryByRole('button', { name: 'Готово' })).toBeNull();
   });
 
   it('фокус: «Отмена» в диалоге удаления возвращает его на «Действия с карточкой»', () => {
@@ -168,13 +178,13 @@ describe('подтверждение удаления и «Назад» брау
 });
 
 describe('шапка: имя и встреча', () => {
-  it('имя — заголовок ds-h2, без аватара; встреча — eyebrow над именем; корень без модификаторов панели', () => {
+  it('имя — заголовок ds-h2, без аватара; встреча — после имени; корень без модификаторов панели', () => {
     const { container } = renderHeader(detailOf());
     const name = screen.getByRole('heading', { name: 'Анна' });
     expect(name.className).toContain('ds-h2');
     expect(container.querySelector('.ds-avatar')).toBeNull();
     expect(container.querySelector('.tk-head')!.className).toBe('tk-head');
-    expect(container.querySelector('.tk-actions-main')).toBeNull();
+    expect(name.compareDocumentPosition(screen.getByRole('button', { name: 'Указать встречу' })) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 });
 
@@ -183,6 +193,6 @@ describe('шапка одна на все вкладки', () => {
   const TABS: ClientTab[] = ['overview', 'concept', 'plan', 'mode_map', 'sessions', 'tasks', 'ysq', 'client_notes'];
   it.each(TABS)('%s — тот же класс .tk-head без модификаторов', (clientTab) => {
     renderHeader(detailOf({ clientTab }));
-    expect(screen.getByText('← Все клиенты').closest('.tk-head')!.className).toBe('tk-head');
+    expect(screen.getByRole('button', { name: 'Все клиенты' }).closest('.tk-head')!.className).toBe('tk-head');
   });
 });

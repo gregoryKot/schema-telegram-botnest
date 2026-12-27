@@ -3,7 +3,7 @@
 // терапевта на «Обзоре» нет ни текстом, ни намёком. Проверки по тексту, а не по разметке вкладки.
 import { useState } from 'react';
 import { describe, it, expect, vi, afterEach } from 'vitest';
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import type { TherapyClientSummary } from '../../api';
 import { todayStr } from '../../utils/format';
@@ -66,7 +66,7 @@ describe('«Обзор» при показе экрана', () => {
     share(true);
     expect(overview().textContent).not.toMatch(PRIVATE);
     expect(overview().innerHTML).not.toMatch(/нарциссизм|Мой Судья/); // и в aria-label тоже
-    for (const text of ['С прошлой встречи', 'Стало лучше', '«Запись клиента»', 'Записи']) expect(screen.getByText(text)).toBeTruthy();
+    for (const text of ['С прошлой встречи', 'Стало лучше', '«Запись клиента»', 'Записи']) expect(within(overview()).getByText(text)).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Задания' })).toBeTruthy(); // без просрочки: смотрит сам клиент
     expect(overview().querySelector('.ov-who')!.hasAttribute('hidden')).toBe(true);
     share(false);

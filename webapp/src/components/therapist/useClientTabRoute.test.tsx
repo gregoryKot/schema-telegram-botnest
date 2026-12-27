@@ -30,3 +30,25 @@ describe('useClientTabRoute: старый адрес с раскладкой п�
     expect(result.current.loc.search).toBe('');
   });
 });
+
+describe('useClientTabRoute: раздела у клиента нет', () => {
+  const virtual = { telegramId: '-1', urlCode: 'abcdefgh', offline: true } as never;
+  const at = (path: string, tab: ClientTab, loading: boolean, diary: unknown[] = []) => renderHook(() => {
+    const [clientTab, setClientTab] = useState<ClientTab>(tab);
+    useClientTabRoute({
+      view: 'client', openClientRef: 'abcdefgh',
+      detail: { selectedClient: virtual, clientTab, setClientTab, tabLoading: loading, loadFailed: false, clientDiary: diary as never },
+    });
+    return { clientTab, path: useLocation().pathname };
+  }, { wrapper: ({ children }: { children: ReactNode }) => <MemoryRouter initialEntries={[path]}>{children}</MemoryRouter> });
+
+  it('без аккаунта /schemas ведёт на концептуализацию, /notes — на «Обзор»', () => {
+    expect(at('/cabinet/abcdefgh/schemas', 'ysq', false).result.current).toEqual({ clientTab: 'concept', path: '/cabinet/abcdefgh/concept' });
+    expect(at('/cabinet/abcdefgh/notes', 'client_notes', false).result.current).toEqual({ clientTab: 'overview', path: '/cabinet/abcdefgh' });
+  });
+
+  it('пока карточка грузится и когда записи есть — адрес остаётся', () => {
+    expect(at('/cabinet/abcdefgh/notes', 'client_notes', true).result.current.clientTab).toBe('client_notes');
+    expect(at('/cabinet/abcdefgh/notes', 'client_notes', false, [{}]).result.current.clientTab).toBe('client_notes');
+  });
+});

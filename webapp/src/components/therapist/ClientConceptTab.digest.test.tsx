@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 // «Бланк случая» вкладки «Концептуализация»: весь случай на одном экране; запись открывается
-// листом с редактором; пустая концептуализация — подсказка и одно действие. Поверх НАСТОЯЩЕГО useClientDetail, мок только сети.
+// листом с редактором; пустая концептуализация — крупный блок и одно действие. Поверх НАСТОЯЩЕГО useClientDetail, мок только сети.
 import { useEffect, useRef } from 'react';
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import {
@@ -205,13 +205,13 @@ describe('ClientConceptTab: «Бланк случая»', () => {
     await vi.waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
   });
 
-  it('пустая концептуализация: вместо бланка — подсказка и «Добавить первую схему», он открывает выбор схем', async () => {
+  it('пустая концептуализация: вместо бланка — блок с кнопкой «Добавить схему», она открывает выбор схем', async () => {
     await openTab(concept({ schemaIds: [], modeIds: [], modeLinks: [], schemaLinks: [], goals: null, modeTransitions: null }));
     expect(brief()).toBeNull();
-    const empty = screen.getByRole('region', { name: 'Концептуализация пуста' });
-    expect(empty.textContent).toContain('одну карту случая');
+    const empty = screen.getByRole('region', { name: 'Начни с одной схемы' });
+    expect(empty.textContent).toContain('По рассказу на сессии');
     expect(within(empty).getAllByRole('button')).toHaveLength(1);
-    fireEvent.click(within(empty).getByRole('button', { name: 'Добавить первую схему' }));
+    fireEvent.click(within(empty).getByRole('button', { name: 'Добавить схему' }));
     expect(brief()).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Эмоциональная депривация' })).toBeTruthy();
   });

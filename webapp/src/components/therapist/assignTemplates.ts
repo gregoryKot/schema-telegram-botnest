@@ -29,3 +29,6 @@ export const ASSIGN_TEMPLATES: AssignTemplate[] = [
   tpl(exerciseCard('letter').title, 'От Здорового Взрослого к Уязвимому Ребёнку', { type: 'letter_to_self' }),
   tpl('Безопасное место', 'Описать образ и возвращаться к нему', { type: 'safe_place' }),
 ];
+
+/** «Дать дневник» пустых «Записей» — тот же шаблон, что в списке. */
+export const DIARY_PRESET: AssignPreset = ASSIGN_TEMPLATES[1].preset;

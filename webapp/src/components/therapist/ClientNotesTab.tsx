@@ -6,7 +6,9 @@ import { NoteCard } from './NoteCard';
 import { BlankSection } from './blank/BlankSection';
 import { BlankRows } from './blank/BlankRow';
 import { PaperEmpty } from '../art/PaperEmpty';
-import { ClientEmptyPaper } from './ClientEmptyPaper';
+import { ClientEmptyState } from './ClientEmptyState';
+import { DIARY_PRESET, type AssignPreset } from './assignTemplates';
+import { Pebbles } from '../art/PaperArt';
 import { LineTabs } from '../LineTabs';
 import { fmtDate } from '../../utils/format';
 
@@ -14,11 +16,13 @@ interface Props {
   clientSchemaNotesData: SchemaNoteData[]; clientModeNotesData: ModeNoteData[]; clientDiary: DiaryEntry[];
   /** День прошлой встречи (последняя запись сессии, YYYY-MM-DD); нет — все записи тихим списком. */
   meetingDay?: string | null;
+  /** Открыть лист задания с заготовкой. */
+  onAssign: (preset: AssignPreset) => void;
 }
 
 // «Записи клиента» в языке «бланка»: фильтр подвкладками; записи после прошлой встречи и раньше — строками двух разделов,
 // карточки схем и режимов — раздел справа (на телефоне — под записями).
-export function ClientNotesTab({ clientSchemaNotesData, clientModeNotesData, clientDiary, meetingDay = null }: Props) {
+export function ClientNotesTab({ clientSchemaNotesData, clientModeNotesData, clientDiary, meetingDay = null, onAssign }: Props) {
   const [filter, setFilter] = useState<NoteFilter>('all');
   const [openKey, setOpenKey] = useState<string | null>(null);
   const all = buildNoteItems(clientDiary, clientSchemaNotesData, clientModeNotesData);
@@ -26,7 +30,8 @@ export function ClientNotesTab({ clientSchemaNotesData, clientModeNotesData, cli
   if (all.length === 0) {
     return (
       <div className="ds-page tk-tab">
-        <ClientEmptyPaper kind="diary" title="Клиент ещё не заполнял дневник" text="Клиент ведёт дневники у себя. Записи, которыми он поделился, появятся здесь" />
+        <ClientEmptyState art={Pebbles} title="Записей пока нет" text="Здесь появится то, чем клиент поделится из дневников"
+          action="Дать дневник" onAction={() => onAssign(DIARY_PRESET)} />
       </div>
     );
   }

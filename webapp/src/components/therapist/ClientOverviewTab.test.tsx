@@ -123,9 +123,9 @@ describe('новый клиент', () => {
     expect(setClientTab).toHaveBeenCalledWith('concept');
   });
 
-  it('офлайн — под карточкой «Пригласить»', () => {
+  it('офлайн — под карточкой «Пригласить в приложение»', () => {
     show(offline);
-    expect(screen.getAllByRole('button').map((b) => b.textContent)).toEqual(['Записать запрос', 'Пригласить']);
+    expect(screen.getAllByRole('button').map((b) => b.textContent)).toEqual(['Записать запрос', 'Пригласить в приложение']);
   });
 
   it('план ещё грузится — «Первая сессия» не мигает', () => {

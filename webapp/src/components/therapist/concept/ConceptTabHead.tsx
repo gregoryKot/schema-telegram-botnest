@@ -1,8 +1,6 @@
 import { useState } from 'react';
 import { api } from '../../../api';
-import { clientDisplayName } from '../../../../../shared/src/therapy/clientInitials';
 import type { ClientDetail } from '../clientSheetTypes';
-import { useScreenShare } from '../../appShell/screenShareMode';
 import { SaveStatusLine } from '../../../../../shared/src/therapy/SaveStatusLine';
 import { ConceptMoreMenu } from './ConceptMoreMenu';
 import { ConceptBriefSheet } from './ConceptBriefSheet';
@@ -21,19 +19,16 @@ export interface ConceptTabHeadProps {
 }
 
 export function ConceptTabHead({ detail, onExtra, onSchema }: ConceptTabHeadProps) {
-  const { saveStatus, savedAt, retrySave, conceptError, exportCopied, exportEmpty, handleExport, selectedClient } = detail;
+  const { saveStatus, savedAt, retrySave, conceptError, exportCopied, exportEmpty, handleExport } = detail;
   const share = useClientConceptShare(detail);
   const [brief, setBrief] = useState(false);
-  // Пока идёт «Показ экрана», имени в строке статуса нет.
-  const named = !useScreenShare() && selectedClient;
-  const who = named ? clientDisplayName(selectedClient) : 'Клиент';
   const openBrief = () => {
     api.trackEvent(CONCEPT_BRIEF_OPEN_EVENT);
     setBrief(true);
   };
   return (
     <>
-      <ConceptStatusLine share={share} who={who}
+      <ConceptStatusLine share={share} who="Клиент"
         save={<SaveStatusLine status={saveStatus} savedAt={savedAt ?? detail.concept?.updatedAt} onRetry={retrySave} errorText={conceptError || undefined} />}
         actions={(
           <div className="tcp-head-actions">

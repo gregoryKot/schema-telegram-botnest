@@ -79,7 +79,8 @@ test.describe.serial('связь: жизненный цикл', () => {
     await login(t, USERS.T);
     await openCabinetDisclaimerFree(t);
     await t.locator('.tc-name', { hasText: /Мария/ }).first().click();
-    await t.getByRole('button', { name: '+ Задание' }).first().click();
+    await t.getByRole('button', { name: 'Действия с карточкой' }).click();
+    await t.getByRole('menuitem', { name: 'Выдать задание' }).click();
     await t.getByText('Своё задание').first().click();
     await t
       .getByPlaceholder('Например: позвонить другу раз в неделю')
@@ -145,7 +146,7 @@ test.describe.serial('связь: жизненный цикл', () => {
     await openCabinetDisclaimerFree(t);
     await t.locator('.tc-name', { hasText: /Мария/ }).first().click();
     // Кнопка в шапке — дата встречи или «Указать встречу»; пустая сразу открывает дату, иначе — редактор «Встреч».
-    await t.locator('.tk-eyebrow').getByRole('button').click();
+    await t.locator('.tk-when').click();
     const day = t.getByLabel('День сессии');
     const nextEdit = t
       .getByRole('region', { name: 'Встречи' })

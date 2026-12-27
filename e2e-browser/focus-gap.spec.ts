@@ -29,15 +29,15 @@ const STEP = FULL ? 1 : 4;
 const KNOWN: Record<string, string> = {};
 
 const ADMIN_TABS = ['Аналитика', 'Запись', 'Статьи', 'Фото', 'Канал ЗВ'];
+// У офлайн-клиента нет «Теста» и «Записей»; последние три — второй ряд «Схем и плана».
 const CLIENT_TABS = [
   'Обзор',
-  'Концептуализация',
-  'План работы',
-  'Графические карты',
   'Сессии',
   'Задания',
-  'Схемы',
-  'Записи клиента',
+  'Схемы и план',
+  'Концептуализация',
+  'План',
+  'Карты',
 ];
 
 /** Карточка офлайн-клиента с заданием, записью сессии, пунктом плана и схемой случая. */
@@ -60,7 +60,8 @@ for (const width of [390, 1280]) {
 
     test('форма нового задания', async ({ page, api }) => {
       await openCardWithData(page, api);
-      await page.getByRole('button', { name: '+ Задание' }).first().click();
+      await page.getByRole('button', { name: 'Действия с карточкой' }).click();
+      await page.getByRole('menuitem', { name: 'Выдать задание' }).click();
       await expect(
         page.getByRole('button', { name: 'Назначить задание' }),
       ).toBeVisible();
@@ -90,7 +91,7 @@ for (const width of [390, 1280]) {
           .first()
           .click();
         await page.waitForLoadState('networkidle');
-        if (tab === 'План работы')
+        if (tab === 'План')
           await expect(page.getByText(DATA_PLAN_TEXT).first()).toBeVisible();
         hits.push(...(await tabWalkGaps(page)).map((h) => ({ tab, ...h })));
       }
