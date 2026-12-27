@@ -98,6 +98,8 @@
 }
 /* Сердце «Мне плохо» остаётся малиновым везде. */
 .pp-art[data-art="sos"], .main:not(.main--cabinet) .pp-art[data-art="sos"] { --c-clay: var(--c-rose-strong); }
+/* Прогресс и отмеченное — акцентом (общие файлы читают --progress, в кабинете терапевта он не задан). */
+.main:not(.main--cabinet) { --progress: var(--accent); --progress-strong: var(--accent); }
 /* Крупные сцены: подложка — бледный акцент, без второго листа и сдвинутой тени. */
 .main:not(.main--cabinet) .scn { --scn-sky: var(--accent-soft); }
 .main:not(.main--cabinet) .scn :is(.scn-sheet, .scn-patch) { fill: var(--accent-soft); }
@@ -113,6 +115,23 @@
   stroke: currentColor; stroke-width: 1.75px; vector-effect: non-scaling-stroke;
 }
 .scn-sign > .pp-art:first-child [data-laid="no"] { visibility: hidden; }
+
+/* Цвет-смысл (домены, группы режимов) у клиента: плитка серая, цвет — в круге 40 вокруг знака. */
+.main:not(.main--cabinet) :is(.sg-group.pp-paper .sg-sign, .cs-mapfold-sign, .cs-bar-sign:not(.cs-bar-sign--run),
+  .pa-sheet:is([data-sign^="domain_"], [data-sign="child_care"], [data-sign="yield"], [data-sign="shelter"], [data-sign="shield"], [data-sign="looming"], [data-sign="together"]) > .pa-sheet-art) {
+  display: flex; flex: none; align-items: center; justify-content: center; width: 40px; height: 40px;
+  border-radius: 50%; background: oklch(0.9 0.07 var(--h));
+}
+.main:not(.main--cabinet) :is(.sg-group.pp-paper .sg-sign, .cs-mapfold-sign, .cs-bar-sign, .pa-sheet:is([data-sign^="domain_"], [data-sign="child_care"], [data-sign="yield"], [data-sign="shelter"], [data-sign="shield"], [data-sign="looming"], [data-sign="together"]) > .pa-sheet-art) .pp-art:not([data-art]) {
+  width: 32px; height: auto;
+  --c-moss: oklch(0.5 0.16 var(--h)); --c-clay: oklch(0.5 0.16 var(--h)); --c-slate: oklch(0.5 0.16 var(--h)); --c-teal: oklch(0.5 0.16 var(--h));
+  --c-amber: oklch(0.5 0.16 var(--h)); --c-amber-strong: oklch(0.5 0.16 var(--h)); --c-plum: oklch(0.5 0.16 var(--h)); --text-sub: oklch(0.5 0.16 var(--h));
+}
+.main:not(.main--cabinet) .cs-bar-run { width: 10px; height: 10px; align-self: center; border-radius: 50%; background: oklch(0.5 0.16 var(--h)); }
+/* Строки выбора внутри плитки — белые, радиус 16, зазор 4. */
+.main:not(.main--cabinet) .sg-group.pp-paper .sg-rows { gap: var(--space-4); }
+.main:not(.main--cabinet) .sg-group.pp-paper .sg-rows > * { border: 0; border-radius: var(--r-16); background: var(--surface); }
+.main:not(.main--cabinet) .sg-group.pp-paper .sg-rows > .is-selected { background: var(--accent-soft); }
 
 /* ── Пустое состояние: картинка и текст ─────────────────────────────────── */
 .pp-empty { display: flex; align-items: center; gap: 16px; }
