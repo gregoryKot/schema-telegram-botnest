@@ -292,7 +292,6 @@
 .mm2-kind-row:disabled { cursor: default; }
 .mm2-kind-row:disabled > * { opacity: .5; }
 .mm2-kinds .mm2-kinds-note { max-width: 65ch; margin-top: 12px; text-align: left; }
-@media (max-width: 1023px) { .mm2-center--kinds { padding-inline: 16px; } } /* в карточке клиента — поле шапки (therapist-card.css) */
 /* Пустые «Графические карты»: заголовок без знака (знак режимов уже в плитке «Карта режимов»), блок — от верха вкладки
    и от левого края колонки, как остальные вкладки; заголовок — serif, как у раздела «бланка» (.tcp-blank-h h3). */
 .mm2-center--kinds { justify-content: flex-start; align-items: flex-start; box-sizing: border-box; padding-top: 20px; text-align: left; }

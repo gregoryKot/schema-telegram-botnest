@@ -7,4 +7,5 @@
   /* Шапка не прокручивается, вкладка — да: место под полосу прокрутки занято у обеих, иначе правый край расходится на её ширину. */
   .main--cabinet .therapist-scroll--tabs, .tk-head-bar { scrollbar-gutter: stable; }
   .tk-head-bar { flex: none; overflow: hidden; }
+  .sks-card-page > .tk-head-bar { scrollbar-gutter: auto; } /* силуэт оболочки стоит в .page: место уже занято ею */
 }

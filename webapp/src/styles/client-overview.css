@@ -111,6 +111,7 @@ button.ov-now { display: block; width: 100%; min-height: 44px; padding: 0; backg
   .ov-seq:has(> .is-bare) { display: flex; flex-wrap: wrap; }
   .ov-seq:has(> .is-bare) > li { flex: 1 1 240px; }
   .ov-seq:has(> .is-bare) > .is-bare { flex: 0 0 auto; }
+  @media (max-width: 1023px) { .ov-seq:has(> .is-bare) > .is-bare:not(:only-child) { flex-basis: 100%; } }
   .ov-first > .ov-field { align-self: flex-start; }
   .ov-now-text { font-size: 2.5rem; line-height: 1.1; }
   .ov-now.is-long .ov-now-text { font-size: 1.75rem; }
