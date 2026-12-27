@@ -5,7 +5,7 @@ import { useTr } from '../../utils/addressForm';
 export function ClientLoadFailed({ onRetry }: { onRetry: () => void }) {
   const tr = useTr();
   return (
-    <PaperAlert sign="cluster" className="tc-error" onRetry={onRetry}
-      title={tr('Не удалось загрузить карточку клиента. Проверь соединение и повтори', 'Не удалось загрузить карточку клиента. Проверьте соединение и повторите')} />
+    <div className="ds-page"><PaperAlert sign="cluster" className="tc-error" onRetry={onRetry}
+      title={tr('Не удалось загрузить карточку клиента. Проверь соединение и повтори', 'Не удалось загрузить карточку клиента. Проверьте соединение и повторите')} /></div>
   );
 }
