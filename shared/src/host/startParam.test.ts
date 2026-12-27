@@ -1,13 +1,6 @@
 // @vitest-environment jsdom
-import { describe, it, expect, beforeEach } from 'vitest';
-import {
-  PENDING_LAUNCH_KEY,
-  maxLoginLink,
-  parseStartParam,
-  rememberLaunchParam,
-  takeLaunchParam,
-  urlStartParam,
-} from './startParam';
+import { describe, it, expect } from 'vitest';
+import { maxLoginLink, parseStartParam, urlStartParam } from './startParam';
 
 describe('parseStartParam', () => {
   it('pair_/therapy_ дают присоединение с кодом', () => {
@@ -98,41 +91,5 @@ describe('urlStartParam', () => {
     expect(urlStartParam('?start_param=ysq')).toBe('ysq');
     expect(urlStartParam('?x=1')).toBeNull();
     expect(urlStartParam('')).toBeNull();
-  });
-});
-
-// Аудит 2026-11, U3: ссылка-приглашение на сайт открывается без входа, а
-// /login теряет адрес. Параметр ждёт входа в localStorage.
-describe('отложенный до входа параметр запуска', () => {
-  beforeEach(() => localStorage.clear());
-
-  it('сохранил до входа → забрал после входа, ровно один раз', () => {
-    rememberLaunchParam('?startapp=therapy_ABC', 1000);
-    expect(takeLaunchParam(2000)).toBe('therapy_ABC');
-    expect(takeLaunchParam(2000)).toBeNull();
-    expect(localStorage.getItem(PENDING_LAUNCH_KEY)).toBeNull();
-  });
-
-  it('старше часа — брошенная ссылка: не срабатывает и стирается', () => {
-    rememberLaunchParam('?startapp=tasks', 0);
-    expect(takeLaunchParam(3_600_001)).toBeNull();
-    expect(localStorage.getItem(PENDING_LAUNCH_KEY)).toBeNull();
-  });
-
-  it('адрес без параметра или с неизвестным не трогает отложенное', () => {
-    rememberLaunchParam('?startapp=ysq', 0);
-    rememberLaunchParam('?x=1', 0);
-    rememberLaunchParam('?startapp=evil', 0);
-    expect(takeLaunchParam(1)).toBe('ysq');
-  });
-
-  it('битая запись — null, не исключение', () => {
-    localStorage.setItem(PENDING_LAUNCH_KEY, '{oops');
-    expect(takeLaunchParam()).toBeNull();
-    localStorage.setItem(
-      PENDING_LAUNCH_KEY,
-      JSON.stringify({ raw: 1, at: 'x' }),
-    );
-    expect(takeLaunchParam()).toBeNull();
   });
 });

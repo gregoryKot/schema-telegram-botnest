@@ -2,7 +2,7 @@ import { useEffect } from 'react';
 import { Navigate, Outlet, useLocation } from 'react-router-dom';
 import { useAuth } from '../auth/authContext';
 import { ConnectionTrouble } from '../../../shared/src/components/ConnectionTrouble';
-import { rememberLaunchParam } from '../../../shared/src/host/startParam';
+import { rememberLaunchParam } from '../../../shared/src/host/pendingLaunch';
 import { rememberReturnTo } from '../auth/returnTo';
 import { AddressFormProvider } from '../utils/AddressFormProvider';
 import { UiPrefsGate } from './UiPrefsGate';
