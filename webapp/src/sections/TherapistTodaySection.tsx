@@ -1,8 +1,8 @@
 import { useCallback } from 'react';
 import { useAsyncData } from '../hooks/useAsyncData';
-import { api } from '../api';
-import type { TherapyClientSummary } from '../api';
+import { api, type TherapyClientSummary } from '../api';
 import { useTr } from '../utils/addressForm';
+import '../styles/therapist-clients.css';
 import '../styles/therapist-today.css';
 import { ClientGroup } from './TherapistTodayLists';
 import { SessionsBlock } from './TherapistSessionRow';
