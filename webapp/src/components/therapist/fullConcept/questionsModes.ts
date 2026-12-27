@@ -32,16 +32,16 @@ const quality = (id: FcQualityId) =>
 export function modesQuestions(s: FcSources, doc: Doc, cards?: Record<string, ModeCard>): FcQuestion[] {
   return [
     {
-      id: 'happy', chapter: 'modes', group: 'Счастливый Ребёнок', title: 'Где оживает Счастливый Ребёнок?',
-      hint: 'Радость и игра там, где спокойно и безопасно.', about: { kind: 'mode', id: 'happy_child' },
+      id: 'happy', chapter: 'modes', help: 'happy', group: 'Счастливый Ребёнок', title: 'Где оживает Счастливый Ребёнок?',
+      about: { kind: 'mode', id: 'happy_child' },
       blocks: [{
         kind: 'texts',
         fields: [happy('spontaneity', 'Спонтанность'), happy('play', 'Игра и удовольствие'), happy('creativity', 'Творчество и интерес')],
       }],
     },
     {
-      id: 'healthy', chapter: 'modes', group: 'Здоровый Взрослый', title: 'На что уже можно опереться?',
-      hint: 'Отметка на каждую сторону. Пример из жизни — по желанию.', about: { kind: 'mode', id: 'healthy_adult' },
+      id: 'healthy', chapter: 'modes', help: 'healthy', group: 'Здоровый Взрослый', title: 'На что уже можно опереться?',
+      about: { kind: 'mode', id: 'healthy_adult' },
       blocks: [{
         kind: 'levels', options: LEVELS,
         rows: FC_QUALITIES.map((id) => ({

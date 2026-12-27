@@ -18,7 +18,7 @@ export const IMPRESSIONS: FcOption[] = [
 export function personQuestions(s: FcSources, concerns: string): FcQuestion[] {
   return [
     {
-      id: 'person', chapter: 'person', title: 'Кто этот человек?',
+      id: 'person', chapter: 'person', help: 'person', title: 'Кто этот человек?',
       blocks: [{
         kind: 'texts',
         fields: [
@@ -31,7 +31,7 @@ export function personQuestions(s: FcSources, concerns: string): FcQuestion[] {
       }],
     },
     {
-      id: 'reason', chapter: 'person', title: 'С чем обращение в терапию?',
+      id: 'reason', chapter: 'person', help: 'reason', title: 'С чем обращение в терапию?',
       blocks: [{
         kind: 'texts',
         fields: [
@@ -45,7 +45,7 @@ export function personQuestions(s: FcSources, concerns: string): FcQuestion[] {
       }],
     },
     {
-      id: 'impression', chapter: 'person', title: 'Какое впечатление на сессиях?',
+      id: 'impression', chapter: 'person', help: 'impression', title: 'Какое впечатление на сессиях?',
       blocks: [
         {
           kind: 'columns', options: IMPRESSIONS,
@@ -58,8 +58,7 @@ export function personQuestions(s: FcSources, concerns: string): FcQuestion[] {
       ],
     },
     {
-      id: 'diagnosis', chapter: 'person', title: 'Есть ли диагноз?',
-      hint: 'Только уже поставленный. Если его нет, поле остаётся пустым.',
+      id: 'diagnosis', chapter: 'person', help: 'diagnosis', title: 'Есть ли диагноз?',
       blocks: [{
         kind: 'texts',
         fields: [field('diagnosis', 'Диагноз и кем поставлен', FC_MID, {
