@@ -22,5 +22,3 @@ export function clientState(c: TherapyClientSummary): ClientState {
   if (needsAttention(c)) return 'attention';
   return hasSessionToday(c) ? 'today' : 'rhythm';
 }
-
-export const clientStateHue = (c: TherapyClientSummary): number => CLIENT_STATE_HUE[clientState(c)];

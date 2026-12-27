@@ -186,3 +186,9 @@ button.tcp-blank-need { width: 100%; min-height: 44px; border-left: 0; border-ri
   .tcp-blank--case > .tcp-blank-col, .tcp-blank--case > .tcp-blank-col:last-child { grid-column: auto; grid-row: auto; }
 }
 @media (hover: hover) and (pointer: fine) { .tcp-blank--case .tcp-kg-modes { gap: 10px; } .tcp-blank--case .tcp-kg-m { min-height: 24px; padding: 0; } }
+
+/* Знаки и сцена вкладки — акцентом; тоны групп режимов (.tcp-kg) несут смысл и остаются своими. */
+.tcp-page :is(.pp-art, .scn):not(.tcp-kg *) { --c-moss: var(--accent); --c-clay: var(--art-coral); --c-slate: var(--text-sub); --c-amber: var(--accent-hot); --c-amber-strong: var(--accent); --c-plum: var(--accent-hot); --c-teal: var(--accent-hot); }
+.tcp-page .scn { --scn-sky: var(--accent-soft); }
+.tcp-page .scn :is(.scn-sheet, .scn-patch) { fill: var(--accent-soft); }
+.tcp-page .scn :is(.scn-sheet-under, .scn-patch-under, .scn-shade) { display: none; }

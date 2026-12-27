@@ -49,7 +49,7 @@ describe('заполненный клиент', () => {
     plan.state = { items: [item('active', 'Рескриптинг: вечер, когда ушёл отец'), { id: 2, status: 'active', text: 'Второй пункт' }], failed: false };
     show({ ...online, nextSession: `${todayStr()}T18:00` }, { ...filled, setClientTab });
     expect(screen.getByText('Ссоры с мужем, после которых не может уснуть')).toBeTruthy();
-    expect(headings()).toEqual(['В прошлый раз', 'С тех пор', 'Сегодня']);
+    expect(headings()).toEqual(['Сегодня', 'В прошлый раз', 'С тех пор']); // «Сегодня» первым и в DOM
     expect(screen.getByText('Остановились на том, что хочется тепла')).toBeTruthy();
     expect(screen.getByText('Стало лучше')).toBeTruthy();
     expect(screen.getByText('«Он задержался, я опять у окна»')).toBeTruthy();
@@ -104,7 +104,7 @@ describe('заполненный клиент', () => {
 describe('клиент без приложения', () => {
   it('«С тех пор» и «Записей» нет; «Пригласить» раскрывает приглашение', async () => {
     show(offline, filled);
-    expect(headings()).toEqual(['В прошлый раз', 'Дальше']);
+    expect(headings()).toEqual(['Дальше', 'В прошлый раз']);
     expect(buttons()).toEqual(['Задания1', 'Цель', 'Путь', 'Пригласить']);
     const invite = screen.getByRole('button', { name: 'Пригласить' });
     fireEvent.click(invite);
