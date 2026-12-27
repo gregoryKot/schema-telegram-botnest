@@ -54,12 +54,12 @@ export function MoreSection(p: Props) {
   });
 
   return (
-    <div className="ds-page cm-page ds-spread">
-      <header className="pp-block pp-block--head cm-head ds-spread__aside">
+    <div className="ds-page cm-page">
+      <header className="pp-block pp-block--head cm-head">
         <div className="ds-eyebrow">Ещё</div>
         <h1 className="ds-h1">Всё остальное</h1>
       </header>
-      <div className="cm-body ds-spread__body">
+      <div className="cm-body">
       <MoreRows rows={rows} />
       <button type="button" className="ds-list-row ds-list-row--nav ds-list-row--hover cm-crisis" onClick={() => setCrisis(true)}>
         <span className="pp-row-art"><Heart size="row" /></span>

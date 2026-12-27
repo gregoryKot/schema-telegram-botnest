@@ -14,6 +14,7 @@ import { describe, it, expect } from 'vitest';
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { parseRules, type Rule } from './cssRules.test-helpers';
+import { contrastRatio, extractBlock, hexToRgb, resolveToken } from '../test-support/cssContrast';
 
 const read = (name: string) => toPx(readFileSync(join(__dirname, name), 'utf8'));
 const rules = (name: string): Rule[] => parseRules(read(name));
@@ -27,15 +28,17 @@ const paperApp = read('paper-app.css');
 const paperRules = rules('paper-app.css');
 
 describe('глобальные правки примитивов (cabinet.css)', () => {
-  it('включённый тумблер — мох (--c-moss), не --ok', () => {
+  // Стиль «3 · Яркий»: отмеченное и прогресс — акцентом (--progress объявлен в paper.css), не мхом.
+  it('включённый тумблер — цвет прогресса (акцент), не --ok', () => {
     const on = decls(cabinet, '.ds-switch[aria-checked="true"]');
-    expect(on).toContain('var(--c-moss)');
+    expect(on).toContain('var(--progress)');
+    expect(read('paper.css')).toContain('--progress: var(--accent)');
     expect(on).not.toContain('--ok');
   });
 
-  it('неактивная залитая — без капсулы и рамки, приглушённый текст, без прозрачности; наведение её не красит', () => {
+  it('неактивная залитая — тихая пилюля без рамки, приглушённый текст, без прозрачности; наведение её не красит', () => {
     const off = decls(cabinet, '.ds-btn:disabled');
-    expect(off).toContain('background: transparent');
+    expect(off).toContain('background: var(--field-bg)');
     expect(off).toContain('box-shadow: none');
     expect(off).toContain('color: var(--text-muted)');
     expect(off).not.toMatch(/line-strong|border/);
@@ -47,7 +50,7 @@ describe('глобальные правки примитивов (cabinet.css)',
     for (const v of ['secondary', 'icon']) {
       const off = decls(cabinet, `.ds-btn.ds-btn--${v}:disabled`);
       expect(off, v).not.toContain('--paper-sunk');
-      expect(off, v).toContain('background: transparent');
+      expect(off, v).toContain(v === 'icon' ? 'background: transparent' : 'background: var(--field-bg)');
       expect(off, v).toContain('box-shadow: none');
       expect(decls(cabinet, `.ds-btn.ds-btn--${v}:disabled:hover`), v).toBe(off);
     }
@@ -56,29 +59,32 @@ describe('глобальные правки примитивов (cabinet.css)',
   const prop = (d: string, p: string) => d.match(new RegExp(`(?:^|;)\\s*${p}:\\s*([^;]+)`))?.[1].trim();
   const active = decls(cabinet, '.ds-btn--secondary');
   const idle = decls(cabinet, '.ds-btn.ds-btn--secondary:disabled');
-  const busy = decls(cabinet, ".ds-btn.ds-btn--secondary:disabled[aria-busy='true']");
 
-  it('простаивающая неактивная текстовая не похожа на активную: бледнее и подпись, и линия', () => {
+  it('простаивающая неактивная текстовая не похожа на активную: другая заливка и бледнее подпись', () => {
     expect(prop(idle, 'color')).not.toBe(prop(active, 'color'));
-    expect(prop(idle, 'color')).toMatch(/^color-mix\(in srgb, var\(--text-faint\) \d+%, transparent\)$/);
-    expect(prop(idle, 'text-decoration-color')).toBe('var(--line)');
-    expect(idle).not.toMatch(/opacity/);
+    expect(prop(idle, 'color')).toBe('var(--text-muted)');
+    expect(prop(idle, 'background')).not.toBe(prop(active, 'background'));
   });
 
-  it('на терракотовой карточке текстовая светлая (--on-accent), не --text', () => {
-    expect(prop(decls(cabinet, '.ds-card--accent .ds-btn.ds-btn--secondary'), 'color')).toBe('var(--on-accent)');
-    const onAccent = decls(cabinet, '.ds-card--accent .ds-btn.ds-btn--secondary:disabled');
-    expect(prop(onAccent, 'color')).toMatch(/^color-mix\(in srgb, var\(--on-accent\) \d+%, transparent\)$/);
-    expect(decls(cabinet, '.ds-card--accent .ds-btn.ds-btn--secondary:disabled:hover')).toBe(onAccent);
-  });
-
-  it('занятая текстовая (aria-busy) — статус «Загружаю…»: --text-faint (≥4.5:1), не призрачная', () => {
-    // --text-ghost в index.css — «только плейсхолдеры/декор, не текст»; ревью волны 0, круг 2
-    expect(prop(busy, 'color')).toBe('var(--text-faint)');
-    expect(busy).not.toContain('--text-ghost');
-    expect(decls(cabinet, ".ds-btn.ds-btn--secondary:disabled[aria-busy='true']:hover")).toBe(busy);
+  it('занятая текстовая (aria-busy) — читаемый статус «Загружаю…» (≥4.5:1 к своей пилюле), не призрачная', () => {
+    const busy = ".ds-btn.ds-btn--secondary:disabled[aria-busy='true']";
+    const color = prop(decls(cabinet, busy), 'color') ?? prop(idle, 'color')!;
+    const light = extractBlock(toPx(read('../index.css')), ':root, html[data-theme="light"]');
+    const rgb = (v: string) => hexToRgb(resolveToken(light, v.slice(4, -1)));
+    expect(contrastRatio(rgb(color), rgb(prop(idle, 'background')!))).toBeGreaterThanOrEqual(4.5);
+    expect(decls(cabinet, `${busy}:hover`) || decls(cabinet, '.ds-btn.ds-btn--secondary:disabled:hover')).toBe(decls(cabinet, busy) || idle);
     expect(decls(cabinet, ".ds-btn:disabled[aria-busy='true']")).toContain('cursor: progress');
     expect(decls(cabinet, '.ds-btn.ds-btn--icon:disabled')).toContain('color: var(--text-ghost)');
+  });
+
+  it('на акцентной карточке текстовая светлая (--on-accent); неактивная и под мышью остаётся на той же пилюле', () => {
+    const on = decls(cabinet, '.ds-card--accent .ds-btn.ds-btn--secondary');
+    expect(prop(on, 'color')).toBe('var(--on-accent)');
+    const off = decls(cabinet, '.ds-card--accent .ds-btn.ds-btn--secondary:disabled');
+    expect(prop(off, 'color')).toMatch(/^color-mix\(in srgb, var\(--on-accent\) \d+%, transparent\)$/);
+    // без своей заливки выигрывает серая --field-bg общего неактивного :hover — светлая подпись на светлом
+    expect(prop(off, 'background')).toBe(prop(on, 'background'));
+    expect(decls(cabinet, '.ds-card--accent .ds-btn.ds-btn--secondary:disabled:hover')).toBe(off);
   });
 
   it('своя заливка у .ds-btn.x — с :not(:disabled) или с парой .ds-btn.x:disabled: исход не решает порядок файлов', () => {
@@ -100,28 +106,13 @@ describe('глобальные правки примитивов (cabinet.css)',
     expect(bad).toEqual([]);
   });
 
-  it('выбранный чип — бумага по --h (хрома бумаги, не конфета) с тёмной кромкой того же тона, текст основным цветом', () => {
+  it('выбранный чип — лаванда с акцентной кромкой, текст основным цветом', () => {
     const on = decls(cabinet, '.ds-chip--toggle.is-on');
-    const bg = on.match(/background: oklch\(([\d.]+) ([\d.]+) var\(--h, \d+\)\)/);
-    expect(bg).toBeTruthy();
-    expect(Number(bg![1])).toBeGreaterThanOrEqual(0.88);
-    expect(Number(bg![2])).toBeLessThanOrEqual(0.04); // бумага .pp-paper — 0.03; 0.06 читался рыжим пятном
-    // кромка темнее бумаги: состояние держится не одной жирностью (WCAG 1.4.11, к фону ≥3:1)
-    const edge = on.match(/border-color: oklch\(([\d.]+) ([\d.]+) var\(--h, \d+\)\)/);
-    expect(edge).toBeTruthy();
-    expect(Number(edge![1])).toBeLessThanOrEqual(0.6);
-    expect(Number(edge![2])).toBeLessThanOrEqual(0.05);
+    expect(on).toContain('background: var(--accent-soft)');
+    // кромка акцентом: состояние держится не одной жирностью (WCAG 1.4.11, к фону ≥3:1)
+    expect(on).toContain('border-color: var(--accent)');
     expect(on).toContain('color: var(--text)');
     expect(on).toContain('font-weight: 600');
-  });
-
-  it('выбранный чип без --h у предков не прозрачный: у фона и кромки запасной оттенок', () => {
-    // без запасного значения var(--h) недействителен, фон падает в transparent — выбранный
-    // «Схемы» в брифе выглядел слабее невыбранных «Триггеров» (сверка стенда, F1)
-    const on = decls(cabinet, '.ds-chip--toggle.is-on');
-    const uses = on.match(/var\(--h[^)]*\)/g) ?? [];
-    expect(uses.length).toBeGreaterThan(0);
-    for (const u of uses) expect(u).toBe('var(--h, 70)');
   });
 });
 
@@ -270,7 +261,7 @@ describe('paper-app.css — стили заготовок', () => {
 describe('заметка между линиями (.pp-block--note)', () => {
   const paper = rules('paper.css');
   const cssAll = [...readdirSync(__dirname).filter((n) => n.endsWith('.css')), '../index.css'].flatMap((n) => rules(n));
-  const NOTES = ['sb-today', 'th-card', 'tk-goal', 'tk-meet', 'cpf-tile', 'aa-head-sign', 'su-sign'];
+  const NOTES = ['sb-today', 'th-card', 'tk-goal', 'tk-meet', 'aa-head-sign', 'su-sign'];
   const FILES = [
     'components/therapy/TherapyCardFrame.tsx', 'components/appShell/SidebarFoot.tsx',
     'pages/AccountPage.tsx', 'sections/profile/ShelfTile.tsx', 'components/stepUp/StepUpTitle.tsx',
@@ -278,10 +269,8 @@ describe('заметка между линиями (.pp-block--note)', () => {
   /** Плашка из списка нарисована цветной бумагой: в одном className с её классом стоит pp-paper. */
   const paperPlate = (tsx: string) => NOTES.some((c) => new RegExp(`className="[^"]*\\bpp-paper\\b[^"]*\\b${c}\\b`).test(tsx));
 
-  it('примитив: линии сверху и снизу (от .pp-block), без заливки и скругления', () => {
-    const block = decls(paper, '.pp-block');
-    expect(block).toContain('border-top: 1px solid var(--panel-line)');
-    expect(block).toContain('border-bottom: 1px solid var(--panel-line)');
+  it('примитив: без линий (разделы разводит отступ), без заливки и скругления', () => {
+    expect(decls(paper, '.pp-block')).not.toMatch(/(^|;)\s*(border|background)[-a-z]*:/);
     const note = decls(paper, '.pp-block--note');
     expect(note).toContain('background: none');
     expect(note).toContain('border-radius: 0');
@@ -312,9 +301,4 @@ describe('заметка между линиями (.pp-block--note)', () => {
     for (const r of cssAll) for (const sel of r.selectors) expect(sel).not.toMatch(old);
   });
 
-  it('витрина профиля: на стыке заметки с соседним блоком линия одна', () => {
-    const profile = rules('client-profile.css');
-    expect(decls(profile, '.cpf-blk:has(> .cpf-start) + .cpf-shelf .pp-block.cpf-tile')).toContain('border-top: 0');
-    expect(decls(profile, '.cpf-shelf + .pp-block.cpf-rhythm')).toContain('border-top: 0');
-  });
 });

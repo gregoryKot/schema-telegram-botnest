@@ -29,6 +29,6 @@
   .cdk-items { grid-column: 2; }
 }
 @container cd-page (min-width: 880px) {
-  .cdk-feed { grid-template-columns: minmax(0, 1fr) 224px; }
+  .cdk-feed { grid-template-columns: minmax(0, 720px) 224px; }
   .cdk-week { display: block; }
 }

@@ -65,7 +65,7 @@ describe('clampLines', () => {
 describe('cardFont', () => {
   it('без веса — обычный шрифт', () => {
     expect(cardFont(14)).toBe(`14px ${SANS}`);
-    expect(SANS.startsWith("'Manrope'")).toBe(true);
+    expect(SANS.startsWith("'Onest'")).toBe(true);
   });
 
   it('bold — с префиксом bold', () => {

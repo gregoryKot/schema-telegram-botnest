@@ -148,10 +148,10 @@ describe('карточка ссылки: продукт в файле, визи�
   it('в файле — карточка продукта с обложкой со своего домена', () => {
     expect(productMeta('property', 'og:site_name')).toBe('Всё по схеме');
     expect(productMeta('property', 'og:image')).toBe(
-      'https://schemehappens.ru/og-app-v1.jpg',
+      'https://schemehappens.ru/og-app-v3.jpg',
     );
     expect(productMeta('name', 'twitter:image')).toBe(
-      'https://schemehappens.ru/og-app-v1.jpg',
+      'https://schemehappens.ru/og-app-v3.jpg',
     );
     for (const [attr, key] of CARD) {
       expect(productMeta(attr, key)).not.toMatch(/kotlarewski|Котляревск/i);
@@ -160,7 +160,7 @@ describe('карточка ссылки: продукт в файле, визи�
 
   it('обложка продукта лежит в public и того же размера, что в og:image:width/height', () => {
     const size = jpegSize(
-      readFileSync(join(WEBAPP, 'public', 'og-app-v1.jpg')),
+      readFileSync(join(WEBAPP, 'public', 'og-app-v3.jpg')),
     );
     expect(size).toEqual({
       width: Number(productMeta('property', 'og:image:width')),
@@ -350,7 +350,7 @@ describe('theme-color визитки', () => {
       join(__dirname, '..', 'webapp', 'index.html'),
       'utf8',
     );
-    expect(src).toContain('content="#f6f2eb"');
+    expect(src).toContain('content="#14141a"'); // продуктовый тёмный — его визитка меняет
     const page = practicePreviewHtml(src);
     expect(page).toContain(
       '<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />',

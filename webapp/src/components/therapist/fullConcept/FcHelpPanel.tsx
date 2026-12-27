@@ -28,7 +28,7 @@ export function FcHelpPanel({ help, title, state }: Props) {
   return (
     <>
       <p className="fc-hint">{hint}</p>
-      <button type="button" className="fc-help-toggle" aria-expanded={open} onClick={() => state.setOpen(!open)}>
+      <button type="button" className="ds-btn ds-btn--secondary fc-help-toggle" aria-expanded={open} onClick={() => state.setOpen(!open)}>
         {open ? 'Свернуть объяснение' : 'Зачем и пример'}
         <span aria-hidden="true">{open ? '▴' : '▾'}</span>
       </button>

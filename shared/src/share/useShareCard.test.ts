@@ -40,7 +40,7 @@ beforeEach(() => {
 });
 
 describe('useShareCard — шрифты карточки', () => {
-  it('рисует сразу и перерисовывает, когда Literata загрузилась (сохранил → перерисовал)', async () => {
+  it('рисует сразу и перерисовывает, когда Geologica загрузилась (сохранил → перерисовал)', async () => {
     resetCardFontsForTest();
     const load = vi.fn().mockResolvedValue([{}]);
     Object.defineProperty(document, 'fonts', {
@@ -55,7 +55,7 @@ describe('useShareCard — шрифты карточки', () => {
       await Promise.resolve();
     });
     expect(load).toHaveBeenCalledWith(
-      expect.stringContaining('Literata'),
+      expect.stringContaining('Geologica'),
       expect.any(String),
     );
     expect(draw).toHaveBeenCalledTimes(2);

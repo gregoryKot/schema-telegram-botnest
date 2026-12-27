@@ -19,7 +19,7 @@
 }
 .ex2-voice::after { left: 30px; bottom: -6px; }
 .ex2-voice-label { display: block; margin-bottom: 8px; color: var(--text-sub); }
-.ex2-voice-text { margin: 0; font: italic 400 1.3125rem/1.35 var(--serif); color: var(--text); overflow-wrap: anywhere; text-wrap: pretty; }
+.ex2-voice-text { margin: 0; font: 400 1.3125rem/1.35 var(--serif); color: var(--text); overflow-wrap: anywhere; text-wrap: pretty; }
 .ex2-voice-sign { position: absolute; top: 16px; right: 16px; display: flex; }
 .ex2-dialog-reply.pa-voice { position: relative; margin-left: 40px; padding: 16px 18px 18px 16px; border-radius: var(--r-16); }
 .ex2-dialog-reply.pa-voice::before { right: 30px; top: -6px; }

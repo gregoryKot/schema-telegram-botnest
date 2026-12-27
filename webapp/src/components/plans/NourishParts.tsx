@@ -9,7 +9,7 @@ import { glueSpaces } from '../../../../shared/src/utils/typo';
 
 export function NourishRow({ text, pending, onDelete }: { text: string; pending: boolean; onDelete: () => void }) {
   return (
-    <div className="ds-card ds-card--row sk-practice">
+    <div className="ds-card ds-card--row ds-card--tile sk-practice">
       <span className="pp-row-art" aria-hidden="true"><SignArt sign="leaf" size="row" /></span>
       <div className="sk-practice-text">{glueSpaces(text)}</div>
       <button type="button" onClick={onDelete} className={'ds-link sk-practice-del' + (pending ? ' is-pending' : '')}>

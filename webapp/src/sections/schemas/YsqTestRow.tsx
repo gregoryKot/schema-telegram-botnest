@@ -19,7 +19,7 @@ export function YsqTestRow({ progressAnswered, completedAt, onStart }: Props) {
   const tr = useTr();
   const t = ysqRowText(progressAnswered, completedAt, tr);
   return (
-    <div className="ds-card ds-card--flush cs-testrow">
+    <div className="ds-card ds-card--tile ds-card--row cs-testrow">
       <span className="pp-row-art" aria-hidden="true"><SignArt sign={YSQ.sign} size="row" /></span>
       <div className="cs-testrow-text"><div className="cs-testrow-title">Тест на схемы</div><div className="cs-testrow-sub">{glue(t.sub)}</div></div>
       <button className="ds-btn ds-btn--secondary" onClick={onStart}>{t.action}</button>

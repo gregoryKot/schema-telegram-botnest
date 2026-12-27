@@ -57,7 +57,6 @@ function drawBadge(c: Card, item: AchievementsCardItem, x: number, y: number) {
     paperSlip(c, x, y, TILE, TILE, c.hue, {
       r: 16,
       fill: c.sunk,
-      shadow: false,
     });
   const d = lookDrawing(look);
   if (!d) return;

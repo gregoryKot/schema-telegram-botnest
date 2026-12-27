@@ -12,9 +12,7 @@
   .cpf-blk { --blk-o: 5; order: var(--blk-o); }
   .cpf-duo { display: contents; }
 
-  .cpf-avatar { width: 56px; height: 56px; font-size: 1.25rem; }
   .cpf-head { gap: 12px 14px; }
-  .cpf-head .pp-art--hero { width: 72px; height: 60px; }
 
   /* Пустой профиль: кнопка во всю ширину. */
   .cpf-start-cta { align-self: stretch; }
@@ -45,7 +43,7 @@
   .cpf-badge { width: 48px; height: 48px; border-radius: var(--r-12); }
   .cpf-badge .pp-art { width: 38px; height: 22px; }
 
-  .cpf-former { padding: 16px; border-radius: var(--r-16); }
+  .cpf-former { padding: 16px; border-radius: var(--r-24); }
   .cpf-paper-dlg { padding: 22px 18px; }
   .cpf-bar-name { width: 172px; white-space: nowrap; }
 }
@@ -54,10 +52,9 @@
    от третьей плитки и без колонки по 140px, где подпись «Моего пути» шла в восемь строк. Между строками —
    одна линия, а не две подряд. */
 @media (max-width: 559px) {
-  .cpf-shelf, .cpf-shelf--n2, .cpf-shelf--n3 { --cpf-tile-h: 150px; grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .cpf-shelf, .cpf-shelf--n2, .cpf-shelf--n3 { --cpf-tile-h: 150px; grid-template-columns: minmax(0, 1fr); gap: 8px; }
   .cpf-shelf--n3 > :last-child { grid-column: auto; }
-  .cpf-shelf .pp-block.cpf-tile { min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 14px; row-gap: 6px; padding: 18px 0 12px; }
-  .cpf-shelf > * + * .pp-block.cpf-tile { border-top: 0; }
+  .cpf-shelf .pp-block.cpf-tile { min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 14px; row-gap: 6px; padding: 20px; }
   .cpf-shelf .cpf-tile > :not(.cpf-tile-art) { grid-column: 1; }
   .cpf-shelf .cpf-tile > .cpf-tile-art { grid-column: 2; grid-row: 1 / 3; align-self: start; margin: 2px 0 0; padding: 0; }
   .cpf-shelf .cpf-tile > .cpf-tile-foot { grid-column: 1 / -1; margin-top: 2px; }
@@ -72,24 +69,21 @@
   .cpf-shelf .cpf-tile-title { font-size: 1.375rem; }
   .cpf-shelf .cpf-tile-art .pp-art { width: 64px; height: 34px; }
   .cpf-ach { gap: 8px; }
-  .cpf-badge { width: 40px; height: 40px; border-radius: var(--r-10); box-shadow: 0 0 0 1px var(--panel-line); }
+  .cpf-badge { width: 40px; height: 40px; border-radius: var(--r-10); }
   .cpf-badge .pp-art { width: 32px; height: 18px; }
 }
 /* 320: лист шапки не встаёт на строку «Настроить экран» — заголовку и действиям нужна вся ширина. */
 @media (max-width: 359px) { .cpf-head .pp-art--hero { display: none; } }
 
-/* Телефон: «Настроить экран» и шестерёнка — в строке надписи справа от аватара, а не отдельной строкой. */
+/* Телефон: надпись, «Настроить экран» и аватар — одной строкой, заголовок под ними на всю ширину. */
 @media (max-width: 767px), (pointer: coarse) and (max-height: 500px) {
-  .cpf-head { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; }
+  .cpf-head { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; }
   .cpf-head-text { display: contents; }
-  .cpf-avatar { grid-column: 1; grid-row: 1 / span 3; align-self: start; }
-  .cpf-head .ds-eyebrow { grid-column: 2; grid-row: 1; }
-  .cpf-head .ds-h1 { grid-column: 2; grid-row: 2; }
-  .cpf-head .cpf-head-sub { grid-column: 2; grid-row: 3; }
-  .cpf-head .pp-art--hero { grid-column: 3; grid-row: 2 / span 2; margin-left: 0; }
-  .cpf-head-actions { grid-column: 2 / -1; grid-row: 1; justify-self: end; gap: 4px; margin: -6px 0; }
-}
-/* Без аватара (нет имени) пустая колонка не сдвигает надпись и заголовок. */
-@media (max-width: 767px), (pointer: coarse) and (max-height: 500px) {
-  .cpf-head:not(:has(.cpf-avatar)) { grid-template-columns: 0 minmax(0, 1fr) auto; column-gap: 0; }
+  .cpf-head .ds-eyebrow { grid-column: 1; grid-row: 1; }
+  .cpf-head-actions { grid-column: 2; grid-row: 1; justify-self: end; gap: 4px; margin: -6px 0; }
+  .cpf-avatar { grid-column: 3; grid-row: 1; width: 40px; height: 40px; font-size: 1rem; }
+  .cpf-head .ds-h1 { grid-column: 1 / -1; grid-row: 2; }
+  .cpf-head .cpf-head-sub { grid-column: 1 / 3; grid-row: 3; }
+  .cpf-head .pp-art--hero { grid-column: 3; grid-row: 3; justify-self: end; width: 40px; height: 32px; margin-left: 0; }
+  .cpf-head:not(:has(.cpf-avatar)) .cpf-head-actions { grid-column: 2 / -1; }
 }
