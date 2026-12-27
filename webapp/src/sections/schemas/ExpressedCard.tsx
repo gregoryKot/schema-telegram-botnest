@@ -38,7 +38,7 @@ export function ExpressedCard({ loading, ysqSchemaIds, ysqScores, completedAt, o
   const items = rankExpressed(SCHEMA_DOMAINS, ysqSchemaIds, ysqScores);
   const starts = runStarts(items.map(it => domainOf(it.id)));
   return (
-    <div className="ds-card cs-expressed">
+    <div className="ds-card ds-card--tile cs-expressed">
       <div className="ds-head-row">
         <h3 className="ds-h3">{tr('Твои выраженные схемы', 'Ваши выраженные схемы')}</h3>
         {completedAt && <span className="ds-sub">тест от {fmtDate(momentDayKey(completedAt))}</span>}

@@ -25,7 +25,7 @@
 .sk-bar > i { display: block; height: 100%; background: var(--c-moss); border-radius: 3px; }
 .sk-group { display: flex; flex-direction: column; gap: 12px; }
 .sk-list { display: flex; flex-direction: column; gap: 10px; }
-.ds-card.sk-plan { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; align-items: start; column-gap: 14px; padding: 16px 18px; border-radius: var(--r-16); }
+.ds-card.sk-plan { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; align-items: start; column-gap: 14px; padding: 20px; }
 .sk-plan > .pp-row-art { padding-top: 2px; }
 .sk-plan-body { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
 .sk-plan-meta { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-size: 0.8125rem; color: var(--text-sub); }
@@ -75,16 +75,15 @@
 .sk-field--own { margin-top: 4px; }
 /* Выбранный шаг — белый лист Literata с тенью-слоем бумаги потребности (была розовая плашка). */
 .sk-chosen {
-  padding: 16px 18px; border-radius: var(--r-16); border: 1px solid var(--line); background: var(--surface);
-  box-shadow: 0 0 0 1px var(--panel-line); font: 400 1.1875rem/1.45 var(--serif); color: var(--text); overflow-wrap: anywhere;
+  padding: 20px; border-radius: var(--r-24); background: var(--field-bg); font: 400 1.1875rem/1.45 var(--serif); color: var(--text); overflow-wrap: anywhere;
 }
 .pp-paper.sk-hint { margin: 0; padding: 14px 16px; border-radius: var(--r-16); font-size: 0.875rem; line-height: 1.55; color: var(--text); }
 /* Время — плитки в ряд (4 на компьютере, 2×2 на телефоне), выбранная — бумага потребности с галочкой. */
 .sk-slots { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px; }
 .sk-slot {
   position: relative; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 2px;
-  min-height: 64px; box-sizing: border-box; padding: 12px 40px 12px 14px; border: 1px solid var(--line); border-radius: var(--r-14);
-  background: var(--surface); color: var(--text); font-family: var(--sans); text-align: left; cursor: pointer;
+  min-height: 64px; box-sizing: border-box; padding: 12px 40px 12px 14px; border: 1px solid transparent; border-radius: var(--r-20);
+  background: var(--field-bg); color: var(--text); font-family: var(--sans); text-align: left; cursor: pointer;
 }
 @media (hover: hover) and (pointer: fine) { .sk-slot:hover { border-color: var(--line-strong); } }
 .sk-slot.is-on { background: oklch(0.885 0.045 var(--h)); border-color: transparent; box-shadow: 0 0 0 1px var(--accent); }

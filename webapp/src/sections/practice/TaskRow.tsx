@@ -21,7 +21,7 @@ export function TaskRow({ task, cta, mark, compact, status, onOpen, onComplete }
   const st = taskRowState(task, !!onComplete);
   return (
     <div
-      className={'ds-card ds-card--row ds-card--nav cp-task' + (st.openable ? ' ds-card--hover' : '') + (st.doneToday ? ' cp-task--done' : '')}
+      className={'ds-card ds-card--row ds-card--nav ds-card--tile cp-task' + (st.openable ? ' ds-card--hover' : '') + (st.doneToday ? ' cp-task--done' : '')}
       {...spotAttr(spotKey('task', task.id))}
       {...(st.openable ? pressable(onOpen) : {})}
     >

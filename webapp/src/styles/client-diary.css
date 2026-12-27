@@ -135,10 +135,10 @@ button.cd-tracker:focus-visible { outline: 2px solid var(--accent); outline-offs
 .cd-more-sign { display: inline-flex; }
 
 /* Месяц над днями ленты: eyebrow с волосяной линией; плотный gap ленты (28) оставляет воздух сверху. */
-.cd-month { padding-top: 10px; border-top: 1px solid var(--panel-line); margin-top: 4px; }
+.cd-month { padding-top: 10px; margin-top: 4px; }
 /* Тихая строка трекера дня: без плашки, мелким текстом, чтобы разборы и режимы читались первыми. */
 .cd-tracker { --strokes-edge: var(--bg); background: none; font: 400 0.8125rem/1 var(--sans); color: var(--text-sub); }
 button.cd-tracker { transition: color .12s ease; }
 @media (hover: hover) and (pointer: fine) { button.cd-tracker:hover { background: none; color: var(--text); --strokes-edge: var(--bg); } }
 /* Черновик: бумага карточки с тонкой линией, без цветной подложки и рваного края. */
-.pp-paper.cd-draft { background: var(--surface); border: 1px solid var(--panel-line); border-radius: var(--r-16); clip-path: none; padding-bottom: 12px; }
+.pp-paper.cd-draft { background: var(--field-bg); border-radius: var(--r-24); clip-path: none; padding: 20px 20px 12px; }

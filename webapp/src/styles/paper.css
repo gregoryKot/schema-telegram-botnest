@@ -4,26 +4,23 @@
    Правила: блок между тонкими линиями, одна залитая кнопка на экран, квадраты
    цветной бумаги через --h, картинка рядом с текстом, а не вместо него. */
 
-/* ── Блок между линиями: герой раздела, главное действие экрана ─────────── */
+/* ── Блок раздела: без линий, разделы разводит отступ ──────────────────── */
 .pp-block {
   display: flex; flex-direction: column; gap: 22px; box-sizing: border-box; width: 100%;
-  padding: 24px 0 28px; margin: 0;
-  border-top: 1px solid var(--panel-line); border-bottom: 1px solid var(--panel-line);
+  padding: 20px 0; margin: 0;
 }
-/* Шапка страницы: без линий и верхнего отступа — линии только у блоков посреди
-   страницы (трекер на главной, дыхание, вводная «Паттернов»). Владелец 2026-11-05
-   по «Записям»: линия под статус-баром и блок на полэкрана — «перегружено». */
-.pp-block--head { border: 0; padding: 0 0 4px; gap: 18px; }
+/* Шапка страницы: без верхнего отступа. */
+.pp-block--head { padding: 0 0 4px; gap: 18px; }
 /* Блок-кнопка (весь блок — тап-цель; «кнопка» внутри — span.pp-cta). */
-.pp-block--btn { background: none; border-left: 0; border-right: 0; color: var(--text); text-align: left; cursor: pointer; font-family: var(--sans); }
+.pp-block--btn { padding: 20px; border: 0; border-radius: var(--r-24); background: var(--field-bg); color: var(--text); text-align: left; cursor: pointer; font-family: var(--sans); }
 .pp-cta { pointer-events: none; }
-/* Заметка между линиями: баннер, виджет, служебный блок (#1674, К2а). Бумага страницы без заливки и коробки,
-   eyebrow капсом, serif-заголовок; оттенок сущности (--h) — только у знака справа. */
+/* Заметка: баннер, виджет, служебный блок. Без заливки и коробки; оттенок сущности (--h) — только у знака. */
 .pp-block--note { gap: 8px; padding: 16px 0 18px; background: none; border-radius: 0; }
 .pp-block-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; min-height: 24px; }
 .pp-block-head > :not(.pp-block-sign) { align-self: center; min-width: 0; margin: 0; }
 .pp-block-sign { display: inline-flex; flex: none; align-items: center; }
-.pp-block-title { margin: 0; font: 400 1.25rem/1.3 var(--serif); color: var(--text); text-wrap: balance; }
+.pp-block-title { margin: 0; font: 600 1.5rem/1.15 var(--serif); letter-spacing: -0.02em; color: var(--text); text-wrap: balance; }
+@media (min-width: 768px) { .pp-block-title { font-size: 1.75rem; } }
 .pp-block-text { margin: 0; font-size: 0.875rem; line-height: 1.5; color: var(--text-sub); text-wrap: pretty; }
 
 /* ── Герой: текст слева, картинка справа ────────────────────────────────── */

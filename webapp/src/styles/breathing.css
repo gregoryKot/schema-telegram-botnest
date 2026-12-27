@@ -17,8 +17,8 @@
   font: 400 2rem/1 var(--serif); color: var(--text); font-variant-numeric: tabular-nums;
 }
 .qb-body { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; min-width: 0; }
-.ds-label.qb-label { color: var(--text-sub); }
-.qb-title { margin: 0; font: 400 2.125rem/1.1 var(--serif); letter-spacing: -0.01em; color: var(--text); text-wrap: balance; }
+.ds-label.qb-label { font: 600 0.8125rem/1.3 var(--sans); letter-spacing: 0; color: var(--text-muted); }
+.qb-title { margin: 0; font: 600 2rem/1.15 var(--serif); letter-spacing: -0.02em; color: var(--text); text-wrap: balance; }
 .qb-text { margin: 0; max-width: 44ch; font-size: 0.9375rem; line-height: 1.55; color: var(--text-sub); text-wrap: pretty; }
 /* Место подписи и полосы фаз — по самой высокой из них (итог: три строки подписи на 320–390), чтобы
    герой не менял высоту на старте и в итоге (ревью g4 r2: квадраты под ним прыгали на 7–24px). */
@@ -53,7 +53,7 @@ html[data-reduce-motion="1"] .qb-seg.is-now .qb-fill { animation-duration: var(-
   .qb-in { grid-template-columns: minmax(0, 1fr) clamp(220px, 40%, 290px); column-gap: 32px; }
   .qb-scene { grid-column: 2; grid-row: 1 / span 2; align-self: center; width: 100%; }
   .qb-body { grid-column: 1; grid-row: 1; align-self: center; }
-  .qb-title { font-size: 2.5rem; }
+  .qb-title { font-size: 2rem; }
   .qb-count { width: 64px; height: 64px; font-size: 2.5rem; }
   .qb-actions, .qb--sheet .qb-actions { flex-direction: row; justify-content: flex-start; align-items: center; gap: 4px 20px; min-height: 48px; }
   .qb-actions .ds-link.pa-quiet--pad { padding: 0; } /* тихая ссылка — pa-quiet (paper-app.css) */

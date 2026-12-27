@@ -58,7 +58,7 @@ export function NeedDetailSheet({ needId, childhoodRating, activeSchemaIds, onCl
       lede={need.explanation}
       aside={
         childhoodRating !== undefined ? (
-          <div className="ds-card tk2-aside nd-score" style={ink}>
+          <div className="ds-card ds-card--tile tk2-aside nd-score" style={ink}>
             <div className="ds-label">{tr('Твой балл в детстве', 'Ваш балл в детстве')}</div>
             <div className="nd-score-nums"><span className="nd-score-n">{childhoodRating}</span><span className="nd-score-unit">из 10</span></div>
             {rangeDesc && <p className="nd-score-desc">{rangeDesc}</p>}
@@ -71,7 +71,7 @@ export function NeedDetailSheet({ needId, childhoodRating, activeSchemaIds, onCl
     >
       <div className="nd-main" style={ink}>
         {relatedSchemas.length > 0 && (
-          <div className="ds-card nd-card">
+          <div className="ds-card ds-card--tile nd-card">
             <div className="ds-label">Связанные схемы</div>
             <div className="nd-rows">
               {relatedSchemas.map(s => (
@@ -84,7 +84,7 @@ export function NeedDetailSheet({ needId, childhoodRating, activeSchemaIds, onCl
           </div>
         )}
 
-        <div className="ds-card nd-card">
+        <div className="ds-card ds-card--tile nd-card">
           <TipHead>{level === 'low' ? 'Что поможет сейчас' : 'Что питает'}</TipHead>
           <ol className="nd-tips">
             {tips.map((tip, i) => <li key={i}><span className="nd-tip-n">{i + 1}</span><p>{tip}</p></li>)}

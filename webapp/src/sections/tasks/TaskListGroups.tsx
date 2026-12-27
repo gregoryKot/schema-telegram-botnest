@@ -62,7 +62,7 @@ export function TaskListGroups({ groups, today, phone, onOpen, onComplete }: Pro
         <Disclosure classes={DONE} title="Выполнено" sub={<span className="ds-sub">{groups.done.length}</span>}
           chev={<GlyphChevron />} open={doneOpen} onToggle={() => setToggled(!doneOpen)} keepMounted>
           {groups.done.map(t => (
-            <div key={t.id} className="sk-task-slot"><div className="ds-card ds-card--row sk-task is-past">
+            <div key={t.id} className="sk-task-slot"><div className="ds-card ds-card--row ds-card--tile sk-task is-past">
               <span className="pp-row-art"><TaskSign task={t} /></span>
               <div className="sk-task-main">
                 <div className="sk-task-text">{glueSpaces(resolveTaskDisplayText(t, 'compact'))}</div>

@@ -17,7 +17,7 @@
 
 /* ── Доказательства (за/против) ───────────────────────────────────────── */
 .ex2-evi { display: flex; flex-direction: column; }
-.ex2-evi-row { display: grid; grid-template-columns: 16px minmax(0, 1fr) 44px; gap: 12px; align-items: center; min-height: 48px; border-bottom: 1px solid var(--paper-sunk); }
+.ex2-evi-row { display: grid; grid-template-columns: 16px minmax(0, 1fr) 44px; gap: 12px; align-items: center; min-height: 56px; padding-left: 16px; margin-bottom: 8px; border-radius: var(--r-20); background: var(--field-bg); }
 .ex2-evi-text { padding: 10px 0; font-size: 0.9375rem; line-height: 1.5; color: var(--text); overflow-wrap: anywhere; }
 .ex2-evi-x { width: 44px; height: 44px; display: grid; place-items: center; border: none; border-radius: 50%; background: none; color: var(--text-sub); cursor: pointer; }
 @media (hover: hover) and (pointer: fine) { .ex2-evi-x:hover { background: var(--paper-tint); color: var(--text); } }

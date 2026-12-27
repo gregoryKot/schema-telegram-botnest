@@ -139,6 +139,7 @@
   --paper-sunk:     #efedf5;
   --scrim:          color-mix(in srgb, color-mix(in srgb, var(--accent) 24%, var(--text)) 38%, transparent); /* подложка окон: тон акцента в тени */
   --paper-tint:     #f4f3f8;
+  --field-bg:       var(--paper-tint); /* поля, чипы, неактивные кнопки, строки-плитки */
   --line-hover:     #c3bed6;
 
   /* ── Тона по hue: один L/C на всю гамму, разный оттенок. Компонент задаёт
@@ -264,6 +265,7 @@ html[data-theme="dark"] {
   --text-faint:    rgba(236,234,229,0.52); /* ≥4.5:1 к --bg (аудит 2026-08) */
   --text-ghost:    rgba(236,234,229,0.20);
 
+  --field-bg:      rgba(255,255,255,0.08);
   /* Акцент — светлый фиолетовый: светлый блок выше матчит и :root, поэтому повторён здесь. */
   --accent:        #a594ff;
   --accent-rgb:    165, 148, 255;

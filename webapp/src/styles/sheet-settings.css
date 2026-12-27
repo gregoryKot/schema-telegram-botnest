@@ -34,7 +34,7 @@
 
 /* Раздел — цветной лист со знаком и заголовком serif (пачка 3 кабинета, макет v2): бумага .pp-paper своего оттенка
    (--h из settingsNav.ts), строки через линию цвета текста; «Кабинет» терапевта (--lead) плотнее и крупнее. */
-.pp-paper.st-section { --st-rule: color-mix(in oklch, var(--text) 11%, transparent); box-sizing: border-box; min-width: 0; padding: 18px 26px 10px; border-radius: var(--r-16); scroll-margin-top: 16px; }
+.pp-paper.st-section { --st-rule: var(--line-strong); box-sizing: border-box; min-width: 0; padding: 18px 26px 10px; border-radius: var(--r-16); scroll-margin-top: 16px; }
 .pp-paper.st-section--lead { padding: 24px 28px 18px; margin-bottom: 12px; background: oklch(0.885 0.05 var(--h)); }
 .st-sec-head { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; align-items: center; gap: 16px; padding-bottom: 6px; }
 .st-sec-head > .pp-art, .st-sec-head > .pp-art--row { width: 44px; height: auto; }

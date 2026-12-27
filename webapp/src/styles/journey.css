@@ -31,7 +31,7 @@
 .jr-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 20px; row-gap: 4px; }
 .jr-stat {
   display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: 'num sign' 'label label';
-  align-items: center; row-gap: 2px; box-sizing: border-box; padding: 12px 0 10px; border-top: 1px solid var(--paper-sunk);
+  align-items: center; row-gap: 2px; box-sizing: border-box; padding: 12px 0 10px;
 }
 .jr-stat-sign { grid-area: sign; display: inline-flex; }
 .jr-stat-num { grid-area: num; font: 400 2.125rem/1.1 var(--serif); color: var(--text); }
@@ -52,13 +52,13 @@
 .jr-feed { margin-top: 20px; }
 .jr-month + .jr-month { margin-top: 20px; }
 .jr-month-title { margin: 0 0 6px; color: var(--text-sub); }
-.jr-rows { display: flex; flex-direction: column; border-top: 1px solid var(--paper-sunk); }
+.jr-rows { display: flex; flex-direction: column; gap: 8px; }
 .jr-row {
   display: grid; grid-template-columns: 60px minmax(0, 1fr) auto; column-gap: 12px; align-items: center;
-  width: 100%; min-height: 56px; padding: 8px 4px 8px 0; border: 0; border-bottom: 1px solid var(--paper-sunk); background: none; font-family: inherit;
+  width: 100%; min-height: 72px; padding: 8px 16px; border: 0; border-radius: var(--r-20); background: var(--field-bg); font-family: inherit;
   text-align: left; cursor: pointer; color: var(--text);
 }
-@media (hover: hover) and (pointer: fine) { .jr-row:hover { background: var(--paper-tint); } }
+@media (hover: hover) and (pointer: fine) { .jr-row:hover { background: var(--paper-sunk); } }
 .jr-sign.pp-row-art { width: 60px; height: 40px; }
 .jr-row-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .jr-row-title { font-size: 0.9375rem; font-weight: 600; line-height: 1.3; }

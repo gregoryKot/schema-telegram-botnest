@@ -34,7 +34,7 @@ export function FlashcardHistoryList({ cards, modes, needs, onBack, onOpen }: Li
             return (
               <div key={card.id} onClick={() => onOpen(card)} role="button" tabIndex={0}
                 onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onOpen(card); } }}
-                className="ds-card ds-card--hover sk-fc-hist">
+                className="ds-card ds-card--hover ds-card--tile sk-fc-hist">
                 <span className="sk-fc-hist-sign" aria-hidden="true">{parts.mode?.sign && <SignArt sign={parts.mode.sign} size="row" />}</span>
                 <div className="sk-fc-hist-body">
                   <div className="ds-list-title">{flashcardTitle(parts)}</div>

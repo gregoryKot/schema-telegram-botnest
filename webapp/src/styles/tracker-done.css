@@ -42,11 +42,11 @@
 .tq-fin .pa-spread-main { gap: var(--space-20); }
 .tq-fin .tq-acts { gap: var(--space-10); }
 .ds-btn.tq-fin-btn { width: 100%; height: auto; min-height: 52px; border-radius: var(--r-pill); font-size: 0.9375rem; }
-.tq-go { display: flex; flex-direction: column; border-top: 1px solid var(--paper-sunk); }
+.tq-go { display: flex; flex-direction: column; gap: 8px; }
 .tq-go-row {
-  display: flex; align-items: center; gap: 14px; width: 100%; min-height: 52px; box-sizing: border-box;
-  padding: 0 var(--space-4); background: none; border: 0; border-bottom: 1px solid var(--paper-sunk);
-  font: 600 0.9375rem var(--sans); color: var(--text); text-align: left; cursor: pointer; border-radius: 0;
+  display: flex; align-items: center; gap: 14px; width: 100%; min-height: 72px; box-sizing: border-box;
+  padding: 0 var(--space-16); background: var(--field-bg); border: 0;
+  font: 600 0.9375rem var(--sans); color: var(--text); text-align: left; cursor: pointer; border-radius: var(--r-20);
 }
 @media (hover: hover) and (pointer: fine) { .tq-go-row:hover { color: var(--accent); } }
 /* Иконка «поделиться» — в той же колонке 44px, что знаки строк над ней. */

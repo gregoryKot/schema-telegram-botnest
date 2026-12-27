@@ -35,7 +35,7 @@ export function HistoryWeekView({ needs, history, selectedIdx, selectedRatings, 
           {bookingLink}
         </AttentionCard>
       )}
-      <button type="button" onClick={onWeekCard} className="ds-card ds-card--row ds-card--hover sd-weekcard">
+      <button type="button" onClick={onWeekCard} className="ds-card ds-card--row ds-card--hover ds-card--tile sd-weekcard">
         <span className="sd-weekcard-scene" aria-hidden="true"><SceneCheckIn hue={ENTITY_LOOK.tracker.hue} days={ratedDays} values={dayStrokeValues(selectedRatings)} /></span>
         <span className="sd-weekcard-label">Карточка недели →</span>
       </button>
