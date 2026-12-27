@@ -127,8 +127,8 @@ describe('EXEMPT_DATA_ZONES: образцы и контрольные образ
     const corpus = [
       'shared/src/schemaTherapy/guide/concerns/bpd.ts',
       'shared/src/theme/techniqueSignKeysMore.ts',
-      'src/therapy/session-work-technique-keys-couples.ts',
-      'webapp/src/components/art/couplesTechniqueSign.ts',
+      'src/therapy/session-work-technique-keys.ts',
+      'webapp/src/components/art/techniqueSigns.ts',
     ];
     expect(zones.filter((re) => !corpus.some((p) => re.test(p)))).toEqual([]);
   });
