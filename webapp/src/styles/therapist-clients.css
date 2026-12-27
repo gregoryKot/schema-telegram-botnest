@@ -37,11 +37,12 @@
 .tc-add-note { margin: -8px 0 0; font-size: var(--fs-small); color: var(--text-sub); max-width: 65ch; }
 .tc-add-actions { display: flex; align-items: center; gap: 22px; }
 .tc-add-actions .ds-link, .tc-receipt .ds-link { min-height: 44px; }
-/* Квитанция: лист оттенка (солома — приглашение), крупный знак слева, тело под заголовком. */
+/* Квитанция: тихий лист, крупный знак слева, тело под заголовком. Фон задан здесь: .tc-page стоит внутри .gr-page. */
 .pp-paper.tc-receipt {
-  --sg-rule: color-mix(in srgb, var(--text) 14%, transparent); /* линия на листе оттенка, как у SignGroup */
+  --sg-rule: color-mix(in srgb, var(--text) 14%, transparent); /* линия на листе, как у SignGroup */
   display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 6px 20px; max-width: 640px; box-sizing: border-box;
   padding: 26px 30px 24px; margin: 4px 0 30px; border-radius: var(--r-16);
+  background: var(--paper-tint); --strokes-edge: var(--paper-tint);
 }
 .tc-receipt-sign { grid-row: span 2; align-self: start; padding-top: 4px; }
 .tc-receipt-sign .pp-art--row { width: 76px; height: auto; }

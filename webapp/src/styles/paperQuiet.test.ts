@@ -26,9 +26,19 @@ describe('.pp-paper: цвет только в «Справочнике»', () =>
     expect(fills(...ancestors)).toEqual(['var(--paper-tint)']);
   });
 
-  it.each([[['ds-page gr-page']], [['gd-page pa-page']]])('в справочнике %j — лист своего оттенка', (ancestors) => {
+  it.each([[['ds-page gr-page']], [['gd-page pa-page']], [['cfs-panel', 'cfs-body', 'gr-column gr-ref']]])('в справочнике %j — лист своего оттенка', (ancestors) => {
     expect(fills(...ancestors)).toEqual(['var(--paper-tint)', 'var(--sheet)']);
     expect(rules.find((r) => r.body.includes('--sheet:'))?.body).toContain('--sheet: oklch(0.915 0.03 var(--h))');
+  });
+
+  // Панель из карточки клиента не имеет предка .gr-page: цвет держится на классе тела справочника.
+  it.each(['GuideReference', 'GuideReferenceSkeleton'])('%s несёт .gr-ref', (name) => {
+    expect(readFileSync(join(process.cwd(), `src/sections/guide/${name}.tsx`), 'utf8')).toContain('gr-column gr-ref');
+  });
+
+  // Квитанция приглашения лежит внутри .gr-page.tc-page: тихой её делает своё правило, старшее правила справочника.
+  it('квитанция в кабинете клиентов — тихий лист', () => {
+    expect(read('therapist-clients.css').match(/\.pp-paper\.tc-receipt\s*\{([^}]*)\}/)?.[1]).toContain('background: var(--paper-tint)');
   });
 
   // Копии бумаги вне справочника остаются, только где цвет несёт смысл: выбранное, потребность, знак, статус.

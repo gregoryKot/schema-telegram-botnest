@@ -11,7 +11,7 @@
    разворота — во всю колонку. :has — сцена своя у экрана, класс листа не задать. */
 .chw-scene { display: block; width: 100%; }
 .chw-scene > .scn { display: block; width: 100%; height: auto; }
-.chw-scene--skel { aspect-ratio: 320 / 260; border-radius: var(--r-16); background: var(--paper-tint); }
+.chw-scene--skel { aspect-ratio: 320 / 260; border-radius: var(--r-16); background: var(--paper-sunk); }
 @container pa-sheet (max-width: 560px) {
   .ex2-hero.pa-sheet:has(.chw-scene--hero) > .pa-sheet-art {
     grid-column: 1 / -1; grid-row: 1; justify-self: center; align-self: auto; width: min(100%, 280px); margin: -14px 0 2px;

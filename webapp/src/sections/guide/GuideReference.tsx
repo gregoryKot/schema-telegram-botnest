@@ -66,7 +66,7 @@ function GuideReferenceLoaded({ texts, client: fixedClient, openAddress, view }:
   useAddressSheet(ref, open, openAddress);
   useRouteGuideSheet(ref, open, pickNext); // лист из общего поиска (⌘K): состояние маршрута → open
   return scope(
-    <div className="gr-column">
+    <div className="gr-column gr-ref">
       <input
         type="search" value={query} onChange={(e) => setQuery(e.target.value)} maxLength={80} aria-label="Найти в справочнике"
         placeholder={tab === 'prep' ? 'Другая ситуация: опаздывает, болтает…' : 'Найти по названию или тексту'} className="ds-input ds-input--search gr-search"
