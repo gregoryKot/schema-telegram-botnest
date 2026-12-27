@@ -41,7 +41,7 @@ function Rows({ n }: { n: number }) {
 /** «Сегодня» клиента: шапка (дата в строке «Зачем это?», приветствие), блок трекера и два квадрата бумаги. */
 export function ClientTodaySkeleton() {
   return (
-    <div className="ds-page sks-page sks-today" data-testid="today-skeleton">
+    <div className="ds-page" data-testid="today-skeleton">
       <div className="sks-head sks-head--today"><Line kind="top" bars={[150]} h={12} /><Line kind="h1" bars={['60%']} h={36} /></div>
       <div className="sks-today-home">
         <div className="pp-block sks-paper sks-today-main" style={hueStyle(70)}>
@@ -73,7 +73,7 @@ export function ClientTodaySkeleton() {
 /** «Ещё»: заголовок, лист «Терапия» и список разделов со знаком слева. */
 export function MoreSkeleton() {
   return (
-    <div className="ds-page sks-page" data-testid="more-skeleton">
+    <div className="ds-page" data-testid="more-skeleton">
       <Head title="70%" />
       <div className="pp-paper sks-paper sks-sheet" style={hueStyle(70)}>
         <Skeleton width={72} height={11} />
@@ -88,7 +88,7 @@ export function MoreSkeleton() {
 /** «Сегодня» терапевта: приветствие и место сцены Talk, три счётчика, колонки «Сессии», «Внимание», «Активность». */
 export function TherapistTodaySkeleton() {
   return (
-    <div className="ds-page sks-page sks-wide" data-testid="therapist-today-skeleton">
+    <div className="ds-page" data-testid="therapist-today-skeleton">
       <div className="pp-block pp-block--head">
         <div className="sks-col"><Line kind="label" bars={[150]} h={12} /><Line kind="th-title" bars={['80%', '50%']} h={30} /></div>
       </div>
@@ -100,7 +100,7 @@ export function TherapistTodaySkeleton() {
 /** Карточка клиента (b30, r1): шапка и «Обзор» по форме экрана — therapist/CardSkeleton.tsx. */
 export function ClientCardSkeleton() {
   return (
-    <div className="sks-card-page" data-testid="client-card-skeleton">
+    <div data-testid="client-card-skeleton">
       <CardHeadSkeleton />
       <OverviewSkeleton />
     </div>
@@ -124,7 +124,7 @@ export function SectionSkeleton({ pathname, therapistMode }: { pathname: string;
 /** Нижняя панель телефона в силуэте (на ≥768 скрыта правилом .mobile-nav): пять или три места, без прыжка. */
 export function MobileNavSkeleton({ therapist }: { therapist: boolean }) {
   return (
-    <div className="mobile-nav sks-mobile-nav" aria-hidden="true">
+    <div className="mobile-nav" aria-hidden="true">
       {Array.from({ length: therapist ? 5 : 3 }, (_, i) => (
         <span key={i} className="sks-mobile-nav-item"><Skeleton width={30} height={18} radius={6} /><Skeleton width={44} height={9} /></span>
       ))}

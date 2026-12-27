@@ -18,7 +18,7 @@ export function NeedRateRow({ need, value, onChange }: { need: WheelNeed; value:
   const level = childhoodLevel(value ?? 5);
   return (
     <div className="ex2-cw-row" style={style}>
-      <span className="pp-row-art ex2-cw-sign" aria-hidden="true"><NeedArt id={need.id} size="row" /></span>
+      <span className="pp-row-art" aria-hidden="true"><NeedArt id={need.id} size="row" /></span>
       <div className="ex2-cw-label">{need.label}</div>
       <div className={'ex2-cw-value' + (value === undefined ? ' is-unset' : '')}>
         {value ?? '—'}

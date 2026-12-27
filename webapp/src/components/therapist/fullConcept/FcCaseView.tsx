@@ -66,7 +66,7 @@ export function FcCaseView({ doc, questions, client, allGaps, onAllGaps, onGo, o
       {empty ? (
         <>
           <p className="fc-case-empty">Здесь соберётся всё записанное, одним листом.</p>
-          <button type="button" className="ds-btn ds-btn--primary fc-case-start" onClick={onStart}>К первому вопросу</button>
+          <button type="button" className="ds-btn fc-case-start" onClick={onStart}>К первому вопросу</button>
         </>
       ) : (
         <>

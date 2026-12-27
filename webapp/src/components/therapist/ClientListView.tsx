@@ -52,7 +52,7 @@ export function ClientListView({
   const { sessions } = todayCounts(clients);
 
   return (
-    <div className="therapist-scroll therapist-scroll--list" key={`list-${animKey}`}>
+    <div className="therapist-scroll--list" key={`list-${animKey}`}>
       <div className="ds-page gr-page tc-page">
         <ClientListHero counts={{ total: clients.length, sessions }} formVisible={formVisible} onToggle={() => addClient.setOpen(v => !v)} />
         <CardClaimBanner claims={addClient.claims} rowClassName="pp-block tc-claim" art={signOf(CLAIM_SIGN)} failure={blockAlert(CLAIM_SIGN)} />

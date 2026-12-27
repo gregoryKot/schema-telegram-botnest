@@ -96,7 +96,7 @@ export function ExScreenSkeleton({ onBack, hue, spread }: { onBack: () => void; 
       ) : (
         <div className="ex2-body" aria-hidden>
           <div className="ex2-main ex2-skel">{hero}<SkeletonCard height={220} /></div>
-          <aside className="ex2-aside ex2-skel-aside"><SkeletonCard height={180} /></aside>
+          <aside className="ex2-aside"><SkeletonCard height={180} /></aside>
         </div>
       )}
     </div>

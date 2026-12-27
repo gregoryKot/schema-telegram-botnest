@@ -21,7 +21,7 @@ export function FcAside({ questions, doc, currentChapter, onOpen, onCase, onExam
         <button type="button" className="ds-link fc-to-case" onClick={onCase}>Весь случай целиком →</button>
         <button type="button" className="ds-link fc-to-case" onClick={onExample}>Пример (вымышленный) →</button>
       </div>
-      <button type="button" className="ds-btn ds-btn--primary fc-resume" onClick={onResume}>Продолжить</button>
+      <button type="button" className="ds-btn fc-resume" onClick={onResume}>Продолжить</button>
     </div>
   );
 }

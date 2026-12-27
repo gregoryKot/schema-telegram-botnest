@@ -17,7 +17,7 @@ export function WeekSummary({ rows }: { rows: WeekRow[] }) {
         {rows.map(({ kind, count }) => (
           <li key={kind} className="cd-week-row">
             <FeedSign look={kindLook(kind)} />
-            <span className="cd-week-name">{ENTRY_KIND_LABEL[kind]}</span>
+            <span>{ENTRY_KIND_LABEL[kind]}</span>
             <b className="cd-week-n">{count}</b>
           </li>
         ))}

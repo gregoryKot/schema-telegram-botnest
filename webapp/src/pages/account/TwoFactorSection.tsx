@@ -89,7 +89,7 @@ export function TwoFactorSection({
   const withInput = (totp.enabled && disableMode) || (!totp.enabled && setupOpen && !!qrDataUrl);
 
   return (
-    <section className="aa-group aa-tfa">
+    <section className="aa-group">
       <div className="aa-group-head">
         <h2 className="ds-h3" id="aa-tfa-title">Двухфакторная защита</h2>
         <button

@@ -17,7 +17,7 @@ const GROUND = 206;
 
 export function ScenePhrase({ hue = 310 }: { hue?: number }) {
   return (
-    <SceneSvg hue={hue} patch={145} patchAt="bl" sheet="a" className="scn-phrase">
+    <SceneSvg hue={hue} patch={145} patchAt="bl" sheet="a">
       <Lift>
         <path d={`M30 ${GROUND} H290`} stroke={INK.sage} strokeWidth="7" strokeLinecap="round" />
         <SignInScene sign="looming" x={6} y={GROUND - (H * 61) / 64} w={W} h={H} />

@@ -10,7 +10,7 @@ export function DayNote({ text, tags, onOpen }: { text: string | null; tags: str
   const labels = noteTagLabels(tags);
   return (
     <div className="pp-paper sd-note" style={{ '--h': ENTITY_LOOK.note.hue } as CSSProperties} {...pressable(onOpen)}>
-      <span className="sd-note-sign" aria-hidden="true"><Pebbles size="row" /></span>
+      <span aria-hidden="true"><Pebbles size="row" /></span>
       <div className="sd-note-body">
         <span className={'sd-note-text' + (text ? '' : ' is-empty')}>{text ? glueSpaces(text) : glue('Добавить заметку к этому дню')}</span>
         {labels.length > 0 && (

@@ -8,7 +8,7 @@ function Row({ label, sign, serif, children }: { label: string; sign?: SignKey; 
   return (
     <div className="sk-fc-row">
       <span className="sk-fc-row-sign" aria-hidden="true">{sign && <SignArt sign={sign} size="row" />}</span>
-      <div className="sk-fc-row-body">
+      <div>
         <div className="ds-label sk-fc-row-label">{label}</div>
         <div className={serif ? 'sk-fc-value sk-fc-value--text' : 'sk-fc-value'}>{children}</div>
       </div>

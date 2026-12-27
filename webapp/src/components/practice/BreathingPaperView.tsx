@@ -24,7 +24,7 @@ export function BreathingPaperView({ stage, st, text, reduced, start, stop, onCl
   const scene = breathScenePhase(stage, st.phase, reduced);
   return (
     <>
-      <section className={onClose ? 'pp-paper qb qb--sheet' : 'pp-paper qb'} style={{ '--h': hue } as CSSProperties} data-stage={stage} aria-label="Дыхание 4-4-6">
+      <section className={onClose ? 'pp-paper qb qb--sheet' : 'pp-paper qb'} style={{ '--h': hue } as CSSProperties} aria-label="Дыхание 4-4-6">
         <div className="qb-in">
           <div className="qb-scene" aria-hidden="true">
             <SceneBreath phase={scene.phase} hue={hue} seconds={scene.seconds} />

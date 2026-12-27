@@ -51,7 +51,7 @@ function Envelope() {
 export function SceneLetter({ lines = 0, sealed = false, hue = 290 }: { lines?: number; sealed?: boolean; hue?: number }) {
   const shown = Math.max(0, Math.min(LETTER_LINE_LEN.length, Math.floor(lines)));
   return (
-    <SceneSvg hue={hue} patch={135} patchAt={sealed ? 'tr' : 'bl'} sheet={sealed ? 'b' : 'a'} className="scn-letter">
+    <SceneSvg hue={hue} patch={135} patchAt={sealed ? 'tr' : 'bl'} sheet={sealed ? 'b' : 'a'}>
       {sealed ? <Envelope /> : (
         <>
           <Lift by={6}>

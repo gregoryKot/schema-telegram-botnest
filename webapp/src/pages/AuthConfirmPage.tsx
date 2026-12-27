@@ -95,7 +95,7 @@ function ManualConfirm({ code }: { code: string }) {
           <button type="button" onClick={confirm} disabled={phase === 'busy' || !matches || preview.kind === 'loading'} className="ds-btn">
             {phase === 'busy' ? 'Впускаю…' : 'Да, это я — впустить'}
           </button>
-          <button type="button" onClick={deny} disabled={phase === 'busy'} className="ds-btn ds-btn--secondary as-btn-deny">
+          <button type="button" onClick={deny} disabled={phase === 'busy'} className="ds-btn ds-btn--secondary">
             Это не я
           </button>
         </div>

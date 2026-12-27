@@ -61,7 +61,7 @@ export function GuideMarksBlock({ marks, onRemove, client, onReload, blankGraph 
         {entries.map(({ mark, title, text, changed, fragment }) => (
           <li key={mark.id < 0 ? `${mark.address}#${mark.snapshot}` : mark.id} className="gd-marks-item">
             <div className="gd-min">
-              <div className="gd-lead">{title}{fragment && <span className="ds-sub gd-marks-frag"> · фрагмент</span>}</div>
+              <div className="gd-lead">{title}{fragment && <span className="ds-sub"> · фрагмент</span>}</div>
               {mark.note && <p className="gd-text">{mark.note}</p>}
               {fragment ? <blockquote className="gd-sel-quote">{text}</blockquote> : <p className="ds-sub gd-marks-text">{text}</p>}
               {changed && <span className="ds-sub gd-marks-changed">раздел изменился</span>}

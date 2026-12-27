@@ -33,7 +33,7 @@ export function QuickStepBody({ id, title, subtitle, steps, done, counter, repea
     );
   }
   return (
-    <div className="qs" data-practice={id}>
+    <div className="qs">
       <div className="pp-paper qs-sheet" style={{ '--h': hue } as CSSProperties}>
         <div className="qs-head">
           <span className="qs-sign" aria-hidden="true"><SignHero sign={sign} /></span>
@@ -51,7 +51,7 @@ export function QuickStepBody({ id, title, subtitle, steps, done, counter, repea
         <StepCounter kind={counter} steps={steps} step={step} />
       </div>
       <div className="qs-actions">
-        <button type="button" className="ds-btn ds-btn--lg qs-next" onClick={onNext}>{nextLabel}</button>
+        <button type="button" className="ds-btn ds-btn--lg" onClick={onNext}>{nextLabel}</button>
         <button type="button" className="ds-link pa-quiet pa-quiet--pad" onClick={onClose}>Закрыть</button>
       </div>
       {note}

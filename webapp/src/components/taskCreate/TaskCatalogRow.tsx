@@ -22,7 +22,7 @@ export function CatalogRow({ task, open, onToggle, onTake, onOpenSource }: {
 }) {
   const many = task.variants.length > 1;
   return (
-    <li className="sk-cat-item">
+    <li>
       <button
         type="button" aria-expanded={open} onClick={onToggle}
         className={'ds-list-row ds-list-row--nav ds-list-row--hover ds-list-row--inset sk-cat-row' + (open ? ' is-open' : '')}

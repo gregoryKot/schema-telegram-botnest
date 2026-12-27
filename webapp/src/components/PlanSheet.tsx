@@ -53,7 +53,7 @@ export function PlanSheet({ needId, needLabel, onClose, onSaved }: Props) {
       spread
       title={pick
         ? tr('Что сделаешь завтра?', 'Что сделаете завтра?')
-        : <>Запланировать<br /><span className="sk-title-step">{selectedText.length > 30 ? selectedText.slice(0, 30) + '…' : selectedText}</span></>
+        : <>Запланировать<br /><span>{selectedText.length > 30 ? selectedText.slice(0, 30) + '…' : selectedText}</span></>
       }
       lede={pick ? pickLede : undefined}
     >

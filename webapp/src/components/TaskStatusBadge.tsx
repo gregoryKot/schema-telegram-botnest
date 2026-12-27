@@ -12,7 +12,7 @@ export function TaskStatusBadge({ status, className, paper }: { status: TaskStat
   if (paper) {
     const tag = STATUS_TAG[status];
     const cls = `pp-tag${tag.strong ? ' is-strong' : ''}${className ? ` ${className}` : ''}`;
-    return <span className={cls} data-status={status} style={{ '--h': tag.hue } as CSSProperties}>{STATUS_LABEL[status]}</span>;
+    return <span className={cls} style={{ '--h': tag.hue } as CSSProperties}>{STATUS_LABEL[status]}</span>;
   }
   return (
     <span className={className ? `${STATUS_BADGE[status]} ${className}` : STATUS_BADGE[status]}>

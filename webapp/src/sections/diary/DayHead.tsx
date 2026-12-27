@@ -13,7 +13,7 @@ function TrackerChip({ day, onOpen }: { day: TrackerDay; onOpen?: () => void }) 
   const body = (
     <>
       <span className="pp-row-art" aria-hidden="true"><Strokes size="row" values={day.values} /></span>
-      <span className="cd-tracker-val" aria-hidden="true">{trackerDayText(day)}</span>
+      <span aria-hidden="true">{trackerDayText(day)}</span>
       {onOpen && <span className="ds-chev" aria-hidden="true" />}
     </>
   );

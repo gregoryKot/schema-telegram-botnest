@@ -51,7 +51,7 @@ export function PatternsCard({ insights, onBestDayInfo }: Props) {
           return (
             <div key={s.needId} className="cpf-prog" style={needDataStyle(s.needId)}>
               <div className="cpf-prog-head">
-                <span className="cpf-prog-name">{NEED_NAMES[s.needId]}</span>
+                <span>{NEED_NAMES[s.needId]}</span>
                 <span className={`cpf-prog-val is-${k}`}>
                   <b>{fmtIndex(s.avg)}</b>
                   <span aria-hidden="true"> {TREND_SYMBOL[k]}</span>

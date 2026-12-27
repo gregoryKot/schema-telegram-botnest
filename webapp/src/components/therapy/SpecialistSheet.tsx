@@ -18,7 +18,7 @@ export function SpecialistSheet({ onClose }: { onClose: () => void }) {
   return (
     <div {...dialogA11y} className="u-sheet cw-sheet" aria-label={t.sheetEyebrow}>
       <TherapySheetHead goBack={goBack} label={t.sheetBack} />
-      <div className="cw-inner th-spec" style={{ '--h': ENTITY_LOOK.therapist.hue } as CSSProperties}>
+      <div className="cw-inner" style={{ '--h': ENTITY_LOOK.therapist.hue } as CSSProperties}>
         <EntitySheet look="therapist" titleAs="h1" label={t.sheetEyebrow} title={t.sheetTitle} sub={t.sheetLead} />
         <section className="th-spec-block" aria-labelledby="th-spec-points">
           <h2 className="ds-eyebrow" id="th-spec-points">{t.pointsHead}</h2>

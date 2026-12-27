@@ -23,7 +23,7 @@ export function ModeCheckinOverlay({ onClose }: { onClose: () => void }) {
   if (mode) {
     return (
       <FocusTrap label="Отметка режима"><SsSheet onBack={goBack} zIndex={400} spread hero={<SsHead look={checkinLook(mode)} eyebrow="Режим" title={mode.mode} />}>
-        <div className="ds-card ds-card--tile ss-card-stack ss-tip-card">
+        <div className="ds-card ds-card--tile ss-card-stack">
           <TipHead>Что помогает</TipHead>
           <p className="ss-body ss-body--lead">{mode.tip}</p>
         </div>

@@ -30,14 +30,14 @@ export function FinalCorners({ hue = 55 }: { hue?: number }) {
   const svg = { className: 'scn', 'aria-hidden': true, focusable: false, style: { '--h': hue } as CSSProperties } as const;
   return (
     <>
-      <svg {...svg} className="scn pl2-final-corner pl2-final-corner--a" viewBox="0 0 200 180">
+      <svg {...svg} className="scn pl2-final-corner--a" viewBox="0 0 200 180">
         <Lift by={6}>
           {RISE.map((r) => (
             <rect key={r.x} x={r.x} y={r.y} width="34" height={r.h} rx="17" fill={r.fill} transform={`rotate(${r.deg} ${r.x + 17} 200)`} />
           ))}
         </Lift>
       </svg>
-      <svg {...svg} className="scn pl2-final-corner pl2-final-corner--b" viewBox="0 0 200 160">
+      <svg {...svg} className="scn pl2-final-corner--b" viewBox="0 0 200 160">
         <Lift by={6}>
           <path d="M40 120 C 40 66, 88 30, 170 26 C 170 92, 116 124, 40 120 Z" fill={INK.moss} />
           <ellipse cx="66" cy="136" rx="26" ry="17" transform="rotate(-16 66 136)" fill={INK.clay} />

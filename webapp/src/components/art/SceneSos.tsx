@@ -12,7 +12,7 @@ import { Lift, SceneSvg } from './sceneKit';
 export function SceneSos({ hue = 25 }: { hue?: number }) {
   const arc = { fill: 'none', strokeWidth: 22, strokeLinecap: 'round' } as const;
   return (
-    <SceneSvg hue={hue} patch={135} patchAt="tr" sheet="a" className="scn-sos">
+    <SceneSvg hue={hue} patch={135} patchAt="tr" sheet="a">
       <Lift>
         <path d="M34 212 H286" stroke={INK.sage} strokeWidth="7" strokeLinecap="round" />
         <path d="M54 200 A106 106 0 0 1 266 200" stroke={INK.sage} {...arc} />

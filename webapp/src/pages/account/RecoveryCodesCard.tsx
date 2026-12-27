@@ -11,7 +11,7 @@ export function RecoveryCodesCard({ codes, onDone }: { codes: string[]; onDone: 
   const tr = useTr();
   const copy = useCopyToClipboard({ resetMs: 2500 });
   return (
-    <section className="aa-group aa-tfa">
+    <section className="aa-group">
       <div className="aa-group-head"><h2 className="ds-h3">Резервные коды</h2></div>
       <div className="aa-small">
         {tr(

@@ -10,7 +10,7 @@ export function GuideTips({ kind, close }: { kind: ModeMapKind; close?: ReactNod
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const random = useMemo(() => pickTips(tips, kind, 3, []), [tips, kind, reroll]);
   return (
-    <div className="mm2-tips">
+    <div>
       <div className="mm2-tips-head">
         <span className="ds-label">Советы</span>
         <span className="mm2-tips-acts"><button onClick={() => setReroll(r => r + 1)} title="Другие советы" aria-label="Другие советы">↻</button>{close}</span>

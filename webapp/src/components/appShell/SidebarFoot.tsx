@@ -33,7 +33,7 @@ interface Props {
 function SidebarToday({ needs, ratings, onOpenTracker }: Pick<Props, 'needs' | 'ratings' | 'onOpenTracker'>) {
   const day = sidebarDay(needs.map(n => n.id), ratings);
   return (
-    <div className="pp-block pp-block--note sb-today" style={hueStyle(day.hue)} data-day={day.index ? 'done' : 'open'}>
+    <div className="pp-block pp-block--note sb-today" style={hueStyle(day.hue)}>
       <div className="sb-today-body">
         {/* Подпись называет то, что открывается (QA 2026-11, A-З9): кнопка ведёт в трекер. */}
         <div className="ds-eyebrow">Сегодня</div>

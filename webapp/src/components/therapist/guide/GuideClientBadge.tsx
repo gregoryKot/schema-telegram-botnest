@@ -35,8 +35,8 @@ export function GuideClientBadge({ kind, id, technique }: { kind?: GuideEntryKin
     <div className="gd-for-client">
       <div className="gd-for-client-text">
         <span className="gd-for-client-name">Для клиента: {ctx.client.name}</span>
-        {ctx.onLeave && <span className="gd-for-client-has">Отметки и «В план» на этом листе — этому клиенту</span>}
-        {has && <span className="gd-for-client-has">Уже в концептуализации</span>}
+        {ctx.onLeave && <span>Отметки и «В план» на этом листе — этому клиенту</span>}
+        {has && <span>Уже в концептуализации</span>}
         {run && (
           <button type="button" className="ds-btn ds-btn--secondary" disabled={state === 'busy'} onClick={onRun}>
             {has ? 'Убрать из концептуализации' : 'Добавить в концептуализацию'}

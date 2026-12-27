@@ -38,7 +38,7 @@ export function SignChip({ label, on, onToggle, sign, art, radio, hue, disabled,
     <button type="button" className={cls} {...state}
       disabled={disabled} onClick={onToggle} style={hue === undefined ? undefined : ({ '--h': hue } as CSSProperties)}>
       {picture && <span className="pa-chip-sign" aria-hidden="true" data-sign={on ? 'check' : mark}>{picture}</span>}
-      <span className="pa-chip-label">{label}</span>
+      <span>{label}</span>
     </button>
   );
 }

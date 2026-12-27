@@ -24,7 +24,7 @@ export function PhraseBeads({ marks, markIndex, step, total }: {
       <svg viewBox="0 0 196 24" aria-hidden="true" focusable="false">
         <path d="M6 12 H190" stroke={PAPER.hollow} strokeWidth="2" strokeLinecap="round" />
         {beadStates(marks, markIndex).map((s, i) => (
-          <circle key={i} data-bead={s} cx={14 + i * 21} cy="12" r={s === 'critic' || s === 'care' ? 7 : 6.5}
+          <circle key={i} cx={14 + i * 21} cy="12" r={s === 'critic' || s === 'care' ? 7 : 6.5}
             fill={BEAD[s].fill} stroke={BEAD[s].stroke} strokeWidth={BEAD[s].width} />
         ))}
       </svg>

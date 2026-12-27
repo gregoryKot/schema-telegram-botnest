@@ -71,7 +71,7 @@ export function SchemaDetailSheet({ schemaId, onClose }: Props) {
       <SsHead look={look} eyebrow={domainEntry.domain} title={schema.name} lede={lede} />
 
       {beliefs.length > 0 && (
-        <div className="ds-card ds-card--tile ss-card-stack ss-beliefs" style={{ '--h': look.hue } as CSSProperties}>
+        <div className="ds-card ds-card--tile ss-card-stack" style={{ '--h': look.hue } as CSSProperties}>
           <div className="ds-label">Типичные убеждения</div>
           <div>
             {beliefs.map((b, i) => (

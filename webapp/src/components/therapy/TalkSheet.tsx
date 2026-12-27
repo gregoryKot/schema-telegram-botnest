@@ -49,7 +49,7 @@ export function TalkSheet({ place, trigger, onClose }: Props) {
   return (
     <div {...dialogA11y} className="u-sheet cw-sheet" aria-label={t.sheetEyebrow}>
       <TherapySheetHead goBack={goBack} label={t.sheetBack} />
-      <div className="cw-inner th-talk">
+      <div className="cw-inner">
         {hasTherapist ? (
           // Свой терапевт: лист неба со знаком Talk — без фото автора, это не его клиент.
           <>

@@ -17,14 +17,14 @@ export function ClientCardFallback({ state, onBack, onRetry, tab }: Props) {
   if (state === 'loading') {
     return (
       // Шапка над прокручиваемым телом (therapist-scroll--tabs): силуэт выше окна не режется overflow: hidden.
-      <div className="therapist-scroll therapist-scroll--client" aria-hidden data-testid="client-card-skeleton">
+      <div className="therapist-scroll--client" aria-hidden data-testid="client-card-skeleton">
         <CardHeadSkeleton />
-        <div className="therapist-scroll therapist-scroll--tabs"><OverviewSkeleton tab={tab} /></div>
+        <div className="therapist-scroll--tabs"><OverviewSkeleton tab={tab} /></div>
       </div>
     );
   }
   return (
-    <div className="therapist-scroll therapist-scroll--client" role="status">
+    <div className="therapist-scroll--client" role="status">
       <PaperOutcome
         outcome={failed ? 'our_side' : 'wait'}
         className="tk-outcome"

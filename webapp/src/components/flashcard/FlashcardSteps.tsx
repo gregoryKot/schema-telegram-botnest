@@ -88,7 +88,7 @@ export function StepNeed({ needs, selected, onPick, ...c }: Common & {
     <FlashcardFrame onBack={c.onBack} label={c.backLabel}
       side={<FlashcardStepHead n={c.stepIndex + 1} total={c.total} title="Что за этим стоит?" />}>
       <p className="sk-fc-ask">{glue(FLASHCARD_NEED)}</p>
-      <div className="sk-fc-tiles sk-fc-tiles--needs">
+      <div className="sk-fc-tiles">
         {needs.map(n => {
           const look = flashcardNeedLook(n.id);
           return (

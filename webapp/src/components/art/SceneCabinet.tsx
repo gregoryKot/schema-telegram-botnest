@@ -19,7 +19,7 @@ const PIVOT = '118 196';
 
 export function SceneCabinet({ hue = 240 }: { hue?: number }) {
   return (
-    <SceneSvg hue={hue} patch={70} patchAt="tr" sheet="b" className="scn-cabinet">
+    <SceneSvg hue={hue} patch={70} patchAt="tr" sheet="b">
       <Lift>
         <path d="M36 212 H284" stroke={INK.sage} strokeWidth="7" strokeLinecap="round" />
         {FAN.map((c, i) => (

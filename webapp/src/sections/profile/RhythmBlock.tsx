@@ -33,8 +33,8 @@ export function RhythmBlock({ blocks, streak, levels, activeDates, diaryCount, y
       <ProfileCounters streak={streak?.currentStreak ?? 0} totalDays={totalDays} diaryCount={diaryCount} ysqCount={ysqCount} />
       {ids.length > 0 && (
         <div className="cpf-rhythm-row">
-          {streak && <ScreenBlock id="streak" blocks={blocks} className="cpf-rhythm-item"><StreakCard streak={streak} onOpenTracker={onOpenTracker} /></ScreenBlock>}
-          <ScreenBlock id="heatmap" blocks={blocks} when={has.heatmap} className="cpf-rhythm-item cpf-rhythm-item--heat">
+          {streak && <ScreenBlock id="streak" blocks={blocks}><StreakCard streak={streak} onOpenTracker={onOpenTracker} /></ScreenBlock>}
+          <ScreenBlock id="heatmap" blocks={blocks} when={has.heatmap}>
             <ActivityHeatmap levels={levels} activeDates={activeDates} totalDays={totalDays} />
           </ScreenBlock>
         </div>

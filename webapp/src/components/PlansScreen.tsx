@@ -51,7 +51,7 @@ export function PlansScreen({ onClose, onOpenTracker, focus }: Props) {
   );
 
   return (
-    <FocusTrap label="Планы"><div className="u-sheet-grid sk-plans-sheet">
+    <FocusTrap label="Планы"><div className="u-sheet-grid">
       <div className="ds-sheet-head">
         <button type="button" className="ds-back" onClick={goBack}><GlyphArrowLeft /> Закрыть</button>
       </div>

@@ -29,7 +29,7 @@ export function AboutSheet({ onClose }: { onClose: () => void }) {
       <div className="st-about-inner">
         <div className="pp-paper st-about-hero" style={hueStyle(HERO_HUE)}>
           <h1 className="st-about-title">Зачем это всё</h1>
-          <div className="st-about-scene" aria-hidden="true"><SceneChildhood hue={HERO_HUE} /></div>
+          <div aria-hidden="true"><SceneChildhood hue={HERO_HUE} /></div>
         </div>
         <AboutWhy />
         <p className="st-text">

@@ -57,7 +57,7 @@ function CopingClientList({ cell, onPick }: { cell: CopingCell; onPick: (c: Pick
         const already = marked.includes(c.urlCode);
         return (
           <button key={c.urlCode} type="button" className="ds-btn ds-btn--secondary cm-client" onClick={() => onPick({ id: c.urlCode, name })}>
-            <span>{name}</span>{already && <span className="ds-sub cm-already">уже отмечено</span>}
+            <span>{name}</span>{already && <span className="ds-sub">уже отмечено</span>}
           </button>
         );
       })}

@@ -35,7 +35,7 @@ export function ModeDoubtSheet({ modeId, onSwitch, onClose }: {
 
   return (
     <FocusTrap label="Сомнение в режиме"><div className="ex-screen">
-      <div className="ds-sheet-head sd-top">
+      <div className="ds-sheet-head">
         <button type="button" className="ds-back" onClick={goBack}>
           <GlyphArrowLeft /> Назад
         </button>

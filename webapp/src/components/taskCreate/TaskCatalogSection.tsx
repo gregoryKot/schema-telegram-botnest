@@ -34,7 +34,7 @@ export function TaskCatalogSection({ onTake }: { onTake: (text: string, catalogI
       : <p className="ds-empty">Ничего не нашлось</p>;
 
   return (
-    <section className="sk-field sk-cat" aria-label="Задания из справочника">
+    <section className="sk-field" aria-label="Задания из справочника">
       <div className="ds-label">Из справочника</div>
       <p className="ds-sub sk-cat-lead">
         Задания из «Между сессиями» справочника: клиент делает их без приложения. «Взять» подставит текст в «Своё задание» — его можно дописать. Рядом с заданием клиент увидит «зачем». Режим или схема в «Когда давать» откроет свой раздел справочника.

@@ -24,7 +24,7 @@ interface ListProps {
 export function FlashcardHistoryList({ cards, modes, needs, onBack, onOpen }: ListProps) {
   return (
     <FlashcardFrame onBack={onBack} label="Назад"
-      side={<EntitySheet look="sos" titleAs="h1" compact className="sk-fc-hist-head" label={FLASHCARD_TITLE} title="История карточек" />}>
+      side={<EntitySheet look="sos" titleAs="h1" compact label={FLASHCARD_TITLE} title="История карточек" />}>
       {cards.length === 0 ? (
         <PaperEmpty art={Heart}>Пока нет сохранённых карточек</PaperEmpty>
       ) : (

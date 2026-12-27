@@ -11,7 +11,7 @@ export function PhraseVerdict({ verdict }: { verdict: Verdict }) {
   const tone = verdictTone(verdict);
   const look = VERDICT_LOOK[tone];
   return (
-    <section className="pp-paper ex2-verdict" data-tone={tone} style={hueStyle(look.hue)}>
+    <section className="pp-paper ex2-verdict" style={hueStyle(look.hue)}>
       <div className="ex2-verdict-signs" aria-hidden="true">
         {look.signs.map((s) => <SignArt key={s} sign={s} size="row" />)}
       </div>

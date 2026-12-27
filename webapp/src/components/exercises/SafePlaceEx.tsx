@@ -104,7 +104,7 @@ export function SafePlaceEx({
         </ExHint>
       }
     >
-      <div className="ex2-safe" style={hueStyle(ENTITY_LOOK.safe_place.hue)}>
+      <div style={hueStyle(ENTITY_LOOK.safe_place.hue)}>
         <div className="ex2-ask">
           <span className="ex2-ask-n">1.</span>
           <div className="ex2-prompt-label">{SAFE_PLACE_QUESTION}</div>

@@ -45,7 +45,7 @@ export function JourneyStat({ row }: { row: JourneyStatRow }) {
 
 /** Шапка детали — лист сущности шага со знаком (без знака — небо «Моего пути»). */
 export function JourneyDetailHead({ item, label, line }: { item: JourneyItem; label: string; line: string }) {
-  return <EntitySheet look={itemLook(item) ?? { hue: 240 }} title={label} sub={line} titleAs="h1" compact className="jr-detail-sheet" />;
+  return <EntitySheet look={itemLook(item) ?? { hue: 240 }} title={label} sub={line} titleAs="h1" compact />;
 }
 
 /** Голос Здорового Взрослого в детали — вставка мха. */

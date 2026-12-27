@@ -66,7 +66,7 @@ export function ConceptBriefSheet({ detail, onClose }: { detail: ClientDetail; o
                 'Здесь соберётся главное о клиенте на одном экране — к сессии или супервизии. Заполните схемы, режимы и цели во вкладке, и блоки появятся сами.',
               )}
             </PaperEmpty>
-            <button type="button" className="ds-btn ds-btn--primary" onClick={() => backRef.current?.()}>Заполнить концептуализацию</button>
+            <button type="button" className="ds-btn" onClick={() => backRef.current?.()}>Заполнить концептуализацию</button>
           </div>
         )}
         {filled.length > 0 && empty.length > 0 && <p className="ds-sub tcp-brief-quiet">Пока пусто: {empty.map((s) => s.label).join(' · ')}</p>}

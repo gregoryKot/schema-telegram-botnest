@@ -47,7 +47,7 @@ const hollow = () => PAPER.hollow;
 /** Безопасное место: `place` — место названо, `senses` — какие чувства описаны. */
 export function SceneHaven({ place, senses, hue = 135 }: { place: boolean; senses: Partial<Record<HavenSense, boolean>>; hue?: number }) {
   return (
-    <SceneSvg hue={hue} patch={70} patchAt="tr" sheet="b" className="scn-haven">
+    <SceneSvg hue={hue} patch={70} patchAt="tr" sheet="b">
       <Lift>
         <path d="M30 214 H290" stroke={INK.sage} strokeWidth="7" strokeLinecap="round" />
         <path d="M78 64 V184 Q78 208 102 208 H202 Q226 208 226 184 V64" fill="none" stroke={INK.moss} strokeWidth="14" strokeLinecap="round" strokeLinejoin="round" />
@@ -62,7 +62,7 @@ export function SceneHaven({ place, senses, hue = 135 }: { place: boolean; sense
 export function HavenSenseMark({ sense, on }: { sense: HavenSense; on: boolean }) {
   const { box, art } = SENSE_ART[sense];
   return (
-    <svg className="ex2-sense-mark" viewBox={box} aria-hidden="true" focusable="false" data-on={on || undefined}>
+    <svg className="ex2-sense-mark" viewBox={box} aria-hidden="true" focusable="false">
       {art(on ? asIs : hollow)}
     </svg>
   );

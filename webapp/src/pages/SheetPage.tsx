@@ -30,7 +30,7 @@ function Blank({ request, form }: NonNullable<ReturnType<typeof sheetFromPath>>)
         : <a className={file ? 'ds-btn ds-btn--lg' : 'ds-btn ds-btn--lg shp-wait'} aria-disabled={!file} href={file?.url} download={file?.name}>
             {file ? 'Скачать PDF' : 'Готовлю лист…'}
           </a>}
-      <p className="ds-sub shp-note">
+      <p className="ds-sub">
         {failed ? tr('Лист не собрался. Проверь связь.', 'Лист не собрался. Проверьте связь.') : 'Лист A4: его можно распечатать или заполнить на планшете.'}
       </p>
     </main>

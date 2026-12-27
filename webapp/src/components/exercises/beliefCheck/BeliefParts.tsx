@@ -50,7 +50,7 @@ export function BeliefRecap({ forList, againstList }: { forList: string[]; again
   return (
     <div className="ex2-recap">
       {cols.map(([label, side, items]) => (
-        <div key={side} className="ex2-recap-col">
+        <div key={side}>
           <div className="ds-label ex2-recap-head"><Pebble side={side} />{label} · {items.length}</div>
           {items.map((t, i) => <div key={i} className="ex2-recap-row"><Pebble side={side} /><span>{glueSpaces(t)}</span></div>)}
         </div>

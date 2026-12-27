@@ -18,7 +18,7 @@ export function QuestionSkeleton({ onClose }: { onClose: () => void }) {
       <div className="tq-body" role="status" aria-busy="true" aria-label="Загружаются оценки дня">
         <div className="tq-ask" aria-hidden>
           <SpreadLayout side={
-            <div className="pp-paper pa-sheet pa-sheet--plain tq-sheet-skel" style={hueStyle(ENTITY_LOOK.tracker.hue)}>
+            <div className="pp-paper pa-sheet pa-sheet--plain" style={hueStyle(ENTITY_LOOK.tracker.hue)}>
               <div className="pa-sheet-body">
                 <Skeleton width="48%" height={12} />
                 <Skeleton width="66%" height={32} radius={10} />

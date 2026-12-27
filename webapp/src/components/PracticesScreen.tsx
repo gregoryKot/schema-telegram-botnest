@@ -114,7 +114,7 @@ export function PracticesScreen({ onClose, onOpenTracker }: Props) {
           <NeedTiles label="Потребность" value={needId} onPick={id => { setNeedIdx(Math.max(0, NEED_IDS.indexOf(id))); setInput(''); }}
             meta={id => ratings[id] !== undefined && <NeedScore id={id} score={ratings[id]} />} />
 
-          <section className="sk-group sk-feed-need">
+          <section className="sk-group">
             <div className="sk-feed-head">
               <span className="pp-row-art" aria-hidden="true"><NeedArt id={needId} size="row" /></span>
               <h2 className="sk-group-title">{needName}</h2>

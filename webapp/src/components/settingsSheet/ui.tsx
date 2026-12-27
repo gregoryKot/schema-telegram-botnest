@@ -36,7 +36,7 @@ export function SSection({ id, label, hint, help, children }: {
   return (
     <section id={id} className={`st-section pp-paper${look?.lead ? ' st-section--lead' : ''}`} style={hueStyle(look?.hue)}>
       <div className="st-sec-head">
-        {look && (look.sign === 'brand' ? <BrandMark size={40} className="pp-art st-sec-mark" /> : <SignArt sign={look.sign} size="row" />)}
+        {look && (look.sign === 'brand' ? <BrandMark size={40} className="pp-art" /> : <SignArt sign={look.sign} size="row" />)}
         <h3 className="st-sec-title">{label}</h3>
         {help}
       </div>

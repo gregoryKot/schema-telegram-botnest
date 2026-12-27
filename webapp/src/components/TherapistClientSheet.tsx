@@ -134,10 +134,10 @@ export function TherapistClientSheet({ view, openClientRef, onViewChange, onOpen
       {/* ── CLIENT VIEW ────────────────────────────────────────────────────────── */}
       {view === 'client' && cardState !== 'card' && <ClientCardFallback state={cardState} tab={clientTab} onRetry={retryRoster} onBack={() => switchView('list')} />}
       {view === 'client' && cardState === 'card' && selectedClient && (
-        <div className="therapist-scroll therapist-scroll--client" key={`client-${animKey}`}>
+        <div className="therapist-scroll--client" key={`client-${animKey}`}>
           <ClientHeader selectedClient={selectedClient} detail={detail} switchView={switchView} />
 
-          <div className="therapist-scroll therapist-scroll--tabs tk-tabs-body" key={clientTab}>
+          <div className="therapist-scroll--tabs tk-tabs-body" key={clientTab}>
             {tabLoading ? (
               <div aria-hidden><OverviewSkeleton tab={clientTab} /></div>
             ) : detail.loadFailed ? <ClientLoadFailed onRetry={detail.retryLoad} /> : <GuideTermScope detail={detail} onAssign={openAssign} onOpenJournal={openJournal}>

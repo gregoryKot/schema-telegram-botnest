@@ -17,7 +17,7 @@ export function InstallFrame({ title, lead, children }: { title: ReactNode; lead
       </div>
       <SpreadLayout
         className="ip-main"
-        side={<EntitySheet look={{ hue: 240 }} label="Приложение" title={title} titleAs="h1" sub={lead} art={<SceneHomeScreen hue={240} />} className="ip-sheet" />}
+        side={<EntitySheet look={{ hue: 240 }} label="Приложение" title={title} titleAs="h1" sub={lead} art={<SceneHomeScreen hue={240} />} />}
       >
         {children}
       </SpreadLayout>

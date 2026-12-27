@@ -43,8 +43,8 @@ export function DonatePage() {
       <input aria-label="Email для чека" type="email" className="ym-disable-keys ds-input" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="Email для чека (необязательно)" />
       <p className="ap-fine">Email нужен для чека и связи по платежу. Хранится 30 дней, затем удаляется.</p>
       <input type="text" tabIndex={-1} autoComplete="off" value={website} onChange={(e) => setWebsite(e.target.value)} aria-hidden="true" className="ap-honey" />
-      {status === 'unavailable' && <PaperAlert hue={45} className="ap-err" title="Оплата сейчас недоступна: сбой на стороне сайта, о нём уже знают. Повторять бесполезно, лучше вернуться позже." />}
-      {status === 'error' && <PaperAlert className="ap-err" title="Не получилось. Попробовать ещё раз." />}
+      {status === 'unavailable' && <PaperAlert hue={45} title="Оплата сейчас недоступна: сбой на стороне сайта, о нём уже знают. Повторять бесполезно, лучше вернуться позже." />}
+      {status === 'error' && <PaperAlert title="Не получилось. Попробовать ещё раз." />}
       <button type="button" onClick={submit} disabled={status === 'loading' || amount < 10} aria-busy={status === 'loading' || undefined} className="ds-btn ds-btn--accent ds-btn--lg ap-cta">
         {status === 'loading' ? 'Перехожу к оплате…' : `Поддержать ${amount.toLocaleString('ru-RU')} ₽`}
       </button>

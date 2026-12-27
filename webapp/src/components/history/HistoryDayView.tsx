@@ -45,7 +45,7 @@ export function HistoryDayView(p: Props) {
       <div className="sd-col">
         {p.onBackfill && !p.isToday && (
           <div className="pp-paper sd-fill-day" style={{ '--h': ENTITY_LOOK.tracker.hue } as CSSProperties} {...pressable(() => p.onBackfill?.(p.date))}>
-            <span className="sd-fill-day-sign" aria-hidden="true"><Strokes values={dayStrokeValues(p.ratings)} size="row" /></span>
+            <span aria-hidden="true"><Strokes values={dayStrokeValues(p.ratings)} size="row" /></span>
             <div className="ds-list-body">
               <div className="ds-list-title">{p.ratedCount === 0 ? 'Заполнить этот день' : 'Дополнить оценки'}</div>
               <div className="ds-sub">{p.ratedCount === 0 ? 'Оценки не заполнены' : `Заполнено ${p.ratedCount} из ${p.needs.length}`}</div>

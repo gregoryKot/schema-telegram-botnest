@@ -8,7 +8,7 @@ export function LegalToc({ items }: { items: TocItem[] }) {
   const [open, setOpen] = useState(false);
   if (items.length === 0) return null;
   return (
-    <nav className="lg-toc" aria-label="Содержание" data-legal-toc="">
+    <nav className="lg-toc" aria-label="Содержание">
       <button type="button" className="lg-toc-toggle" aria-expanded={open} aria-controls="lg-toc-list" onClick={() => setOpen((v) => !v)}>
         Содержание<span className="lg-toc-chevron" aria-hidden="true" />
       </button>

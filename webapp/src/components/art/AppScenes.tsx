@@ -83,7 +83,7 @@ export function SceneBreath({ phase = 'in', hue = 45, seconds }: { phase?: Breat
   const figure = { transform: FIGURE[phase], transitionDuration: duration } as CSSProperties;
   const arc = { fill: 'none', strokeWidth: 22, strokeLinecap: 'butt' } as const;
   return (
-    <SceneSvg hue={hue} patch={135} patchAt="tr" sheet="a" className={`scn-breath scn-breath--${phase}`}>
+    <SceneSvg hue={hue} patch={135} patchAt="tr" sheet="a" className={`scn-breath--${phase}`}>
       <Lift>
         <path d="M30 210 H290" stroke={INK.sage} strokeWidth="7" strokeLinecap="round" />
         {phase === 'rest' && <path d="M178 206 C176 190 184 180 198 176 C200 190 194 202 178 206 Z" fill={INK.moss} />}

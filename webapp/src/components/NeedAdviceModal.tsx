@@ -32,7 +32,7 @@ export function NeedAdviceModal({ onClose, needId }: { onClose: () => void; need
   return (
     <BottomSheetShell goBack={goBack} zIndex={300} label="О советах">
       <EntitySheet look={lookOf(needId)} label={needName} title="О советах" compact className="tk2-adv-head" />
-      <div className="tk2-adv-body">
+      <div>
         {DISCLAIMER_CONTENT.map((p, i) => <p key={i} className="tk2-adv-p">{glue(p)}</p>)}
       </div>
       {/* Терапевту не предлагаем ссылку на самого себя; без канала — некуда (З6). */}

@@ -39,7 +39,7 @@ export function JourneySheet({ onClose, onOpenTracker }: { onClose: () => void; 
 
   return (
     <div {...dialogA11y} aria-label="Мой путь" className="u-sheet sd-journey">
-      {!detail.item && <div className="ds-sheet-head sd-top"><button type="button" className="ds-back" onClick={goBack}>← Назад</button></div>}
+      {!detail.item && <div className="ds-sheet-head"><button type="button" className="ds-back" onClick={goBack}>← Назад</button></div>}
       <div className="sd-journey-inner">
         {detail.item ? (
           <JourneyDetailLayer

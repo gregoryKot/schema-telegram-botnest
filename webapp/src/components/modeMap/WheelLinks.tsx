@@ -21,7 +21,7 @@ export function WheelChildhood({ clientId, links, onApply }: { clientId?: UserId
   const child = needRatings(links, 'child');
   const same = ids.every((id) => child[id] === ratings[id]);
   return (
-    <div className="mm2-hint mm2-wheel-ex" aria-busy={state.status === 'loading'}>
+    <div className="mm2-hint" aria-busy={state.status === 'loading'}>
       <div className="ds-label">«Колесо детства» клиента</div>
       {state.status === 'loading' && <Skeleton width="100%" height={14} radius={6} />}
       {state.status === 'error' && (

@@ -107,7 +107,7 @@ export function PathDraftSheet({ clientId, onOpen, onOpenConcept, onAdded, onClo
 
   return (
     <ConceptFullscreenSheet title="Предложить по концептуализации" label="Черновик пути" column={680} closeLabel="Закрыть" onClose={onClose} backRef={back} panel>
-      <div className="gd-page pa-page pd-page">
+      <div className="gd-page pa-page">
         <div className="pa-block">
           <h2 className="pp-hero-title">Что обычно делают в каждой фазе</h2>
           <p className="ds-sub">Собрано из концептуализации клиента: по его режимам и схемам справочник подсказывает техники, а порядок работы с режимами — фазу. В план попадёт только отмеченное; клиент план не видит.</p>

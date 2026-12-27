@@ -56,7 +56,7 @@ export function SubscribeForm(p: Props) {
         <span>Соглашаюсь на <b>регулярные автосписания</b> раз в {periodLabel(p.period)}. Отменить можно в любой момент.</span>
       </label>
 
-      {p.status === 'error' && <PaperAlert title="Не получилось. Попробовать ещё раз." className="ap-err" />}
+      {p.status === 'error' && <PaperAlert title="Не получилось. Попробовать ещё раз." />}
       <button type="button" onClick={p.onSubmit} disabled={blocked} aria-busy={p.status === 'loading' || undefined} className="ds-btn ds-btn--accent ds-btn--lg ap-cta">
         {p.status === 'loading' ? 'Перехожу к оплате…' : price ? `Оформить за ${fmt(price)}/${periodLabel(p.period)}` : 'Оформить'}
       </button>
