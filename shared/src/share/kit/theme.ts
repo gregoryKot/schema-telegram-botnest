@@ -11,17 +11,17 @@ export const CARD_PAD = 34;
 /** Плотность растра: 3× — карточка остаётся резкой на ретине и в предпросмотре. */
 export const DPR = 3;
 
-/** Текст сайта (--font-sans): Manrope, до загрузки — системный. */
+/** Текст сайта (--font-sans): Onest, до загрузки — системный. */
 export const SANS =
-  "'Manrope', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
-/** Заголовки сайта (--serif): Literata, до загрузки — Georgia. */
-export const SERIF = "'Literata', Georgia, 'Times New Roman', serif";
+  "'Onest', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
+/** Заголовки сайта (--serif): Geologica, до загрузки — системный. */
+export const SERIF = "'Geologica', 'Onest', system-ui, sans-serif";
 
-/** Шрифт канваса; family — семейство вместо Manrope (SERIF для заголовков и чисел). */
+/** Шрифт канваса; family — семейство вместо Onest (SERIF для заголовков и чисел). */
 export const cardFont = (size: number, weight?: 'bold', family = SANS) =>
   `${weight ? 'bold ' : ''}${size}px ${family}`;
 
-/** Заголовочный шрифт: Literata обычного начертания, как у героев сайта. */
+/** Заголовочный шрифт: Geologica обычного начертания. */
 export const serifFont = (size: number) => `${size}px ${SERIF}`;
 
 export interface CardTheme {

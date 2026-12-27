@@ -50,7 +50,7 @@
    текст в ней прижат книзу: строка подвала не растёт, зона не заходит на «×» над ней. */
 .cd-draft-foot { grid-column: 1 / -1; display: flex; align-items: last baseline; justify-content: space-between; gap: 12px; min-width: 0; }
 .cd-draft-preview {
-  flex: 1; min-width: 0; margin: 0; font: italic 400 0.9375rem/1.45 var(--serif); color: var(--text); overflow-wrap: anywhere;
+  flex: 1; min-width: 0; margin: 0; font: 400 0.9375rem/1.45 var(--sans); color: var(--text); overflow-wrap: anywhere;
   display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
 }
 .ds-link.cd-draft-go {

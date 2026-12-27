@@ -40,7 +40,7 @@ export function TodaySection({ needs, ratings, onOpenSchema, onOpenTracker, refr
 
   return (
     <div className="ds-page ds-page--fit ct-page">
-      <TodayHead quiet={todo.shown} firstName={profile?.name?.split(' ')[0] ?? ''} onWhy={why.open} onSearch={onSearch}
+      <TodayHead firstName={profile?.name?.split(' ')[0] ?? ''} onWhy={why.open} onSearch={onSearch}
         mapNew={hasNewOnMap(modeEntries, mapSeen)}
         onMap={() => { trackHomeTile('selfmap'); seeMap(); setCaseOpen('map'); }} />
 
