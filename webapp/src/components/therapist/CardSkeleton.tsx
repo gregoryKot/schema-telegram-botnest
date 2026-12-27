@@ -9,7 +9,7 @@ import '../../styles/shell-skeletons.css';
 /** Шапка: круглая «←», имя со встречей, «+ Заметка» и «⋯», полоса вкладок. */
 export function CardHeadSkeleton() {
   return (
-    <div className="sks-card-top">
+    <div className="tk-head-bar"><div className="sks-card-top tk-col">
       <div className="sks-card-head">
         <Skeleton width={44} height={44} radius="50%" />
         <div className="sks-card-name"><Skeleton width={180} height={28} radius={8} /><Skeleton width={120} height={14} /></div>
@@ -17,7 +17,7 @@ export function CardHeadSkeleton() {
         <Skeleton width={44} height={44} radius="50%" />
       </div>
       <div className="sks-tabs">{[56, 64, 72, 112, 60].map((w, i) => <Skeleton key={i} width={w} height={14} />)}</div>
-    </div>
+    </div></div>
   );
 }
 
@@ -25,9 +25,9 @@ export function CardHeadSkeleton() {
  *  «Концептуализация» — силуэт «Коротко», другие вкладки — белые листы со строками. */
 export function OverviewSkeleton({ tab = 'overview' }: { tab?: string }) {
   if (tab === 'concept') return <ConceptTabSkeleton />;
-  if (tab !== 'overview') return <div className="sks-ov sks-ov--tab"><div className="sks-col">{[96, 160].map((h) => <div key={h} className="sks-leaf" style={{ height: h }}><Skeleton width="45%" height={18} /><Skeleton width="80%" /></div>)}</div></div>;
+  if (tab !== 'overview') return <div className="sks-ov sks-ov--tab tk-col"><div className="sks-col">{[96, 160].map((h) => <div key={h} className="sks-leaf" style={{ height: h }}><Skeleton width="45%" height={18} /><Skeleton width="80%" /></div>)}</div></div>;
   return (
-    <div className="sks-ov sks-ov--brief">
+    <div className="sks-ov sks-ov--brief tk-col">
       <div className="sks-brief-who">
         <div className="sks-col"><Skeleton width="min(100%, 360px)" height={24} /><Skeleton width="min(80%, 520px)" height={14} /></div>
         <div className="sks-brief-modes">{[96, 44, 56].map((w) => <div key={w} className="sks-brief-mode"><Skeleton width={44} height={44} radius="50%" /><Skeleton width={w} height={12} /></div>)}</div>

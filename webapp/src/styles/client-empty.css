@@ -20,9 +20,6 @@
 .tk-empty:has(+ .tk-empty-extra) .tk-empty-art { display: none; }
 .tk-empty:has(+ .tk-empty-extra) h2 { font-size: var(--fs-heading); }
 .tk-empty:has(+ .tk-empty-extra) .ds-btn.tk-empty-btn { margin-top: 8px; }
-/* Пустой раздел — одной ширины на всех вкладках; на широком окне не растягивается в плиту. */
-.tk-tabs-body > .ds-page:has(> .tk-empty), .tk-tabs-body > .ds-page:has(> .pl-stack > .tk-empty) { max-width: calc(69rem + 2 * var(--tk-gutter)); }
-.tk-tabs-body .tcp-col:has(> .tcp-panel > .tk-empty) { max-width: 69rem; }
 @media (max-width: 767px), (pointer: coarse) and (max-height: 500px) {
   .tk-empty { min-height: 0; padding: 36px 20px 32px; }
   .tk-empty h2 { font-size: calc(var(--fs-heading) + 0.375rem); }

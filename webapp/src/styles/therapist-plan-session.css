@@ -22,7 +22,7 @@
 .ps-link { display: inline-flex; flex: none; align-items: center; min-height: 44px; min-width: 44px; padding: 0; border: 0; background: none; font: var(--type-action); color: var(--accent); text-align: left; cursor: pointer; }
 .ps-link:disabled, .ps-x:disabled { cursor: default; opacity: .55; }
 .ps-col, .ps-where, .ps-built { min-width: 0; overflow-wrap: anywhere; } /* длинное название фазы не расширяет экран */
-.ps-link.ps-step-link { flex: 0 1 auto; max-width: 100%; }
+.ps-link.ps-step-link { flex: 0 1 auto; max-width: min(100%, 65ch); }
 
 .pp-paper.ps-sheet { display: flex; flex-direction: row; align-items: flex-start; gap: 26px; padding: var(--space-24); border: 0; border-radius: var(--r-28); background: var(--paper-tint); box-shadow: none; --strokes-edge: var(--paper-tint); }
 .ps-sheet-art { flex: none; width: 92px; --c-moss: var(--accent); --c-clay: var(--art-coral); --c-slate: var(--accent-hot); }
@@ -49,6 +49,7 @@
 /* кнопка и простой текст — одного роста: строки списка не разнобоят */
 .ps-open, .ps-text { box-sizing: border-box; min-height: 44px; padding: 11px 0; }
 .ps-open { border: 0; background: none; font: inherit; color: inherit; text-align: left; cursor: pointer; }
+.ps-text, .ps-open, .ps-goalline > span { max-width: 65ch; } /* рамка строки — во всю колонку, текст — читаемой длины */
 .ps-row.is-done .ps-text, .ps-row.is-done .ps-open { color: color-mix(in srgb, var(--text) 65%, transparent); }
 .ps-note { display: flex; flex-wrap: wrap; align-items: center; gap: 0 12px; font: var(--type-caption); color: var(--text-sub); }
 .ps-word { flex: none; font: var(--type-action); color: var(--text-sub); }
@@ -100,6 +101,10 @@
 .ps .pl-form .ds-textarea, .ps-goaledit .pl-goal-area, .tcp-blank-col.pl-stack .tk-empty .ds-textarea,
 .tcp-blank-col.pl-stack .tk-empty p { font: var(--type-text); }
 .tcp-blank-col.pl-stack .tk-empty h2 { font: var(--type-section); }
+
+/* боковое меню забирает треть планшета: две колонки и знак рвали слова по буквам */
+@media (max-width: 1199px) { .ps-cols { grid-template-columns: minmax(0, 1fr); gap: var(--space-32); } }
+@media (max-width: 1023px) { .ps-sheet > .ps-sheet-art { display: none; } }
 
 @media (max-width: 767px), (pointer: coarse) and (max-height: 500px) {
   .ps { gap: var(--space-24); }

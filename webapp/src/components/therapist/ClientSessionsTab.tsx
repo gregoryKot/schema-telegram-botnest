@@ -22,7 +22,7 @@ export function ClientSessionsTab({ detail, takeFocus, onAssign }: Props) {
   const customModes = useCustomModeNames(detail.newNoteWork.length > 0 || notesPage.notes.some(n => hasCustomMode(n.work)));
   const meta = <span className="tb-note-meta">Сессия {notesPage.total + 1} · <DateField label="Дата заметки" value={newNoteDate || todayStr()} onChange={setNewNoteDate} /></span>;
   return (
-    <div className="ds-page tk-tab">
+    <div className="ds-page tk-tab tk-col">
       <div className="tcp-blank tcp-blank--one tsd-split">
         <div className="tcp-blank-col">
           <BlankSection title="Новая заметка" meta={meta}>
