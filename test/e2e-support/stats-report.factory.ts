@@ -22,6 +22,7 @@ import { PlusMetricsService } from '../../src/stats/plus-metrics.service';
 import { SiteInstallMetricsService } from '../../src/stats/site-install-metrics.service';
 import { ScreenMetricsService } from '../../src/stats/screen-metrics.service';
 import { DiaryJumpMetricsService } from '../../src/stats/diary-jump-metrics.service';
+import { ClientRoadMetricsService } from '../../src/stats/client-road-metrics.service';
 import { ProfilePatternMetricsService } from '../../src/stats/profile-pattern-metrics.service';
 import { ConceptGraphMetricsService } from '../../src/stats/concept-graph-metrics.service';
 import { ScreenShareMetricsService } from '../../src/stats/screen-share-metrics.service';
@@ -101,5 +102,6 @@ export function buildStatsReport(prisma: PrismaService): StatsReportService {
     new SearchEnginesMetricsService(prisma),
     new PushMetricsService(prisma),
     new DiaryJumpMetricsService(prisma),
+    new ClientRoadMetricsService(prisma),
   );
 }
