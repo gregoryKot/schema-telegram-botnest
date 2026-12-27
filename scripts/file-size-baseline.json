@@ -768,7 +768,7 @@
   "shared/src/schemaTherapy/kb/linksNotes.ts": 54,
   "shared/src/schemaTherapy/kb/mentions.ts": 91,
   "shared/src/schemaTherapy/kb/schemaNameVariants.test-helpers.ts": 17,
-  "shared/src/schemaTherapy/kb/tables.ts": 217,
+  "shared/src/schemaTherapy/kb/tables.ts": 207,
   "shared/src/schemaTherapy/kb/tablesIgnoreOwn.ts": 26,
   "shared/src/schemaTherapy/kb/tablesModes.ts": 160,
   "shared/src/schemaTherapy/kb/tablesNeeds.ts": 67,

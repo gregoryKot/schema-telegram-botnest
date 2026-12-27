@@ -188,18 +188,8 @@ export const KB_SCAN_IGNORE: readonly KbIgnore[] = [
     why: PART('TECHNIQUE_WORK (sessionWork/techniqueWork.ts)'),
   },
   {
-    file: 'src/therapy/session-work-technique-keys-couples.ts',
-    why: PART(
-      'TECHNIQUE_WORK_KEYS (src/therapy/session-work-technique-keys.ts)',
-    ),
-  },
-  {
     file: 'shared/src/therapy/sessionWork/techniqueWorkKellogg.ts',
     why: PART('TECHNIQUE_WORK (sessionWork/techniqueWork.ts)'),
-  },
-  {
-    file: 'src/therapy/session-work-technique-keys-vreeswijk.ts',
-    why: PART('TECHNIQUE_WORK_KEYS (session-work-technique-keys.ts)'),
   },
   {
     file: 'shared/src/therapy/sessionWork/techniqueWorkVreeswijk.ts',
