@@ -37,7 +37,7 @@ const BASE_HTML = `<!doctype html>
     <meta property="og:title"       content="Григорий Котляревский" />
     <meta property="og:description" content="Онлайн-консультации." />
     <meta property="og:type"        content="website" />
-    <meta property="og:image"       content="https://schemehappens.ru/og-app-v1.jpg" />
+    <meta property="og:image"       content="https://schemehappens.ru/og-app-v2.jpg" />
   </head>
   <body>
     <div id="root"></div>
@@ -251,7 +251,7 @@ describe('ArticleSeoMiddleware', () => {
     };
     expect(await cover('kotlarewski.gr')).toBe(PRACTICE_PREVIEW.image);
     expect(await cover('schemehappens.ru')).toBe(
-      'https://schemehappens.ru/og-app-v1.jpg',
+      'https://schemehappens.ru/og-app-v2.jpg',
     );
   });
 
