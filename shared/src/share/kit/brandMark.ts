@@ -15,8 +15,8 @@ export const TILE_RX = 112;
 
 /** Светлая тема index.css: --bg, PAPER.sage (--c-moss 55 % на --bg), --c-moss, --c-clay. */
 export const BRAND_HEX = {
-  paper: '#f6f2eb',
-  sage: '#aab499',
+  paper: '#ffffff',
+  sage: '#aebaa2',
   moss: '#6b8156',
   clay: '#b06f4a',
 } as const;

@@ -80,14 +80,13 @@ describe('цвет оболочки PWA — один на все места', ()
   const metaDark = /name="theme-color" content="(#[0-9a-f]{6})" media="\(prefers-color-scheme: dark\)"/i.exec(indexHtml)?.[1];
   const metaDynamic = /id="theme-color-meta" content="(#[0-9a-f]{6})"/i.exec(indexHtml)?.[1];
 
-  // Манифест и заставки пока на прежней бумаге — вместе со значками, отдельным PR.
-  it('manifest: background_color = theme_color = бумага значков', () => {
-    expect(root.background_color).toBe('#f6f2eb');
-    expect(root.theme_color).toBe('#f6f2eb');
+  it('manifest: background_color = theme_color = --bg светлого блока', () => {
+    expect(bgToken).toBeTruthy();
+    expect(root.background_color).toBe(bgToken);
+    expect(root.theme_color).toBe(bgToken);
   });
 
   it('index.html — тот же цвет, что --bg светлого блока', () => {
-    expect(bgToken).toBeTruthy();
     expect(metaLight).toBe(bgToken);
     expect(metaDynamic).toBe(bgToken);
   });
@@ -130,11 +129,11 @@ describe('картинки запуска iOS (apple-touch-startup-image)', () =
     }
   });
 
-  // Фон картинки своей темы (№4): сменили цвет — генератор надо перезапустить.
+  // Фон картинки — --bg своей темы (№4): сменили токен — генератор надо перезапустить.
   it('в палитре каждой картинки есть --bg её темы', () => {
     const css = read('./index.css');
     const bg: Record<string, string | undefined> = {
-      light: '#f6f2eb',
+      light: /--bg:\s*(#[0-9a-f]{6});/i.exec(css)?.[1],
       dark: /html\[data-theme="dark"\]\s*\{[^}]*?--bg:\s*(#[0-9a-f]{6});/i.exec(css)?.[1],
     };
     for (const t of tags) {

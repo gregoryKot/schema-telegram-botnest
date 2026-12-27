@@ -5,8 +5,8 @@
   "id": "/",
   "start_url": "/today",
   "display": "standalone",
-  "background_color": "#f6f2eb",
-  "theme_color": "#f6f2eb",
+  "background_color": "#ffffff",
+  "theme_color": "#ffffff",
   "lang": "ru",
   "scope": "/",
   "icons": [
