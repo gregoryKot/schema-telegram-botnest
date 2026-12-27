@@ -8,12 +8,7 @@ import { GUIDE_SOURCES } from './sources';
  * Исследование названо по книге из `sources`, своей строки в `sources` у него нет: запись → число
  * таких ссылок. Только убывает: дописал библиографию в `sources` — опусти число.
  */
-const VIA_BOOK: Record<string, number> = {
-  bpd: 12,
-  protocols: 3,
-  self_disclosure: 1,
-  techniques_timeline: 1,
-};
+const VIA_BOOK: Record<string, number> = {};
 
 const SHELF = GUIDE_SOURCES.flatMap((s) => [s.key, ...(s.aliases ?? [])]);
 const PARTICLE = '(?:(?:de|van|der|den) )';

@@ -86,9 +86,7 @@ export function useBootstrapLoad({ navigate, initialPathname }: Params) {
       if (Object.keys(r).length > 0) { setChildhoodRatings(r); writeLocal(CHILDHOOD_DONE_KEY, '1'); } else forgetChildhoodDone();
     }).catch(fail('колесо детства'));
 
-    const ysqPromise = Promise.all([api.getYsqProgress(), api.getYsqResult()]).then(([prog, result]) => {
-      mirrorServerYsq(prog, result);
-    }).catch(fail('YSQ'));
+    const ysqPromise = mirrorServerYsq(api).catch(fail('YSQ'));
 
     // Серверное предпочтение «кабинет vs клиент» (правило №16 — GET
     // /api/user-flags был доступен только мини-аппу; тот же therapistMode
