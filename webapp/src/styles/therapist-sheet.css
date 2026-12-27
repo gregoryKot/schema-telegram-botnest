@@ -12,6 +12,7 @@
     display: flex;
     flex-direction: column;
     overflow: hidden;
+    overflow: clip; /* не hidden: hidden прокручивается из scrollIntoView, и шапка карточки уезжала вверх без возврата */
   }
   /* List view: fills sheet, scrolls internally */
   .therapist-scroll--list {
@@ -21,13 +22,16 @@
   /* Client view outer: fixed header + scrollable tab area */
   .therapist-scroll--client {
     flex: 1;
+    min-height: 0; /* с clip высота иначе по содержимому, и вкладка не прокручивается */
     display: flex;
     flex-direction: column;
     overflow: hidden;
+    overflow: clip;
   }
   /* Tab content: scrolls independently inside the client view */
   .therapist-scroll--tabs {
     flex: 1;
+    position: relative; /* скрытые подписи (absolute) остаются внутри: иначе они растягивают .canvas, и scrollIntoView увозит шапку */
     overflow: auto;
   }
 }

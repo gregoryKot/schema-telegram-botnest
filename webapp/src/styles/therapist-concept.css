@@ -50,7 +50,7 @@
 .tcp-brief-card .cg-caption { font-size: var(--fs-small); }
 .tcp-brief-modes { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 16px; }
 /* Режим — та же черта оттенка группы, что у домена схем. */
-.tcp-brief-mode { display: flex; flex-direction: column; gap: 3px; padding: 1px 0 1px 14px; border-left: 3px solid var(--panel-line); font-size: var(--fs-body); line-height: 1.45; }
+.tcp-brief-mode { display: flex; flex-direction: column; gap: 3px; padding: 1px 0 1px 14px; border-left: 3px solid var(--panel-line); font-size: var(--fs-body); line-height: 1.45; min-width: 0; overflow-wrap: anywhere; }
 .tcp-brief-mode-head > b { margin-right: 8px; }
 .tcp-brief-mode-text { color: var(--text-sub); }
 .tcp-brief-mode .ds-sub { font-size: var(--fs-small); color: var(--text-sub); }
@@ -154,8 +154,8 @@ button.tcp-blank-need { width: 100%; min-height: 44px; border-left: 0; border-ri
 /* ── Пустое — ряд кнопок, заполненное — колонками ── */
 .tcp-blank .tcp-picker { scroll-margin: 88px; }
 .tcp-blank-adds { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 24px; }
-.tcp-col .tcp-head-actions { margin-left: 0; }
-.tcp-col .tcp-status-line { justify-content: flex-start; }
+.tcp-col .tcp-head-actions { margin-left: 0; flex-shrink: 0; }
+.tcp-col .tcp-status-line { justify-content: flex-start; flex-wrap: nowrap; } /* с длинным именем «⋯» не падает отдельной строкой */
 /* Зона нажатия 44 — полями кнопки, отрицательные внешние поля держат высоту заголовка. */
 .tcp-blank-h > .tcp-blank-act { align-self: center; min-height: 44px; padding: 0 8px; margin: -12px -8px -12px -2px; }
 .tcp-blank--case > .tcp-blank-col:empty { display: none; }

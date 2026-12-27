@@ -158,7 +158,7 @@ export function ModeMapSelector({ clientId, initialMapId, onPick }: Props) {
       {deleteTargetId !== null && (
         <HistoryConfirmDialog
           title="Удалить карту?"
-          message="Это действие нельзя отменить."
+          message={`«${maps.find((m) => m.id === deleteTargetId)?.title ?? ''}» исчезнет насовсем.`}
           confirmLabel="Удалить"
           onConfirm={() => deleteMap(deleteTargetId)}
           onCancel={() => setDeleteTargetId(null)}

@@ -74,8 +74,13 @@ describe('ClientTasksTab', () => {
       expect(row.firstElementChild?.className).toBe('tcp-row-lead');
     }
     const right = rows.map(r => r.querySelector('.tcp-row-r')?.textContent ?? '');
-    expect(right[0]).toMatch(/^назначено 1 октября/);
-    expect(right[1]).toBe('выполнено 5 октября');
+    expect(right[0]).toMatch(/^назначено 1\sоктября/);
+    expect(right[1]).toMatch(/^выполнено 5\sоктября$/);
+  });
+
+  it('длинный текст задания свёрнут, короткий — без кнопки', () => {
+    render(<ClientTasksTab detail={detailOf({ clientTasks: [task(1, { text: 'слово '.repeat(80) }), task(2, {})], setShowAssign: vi.fn() })} onAssign={vi.fn()} />);
+    expect(screen.getAllByRole('button', { name: 'Показать целиком: задание' })).toHaveLength(1);
   });
 
   // Регрессия: терапевт видел сырой id режима «invincible_oc» вместо
