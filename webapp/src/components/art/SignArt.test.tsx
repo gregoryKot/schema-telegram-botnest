@@ -53,7 +53,7 @@ describe('SignArt: реестр знаков по ключу', () => {
   });
 
   it('потребность и домен по ключу — те же мотивы NeedArt и DomainArt, не перерисованные', () => {
-    const { container: need } = render(<NeedArt id="play" size="row" />);
+    const { container: need } = render(<NeedArt id="play" size="row" plain />);
     expect(draw('need_play', 'row').html).toBe(need.innerHTML);
     const { container: dom } = render(<DomainArt domain={4} size="row" />);
     expect(draw('domain_other_directed', 'row').html).toBe(dom.innerHTML);
