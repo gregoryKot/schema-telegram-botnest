@@ -58,8 +58,7 @@ export function ClientListView({
         <CardClaimBanner claims={addClient.claims} rowClassName="pp-block tc-claim" art={signOf(CLAIM_SIGN)} failure={blockAlert(CLAIM_SIGN)} />
         {formVisible && <AddClientForm addClient={addClient} cancelable={!noClients} />}
         <div className="gr-column">
-          {/* Сбой — не ноль: без ростера искать не в чем, а «Все 0» было бы неправдой. */}
-          {!noClients && !loadFailed && (
+          {!noClients && !loadFailed && ( // сбой — не ноль: «Все 0» было бы неправдой
             <>
               <input value={searchQuery} onChange={e => setSearchQuery(e.target.value)}
                      placeholder="Найти клиента" aria-label="Найти клиента" className="ds-input ds-input--search" />

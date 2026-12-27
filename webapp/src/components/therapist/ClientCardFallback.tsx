@@ -9,12 +9,11 @@ import '../../styles/therapist-card.css';
 
 interface Props {
   state: Exclude<ClientCardState, 'card'>;
-  onBack: () => void;
-  onRetry: () => void;
+  onBack: () => void; onRetry: () => void;
 }
 
 export function ClientCardFallback({ state, onBack, onRetry }: Props) {
-  const tr = useTr();
+  const tr = useTr(); const failed = state === 'failed'; const toList = { label: 'К списку клиентов', onClick: onBack };
   if (state === 'loading') {
     return (
       // Шапка над прокручиваемым телом (therapist-scroll--tabs): силуэт выше окна не режется overflow: hidden.
@@ -24,7 +23,6 @@ export function ClientCardFallback({ state, onBack, onRetry }: Props) {
       </div>
     );
   }
-  const failed = state === 'failed';
   return (
     <div className="therapist-scroll therapist-scroll--client" role="status">
       <PaperOutcome
@@ -34,8 +32,8 @@ export function ClientCardFallback({ state, onBack, onRetry }: Props) {
         lead={failed
           ? tr('Не удалось загрузить карточку клиента. Проверь соединение и попробуй ещё раз', 'Не удалось загрузить карточку клиента. Проверьте соединение и попробуйте ещё раз')
           : 'Карточку удалили, или ссылка ведёт не в этот кабинет.'}
-        action={failed ? { label: 'Повторить', onClick: onRetry } : { label: 'К списку клиентов', onClick: onBack }}
-        link={failed ? { label: 'К списку клиентов', onClick: onBack } : undefined}
+        action={failed ? { label: 'Повторить', onClick: onRetry } : toList}
+        link={failed ? toList : undefined}
       />
     </div>
   );
