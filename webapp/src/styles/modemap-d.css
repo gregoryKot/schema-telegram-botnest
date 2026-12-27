@@ -66,3 +66,7 @@
   .mm2-open-h > :is(.pp-art, small) { display: none; }
   .mm2-open-h > h3 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 }
+/* Плашка «Карты не загрузились»: холст без полей, а ей поля нужны — как у шапки карточки. */
+.mm2-body > .pa-alert { margin: 16px; }
+.mmd-phone > .pa-alert { margin-top: 12px; }
+@media (min-width: 1024px) { .mm2-body > .pa-alert { margin: 24px 48px; } }

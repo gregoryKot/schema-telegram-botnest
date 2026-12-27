@@ -35,17 +35,17 @@ export function ConceptSchemaSheet({ detail, onOpenCanvas, onAssign, onOpenJourn
   // «Про клиента» (#1484): счётчик на узлах схемы и режима, блок «Из справочника» под схемой.
   const guideMarks = guide.marks?.marks;
   const counts = useMemo(() => markCounts(guideMarks ?? []), [guideMarks]);
-  const { schemaIds, modeIds } = g.graphProps.source;
+  const { schemaIds, modeIds } = g.graphProps.source; const blank = schemaIds.length === 0 && modeIds.length === 0; // пустую ни скачать, ни перенести
   return (
     <>
       <ConceptFullscreenSheet
         title="Схема случая" closeLabel="Закрыть" onClose={onClose} backRef={backRef} floating={!full}
-        toolbar={<ConceptGraphToolbar image={g.image} canvas={g.canvas} onFull={full ? undefined : () => setFull(true)} />}
+        toolbar={blank ? undefined : <ConceptGraphToolbar image={g.image} canvas={g.canvas} onFull={full ? undefined : () => setFull(true)} />}
       >
         <div ref={graphRef} className="tcp-graph"><ConceptGraph {...g.graphProps} guide={guide.actions} markCounts={counts} /></div>
         <GuideMarksBlock
           marks={guideMarks} onRemove={guide.marking.remove} client={client} onReload={guide.marks?.reload}
-          blankGraph={schemaIds.length === 0 && modeIds.length === 0}
+          blankGraph={blank}
         />
       </ConceptFullscreenSheet>
       {guide.sheets}
