@@ -66,7 +66,16 @@
 .tc-claim + .tc-claim { border-top: 0; }
 
 /* ── Список клиентов: плитки Справочника (.gr-row--paper, guide-reference.css), цвет — состояние (clientStateLook.ts) ── */
-.gr-list .gr-rows > .gr-row.gr-row--paper.tc-tile { align-items: center; min-height: 72px; }
+.gr-list .gr-rows > .gr-row.gr-row--paper.tc-tile { align-items: center; min-height: 72px; border-radius: var(--r-20); background: var(--paper-tint); }
+@media (hover: hover) and (pointer: fine) { .gr-list .gr-rows > .gr-row.gr-row--paper.tc-tile:hover { background: var(--paper-sunk); } }
+.gr-list .gr-rows > .gr-row.gr-row--paper.tc-tile[data-state="attention"] { background: color-mix(in srgb, var(--c-rose-strong) 10%, var(--bg)); }
+/* состояние — точка перед подписью и та же в легенде */
+.tc-tile[data-state="attention"], .tc-legend [data-state="attention"] { --tc-dot: var(--c-rose-strong); }
+.tc-tile[data-state="today"], .tc-legend [data-state="today"] { --tc-dot: var(--accent); }
+.tc-tile[data-state="rhythm"], .tc-legend [data-state="rhythm"] { --tc-dot: var(--need-5); }
+.tc-tile[data-state="offline"], .tc-legend [data-state="offline"] { --tc-dot: color-mix(in srgb, var(--text-muted) 42%, var(--surface)); }
+.tc-tile[data-state] .tc-name + .tc-line::before, .tc-tile[data-state] .ds-list-body:not(:has(.tc-line))::after, .tc-legend i { content: ''; display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: var(--tc-dot); }
+.tc-tile[data-state] .tc-name + .tc-line::before { margin-right: 6px; }
 .tc-letter { display: block; width: 46px; height: 46px; overflow: visible; }
 .tc-tile .ds-list-body { gap: 3px; }
 /* Имя — до двух строк по словам; многоточие — только на третьей. overflow-wrap: anywhere рвал имя посреди слова. */
@@ -76,10 +85,9 @@
 }
 .tc-line { font-size: var(--fs-small); line-height: 1.4; color: var(--text-sub); }
 .tc-alert, .tc-alert b { font-weight: 600; color: var(--err); } /* на розе: --err 4.54:1, --accent-red 4.35:1 */
-/* Легенда цветов над списком: квадратик бумаги состояния и подпись. */
+/* Легенда цветов над списком: точка состояния и подпись. */
 .tc-legend { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 0; padding: 0; list-style: none; font-size: var(--fs-small); color: var(--text-sub); }
 .tc-legend li { display: inline-flex; align-items: center; gap: 6px; }
-.tc-legend i { width: 14px; height: 14px; border-radius: var(--r-4); }
 /* «Приглашения и архив»: заголовок плитки serif, как у клиента; плитки не тянутся под высокую соседку. */
 .tc-archive .ds-list-title { font: 400 var(--fs-body)/1.25 var(--serif); color: var(--text); }
 .tc-archive .gr-rows { align-items: start; }

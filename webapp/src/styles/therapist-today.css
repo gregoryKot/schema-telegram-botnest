@@ -21,6 +21,9 @@
 .tt-sess .ds-list-body, .tt-page .gr-list .gr-rows.tt-sess > .gr-row.gr-row--paper { min-width: 0; }
 .tt-time { display: block; font: 700 1.625rem/1 var(--serif); letter-spacing: -0.04em; font-variant-numeric: tabular-nums; }
 .is-next .tt-time { font-size: 2.75rem; color: var(--accent); }
+/* без времени имя стоит от левого края плитки */
+.tt-page .gr-list .gr-rows.tt-sess > .gr-row.gr-row--paper:not(:has(.tt-time)) { grid-template-columns: minmax(0, 1fr); }
+.tt-sess .gr-row:not(:has(.tt-time)) .ds-list-title { font-size: 1.125rem; }
 .tt-done { display: block; margin-top: 4px; font-size: var(--fs-small); font-weight: 500; }
 @media (hover: hover) and (pointer: fine) {
   .tt-page .gr-list .gr-rows.tt-sess > .gr-row.gr-row--paper:hover { background: color-mix(in srgb, var(--on-accent) 20%, var(--accent)); }

@@ -63,6 +63,9 @@
 .pl2-tile--wide .pl2-tile-body { flex: 1 1 0; min-width: 240px; }
 .pl2-tile--wide .pl2-tile-title { font-size: clamp(1.625rem, 2.6vw, 2rem); }
 
+/* Знак «зашифрованы» — из знаков потребностей: на лендинге он в общей паре акцентов. */
+.pl2-trust .pp-art { --c-moss: var(--accent); --c-clay: var(--art-coral); }
+
 /* Доверие: заголовки и тексты трёх плиток на одной высоте, даже если один заголовок
    («Записи зашифрованы» на 641–1080) встал в две строки, — ряды общие (subgrid). */
 @supports (grid-template-rows: subgrid) {
