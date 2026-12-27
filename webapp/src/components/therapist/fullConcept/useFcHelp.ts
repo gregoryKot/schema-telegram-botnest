@@ -1,5 +1,7 @@
 // Раскрытое объяснение и откуда открыт пример целиком.
 import { useState } from 'react';
+import { trackConceptFullExample } from '../../../../../shared/src/share/analyticsFullConcept';
+import { api } from '../../../api';
 
 /** С этой ширины объяснение стоит колонкой справа; то же условие — в full-concept-help.css. */
 export const FC_HELP_WIDE = '(min-width: 1400px)';
@@ -16,7 +18,11 @@ export interface FcHelpState {
 
 export function useFcHelp(): FcHelpState {
   const [open, setOpen] = useState(false);
-  const [example, setExample] = useState<FcHelpState['example']>(null);
+  const [example, setShown] = useState<FcHelpState['example']>(null);
+  const setExample: FcHelpState['setExample'] = (from) => {
+    if (from) trackConceptFullExample(api);
+    setShown(from);
+  };
   const leave = () => {
     if (!window.matchMedia?.(FC_HELP_WIDE).matches) setOpen(false);
   };

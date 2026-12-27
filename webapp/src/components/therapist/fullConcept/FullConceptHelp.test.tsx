@@ -16,6 +16,7 @@ vi.mock('../../../api', () => ({
     saveFullConcept: (id: string, body: { patch: Doc }) => save(id, body),
   },
 }));
+import { api } from '../../../api';
 import { makeClient, makeClientDetail } from '../clientDetail.test-helpers';
 import { FC_EXAMPLE } from './help/fcExample';
 import { FC_HELP } from './help/fcHelp';
@@ -43,6 +44,8 @@ async function open() {
   click('Полная концептуализация');
   return screen.findByRole('navigation', { name: 'Главы' }, { timeout: 20000 });
 }
+// На экране есть и другой role="status" — строка сохранения в шапке.
+const mark = () => document.querySelector('.fc-mark')?.textContent;
 const EXAMPLE_TEXTS = Object.values(FC_EXAMPLE).flatMap((e) => e.lines.map(([, text]) => text)).filter((t) => t.length > 20);
 
 describe('FullConcept: объяснения', () => {
@@ -76,9 +79,9 @@ describe('FullConcept: объяснения', () => {
   it('шкала: до выбора — опорные отметки, после — что значит выбранная', async () => {
     const toc = await open();
     fireEvent.click(within(toc).getByRole('button', { name: /Жизнь сейчас/ }));
-    expect(screen.getByRole('status').textContent).toBe(SPHERE_MARKS.legend);
+    expect(mark()).toBe(SPHERE_MARKS.legend);
     click('4');
-    expect(screen.getByRole('status').textContent).toBe(`4 — ${SPHERE_MARKS.by[4]}`);
+    expect(mark()).toBe(`4 — ${SPHERE_MARKS.by[4]}`);
   });
 
   it('пример целиком: с вопроса раскрыта его глава, «назад» возвращает к вопросу, записи нет', async () => {
@@ -87,6 +90,7 @@ describe('FullConcept: объяснения', () => {
     click('Зачем и пример');
     click('Весь пример целиком →');
     expect(screen.getByRole('heading', { name: 'Пример заполнения' })).toBeTruthy();
+    expect(api.trackEvent).toHaveBeenCalledWith('concept_full_example');
     const chapters = [...document.querySelectorAll('details.fc-ex-chapter')] as HTMLDetailsElement[];
     expect(chapters).toHaveLength(8);
     expect(chapters.filter((d) => d.open).map((d) => d.querySelector('.fc-ex-title')?.textContent)).toEqual(['Цели']);
