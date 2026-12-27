@@ -1,6 +1,3 @@
-import { PAPER_HUE } from '../../../../shared/src/theme/entityLook';
-import { hueStyle } from '../../lib/tone';
-import { SignArt } from '../art/SignArt';
 import type { ClientTab } from './clientSheetTypes';
 import { SPARK, type Since } from './overviewRecallModel';
 import { isLongPlan } from './overviewTextFit';
@@ -24,11 +21,23 @@ function Spark({ points }: { points: Since['points'] }) {
   );
 }
 
-/** Дорожка «В прошлый раз → С тех пор → Сегодня»: узел без данных не рисуется, линия кончается на последнем. */
+/** «Сегодня» первым (акцентное поле), под ним «В прошлый раз» и «С тех пор»; узел без данных не рисуется. */
 export function OverviewTrail({ past, since, next, onTab }: Props) {
   if (!past && !since && !next) return null;
   return (
     <ol className="ov-seq">
+      {next && (
+        <li className="is-now">
+          <h2>{next.title}</h2>
+          {next.text ? (
+            <button type="button" className={`ov-now${isLongPlan(next.text) ? ' is-long' : ''}`} onClick={() => onTab('plan')}>
+              <span className="ov-now-text">{next.text}</span>
+            </button>
+          ) : (
+            <button type="button" className="ds-link ov-link" onClick={() => onTab('plan')}>{next.action}</button>
+          )}
+        </li>
+      )}
       {past && (
         <li>
           <h2>В прошлый раз</h2>
@@ -42,19 +51,6 @@ export function OverviewTrail({ past, since, next, onTab }: Props) {
             {since.word && <><Spark points={since.points} /><span className="ov-t">{since.word}</span></>}
             {since.entry && <span className="ov-quote">«{since.entry}»</span>}
           </button>
-        </li>
-      )}
-      {next && (
-        <li className="is-now">
-          <h2>{next.title}</h2>
-          {next.text ? (
-            <button type="button" className={`pp-paper ov-now${isLongPlan(next.text) ? ' is-long' : ''}`} style={hueStyle(PAPER_HUE.sand)} onClick={() => onTab('plan')}>
-              <SignArt sign="rescript" size="row" />
-              <span className="ov-now-text">{next.text}</span>
-            </button>
-          ) : (
-            <button type="button" className="ds-link ov-link" onClick={() => onTab('plan')}>{next.action}</button>
-          )}
         </li>
       )}
     </ol>

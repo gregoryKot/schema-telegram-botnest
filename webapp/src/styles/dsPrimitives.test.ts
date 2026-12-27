@@ -390,7 +390,9 @@ describe('поля ввода: линия снизу, без коробки', ()
 
   it('у правил .ds-input/.ds-textarea нет скругления больше 4px и белой заливки', () => {
     expect(rules.length).toBeGreaterThan(10);
+    // Исключение: в карточке техники «Что делали» (.sw-item) поля залиты — линии там старили экран («3 · Яркий»).
     const bad = rules.filter((m) => {
+      if (m[1].split(',').every((sel) => sel.trim().startsWith('.sw-item '))) return false;
       const r = m[2].match(/border-radius:\s*(\d+)px/);
       return (r && Number(r[1]) > 4) || /background(-color)?:\s*(var\(--surface\)|#fff|white)/i.test(m[2]);
     }).map((m) => m[1].trim());

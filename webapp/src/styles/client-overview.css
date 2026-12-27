@@ -1,8 +1,9 @@
-/* «Обзор» карточки клиента: кто это (запрос, «О клиенте», режимы знаками), дорожка «в прошлый раз — с тех пор —
-   сегодня», кнопки разделов; у нового клиента — одна карточка «Первая сессия». Размеры — по макету 2026-12-25. */
+/* «Обзор» карточки клиента: кто это (запрос, «О клиенте», режимы знаками), «сегодня» полем, под ним «в прошлый раз» и
+   «с тех пор», кнопки разделов; у нового клиента — одна карточка «Первая сессия». */
 /* Верх выше общего --tk-tab-top (cabinet.css); промежутки между блоками — общий ритм ds-page. */
 .tk-ov { --tk-tab-top: 28px; }
 .ov-mode, .ov-node, .ov-chip, .ov-memo-line, button.ov-now { border: 0; font-family: inherit; color: var(--text); cursor: pointer; }
+.ov-node { background: none; }
 /* Поля внутрь и столько же наружу: рамка фокуса не вплотную к тексту, раскладка та же. */
 /* вылет кнопки — только влево: правее колонки ничего не выступает */
 .ov-mode, .ov-node, .ov-memo-line { padding: 4px; margin: -4px 0 -4px -4px; background: none; min-height: 44px; }
@@ -13,11 +14,11 @@
 .ov-who[hidden] { display: none; }
 .ov-who-text { flex: 1 1 0; min-width: 0; }
 .ov-who-text:empty { display: none; }
-.ov-req { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; overflow: hidden; max-width: 30ch; margin: 0; font: 400 1.375rem/1.4 var(--serif); overflow-wrap: anywhere; }
+.ov-req { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; overflow: hidden; max-width: 30ch; margin: 0; font: 600 1.25rem/1.35 var(--serif); letter-spacing: -0.02em; overflow-wrap: anywhere; }
 /* Строка «О клиенте»: тап-цель 44 за счёт полей наружу, по высоте ряда — одна строка в 8px под запросом. */
 .ov-memo-line { display: block; max-width: calc(min(52ch, 100%) + 4px); margin: -3px 0 -11px -4px; font-size: 0.9375rem; color: var(--text-sub); text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ov-memo-body { display: flex; flex-direction: column; gap: 8px; max-width: 52ch; margin-top: 16px; }
-.ov-memo-text { margin: 0; font: 400 var(--fs-body)/1.5 var(--serif); white-space: pre-wrap; overflow-wrap: anywhere; }
+.ov-memo-text { margin: 0; font: 400 var(--fs-body)/1.5 var(--sans); white-space: pre-wrap; overflow-wrap: anywhere; }
 .tk-ov .ds-textarea.tsd-area { field-sizing: content; }
 @supports not (field-sizing: content) { .tk-ov .ds-textarea.tsd-area { min-height: 14em; } }
 
@@ -29,40 +30,33 @@
 .ov-mode-name.is-long { max-width: none; }
 .pp-paper.ov-mode-sign { display: grid; place-items: center; width: 76px; height: 76px; border-radius: 50%; }
 .ov-mode-sign .pp-art { width: 54px; height: auto; }
+.tk-ov .pp-paper.ov-mode-sign { background: oklch(0.93 0.05 var(--h)); --strokes-edge: oklch(0.93 0.05 var(--h)); }
 
-/* Дорожка: точка и линия до следующего узла; сегодняшний — крупнее и акцентом. */
-.ov-seq { display: flex; gap: 36px; margin: 0; padding: 0; list-style: none; }
-.ov-seq > li { position: relative; flex: 1 1 0; min-width: 0; padding-top: 34px; }
-.ov-seq > li.is-now { flex-grow: 1.55; }
-.ov-seq > li::before { content: ''; position: absolute; top: 7px; left: 0; right: -36px; height: 2px; background: color-mix(in srgb, var(--text) 18%, transparent); }
-.ov-seq > li:last-child::before { display: none; }
-.ov-seq > li::after { content: ''; position: absolute; top: 2px; left: 0; width: 12px; height: 12px; border-radius: 50%; background: color-mix(in srgb, var(--text) 38%, var(--bg)); box-shadow: 0 0 0 4px var(--bg); }
-.ov-seq > li.is-now::after { top: 0; width: 16px; height: 16px; background: var(--accent); }
-/* Один узел — не дорожка: без точки. */
-.ov-seq > li:only-child { max-width: 640px; padding-top: 0; }
-.ov-seq > li:only-child::after { display: none; }
-.ov-seq h2 { margin: 0 0 10px; font: 600 0.875rem/1.3 var(--sans); color: var(--text-sub); }
-.ov-seq > .is-now h2 { color: var(--text); }
+/* «Сегодня» — акцентным полем во всю ширину и первым; прошлое — тихими плитками под ним. */
+.ov-seq { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; margin: 0; padding: 0; list-style: none; }
+.ov-seq > li { min-width: 0; padding: 20px; border-radius: var(--r-24); background: var(--paper-tint); }
+.ov-seq > li.is-now, .ov-field { padding: 20px; border-radius: var(--r-28); background: var(--accent); color: var(--on-accent); }
+.ov-seq h2 { margin: 0 0 8px; font: 600 1rem/1.3 var(--serif); color: var(--text-muted); }
+.ov-seq > .is-now h2 { color: var(--on-accent); }
 .ov-node { display: flex; flex-direction: column; align-items: flex-start; justify-content: flex-start; width: calc(100% + 4px); text-align: left; }
 .ov-t, .ov-quote, .ov-now-text { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; line-clamp: 4; overflow: hidden; overflow-wrap: anywhere; }
-.ov-t { font: 400 1.0625rem/1.45 var(--serif); }
-.ov-quote { margin-top: 10px; font: italic 400 1rem/1.45 var(--serif); color: var(--text-sub); -webkit-line-clamp: 3; line-clamp: 3; }
+.ov-t { font: 500 1.0625rem/1.45 var(--sans); }
+.ov-quote { margin-top: 10px; font: 400 0.9375rem/1.5 var(--sans); color: var(--text-muted); -webkit-line-clamp: 3; line-clamp: 3; }
 .ov-quote:first-child { margin-top: 0; }
 .ov-spark { display: block; width: 120px; height: 34px; margin-bottom: 8px; }
-.ov-spark polyline { fill: none; stroke: var(--c-moss); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
-.ov-spark circle { fill: var(--c-moss); }
-.ov-seq .ov-link { margin-top: -12px; }
+.ov-spark polyline { fill: none; stroke: var(--accent); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+.ov-spark circle { fill: var(--accent); }
+.ov-seq .ov-link { color: inherit; }
 
-.pp-paper.ov-now { display: flex; align-items: center; gap: 24px; width: 100%; padding: 30px 30px 32px; text-align: left; }
-.ov-now .pp-art { flex: none; width: 104px; height: auto; }
-/* Высота строки 1.35: при меньшей обрезка по строкам срезает хвосты «у», «р». */
-.ov-now-text { margin: 0; font: 400 var(--fs-display)/1.35 var(--serif); }
-.ov-now.is-long .pp-art { width: 72px; }
+button.ov-now { display: block; width: 100%; min-height: 44px; padding: 0; background: none; color: inherit; text-align: left; }
+/* Высота строки 1.2+: при меньшей обрезка по строкам срезает хвосты «у», «р». */
+.ov-now-text { max-width: 24ch; margin: 0; font: 700 1.75rem/1.2 var(--serif); letter-spacing: -0.03em; }
 .ov-now.is-long .ov-now-text { font-size: 1.375rem; }
+.ov-now:focus-visible, .ov-seq .ov-link:focus-visible { outline: 2px solid var(--on-accent); outline-offset: 4px; }
 
 /* Кнопки разделов. */
 .ov-more { display: flex; flex-wrap: wrap; gap: 8px 10px; padding-top: 4px; }
-.ov-chip { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px 0 12px; border-radius: var(--r-pill); background: color-mix(in srgb, var(--paper-sunk) 45%, transparent); font-size: 0.9375rem; }
+.ov-chip { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px 0 12px; border-radius: var(--r-pill); background: var(--paper-tint); font-size: 0.9375rem; font-weight: 500; }
 @media (hover: hover) and (pointer: fine) { .ov-chip:hover { background: var(--paper-sunk); } }
 .ov-chip .pp-art { width: 26px; height: auto; }
 .ov-chip b { font-weight: 600; color: var(--accent-red); }
@@ -71,9 +65,8 @@
 .ov-invite { flex-basis: 100%; padding: 14px 18px; }
 .ov2-invite { display: flex; flex-direction: column; gap: 10px; }
 
-.ov-first { display: flex; flex-direction: column; gap: 8px; max-width: 640px; }
-.ov-first > .ov-now { cursor: default; }
-.ov-first .ds-btn { margin-top: 18px; }
+.ov-first { display: flex; flex-direction: column; gap: 8px; }
+.ov-field .ds-btn { margin-top: 18px; background: var(--surface); color: var(--accent); }
 
 @media (max-width: 767px), (pointer: coarse) and (max-height: 500px) {
   .tk-ov { --tk-tab-top: 16px; }
@@ -87,21 +80,8 @@
   .ov-mode-name.is-long { font-size: 0.75rem; }
   .pp-paper.ov-mode-sign { width: 56px; height: 56px; }
   .ov-mode-sign .pp-art { width: 40px; }
-  .ov-seq { flex-direction: column; gap: 16px; }
-  .ov-seq > li, .ov-seq > li.is-now { flex: none; padding: 0 0 0 28px; }
-  .ov-seq > li::before { top: 8px; bottom: -24px; left: 5px; right: auto; width: 2px; height: auto; }
-  .ov-seq > li::after { top: 3px; }
-  .ov-seq > li.is-now::after { top: 2px; left: -2px; }
-  .ov-seq > li:only-child { max-width: none; padding-left: 0; }
-  .ov-seq h2 { margin-bottom: 4px; }
   .ov-t { font-size: var(--fs-body); line-height: 1.4; -webkit-line-clamp: 2; line-clamp: 2; }
-  .ov-quote { margin-top: 4px; font-size: 0.9375rem; }
   .ov-spark { width: 96px; height: 24px; margin-bottom: 2px; }
-  .pp-paper.ov-now { gap: 14px; padding: 18px; }
-  .ov-now .pp-art { width: 62px; }
-  .ov-now-text { font-size: 1.3125rem; }
-  .ov-now.is-long .pp-art { width: 48px; }
-  .ov-now.is-long .ov-now-text { font-size: 1.125rem; }
   .ov-more { display: grid; grid-template-columns: 1fr 1fr; }
   .ov-invite { grid-column: 1 / -1; }
 }
@@ -109,11 +89,7 @@
 /* ── Широкое окно: верх и дорожка на одних вертикалях, имя режима рядом со знаком ── */
 @media (min-width: 768px) and (min-height: 501px), (min-width: 768px) and (pointer: fine) {
   .ds-page.tk-ov { --ov-cols: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.4fr); --tk-tab-top: 24px; }
-  .ov-who, .ov-seq { display: grid; grid-template-columns: var(--ov-cols); gap: 20px 36px; }
-  /* «Сегодня» — всегда третья колонка; дорожка из двух точек тянется до неё, одна точка — во всю ширину. */
-  .ov-seq > li.is-now { grid-column: 3; }
-  .ov-seq > li:first-child:nth-last-child(2) { grid-column: 1 / span 2; }
-  .ov-seq > li:only-child { grid-column: 1 / -1; }
+  .ov-who { display: grid; grid-template-columns: var(--ov-cols); gap: 20px 36px; }
   .ov-who-text { grid-column: 1 / span 2; }
   .ov-who-text:not(:empty) + .ov-modes { grid-column: 3; }
   .ov-who-text:empty + .ov-modes { grid-column: 1 / -1; }
@@ -125,18 +101,18 @@
   .ov-mode-name, .ov-mode-name.is-long { max-width: none; }
   .pp-paper.ov-mode-sign { width: 36px; height: 36px; flex: none; }
   .ov-mode-sign .pp-art { width: 26px; }
-  .pp-paper.ov-now { flex-direction: column; align-items: flex-start; gap: 10px; padding: 16px; }
-  .ov-now .pp-art { width: 64px; }
-  .ov-now-text, .ov-now.is-long .ov-now-text { font-size: 1.125rem; }
+  /* Прошлое — в две колонки; один узел — во всю ширину. */
+  .ov-seq { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .ov-seq > li { padding: 22px 26px; }
+  .ov-seq > li.is-now, .ov-field { grid-column: 1 / -1; padding: 28px 32px 32px; }
+  .ov-seq > .is-now + li:last-child, .ov-seq > li:only-child { grid-column: 1 / -1; }
+  .ov-now-text { font-size: 2.5rem; }
+  .ov-now.is-long .ov-now-text { font-size: 1.75rem; }
 }
 @media (min-width: 1100px) {
   .ov-mode { gap: 10px; font-size: 0.9375rem; }
   .pp-paper.ov-mode-sign { width: 44px; height: 44px; }
   .ov-mode-sign .pp-art { width: 32px; }
-  .pp-paper.ov-now { flex-direction: row; align-items: center; gap: 20px; padding: 20px 24px; }
-  .ov-now .pp-art { width: 80px; }
-  .ov-now-text { font-size: var(--fs-display); }
-  .ov-now.is-long .ov-now-text { font-size: 1.375rem; }
 }
 @media (min-width: 1680px) {
   .ov-who-text { grid-column: 1; }

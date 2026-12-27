@@ -126,7 +126,7 @@ describe('TherapistTodaySection — плитки клиентов', () => {
 });
 
 describe('TherapistTodaySection — сессии сегодня', () => {
-  it('сессия сегодня — крупная плитка «время + имя» цветом состояния; в шапке число сессий; ниже её нет', async () => {
+  it('сессия сегодня — крупная плитка «время + имя», ближайшая выделена; в шапке число сессий; ниже её нет', async () => {
     const today = localDateStr(new Date()); // встреча — стенные часы терапевта
     mockApi.getTherapyClients.mockResolvedValue([
       client({ telegramId: 1, urlCode: 'aaaaaaab', name: 'Клиент А', nextSession: `${today}T14:30`, todayIndex: 6 }),
@@ -135,12 +135,12 @@ describe('TherapistTodaySection — сессии сегодня', () => {
 
     const tile = await screen.findByRole('button', { name: /^14:30/ });
     expect(tile.textContent).toContain('Клиент А');
-    expect(tile.style.getPropertyValue('--h')).toBe('240');
+    expect(tile.classList.contains('is-next')).toBe(true);
     expect(heroText()).toBe('1 сессия сегодня');
     expect(screen.queryByRole('heading', { name: 'Остальные клиенты' })).toBeNull();
   });
 
-  it('прошедшая сессия подписана «прошла», будущая — нет', async () => {
+  it('прошедшая сессия подписана «прошла», будущая — нет и выделена как ближайшая', async () => {
     const today = localDateStr(new Date());
     mockApi.getTherapyClients.mockResolvedValue([
       client({ telegramId: 1, urlCode: 'aaaaaaab', name: 'Поздний', nextSession: `${today}T18:00`, todayIndex: 6 }),
@@ -153,6 +153,7 @@ describe('TherapistTodaySection — сессии сегодня', () => {
       render(<TherapistTodaySection displayName={null} onOpenClient={vi.fn()} />);
       expect((await screen.findByRole('button', { name: /^09:00/ })).textContent).toContain('прошла');
       expect(screen.getByRole('button', { name: /^18:00/ }).textContent).not.toContain('прошла');
+      expect([...document.querySelectorAll('.tt-sess .is-next')]).toEqual([screen.getByRole('button', { name: /^18:00/ })]);
       expect(heroText()).toBe('2 сессии сегодня');
     } finally {
       vi.useRealTimers();
