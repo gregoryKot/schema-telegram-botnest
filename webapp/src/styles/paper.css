@@ -88,7 +88,7 @@
 }
 .tt-page .gr-list .gr-rows > .gr-row.gr-row--paper.tc-tile:has(.tc-alert) { background: color-mix(in srgb, var(--accent-red) 10%, var(--bg)); }
 /* Значки кабинета и сцены клиента: фиолетовый с коралловым, чернила для контура; значки потребностей — свои. */
-:is(.tt-page, .tk-ov, .ct-page, .sidebar, .mobile-nav, .topbar) :is(.pp-art, .tc-letter),
+:is(.tt-page, .tk-ov, .ct-page, .sidebar, .mobile-nav, .topbar, .cmd-panel) :is(.pp-art, .tc-letter),
 .main:not(.main--cabinet) :is(.pp-art:not([data-art]), .tc-letter, .scn) {
   --c-moss: var(--accent); --c-clay: var(--art-coral); --c-slate: var(--text-sub);
   --c-amber: var(--accent-hot); --c-amber-strong: var(--accent); --c-plum: var(--accent-hot); --c-teal: var(--accent-hot);
