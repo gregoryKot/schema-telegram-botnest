@@ -140,6 +140,7 @@ export const FEATURES: readonly FeatureDef[] = [
       'concept_full_open',
       'concept_full_printed',
       'concept_full_copied',
+      'concept_full_example',
       'concept_sync_to_map',
       'concept_sync_from_map',
       'concept_needs_rated',

@@ -1,11 +1,43 @@
 // Серверная копия ключей полей техник «Что делали» (session-work.ts): сверка — session-work.sync.spec.ts.
-import { COUPLES_TECHNIQUE_KEYS } from './session-work-technique-keys-couples';
-import { STEVENS_REISS_TECHNIQUE_KEYS } from './session-work-technique-keys-reiss';
-import { VREESWIJK_WORK_KEYS } from './session-work-technique-keys-vreeswijk';
 type KeyMap = Readonly<Record<string, readonly string[]>>;
+
+// Техники пар.
+const COUPLES_TECHNIQUE_KEYS: KeyMap = {
+  'technique:need_vs_wish': ['need', 'wish', 'ask', 'next'],
+  'technique:mutual_reparenting': ['situation', 'child', 'reply', 'next'],
+  'technique:couple_friendship': ['practice', 'agreement', 'response', 'home'],
+  'technique:couple_chairwork': ['modes', 'view', 'need'],
+};
+// Книга Стивенс–Рёдигер.
+const STEVENS_TECHNIQUE_KEYS: KeyMap = {
+  'technique:emotional_learning_inquiry': [
+    'problem',
+    'sentence',
+    'learning',
+    'next',
+  ],
+};
+// Групповые упражнения Райс и Фогель.
+const REISS_TECHNIQUE_KEYS: KeyMap = {
+  'technique:detached_paper_masks': ['who', 'tried', 'felt', 'next'],
+  'technique:boundary_walk_demo': ['line', 'answer', 'why', 'practice'],
+  'technique:double_asking': ['moment', 'second', 'changed', 'need'],
+};
+// Пачки 7 и 9 книги ван Фресвайк.
+const VREESWIJK_WORK_KEYS: KeyMap = {
+  'technique:mindful_juggling': ['variant', 'reaction', 'schemas', 'home'],
+  'technique:mindful_talk_with_close_ones': [
+    'trigger',
+    'pause',
+    'schemas',
+    'talk',
+  ],
+};
+
 export const TECHNIQUE_WORK_KEYS: KeyMap = {
   ...COUPLES_TECHNIQUE_KEYS,
-  ...STEVENS_REISS_TECHNIQUE_KEYS,
+  ...STEVENS_TECHNIQUE_KEYS,
+  ...REISS_TECHNIQUE_KEYS,
   ...VREESWIJK_WORK_KEYS,
   'technique:imagery_rescripting': ['trigger', 'image', 'rewrite', 'ending'],
   'technique:future_imagery': ['situation', 'rehearsal', 'obstacle', 'result'],
