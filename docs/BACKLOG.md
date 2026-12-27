@@ -255,6 +255,8 @@
   - `08.6-maria` — на 1920 справа от колонки 690px вкладок «Режимы»/«Схемы» концептуализации пустое поле: решение по раскладке широкого экрана, не мелочь.
 
 ### P3 — внутреннее, ждёт книг или владельца
+- **«План» клиента на телефоне: длинный пункт узким столбиком** — `webapp/src/styles/therapist-plan-session.css`: у листа сессии
+  колонка текста уже 240px, у сделанной строки она уже соседних. Доказано снимком дизайнера (390, переполненный план), не блокирует.
 - ⬜ **Показы кризисной карточки из плана и разбора случая — без экрана** — `webapp/src/components/PlanSheet.tsx` шлёт `surface: plan`, `caseFlow/CaseSupportFoot.tsx` — `case`, в `src/analytics/crisis-surfaces.constants.ts` их нет, `sanitizeMeta` поле отбрасывает. Добавить оба и сверку «каждый `surface=` фронтенда есть в списке».
 - ⬜ **Флак под нагрузкой: `ClientOverviewTab.screenShare`** «запроса словами нет» (2026-12-27) — `findByText` ждёт 1 с, а динамический импорт текстов справочника (`guideLoader`) на перегруженной машине занял 116 с; с `await loadGuide()` в тесте проходит. Где: `webapp/src/components/therapist/ClientOverviewTab.screenShare.test.tsx`.
 - ⬜ **Ночная проверка на macOS не выполняется** — джоба `macos-build` (`.github/workflows/nightly.yml`, `macos-26`) отменена 24, 25 и 26.12: «not acquired by Runner of type hosted», GitHub не дал раннер; прогон при этом не краснеет из-за неё. Решить: другой образ или сигнал о невыполненной джобе.

@@ -2,6 +2,7 @@
    ОБЯЗАН быть первым правилом файла (кроме @charset) — таково правило
    @import в CSS. Значения — shared/src/theme/tokens.css, не сюда. */
 @import '../../shared/src/theme/tokens.css';
+@import '../../shared/src/theme/type.css';
 /* Примитивы и тона редизайна кабинетов 2026-10 (ds-*, tone-*). */
 @import './styles/cabinet.css';
 @import './styles/paper.css';
