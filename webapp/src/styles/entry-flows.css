@@ -103,7 +103,7 @@
   content: ''; display: block; position: sticky; bottom: 0; height: 24px; pointer-events: none;
   background: linear-gradient(transparent, var(--surface));
 }
-.ef-consent-links { margin: 0; font-size: 0.875rem; line-height: 1.7; }
+.ef-consent-links { margin: 0; font: var(--type-caption); line-height: 1.7; }
 .sk-dialog-box > .ef-consent-text + .ds-link { margin-top: 10px; align-self: flex-start; }
 /* Галочка — главное действие шага: тихая плитка. */
 .ef-check {

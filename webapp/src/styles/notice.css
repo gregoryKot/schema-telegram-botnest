@@ -20,6 +20,6 @@
 /* Сбой — один знак: «!» вторым цветом в полную силу (знак рисует CSS — в текст плашки он не попадает). */
 .pa-alert-sign.is-error {
   opacity: 1; width: 24px; height: 24px; border-radius: 50%; align-items: center; justify-content: center;
-  background: var(--art-coral); color: var(--surface); font: 700 0.9375rem/1 var(--sans);
+  background: var(--art-coral); color: var(--surface); font: var(--type-action); line-height: 1;
 }
 .pa-alert-sign.is-error::before { content: '!'; }
