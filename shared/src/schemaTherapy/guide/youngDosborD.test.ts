@@ -25,7 +25,7 @@ import {
   narcDiffY3,
   narcPsyY3,
   narcissismCourseYoung,
-} from './concerns/narcissismYoung';
+} from './concerns/narcissism';
 
 // Перенесённые старые пункты (не наши, длинные): исключены из проверки длины явно.
 const OLD_MOVED = ['Цель по Янгу —', 'Порядок работы у Янга:'];
