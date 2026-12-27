@@ -37,7 +37,7 @@ export function ConceptTabHead({ detail, empty, bare = false, onExtra, onSchema 
   );
   return (
     <>
-      <ConceptHeadRow bare={bare && !share && saveStatus === 'idle'} menu={extras.length > 0} actions={actions}>
+      <ConceptHeadRow bare={bare && !share && saveStatus === 'idle'} actions={actions}>
         <ConceptStatusLine share={share} who="Клиент" actions={actions}
           save={<SaveStatusLine status={saveStatus} savedAt={savedAt ?? detail.concept?.updatedAt} onRetry={retrySave} errorText={conceptError || undefined} />} />
       </ConceptHeadRow>

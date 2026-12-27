@@ -101,14 +101,14 @@ function Harness() {
   return <ClientConceptTab detail={detail} onOpenCanvas={() => {}} />;
 }
 
-async function openTab(server: unknown, ready = 'Ещё действия') {
+async function openTab(server: unknown) {
   mockApi.getConceptualization.mockResolvedValue(server);
   render(
     <MemoryRouter>
       <Harness />
     </MemoryRouter>,
   );
-  await screen.findByRole('button', { name: ready }); // шапка вкладки без заголовка (#906)
+  await screen.findByRole('button', { name: 'Ещё действия' }); // шапка вкладки без заголовка (#906)
 }
 
 const brief = () => document.querySelector('.tcp-blank') as HTMLElement;
@@ -206,9 +206,8 @@ describe('ClientConceptTab: «Бланк случая»', () => {
   });
 
   it('пустая концептуализация: вместо бланка — блок с кнопкой «Добавить схему», она открывает выбор схем', async () => {
-    await openTab(concept({ schemaIds: [], modeIds: [], modeLinks: [], schemaLinks: [], goals: null, modeTransitions: null }), 'Добавить схему');
+    await openTab(concept({ schemaIds: [], modeIds: [], modeLinks: [], schemaLinks: [], goals: null, modeTransitions: null }));
     expect(brief()).toBeNull();
-    expect(screen.queryByRole('button', { name: 'Ещё действия' })).toBeNull(); // открывать нечего — строки над блоком нет
     const empty = screen.getByRole('region', { name: 'Начни с одной схемы' });
     expect(empty.textContent).toContain('По рассказу на сессии');
     expect(within(empty).getAllByRole('button')).toHaveLength(1);

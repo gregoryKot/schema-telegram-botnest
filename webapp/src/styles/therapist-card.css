@@ -135,7 +135,7 @@
   .tk-head .lt-strip--scroll { --lt-fade: 32px; }
   .tk-head .lt.tk-tabs { margin: 0 -8px; }
   .tk-tabs .lt-strip { gap: 0; }
-  .tk-tabs .lt-tab { padding: 0 clamp(4px, calc((100vw - 340px) / 6), 7px); font-size: var(--fs-small); } /* на 360 влезают все пять */
+  .tk-tabs .lt-tab { padding: 0 clamp(4px, calc((100vw - 340px) / 6), 8px); font-size: var(--fs-small); } /* на 360 влезают все пять */
   .tk-tabs .lt-count-wait { display: none; } /* на телефоне числа нет — плашка не раздвигает вкладки */
   .tk-tabs .ds-count.lt-count {
     position: absolute; top: 8px; right: 4px; width: 6px; height: 6px; margin: 0; border-radius: 50%;
@@ -152,9 +152,7 @@
   .pa-outcome.tk-outcome { padding: 16px 16px 24px; }
 }
 
-@media (min-width: 768px) and (max-width: 1199px) and (min-height: 501px) {
-  .tk-head h1.tk-name.tk-name--long { font-size: var(--fs-heading); line-height: 1.25; } /* не больше двух строк */
-}
 @media (min-width: 768px) and (min-height: 501px), (min-width: 768px) and (pointer: fine) {
+  @media (max-width: 1199px) { .tk-head h1.tk-name.tk-name--long { font-size: var(--fs-heading); line-height: 1.25; } } /* не больше двух строк */
   .tk-tabs-body > .tk-tab--tasks { max-width: calc(1000px + 2 * var(--tk-gutter)); } /* действие строки — рядом с её названием */
 }
