@@ -199,6 +199,8 @@ describe('сборка итога и записи', () => {
   });
 
   it('ровный день: Здоровый Взрослый, ворота «Спокойно, хорошо», fromCase', () => {
+    // По этой форме /stats отличает «ровный день» от разбора: меняешь её —
+    // меняй условие в src/stats/client-road-metrics.service.ts (№4).
     expect(buildSteadySaveData(' тихий вечер ')).toEqual({
       modeId: STEADY_MODE_ID,
       situation: 'тихий вечер',

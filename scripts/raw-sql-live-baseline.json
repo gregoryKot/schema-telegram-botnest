@@ -111,6 +111,9 @@
     "spec": "test/raw-sql-live-stats.e2e-spec.ts",
     "via": "test/e2e-support/stats-report.factory.ts"
   },
+  "src/stats/client-road-metrics.service.ts": {
+    "spec": "test/raw-sql-live-client-road.e2e-spec.ts"
+  },
   "src/stats/data-export-metrics.service.ts": {
     "spec": "test/raw-sql-live-stats.e2e-spec.ts",
     "via": "test/e2e-support/stats-report.factory.ts"
