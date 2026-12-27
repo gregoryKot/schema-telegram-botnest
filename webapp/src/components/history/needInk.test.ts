@@ -2,7 +2,7 @@
 // Цвет данных потребности в истории (needInk.ts, решение 7 «Палитра данных»): число строки —
 // текст на белой строке (≥4.5:1), крупная цифра карточки недели — на бумаге своей потребности
 // (крупный текст, ≥3:1); графика — needDataColor, его сверка с NEED_DATA_PAPER — needDataColor.test.ts.
-// Кабинет рисуется в светлой теме (needDataContrast.test.ts) — значения берём из неё.
+// Кабинет рисуется в светлой теме (needDataContrast.test.ts); тёмную видят экраны вне .light-lock — сверка отдельным блоком.
 import { toPx } from '../../utils/cssPx.test-helpers';
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
@@ -15,7 +15,9 @@ import { contrastRatio, extractBlock, hexToRgb, oklchRgb, resolveToken, type Rgb
 import { allCssRules, parseRules, type Rule } from '../../styles/cssRules.test-helpers';
 
 const LIGHT = extractBlock(toPx(readFileSync(join(__dirname, '../../index.css'), 'utf8')), ':root, html[data-theme="light"]');
-const token = (v: string): Rgb => hexToRgb(resolveToken(LIGHT, /^var\((--[a-z0-9-]+)\)$/.exec(v)![1]));
+const DARK = extractBlock(toPx(readFileSync(join(__dirname, '../../index.css'), 'utf8')), 'html[data-theme="dark"] {');
+const tokenIn = (block: string, v: string): Rgb => hexToRgb(resolveToken(block, /^var\((--[a-z0-9-]+)\)$/.exec(v)![1]));
+const token = (v: string): Rgb => tokenIn(LIGHT, v);
 
 /** Бумага oklch(0.915 0.03 h) в sRGB 0–255 (формула toneHex, shared/src/theme/entityHue.ts). */
 const paper = (h: number): Rgb => oklchRgb(0.915, 0.03, h);
@@ -31,6 +33,16 @@ describe('needInk — цвет потребности в истории', () => 
       const ink = token(NEED_TEXT_INK[id]);
       expect(contrastRatio(ink, surface), `${id} на --surface`).toBeGreaterThanOrEqual(4.5);
       expect(contrastRatio(ink, paper(NEED_HUE[id])), `${id} на бумаге ${NEED_HUE[id]}`).toBeGreaterThanOrEqual(3);
+    }
+  });
+
+  it('тёмная тема: число ≥4.5:1, графика ≥3:1 к --bg и --surface', () => {
+    for (const bg of ['var(--bg)', 'var(--surface)']) {
+      const back = tokenIn(DARK, bg);
+      NEED_ORDER.forEach((id) => {
+        expect(contrastRatio(tokenIn(DARK, NEED_TEXT_INK[id]), back), `${id} текстом на ${bg}`).toBeGreaterThanOrEqual(4.5);
+        expect(contrastRatio(tokenIn(DARK, needDataColor(id)!), back), `${id} графикой на ${bg}`).toBeGreaterThanOrEqual(3);
+      });
     }
   });
 

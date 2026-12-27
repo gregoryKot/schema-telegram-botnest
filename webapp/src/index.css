@@ -297,6 +297,9 @@ html[data-theme="dark"] {
   --c-moss-strong:  var(--c-moss);
   --c-amber-strong: var(--c-amber);
   --c-clay-strong:  var(--c-clay);
+  /* Потребности — те же оттенки светлее: текст ≥4.5:1, графика ≥3:1 (needInk.test.ts). */
+  --need-1: #ec7a5c; --need-2: #d39a2e; --need-3: #5b96ee; --need-4: #d169d1; --need-5: #2fae8d;
+  --need-1-strong: #f49a82; --need-2-strong: #e5b45a; --need-3-strong: #8ab5f5; --need-4-strong: #e397e3; --need-5-strong: #5cc9ab;
 
   --accent-blue:   var(--c-slate);
   --accent-green:  var(--c-moss-strong);
