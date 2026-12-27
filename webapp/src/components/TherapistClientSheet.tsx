@@ -69,7 +69,8 @@ export function TherapistClientSheet({ view, openClientRef, onViewChange, onOpen
       reportClientError({ message: 'therapy clients load failed', section: 'therapist.clients', error: e });
     }).finally(() => setLoading(false));
   };
-  const retryRoster = () => { setLoading(true); loadRoster(); }; useEffect(() => { loadRoster(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  const retryRoster = () => { setLoading(true); loadRoster(); };
+  useEffect(() => { loadRoster(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   // ─── Sync sidebar when clients list changes (e.g. after adding a client) ──────
   useEffect(() => {
@@ -122,8 +123,7 @@ export function TherapistClientSheet({ view, openClientRef, onViewChange, onOpen
         <ClientListView
           animKey={animKey}
           clients={clients}
-          loading={loading}
-          loadFailed={loadFailed} onRetry={retryRoster}
+          loading={loading} loadFailed={loadFailed} onRetry={retryRoster}
           searchQuery={searchQuery} setSearchQuery={setSearchQuery}
           filterStatus={filterStatus} setFilterStatus={setFilterStatus}
           openClient={detail.openClient}
