@@ -18,7 +18,7 @@ function Stroke({ x, h, deg = 0, fill, y }: { x: number; h: number; deg?: number
 
 export function Attachment({ size }: ArtProps) {
   return (
-    <Svg size={size} viewBox="0 0 120 64">
+    <Svg size={size} mark="need" viewBox="0 0 120 64">
       <Stroke x={40} h={50} deg={14} fill={PAPER.sage} />
       <Stroke x={64} h={50} deg={-14} fill={PAPER.clay} />
     </Svg>
@@ -26,7 +26,7 @@ export function Attachment({ size }: ArtProps) {
 }
 export function Autonomy({ size }: ArtProps) {
   return (
-    <Svg size={size} viewBox="0 0 120 64">
+    <Svg size={size} mark="need" viewBox="0 0 120 64">
       <path d="M16 60 H104" stroke={PAPER.sage} strokeWidth="4" strokeLinecap="round" />
       <Stroke x={52} h={54} fill={PAPER.moss} />
     </Svg>
@@ -34,7 +34,7 @@ export function Autonomy({ size }: ArtProps) {
 }
 export function Expression({ size }: ArtProps) {
   return (
-    <Svg size={size} viewBox="0 0 120 64">
+    <Svg size={size} mark="need" viewBox="0 0 120 64">
       <Stroke x={24} h={50} fill={PAPER.moss} />
       <path d="M46 20 C 58 8, 68 32, 80 20 S 102 8, 110 20" fill="none" stroke={PAPER.clay} strokeWidth="9" strokeLinecap="round" />
     </Svg>
@@ -42,7 +42,7 @@ export function Expression({ size }: ArtProps) {
 }
 function Play({ size }: ArtProps) {
   return (
-    <Svg size={size} viewBox="0 0 120 64">
+    <Svg size={size} mark="need" viewBox="0 0 120 64">
       <path d="M22 58 C 30 10, 90 10, 98 58" fill="none" stroke={PAPER.amber} strokeWidth="16" strokeLinecap="round" />
       <circle cx="60" cy="14" r="5" fill={PAPER.clay} />
     </Svg>
@@ -50,7 +50,7 @@ function Play({ size }: ArtProps) {
 }
 export function Limits({ size }: ArtProps) {
   return (
-    <Svg size={size} viewBox="0 0 120 64">
+    <Svg size={size} mark="need" viewBox="0 0 120 64">
       <rect x="26" y="4" width="68" height="56" rx="14" fill="none" stroke={PAPER.moss} strokeWidth="8" />
       <Stroke x={52} h={36} fill={PAPER.clay} y={14} />
     </Svg>

@@ -79,19 +79,29 @@
    этого листа (INK.sheet), а не бумаги вокруг сцены: персик праздника и фон карточки давали на белом цветное
    кольцо (ревью g2 r6). Сверка с INK.sheet — ValueStrokes.test.tsx. */
 .pp-strokes-sheet { --strokes-edge: var(--surface); }
-/* «3 · Яркий»: на «Сегодня», «Обзоре» клиента и главной клиента плитки — тихая заливка, не цветная бумага
-   («Справочник» остаётся цветным). */
-:is(.tt-page, .tk-ov, .ct-page) .pp-paper { background: var(--paper-tint); --strokes-edge: var(--paper-tint); }
+/* «3 · Яркий»: в кабинете клиента и «Обзоре» клиента плитки — тихая заливка без рамки и тени-вырезки
+   («Справочник» остаётся цветным). :where держит вес правила равным .страница .pp-paper. */
+:is(.tt-page, .tk-ov, .main:where(:not(.main--cabinet))) .pp-paper { background: var(--paper-tint); --strokes-edge: var(--paper-tint); border: 0; box-shadow: none; }
+:is(.tt-page, .tk-ov, .main:where(:not(.main--cabinet))) .pp-paper:not(.cpf-pill, .sd-chain-chip, .tcp-chip, .offline-banner) { border-radius: var(--r-24); }
+.main:not(.main--cabinet) .pp-paper .scn-sign > .pp-art:first-child { visibility: hidden; }
+.main:not(.main--cabinet) .pp-paper:is(.pp-square, .cs-banner, .jr-hero, .sm-where, .ty-card, .cpf-therapist):not(.ct-tile) { padding: 28px; }
 .tt-page .gr-row.gr-row--paper, .tt-page .gr-list .gr-rows > .gr-row.gr-row--paper { background: var(--paper-tint); border: 0; border-radius: var(--r-24); }
 @media (hover: hover) and (pointer: fine) {
-  :is(.tt-page, .tk-ov, .ct-page) .pp-paper.pp-square:hover, .tt-page .gr-list .gr-rows > .gr-row.gr-row--paper:hover { background: var(--paper-sunk); }
+  :is(.tt-page, .tk-ov, .main:where(:not(.main--cabinet))) .pp-paper.pp-square:hover, .tt-page .gr-list .gr-rows > .gr-row.gr-row--paper:hover { background: var(--paper-sunk); }
 }
 .tt-page .gr-list .gr-rows > .gr-row.gr-row--paper.tc-tile:has(.tc-alert) { background: color-mix(in srgb, var(--accent-red) 10%, var(--bg)); }
-/* Значки кабинета: фиолетовый с коралловым, чернила для контура. */
-:is(.tt-page, .tk-ov, .ct-page, .sidebar, .mobile-nav, .topbar) :is(.pp-art, .tc-letter) {
+/* Значки кабинета и сцены клиента: фиолетовый с коралловым, чернила для контура; значки потребностей — свои. */
+:is(.tt-page, .tk-ov, .ct-page, .sidebar, .mobile-nav, .topbar) :is(.pp-art, .tc-letter),
+.main:not(.main--cabinet) :is(.pp-art:not([data-art]), .tc-letter, .scn) {
   --c-moss: var(--accent); --c-clay: var(--art-coral); --c-slate: var(--text-sub);
-  --c-amber: var(--accent-hot); --c-amber-strong: var(--accent); --c-plum: var(--accent-hot);
+  --c-amber: var(--accent-hot); --c-amber-strong: var(--accent); --c-plum: var(--accent-hot); --c-teal: var(--accent-hot);
 }
+/* Сердце «Мне плохо» остаётся малиновым везде. */
+.pp-art[data-art="sos"], .main:not(.main--cabinet) .pp-art[data-art="sos"] { --c-clay: var(--c-rose-strong); }
+/* Крупные сцены: подложка — бледный акцент, без второго листа и сдвинутой тени. */
+.main:not(.main--cabinet) .scn { --scn-sky: var(--accent-soft); }
+.main:not(.main--cabinet) .scn :is(.scn-sheet, .scn-patch) { fill: var(--accent-soft); }
+.main:not(.main--cabinet) .scn :is(.scn-sheet-under, .scn-patch-under, .scn-shade) { display: none; }
 .pp-strokes-values > [data-rated="no"] { fill: color-mix(in srgb, currentColor 34%, var(--bg)); stroke: var(--strokes-edge); stroke-width: 2.5; }
 .scn-sign > .pp-art:first-child .pp-strokes-values > [data-rated="no"] { visibility: hidden; }
 /* Камешек, который ещё не лёг (Pebbles filled, ScenePebbleLaid), — гнездо: бледный тон своего камешка
@@ -130,5 +140,6 @@
 
 @media (max-width: 767px), (pointer: coarse) and (max-height: 500px) {
   .pp-square { padding: 20px 18px 16px; min-height: 216px; }
+  .main:not(.main--cabinet) .pp-paper:is(.pp-square, .cs-banner, .jr-hero, .sm-where, .ty-card, .cpf-therapist):not(.ct-tile) { padding: 20px; }
   .pp-art--hero { width: 96px; height: 80px; }
 }

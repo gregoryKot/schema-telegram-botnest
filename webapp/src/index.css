@@ -177,6 +177,10 @@
   --c-amber-strong: #8c601e; /* 4.94:1 к --bg, 5.43:1 к --surface, 4.63:1 к --bg-rail */
   --c-clay-strong:  #8f5b3c; /* 5.05:1 к --bg, 5.54:1 к --surface, 4.73:1 к --bg-rail */
 
+  /* Пять потребностей в порядке NEED_ORDER: N — графика, N-strong — число текстом (needInk.test.ts). */
+  --need-1: #dc512e; --need-2: #a86f00; --need-3: #2a6fdb; --need-4: #b43db4; --need-5: #0f8a6d;
+  --need-1-strong: #b83a1a; --need-2-strong: #855700; --need-3-strong: #1d57b5; --need-4-strong: #8f2a8f; --need-5-strong: #0a6b54;
+
   /* Legacy accent-color aliases (used in existing components).
      --accent-indigo теперь = --accent (shared/theme/tokens.css). */
   --accent-blue:   var(--c-slate);
