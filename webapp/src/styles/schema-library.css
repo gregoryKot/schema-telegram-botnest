@@ -102,6 +102,8 @@
 .ss-belief-text { font-family: var(--serif); font-size: 1.1875rem; font-style: normal; line-height: 1.5; color: var(--text); }
 .ss-detail-actions { display: flex; flex-direction: column; gap: 12px; }
 .ds-btn.ss-detail-go { width: 100%; }
+/* «В моих схемах» — без кольца: заливка и текст акцента. */
+.ds-chip--toggle.ss-detail-mine.is-on { min-height: 44px; border-color: transparent; background: var(--accent-soft); color: var(--accent-hi); }
 .ss-detail-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
 
 /* ── Тест YSQ ───────────────────────────────────────────────────────────── */
@@ -111,7 +113,7 @@
 .ss-test-head { flex-shrink: 0; padding: 12px clamp(16px, 4vw, 32px) 0; display: flex; flex-direction: column; gap: 10px; max-width: calc(760px + 2 * clamp(16px, 4vw, 32px)); width: 100%; margin: 0 auto; box-sizing: border-box; }
 .ss-test-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .ss-test-count { font-variant-numeric: tabular-nums; }
-.ss-progress { height: 6px; border-radius: 3px; background: oklch(0.9 0.03 var(--h)); overflow: hidden; }
+.ss-progress { height: 4px; border-radius: 2px; background: var(--paper-sunk); overflow: hidden; }
 .ss-progress > span { display: block; height: 100%; background: var(--accent); border-radius: 3px; transition: width .25s ease; }
 .ss-test-body { flex: 1; min-height: 0; overflow-y: auto; padding: 20px clamp(16px, 4vw, 32px) 24px; }
 .ss-test-col { max-width: 760px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
@@ -121,14 +123,12 @@
 .ss-scale { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; }
 .ss-scale-btn {
   display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 6px;
-  min-height: 84px; padding: 10px 6px; border-radius: var(--r-14); border: 1.5px solid var(--line-input);
-  background: var(--surface); color: var(--text-sub); cursor: pointer; font: inherit;
+  min-height: 84px; padding: 10px 6px; border-radius: var(--r-20); border: 2px solid transparent;
+  background: var(--paper-tint); color: var(--text-sub); cursor: pointer; font: inherit;
   transition: background .12s, border-color .12s, color .12s;
 }
-@media (hover: hover) and (pointer: fine) { .ss-scale-btn:hover { border-color: var(--line-hover); } }
-/* Выбранный ответ — бумага теста и рамка; цифра — --text, как подпись: --c-clay-strong на глине 4.33:1 при 22px
-   (ревью g5 r2, сверка — accentTextContrast.test.ts «на цветной бумаге»). */
-.ss-scale-btn.is-active { background: oklch(0.915 0.03 var(--h)); border-color: oklch(0.7 0.07 var(--h)); color: var(--text); }
+@media (hover: hover) and (pointer: fine) { .ss-scale-btn:hover { background: var(--paper-sunk); } }
+.ss-scale-btn.is-active { background: var(--accent-soft); border-color: var(--accent); color: var(--text); }
 .ss-scale-num { font-family: var(--serif); font-size: 1.375rem; line-height: 1; }
 .ss-scale-lbl { font-size: 0.75rem; line-height: 1.25; text-align: center; overflow-wrap: anywhere; }
 .ss-test-nav { flex-shrink: 0; max-width: calc(760px + 2 * clamp(16px, 4vw, 32px)); width: 100%; margin: 0 auto; padding: 8px clamp(16px, 4vw, 32px) 24px; box-sizing: border-box; display: flex; }
@@ -146,15 +146,14 @@
 }
 .ss-intro-body { display: flex; flex-direction: column; gap: 24px; min-width: 0; }
 @media (max-width: 1023px) { .ss-intro { display: flex; flex-direction: column; gap: 24px; } }
-.ss-facts { display: grid; grid-template-columns: minmax(0, 1fr); border-block: 1px solid var(--panel-line); }
-.ss-fact { display: flex; flex-direction: column; gap: 2px; padding: 12px 4px; }
-.ss-fact + .ss-fact { border-top: 1px solid var(--paper-sunk); }
+.ss-facts { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; }
+.ss-fact { display: flex; flex-direction: column; gap: 2px; padding: 0 4px; }
 .ss-fact b { font-family: var(--serif); font-weight: 400; font-size: 1.1875rem; line-height: 1.25; color: var(--text); }
 .ss-fact span { font-size: 0.8125rem; line-height: 1.45; color: var(--text-sub); }
 .ss-legend-card { padding: 18px 0 0; }
 .ss-legend { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; text-align: center; }
-.ss-legend-n { height: 40px; display: flex; align-items: center; justify-content: center; font: 400 1.1875rem var(--serif); border-bottom: 1px solid var(--panel-line); color: var(--text-sub); }
-.ss-legend-n.is-high { border-bottom-color: var(--c-clay); color: var(--c-clay-strong); }
+.ss-legend-n { justify-self: center; width: min(44px, 100%); aspect-ratio: 1; display: flex; align-items: center; justify-content: center; border-radius: 50%; font: 600 1.125rem var(--serif); background: var(--paper-tint); color: var(--text-faint); }
+.ss-legend-n.is-high { background: var(--accent-soft); color: var(--accent); }
 /* Подписи краёв шкалы — под краями ряда во всю его ширину (слева — по левому краю, справа — по правому), а не
    в ширину клетки: на 320–375 «Полностью / про / меня» шло в три строки и упиралось в рамку (ревью g5 r1). */
 .ss-legend-t { grid-column: 1 / 4; margin-top: 2px; font-size: 0.75rem; line-height: 1.3; text-align: left; color: var(--text-sub); }
@@ -225,15 +224,14 @@
   .ss-detail-row { flex: 1; justify-content: flex-start; gap: 20px; }
   .ss-facts { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .ss-checkin-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-  .ss-fact { padding: 16px 20px 18px; }
-  .ss-fact + .ss-fact { border-top: 0; border-left: 1px solid var(--paper-sunk); }
+  .ss-fact { padding: 0 4px; }
 }
 @media (max-width: 767px), (pointer: coarse) and (max-height: 500px) {
   .ss-test { padding-top: var(--safe-top); } /* статус-бар установленного приложения (#902) */
   .ss-q { padding: 22px 20px 24px; box-shadow: 0 0 0 1px var(--panel-line); }
   .ss-q-text { font-size: 1.375rem; }
   .ss-scale { grid-template-columns: 1fr; }
-  .ss-scale-btn { flex-direction: row; min-height: 52px; justify-content: flex-start; padding: 8px 16px; gap: 14px; }
+  .ss-scale-btn { flex-direction: row; min-height: 56px; justify-content: flex-start; padding: 8px 16px; gap: 14px; }
   .ss-scale-lbl { font-size: 0.875rem; text-align: left; }
   .ss-deep { grid-template-columns: 56px minmax(0, 1fr); gap: 12px; }
   .ss-deep-art { width: 56px; }

@@ -12,7 +12,7 @@ import type { SignKey } from '../../../../shared/src/theme/entityLook';
 import type { ArtProps } from './paper';
 import { Cup, Pebbles, Strokes } from './PaperArt';
 import { Check, Leaf, Wheel, type CheckPlate } from './PaperArtSigns';
-import { Limits, NeedArt } from './NeedArt';
+import { NeedArt } from './NeedArt';
 import { DomainArt } from './DomainArt';
 import { Grounded, Haven, Join, Pause } from './AppSigns';
 import { CopingAvoidance, CopingOvercompensation, CopingSurrender } from './CopingSigns';
@@ -22,7 +22,7 @@ import { countedDrawing } from '../../../../shared/src/share/kit/countedSigns';
 
 type Art = (p: ArtProps & { plate?: CheckPlate }) => ReactElement | null;
 
-const need = (id: string): Art => function NeedSign({ size }) { return <NeedArt id={id} size={size} />; };
+const need = (id: string): Art => function NeedSign({ size }) { return <NeedArt id={id} size={size} plain />; };
 const domain = (n: number): Art => function DomainSign({ size }) { return <DomainArt domain={n} size={size} />; };
 
 const BY_KEY: Record<SignKey, Art> = {
@@ -30,7 +30,7 @@ const BY_KEY: Record<SignKey, Art> = {
   check: Check,
   strokes: Strokes, cup: Cup, leaf: Leaf, wheel: Wheel,
   need_attachment: need('attachment'), need_autonomy: need('autonomy'), need_expression: need('expression'),
-  need_play: need('play'), need_limits: Limits,
+  need_play: need('play'), need_limits: need('limits'),
   // порядок DomainArt — порядок SCHEMA_DOMAINS (D1…D5), ключи — id из DOMAIN_HUE
   domain_rejection: domain(1), domain_autonomy: domain(2), domain_limits: domain(3),
   domain_other_directed: domain(4), domain_vigilance: domain(5),

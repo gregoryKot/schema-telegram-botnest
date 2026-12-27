@@ -36,16 +36,14 @@
 .jr-stat-sign { grid-area: sign; display: inline-flex; }
 .jr-stat-num { grid-area: num; font: 400 2.125rem/1.1 var(--serif); color: var(--text); }
 .jr-stat-label { grid-area: label; font-size: 0.8125rem; line-height: 1.3; color: var(--text-sub); overflow-wrap: anywhere; }
-.jr-chips { display: flex; flex-wrap: wrap; align-items: center; column-gap: 12px; margin-top: 12px; }
-.jr-chips + .jr-chips { margin-top: 0; }
-.jr-filter.lt-q { padding: 0; }
-.jr-filter.lt-q[aria-pressed="true"] {
-  text-decoration: underline; text-decoration-color: var(--text); text-decoration-thickness: 1.5px; text-underline-offset: 8px;
-}
+.jr-chips { display: flex; align-items: center; gap: var(--space-4); margin: 12px -6px 0; padding: 4px 6px; overflow-x: auto; scrollbar-width: none; }
+.jr-chips::-webkit-scrollbar { display: none; }
+.jr-filter.lt-q { flex: none; padding: 0 var(--space-16); border-radius: var(--r-pill); }
+.jr-filter.lt-q[aria-pressed="true"] { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
 .ds-chip.jr-sort--dir { margin-left: 0; }
 .ds-chip.jr-sort {
-  margin-left: auto; min-height: 44px; border: 0; background: none; font: 600 0.8125rem var(--sans);
-  color: var(--text-sub); cursor: pointer;
+  flex: none; margin-left: auto; min-height: 44px; padding: 0 var(--space-16); border: 0; border-radius: var(--r-pill);
+  background: var(--paper-tint); font: 600 0.8125rem var(--sans); color: var(--text-sub); cursor: pointer;
 }
 
 /* ── Лента ──────────────────────────────────────────────────────────────── */

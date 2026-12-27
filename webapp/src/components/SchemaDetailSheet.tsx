@@ -89,7 +89,7 @@ export function SchemaDetailSheet({ schemaId, onClose }: Props) {
           Познакомиться →
         </button>
         <div className="ss-detail-row">
-          <SignChip label={isAdded ? 'В моих схемах' : '+ В мои схемы'} on={isAdded} onToggle={toggleSchema} hue={look.hue} />
+          <SignChip label={isAdded ? 'В моих схемах' : '+ В мои схемы'} on={isAdded} onToggle={toggleSchema} hue={look.hue} className="ss-detail-mine" />
           <ShareLink onClick={() => setShowShare(true)} />
         </div>
         <SelectionSaveNote failed={save.failed} blocked={save.blocked} sign={look.sign} onRetry={save.retry} />
