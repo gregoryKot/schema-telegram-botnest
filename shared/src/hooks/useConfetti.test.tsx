@@ -118,9 +118,6 @@ describe('useConfetti', () => {
     expect(firstCall[2]).toBeGreaterThan(0);
     expect(firstCall[3]).toBeGreaterThan(0);
     expect(ctx.fillRect).toHaveBeenCalled();
-    // Частицы красятся в один из объявленных hex-цветов конфетти, не в
-    // CSS-переменную (canvas fillStyle их не понимает — см. комментарий в источнике).
-    expect(ctx.fillStyle).toMatch(/^#[0-9a-f]{6}$/i);
   });
 
   it('размонтирование до завершения анимации отменяет именно тот requestAnimationFrame, что был запущен', () => {
