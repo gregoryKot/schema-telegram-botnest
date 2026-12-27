@@ -15,6 +15,7 @@ import { useTasksSheet } from './tasks/tasksLaunch';
 import type { UserTask } from '../api';
 import { useSelfMapLaunch } from './selfMapLaunch';
 import { CaseFlowHost } from '../components/caseFlow/CaseFlowHost';
+import { useCrisisLaunch } from './practice/crisisLaunch';
 import { CrisisContactsSheet } from './practice/CrisisContactsSheet';
 import '../styles/client-more.css';
 import { Heart } from '../components/art/PaperArtSigns';
@@ -40,7 +41,7 @@ export function MoreSection(p: Props) {
   const [journey, setJourney] = useState(false);
   const tasks = useTasksSheet(); // открывается и ссылкой из уведомления (tasksLaunch)
   const [selfMap, setSelfMap] = useSelfMapLaunch(); // открывается и ссылкой из уведомления (selfMapLaunch)
-  const [crisis, setCrisis] = useState(false);
+  const [crisis, setCrisis] = useCrisisLaunch(); // открывается и строкой общего поиска (crisisLaunch)
   const { modeEntries } = useTodayDiaries(p.refreshKey);
   // Мост к терапевту терапевту не нужен. Роль из профиля приходит раньше кэша контакта
   // (therapy_is_therapist пишется после загрузки профиля), поэтому смотрим и на неё.
