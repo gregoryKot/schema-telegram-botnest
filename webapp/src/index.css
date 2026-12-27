@@ -118,6 +118,9 @@
   /* Декор (полоски стрика и прогресса), не фон текста (onAccent.test.ts). Логотип и плашки с текстом —
      --accent + --on-accent. */
   --accent-hot:    #8b73f7;
+  --art-coral:     #ff7a59; /* второй цвет значков кабинета */
+  --sos-bg: #ffe7ee; --sos-bg-hover: #ffd8e4; --sos-text: #8c1240; /* «Мне плохо» */
+  --shadow-side: 8px 0 32px rgb(40 20 120 / .04); --shadow-nav: 0 -8px 24px rgb(30 20 80 / .08);
 
   /* ── Panel — сайдбар, нижняя навигация, герой входа и оплаты, вводные карточки: белая, отделяет
      тень или линия. Текст на панели — те же чернила (сверка — index.css.contrast.test.ts). */
@@ -362,7 +365,7 @@ a { color: inherit; text-decoration: none; }
    Цвета только из токенов --panel-… и --on-panel-… (контраст — в комментарии к токенам). */
 .sidebar {
   background: var(--panel);
-  box-shadow: 8px 0 32px rgb(40 20 120 / .04);
+  box-shadow: var(--shadow-side);
   color: var(--on-panel-sub);
   display: flex;
   flex-direction: column;
@@ -602,11 +605,11 @@ input.sb-search {
 .topbar-sos {
   position: relative; display: inline-flex; align-items: center; gap: 8px;
   height: 44px; padding: 0 20px 0 16px; border: none; border-radius: var(--r-pill); cursor: pointer;
-  background: #ffe7ee; color: #8c1240;
+  background: var(--sos-bg); color: var(--sos-text);
   font: 600 0.875rem var(--sans); white-space: nowrap; flex-shrink: 0;
   transition: background .12s;
 }
-@media (hover: hover) and (pointer: fine) { .topbar-sos:hover { background: #ffd8e4; } }
+@media (hover: hover) and (pointer: fine) { .topbar-sos:hover { background: var(--sos-bg-hover); } }
 .topbar-sos:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .topbar-sos > .pp-art--nav { width: 26px; height: 16px; --c-clay: #bd1f55; }
 /* Лупа → общий поиск в шапке экрана (FindButton): только там, где строки .topbar нет (телефон). */
@@ -857,7 +860,7 @@ html[data-reduce-motion="1"] .spinner { animation: spinner-pulse 1.6s ease-in-ou
 .mobile-nav {
   position: fixed; left: 0; right: 0; bottom: 0;
   background: var(--bg);
-  box-shadow: 0 -8px 24px rgb(30 20 80 / .08);
+  box-shadow: var(--shadow-nav);
   z-index: 49;
   display: flex;
   padding: var(--space-4) var(--space-4) calc(var(--space-4) + var(--safe-bottom));

@@ -55,10 +55,11 @@ describe('favicon.svg и цвета знака — сверка с модуле�
     expect(read('../../../public/favicon.svg')).toBe(brandMarkSvg({ simple: true }));
   });
 
-  it('значения цветов = светлые токены index.css, шалфей = смесь PAPER.sage', () => {
+  // Бумага плитки пока прежняя: значки, заставки и манифест перекрашиваются отдельным PR.
+  it('чернила знака = светлые токены index.css, шалфей = смесь PAPER.sage', () => {
     const css = read('../../index.css');
     const token = (name: string) => new RegExp(`--${name}:\\s*(#[0-9a-f]{6});`, 'i').exec(css)?.[1]?.toLowerCase();
-    expect(BRAND_HEX.paper).toBe(token('bg'));
+    expect(BRAND_HEX.paper).toBe('#f6f2eb');
     expect(BRAND_HEX.moss).toBe(token('c-moss'));
     expect(BRAND_HEX.clay).toBe(token('c-clay'));
     const pct = Number(/var\(--c-moss\) (\d+)%, var\(--bg\)/.exec(PAPER.sage)?.[1]) / 100;
