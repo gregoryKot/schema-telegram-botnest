@@ -16,20 +16,23 @@
 /* Плоские группы на бумаге страницы: линия --panel-line сверху, без белых карточек. */
 .aa-cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(380px, 100%), 1fr)); gap: 0 40px; align-items: start; }
 .aa-col { display: flex; flex-direction: column; min-width: 0; }
-.aa-group { display: flex; flex-direction: column; gap: 12px; padding: 18px 0 22px; border-top: 1px solid var(--panel-line); min-width: 0; }
+.aa-group { display: flex; flex-direction: column; gap: 12px; padding: 12px 0 0; min-width: 0; }
 .aa-group-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 32px; }
 .aa-group-head > .ds-h3 { margin: 0; }
 .aa-group-head > .ds-sub { margin-right: auto; }
-.aa-methods > * + * { border-top: 1px solid var(--paper-sunk); }
-.aa-row { display: flex; align-items: center; gap: 14px; padding: 12px 0; min-height: 44px; }
-.aa-row-main { display: flex; align-items: center; gap: 14px; flex: 1; min-width: 0; }
+.aa-methods { display: flex; flex-direction: column; gap: 8px; }
+.aa-methods > * { padding: 0 16px; border-radius: var(--r-20); background: var(--field-bg); }
+.aa-row { display: flex; align-items: center; gap: 12px; padding: 12px 0; min-height: 72px; box-sizing: border-box; }
+/* Плитка-строка сама держит боковые поля: правило .aa-row выше перебивало поля .aa-methods > *. */
+.aa-methods > .aa-row { padding: 12px 16px; }
+.aa-row-main { display: flex; align-items: center; gap: 12px; flex: 1; min-width: 0; }
 .aa-row-text { flex: 1; min-width: 0; }
 .aa-row-title { font-size: 0.9375rem; font-weight: 700; }
 .aa-row-sub { font-size: 0.75rem; color: var(--text-sub); overflow-wrap: anywhere; }
 /* Причина серой «Отвязать» переносится, а не режется многоточием: на телефоне её было не прочесть (QA мобильной 2026-11, М9). */
 .aa-row-why { white-space: normal; }
 .aa-row-note { font-size: 0.75rem; color: var(--text-sub); }
-.aa-row .ds-btn { flex-shrink: 0; }
+.aa-row .ds-btn { flex-shrink: 0; min-height: 44px; }
 .aa-row-wrap > .aa-row { padding-bottom: 12px; }
 .aa-email-why { margin: -4px 0 12px; font-size: 0.75rem; line-height: 1.5; color: var(--text-sub); }
 .aa-email-form { display: flex; flex-wrap: wrap; gap: 8px; padding-bottom: 12px; }
@@ -89,7 +92,7 @@ details[open] > .aa-summary .aa-summary-chev { transform: rotate(180deg); }
 .alc-code { display: block; min-height: 44px; margin: 10px 0; padding: 0; border: 0; background: none; cursor: pointer; font: 700 1.5rem/2.75rem ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: 2px; color: var(--text); }
 
 /* Низ: «Выйти» — ds-btn--secondary, «Выйти со всех устройств» — ds-link с тап-целью 44 */
-.aa-foot { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; border-top: 1px solid var(--panel-line); padding-top: 20px; }
+.aa-foot { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; padding-top: 20px; }
 
 @media (max-width: 767px), (pointer: coarse) and (max-height: 500px) {
   .aa-page { padding: 20px 16px 40px; gap: 22px; }

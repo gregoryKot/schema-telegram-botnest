@@ -5,7 +5,8 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import { drawInviteCard } from './inviteCard';
 import { canvasWithMockCtx, printedText } from './canvas.test-helpers';
-import { INK, needDataInk, paperHex } from '../cardKit';
+import { INK, needDataInk } from '../cardKit';
+import { TILE } from '../kit/paperFrame';
 
 afterEach(() => {
   vi.restoreAllMocks();
@@ -31,7 +32,7 @@ describe('drawInviteCard', () => {
     });
     expect(ctx.printed.map((p) => p.text)).toContain('AB12CD');
     expect(seen).toContain(INK.surface);
-    expect(seen).toContain(paperHex(28));
+    expect(seen).toContain(TILE);
     expect(ctx.setLineDash).not.toHaveBeenCalled();
   });
 
@@ -58,10 +59,10 @@ describe('drawInviteCard', () => {
     });
     for (const id of ['attachment', 'autonomy', 'expression', 'play', 'limits'])
       expect(seen).toContain(needDataInk(id));
-    expect(seen).toContain(paperHex(45));
+    expect(seen).toContain(TILE);
   });
 
-  it('от терапевта: лист неба, текста-эмодзи нет', () => {
+  it('от терапевта: нейтральная плитка, текста-эмодзи нет', () => {
     const { canvas, ctx } = canvasWithMockCtx();
     const seen = fills(ctx);
     drawInviteCard(canvas, {
@@ -69,7 +70,7 @@ describe('drawInviteCard', () => {
       title: 'Приглашение от терапевта',
       hint: 'Ссылка или код из сообщения',
     });
-    expect(seen).toContain(paperHex(240));
+    expect(seen).toContain(TILE);
     expect(printedText(ctx)).not.toMatch(/\p{Extended_Pictographic}/u);
     expect(ctx.ellipse).toHaveBeenCalled(); // облачка Talk
   });

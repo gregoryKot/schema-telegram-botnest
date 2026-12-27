@@ -138,13 +138,17 @@ describe('drawJourneyCard', () => {
     const fills: string[] = [];
     ctx.fill.mockImplementation(() => fills.push(ctx.fillStyle));
     vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(ctx);
+    const white = () => fills.filter((f) => f === INK.surface).length;
+    drawJourneyCard(document.createElement('canvas'), [], 0);
+    const mark = white(); // знак продукта в подвале тоже белый
+    fills.length = 0;
     drawJourneyCard(
       document.createElement('canvas'),
       [{ ...ROW, hue: 240, sign: 'cluster' }],
       1,
     );
     expect(fills).toContain(sunkHex(240));
-    expect(fills).not.toContain(INK.surface);
+    expect(white()).toBe(mark);
   });
 
   it('пустой путь — «пока нет ни одного шага», не падает', () => {

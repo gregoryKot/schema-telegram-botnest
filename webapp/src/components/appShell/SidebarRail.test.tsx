@@ -33,7 +33,7 @@ describe('боковое меню — свернуть и развернуть',
     renderSidebar();
     const toggle = screen.getByRole('button', { name: 'Свернуть меню' });
     const brand = toggle.closest('.sb-brand')!;
-    expect(brand.querySelector('svg[data-brand-mark="full"]')).toBeTruthy();
+    expect(brand.querySelector('svg[data-brand-mark="tile"]')).toBeTruthy();
     expect(brand.textContent).toBe('Всё по схеме'); // без буквы «В» прежнего квадрата
     expect(toggle.getAttribute('aria-expanded')).toBe('true');
     expect(aside().classList.contains('is-collapsed')).toBe(false);
@@ -47,7 +47,7 @@ describe('боковое меню — свернуть и развернуть',
     expect(screen.queryByText('Всё по схеме')).toBeNull();
     // Знак остаётся наверху полоски, над шевроном.
     const head = aside().querySelector('.sb-rail-head')!;
-    expect(head.firstElementChild!.querySelector('[data-brand-mark]')!.getAttribute('data-brand-mark')).toBe('full');
+    expect(head.firstElementChild!.querySelector('[data-brand-mark]')!.getAttribute('data-brand-mark')).toBe('tile');
     expect(head.lastElementChild!.getAttribute('aria-label')).toBe('Развернуть меню');
     expect(screen.queryByRole('button', { name: 'Выйти' })).toBeNull();
     const expand = screen.getByRole('button', { name: 'Развернуть меню' });

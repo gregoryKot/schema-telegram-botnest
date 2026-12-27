@@ -9,12 +9,9 @@
 /* Вкладки «Схемы / Режимы / Потребности» на 320–374: ширина по словам, а не поровну — «Потребности» целиком,
    без многоточия (ревью g5 r1; r3: на 341–345 порог 340 оставлял «Потребнос…»). */
 @media (max-width: 374px) { .cs-tabs .lt-strip--fill > .lt-tab { flex: 1 1 auto; padding-inline: 2px; } }
-/* 320–374: три действия встают в строку плотнее, а не «Библиотека» одна второй строкой. */
-@media (max-width: 374px) {
-  .cs-head-actions { gap: 8px 6px; }
-  .cs-head-actions .ds-btn.ds-btn--secondary { padding-inline: 14px; }
-}
-.ds-h1 i { font-style: italic; }
+/* «Библиотека» — ссылка, а не пилюля: пилюля над вкладками читалась как выбранная вкладка. */
+.cs-head-lib { font-weight: 600; text-decoration: none; }
+.ds-h1 i { font-style: normal; } /* у Geologica нет курсива — наклон был бы синтетическим */
 /* Пара «Выраженные + Тест» встаёт в две колонки, только когда обе помещаются (420 на карточку — поле ~856, на
    компьютере с открытым меню — окно ~1200); уже — в колонку, как на 900 (ревью g5 r2: на 1024–1199 карточки по 340
    рвали названия по слогам, а знак теста ложился на кнопку). */
@@ -33,9 +30,9 @@
 /* Продолжение серии домена (знак — у первой строки): штрих тоном домена по высоте строки, а не пустое гнездо. */
 .cs-bar-sign--run { align-self: stretch; justify-content: center; }
 .cs-bar-run { width: 2px; border-radius: 1px; background: oklch(0.58 0.12 var(--h) / .45); }
-.cs-bar-track { height: 8px; border-radius: var(--r-4); background: var(--paper-sunk); overflow: hidden; }
-.cs-bar-fill { display: block; height: 100%; border-radius: var(--r-4); }
-.cs-bar-val { text-align: right; font-weight: 700; font-size: 0.875rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.cs-bar-track { height: 8px; border-radius: var(--r-4); background: var(--line-input); overflow: hidden; }
+.cs-bar-fill { display: block; height: 100%; border-radius: var(--r-4); background: var(--accent); }
+.cs-bar-val { text-align: right; font-weight: 600; font-size: 0.9375rem; color: var(--text); font-variant-numeric: tabular-nums; white-space: nowrap; }
 /* 320 (поле карточки ~256): знак 32 и зазор 8 — «Самопожертвование» целиком рядом со знаком и баллом. */
 @container cs-expressed (max-width: 300px) {
   .cs-bar-name { gap: 8px; }
@@ -50,15 +47,15 @@
 
 /* Плитка теста YSQ (компьютер): бумага теста, подпись Literata, знак слоёв крупно справа внизу. Контейнер — обёртка
    .cs-test-box: так узкая раскладка правит и саму сетку плитки (align-content), а лист тянется на высоту ряда. */
-.cs-test-box { container: cs-test / inline-size; display: grid; min-width: 0; }
+.cs-test-box { container: cs-test / inline-size; display: grid; align-self: start; min-width: 0; }
 .cs-test { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 16px; padding: 24px 24px 22px 26px; border-radius: var(--r-16); box-sizing: border-box; }
 .cs-test-body { display: flex; flex-direction: column; gap: 12px; min-width: 0; align-self: stretch; }
-.ds-label.cs-test-label { color: var(--text-sub); }
-.cs-test-text { flex: 1; margin: 0; font-family: var(--serif); font-size: 1.5rem; line-height: 1.25; text-wrap: balance; }
+.ds-label.cs-test-label { font: 600 0.8125rem/1.3 var(--sans); letter-spacing: 0; color: var(--text-muted); }
+.cs-test-text { flex: 1; margin: 0; font-family: var(--serif); font-weight: 600; font-size: 1.5rem; line-height: 1.15; text-wrap: balance; }
 .cs-test-btn { align-self: flex-start; justify-self: start; }
 /* Под героем той же глины (или оттенка ближе 40°) — белый лист с тенью-слоем глины, как строка теста на
    телефоне и вход в тест справочника (ysqEntryLook): два глиняных листа подряд читались одним. */
-.cs-test--white { background: var(--surface); box-shadow: 0 0 0 1px var(--panel-line); }
+.cs-test--white { background: var(--field-bg); }
 .cs-test-art { display: flex; width: 132px; }
 .cs-test-art .scn-sign { width: 100%; }
 /* Узкая плитка (поле уже ~480: рядом со знаком 132 текст 24px шёл колонкой ~250px, «внутри» — одно в строке): знак 88 —
@@ -74,6 +71,11 @@
 /* Пустых «Выраженных» рядом нет (patternsHero.topPair) — плитка одна во весь ряд: текст не тянется в строку на 900. */
 .cs-test--solo .cs-test-text { max-width: 30ch; }
 
+/* «Все 20 схем» закрытой — плитка без линий; открытой плиток не добавляет: внутри свои серые. */
+.cs-allfold.ds-fold { border: 0; }
+.cs-allfold.ds-fold:has(> [aria-expanded="false"]) { border-radius: var(--r-20); background: var(--paper-tint); }
+.cs-allfold.ds-fold > .ds-fold-btn { min-height: 56px; padding: 16px 20px; }
+.cs-allfold.ds-fold > .ds-fold-body { border-top: 0; }
 .cs-block, .cs-map { display: flex; flex-direction: column; gap: 16px; }
 .cs-map { gap: 22px; }
 

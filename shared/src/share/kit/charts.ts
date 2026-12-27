@@ -1,7 +1,7 @@
 // Графика карточек на бумаге: плитки-показатели и полоски. Без градиентов и свечений —
 // сплошная бумага, паз тоном глубже листа (c.sunk), заливка — цветом данных.
 import { CARD_PAD, cardFont, serifFont } from './theme';
-import { panel, tracking, type Card } from './frame';
+import { panel, type Card } from './frame';
 import { INK, inkOf } from './ink';
 
 export interface StatTile {
@@ -25,13 +25,11 @@ export function drawStatTiles(c: Card, tiles: StatTile[], y: number): number {
 
   tiles.forEach((t, i) => {
     const x = CARD_PAD + i * (w + gap);
-    panel(c, x, y, w, STAT_TILE_H, 14);
+    panel(c, x, y, w, STAT_TILE_H, 16);
     ctx.textAlign = 'left';
-    ctx.font = cardFont(10, 'bold');
+    ctx.font = cardFont(12, 'bold');
     ctx.fillStyle = INK.sub;
-    tracking(ctx, 0.6);
-    ctx.fillText(t.label.toUpperCase(), x + 14, y + 23);
-    tracking(ctx, 0);
+    ctx.fillText(t.label, x + 14, y + 23);
     ctx.font = serifFont(26);
     ctx.fillStyle = t.color ? inkOf(t.color) : INK.text;
     ctx.fillText(t.value, x + 14, y + 54);

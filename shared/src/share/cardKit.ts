@@ -48,7 +48,6 @@ export {
   SHEET,
   sheetRect,
   paperHex,
-  layerHex,
   sunkHex,
   silhouetteHex,
   hueInkHex,

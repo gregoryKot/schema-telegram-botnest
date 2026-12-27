@@ -3,7 +3,7 @@
 import { useHistorySheet } from '../hooks/useHistorySheet';
 import { BottomSheetShell } from '../components/BottomSheetShell';
 import { glue } from '../../../shared/src/utils/typo';
-import type { SharePickSheetProps } from '../../../shared/src/share/ShareTwoOptions';
+import type { SharePickSheetProps } from '../../../shared/src/share/ShareTwoOptions'; import '../styles/share-pill.css';
 
 export function SharePickSheet({ title, options, onPick, onClose, zIndex = 300 }: SharePickSheetProps) {
   const goBack = useHistorySheet(onClose);
@@ -11,7 +11,7 @@ export function SharePickSheet({ title, options, onPick, onClose, zIndex = 300 }
     <BottomSheetShell goBack={goBack} zIndex={zIndex} label={title}>
       <h2 className="ds-h3">{title}</h2>
       {options.map((o) => (
-        <button key={o.id} type="button" className="ds-list-row ds-list-row--nav ds-list-row--hover ds-list-row--inset"
+        <button key={o.id} type="button" className="ds-list-row ds-list-row--nav ds-list-row--hover ds-list-row--inset share-pick-row"
           onClick={() => goBack(() => onPick(o.id))}>
           <span className="ds-list-body">
             <span className="ds-list-title">{o.label}</span>

@@ -6,14 +6,15 @@
   padding: calc(12px + var(--safe-top)) 16px 40px; background: var(--bg); color: var(--text); font-family: var(--sans);
 }
 .ip-top { width: 100%; max-width: 640px; margin: 0 auto 12px; }
+.ip-top .pb-mark--plate { padding: 0; background: none; }
 .pa-spread.ip-main { max-width: 640px; margin: 0 auto; }
 .ip-main > .pa-spread-main { gap: 14px; }
 .ip-hint { margin: 0; font-size: 0.8125rem; line-height: 1.6; color: var(--text-sub); }
 .ip-note { margin: 0; font-size: 0.875rem; line-height: 1.6; color: var(--text-sub); }
 .ds-btn.ip-cta { width: 100%; text-decoration: none; }
 
-/* Шаги установки — блок на бумаге под тонкой линией, без белого листа; номер — текстом акцента, без кружка. */
-.pp-paper.ib-card { padding: 18px 0 0; border-radius: 0; background: none; border-top: 1px solid var(--panel-line); }
+/* Шаги установки — серая плитка; номер — текстом акцента, без кружка. */
+.pp-paper.ib-card { padding: 22px; border-radius: var(--r-24); background: var(--paper-tint); }
 .ib-title { margin: 0; font-size: 1rem; font-weight: 700; color: var(--text); }
 .ib-meta { margin: 2px 0 0; font-size: 0.875rem; color: var(--text-sub); }
 .ib-steps { list-style: none; counter-reset: ib; margin: 14px 0 0; padding: 0; display: grid; gap: 12px; }
@@ -36,3 +37,4 @@
   /* Разворот по центру оставшейся высоты (ревью b28), безопасно — высокие шаги прокручиваются с верха. */
   .pa-spread.ip-main { margin-block: auto; }
 }
+body .ip-main .pp-paper { background: var(--paper-tint); box-shadow: none; }

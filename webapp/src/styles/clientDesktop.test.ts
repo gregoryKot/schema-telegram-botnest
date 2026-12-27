@@ -83,11 +83,11 @@ describe('карточка записи «Записей»: раскладка �
     const narrow = scoped.filter((r) => /max-width/.test(r.media) && r.selectors.includes('.cd-entry-body'));
     expect(narrow.map((r) => r.body).join(';')).toMatch(/display:\s*contents/);
   });
-  it('корешок — ::before на всю высоту, карточка режет его скруглением; inset-тени нет', () => {
+  it('боковых полос нет: карточка — плитка --field-bg без ::before и inset-тени', () => {
     const own = css.filter((r) => r.media === '' && r.selectors.some((x) => x.startsWith('.cd-entry'))).map((r) => r.body).join(';');
-    expect(own).not.toMatch(/inset\s+\d+px\s+0\s+0/);
-    expect(css.find((r) => r.selectors.includes('.cd-entry::before'))?.body).toMatch(/inset-block:\s*0/);
-    expect(css.find((r) => r.media === '' && r.selectors.includes('.cd-entry'))?.body).toMatch(/overflow:\s*clip/);
+    expect(own).not.toMatch(/inset\s+\d+px\s+0\s+0|border-(left|inline-start)/);
+    expect(css.some((r) => r.selectors.includes('.cd-entry::before'))).toBe(false);
+    expect(css.find((r) => r.media === '' && r.selectors.includes('.cd-entry'))?.body).toContain('background: var(--field-bg)');
   });
 });
 

@@ -40,7 +40,7 @@ export function SchemaHints({
         </div>
       ))}
       {onOpenSchemas && (
-        <button type="button" className="ds-card ds-card--row ds-card--nav ds-card--hover" onClick={onOpenSchemas}>
+        <button type="button" className="ds-card ds-card--row ds-card--nav ds-card--hover ds-card--tile" onClick={onOpenSchemas}>
           <span className="pp-row-art"><Layers size="row" /></span><span className="ds-list-body"><span className="ds-list-title">Подробнее о схемах</span><span className="ds-list-sub">Что они значат и как с ними работать</span></span>
           <span className="ds-chev" aria-hidden="true" />
         </button>

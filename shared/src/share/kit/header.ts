@@ -1,12 +1,12 @@
 // Шапка share-карточки на бумаге: эйбрау чернилами оттенка листа, заголовок Literata (до двух
 // строк), подпись с переносом и многоточием, знак сущности справа. Высоту шапки карточка
 // считает до beginCard (`headerLines(ctx, opts).height`) — тем же расчётом, что рисует header.
-import { CARD_PAD, CARD_W, cardFont, serifFont } from './theme';
+import { CARD_PAD, CARD_W, SANS, SERIF, cardFont } from './theme';
 import { clampLines, wrapLines } from './text';
 import { INK } from './ink';
 import { SHEET } from './paperFrame';
 import { canvasSign } from './signs';
-import { sign, tracking, type Card } from './frame';
+import { sign, type Card } from './frame';
 import { glueSpaces } from '../../utils/typo';
 
 export interface HeaderOpts {
@@ -20,8 +20,9 @@ export interface HeaderOpts {
   sign?: string;
 }
 
+const titleFont = `600 28px ${SERIF}`;
 const TITLE_Y = 84;
-const TITLE_LH = 31;
+const TITLE_LH = 32;
 const SUB_GAP = 25;
 const SUB_LH = 19;
 const HEAD_GAP = 26;
@@ -59,7 +60,7 @@ export function headerLines(ctx: CanvasRenderingContext2D, o: HeaderOpts) {
   const maxW =
     textWidth({ W: CARD_W }, o) + (o.sign && canvasSign(o.sign) ? 1 : 0);
   const measure = (s: string) => ctx.measureText(s).width;
-  ctx.font = serifFont(26);
+  ctx.font = titleFont;
   // Короткий предлог не висит в конце строки заголовка («Приглашение от / терапевта»).
   const title = clampLines(wrapLines(measure, glueSpaces(o.title), maxW), 2);
   ctx.font = cardFont(13.5);
@@ -100,22 +101,16 @@ export function header(c: Card, o: HeaderOpts, pre?: HeaderLines): number {
       HEADER_SIGN_W,
     );
   if (o.eyebrow) {
-    ctx.font = cardFont(10.5, 'bold');
-    ctx.fillStyle = c.accent;
-    tracking(ctx, 1.1);
+    ctx.font = `600 13px ${SANS}`;
+    ctx.fillStyle = INK.muted;
     const [eyebrow] = clampLines(
-      wrapLines(
-        (s) => ctx.measureText(s).width,
-        o.eyebrow.toUpperCase(),
-        textWidth(c, o),
-      ),
+      wrapLines((s) => ctx.measureText(s).width, o.eyebrow, textWidth(c, o)),
       1,
     );
     ctx.fillText(eyebrow ?? '', CARD_PAD, 52);
-    tracking(ctx, 0);
   }
   let y = TITLE_Y;
-  ctx.font = serifFont(26);
+  ctx.font = titleFont;
   ctx.fillStyle = INK.text;
   for (const line of title) {
     ctx.fillText(line, CARD_PAD, y);

@@ -89,25 +89,26 @@ describe('cabinet.css: примитивы листов (#906)', () => {
     expect(decls(phone, '.ds-sheet-head')).toContain('padding: 0 16px');
   });
 
-  it('.ds-back — ссылка --fs-small/600 цветом --accent, тап-цель 44, без рамки и фона', () => {
+  it('.ds-back — тихая ссылка --fs-small/500, тап-цель 44, без рамки и фона', () => {
     const d = decls(css, '.ds-back');
     expect(d).toContain('min-height: 44px');
-    expect(d).toContain('font: 600 var(--fs-small) var(--sans)');
-    expect(d).toContain('color: var(--accent)');
+    expect(d).toContain('font: 500 var(--fs-small) var(--sans)');
+    expect(d).toContain('color: var(--text-muted)');
     expect(d).toContain('border: none');
     expect(d).toContain('background: none');
-    expect(decls(css, '.ds-back:hover')).toContain('color: var(--accent-hi)');
+    expect(decls(css, '.ds-back:hover')).toContain('color: var(--text)');
   });
 
-  it('.ds-btn--lg — полноширинное главное действие листа: h48 r12, 15px', () => {
+  it('.ds-btn--lg — полноширинное главное действие листа: h52, 16px, пилюля от .ds-btn', () => {
     const d = decls(css, '.ds-btn--lg');
-    expect(d).toContain('min-height: 48px');
+    expect(d).toContain('min-height: 52px');
     expect(d).toContain('height: auto'); // базовый .ds-btn задаёт height: 44px
     expect(d).toContain('width: 100%');
     expect(decls(phone, '.ds-btn--lg')).toContain('width: 100%'); // во всю колонку — только на телефоне
     expect(decls(top, '.ds-btn--lg')).not.toContain('width');
-    expect(d).toContain('border-radius: var(--r-12)');
-    expect(d).toContain('font-size: 15px');
+    expect(d).not.toContain('border-radius');
+    expect(decls(css, '.ds-btn')).toContain('border-radius: var(--r-pill)');
+    expect(d).toContain('font-size: 16px');
   });
 
   it('строка-переход: заголовок 14/600, подпись = ds-sub, знак перехода — «→», не шеврон «›»', () => {
@@ -154,9 +155,10 @@ describe('cabinet.css: примитивы листов (#906)', () => {
     expect(decls(css, '.ds-fold-body')).toContain('border-top: 1px solid var(--paper-sunk)');
   });
 
-  it('.ds-label — капитель весом 600 (eyebrow 600–700 по REDESIGN_2026-10)', () => {
+  it('.ds-label — подзаголовок заголовочным шрифтом весом 600, без капса', () => {
     const d = decls(css, '.ds-label');
-    expect(d).toContain('text-transform: uppercase');
+    expect(d).toContain('font-family: var(--serif)');
+    expect(d).not.toContain('text-transform');
     expect(d).toContain('font-weight: 600');
   });
 
@@ -205,11 +207,11 @@ describe('cabinet.css: поправки координатора волны 1 (#
     expect(decls(top, '.ds-sheet-head > .ds-back:first-child')).toContain('margin-left: 0');
     expect(decls(top, '.ds-sheet-head > :last-child')).toContain('margin-left: auto');
   });
-  it('.ds-avatar — буква serif в тонком кольце --line-strong, без заливки (#1674, В5)', () => {
+  it('.ds-avatar — буква в тонком кольце --line-strong на тихой заливке', () => {
     const av = decls(top, '.ds-avatar');
-    expect(av).toContain('background: transparent');
+    expect(av).toContain('background: var(--surface-3)');
     expect(av).toContain('box-shadow: inset 0 0 0 1px var(--line-strong)');
-    expect(av).toContain('font-family: var(--serif)');
+    expect(av).toContain('font-family: var(--sans)');
     expect(av).not.toMatch(/oklch|--h\b|#fff/i);
     // Модификаторы заливки и тона ушли: один вид у всех аватаров.
     expect(css).not.toMatch(/\.ds-avatar(--|\.tone-)/);
@@ -254,11 +256,11 @@ describe('cabinet.css: примитивы волны 2 (#906)', () => {
     expect(decls(tap, '.ds-textarea')).toContain('font-size: 16px');
     expect(decls(top, '.ds-textarea')).toContain('resize: none');
   });
-  it('чип-переключатель: 36 → 44, выбранный — tint по --h без tone-fill', () => {
+  it('чип-переключатель: 36 → 44, выбранный — лаванда без tone-fill', () => {
     expect(decls(top, '.ds-chip--toggle')).toContain('min-height: 36px');
     expect(decls(tap, '.ds-chip--toggle')).toContain('min-height: 44px');
     const on = decls(top, '.ds-chip--toggle.is-on');
-    expect(on).toMatch(/oklch\([^)]*var\(--h(, \d+)?\)\)/);
+    expect(on).toContain('background: var(--accent-soft)');
     expect(on).not.toContain('tone-fill');
   });
   it('строка-переход и шеврон', () => {
@@ -378,34 +380,47 @@ const glyphContentIn = (src: string) => [...src.replace(/\/\*[\s\S]*?\*\//g, '')
 const hasFlush = (src: string) => src.includes('ds-card--flush');
 const hasLeaf = (src: string) => /\bpp-leaf\b/.test(src);
 
-// Поле ввода — строка на бумаге с линией снизу, а не белая коробка или капсула (#1619, п.4).
-describe('поля ввода: линия снизу, без коробки', () => {
+// Поле ввода — тихая плитка без линии.
+describe('поля ввода: тихая плитка', () => {
   const dir = __dirname;
-  const sheets = [join(dir, '..', 'index.css'), ...readdirSync(dir).filter((f) => f.endsWith('.css')).map((f) => join(dir, f))]
-    .map((p) => toPx(readFileSync(p, 'utf8')).replace(/\/\*[\s\S]*?\*\//g, ''));
-  const rules = sheets.flatMap((src) => [...src.matchAll(/([^{}]+)\{([^{}]*)\}/g)])
-    .filter((m) => /\.ds-(input|textarea)\b/.test(m[1]));
+  const fieldRules = [join(dir, '..', 'index.css'), ...readdirSync(dir).filter((f) => f.endsWith('.css')).map((f) => join(dir, f))]
+    .flatMap((p) => [...toPx(readFileSync(p, 'utf8')).replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/([^{}]+)\{([^{}]*)\}/g)])
+    .map((m) => ({ sel: m[1].trim(), body: m[2] }))
+    .filter((r) => /\.ds-(input|textarea)\b/.test(r.sel));
+  /** Поле на подложке того же --field-bg: своя заливка, иначе плитки не видно. */
+  const OWN_FILL: Record<string, string> = {
+    '.sw-item .ds-input, .sw-item .ds-textarea': 'var(--surface)', // белые поля в мягкой карточке «Что делали»
+    '.st-form--become :is(.ds-input, .ds-textarea)': 'oklch(0.965 0.012 var(--h))', // светлая на цветном листе настроек
+  };
+  const values = (body: string, prop: RegExp) => [...body.matchAll(new RegExp(`(?:^|;)\\s*(?:${prop.source})\\s*:\\s*([^;]+)`, 'g'))].map((m) => m[1].trim());
+  const ownField = (rules: { sel: string; body: string }[]) => rules.filter(({ sel, body }) =>
+    values(body, /background(?:-color)?/).some((v) => !['var(--field-bg)', 'none', 'transparent', OWN_FILL[sel]].includes(v))
+    || values(body, /border-radius/).some((v) => !/^(0|var\(--r-[a-z0-9-]+\))$/.test(v))).map((r) => r.sel);
 
-  it('у правил .ds-input/.ds-textarea нет скругления больше 4px и белой заливки', () => {
-    expect(rules.length).toBeGreaterThan(10);
-    const bad = rules.filter((m) => {
-      const r = m[2].match(/border-radius:\s*(\d+)px/);
-      return (r && Number(r[1]) > 4) || /background(-color)?:\s*(var\(--surface\)|#fff|white)/i.test(m[2]);
-    }).map((m) => m[1].trim());
-    expect(bad).toEqual([]);
+  it('чужой css не заводит своё поле: заливка — --field-bg, скругление — токен', () => {
+    expect(fieldRules.length).toBeGreaterThan(10);
+    expect(ownField(fieldRules)).toEqual([]);
   });
-  it('база: прозрачная, линия --panel-line снизу, фокус — акцент, с клавиатуры видна', () => {
+  it('сверка ловит белую заливку и своё скругление; список исключений без устаревших записей', () => {
+    expect(ownField([{ sel: '.x .ds-input', body: 'background: var(--surface)' }])).toEqual(['.x .ds-input']);
+    expect(ownField([{ sel: '.x .ds-textarea', body: 'border-radius: 12px' }])).toEqual(['.x .ds-textarea']);
+    expect(ownField([{ sel: '.ds-input', body: 'background: var(--field-bg); border-radius: var(--r-20)' }])).toEqual([]);
+    const live = fieldRules.filter((r) => values(r.body, /background(?:-color)?/).includes(OWN_FILL[r.sel])).map((r) => r.sel);
+    expect(live.sort()).toEqual(Object.keys(OWN_FILL).sort());
+  });
+  it('база: плитка --field-bg со скруглением 20 без линии, фокус — акцент, с клавиатуры видна', () => {
     const base = decls(top, '.ds-input');
-    expect(base).toContain('background: none');
-    expect(base).toContain('border-bottom: 1px solid var(--panel-line)');
+    expect(base).toContain('background: var(--field-bg)');
+    expect(base).toContain('border-radius: var(--r-20)');
+    expect(base).not.toContain('border-bottom');
     expect(decls(top, '.ds-input:focus')).toContain('border-color: var(--accent)');
     expect(decls(top, '.ds-input:focus-visible')).toContain('var(--accent)');
     expect(decls(top, '.ds-textarea')).toMatch(/min-height/);
   });
 });
 
-// Кнопки без коробки (#1674, К1/К3): текстовая — подпись над линией, иконочная — знак без кольца.
-describe('кнопки --secondary и --icon: без рамки и фона', () => {
+// Кнопки без рамки: вторая — лавандовая пилюля, иконочная — знак на тихой заливке.
+describe('кнопки --secondary и --icon: без рамки и коробки', () => {
   const dir = __dirname;
   const sheets = [join(dir, '..', 'index.css'), ...readdirSync(dir).filter((f) => f.endsWith('.css')).map((f) => join(dir, f))]
     .map((p) => toPx(readFileSync(p, 'utf8')).replace(/\/\*[\s\S]*?\*\//g, ''));
@@ -426,13 +441,13 @@ describe('кнопки --secondary и --icon: без рамки и фона', ()
     expect(boxy('background: transparent; text-decoration: underline 1px var(--line-strong)')).toBe(false);
     expect(boxy('border: none; border-radius: var(--r-8)')).toBe(false);
   });
-  it('база: фон прозрачный, своей рамки нет; у текстовой — линия под подписью', () => {
+  it('база: своей рамки нет; текстовая — лавандовая пилюля без подчёркивания, иконочная — на тихой заливке', () => {
     for (const sel of ['.ds-btn--secondary', '.ds-btn--icon']) {
-      const d = decls(top, sel);
-      expect(d, sel).toContain('background: transparent');
-      expect(d, sel).not.toMatch(/(^|;)\s*border(-(top|right|bottom|left|width|style))?:/);
+      expect(decls(top, sel), sel).not.toMatch(/(^|;)\s*border(-(top|right|bottom|left|width|style))?:/);
     }
-    expect(decls(top, '.ds-btn--secondary')).toMatch(/text-decoration: underline 1px var\(--line-strong\)/);
+    expect(decls(top, '.ds-btn--secondary')).toContain('background: var(--accent-soft)');
+    expect(decls(top, '.ds-btn--icon')).toContain('background: var(--surface-3)');
+    expect(decls(top, '.ds-btn--secondary')).not.toContain('underline');
   });
   it('ни одно правило сайта не возвращает им коробку', () => {
     expect(rules.length).toBeGreaterThan(5);

@@ -1,23 +1,12 @@
 // Оболочка входа (docs/archive/APP_2026-11.md, b26): лист-герой оттенка экрана и форма. На
-// ≥1024 — разворот: герой слева во всю высоту, стык — вертикальный срез бумаги ножницами
-// (authCut.ts, без размытия); уже — компактный герой сверху (знак продукта, слоган, картинка
-// справа), срез снизу, форма под ним. Один каркас на вход (LoginPage: персик и SceneEntry) и
+// ≥1024 — разворот: плитка героя слева во всю высоту; уже — компактный герой сверху (знак
+// продукта, слоган, картинка справа), форма под ним. Один каркас на вход (LoginPage: персик и SceneEntry) и
 // 2FA (небо и знак Limits). Страница живёт вне AppShell: корень сам красит экран (light-lock)
 // и занимает всю ширину #root (flex-ряд, pageRoots.test.ts).
 import type { ReactNode } from 'react';
 import { ProductBrand } from '../../components/paper/ProductBrand';
 import { hueStyle } from '../../lib/tone';
-import { cutPath, cutViewBox } from './authCut';
 import '../../styles/auth-login.css';
-
-function AuthCut({ side }: { side: 'right' | 'bottom' }) {
-  return (
-    <svg className={`al-cut al-cut--${side}`} viewBox={cutViewBox(side)} preserveAspectRatio="none" aria-hidden="true" focusable="false">
-      <path className="al-cut-under" d={cutPath('under', side)} />
-      <path className="al-cut-top" d={cutPath('top', side)} />
-    </svg>
-  );
-}
 
 export function AuthShell({ hue, art, pitch, className, children }: {
   /** Бумага героя: вход — персик 45, 2FA — небо 240. */
@@ -35,8 +24,6 @@ export function AuthShell({ hue, art, pitch, className, children }: {
         <ProductBrand className="al-brand" />
         <div className="al-hero-art" aria-hidden="true">{art}</div>
         {pitch && <div className="al-pitch">{pitch}</div>}
-        <AuthCut side="right" />
-        <AuthCut side="bottom" />
       </aside>
       <main className="al-side">
         <div className="al-form">{children}</div>
