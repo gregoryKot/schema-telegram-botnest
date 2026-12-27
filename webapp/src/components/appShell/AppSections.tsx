@@ -15,7 +15,7 @@ import type { TherapyClientSummary } from '../../api';
 import { leaveClientTarget, openClientRoute, type Section } from './navigation';
 import type { useOverlays } from './useOverlays';
 import { screenShareAllows, useScreenShare } from './screenShareMode';
-import { ScreenShareStub } from './ScreenShareHidden';
+import { ScreenShareStub } from './ScreenShareStub';
 const TodaySection    = lazy(() => import('../../sections/TodaySection').then(m => ({ default: m.TodaySection })));
 const MoreSection    = lazy(() => import('../../sections/MoreSection').then(m => ({ default: m.MoreSection })));
 const DiarySection    = lazy(() => import('../../sections/DiarySection').then(m => ({ default: m.DiarySection })));

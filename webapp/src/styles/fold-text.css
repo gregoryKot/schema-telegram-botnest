@@ -1,0 +1,5 @@
+/* Свёрнутый длинный текст (FoldText): видно начало, низ растворяется — понятно, что текст идёт дальше. */
+.ft { display: block; }
+.ft--closed { max-height: 8.5em; overflow: hidden; -webkit-mask-image: linear-gradient(#000 60%, transparent); mask-image: linear-gradient(#000 60%, transparent); }
+.ft--fits { -webkit-mask-image: none; mask-image: none; }
+.ft-more { display: inline-flex; align-items: center; min-height: 44px; font-family: var(--sans); font-size: var(--fs-small); }
