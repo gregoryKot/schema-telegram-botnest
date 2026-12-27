@@ -2,7 +2,11 @@
 // Память о разобранном start_param хоста (#758): перезагрузка вебвью Telegram
 // отдаёт тот же параметр, и согласие на пару открывалось второй раз.
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { freshHostParam, HANDLED_HOST_PARAM_KEY } from './handledHostParam';
+import {
+  freshHostParam,
+  HANDLED_HOST_PARAM_KEY,
+  peekHostParam,
+} from './handledHostParam';
 
 beforeEach(() => sessionStorage.clear());
 afterEach(() => vi.restoreAllMocks());
@@ -17,6 +21,12 @@ describe('freshHostParam', () => {
   it('другой параметр — снова свежий', () => {
     freshHostParam('pair_AB12');
     expect(freshHostParam('therapy_XY')).toBe('therapy_XY');
+  });
+
+  it('peek отдаёт неразобранный и разобранным его не помечает', () => {
+    expect(peekHostParam('pair_AB12')).toBe('pair_AB12');
+    expect(freshHostParam('pair_AB12')).toBe('pair_AB12');
+    expect(peekHostParam('pair_AB12')).toBeNull();
   });
 
   it('параметра нет — null, память не трогается', () => {
