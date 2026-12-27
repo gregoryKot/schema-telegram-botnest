@@ -49,6 +49,7 @@ beforeEach(() => {
 
 afterEach(() => {
   cleanup();
+  localStorage.clear();
 });
 
 describeCrisisField('webapp/src/components/exercises/cardFlow/CardQuestions.tsx', {
