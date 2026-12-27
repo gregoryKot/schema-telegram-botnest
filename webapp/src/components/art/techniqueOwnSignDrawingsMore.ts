@@ -1,5 +1,5 @@
 import type { ReactElement } from 'react';
-import type { TechniqueOwnSignMore } from '../../../../shared/src/theme/techniqueSignKeysMore';
+import type { TechniqueOwnSignMore } from '../../../../shared/src/theme/techniqueSignKeys';
 import type { ArtProps } from './paper';
 import { BalanceGrid, SchemaPair } from './TechniqueSignsSimpsonNotes';
 import { PhaseSteps, GroupRing } from './TechniqueSignsSimpsonD';
