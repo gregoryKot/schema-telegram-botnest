@@ -79,6 +79,23 @@ describe('FullConcept: объяснения', () => {
     expect(screen.queryByText(FC_HELP.reason.why)).toBeNull();
   });
 
+  it('длинный пример: в колонке первые поля и «дальше» по тапу, под вопросом — сразу целиком', async () => {
+    const last = FC_EXAMPLE.cycle.lines[FC_EXAMPLE.cycle.lines.length - 1][1];
+    wide();
+    const toc = await open();
+    fireEvent.click(within(toc).getByRole('button', { name: /Как это повторяется/ }));
+    expect(screen.getByText(FC_EXAMPLE.cycle.lines[0][1])).toBeTruthy();
+    expect(screen.queryByText(last)).toBeNull();
+    click('Пример дальше ▾');
+    expect(screen.getByText(last)).toBeTruthy();
+    cleanup();
+    Reflect.deleteProperty(window, 'matchMedia');
+    fireEvent.click(within(await open()).getByRole('button', { name: /Как это повторяется/ }));
+    click('Зачем и пример');
+    click('Показать пример ▾');
+    expect(screen.getByText(last)).toBeTruthy();
+  });
+
   it('зачем глава — в оглавлении у открытой главы; длинный список «как отвечать» раскрывается по тапу', async () => {
     const toc = await open();
     fireEvent.click(within(toc).getByRole('button', { name: /Как это повторяется/ }));
@@ -118,7 +135,7 @@ describe('FullConcept: объяснения', () => {
 
   it('после просмотра примера в записи, «Всём случае» и тексте — только своё', async () => {
     await open();
-    click('Пример (вымышленный) →');
+    click('Пример заполнения →');
     click('‹ К главам');
     fireEvent.click(within(screen.getByRole('navigation', { name: 'Главы' })).getByRole('button', { name: /Человек и запрос/ }));
     click('Зачем и пример');

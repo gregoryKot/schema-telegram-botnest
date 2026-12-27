@@ -19,9 +19,11 @@ export function FcAside({ questions, doc, currentChapter, onOpen, onCase, onExam
       <FcToc chapters={FC_SCREEN_CHAPTERS} questions={questions} doc={doc} currentChapter={currentChapter} onOpen={onOpen} />
       <div className="fc-aside-links">
         <button type="button" className="ds-link fc-to-case" onClick={onCase}>Весь случай целиком →</button>
-        <button type="button" className="ds-link fc-to-case" onClick={onExample}>Пример (вымышленный) →</button>
+        <button type="button" className="ds-link fc-to-case" onClick={onExample}>Пример заполнения →</button>
       </div>
-      <button type="button" className="ds-btn ds-btn--primary fc-resume" onClick={onResume}>Продолжить</button>
+      <div className="fc-resume">
+        <button type="button" className="ds-btn ds-btn--primary" onClick={onResume}>Продолжить</button>
+      </div>
     </div>
   );
 }
