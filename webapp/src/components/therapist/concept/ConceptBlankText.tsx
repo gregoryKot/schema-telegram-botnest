@@ -4,6 +4,7 @@ import type { ConceptTextField } from '../../../../../shared/src/therapy/clientS
 import { CONCEPT_FIELDS } from '../clientSheetHelpers';
 import type { ClientDetail } from '../clientSheetTypes';
 import { ConceptArea } from './ConceptArea';
+import { ConceptBlankLines } from './ConceptBlankLines';
 import { textLines } from './conceptBlankModel';
 import type { ConceptValues } from './conceptSections';
 
@@ -35,11 +36,5 @@ export function ConceptBlankText({ detail, field, title, big = false, add, toLin
   if (lines.length === 0) {
     return <button type="button" className="ds-link tcp-add" aria-label={`Добавить: ${title}`} onClick={() => setEditing(true)}>{add}</button>;
   }
-  return (
-    <button type="button" className="tcp-blank-tap" aria-label={`Изменить: ${title}`} onClick={() => setEditing(true)}>
-      {big
-        ? <span className="tcp-blank-big">{lines.join('\n')}</span>
-        : lines.map((l, i) => <span key={i} className="tcp-blank-line">{l}</span>)}
-    </button>
-  );
+  return <ConceptBlankLines lines={lines} length={value.length} title={title} big={big} onEdit={() => setEditing(true)} />;
 }

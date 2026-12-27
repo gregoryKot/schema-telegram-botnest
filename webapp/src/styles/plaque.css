@@ -25,7 +25,7 @@ html:has(.plaque), .plaque, body:has(.plaque) .cookie-banner-wrap {
   --sans: var(--font-sans);
   --serif: 'Unbounded', system-ui, sans-serif; --font-serif: var(--serif);
   --ta-resize: none; --label-size: 1.125rem; --label-weight: 400; --label-spacing: 0; --label-transform: none;
-  --r-2: 0; --r-4: 0; --r-6: 0; --r-8: 0; --r-10: 0; --r-12: 0; --r-14: 0; --r-16: 0; --r-20: 0; --r-pill: 0;
+  --r-2: 0; --r-4: 0; --r-6: 0; --r-8: 0; --r-10: 0; --r-12: 0; --r-14: 0; --r-16: 0; --r-20: 0; --r-24: 0; --r-28: 0; --r-pill: 0;
   /* Широкий экран: содержимое не шире 1200 по центру, фон — на всю ширину и высоту окна, футер прижат к низу. */
   box-sizing: border-box; padding: 0 max(5%, calc((100% - 1200px) / 2));
   display: flex; flex-direction: column; min-height: 100dvh;
@@ -37,6 +37,28 @@ html[data-theme="dark"]:has(.plaque), html[data-theme="dark"] .plaque, html[data
   --pq-pink: color-mix(in srgb, var(--pq-red) 55%, transparent);
   --accent-red: #ff7a66;
 }
+/* Визитка не берёт палитру и кегли приложения: прежние значения корня там, где .plaque их не задаёт своими. */
+html:has(.plaque):not([data-theme='dark']) {
+  --bg: #f6f2eb; --bg-rail: #efebe1; --bg-elev: #fffdf9; --surface: #fffdf9;
+  --surface-2: rgba(28,25,20,0.035); --surface-3: rgba(28,25,20,0.06);
+  --line: #e6dfd3; --line-strong: #d6cdbf; --line-input: #e0d8cb; --line-hover: #c9bba7;
+  --fg-rgb: 28, 25, 20; --text: #1f1b17; --text-sub: #4a433b; --text-muted: #6b6258; --text-faint: #716759; --text-ghost: #a49b8e;
+  --accent: #8a3a2b; --accent-rgb: 138, 58, 43; --accent-soft: rgba(138,58,43,0.10); --accent-line: rgba(138,58,43,0.24);
+  --accent-hi: #5e2418; --accent-on-light: #8a3a2b; --accent-hot: #c8553d; --c-rose-strong: #ad4545;
+  --panel: #ebe5d9; --panel-2: #e2dbcc; --panel-3: #d9d0bf; --panel-line: #d3c9b8; --paper-sunk: #ede7dd; --paper-tint: #f1ece3;
+  --on-panel: #1f1b17; --on-panel-sub: #4a433b; --on-panel-faint: #5c544c; --on-panel-danger: #9a3626;
+  --shadow-1: 0 0.5px 0 rgba(28,25,22,0.04), 0 1px 2px rgba(28,25,22,0.03);
+  --shadow-2: 0 2px 8px rgba(28,25,22,0.08), 0 0 0 1px rgba(28,25,22,0.04);
+}
+html:has(.plaque) body { letter-spacing: -0.005em; }
+.plaque .ds-h1 { font-weight: 400; letter-spacing: normal; line-height: 1.05; }
+.plaque .ds-label {
+  font-family: inherit; font-size: var(--fs-caption); line-height: inherit; letter-spacing: .08em; text-transform: uppercase;
+  color: var(--text-faint);
+}
+.plaque .ds-back { font-weight: 600; color: var(--accent); }
+.plaque .ds-btn--icon { background: transparent; }
+
 /* Окно бывает выше .plaque (100vh у #root больше видимой высоты в браузере с нижней панелью): под страницей — та же бумага,
    лишней прокрутки нет. !important — фон <html> тема ставит инлайном (utils/theme.ts). */
 html:has(.plaque) { background: var(--pq-paper) !important; }

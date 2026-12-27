@@ -23,6 +23,7 @@ describe('ScreenShareHidden', () => {
     render(<ScreenShareHidden stub><p>Анна</p></ScreenShareHidden>);
     expect(screen.queryByText('Анна')).toBeNull();
     expect(screen.getByText('Скрыто: показ экрана')).toBeTruthy();
+    expect(screen.getByText(/сначала открой её, потом включи показ/)).toBeTruthy(); // не тупик: сказано, как показать карточку
     fireEvent.click(screen.getByRole('button', { name: 'Выключить показ экрана' }));
     expect(readScreenShare()).toBe(false);
     expect(screen.getByText('Анна')).toBeTruthy();

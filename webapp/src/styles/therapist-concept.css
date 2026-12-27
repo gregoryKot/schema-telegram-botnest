@@ -50,7 +50,7 @@
 .tcp-brief-card .cg-caption { font-size: var(--fs-small); }
 .tcp-brief-modes { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 16px; }
 /* Режим — та же черта оттенка группы, что у домена схем. */
-.tcp-brief-mode { display: flex; flex-direction: column; gap: 3px; padding: 1px 0 1px 14px; border-left: 3px solid var(--panel-line); font-size: var(--fs-body); line-height: 1.45; }
+.tcp-brief-mode { display: flex; flex-direction: column; gap: 3px; padding: 1px 0 1px 14px; border-left: 3px solid var(--panel-line); font-size: var(--fs-body); line-height: 1.45; min-width: 0; overflow-wrap: anywhere; }
 .tcp-brief-mode-head > b { margin-right: 8px; }
 .tcp-brief-mode-text { color: var(--text-sub); }
 .tcp-brief-mode .ds-sub { font-size: var(--fs-small); color: var(--text-sub); }
@@ -154,8 +154,8 @@ button.tcp-blank-need { width: 100%; min-height: 44px; border-left: 0; border-ri
 /* ── Пустое — ряд кнопок, заполненное — колонками ── */
 .tcp-blank .tcp-picker { scroll-margin: 88px; }
 .tcp-blank-adds { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 24px; }
-.tcp-col .tcp-head-actions { margin-left: 0; }
-.tcp-col .tcp-status-line { justify-content: flex-start; }
+.tcp-col .tcp-head-actions { margin-left: 0; flex-shrink: 0; }
+.tcp-col .tcp-status-line { justify-content: flex-start; flex-wrap: nowrap; } /* с длинным именем «⋯» не падает отдельной строкой */
 /* Зона нажатия 44 — полями кнопки, отрицательные внешние поля держат высоту заголовка. */
 .tcp-blank-h > .tcp-blank-act { align-self: center; min-height: 44px; padding: 0 8px; margin: -12px -8px -12px -2px; }
 .tcp-blank--case > .tcp-blank-col:empty { display: none; }
@@ -164,7 +164,7 @@ button.tcp-blank-need { width: 100%; min-height: 44px; border-left: 0; border-ri
 .tcp-blank--case .tcp-blank-sch { padding: 7px 0; }
 .tcp-blank--case .tcp-blank-sch:first-of-type { padding-top: 0; }
 .tcp-blank--case .tcp-blank-h { min-height: 37px; box-sizing: border-box; }
-.tcp-blank--case .tcp-kg-m em { white-space: nowrap; }
+.tcp-blank--case .tcp-kg-m em { overflow-wrap: anywhere; }
 .tcp-blank-adds > .ds-chip.ds-chip--toggle { min-height: 40px; padding: 0 14px 0 8px; gap: 8px; border-color: transparent; background: color-mix(in srgb, var(--paper-sunk) 55%, transparent); font-size: var(--fs-small); }
 .tcp-blank-adds .pp-art { width: 24px; height: auto; }
 @media (hover: hover) and (pointer: fine) { .tcp-blank-adds > .ds-chip.ds-chip--toggle:hover { background: var(--paper-sunk); } }
@@ -186,3 +186,9 @@ button.tcp-blank-need { width: 100%; min-height: 44px; border-left: 0; border-ri
   .tcp-blank--case > .tcp-blank-col, .tcp-blank--case > .tcp-blank-col:last-child { grid-column: auto; grid-row: auto; }
 }
 @media (hover: hover) and (pointer: fine) { .tcp-blank--case .tcp-kg-modes { gap: 10px; } .tcp-blank--case .tcp-kg-m { min-height: 24px; padding: 0; } }
+
+/* Знаки и сцена вкладки — акцентом; тоны групп режимов (.tcp-kg) несут смысл и остаются своими. */
+.tcp-page :is(.pp-art, .scn):not(.tcp-kg *) { --c-moss: var(--accent); --c-clay: var(--art-coral); --c-slate: var(--text-sub); --c-amber: var(--accent-hot); --c-amber-strong: var(--accent); --c-plum: var(--accent-hot); --c-teal: var(--accent-hot); }
+.tcp-page .scn { --scn-sky: var(--accent-soft); }
+.tcp-page .scn :is(.scn-sheet, .scn-patch) { fill: var(--accent-soft); }
+.tcp-page .scn :is(.scn-sheet-under, .scn-patch-under, .scn-shade) { display: none; }

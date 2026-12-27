@@ -58,11 +58,11 @@ export function ClientListView({
         <CardClaimBanner claims={addClient.claims} rowClassName="pp-block tc-claim" art={signOf(CLAIM_SIGN)} failure={blockAlert(CLAIM_SIGN)} />
         {formVisible && <AddClientForm addClient={addClient} cancelable={!noClients} />}
         <div className="gr-column">
-          {!noClients && (
+          {!noClients && !loadFailed && ( // сбой — не ноль: «Все 0» было бы неправдой
             <>
               <input value={searchQuery} onChange={e => setSearchQuery(e.target.value)}
                      placeholder="Найти клиента" aria-label="Найти клиента" className="ds-input ds-input--search" />
-              <StatusFilter value={filterStatus} onChange={setFilterStatus} counts={rosterCounts(clients)} />
+              <StatusFilter value={filterStatus} onChange={setFilterStatus} counts={loading ? null : rosterCounts(clients)} />
               <ClientStateLegend />
             </>
           )}
@@ -73,7 +73,7 @@ export function ClientListView({
           ) : loadFailed ? (
             // Сбой ≠ пусто: полный ростер не должен выглядеть как «клиентов нет».
             <PaperAlert sign="cluster" className="tc-error" onRetry={onRetry}
-              title={tr('Не удалось загрузить клиентов. Проверь соединение и обнови страницу', 'Не удалось загрузить клиентов. Проверьте соединение и обновите страницу')} />
+              title={tr('Не удалось загрузить клиентов. Проверь соединение и попробуй ещё раз', 'Не удалось загрузить клиентов. Проверьте соединение и попробуйте ещё раз')} />
           ) : clients.length === 0 ? (
             // Пустой список — пустое состояние на бумаге (К18); главное действие — открытая форма выше.
             <PaperEmpty art={Sheets} title="Клиентов пока нет">{tr('Введи имя клиента выше — появится первая карточка', 'Введите имя клиента выше — появится первая карточка')}</PaperEmpty>

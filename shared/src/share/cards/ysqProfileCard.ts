@@ -26,7 +26,6 @@ import {
   needDataInk,
   needTextInk,
   sign,
-  tracking,
   progressBar,
 } from '../cardKit';
 import { SCHEMAS, DOMAIN_ORDER, NEED_LABELS } from '../../hooks/ysqSchemas';
@@ -199,11 +198,9 @@ export function drawYsqProfileCard(
   for (const d of domains) {
     // Шапка группы — знак потребности, которую питает домен, и её имя.
     sign(c, `need_${d.needId}`, CARD_PAD, y + 4, GROUP_SIGN_W);
-    ctx.font = cardFont(10.5, 'bold');
+    ctx.font = cardFont(13, 'bold');
     ctx.fillStyle = INK.sub;
-    tracking(ctx, 0.6);
-    ctx.fillText(d.label.toUpperCase(), CARD_PAD + GROUP_SIGN_W + 8, y + 17);
-    tracking(ctx, 0);
+    ctx.fillText(d.label, CARD_PAD + GROUP_SIGN_W + 8, y + 17);
     y += GROUP_HEAD_H;
 
     for (const r of d.rows) {

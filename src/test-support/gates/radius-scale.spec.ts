@@ -1,15 +1,15 @@
-// Тест гейта check-radius-scale.mjs (#1619, решение 3): оба исхода — регресс
-// краснеет, шкала и исключения зеленеют.
+// Тест гейта check-radius-scale.mjs: оба исхода — регресс краснеет, шкала и
+// исключения зеленеют.
 import { runGate } from './gate-sandbox';
 import { loadStringList } from './pattern-loader';
 
 const GATE = 'check-radius-scale.mjs';
 
 describe('check-radius-scale.mjs', () => {
-  it('карточка 24px в .css — exit 1 с файлом и строкой', () => {
+  it('карточка 32px в .css — exit 1 с файлом и строкой', () => {
     const res = runGate(GATE, {
       'webapp/src/styles/card.css':
-        '.x-card {\n  padding: 8px;\n  border-radius: 24px;\n}\n',
+        '.x-card {\n  padding: 8px;\n  border-radius: 32px;\n}\n',
     });
     expect(res.status).toBe(1);
     expect(res.stderr).toContain('webapp/src/styles/card.css:3');
@@ -23,42 +23,48 @@ describe('check-radius-scale.mjs', () => {
     expect(res.status).toBe(1);
   });
 
-  it('var(--r-pill) у кнопки — exit 1; у чипа и чипа из CHIP_ALLOW — нет', () => {
+  it('var(--r-pill) у карточки — exit 1; у кнопки, чипа и класса из PILL_ALLOW — нет', () => {
     const bad = runGate(GATE, {
-      'webapp/src/a.css': '.x-btn { border-radius: var(--r-pill); }\n',
+      'webapp/src/a.css': '.x-card { border-radius: var(--r-pill); }\n',
     });
     expect(bad.status).toBe(1);
-    expect(bad.stderr).toContain('только у чипов');
+    expect(bad.stderr).toContain('только у кнопок и чипов');
     const ok = runGate(GATE, {
       'webapp/src/a.css':
-        '.x-chip, .pp-tag { border-radius: var(--r-pill); }\n.cd-tracker { border-radius: var(--r-pill); }\n',
+        '.ds-btn, .x-btn--sm, .x-chip, .pp-tag, .search-pill { border-radius: var(--r-pill); }\n.cd-tracker, .lt-tab, .mobile-nav-item { border-radius: var(--r-pill); }\n',
     });
     expect(ok.status).toBe(0);
   });
 
-  it('var(--r-20) у карточки — exit 1; верхние углы листа — нет', () => {
-    const bad = runGate(GATE, {
-      'webapp/src/a.css': '.x-card { border-radius: var(--r-20); }\n',
-    });
-    expect(bad.status).toBe(1);
-    const ok = runGate(GATE, {
-      'webapp/src/a.css':
-        '.x-sheet { border-radius: var(--r-20) var(--r-20) 0 0; }\n',
-    });
-    expect(ok.status).toBe(0);
+  it('карточка в одном правиле с кнопкой капсулу не получает — exit 1', () => {
+    expect(
+      runGate(GATE, {
+        'webapp/src/a.css':
+          '.x-btn, .x-card { border-radius: var(--r-pill); }\n',
+      }).status,
+    ).toBe(1);
   });
 
-  it('инлайн borderRadius: 24 и скелетон radius={22} — exit 1', () => {
+  it('блоки до 28: var(--r-28), 24px и radius={28} — exit 0', () => {
+    const res = runGate(GATE, {
+      'webapp/src/a.css':
+        '.x-card { border-radius: var(--r-28); }\n.y-card { border-radius: 24px; }\n',
+      'webapp/src/A.tsx': 'const k = <Skeleton radius={28} />;\n',
+    });
+    expect(res.status).toBe(0);
+  });
+
+  it('инлайн borderRadius: 32 и скелетон radius={30} — exit 1', () => {
     const res = runGate(GATE, {
       'webapp/src/A.tsx':
-        'const s = { borderRadius: 24 };\nconst k = <Skeleton radius={22} />;\n',
+        'const s = { borderRadius: 32 };\nconst k = <Skeleton radius={30} />;\n',
     });
     expect(res.status).toBe(1);
     expect(res.stderr).toContain('webapp/src/A.tsx:1');
     expect(res.stderr).toContain('webapp/src/A.tsx:2');
   });
 
-  it('шкала ≤16, круг 50% и закомментированный литерал — exit 0', () => {
+  it('шкала, круг 50% и закомментированный литерал — exit 0', () => {
     const res = runGate(GATE, {
       'webapp/src/a.css':
         '/* было: border-radius: 24px */\n.x { border-radius: var(--r-16); }\n.d { border-radius: 50%; }\n.e { border-radius: 14px 14px 0 0; }\n',
@@ -76,17 +82,17 @@ describe('check-radius-scale.mjs', () => {
     expect(res.status).toBe(1);
   });
 
-  it('селектор без чипа в имени (бывший .ds-seg) не гасится — exit 1', () => {
+  it('селектор без кнопки и чипа в имени (.ds-seg) капсулу не получает — exit 1', () => {
     expect(
       runGate(GATE, {
-        'webapp/src/a.css': '.ds-seg { border-radius: 20px; }\n',
+        'webapp/src/a.css': '.ds-seg { border-radius: var(--r-pill); }\n',
       }).status,
     ).toBe(1);
   });
 
-  it('CHIP_ALLOW и INLINE_PILL_ALLOW пускают капсулу только у своих', () => {
+  it('PILL_ALLOW и INLINE_PILL_ALLOW пускают капсулу только у своих', () => {
     expect(
-      loadStringList('check-radius-scale-rules.mjs', 'CHIP_ALLOW'),
+      loadStringList('check-radius-scale-rules.mjs', 'PILL_ALLOW'),
     ).toContain('.cd-tracker');
     expect(
       runGate(GATE, {

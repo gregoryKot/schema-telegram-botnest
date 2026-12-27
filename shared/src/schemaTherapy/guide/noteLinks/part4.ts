@@ -18,7 +18,12 @@ export const PRACTICE_NOTE_LINKS_4: Record<string, NoteLinks> = {
   },
   mbst_sessions: { modeIds: ['vulnerable_child'], schemaIds: ['failure'] },
   rejection_sensitivity: {
-    modeIds: ['vulnerable_child', 'detached_protector', 'punitive_critic'],
+    modeIds: [
+      'vulnerable_child',
+      'detached_protector',
+      'punitive_critic',
+      'demanding_critic',
+    ],
     schemaIds: [
       'social_isolation',
       'unrelenting_standards',

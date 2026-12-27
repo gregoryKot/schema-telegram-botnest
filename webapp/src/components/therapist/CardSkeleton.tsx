@@ -27,10 +27,10 @@ export function CardHeadSkeleton() {
 }
 
 /** Тело «Обзора»: запрос и три кружка режимов, дорожка из трёх узлов (сегодняшний — лист) и кнопки разделов.
- *  «Концептуализация» — силуэт «Коротко», другие вкладки — белые листы без обводки. */
+ *  «Концептуализация» — силуэт «Коротко», другие вкладки — белые листы со строками. */
 export function OverviewSkeleton({ tab = 'overview' }: { tab?: string }) {
   if (tab === 'concept') return <ConceptTabSkeleton />;
-  if (tab !== 'overview') return <div className="sks-ov sks-ov--tab"><div className="sks-col">{[96, 160].map((h) => <div key={h} className="sks-leaf" style={{ height: h }} />)}</div></div>;
+  if (tab !== 'overview') return <div className="sks-ov sks-ov--tab"><div className="sks-col">{[96, 160].map((h) => <div key={h} className="sks-leaf" style={{ height: h }}><Skeleton width="45%" height={18} /><Skeleton width="80%" /></div>)}</div></div>;
   return (
     <div className="sks-ov sks-ov--brief">
       <div className="sks-brief-who">

@@ -23,7 +23,7 @@ export function PlanOptions({ s, needId }: Props) {
         {s.allOptions.map(({ text, isUser, id }) => (
           <div key={text} className="sk-opt-row">
             <button type="button" onClick={() => s.selectText(text)}
-              className={'ds-card ds-card--row ds-card--hover sk-opt' + (isUser ? ' pp-paper is-mine' : '')}
+              className={'ds-card ds-card--row ds-card--hover ds-card--tile sk-opt' + (isUser ? ' pp-paper is-mine' : '')}
               style={isUser ? hueStyle(NEED_HUE[needId as NeedId]) : undefined}>
               {isUser && <span className="pp-row-art" aria-hidden="true"><SignArt sign="leaf" size="row" /></span>}
               <span className="sk-opt-text">{glueSpaces(text)}</span>

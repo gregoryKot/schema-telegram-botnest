@@ -21,6 +21,7 @@ import { CLIENT_TAB_GROUP, allClientTabRows, clientTabRows } from './clientTabRo
 import type { CmdRow } from './cmdRow';
 import { GUIDE_GROUP, allGuideRows, guideRows } from './guideRows';
 import { OWN_TASK_GROUP, PLAN_GROUP, ownTasksPreview } from './ownRows';
+import { helpRows } from './helpRow';
 import type { PaletteInput } from './paletteInput';
 import { EXERCISE_GROUP, MODE_GROUP, SCHEMA_GROUP } from './patternRows';
 import { RECENT_GROUP, recentRows } from './recentRows';
@@ -97,9 +98,9 @@ export function buildPaletteRows(input: PaletteInput): CmdRow[] {
   const best = new Map<string, number>();
   for (const { row, score } of scored) best.set(row.group, Math.max(best.get(row.group) ?? 0, score));
   const order = (group: string) => GROUP_ORDER.indexOf(group);
-  return scored
+  return [...helpRows(input), ...scored
     .sort((a, b) => ((best.get(b.row.group) ?? 0) - (best.get(a.row.group) ?? 0)) || (order(a.row.group) - order(b.row.group)) || (b.score - a.score))
-    .map((r) => r.row);
+    .map((r) => r.row)];
 }
 
 /** Строки по запросу; ничего не нашлось и запрос набран латиницей — по нему же в русской раскладке. */

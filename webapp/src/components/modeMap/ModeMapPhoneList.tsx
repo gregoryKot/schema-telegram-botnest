@@ -25,7 +25,7 @@ export function ModeMapPhoneList({ clientId, initialMapId, onPick, onOpenConcept
   useEffect(() => { if (missing) onPick?.(null); }, [missing]); // eslint-disable-line react-hooks/exhaustive-deps -- onPick не повторяется на каждый рендер
 
   if (openId !== null && !(missing && openId === initialMapId)) return <PhoneMapLoader mapId={openId} onBack={() => open(null)} />;
-  if (failed) return <LoadFailed onRetry={() => void retry()} />;
+  if (failed) return <div className="mmd-phone"><LoadFailed onRetry={() => void retry()} /></div>;
   if (maps && maps.length === 0) return <div className="mmd-phone"><ClientEmptyState art={Cluster} title="Карты рисуют на компьютере" text="Схемы и режимы для них можно отметить здесь" action="Открыть концептуализацию" onAction={onOpenConcept} /></div>;
   return (
     <div className="mmd-phone">

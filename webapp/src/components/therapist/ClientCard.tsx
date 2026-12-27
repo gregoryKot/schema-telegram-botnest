@@ -23,9 +23,8 @@ export function ClientCard({ client, today, onOpen }: Props) {
       <span className="gr-mark"><ClientLetter name={client.clientAlias || client.name || ''} className="tc-letter" /></span>
       <span className="ds-list-body">
         <span className="ds-list-title tc-name">{name}</span>
-        <span className={alert ? 'tc-line tc-alert' : 'tc-line'}>
-          {alert && <b>{alert}</b>}{alert && when && '\u00a0· '}{when}
-        </span>
+        {alert && <span className="tc-line tc-alert"><b>{alert}</b></span>}
+        {when && <span className="tc-line">{when}</span>}
       </span>
     </button>
   );

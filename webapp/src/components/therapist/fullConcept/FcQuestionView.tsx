@@ -1,17 +1,20 @@
 // Один вопрос крупно: сегменты подраздела, заголовок со знаком главы и блоки ответов.
 // Открытое поле держит вопрос: от него зависит заголовок (копинг).
 import { useState } from 'react';
-import { SignArt } from '../../art/SignArt';
-import { FcColumns, FcPairs, FcScale } from './FcChoices';
+import { FcColumns, FcPairs } from './FcChoices';
 import { FcLevels } from './FcLevels';
 import { FcPick } from './FcPick';
 import { FcProblems } from './FcProblems';
 import { FcGoalList } from './FcGoalList';
+import { FcHelpPanel } from './FcHelpPanel';
 import { FcRemove } from './FcRemove';
+import { FcQuestionHead } from './FcQuestionHead';
+import { FcScale } from './FcScale';
 import { FcSteps } from './FcSteps';
 import { FcTexts } from './FcTexts';
-import { initialOpen, questionFilled, siblings } from './fcModel';
+import { initialOpen } from './fcModel';
 import type { FcChapter } from './fcChapters';
+import type { FcHelpState } from './useFcHelp';
 import type { Doc, FcAbout, FcBlock, FcQuestion } from './fcTypes';
 
 interface Props {
@@ -23,6 +26,7 @@ interface Props {
   onToc: () => void;
   onGo: (id: string) => void;
   onGuide: (about: FcAbout) => void;
+  help: FcHelpState;
 }
 
 interface BlockProps {
@@ -48,28 +52,15 @@ function Block({ block, doc, onChange, openId, onOpen, onGo }: BlockProps) {
   }
 }
 
-export function FcQuestionView({ chapter, question, questions, doc, onChange, onToc, onGo, onGuide }: Props) {
-  const group = siblings(questions, question);
-  const at = group.indexOf(question);
-  const eyebrow = [chapter.title, question.group].filter(Boolean).join(' · ');
+export function FcQuestionView({ chapter, question, questions, doc, onChange, onToc, onGo, onGuide, help }: Props) {
   const texts = question.blocks.find((b) => b.kind === 'texts');
   const [openId, setOpenId] = useState(() => (texts ? initialOpen(texts.fields, texts.folded, doc) : null));
   const { about } = question;
   return (
     <>
-      <button type="button" className="fc-eyebrow" onClick={onToc}>
-        <span aria-hidden="true">‹ </span>{eyebrow}{group.length > 1 ? ` · ${at + 1} из ${group.length}` : ''}
-      </button>
-      {group.length > 1 && (
-        <div className="fc-segments" aria-hidden="true">
-          {group.map((q) => <span key={q.id} className={q === question ? 'is-now' : questionFilled(q, doc) ? 'is-done' : ''} />)}
-        </div>
-      )}
-      <div className="fc-head">
-        <span className="pp-row-art fc-sign"><SignArt sign={chapter.sign} size="row" /></span>
-        <h3 className="ds-h2 fc-title">{texts?.fields.find((f) => f.id === openId)?.title ?? question.title}</h3>
-      </div>
-      {question.hint && <p className="fc-hint">{question.hint}</p>}
+      <FcQuestionHead chapter={chapter} question={question} questions={questions} doc={doc} onToc={onToc}
+        title={texts?.fields.find((f) => f.id === openId)?.title ?? question.title} />
+      <FcHelpPanel help={question.help} title={question.title} state={help} />
       {question.tabs && (
         <div className="fc-chips fc-tabs" role="group" aria-label={question.group}>
           {question.tabs.map((t) => (

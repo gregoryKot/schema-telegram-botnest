@@ -45,5 +45,5 @@ export function TrendText({ t }: { t: Trend }) {
 }
 
 export const NoData = ({ text = 'нет данных' }: { text?: string }) => (
-  <span style={{ ...faint, fontStyle: 'italic' }}>{text}</span>
+  <span style={faint}>{text}</span>
 );

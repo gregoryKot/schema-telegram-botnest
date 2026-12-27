@@ -7,10 +7,10 @@
 .ds-label.ps-label { color: var(--text-sub); }
 .ds-link.ps-about { align-self: flex-start; min-height: 44px; padding: 0; color: var(--text); font-weight: 600; }
 
-/* «Моя карточка» — белый лист с тенью-слоем тона паттерна (сплошной сдвинутый слой, без blur). */
+/* «Моя карточка» — тихая плитка. */
 .ps-card {
-  display: flex; flex-direction: column; gap: 16px; box-sizing: border-box; padding: 22px 24px;
-  border-radius: var(--r-16); background: var(--surface); box-shadow: 0 0 0 1px var(--panel-line);
+  display: flex; flex-direction: column; gap: 16px; box-sizing: border-box; padding: 20px;
+  border-radius: var(--r-24); background: var(--field-bg);
 }
 .ds-label.ps-field-label { display: block; margin-bottom: 4px; color: var(--text-sub); }
 .ps-field-text { font: 400 1.0625rem/1.5 var(--serif); color: var(--text); white-space: pre-wrap; overflow-wrap: anywhere; }

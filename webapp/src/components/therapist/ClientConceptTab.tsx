@@ -56,7 +56,7 @@ function ConceptTabBody({ detail, onOpenCanvas, onAssign, onOpenJournal }: Props
     <div className="page-inner-wide tcp-page">
       <div className="tcp-col">
         <ConceptUnreadableNote fields={detail.concept?.unreadable} />
-        <ConceptTabHead detail={detail} onExtra={setExtra} onSchema={() => setSchemaOpen(true)} />
+        <ConceptTabHead detail={detail} empty={empty} onExtra={setExtra} onSchema={() => setSchemaOpen(true)} />
         <div className="gr-wrap tcp-panel">
           {empty && !started
             ? <ConceptEmpty onAdd={() => setStarted(true)} />

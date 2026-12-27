@@ -25,7 +25,7 @@ export function PortraitPatternRows({ kind, ids, freq, filled, statusFor, onOpen
   return (
     <section className="cpf-plist">
       <h3 className="ds-h3 cpf-plist-title">{kind === 'schema' ? 'Мои схемы' : 'Мои режимы'}</h3>
-      <div className="cpf-plist-rows">
+      <div className="ds-rows">
         {rows.map((r) => {
           const look = patternLook(kind, r.id);
           return (

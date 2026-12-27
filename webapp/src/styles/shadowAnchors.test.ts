@@ -9,7 +9,6 @@ const SRC = join(__dirname, '..');
 
 const ANCHORS = [
   'styles/client-profile.css|.cpf-paper-dlg', // цветной лист-герой диалога достижения
-  'styles/auth-service.css|.as-card', 'styles/auth-service.css|.as-card--skel', // главная карточка входа
 ].sort();
 
 const OFFSET = /(^|,)\s*-?\d+px\s+-?\d+px\s+0(px)?\s+(oklch|var|color-mix|#|rgb)/;

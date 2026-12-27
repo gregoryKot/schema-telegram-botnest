@@ -65,12 +65,6 @@ describe('главы 4–5: списки по выбору', () => {
     expect(titles).toContain('В чём ценность: Поллианна?');
   });
 
-  it('подсказка про первичные и вторичные — только у первой схемы', () => {
-    const doc = pick('schemas').set({}, ['mistrust', 'failure']);
-    expect(find(list(doc), 'schema-mistrust').hint).toContain('Первичные');
-    expect(find(list(doc), 'schema-failure').hint).toBeUndefined();
-  });
-
   it('Здоровый Взрослый — один вопрос; отвечен, когда отмечена хоть одна сторона или есть пример', () => {
     const questions = list();
     const healthy = find(questions, 'healthy');

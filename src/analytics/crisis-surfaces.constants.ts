@@ -10,6 +10,7 @@
 //   flashcard    — карточки-упражнения (schema flashcard);
 //   task         — своё задание/цель (TaskCreateSheet, тип custom);
 //   phrase_check — «Критик или забота?» (PhraseCheck, RewriteStep, HistoryCard);
+//   search       — запрос в общем поиске (CommandPalette);
 //   booking      — поле «Запрос» и экран «Заявка отправлена» на визитке;
 //   bot, max     — свободный текст боту в Telegram / в MAX.
 export const CRISIS_SURFACES = [
@@ -25,6 +26,7 @@ export const CRISIS_SURFACES = [
   'flashcard',
   'task',
   'phrase_check',
+  'search',
   'booking',
   'bot',
   'max',

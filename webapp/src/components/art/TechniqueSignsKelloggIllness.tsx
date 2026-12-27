@@ -1,4 +1,4 @@
-// Знак техники «Болезнь на стуле» (Келлогг, гл. 9): какой знак у какой техники — kelloggTechniqueSign.ts.
+// Знак техники «Болезнь на стуле» (Келлогг, гл. 9): какой знак у какой техники — techniqueSigns.ts.
 import { PAPER, type ArtProps } from './paper';
 import { PaperSvg as Svg } from './PaperSvg';
 
