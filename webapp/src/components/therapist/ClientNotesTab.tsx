@@ -6,9 +6,8 @@ import { NoteCard } from './NoteCard';
 import { BlankSection } from './blank/BlankSection';
 import { BlankRows } from './blank/BlankRow';
 import { PaperEmpty } from '../art/PaperEmpty';
-import { ClientEmptyState } from './ClientEmptyState';
-import { DIARY_PRESET, type AssignPreset } from './assignTemplates';
-import { Pebbles } from '../art/PaperArt';
+import { ClientNotesEmpty } from './ClientNotesEmpty';
+import type { AssignPreset } from './assignTemplates';
 import { LineTabs } from '../LineTabs';
 import { fmtDate } from '../../utils/format';
 
@@ -16,7 +15,6 @@ interface Props {
   clientSchemaNotesData: SchemaNoteData[]; clientModeNotesData: ModeNoteData[]; clientDiary: DiaryEntry[];
   /** День прошлой встречи (последняя запись сессии, YYYY-MM-DD); нет — все записи тихим списком. */
   meetingDay?: string | null;
-  /** Открыть лист задания с заготовкой. */
   onAssign: (preset: AssignPreset) => void;
 }
 
@@ -27,14 +25,7 @@ export function ClientNotesTab({ clientSchemaNotesData, clientModeNotesData, cli
   const [openKey, setOpenKey] = useState<string | null>(null);
   const all = buildNoteItems(clientDiary, clientSchemaNotesData, clientModeNotesData);
 
-  if (all.length === 0) {
-    return (
-      <div className="ds-page tk-tab">
-        <ClientEmptyState art={Pebbles} title="Записей пока нет" text="Здесь появится то, чем клиент поделится из дневников"
-          action="Дать дневник" onAction={() => onAssign(DIARY_PRESET)} />
-      </div>
-    );
-  }
+  if (all.length === 0) return <ClientNotesEmpty onAssign={onAssign} />;
   const counts = countByFilter(all);
   const { after, earlier, cards } = splitByMeeting(filterNotes(all, filter), meetingDay);
   const list = (items: NoteItem[]) => <BlankRows>{items.map(item => <NoteCard key={item.key} item={item} expanded={openKey === item.key}

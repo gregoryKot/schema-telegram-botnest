@@ -7,7 +7,7 @@ import { MemoryRouter } from 'react-router-dom';
 import { ClientHeader } from './ClientHeader';
 import type { TherapyClientSummary } from '../../api';
 import { makeClientDetail } from './clientDetail.test-helpers';
-import { meetingLabel } from './clientMeetingsModel';
+import { headerMeetingLabel } from './headerMeetingLabel';
 import { todayStr } from '../../utils/format';
 
 beforeEach(() => { vi.useFakeTimers({ toFake: ['Date'] }); vi.setSystemTime(new Date(2026, 11, 3, 12, 0, 0)); });
@@ -21,16 +21,16 @@ const when = (container: HTMLElement) => container.querySelector('.tk-when') as 
 
 describe('встреча в шапке', () => {
   it('сегодня, завтра и дальше — словами; без времени — только день', () => {
-    expect(meetingLabel('2026-12-03T18:00', '2026-12-03')).toBe('Сегодня, 18:00');
-    expect(meetingLabel('2026-12-04T07:00', '2026-12-03')).toBe('Завтра, 07:00');
-    expect(meetingLabel('2026-12-05T07:00', '2026-12-03')).toBe('Сб, 5 декабря, 07:00');
-    expect(meetingLabel('2026-12-05', '2026-12-03')).toBe('Сб, 5 декабря');
+    expect(headerMeetingLabel('2026-12-03T18:00', '2026-12-03')).toBe('Сегодня, 18:00');
+    expect(headerMeetingLabel('2026-12-04T07:00', '2026-12-03')).toBe('Завтра, 07:00');
+    expect(headerMeetingLabel('2026-12-05T07:00', '2026-12-03')).toBe('Сб, 5 декабря, 07:00');
+    expect(headerMeetingLabel('2026-12-05', '2026-12-03')).toBe('Сб, 5 декабря');
   });
 
   it('год — только у далёкой встречи не этого года', () => {
-    expect(meetingLabel('2027-01-09T07:00', '2026-12-03')).toBe('Сб, 9 января, 07:00');
-    expect(meetingLabel('2028-03-15T18:30', '2026-12-03')).toBe('Ср, 15 марта 2028, 18:30');
-    expect(meetingLabel('2026-12-05', '2026-01-03')).toBe('Сб, 5 декабря');
+    expect(headerMeetingLabel('2027-01-09T07:00', '2026-12-03')).toBe('Сб, 9 января, 07:00');
+    expect(headerMeetingLabel('2028-03-15T18:30', '2026-12-03')).toBe('Ср, 15 марта 2028, 18:30');
+    expect(headerMeetingLabel('2026-12-05', '2026-01-03')).toBe('Сб, 5 декабря');
   });
 
   it('дата — сама кнопка: раскрывает редактор под шапкой, «Готово» сворачивает; «Изменить» отдельно нет', () => {

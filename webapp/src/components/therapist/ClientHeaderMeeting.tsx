@@ -1,7 +1,8 @@
 import type { TherapyClientSummary } from '../../api';
 import { upcomingSession } from '../../../../shared/src/therapy/upcomingSession';
 import { ClientMeetings } from './ClientMeetings';
-import { meetingLabel, meetingsEmpty } from './clientMeetingsModel';
+import { meetingsEmpty } from './clientMeetingsModel';
+import { headerMeetingLabel } from './headerMeetingLabel';
 import type { ClientDetail } from './clientSheetTypes';
 import '../../styles/client-head-meeting.css';
 
@@ -16,7 +17,7 @@ export function ClientHeaderMeeting({ client, detail, editing, onEdit }: Props) 
     onEdit();
   };
   return (
-    <button type="button" className="tk-when" aria-expanded={editing} onClick={open}>{at ? meetingLabel(at) : 'Указать встречу'}</button>
+    <button type="button" className="tk-when" aria-expanded={editing} onClick={open}>{at ? headerMeetingLabel(at) : 'Указать встречу'}</button>
   );
 }
 

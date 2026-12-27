@@ -12,7 +12,7 @@ import { ClientHeaderMeeting, ClientMeetingEditor } from './ClientHeaderMeeting'
 import { clientMenuItems } from './clientHeaderMenu';
 import { useScreenShare } from '../appShell/screenShareMode';
 import { useMemoOpen } from './clientMemoOpen';
-import { OfflineInviteCard } from './OfflineInviteCard';
+import { useHeaderInvite } from './useHeaderInvite';
 import '../../styles/therapist-card.css';
 
 interface Props { selectedClient: TherapyClientSummary; detail: ClientDetail; switchView: (v: 'list' | 'client') => void }
@@ -30,8 +30,7 @@ export function ClientHeader({ selectedClient, detail, switchView }: Props) {
   const displayName = clientDisplayName(selectedClient);
   const [editorFor, setEditorFor] = useState<UserId | null>(null); // раскрыт у этого клиента: смена клиента сворачивает
   const editing = editorFor === selectedClient.urlCode;
-  const [inviteFor, setInviteFor] = useState<UserId | null>(null); // приглашение раскрыто из «⋯»
-  const inviting = inviteFor === selectedClient.urlCode;
+  const invite = useHeaderInvite(selectedClient);
   const [memoOpen, openMemo] = useMemoOpen(selectedClient, detail);
   const sharing = useScreenShare(); // при показе заметку «О клиенте» не раскрывают
   const startRename = () => { setRenamingAlias(true); setAliasInput(selectedClient.clientAlias ?? selectedClient.name ?? ''); };
@@ -59,17 +58,12 @@ export function ClientHeader({ selectedClient, detail, switchView }: Props) {
           <button type="button" className="ds-btn tk-note" onClick={() => detail.setClientTab('sessions')}>+ Заметка</button>
           <div className="tk-more">
             <RenameDeleteMenu label="Действия с карточкой" deleteLabel="Удалить клиента" onRename={startRename} onDelete={requestDeleteClient} deleteBusy={deleteLoading}
-              extraItems={clientMenuItems(selectedClient, detail, { open: memoOpen || sharing, openMemo }, () => setInviteFor(selectedClient.urlCode))} />
+              extraItems={clientMenuItems(selectedClient, detail, { open: memoOpen || sharing, openMemo }, invite.openInvite)} />
           </div>
         </div>
       </div>
       {editing && <ClientMeetingEditor client={selectedClient} detail={detail} onDone={() => setEditorFor(null)} />}
-      {inviting && (
-        <div className="tk-invite">
-          <OfflineInviteCard selectedClient={selectedClient} />
-          <button type="button" className="ds-link tk-meet-done" onClick={() => setInviteFor(null)}>Готово</button>
-        </div>
-      )}
+      {invite.block}
       <ClientTabs detail={detail} />
       {deleteError && <div className="tk-error" role="alert">{deleteError}</div>}
       {confirmingDelete && (

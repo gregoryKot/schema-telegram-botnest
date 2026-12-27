@@ -49,3 +49,16 @@ export function tabCountLabel(n: number | undefined): number | '99+' | null {
   if (!n) return null;
   return n > 99 ? '99+' : n;
 }
+
+/** Первый ряд вкладок клиента: без записей и аккаунта «Записей» нет. */
+export function topTabList(d: AccessSource & Parameters<typeof clientTabCounts>[0]) {
+  const access = clientTabAccess(d);
+  const counts = clientTabCounts(d);
+  return TOP_TABS.filter(([id]) => id !== 'client_notes' || access.notes).map(([id, label]) => ({ id, label, count: tabCountLabel(counts[id]) }));
+}
+
+/** «Схемы и план» открываются концептуализацией; повторный тап вложенную вкладку не меняет. */
+export function pickTopTab(id: TopTab, current: TopTab, set: (t: ClientTab) => void): void {
+  if (id !== 'case') set(id);
+  else if (current !== 'case') set('concept');
+}
