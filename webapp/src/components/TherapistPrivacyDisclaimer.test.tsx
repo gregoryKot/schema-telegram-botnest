@@ -84,4 +84,9 @@ describe('TherapistPrivacyDisclaimer', () => {
     expect(screen.getByText(/Если решите удалить аккаунт/)).toBeTruthy();
     expect(screen.queryByText(/старайся не вносить/)).toBeNull();
   });
+
+  it('открывается с начала: фокус на заголовке, а не на кнопке внизу', () => {
+    render(<MemoryRouter><TherapistPrivacyDisclaimer onDone={vi.fn()} /></MemoryRouter>);
+    expect(document.activeElement).toBe(screen.getByRole('heading', { level: 1 }));
+  });
 });

@@ -25,14 +25,14 @@ const CLIENTS = [
   { ...base, telegramId: -3, urlCode: 'nnnnnnnd', offline: true, name: 'Без бота', daysSinceActive: null },
 ] as unknown as TherapyClientSummary[];
 
-function Host() {
-  const [clients, setClients] = useState<TherapyClientSummary[]>(CLIENTS);
+function Host({ failed = false }: { failed?: boolean }) {
+  const [clients, setClients] = useState<TherapyClientSummary[]>(failed ? [] : CLIENTS);
   const [searchQuery, setSearchQuery] = useState('');
   const [filterStatus, setFilterStatus] = useState<RosterStatus>('all');
   const addClient = useAddClient({ setClients });
   return (
     <ClientListView
-      animKey={0} clients={clients} loading={false} loadFailed={false} onRetry={vi.fn()}
+      animKey={0} clients={clients} loading={false} loadFailed={failed} onRetry={vi.fn()}
       searchQuery={searchQuery} setSearchQuery={setSearchQuery}
       filterStatus={filterStatus} setFilterStatus={setFilterStatus}
       openClient={vi.fn()} addClient={addClient}
@@ -53,5 +53,14 @@ describe('ClientListView — фильтры', () => {
     fireEvent.click(screen.getByRole('tab', { name: /^Без приложения/ }));
     expect(screen.getByText('Без бота')).toBeTruthy();
     expect(screen.queryByText('Тихий')).toBeNull();
+  });
+
+
+  it('список не загрузился — ни поиска, ни вкладок с нулями: только сбой и «Повторить»', () => {
+    render(<Host failed />);
+    expect(screen.getByText(/Не удалось загрузить клиентов/)).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Повторить' })).toBeTruthy();
+    expect(screen.queryByRole('tab')).toBeNull();
+    expect(screen.queryByLabelText('Найти клиента')).toBeNull();
   });
 });
