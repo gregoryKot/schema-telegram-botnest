@@ -4,7 +4,6 @@ import type { TechniqueGuideBuilder } from '../types';
 export const buildBodyModePositionsTechniques: TechniqueGuideBuilder = (tr) => [
   {
     id: 'body_mode_positions',
-    divergenceIds: ['therapist_seat'],
     group: 'relationship',
     name: 'Тело и место терапевта',
     summary:
