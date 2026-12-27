@@ -21,7 +21,7 @@ export function FcScale({ block, doc, onChange }: { block: Block; doc: Doc; onCh
         ))}
       </div>
       <p className={`ds-sub fc-mark${meaning ? ' is-picked' : ''}`} role="status">
-        {meaning ? `${value} — ${meaning}` : marks.legend.split(' · ').map((part, i) => <Fragment key={part}>{i > 0 && ' · '}<span>{part}</span></Fragment>)}
+        {meaning ? `${value} — ${meaning}` : marks.legend.split(' · ').map((part, i) => <Fragment key={part}>{i > 0 && <span className="fc-mark-dot"> · </span>}<span>{part}</span></Fragment>)}
       </p>
       {unknown && <div className="fc-unknown"><Chip label={unknown.label} on={value === unknown.id} onClick={() => pick(unknown.id)} /></div>}
       {block.facts?.map((fact) => <p key={fact} className="ds-sub">{fact}</p>)}
