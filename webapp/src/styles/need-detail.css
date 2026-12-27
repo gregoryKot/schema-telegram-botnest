@@ -13,11 +13,9 @@
 .nd-row-desc { font-size: 0.875rem; line-height: 1.5; color: var(--text-sub); }
 .nd-tips { list-style: none; margin: 4px 0 0; padding: 0; display: flex; flex-direction: column; gap: 14px; }
 .nd-tips > li { display: flex; gap: 14px; }
-/* Номер совета — мелкий текст на бумаге потребности: --text (AA 4.5:1), а не --need-text (тот держит 4.5:1
-   только к белому, ≥3:1 к бумаге — для крупной цифры; сверка — needInk.test.ts). */
 .nd-tip-n {
-  display: grid; place-items: center; flex-shrink: 0; width: 28px; height: 28px; border-radius: 9px;
-  font: 400 0.9375rem var(--serif); background: oklch(0.915 0.03 var(--h)); color: var(--text);
+  display: grid; place-items: center; flex-shrink: 0; width: 28px; height: 28px; border-radius: 50%;
+  font: 600 0.875rem var(--serif); background: var(--accent-soft); color: var(--accent-hi);
 }
 .nd-tips p { margin: 0; padding-top: 3px; font-size: 0.9375rem; line-height: 1.6; color: var(--text-sub); }
 .nd-score { display: flex; flex-direction: column; gap: 8px; }

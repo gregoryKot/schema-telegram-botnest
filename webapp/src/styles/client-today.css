@@ -104,8 +104,9 @@
   .ct-home:not(.ct-home--task) .ct-main.pp-block { padding: 30px 36px 36px; transition: background .12s; }
   @media (hover: hover) and (pointer: fine) { .ct-home:not(.ct-home--task) .ct-main.pp-block:hover { background: var(--accent-hi); } }
   .ct-main .pp-hero { grid-template-columns: minmax(0, 1fr) auto; gap: 22px; align-items: start; }
-  .ct-home:not(.ct-home--task) .ct-main .ct-strokes { width: 96px; margin-left: 0; }
-  .ct-main .pp-hero-title { font-size: 2.5rem; }
+  .ct-home:not(.ct-home--task) .ct-main .ct-strokes { width: 128px; margin-left: 0; padding: 6px; }
+  .ct-main .pp-hero-title { font-size: 3rem; line-height: 1.05; }
+  .ct-main .pp-hero-text { font-size: 1.125rem; }
   .ct-squares.pp-squares { grid-template-columns: minmax(0, 1fr); grid-auto-rows: 1fr; gap: 24px; }
   /* Плитка как в бенто лендинга: название и подпись во всю ширину, стрелка — в углу на строке
      названия, знак крупно в нижнем правом углу, мета — внизу слева (строка ног раскрыта в сетку). */

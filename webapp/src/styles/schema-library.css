@@ -102,6 +102,8 @@
 .ss-belief-text { font-family: var(--serif); font-size: 1.1875rem; font-style: normal; line-height: 1.5; color: var(--text); }
 .ss-detail-actions { display: flex; flex-direction: column; gap: 12px; }
 .ds-btn.ss-detail-go { width: 100%; }
+/* «В моих схемах» — без кольца: заливка и текст акцента. */
+.ds-chip--toggle.ss-detail-mine.is-on { min-height: 44px; border-color: transparent; background: var(--accent-soft); color: var(--accent-hi); }
 .ss-detail-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
 
 /* ── Тест YSQ ───────────────────────────────────────────────────────────── */
