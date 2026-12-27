@@ -141,6 +141,7 @@
 /* Диалоги профиля: окно Dialog прозрачно, белый лист — обёртка (cpf-paper-dlg). */
 .sk-dialog-box:has(> .cpf-paper-dlg) { padding: 0; background: transparent; border: 0; box-shadow: none; }
 .cpf-paper-dlg { padding: 28px 24px; border-radius: var(--r-16); background: var(--surface); --strokes-edge: var(--surface); }
+.cpf-ach-detail .ds-link.sk-dialog-link { justify-content: center; }
 .cpf-paper-dlg--list { background: var(--bg); color: var(--text); border: 1px solid var(--line); }
 .cpf-dlg-head { margin-bottom: 20px; }
 .cpf-dlg-title { margin: 0; }

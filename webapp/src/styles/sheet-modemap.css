@@ -140,11 +140,9 @@
 .mm2-x { width: 40px; height: 40px; margin: -10px -10px -10px 0; border: none; background: none; color: var(--text-faint); cursor: pointer; display: flex; align-items: center; justify-content: center; }
 @media (hover: hover) and (pointer: fine) { .mm2-x:hover { color: var(--text); } }
 .mm2-panel .ds-label { display: block; margin-bottom: 6px; }
-.mm2-panel .ds-label.is-ok { color: var(--ok); }
 /* «Оформление»: стиль фигуры ниже её смысла, отделён чертой. */
 .mm2-panel .ds-label.mm2-panel-sec { margin: 4px 0 12px; padding-top: 14px; border-top: 1px solid var(--paper-sunk); font: 400 0.9375rem/1.25 var(--serif); letter-spacing: 0; text-transform: none; color: var(--text); }
-.mm2-panel .ds-input, .mm2-panel .ds-textarea, .mm2-panel select.ds-input { padding: 8px 0; font-size: 0.8125rem; margin-bottom: 14px; }
-.mm2-panel .ds-textarea.is-ok { border-color: color-mix(in srgb, var(--ok) 45%, transparent); }
+.mm2-panel .ds-input, .mm2-panel .ds-textarea, .mm2-panel select.ds-input { padding: 12px 14px; border-radius: var(--r-16); font-size: 0.8125rem; margin-bottom: 14px; }
 .mm2-panel select.ds-input { cursor: pointer; }
 /* Выбор вида инструментом: чипы равной ширины на всю строку; у чипа с иконкой знак над подписью. */
 .mm2-chips { display: flex; gap: 6px; margin-bottom: 14px; }
@@ -253,9 +251,9 @@
 .mm2-step-t.is-done { color: var(--text); }
 .mm2-step-d { display: block; font-size: 0.6875rem; line-height: 1.35; color: var(--text-faint); margin-top: 1px; }
 .mm2-alerts { margin-top: 10px; display: flex; flex-direction: column; gap: 6px; }
-.mm2-alert { display: flex; gap: 7px; font-size: 0.75rem; line-height: 1.4; color: var(--text); padding: 7px 9px; border-radius: var(--r-10); background: var(--ok-bg); }
-.mm2-alert.is-warn { background: var(--field-bg); color: var(--warn-ink); }
-.mm2-alert b { flex-shrink: 0; }
+.mm2-alert { display: flex; gap: 7px; font-size: 0.75rem; line-height: 1.4; color: var(--text); padding: 7px 9px; border-radius: var(--r-10); background: var(--field-bg); }
+.mm2-alert b { flex-shrink: 0; color: var(--accent); }
+.mm2-alert.is-warn b { color: var(--art-coral); }
 .mm2-tips-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 7px; }
 .mm2-tips-head button { width: 32px; height: 32px; margin: -8px -6px -8px 0; border: none; background: none; color: var(--text-faint); font-size: 0.875rem; cursor: pointer; }
 .mm2-tip-row { display: flex; gap: 8px; font-size: 0.75rem; line-height: 1.4; color: var(--text-sub); margin-bottom: 8px; }

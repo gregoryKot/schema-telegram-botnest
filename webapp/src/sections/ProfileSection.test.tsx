@@ -294,9 +294,9 @@ describe('ProfileSection — сбой части загрузки (регрес�
     await act(async () => { renderSection(); });
     const alert = await screen.findByRole('alert');
     expect(plainText(alert)).toMatch(/Не удалось загрузить часть данных/);
-    // Сбой на нашей стороне — знак исхода our_side (`Breath`); плашка без оттенка.
+    // Сбой — общий знак «!»; плашка без оттенка.
     expect((alert as HTMLElement).style.getPropertyValue('--h')).toBe('');
-    expect(alert.querySelector('.pa-alert-sign svg circle')).not.toBeNull();
+    expect(alert.querySelector('.pa-alert-sign.is-error')).not.toBeNull();
     // Достижения всё же успели загрузиться и отображаются несмотря на сбой стрика.
     expect(screen.getByText('Первый шаг')).toBeTruthy();
   });

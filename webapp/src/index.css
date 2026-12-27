@@ -631,13 +631,14 @@ input.sb-search {
    сохранится», поэтому без красного. На компьютере — под верхней строкой, на телефоне — вверху. */
 .offline-banner {
   display: flex; align-items: center; gap: 10px; min-height: 40px; box-sizing: border-box;
-  margin: 12px 32px 0; padding: 8px 14px; border-radius: var(--r-12);
+  margin: 12px calc(var(--tk-gutter) + var(--tk-center)) 0; padding: 8px 14px; border-radius: var(--r-12);
   font-size: 0.8125rem; line-height: 1.4;
 }
 /* Чашка — на лавандовой пластине: сама по себе на плитке сливалась в пятно. */
 .offline-banner-art { position: relative; display: flex; flex-shrink: 0; }
 .offline-banner-art::before { content: ''; position: absolute; inset: -3px -2px; border-radius: 9px; background: var(--accent-soft); }
 .offline-banner-art > .pp-art { position: relative; width: 34px; height: 29px; }
+.offline-banner-art > .pp-art path[stroke] { stroke: var(--text); stroke-opacity: 1; }
 .main:has(> .offline-banner) { grid-template-rows: auto auto 1fr; }
 .main--cabinet:has(> .offline-banner) { grid-template-rows: auto 1fr; }
 
@@ -785,16 +786,14 @@ input.sb-search {
 .reminder-hint {
   width: 100%; margin: 0; box-sizing: border-box; pointer-events: auto;
   display: flex; flex-direction: column; gap: 6px; padding: 14px 16px;
-  border-top: 1px solid var(--panel-line);
+  background: var(--surface); color: var(--text); border: 1px solid var(--line); border-radius: var(--r-16) var(--r-16) 0 0;
   animation: cookie-in .35s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
-.nt-tile.reminder-hint { border-radius: 0; }
 .reminder-hint .cookie-text { font-size: 0.875rem; max-width: 65ch; }
 .reminder-hint .cookie-text.reminder-hint-warn { color: var(--warn-ink); }
 .reminder-hint-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; margin-top: 8px; }
 @media (min-width: 768px) and (min-height: 501px), (min-width: 768px) and (pointer: fine) {
-  .reminder-hint { width: min(400px, calc(100% - 48px)); margin: 0 24px 24px auto; padding: 18px 20px; border: 1px solid var(--panel-line); }
-  .nt-tile.reminder-hint { border-radius: var(--r-16); }
+  .reminder-hint { width: min(400px, calc(100% - 48px)); margin: 0 24px 24px auto; padding: 18px 20px; border-radius: var(--r-16); }
 }
 /* Лендинг: низ страницы не уходит под полосу. */
 body:has(.cookie-banner-wrap) .pl2-root { padding-bottom: calc(190px + var(--safe-bottom)); }

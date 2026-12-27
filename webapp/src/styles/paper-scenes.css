@@ -52,4 +52,5 @@
 /* Компактный коллаж в окне приветствия — плоский: лаванда и плитка, без персиковой плашки и теней. */
 .hc-compact .hc-peach { fill: var(--accent-soft); }
 .hc-compact .hc-sage { fill: var(--field-bg); }
+.hc-compact .hc-sky { fill: color-mix(in srgb, var(--accent) 22%, var(--surface)); }
 .hc-compact :is(.hc-under, .scn-shade) { display: none; }

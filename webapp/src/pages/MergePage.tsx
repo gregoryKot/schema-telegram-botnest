@@ -45,11 +45,11 @@ export function MergePage() {
       </AckCheck>
 
       <div className="am-actions">
-        <button disabled={busy || !acknowledged || (needCode && code.trim().length < 6)} onClick={confirm} className="ds-btn" aria-busy={busy || undefined}>
-          {busy ? 'Объединяю…' : 'Объединить'}
-        </button>
         <button disabled={busy} onClick={() => navigate('/account')} className="ds-btn ds-btn--secondary">
           Отмена
+        </button>
+        <button disabled={busy || !acknowledged || (needCode && code.trim().length < 6)} onClick={confirm} className="ds-btn" aria-busy={busy || undefined}>
+          {busy ? 'Объединяю…' : 'Объединить'}
         </button>
       </div>
     </MergeSpread>

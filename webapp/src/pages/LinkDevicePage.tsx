@@ -112,11 +112,11 @@ function LinkDeviceContent({ code }: { code: string }) {
           </AckCheck>
 
           <div className="am-actions">
-            <button className="ds-btn" onClick={() => void approve()} disabled={busy !== null || !acknowledged || (src.needCode && src.code.trim().length < 6)} aria-busy={busy === 'approve' || undefined}>
-              {busy === 'approve' ? 'Привязываю…' : 'Разрешить доступ'}
-            </button>
             <button className="ds-btn ds-btn--secondary" onClick={() => void deny()} disabled={busy !== null} aria-busy={busy === 'deny' || undefined}>
               Это не я
+            </button>
+            <button className="ds-btn" onClick={() => void approve()} disabled={busy !== null || !acknowledged || (src.needCode && src.code.trim().length < 6)} aria-busy={busy === 'approve' || undefined}>
+              {busy === 'approve' ? 'Привязываю…' : 'Разрешить доступ'}
             </button>
           </div>
         </>

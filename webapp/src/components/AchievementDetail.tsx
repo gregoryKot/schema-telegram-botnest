@@ -1,6 +1,5 @@
-// Оверлей достижения: белое окно, знак значка (ACHIEVEMENT_LOOK) крупно,
-// заголовок Literata, одна залитая «Поделиться» — share-карточка-картинка (shared/src/share).
-// Окно — общий Dialog; поля — обёртка cpf-paper-dlg (client-profile.css). Без вида — окно без знака.
+// Оверлей достижения: белое окно, знак значка (ACHIEVEMENT_LOOK) крупно, заголовок, залитая «Поделиться»
+// (share-карточка, shared/src/share) и текстовая «Закрыть»; поля — cpf-paper-dlg. Без вида — окно без знака.
 import { useCallback, useState } from 'react';
 import { useHistorySheet } from '../hooks/useHistorySheet';
 import { ShareCardSheet } from '../share/ShareCardSheet';
@@ -26,6 +25,7 @@ export function AchievementDetail({ id, meta, look, onClose }: Props) {
           <h2 className="dialog-title cpf-ach-detail-title">{meta.title}</h2>
           <p className="dialog-text">{meta.desc}</p>
           <button onClick={() => setShowShare(true)} className="ds-btn u-w100">Поделиться</button>
+          <button type="button" className="ds-link sk-dialog-link" onClick={goBack}>Закрыть</button>
         </div>
       </Dialog>
       {showShare && (
