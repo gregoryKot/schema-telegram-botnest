@@ -33,9 +33,9 @@
 .ds-chip.qe-tag:not(.is-on) .pa-chip-sign [data-laid="yes"] { fill: oklch(0.62 0.07 var(--h)); }
 .qe-hint { margin: 0; }
 .qe-acts { display: flex; flex-direction: column; align-items: stretch; gap: 4px; }
-.ds-btn.qe-cta { width: 100%; height: auto; min-height: 52px; border-radius: var(--r-12); font-size: 1rem; }
+.ds-btn.qe-cta { width: 100%; height: auto; min-height: 52px; border-radius: var(--r-pill); font-size: 1rem; }
 .qe-cta:disabled { cursor: default; }
-.tq-more.qe-more { align-self: center; text-underline-offset: 3px; }
+.tq-more.qe-more { align-self: center; color: var(--accent); text-decoration: none; }
 .tq-more.qe-more:disabled { cursor: default; opacity: .6; }
 
 /* Второй шаг (схема): группы доменов — колонками на широком экране. */

@@ -94,7 +94,7 @@
   --c-amber: var(--accent-hot); --c-amber-strong: var(--accent); --c-plum: var(--accent-hot); --c-teal: var(--accent-hot);
 }
 /* Сердце «Мне плохо» остаётся малиновым везде. */
-:is(.aa-root, .cp-selfhelp-sign, .cpf-badge) .pp-art {
+:is(.aa-root, .cp-selfhelp-sign, .cpf-badge, .th-caution-sign, .st-section) .pp-art {
   --c-moss: var(--accent); --c-clay: var(--art-coral); --c-slate: var(--text-sub);
   --c-amber: var(--accent-hot); --c-amber-strong: var(--accent); --c-plum: var(--accent-hot); --c-teal: var(--accent-hot);
 }
