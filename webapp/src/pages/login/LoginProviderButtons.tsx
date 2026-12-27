@@ -78,7 +78,7 @@ export function LoginProviderButtons({
     // без эмодзи. Во вкладке билет бывает только у MAX — VK и Яндекс ведут на сервис напрямую.
     return (
       <LoginTicketWait state={state} onRetry={() => { reset(); void begin(chosen === 'max' ? 'max' : 'vk'); }} renderFailure={(f, onRetry) => (
-        <PaperAlert title={f.text} sign={f.kind === 'denied' ? 'limits' : 'cup'} hue={f.kind === 'denied' ? 240 : 70}
+        <PaperAlert title={f.text} sign={f.kind === 'denied' ? 'limits' : 'cup'}
                     onRetry={onRetry} retryLabel="Попробовать снова" className="al-alert" />
       )} />
     );
