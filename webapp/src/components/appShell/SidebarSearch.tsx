@@ -4,7 +4,7 @@ import { useEffect } from 'react';
 
 export function SidebarSearch({ rail, onSearch }: { rail?: boolean; onSearch: () => void }) {
   // Палитра грузится отдельным куском: заранее, иначе первые буквы после ⌘K теряются.
-  useEffect(() => { void import('../CommandPalette').catch(() => {}); }, []);
+  useEffect(() => { void import('../CommandPalette'); }, []);
   return (
     <button type="button" className={`sb-item sb-search${rail ? ' sb-rail-item' : ''}`} aria-label={rail ? 'Перейти к…' : undefined} onClick={onSearch}>
       <svg className="sb-search-ic" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false">
