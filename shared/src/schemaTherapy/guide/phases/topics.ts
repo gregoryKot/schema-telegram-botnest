@@ -56,7 +56,7 @@ const buildTechniquesTimeline: PhaseGuideBuilder = () => ({
     'pattern_breaking',
   ],
   sources:
-    '[Кембридж, гл. 1, 7, 9, 14], [Янг, гл. 2], [Bamelis et al., 2014], Arntz A., Weertman A. Treatment of childhood memories: theory and practice. Behaviour Research and Therapy, 1999, 37, 715–740',
+    '[Кембридж, гл. 1, 7, 9, 14], [Янг, гл. 2], [Bamelis et al., 2014], Arntz A., Weertman A. Treatment of childhood memories: theory and practice. Behaviour Research and Therapy, 1999, 37, 715–740. Arntz A. Imagery rescripting for personality disorders. Cognitive and Behavioral Practice, 2011, 18(4), 466–481',
 });
 
 const buildSessionFrame: PhaseGuideBuilder = (tr) => ({
@@ -88,7 +88,7 @@ const buildProgressMarkers: PhaseGuideBuilder = (tr) => ({
   essence:
     'Прогресс видно по трём вещам: по опросникам, по поведению клиента на сессии и в жизни и по силе его Здорового Взрослого. Готов ли клиент к следующей фазе, решают по критериям, а не по числу прошедших сессий.',
   points: [
-    'Повторные опросники схем и режимов (YSQ, SMI). Метаанализ восьми рандомизированных исследований (587 участников) показал, что схема-терапия снижает выраженность схем, эффект средний [Hu et al., 2023].',
+    'Повторные опросники схем и режимов (YSQ, SMI). Метаанализ восьми рандомизированных исследований (587 участников) показал, что схема-терапия снижает выраженность схем, эффект средний [Zhang et al., 2023].',
     'Поведение: клиент реже уходит в копинг, раньше замечает смену режимов, сам предлагает рескриптинг или стулья. Он иначе выбирает партнёров и нагрузку, по-новому просит о помощи.',
     'Здоровый Взрослый: клиент может отступить от автоматической реакции и выбрать более здоровую [Кембридж, гл. 1].',
   ],
@@ -100,7 +100,7 @@ const buildProgressMarkers: PhaseGuideBuilder = (tr) => ({
   ],
   modeIds: ['healthy_adult'],
   techniques: ['mode_map', 'progress_by_mode'],
-  sources: '[Кембридж, гл. 1], [Hu et al., 2023]',
+  sources: '[Кембридж, гл. 1], Zhang K., Hu X., Ma L. и др. The efficacy of schema therapy for personality disorders: a systematic review and meta-analysis. Nordic Journal of Psychiatry, 2023, 77(7), 641–650',
 });
 
 export const WORK_TOPICS: PhaseGuideBuilder[] = [

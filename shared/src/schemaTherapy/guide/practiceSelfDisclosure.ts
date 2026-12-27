@@ -27,6 +27,6 @@ export const buildPracticeSelfDisclosure: PracticeNotesBuilder = (tr) => [
     ],
     more: selfDisclosureMoreAuth,
     sources:
-      '[Кембридж, гл. 6, бокс 6.10], [Янг, гл. 6, 9, 10], [Фаррелл, 4.6.3], [Хис, гл. 15, 20], [Рёдигер, гл. 13], [Арнтц ПРЛ, гл. 4], [Симеоне-ДиФранческо, гл. 7]',
+      '[Кембридж, гл. 6, бокс 6.10], [Янг, гл. 6, 9, 10], [Фаррелл, 4.6.3], [Хис, гл. 15, 20], [Рёдигер, гл. 13], [Арнтц ПРЛ, гл. 4], [Симеоне-ДиФранческо, гл. 7], Boterhoven de Haan K. L., Lee C. W. Therapists’ thoughts on therapy: clinicians’ perceptions of the therapy processes that distinguish schema, cognitive behavioural and psychodynamic approaches. Psychotherapy Research, 2014, 24(5), 538–549',
   },
 ];
