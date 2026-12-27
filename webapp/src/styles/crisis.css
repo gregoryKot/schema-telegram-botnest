@@ -1,7 +1,7 @@
 /* «Помощь рядом» (CrisisBlock, CrisisContactsSheet) и кризисные строки телефонной «Практики»
    (PhoneHelpRows). Подключается из practice-selfhelp.css. Сама карточка с телефонами — инлайном в
    shared/src/components/CrisisCard.tsx (её берёт и визитка, куда этот файл не доезжает).
-   Бумага — бережная роза (--h 25, ENTITY_LOOK.sos); мелкий текст на ней — --text-sub, разделитель —
+   Строки «Практики» — бережная роза (--h 25, ENTITY_LOOK.sos); мелкий текст на ней — --text-sub, разделитель —
    --panel-line (--paper-sunk светлее бумаги и на ней пропадает). */
 
 /* Продолжение карточки на той же бумаге: 112 ссылкой tel: и разговор с близким. */
@@ -36,8 +36,10 @@
 @media (max-width: 767px), (pointer: coarse) and (max-height: 500px) {
   .sheet-modal:has(+ .sheet-modal .cr-sheet--fill) > .sheet-modal-box { transition: visibility var(--dur-sheet); }
 }
-/* Лист контактов — одна розовая бумага: само окно листа (без карточки в карточке), как .pp-paper. */
-.sheet-modal-box:has(> .cr-sheet) { --h: 25; background: oklch(0.915 0.03 var(--h)); }
+/* Лист контактов белый в любой теме (внутри — light-lock); роза — только у шапки, тоном строки «Мне очень плохо». */
+.sheet-modal-box:has(> .cr-sheet) { background: white; }
+.cr-sheet [data-crisis-card] > :first-child { padding: var(--space-16); border-radius: var(--r-24); background: var(--sos-bg); }
+.cr-sheet > .ds-btn.sh-close { background: var(--paper-tint); }
 
 /* ── Кризисные строки «Практики» на телефоне: один лист розы, знак Heart — колонкой слева на высоту
    обеих строк (пустой слот у второй строки читался незагрузившейся иконкой), но на уровне первой строки:

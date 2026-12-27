@@ -22,11 +22,12 @@
   box-sizing: border-box; width: 100%; padding: 28px 28px 28px 32px; border-radius: var(--r-16);
 }
 .pa-sheet-body { display: flex; flex-direction: column; gap: 10px; min-width: 0; overflow-wrap: anywhere; }
-.pa-sheet-label { color: var(--text-sub); }
+.pa-sheet-label.ds-label { font: 600 0.8125rem/1.3 var(--sans); letter-spacing: 0; color: var(--text-muted); }
 .pa-sheet-title {
-  margin: 0; font-family: var(--serif); font-weight: 400; font-size: 2rem; line-height: 1.12;
-  letter-spacing: -0.01em; color: var(--text); text-wrap: balance;
+  margin: 0; font-family: var(--serif); font-weight: 600; font-size: 1.75rem; line-height: 1.15;
+  letter-spacing: -0.02em; color: var(--text); text-wrap: balance;
 }
+h1.pa-sheet-title { font-size: 2rem; }
 .pa-sheet-sub { margin: 0; max-width: 46ch; font-size: 0.9375rem; line-height: 1.5; color: var(--text-sub); text-wrap: pretty; }
 .pa-sheet-meta { font-size: 0.8125rem; font-weight: 600; letter-spacing: .02em; color: var(--text-sub); }
 .pa-sheet-art { display: flex; align-items: center; justify-content: center; width: 160px; }
@@ -63,7 +64,7 @@
   .pa-sheet--compact .pa-sheet-sub, .pa-spread-side .pa-sheet-sub { max-width: 60ch; }
 }
 @container pa-sheet (max-width: 560px) {
-  .pa-sheet-title { font-size: 1.75rem; }
+  .pa-sheet-title { font-size: 1.5rem; }
   .pa-sheet-art { width: 112px; }
 }
 /* Узкий лист с картинкой (телефон, плитка): картинка — в правом верхнем углу на строке надписи,
@@ -194,6 +195,17 @@
 .ds-btn.pa-outcome-action::after { content: '→'; }
 .ds-btn.pa-outcome-action:disabled { background: transparent; color: var(--accent); }
 @media (hover: hover) and (pointer: fine) { .ds-btn.pa-outcome-action:hover { background: transparent; color: var(--accent); } }
+/* Исходы приложения (light-lock): значок на плашке, заголовок крупнее, действие пилюлей. Запись визитки — без light-lock. */
+.pa-outcome.light-lock:not(.pa-thanks) .pa-outcome-band.pp-paper {
+  --strokes-edge: var(--accent-soft); justify-content: center; width: 128px; height: 128px; margin-left: 4px; padding: 0;
+  background: var(--accent-soft); border-radius: var(--r-28);
+}
+.pa-outcome.light-lock .pa-outcome-title { font-weight: 600; font-size: 1.75rem; }
+.pa-outcome.light-lock .ds-btn.pa-outcome-action {
+  justify-content: center; gap: 8px; padding: 0 20px; border: 0; border-radius: var(--r-pill);
+  background: var(--accent); color: var(--on-accent);
+}
+.pa-outcome.light-lock .ds-btn.pa-outcome-action:disabled { background: var(--field-bg); color: var(--text-muted); }
 /* Строки-ссылки итога записи («Сохраните запись») и «когда»: линия сверху, без плашек. */
 .pa-outcome-rows { display: flex; flex-direction: column; width: 100%; margin-top: 8px; }
 .pa-outcome-rows .pa-outcome-eyebrow { margin-bottom: 8px; }
@@ -244,18 +256,14 @@
 .pa-voice-body { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
 .pa-voice-label { color: var(--text-sub); }
 .pa-voice-text { font: 400 1rem/1.5 var(--serif); color: var(--text); overflow-wrap: anywhere; }
-.pa-voice--example .pa-voice-text { font-style: italic; }
 
 /* ── Поле свободного текста пользователя ─────────────────────────────────── */
-/* Заметка к дню, «Что случилось?», быстрая запись, разбор фразы, карточки: общее поле .ds-textarea (строка на бумаге
-   с линией снизу) крупным шрифтом Literata; растёт с текстом (field-sizing). Высоту задаёт экран.
-   Линия — чернилами, а не --panel-line: на цветном листе героя тонкая линия панели терялась. */
+/* Заметка к дню, «Что случилось?», быстрая запись, разбор фразы, карточки: плитка общего .ds-textarea крупным
+   шрифтом; растёт с текстом (field-sizing). Высоту задаёт экран. */
 .ds-textarea.ds-textarea--prose {
   display: block; field-sizing: content; -webkit-appearance: none; appearance: none;
-  padding: 8px 0 12px; border-bottom: 1.5px solid color-mix(in srgb, var(--text) 35%, transparent);
   font: 400 1.1875rem/1.5 var(--serif);
 }
-.ds-textarea.ds-textarea--prose:focus { border-bottom-color: var(--accent); }
 
 /* ── Телефон ─────────────────────────────────────────────────────────────── */
 @media (max-width: 767px), (pointer: coarse) and (max-height: 500px) {
