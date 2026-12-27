@@ -47,6 +47,7 @@ export interface StatsBlockDeps {
   searchEngines: Renderable;
   push: Renderable;
   diaryJump: Renderable;
+  clientRoad: Renderable;
 }
 
 export interface StatsBlock {
@@ -57,6 +58,7 @@ export interface StatsBlock {
 export function statsBlocks(d: StatsBlockDeps): StatsBlock[] {
   return [
     { name: 'Как пользуются продуктом', svc: d.product },
+    { name: 'Как люди идут по пути', svc: d.clientRoad },
     { name: 'Карточки режимов', svc: d.modeCard },
     { name: 'Дневник режимов', svc: d.modeDiary },
     { name: 'Тёплые слова', svc: d.warmWords },

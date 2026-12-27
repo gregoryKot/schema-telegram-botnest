@@ -190,6 +190,7 @@ export const PRACTICE_NOTE_LINKS_2: Record<string, NoteLinks> = {
       'bully_attack',
     ],
     schemaIds: [
+      'insufficient_self_control',
       'social_isolation',
       'unrelenting_standards',
       'abandonment',
