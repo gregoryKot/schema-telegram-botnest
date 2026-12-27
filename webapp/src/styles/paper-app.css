@@ -177,21 +177,35 @@ h1.pa-sheet-title { font-size: 2rem; }
 @supports (min-height: 100dvh) { .pa-outcome { min-height: 100dvh; } }
 /* Итог без коробки и тени: знак, надпись, serif-заголовок, текст и действие строкой на линии — как лист Справочника. */
 .pa-outcome-card { margin-block: auto; width: 100%; max-width: 440px; }
-.pa-outcome-band.pp-paper {
-  --strokes-edge: var(--accent-soft); position: relative; display: flex; align-items: center; justify-content: center;
-  width: 128px; height: 128px; overflow: hidden; background: var(--accent-soft); border-radius: var(--r-28);
+.pa-outcome-band {
+  --strokes-edge: var(--bg); position: relative; display: flex; align-items: center; justify-content: flex-start;
+  height: 120px; padding-left: 4px; overflow: hidden; background: transparent; border-radius: 0;
 }
 .pa-outcome-band .scn-sign { position: relative; width: 96px; }
 .pa-outcome-body { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; padding: 8px 4px 0; }
 .pa-outcome-eyebrow { color: var(--accent); }
-.pa-outcome-title { margin: 0; font-family: var(--serif); font-weight: 600; font-size: 1.75rem; line-height: 1.15; letter-spacing: -0.01em; color: var(--text); text-wrap: balance; }
+.pa-outcome-title { margin: 0; font-family: var(--serif); font-weight: 400; font-size: 1.875rem; line-height: 1.15; letter-spacing: -0.01em; color: var(--text); text-wrap: balance; }
 .pa-outcome-lead { margin: 0; font-size: 0.9375rem; line-height: 1.55; color: var(--text-sub); text-wrap: pretty; }
-/* Действие — главная пилюля. */
+/* Действие — строка на линии (--paper-sunk), не кнопка-заливка. */
 .ds-btn.pa-outcome-action {
-  width: 100%; min-height: 52px; margin-top: 14px; padding: 0 20px; justify-content: center; gap: 8px; box-sizing: border-box;
-  border: 0; border-radius: var(--r-pill); box-shadow: none; font-weight: 600; text-decoration: none;
+  width: 100%; min-height: 52px; margin-top: 14px; padding: 0 2px; justify-content: space-between; box-sizing: border-box;
+  border: 0; border-top: 1px solid var(--paper-sunk); border-radius: 0; background: transparent; box-shadow: none;
+  color: var(--accent); font-weight: 600; text-align: left; text-decoration: none;
 }
 .ds-btn.pa-outcome-action::after { content: '→'; }
+.ds-btn.pa-outcome-action:disabled { background: transparent; color: var(--accent); }
+@media (hover: hover) and (pointer: fine) { .ds-btn.pa-outcome-action:hover { background: transparent; color: var(--accent); } }
+/* Исходы приложения (light-lock): значок на плашке, заголовок крупнее, действие пилюлей. Запись визитки — без light-lock. */
+.pa-outcome.light-lock:not(.pa-thanks) .pa-outcome-band.pp-paper {
+  --strokes-edge: var(--accent-soft); justify-content: center; width: 128px; height: 128px; margin-left: 4px; padding: 0;
+  background: var(--accent-soft); border-radius: var(--r-28);
+}
+.pa-outcome.light-lock .pa-outcome-title { font-weight: 600; font-size: 1.75rem; }
+.pa-outcome.light-lock .ds-btn.pa-outcome-action {
+  justify-content: center; gap: 8px; padding: 0 20px; border: 0; border-radius: var(--r-pill);
+  background: var(--accent); color: var(--on-accent);
+}
+.pa-outcome.light-lock .ds-btn.pa-outcome-action:disabled { background: var(--field-bg); color: var(--text-muted); }
 /* Строки-ссылки итога записи («Сохраните запись») и «когда»: линия сверху, без плашек. */
 .pa-outcome-rows { display: flex; flex-direction: column; width: 100%; margin-top: 8px; }
 .pa-outcome-rows .pa-outcome-eyebrow { margin-bottom: 8px; }
@@ -263,6 +277,7 @@ h1.pa-sheet-title { font-size: 2rem; }
      с пустыми двумя третями ниже читался недогруженным экраном (ревью g1). У верха — только сбой
      раздела по месту (.sk-crash-outcome, error-screen.css). */
   .pa-outcome { padding: calc(16px + var(--safe-top)) 16px calc(24px + var(--safe-bottom)); }
+  .pa-outcome-title { font-size: 1.75rem; }
 }
 
 /* ── Стрелки навигации рисунком (NavGlyphs): «Назад», «На главную», «→» в шагах ── */

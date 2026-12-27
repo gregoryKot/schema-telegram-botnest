@@ -105,7 +105,7 @@
 }
 :is(.pa-outcome, .ap-page, .ip-root) .scn { --scn-sky: var(--accent-soft); }
 :is(.pa-outcome, .ap-page, .ip-root) .scn :is(.scn-sheet, .scn-patch) { fill: var(--accent-soft); }
-:is(.pa-outcome-band, .ip-root) .scn-sign > .pp-art:first-child { visibility: hidden; }
+:is(.pa-outcome-band, .ip-root, .sk-create-head) .scn-sign > .pp-art:first-child { visibility: hidden; }
 :is(.pa-outcome, .ap-page, .ip-root) .scn :is(.scn-sheet-under, .scn-patch-under, .scn-shade) { display: none; }
 .pp-art[data-art="sos"], .main:not(.main--cabinet) .pp-art[data-art="sos"] { --c-clay: var(--c-rose-strong); }
 /* Прогресс и отмеченное — акцентом (общие файлы читают --progress, в кабинете терапевта он не задан). */
