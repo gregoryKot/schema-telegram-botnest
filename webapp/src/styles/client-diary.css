@@ -132,7 +132,8 @@ button.cd-tracker:focus-visible { outline: 2px solid var(--accent); outline-offs
   .cd-day--bare { align-content: center; }
   .cd-day .cd-tracker { grid-column: 2; justify-self: start; }
   /* День только с трекером: стрелка у правого края плитки, а не посреди неё. */
-  .cd-day--bare .cd-tracker { justify-self: stretch; justify-content: space-between; }
+  .cd-day--bare .cd-tracker { justify-self: stretch; }
+  .cd-day--bare .cd-tracker > .ds-chev { margin-left: auto; }
   .cd-day-items { grid-column: 2; }
 }
 

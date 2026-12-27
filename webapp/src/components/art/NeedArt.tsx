@@ -76,8 +76,7 @@ const BY_NEED: Record<NeedId, (p: NeedProps) => ReactElement> = {
 };
 
 /** Мотив потребности по id; неизвестный id — ничего (без выдуманной картинки). */
-/** `plain` — тот же мотив как знак темы (SignArt, «Справочник»): палитра бумаги, не цвет потребности. */
-export function NeedArt({ id, size, plain }: ArtProps & { id: string; plain?: boolean }) {
+export function NeedArt({ id, size }: ArtProps & { id: string }) {
   const Art = BY_NEED[id as NeedId];
-  return Art ? <Art size={size} need={!plain} /> : null;
+  return Art ? <Art size={size} need /> : null;
 }
