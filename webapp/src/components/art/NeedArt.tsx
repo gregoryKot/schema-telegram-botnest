@@ -1,28 +1,16 @@
-// Пять потребностей — один язык знаков (docs/design/PAPER_2026-11.md, «Язык
-// знаков»): полоска бумаги — живая сила потребности, та же, что в пяти
-// полосках трекера. Привязанность — две полоски склонились друг к другу;
-// автономия — одна стоит прямо, сама; выражение — из полоски выходит волна,
-// голос; спонтанность — полоска подпрыгнула дугой; границы — полоска внутри
-// своей рамки. Как значок потребности (NeedArt, `need`) —
-// цвет этой потребности; как знак другого смысла (рамка метода) — палитра бумаги (paper.ts).
+// Пять потребностей — один язык знаков (docs/design/PAPER_2026-11.md, «Язык знаков»): полоска —
+// живая сила потребности. Значок (NeedArt) — цвет потребности, знак другого смысла — палитра бумаги.
 import type { ReactElement } from 'react';
 import type { NeedId } from '../../../../shared/src/needs/types';
 import { PAPER, type ArtProps } from './paper';
 import { PaperSvg as Svg } from './PaperSvg';
+import { tones } from './needTones';
 
 interface NeedProps extends ArtProps { need?: boolean }
-/** Основная и вторая форма: у значка потребности — --need-N (NEED_ORDER) и его светлый тон. */
-function tones(need: boolean | undefined, n: number, main: string, second: string) {
-  return need
-    ? { main: `var(--need-${n})`, second: `color-mix(in oklch, var(--need-${n}) 45%, white)` }
-    : { main, second };
-}
-
-const STROKE = { width: 16, rx: 8 } as const;
 /** Полоска: x — левый край, высота h, наклон deg вокруг нижней точки. */
 function Stroke({ x, h, deg = 0, fill, y }: { x: number; h: number; deg?: number; fill: string; y?: number }) {
   const top = y ?? 60 - h;
-  return <rect x={x} y={top} width={STROKE.width} height={h} rx={STROKE.rx} fill={fill} transform={`rotate(${deg} ${x + 8} 60)`} />;
+  return <rect x={x} y={top} width={16} height={h} rx={8} fill={fill} transform={`rotate(${deg} ${x + 8} 60)`} />;
 }
 
 export function Attachment({ size, need }: NeedProps) {
@@ -71,9 +59,7 @@ export function Limits({ size, need }: NeedProps) {
   );
 }
 
-const BY_NEED: Record<NeedId, (p: NeedProps) => ReactElement> = {
-  attachment: Attachment, autonomy: Autonomy, expression: Expression, play: Play, limits: Limits,
-};
+const BY_NEED: Record<NeedId, (p: NeedProps) => ReactElement> = { attachment: Attachment, autonomy: Autonomy, expression: Expression, play: Play, limits: Limits };
 
 /** Мотив потребности по id; неизвестный id — ничего (без выдуманной картинки). */
 export function NeedArt({ id, size }: ArtProps & { id: string }) {

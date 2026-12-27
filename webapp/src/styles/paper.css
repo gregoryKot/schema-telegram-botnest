@@ -96,7 +96,7 @@
 /* «Справочник» терапевта остаётся цветным по листу: значок потребности там — тоном листа, а не своим. */
 :is(.gr-page, .gd-page) .pp-art[data-art="need"] { --need-1: var(--c-moss); --need-2: var(--c-moss); --need-3: var(--c-moss); --need-4: var(--c-amber); --need-5: var(--c-moss); }
 /* Сердце «Мне плохо» остаётся малиновым везде. */
-:is(.aa-root, .cp-selfhelp-sign, .cpf-badge, .th-caution-sign, .st-section) .pp-art {
+:is(.aa-root, .cp-selfhelp-sign, .sh-head, .cpf-badge, .th-caution-sign, .st-section) .pp-art {
   --c-moss: var(--accent); --c-clay: var(--art-coral); --c-slate: var(--text-sub);
   --c-amber: var(--accent-hot); --c-amber-strong: var(--accent); --c-plum: var(--accent-hot); --c-teal: var(--accent-hot);
 }
