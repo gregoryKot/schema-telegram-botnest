@@ -12,7 +12,7 @@ import type { SignKey } from '../../../../shared/src/theme/entityLook';
 import type { ArtProps } from './paper';
 import { Cup, Pebbles, Strokes } from './PaperArt';
 import { Check, Leaf, Wheel, type CheckPlate } from './PaperArtSigns';
-import { Limits, NeedArt } from './NeedArt';
+import { NeedArt } from './NeedArt';
 import { DomainArt } from './DomainArt';
 import { Grounded, Haven, Join, Pause } from './AppSigns';
 import { CopingAvoidance, CopingOvercompensation, CopingSurrender } from './CopingSigns';
