@@ -15,6 +15,6 @@ export const PILL_ALLOW = new Set([
 // Инлайн-капсула: где форма — сама суть (класс-чип в стиле объекта не назвать).
 export const INLINE_PILL_ALLOW = new Set([
   'webapp/src/components/modeMap/ShapePicker.tsx', // образец формы «капсула» узла карты
-  'shared/src/therapy/conceptGraph/conceptChipStyle.ts', // пилюля-переключатель концепта
+  'shared/src/therapy/conceptGraph/conceptChipStyle.ts', ]); // пилюля-переключатель концепта
 
 export const MAX_PX = 28;
