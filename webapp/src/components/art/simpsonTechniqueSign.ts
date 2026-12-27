@@ -1,4 +1,4 @@
-import type { SimpsonTechniqueId } from '../../../../shared/src/schemaTherapy/guide/techniqueIdsSimpson';
+import type { SimpsonTechniqueId } from '../../../../shared/src/schemaTherapy/guide/techniqueIds';
 import type { GuideSign } from './guideSignsModel';
 
 export const SIMPSON_TECHNIQUE_SIGN: Record<SimpsonTechniqueId, GuideSign> = {

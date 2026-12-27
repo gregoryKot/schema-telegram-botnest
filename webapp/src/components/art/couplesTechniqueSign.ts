@@ -1,4 +1,4 @@
-import type { CouplesTechniqueId } from '../../../../shared/src/schemaTherapy/guide/techniqueIdsCouples';
+import type { CouplesTechniqueId } from '../../../../shared/src/schemaTherapy/guide/techniqueIds';
 import type { GuideSign } from './guideSignsModel';
 
 export const COUPLES_TECHNIQUE_SIGN: Record<CouplesTechniqueId, GuideSign> = {

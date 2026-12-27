@@ -1,4 +1,4 @@
-import type { SimpsonTechniqueId } from '../../schemaTherapy/guide/techniqueIdsSimpson';
+import type { SimpsonTechniqueId } from '../../schemaTherapy/guide/techniqueIds';
 import type { TechniqueWorkDef } from './techniqueWork';
 
 /** «Что делали»: техники из книги Симпсон о РПП. */
