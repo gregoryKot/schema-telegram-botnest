@@ -13,7 +13,7 @@ const MANY = 34;
 
 const scores = (shift: number) =>
   ['abandonment', 'mistrust', 'emotional_deprivation', 'defectiveness', 'dependence', 'subjugation', 'self_sacrifice', 'unrelenting_standards', 'entitlement']
-    .map((id, i) => ({ id, pct5plus: Math.max(0, 70 - i * 8 - shift), avg: Math.max(1.4, 5.2 - i * 0.4 - shift / 40), active: i < 4 }));
+    .map((id, i) => ({ id, pct5plus: Math.max(0, 70 - i * 8 - shift), avg: Math.round(Math.max(1.4, 5.2 - i * 0.4 - shift / 40) * 10) / 10, active: i < 4 }));
 
 const clientData: ClientData = {
   name: OFFLINE_CLIENT.name,
@@ -58,7 +58,7 @@ const edges: ModeMapEdge[] = [
 ];
 
 export function withCanvas(api: StubApiHandle): void {
-  const map = { id: 1, title: 'Ссора на работе', kind: 'free', nodes, edges, createdAt: T, updatedAt: T };
+  const map = { id: 1, title: 'Ссора на работе', kind: 'free', nodes, edges, nodeCount: nodes.length, createdAt: T, updatedAt: T };
   api.overrides.set(`GET /api/therapy/mode-maps/${ref}`, [map]);
   api.overrides.set('GET /api/therapy/mode-maps/map/1', map);
 }

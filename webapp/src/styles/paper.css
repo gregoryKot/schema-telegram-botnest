@@ -78,7 +78,7 @@
 .pp-strokes-sheet { --strokes-edge: var(--surface); }
 /* «3 · Яркий»: в кабинете клиента и «Обзоре» клиента плитки — тихая заливка без рамки и тени-вырезки
    («Справочник» остаётся цветным). :where держит вес правила равным .страница .pp-paper. */
-:is(.tt-page, .tk-ov, .main:where(:not(.main--cabinet))) .pp-paper { background: var(--paper-tint); --strokes-edge: var(--paper-tint); border: 0; box-shadow: none; }
+:is(.tt-page, .tk-ov, .main:where(:not(.main--cabinet))) .pp-paper, .pp-paper:is(.ty-card, .mm2-sheet) { background: var(--paper-tint); --strokes-edge: var(--paper-tint); border: 0; box-shadow: none; }
 :is(.tt-page, .tk-ov, .main:where(:not(.main--cabinet))) .pp-paper:not(.cpf-pill, .sd-chain-chip, .tcp-chip, .offline-banner) { border-radius: var(--r-24); }
 .main:not(.main--cabinet) .pp-paper .scn-sign > .pp-art:first-child { visibility: hidden; }
 .main:not(.main--cabinet) .pp-paper:is(.pp-square, .cs-banner, .jr-hero, .sm-where, .ty-card, .cpf-therapist):not(.ct-tile) { padding: 28px; }
@@ -87,6 +87,9 @@
   :is(.tt-page, .tk-ov, .main:where(:not(.main--cabinet))) .pp-paper.pp-square:hover, .tt-page .gr-list .gr-rows > .gr-row.gr-row--paper:hover { background: var(--paper-sunk); }
 }
 .tt-page .gr-list .gr-rows > .gr-row.gr-row--paper.tc-tile:has(.tc-alert) { background: color-mix(in srgb, var(--accent-red) 10%, var(--bg)); }
+/* «Схемы» и «Карты» кабинета: цвет домена и типа карты — только в круге знака. */
+.pp-paper:is(.ty-card, .mm2-sheet) :is(.ty-eye, .mm2-sheet-eye) .pp-art { box-sizing: border-box; width: 40px; height: 40px; padding: 6px; border-radius: 50%; background: oklch(0.9 0.07 var(--h)); }
+.pp-paper.mm2-sheet[aria-current="true"] { background: var(--accent-soft); box-shadow: none; }
 /* Значки кабинета и сцены клиента: фиолетовый с коралловым, чернила для контура; значки потребностей — свои. */
 :is(.tt-page, .tk-ov, .tk-tab, .tc-page, .tb-page--ysq, .ct-page, .sidebar, .mobile-nav, .topbar, .cmd-panel) :is(.pp-art, .tc-letter),
 .main:not(.main--cabinet) :is(.pp-art:not([data-art]), .tc-letter, .scn) {

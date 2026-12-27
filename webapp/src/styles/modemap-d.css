@@ -27,7 +27,7 @@
 .mm2-sheets { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-bottom: 28px; }
 .mm2-sheet { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; min-height: 124px; padding: 16px 18px; border: 0; font: inherit; text-align: left; cursor: pointer; }
 .mm2-sheet[aria-current="true"] { box-shadow: 0 0 0 2px var(--line-strong); }
-.mm2-sheet-eye { display: flex; align-items: center; gap: 10px; font: 600 var(--fs-caption) var(--sans); letter-spacing: .08em; text-transform: uppercase; color: var(--text-sub); }
+.mm2-sheet-eye { display: flex; align-items: center; gap: 10px; font: 600 var(--fs-caption) var(--sans); color: var(--text-muted); }
 .mm2-sheet-eye .pp-art { width: 34px; height: auto; flex: none; }
 .mm2-sheet b { font: 400 var(--fs-heading)/1.25 var(--serif); color: var(--text); overflow-wrap: anywhere; }
 .mm2-sheet small { font-size: var(--fs-small); color: var(--text-sub); }
