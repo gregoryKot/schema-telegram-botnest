@@ -287,8 +287,6 @@ const SHORT_INPUT_ALLOWLIST: Record<string, string> = {
   // Поиск по готовому списку (клиенты, режимы, команды) — текст никуда не сохраняется.
   'webapp/src/components/appShell/SidebarClients.tsx':
     'поиск клиента в шапке кабинета',
-  'webapp/src/components/CommandPalette.tsx':
-    'поиск по клиентам, страницам и действиям',
   'webapp/src/components/therapist/ClientListView.tsx':
     'поиск клиента в списке',
   'webapp/src/components/therapist/guide/marks/ClientRosterPick.tsx':

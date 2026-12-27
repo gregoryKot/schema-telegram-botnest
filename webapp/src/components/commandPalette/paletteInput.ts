@@ -50,6 +50,8 @@ export interface PaletteInput {
     pattern: (target: PatternTarget) => void;
     practice: (target: PracticeTarget) => void;
     ownTask: (taskId: number) => void;
+    /** Лист «Мне очень плохо» с телефонами доверия. */
+    crisis: () => void;
     /** Лист «Настройки», прокрученный к разделу (id из settingsNav.ts); null — с начала. */
     setting: (sectionId: string | null) => void;
     logout: () => void;
