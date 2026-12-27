@@ -45,3 +45,5 @@
   .sd-grat-num { font-size: 1.4375rem; }
   .sd-grat-sheet .sd-grat-field .ds-textarea { font-size: 1rem; }
 }
+/* У Geologica нет курсива — наклон был бы синтетическим. */
+.pa-sheet-title i { font-style: normal; }

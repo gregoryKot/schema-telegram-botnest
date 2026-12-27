@@ -64,3 +64,5 @@
   .ex2-senses { padding: 2px 16px; }
   .ex2-sense-input { padding-left: 0; }
 }
+/* У Geologica нет курсива — наклон был бы синтетическим. */
+.pa-sheet-title i { font-style: normal; }

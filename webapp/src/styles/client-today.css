@@ -10,7 +10,6 @@
    padding-bottom — под хвосты «р», «у», «д»: строка ds-h1 (1.05) ниже глифов, и overflow: hidden
    срезал их («Привет, Григорий» без хвоста у «р», скриншот владельца 2026-11-06). */
 .ct-h1 { margin: 0; padding-bottom: .14em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-@media (min-width: 768px) and (min-height: 501px), (min-width: 768px) and (pointer: fine) { .ct-page .ct-h1 { font-size: 3.5rem; } }
 .ct-link {
   min-height: 44px; padding: 0; display: inline-flex; align-items: center; background: none; border: 0;
   cursor: pointer; font: 600 0.875rem var(--sans); color: var(--accent);
