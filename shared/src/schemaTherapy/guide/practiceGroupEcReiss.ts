@@ -28,7 +28,7 @@ export const buildPracticeGroupEcReiss: PracticeNotesBuilder = (tr) => [
       ),
     ],
     more: groupAggressorReissMore,
-    sources: '[Райс, гл. 9], [Фаррелл, гл. 3.6, 4.4]',
+    sources: '[Райс, гл. 9], [Фаррелл, гл. 3.6, 4.1]',
   },
   {
     id: 'group_witnessed_confrontation',
@@ -72,6 +72,6 @@ export const buildPracticeGroupEcReiss: PracticeNotesBuilder = (tr) => [
       ),
     ],
     more: therapistSchemasGroupReissMore,
-    sources: '[Райс, гл. 9], [Фаррелл, гл. 2.3]',
+    sources: '[Райс, гл. 9], [Фаррелл, гл. 6.2]',
   },
 ];
