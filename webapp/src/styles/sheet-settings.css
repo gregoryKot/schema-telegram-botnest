@@ -74,13 +74,13 @@
 /* Режим: черта вкладок и есть линия над «Аккаунтом» — без второй линии и пустой полосы между ними (К30). */
 .st-body-block.st-mode-block { padding-bottom: 0; }
 .st-body-block.st-mode-block + .ds-list-row { border-top: 0; }
-/* Выбор значения («На «ты»/«вы»): варианты текстом на линии, у выбранного — черта акцента, как .lt-tab. */
-.st-pick { display: flex; gap: 28px; border-bottom: 1px solid var(--panel-line); }
+/* Выбор значения («На «ты»/«вы»): пилюли, выбранная — лаванда. */
+.st-pick { display: flex; gap: 8px; }
 .st-pick-opt {
-  min-height: 48px; margin-bottom: -1px; padding: 0 2px; border: none; border-bottom: 2px solid transparent;
+  min-height: 44px; padding: 0 16px; border: 0; border-radius: var(--r-pill);
   background: none; cursor: pointer; font: 500 0.9375rem/1.2 var(--sans); color: var(--text-sub);
 }
-.st-pick-opt[aria-checked='true'] { border-bottom-color: var(--accent); color: var(--text); }
+.st-pick-opt[aria-checked='true'] { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
 @media (hover: hover) and (pointer: fine) { .st-pick-opt:hover { color: var(--text); } }
 /* Второстепенное действие — текст акцента без рамки и плашки; .st-go — со стрелкой (переход, отправка). */
 .st-act { min-height: 44px; display: inline-flex; align-items: center; gap: 6px; font-size: 0.875rem; }

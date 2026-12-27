@@ -245,18 +245,14 @@ h1.pa-sheet-title { font-size: 2rem; }
 .pa-voice-body { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
 .pa-voice-label { color: var(--text-sub); }
 .pa-voice-text { font: 400 1rem/1.5 var(--serif); color: var(--text); overflow-wrap: anywhere; }
-.pa-voice--example .pa-voice-text { font-style: italic; }
 
 /* ── Поле свободного текста пользователя ─────────────────────────────────── */
-/* Заметка к дню, «Что случилось?», быстрая запись, разбор фразы, карточки: общее поле .ds-textarea (строка на бумаге
-   с линией снизу) крупным шрифтом Literata; растёт с текстом (field-sizing). Высоту задаёт экран.
-   Линия — чернилами, а не --panel-line: на цветном листе героя тонкая линия панели терялась. */
+/* Заметка к дню, «Что случилось?», быстрая запись, разбор фразы, карточки: плитка общего .ds-textarea крупным
+   шрифтом; растёт с текстом (field-sizing). Высоту задаёт экран. */
 .ds-textarea.ds-textarea--prose {
   display: block; field-sizing: content; -webkit-appearance: none; appearance: none;
-  padding: 8px 0 12px; border-bottom: 1.5px solid color-mix(in srgb, var(--text) 35%, transparent);
   font: 400 1.1875rem/1.5 var(--serif);
 }
-.ds-textarea.ds-textarea--prose:focus { border-bottom-color: var(--accent); }
 
 /* ── Телефон ─────────────────────────────────────────────────────────────── */
 @media (max-width: 767px), (pointer: coarse) and (max-height: 500px) {

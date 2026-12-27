@@ -94,6 +94,10 @@
   --c-amber: var(--accent-hot); --c-amber-strong: var(--accent); --c-plum: var(--accent-hot); --c-teal: var(--accent-hot);
 }
 /* Сердце «Мне плохо» остаётся малиновым везде. */
+:is(.aa-root, .cp-selfhelp-sign, .cpf-badge) .pp-art {
+  --c-moss: var(--accent); --c-clay: var(--art-coral); --c-slate: var(--text-sub);
+  --c-amber: var(--accent-hot); --c-amber-strong: var(--accent); --c-plum: var(--accent-hot); --c-teal: var(--accent-hot);
+}
 .pp-art[data-art="sos"], .main:not(.main--cabinet) .pp-art[data-art="sos"] { --c-clay: var(--c-rose-strong); }
 /* Прогресс и отмеченное — акцентом (общие файлы читают --progress, в кабинете терапевта он не задан). */
 .main:not(.main--cabinet) { --progress: var(--accent); --progress-strong: var(--accent); }

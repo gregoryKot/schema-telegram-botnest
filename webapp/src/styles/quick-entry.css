@@ -21,9 +21,12 @@
 /* Под листом: теги и подсказка, справа (на телефоне — ниже) «Сохранить» и тихая ссылка. */
 .qe-foot { display: flex; flex-direction: column; gap: var(--space-16); }
 .qe-foot-main { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
-.pa-chips-line.qe-tags { column-gap: var(--space-12); border-bottom-color: var(--panel-line); }
-/* Теги — чипы на линии (.pa-chip--line, paper-app.css); здесь — только размер текста и отступ под знак. */
-.ds-chip.pa-chip.pa-chip--line.qe-tag { padding: 0 4px 0 0; font-size: 0.875rem; }
+.pa-chips-line.qe-tags { gap: 8px; border-bottom: 0; }
+.pa-chips-line.qe-tags > .ds-chip.pa-chip.pa-chip--line { min-height: 44px; padding: 0 16px; border: 0; border-radius: var(--r-pill); background: var(--field-bg); color: var(--text); }
+.pa-chips-line.qe-tags > .ds-chip.pa-chip.pa-chip--line.pa-chip--mark { padding-left: 8px; }
+.pa-chips-line.qe-tags > .ds-chip.pa-chip.pa-chip--line.is-on { background: var(--accent-soft); color: var(--accent); }
+/* Теги — пилюли; здесь только размер текста. */
+.ds-chip.pa-chip.pa-chip--line.qe-tag { font-size: 0.875rem; }
 /* Знак тега — без плашки, как у всех чипов на линии. «Просто мысль» и «Благодарность» несут один мотив
    (Pebbles); у благодарности уложенный камешек — оттенка своей бумаги (--h, бирюза), у мысли — тёплые
    камешки палитры: различие — цветом самого знака, а не квадратом под ним. */

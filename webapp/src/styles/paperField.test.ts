@@ -1,5 +1,5 @@
 // @vitest-environment node
-// Поле свободного текста — общее .ds-textarea с модификатором .ds-textarea--prose (paper-app.css): строка на бумаге
+// Поле свободного текста — общее .ds-textarea с модификатором .ds-textarea--prose (paper-app.css): тихая плитка
 // с линией снизу, Literata 19 (правило №3). Белого листа .pa-field больше нет: экран задаёт только высоту и раскладку.
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
@@ -31,24 +31,20 @@ describe('поле свободного текста — общее .ds-textarea
     expect(own.map((r) => `${r.f} ${r.selectors.join(', ')} { ${r.body.trim()} }`)).toEqual([]);
   });
 
-  it('вид: линия снизу без заливки и скругления, шрифт Literata, растёт с текстом; фокус — линия --accent', () => {
-    const own = readCss('paper-app.css');
-    const base = own.find((r) => r.selectors.includes('.ds-textarea.ds-textarea--prose'));
-    expect(base?.body).toMatch(/border-bottom:/);
+  it('вид: плитка и кольцо фокуса — от общего .ds-textarea; свои только шрифт Literata и рост с текстом', () => {
+    const base = readCss('paper-app.css').find((r) => r.selectors.includes('.ds-textarea.ds-textarea--prose'));
     expect(base?.body).toMatch(/var\(--serif\)/);
     expect(base?.body).toMatch(/field-sizing:\s*content/);
-    expect(base?.body).not.toMatch(/background|box-shadow|border-radius/);
-    const focus = own.find((r) => r.selectors.includes('.ds-textarea.ds-textarea--prose:focus'));
-    expect(focus?.body).toMatch(/border-bottom-color:\s*var\(--accent\)/);
+    expect(base?.body).not.toMatch(/background|box-shadow|border/);
   });
 
   it('белого листа .pa-field нет ни в CSS, ни в разметке', () => {
     expect(rules.filter((r) => r.selectors.some((s) => s.includes('.pa-field'))).map((r) => r.f)).toEqual([]);
   });
 
-  it('тетрадь благодарности — строки без листа: фокус показывает строка линейкой', () => {
+  it('тетрадь благодарности — строки-плитки: фокус показывает строка одним кольцом', () => {
     const row = readCss('diary-gratitude.css').find((r) => r.selectors.includes('.sd-grat-row:focus-within'));
-    expect(row?.body).toMatch(/border-bottom-color:\s*var\(--accent\)/);
+    expect(row?.body).toContain('box-shadow: 0 0 0 2px var(--accent)');
     const sheet = readCss('diary-gratitude.css').find((r) => r.selectors.includes('.sd-grat-sheet'));
     expect(sheet?.body).not.toMatch(/background|box-shadow|border/);
   });
