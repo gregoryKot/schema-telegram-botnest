@@ -1,7 +1,7 @@
 import type {
   ReissTechniqueId,
   StevensReissTechniqueId,
-} from '../../schemaTherapy/guide/techniqueIdsReiss';
+} from '../../schemaTherapy/guide/techniqueIds';
 import type { TechniqueWorkDef } from './techniqueWork';
 import { STEVENS_TECHNIQUE_WORK } from './techniqueWorkStevens';
 
