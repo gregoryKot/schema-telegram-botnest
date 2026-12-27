@@ -1,7 +1,7 @@
 /* Вкладки карточки клиента: Сессии, Задания, YSQ (префикс tb-). Заголовка вкладки нет — имя уже во вкладке шапки.
    Пустые состояния — ds-empty, иконочные кнопки — ds-btn--icon (cabinet.css); здесь только раскладка. */
 .tb-hint { font-size: var(--fs-caption); color: var(--text-sub); }
-.tb-meta { font-size: var(--fs-caption); color: var(--text-faint); }
+.tb-meta { max-width: 65ch; font-size: var(--fs-caption); color: var(--text-faint); }
 .tb-nowrap { white-space: nowrap; }
 .tb-error { font-size: var(--fs-small); color: var(--err); }
 .tb-mt16 { margin-top: 16px; }
@@ -25,6 +25,7 @@
 .tb-journal { display: flex; flex-direction: column; gap: 8px; scroll-margin-top: 16px; }
 .tb-journal-list { list-style: none; margin: 4px 0 0; padding: 0; }
 .tb-journal-day { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 12px; border-top: 1px solid var(--paper-sunk); }
+.tb-journal-row { max-width: 65ch; }
 .tb-journal-date { padding-top: 12px; font-size: var(--fs-small); color: var(--text-sub); }
 .tb-journal-row {
   display: block; width: 100%; min-height: 44px; padding: 10px 0; border: none; background: none;

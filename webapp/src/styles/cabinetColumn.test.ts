@@ -18,6 +18,16 @@ const last = (sel: string) => sel.replace(/:(has|not|is|where)\([^]*?\)(?=$|[\s.
 const hits = (sel: string, names: string[]) => (last(sel).match(/\.[\w-]+/g) ?? []).some((c) => names.includes(c.slice(1)));
 const isRoot = (sel: string) => hits(sel, ROOTS) || (/\.tk-tabs-body\b/.test(sel) && hits(sel, ['ds-page', 'page-inner-wide']));
 
+/** Боковые значения шорткатов margin/padding и своя width: `margin: 0 auto` сдвигает колонку так же, как margin-left. */
+function sideways(body: string): string | undefined {
+  for (const [decl, prop, value] of body.matchAll(/(?:^|[;\s])(margin|padding|width):\s*([^;]+)/g)) {
+    if (prop === 'width') { if (!/^(auto|100%)$/.test(value.trim())) return decl; continue; }
+    const v = value.trim().split(/\s+(?![^(]*\))/);
+    if ([v[1] ?? v[0], v[3] ?? v[1] ?? v[0]].some((x) => !/^0(px)?$/.test(x))) return decl;
+  }
+  return undefined;
+}
+
 /** Ширина, заданная мимо колонки: потолок не none/100%, свой отступ слева, у корней — ещё и боковые поля. */
 function ownWidth(rules: Rule[]): string[] {
   const out: string[] = [];
@@ -27,7 +37,7 @@ function ownWidth(rules: Rule[]): string[] {
       if (!root && !hits(sel, FILLS)) continue;
       const cap = /(?:^|[;\s])max-width:(?!\s*(?:none|100%))[^;]+/.exec(r.body)?.[0];
       const side = root ? /(?:^|[;\s])(?:margin-left|margin-inline|padding-inline|padding-left|padding-right):\s*[^;]+/.exec(r.body)?.[0] : undefined;
-      for (const bad of [cap, side]) if (bad) out.push(`${sel} { ${bad.replace(/^[;\s]+/, '')} }`);
+      for (const bad of [cap, side, root ? sideways(r.body) : undefined]) if (bad) out.push(`${sel} { ${bad.replace(/^[;\s]+/, '')} }`);
     }
   }
   return out;
@@ -38,7 +48,7 @@ const tsx = (dir: string): string[] => readdirSync(join(SRC, dir), { withFileTyp
 /** Страницы кабинета не из карточки клиента: список, бывшие клиенты. */
 const NOT_CARD = /\b(tc-page|gr-page|tt-page)\b/;
 /** Корни страниц и силуэтов без tk-col. */
-const bare = (code: string) => [...code.matchAll(/className="([^"]*)"/g)].map((m) => m[1])
+const bare = (code: string) => [...code.matchAll(/className=(?:"([^"]*)"|\{`([^`]*)`)/g)].map((m) => m[1] ?? m[2])
   .filter((c) => /(^|\s)(ds-page|page-inner-wide|sks-ov|sks-card-top|tk-head|mm2-top|mm2-create-err|mm2-center--kinds)(\s|$)/.test(c) && !NOT_CARD.test(c) && !/(^|\s)tk-col(\s|$)/.test(c));
 
 describe('карточка клиента: одна колонка на все вкладки', () => {
@@ -69,11 +79,12 @@ describe('карточка клиента: одна колонка на все �
   });
 
   it('образцы: прежние расхождения ловятся, чужое — нет', () => {
-    const bad = '.tk-tabs-body > .tk-tab--tasks { max-width: 1000px; } .tk-tabs-body > .ds-page:has(> .tk-empty) { max-width: 69rem; } .tcp-blank--one { max-width: 900px; } .sks-ov--tab { max-width: 900px; } .tk-tab { padding-inline: 8px; }';
-    expect(ownWidth(parseRules(bad))).toHaveLength(5);
-    const good = '.tk-tab .tn-text { max-width: 65ch; } .tcp-col { max-width: 100%; } .ds-page { max-width: 1200px; } .tk-empty p { max-width: 44ch; } .tcp-blank--one { grid-template-columns: 1fr; }';
+    const bad = '.tk-tabs-body > .tk-tab--tasks { max-width: 1000px; } .tk-tabs-body > .ds-page:has(> .tk-empty) { max-width: 69rem; } .tcp-blank--one { max-width: 900px; } .sks-ov--tab { max-width: 900px; } .tk-tab { padding-inline: 8px; } .tk-tab { margin: 0 auto; } .tcp-page { padding: 0 16px; } .tk-tab { width: 900px; }';
+    expect(ownWidth(parseRules(bad))).toHaveLength(8);
+    const good = '.tk-tab .tn-text { max-width: 65ch; } .tcp-col { max-width: 100%; } .ds-page { max-width: 1200px; } .tk-empty p { max-width: 44ch; } .tcp-blank--one { grid-template-columns: 1fr; } .tk-tab { padding: 24px 0 8px; margin: 0; width: 100%; } .tcp-col { padding: 0 8px; }';
     expect(ownWidth(parseRules(good))).toEqual([]);
     expect(bare('<div className="ds-page tk-tab">')).toEqual(['ds-page tk-tab']);
+    expect(bare('<div className={`ds-page tk-tab${x}`}>')).toHaveLength(1);
     expect(bare('<div className="ds-page tk-tab tk-col"><div className="ds-page tc-page"><div className="tk-head-row">')).toEqual([]);
   });
 });
