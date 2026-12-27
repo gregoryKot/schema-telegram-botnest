@@ -1,14 +1,12 @@
-// Празднование серии — общий Dialog с листом бумаги сверху; поведение (конфетти, веха, шаринг) —
+// Празднование серии — общий Dialog со сценой сверху; поведение (конфетти, веха, шаринг) —
 // shared/src/hooks/useCelebration, платформенное приходит пропсами из обёртки Celebration.tsx.
 // «Закрыть», Escape и фон — goBack; onDone зовёт useHistorySheet, когда запись снята, поэтому лист из
 // onDone («Колесо детства» в AppShell) кладёт свою запись после go(-1), как goBack(then).
 // Вид (b07): сцена SceneCheckIn — лист сегодняшнего дня поверх листов прошлых дней, пять полосок —
 // сегодняшние оценки (dayStrokeValues, неоценённая — пустым тоном); число серии — Literata на наклейке.
-import type { CSSProperties } from 'react';
 import { getMilestoneText, pluralDays } from '../../../shared/src/utils/celebrationText';
 import { useCelebration } from '../../../shared/src/hooks/useCelebration';
 import { CopyFailedHint } from '../../../shared/src/components/CopyFailedHint';
-import { ENTITY_LOOK } from '../../../shared/src/theme/entityLook';
 import { SceneCheckIn } from './art/LandingScenesMore';
 import { SignArt } from './art/SignArt';
 import { dayStrokeValues } from '../../../shared/src/needs/dayStrokes';
@@ -30,7 +28,6 @@ interface Props {
 export function CelebrationDialog({ streak, onDone, insight, ratings, tr, botShortUrl, trackEvent }: Props) {
   const goBack = useHistorySheet(onDone);
   const { canvasRef, copied, failed, share, isMilestone } = useCelebration(streak, botShortUrl, trackEvent);
-  const hue = isMilestone ? ENTITY_LOOK.diary.hue : ENTITY_LOOK.tracker.hue;
 
   return (
     <Dialog
@@ -41,9 +38,9 @@ export function CelebrationDialog({ streak, onDone, insight, ratings, tr, botSho
       center
       underlay={<canvas ref={canvasRef} className="sk-celebr-canvas" />}
     >
-      <div className="sk-celebr-top" style={{ '--h': hue } as CSSProperties}>
-        <div className="pp-paper sk-celebr-band" aria-hidden="true">
-          <SceneCheckIn hue={hue} days={streak} values={dayStrokeValues(ratings ?? {})} />
+      <div className="sk-celebr-top">
+        <div className="sk-celebr-band" aria-hidden="true">
+          <SceneCheckIn days={streak} values={dayStrokeValues(ratings ?? {})} />
           {isMilestone && <span className="sk-celebr-leaf"><SignArt sign="leaf" size="square" /></span>}
         </div>
         <div data-milestone={isMilestone ? 'yes' : 'no'} className="ds-num sk-celebr-num">{streak}</div>

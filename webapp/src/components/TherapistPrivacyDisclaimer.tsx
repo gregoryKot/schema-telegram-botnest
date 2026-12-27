@@ -18,7 +18,7 @@ export function TherapistPrivacyDisclaimer({ onDone }: Props) {
   const goBack = useHistorySheet(onDone);
   const tr = useTr();
 
-  // Тексты гарантий — те же; порядок плиток 2×2 задаёт PRIVACY_TILE_LOOK (соседние — дальше 40°).
+  // Тексты гарантий — те же; порядок плиток 2×2 задаёт PRIVACY_TILE_LOOK.
   const items: Record<PrivacyTile, [string, string]> = {
     encrypt: ['Шифрование',
       'Всё чувствительное — заметки, записи о сессиях, дневники — хранится в зашифрованном виде (AES-256-GCM). Ключ лежит отдельно от базы, поэтому даже при её утечке прочитать данные без него невозможно.'],
@@ -71,8 +71,8 @@ export function TherapistPrivacyDisclaimer({ onDone }: Props) {
         </p>
 
         <div className="sk-priv-list">
-          {PRIVACY_TILE_LOOK.map(({ key, hue, sign }) => (
-            <PrivacyItem key={key} title={items[key][0]} text={items[key][1]} hue={hue} sign={sign} />
+          {PRIVACY_TILE_LOOK.map(({ key, sign }) => (
+            <PrivacyItem key={key} title={items[key][0]} text={items[key][1]} sign={sign} />
           ))}
         </div>
 

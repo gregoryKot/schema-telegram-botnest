@@ -1,7 +1,7 @@
 /* Входы в кабинет из мессенджера (редизайн 2026-11, docs/archive/APP_2026-11.md, b06-entry): выбор
    формы обращения, три шага согласий, приглашения терапевта и пары, «Поддержать проект». Каркас один —
-   окно (Dialog) с шапкой-листом цветной бумаги (EntryHead → EntitySheet): лист во всю ширину окна,
-   знак сущности в углу, текст и кнопки — на белом под ним. Глубина — сплошным слоем, без blur.
+   окно (Dialog) с белой шапкой (EntryHead → EntitySheet surface="window"): лист во всю ширину окна,
+   знак в углу на лавандовой плашке, текст и кнопки под ним. Глубина — сплошным слоем, без blur.
    Правила против классов pa- и ds- — на два класса и больше: paper-app.css может встать в сборке позже. */
 
 /* ── Окно с шапкой-листом ────────────────────────────────────────────────── */
@@ -10,6 +10,7 @@
 .sk-dialog-backdrop:has(> .sk-dialog-box > .ef-head) { padding: 16px; }
 .sk-dialog-box:has(> .ef-head) { --ef-pad: 22px; padding: 0 var(--ef-pad) 20px; }
 .ef-head { margin: 0 calc(-1 * var(--ef-pad)) 18px; }
+.pa-sheet.pa-sheet--window { background: var(--surface); --strokes-edge: var(--surface); }
 .ef-head > .pa-sheet.ef-head-sheet { border-radius: 0; padding: 18px var(--ef-pad) 18px; }
 .ef-head .pa-sheet.ef-head-sheet .pa-sheet-title { font-size: 1.5625rem; }
 @container pa-sheet (min-width: 400px) {
@@ -41,24 +42,22 @@
   background: var(--surface); box-shadow: 0 0 0 1px var(--panel-line); transform: rotate(-4deg);
 }
 
-/* Шаги потока — бумажки их оттенков перед «Шаг 1 из 3». */
+/* Шаги потока — метки перед «Шаг 1 из 3». */
 .ef-steps { display: inline-flex; gap: 5px; margin-right: 10px; vertical-align: -1px; }
-.ef-steps > i { width: 11px; height: 11px; border-radius: 3px; background: oklch(0.95 0.015 var(--h)); box-shadow: inset 0 0 0 1.5px oklch(0.78 0.05 var(--h)); }
-.ef-steps > i.is-done { background: oklch(0.78 0.07 var(--h)); box-shadow: none; }
-.ef-steps > i.is-on { background: oklch(0.66 0.1 var(--h)); box-shadow: none; transform: rotate(-10deg) scale(1.2); }
+.ef-steps > i { width: 11px; height: 11px; border-radius: 3px; background: var(--line); }
+.ef-steps > i.is-done { background: var(--accent); }
+.ef-steps > i.is-on { background: var(--accent); transform: rotate(-10deg) scale(1.2); }
 
-/* Знак продукта плиткой — значок приложения на листе («Поддержать проект» — просьба о самом продукте,
-   «Держи под рукой»). */
-.ef-brand { position: relative; display: inline-flex; border-radius: 15px; box-shadow: 0 0 0 1px var(--panel-line); transform: rotate(-5deg); }
+/* Знак продукта («Поддержать проект», «Держи под рукой»). */
+.ef-brand { position: relative; display: inline-flex; }
 .ef-brand > svg { width: 100%; height: auto; max-width: 64px; }
 
-/* Картинка в углу листа лежит на втором листе тоном глубже, под углом — как знак исхода в полосе
-   PaperOutcome: знак строчного масштаба на большом листе иначе терялся. Знак крупнее, чем в
-   листе-герое потока (72): в окне он — единственная картинка. */
-.pa-sheet.ef-art > .pa-sheet-art { position: relative; }
+/* Картинка в углу листа — на прямой лавандовой плашке: знак строчного масштаба на большом листе иначе
+   терялся. Знак крупнее, чем в листе-герое потока (72): в окне он — единственная картинка. */
+.pa-sheet.ef-art > .pa-sheet-art { position: relative; --strokes-edge: var(--accent-soft); }
 .pa-sheet.ef-art > .pa-sheet-art::before {
-  content: ''; position: absolute; left: 50%; top: 50%; width: 74%; aspect-ratio: 1; border-radius: 18%;
-  background: oklch(0.875 0.04 var(--h)); transform: translate(-50%, -50%) rotate(8deg);
+  content: ''; position: absolute; left: 50%; top: 50%; width: 74%; aspect-ratio: 1; border-radius: var(--r-28);
+  background: var(--accent-soft); transform: translate(-50%, -50%);
 }
 @container pa-sheet (max-width: 440px) {
   .pa-sheet.ef-art[data-sign] > .pa-sheet-art { width: 88px; }
@@ -106,7 +105,7 @@
     linear-gradient(to top, rgba(var(--fg-rgb), 0.12), transparent) bottom / 100% 10px no-repeat scroll;
 }
 .sk-dialog-box > .ef-consent-text + .ds-link { margin-top: 10px; align-self: flex-start; }
-/* Галочка — главное действие шага: плашка бумаги шага, как его шапка. */
+/* Галочка — главное действие шага: тихая плитка. */
 .ef-check {
   display: flex; align-items: flex-start; gap: 12px; min-height: 44px; margin: 14px 0 16px; padding: 14px 16px;
   border-radius: var(--r-16); cursor: pointer; font-size: 0.875rem; line-height: 1.5; color: var(--text);
@@ -115,19 +114,19 @@
 .ef-hint { margin: 0 0 14px; font-size: 0.8125rem; line-height: 1.5; color: var(--accent-orange); }
 .pa-alert.ef-alert { margin: 0 0 14px; }
 
-/* ── «Как удобнее общаться?» — две равные плитки бумаги ─────────────────── */
+/* ── «Как удобнее общаться?» — две равные тихие плитки ─────────────────── */
 /* Плитки — сами ответы и единственная картинка окна: подпись по центру по высоте, плитка невысокая.
    Прижатая к низу (раскладка pp-square под знак сверху) оставляла пустую верхнюю половину — читалось
    как незагрузившийся знак (ревью владельца g1 r2). */
 .ef-forms { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 0 0 14px; }
-.ef-form.pp-paper {
+.ef-form.nt-tile {
   display: flex; align-items: center; min-height: 64px; padding: 14px 16px; border: 0; border-radius: var(--r-16);
   font: 400 1.4375rem/1.1 var(--serif); color: var(--text); text-align: left; cursor: pointer;
   box-shadow: 0 0 0 1px var(--panel-line); transition: transform .12s ease, box-shadow .12s ease;
 }
-@media (hover: hover) and (pointer: fine) { .ef-form.pp-paper:hover { background: oklch(0.89 0.04 var(--h)); } }
-.ef-form.pp-paper:active { transform: translate(2px, 3px); box-shadow: 0 0 0 1px var(--accent); }
-@media (prefers-reduced-motion: reduce) { .ef-form.pp-paper { transition: none; } }
-@media (max-width: 359px) { .ef-form.pp-paper { min-height: 56px; padding: 12px 14px; font-size: 1.25rem; } }
+@media (hover: hover) and (pointer: fine) { .ef-form.nt-tile:hover { background: var(--paper-sunk); } }
+.ef-form.nt-tile:active { transform: translate(2px, 3px); box-shadow: 0 0 0 1px var(--accent); }
+@media (prefers-reduced-motion: reduce) { .ef-form.nt-tile { transition: none; } }
+@media (max-width: 359px) { .ef-form.nt-tile { min-height: 56px; padding: 12px 14px; font-size: 1.25rem; } }
 .sk-dialog-text.ef-note { margin-bottom: 16px; }
 .ef-later.ds-link { display: block; width: 100%; min-height: 44px; color: var(--text-sub); font-weight: 500; }

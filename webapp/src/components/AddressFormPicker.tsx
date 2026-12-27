@@ -5,11 +5,9 @@ import { useSetAddressForm } from '../utils/addressForm';
 import { useAddressFormChoice } from '../../../shared/src/settings/useAddressFormChoice';
 import { shouldAskAddressForm, markAddressFormAsked } from '../../../shared/src/settings/addressFormPrompt';
 import { useHistorySheet } from '../hooks/useHistorySheet';
-import { hueStyle } from '../lib/tone';
 import { Dialog } from './Dialog';
 import { EntryHead } from './paper/EntryHead';
 import { PaperAlert } from './paper/PaperAlert';
-import { ADDRESS_FORM_HUE, ENTRY_HUE } from './paper/entryLook';
 
 /**
  * Выбор обращения («ты»/«вы») при первом входе — пока addressForm в настройках null.
@@ -64,13 +62,13 @@ function AddressFormPickerModal({ onClose }: { onClose: (answered: boolean) => v
   // продукте), две плитки бумаги без заливки: до выбора ни одна не выглядит выбранной (кольца автофокуса нет — Dialog).
   return (
     <Dialog label="Как удобнее общаться?" zIndex={300} onEscape={() => goBack()} maxWidth={480}>
-      <EntryHead look={{ hue: ENTRY_HUE }} title="Как удобнее общаться?" />
+      <EntryHead look={{}} title="Как удобнее общаться?" />
       <p className="sk-dialog-text ef-note">Поменять можно в любой момент в настройках.</p>
       <div className="ef-forms">
-        <button type="button" className="pp-paper ef-form" style={hueStyle(ADDRESS_FORM_HUE.ty)} onClick={() => choose('ty')}>
+        <button type="button" className="nt-tile ef-form" onClick={() => choose('ty')}>
           На «ты»
         </button>
-        <button type="button" className="pp-paper ef-form" style={hueStyle(ADDRESS_FORM_HUE.vy)} onClick={() => choose('vy')}>
+        <button type="button" className="nt-tile ef-form" onClick={() => choose('vy')}>
           На «вы»
         </button>
       </div>

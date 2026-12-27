@@ -1,20 +1,15 @@
-// Вид окон первого входа (b06-entry): исходы приглашения — те же, что OUTCOME_LOOK; шаги согласий —
-// три разные бумаги дальше 40° друг от друга, знаки есть в словаре; варианты «ты/вы» не совпадают
-// ни друг с другом, ни с шапкой.
+// Смысл окон первого входа: исходы приглашения берут знаки OUTCOME_LOOK, шаги согласий — знаки из
+// словаря; оттенков здесь нет.
 import { describe, it, expect } from 'vitest';
-import { OUTCOME_LOOK, PAPER_HUE, SIGN_KEYS } from '../../../../shared/src/theme/entityLook';
+import { OUTCOME_LOOK, SIGN_KEYS } from '../../../../shared/src/theme/entityLook';
 import {
-  ADDRESS_FORM_HUE, CONSENT_HUES, CONSENT_LOOK, CONSENT_STEPS, DONATE_HUE, ENTRY_HUE,
-  JOIN_DONE_LOOK, JOIN_STALE_LOOK, alertParts, hasLongWord, joinLook,
+  CONSENT_LOOK, CONSENT_STEPS, JOIN_DONE_LOOK, JOIN_STALE_LOOK, alertParts, hasLongWord, joinLook,
 } from './entryLook';
-
-const gap = (a: number, b: number) => { const d = Math.abs(a - b) % 360; return Math.min(d, 360 - d); };
-const PALETTE: readonly number[] = Object.values(PAPER_HUE);
 
 describe('entryLook', () => {
   it('исходы приглашения — «готово» и «устарело» таблицы исходов', () => {
-    expect(JOIN_DONE_LOOK).toEqual(OUTCOME_LOOK.done);
-    expect(JOIN_STALE_LOOK).toEqual(OUTCOME_LOOK.wait);
+    expect(JOIN_DONE_LOOK).toEqual({ sign: OUTCOME_LOOK.done.sign });
+    expect(JOIN_STALE_LOOK).toEqual({ sign: OUTCOME_LOOK.wait.sign });
   });
 
   it('hasLongWord: слово длиннее колонки рядом со знаком на 320 — только у пары и конфиденциальности', () => {
@@ -32,22 +27,13 @@ describe('entryLook', () => {
     for (const s of ['ok', 'unknown', 'loading'] as const) expect(joinLook(false, s)).toBe('therapist');
   });
 
-  it('три шага согласий — три бумаги палитры, соседи дальше 40°, знаки — из словаря', () => {
-    expect(CONSENT_HUES).toEqual(CONSENT_STEPS.map((s) => CONSENT_LOOK[s].hue));
-    expect(new Set(CONSENT_HUES).size).toBe(3);
-    for (const h of CONSENT_HUES) expect(PALETTE).toContain(h);
-    for (let i = 1; i < CONSENT_HUES.length; i++) expect(gap(CONSENT_HUES[i - 1], CONSENT_HUES[i])).toBeGreaterThanOrEqual(40);
-    for (const s of CONSENT_STEPS) {
-      const sign = CONSENT_LOOK[s].sign;
-      if (sign) expect(SIGN_KEYS).toContain(sign);
+  it('смысл без цвета: шаги согласий и исходы несут только знак из словаря', () => {
+    const looks = [...CONSENT_STEPS.map((s) => CONSENT_LOOK[s]), JOIN_DONE_LOOK, JOIN_STALE_LOOK];
+    for (const look of looks) {
+      expect(Object.keys(look).filter((k) => k !== 'sign')).toEqual([]);
+      if (look.sign) expect(SIGN_KEYS).toContain(look.sign);
     }
-  });
-
-  it('плитки «ты/вы» — разной бумаги, не бумаги шапки; донат — бумага палитры', () => {
-    expect(gap(ADDRESS_FORM_HUE.ty, ADDRESS_FORM_HUE.vy)).toBeGreaterThanOrEqual(40);
-    expect(gap(ADDRESS_FORM_HUE.ty, ENTRY_HUE)).toBeGreaterThanOrEqual(40);
-    expect(gap(ADDRESS_FORM_HUE.vy, ENTRY_HUE)).toBeGreaterThanOrEqual(40);
-    for (const h of [ENTRY_HUE, ADDRESS_FORM_HUE.ty, ADDRESS_FORM_HUE.vy, DONATE_HUE]) expect(PALETTE).toContain(h);
+    expect([CONSENT_LOOK.privacy.sign, CONSENT_LOOK.not_therapy.sign]).toEqual(['limits', 'check']);
   });
 
   it('alertParts: первая фраза — заголовок, остальное — текст; одна фраза — только заголовок', () => {

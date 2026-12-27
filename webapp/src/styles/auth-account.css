@@ -79,7 +79,7 @@ details[open] > .aa-summary .aa-summary-chev { transform: rotate(180deg); }
 .aa-nav { display: flex; align-items: center; gap: 12px; min-height: 44px; color: inherit; text-decoration: none; }
 .aa-nav-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
 
-/* Карточка «Данные из Telegram» (AccountLinkSection + AccountLinkCard) — лист неба, единственное залитое действие. */
+/* Карточка «Данные из Telegram» (AccountLinkSection + AccountLinkCard) — тихая плитка, единственное залитое действие. */
 .aa-link { padding: 20px 22px; }
 .alc-title { font-size: 1rem; font-weight: 600; color: var(--text); margin-bottom: 8px; }
 .alc-sub { font-size: 0.8125rem; line-height: 1.6; color: var(--text-sub); }

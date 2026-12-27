@@ -7,9 +7,7 @@ import { join } from 'node:path';
 
 const SRC = join(__dirname, '..');
 
-const ANCHORS = [
-  'styles/client-profile.css|.cpf-paper-dlg', // цветной лист-герой диалога достижения
-].sort();
+const ANCHORS: string[] = [];
 
 const OFFSET = /(^|,)\s*-?\d+px\s+-?\d+px\s+0(px)?\s+(oklch|var|color-mix|#|rgb)/;
 

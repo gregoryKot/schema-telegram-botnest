@@ -35,13 +35,15 @@ const cssFiles = (function walkCss(dir: string): string[] {
 
 /** Примитивы, что кладут проп className на свой корень с примитивом (корень — в их файле, сверка ниже). */
 const ROOT_CLASS_PROP: Record<string, Record<string, string>> = {
-  'pp-paper': { PaperAlert: 'components/paper/PaperAlert.tsx', EntitySheet: 'components/paper/EntitySheet.tsx' },
+  'pp-paper': { EntitySheet: 'components/paper/EntitySheet.tsx' },
+  'nt-tile': { PaperAlert: 'components/paper/PaperAlert.tsx' },
 };
 
 /** Свойства примитива, которые одноклассовое правило экрана перебить не может, если CSS экрана встаёт раньше. */
 const PRIMITIVES: Record<string, RegExp> = {
   'ds-label': /(^|[;\s{])(color|font-size|font-weight|letter-spacing|text-transform)\s*:/,
   'pp-paper': /(^|[;\s{])(background|color|border-radius)\s*:/,
+  'nt-tile': /(^|[;\s{])(background|color|border-radius)\s*:/,
 };
 
 /** Классы, что стоят в строковом className вместе с примитивом: `"ds-label sk-fc-row-label"` → sk-fc-row-label. */
@@ -73,15 +75,17 @@ describe('каскад экран против примитива', () => {
     expect(viaCss).toEqual([]);
   });
 
-  it('проп className примитивов-бумаги ложится на корень с pp-paper — их соседи в сверке', () => {
-    for (const [name, file] of Object.entries(ROOT_CLASS_PROP['pp-paper'])) {
-      const src = readFileSync(join(SRC, file), 'utf8');
-      expect(src, name).toMatch(/'pp-paper[^']*'[\s\S]{0,120}className|className[\s\S]{0,160}'pp-paper/);
+  it('проп className примитивов-бумаги ложится на корень примитива — их соседи в сверке', () => {
+    for (const [primitive, owners] of Object.entries(ROOT_CLASS_PROP)) {
+      for (const [name, file] of Object.entries(owners)) {
+        const src = readFileSync(join(SRC, file), 'utf8');
+        expect(src, name).toMatch(new RegExp(`'${primitive}[^']*'[\\s\\S]{0,120}className|className[\\s\\S]{0,160}'${primitive}`));
+      }
     }
     // Образец: наклейка сбоя на итоге «Мне плохо» — <PaperAlert className="sk-fc-alert">.
-    expect(partnersOf('pp-paper').has('sk-fc-alert')).toBe(true);
+    expect(partnersOf('nt-tile').has('sk-fc-alert')).toBe(true);
     // Контрольный образец: класс из className обычного элемента без примитива соседом не считается.
-    expect(partnersOf('pp-paper').has('sk-fc-links')).toBe(false);
+    expect(partnersOf('nt-tile').has('sk-fc-links')).toBe(false);
   });
 
   // sheet-tasks.css стоит в сборке перед index.css; файлы кризиса, дыхания и «Практик» компоненты подключают

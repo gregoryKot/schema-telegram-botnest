@@ -138,12 +138,10 @@
 .cpf-badge.is-locked svg [fill]:not([fill="none"]) { fill: color-mix(in srgb, var(--text-faint) 80%, var(--paper-sunk)); fill-opacity: 1; }
 .cpf-badge.is-locked svg [stroke]:not([stroke="none"]) { stroke: color-mix(in srgb, var(--text-faint) 80%, var(--paper-sunk)); }
 
-/* Диалоги на бумаге: окно Dialog прозрачно, лист — обёртка (cpf-paper-dlg) со сдвинутым слоем. */
-.sk-dialog-box:has(> .cpf-paper-dlg) { padding: 0 12px 12px 0; background: transparent; border: 0; box-shadow: none; }
-.cpf-paper-dlg { padding: 28px 24px; border-radius: var(--r-16); box-shadow: 10px 11px 0 oklch(0.8 0.06 var(--h)); }
-.cpf-paper-dlg--best { --h: 135; }
-.sk-dialog-box:has(> .cpf-paper-dlg--list) { padding: 0; }
-.cpf-paper-dlg--list { background: var(--bg); color: var(--text); box-shadow: none; border: 1px solid var(--line); }
+/* Диалоги профиля: окно Dialog прозрачно, белый лист — обёртка (cpf-paper-dlg). */
+.sk-dialog-box:has(> .cpf-paper-dlg) { padding: 0; background: transparent; border: 0; box-shadow: none; }
+.cpf-paper-dlg { padding: 28px 24px; border-radius: var(--r-16); background: var(--surface); --strokes-edge: var(--surface); }
+.cpf-paper-dlg--list { background: var(--bg); color: var(--text); border: 1px solid var(--line); }
 .cpf-dlg-head { margin-bottom: 20px; }
 .cpf-dlg-title { margin: 0; }
 .cpf-dlg-count { margin-right: auto; }

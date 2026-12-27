@@ -21,7 +21,7 @@ function OfferBody({ offer }: { offer: ReturnType<typeof useHomeScreenOffer> }) 
   const { href } = useInstallHandoff();
   const text = `Приложение на экране телефона — открывается без ${getHost().id === 'max' ? 'MAX' : 'Telegram'}, в одно касание. ${buildHomeScreenHint(offer.platform)}`;
   return (
-    <EntitySheet look={{ hue: 240 }} art={<EntryBrand />} title={tr('Держи под рукой', 'Держите под рукой')} sub={text} className="hso-card ef-bare ef-art">
+    <EntitySheet surface="tile" look={{}} art={<EntryBrand />} title={tr('Держи под рукой', 'Держите под рукой')} sub={text} className="hso-card ef-bare ef-art">
       <div className="hso-actions">
         <AddHomeScreenButton href={href} className="ds-btn" onActivated={offer.noteAddTriggered}>Установить приложение</AddHomeScreenButton>
         <span className="hso-quiet"><button type="button" className="ds-link" onClick={offer.later}>Позже</button>

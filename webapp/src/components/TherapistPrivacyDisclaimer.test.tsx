@@ -35,11 +35,13 @@ describe('TherapistPrivacyDisclaimer', () => {
     expect(screen.getByText('Шифрование')).toBeTruthy();
   });
 
-  it('гарантии — плитки бумаги 2×2 со знаком: шифрование Limits 240, доступ Talk 135, вход BrandMark 70, удаление Check 45', () => {
+  it('гарантии — тихие плитки 2×2 без оттенков, различаются знаком: Limits, Talk, BrandMark, Check', () => {
     renderDisclaimer();
     const tile = (title: string) => screen.getByText(title).closest('.sk-priv-item') as HTMLElement;
-    const hue = (title: string) => tile(title).style.getPropertyValue('--h');
-    expect(['Шифрование', 'Только твой доступ', 'Защищённый вход', 'Удаление'].map(hue)).toEqual(['240', '135', '70', '45']);
+    for (const t of ['Шифрование', 'Только твой доступ', 'Защищённый вход', 'Удаление']) {
+      expect(tile(t).getAttribute('style'), t).toBeNull();
+      expect(tile(t).classList.contains('pp-paper'), t).toBe(false);
+    }
     expect(paperSignName(tile('Только твой доступ').querySelector('svg'))).toBe('Talk');
     expect(paperSignName(tile('Удаление').querySelector('svg'))).toBe('Check');
     expect(tile('Защищённый вход').querySelector('[data-brand-mark]')).not.toBeNull();
