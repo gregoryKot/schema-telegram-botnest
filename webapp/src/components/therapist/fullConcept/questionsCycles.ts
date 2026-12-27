@@ -121,8 +121,7 @@ export function cyclesQuestions(s: FcSources, doc: Doc, draftId: string): FcQues
     const tabs = ids.map((x, n) => ({ to: `cycle-${x}`, label: `Случай ${n + 1}`, current: x === id }));
     const more = items.length > 0 && items.length < OFFERED;
     return {
-      id: `cycle-${id}`, chapter: 'cycles', title: 'Что происходит по кругу?',
-      hint: items.length ? undefined : 'Достаточно одного недавнего эпизода.',
+      id: `cycle-${id}`, chapter: 'cycles', help: 'cycle', title: 'Что происходит по кругу?',
       tabs: more
         ? [...tabs, { to: `cycle-${nextId}`, label: '+ случай', current: false, add: true, create: (d) => cycles.add(d, { id: nextId }) }]
         : tabs.length > 1 ? tabs : undefined,

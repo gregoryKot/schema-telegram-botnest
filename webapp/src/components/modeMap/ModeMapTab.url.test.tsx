@@ -21,7 +21,7 @@ function Probe() { const l = useLocation(); return <output data-testid="loc">{l.
 const href = () => screen.getByTestId('loc').textContent;
 async function renderAt(width: number, url: string) {
   window.innerWidth = width;
-  await act(async () => { render(<MemoryRouter initialEntries={[url]}><ModeMapTab clientId={'42' as never} /><Probe /></MemoryRouter>); });
+  await act(async () => { render(<MemoryRouter initialEntries={[url]}><ModeMapTab clientId={'42' as never} onOpenConcept={() => {}} /><Probe /></MemoryRouter>); });
 }
 
 beforeEach(() => {

@@ -18,7 +18,7 @@ beforeEach(() => vi.clearAllMocks());
 
 describe('ClientNotesTab: переходы из записи (CL20)', () => {
   it('чип режима в раскрытой записи дневника открывает лист режима', () => {
-    render(<GuideTermScope detail={detail}><ClientNotesTab clientSchemaNotesData={[]} clientModeNotesData={[]}
+    render(<GuideTermScope detail={detail}><ClientNotesTab onAssign={() => {}} clientSchemaNotesData={[]} clientModeNotesData={[]}
       clientDiary={[{ type: 'mode', date: '2026-11-29', modeId: 'vulnerable_child', excerpt: 'было страшно' }]} /></GuideTermScope>);
     expect(document.querySelector('.tn-terms')).toBeNull();
     fireEvent.click(screen.getByText('Дневник режимов'));

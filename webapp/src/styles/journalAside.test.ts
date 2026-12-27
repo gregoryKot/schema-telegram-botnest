@@ -40,12 +40,12 @@ describe('кризисные строки без плашек', () => {
   it('минимальная высота строки номера ≥44 (тап-цель)', () => {
     for (const m of style.matchAll(/minHeight:\s*(\d+)/g)) expect(Number(m[1])).toBeGreaterThanOrEqual(44);
   });
-  it('«112» — ссылка без капсулы; «Мне очень плохо» в «Ещё» — строка, не карточка', () => {
+  it('«112» — ссылка без капсулы; «Мне очень плохо» в «Ещё» — строка-плитка SOS, не карточка', () => {
     const cr = decls('crisis.css', '.cr-112');
     expect(cr).not.toMatch(FILL);
     expect(cr).not.toContain('border-radius');
     expect(cr).toContain('min-height: 44px');
     expect(read('../sections/MoreSection.tsx')).not.toContain('ds-card--crisis');
-    expect(decls('client-more.css', '.cm-crisis')).not.toMatch(FILL);
+    expect(decls('client-more.css', 'button.cm-crisis')).toContain('background: var(--sos-bg)');
   });
 });

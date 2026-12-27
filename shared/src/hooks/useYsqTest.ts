@@ -14,7 +14,8 @@ import { QUESTIONS, TOTAL_PAGES } from './ysqQuestions';
 import { computeScores, type Phase, type YsqHistoryEntry } from './ysqScoring';
 
 // Ключи — в ysqStorageKeys.ts; ре-экспорт держит старые `from './useYsqTest'`.
-import { reconcileYsqMirror, pushYsqProgress } from './ysqMirrorSync';
+import { loadServerYsq, resumeYsq } from './ysqMirrorSync';
+import { fillFromDraft, pushYsqProgress, readYsqDraft } from './ysqUnsynced';
 import { YSQ_RESULT_KEY, YSQ_PROGRESS_KEY } from './ysqStorageKeys';
 export { YSQ_RESULT_KEY, YSQ_PROGRESS_KEY };
 import {
@@ -48,6 +49,8 @@ export function useYsqTest({ api, autoResume }: UseYsqTestOptions) {
   const [completedAt, setCompletedAt] = useState<string | null>(null);
   const [history, setHistory] = useState<YsqHistoryEntry[]>([]);
   const userStartedRef = useRef(false);
+  // «Начать заново» при живом черновике: сервер ещё помнит прежние ответы.
+  const startedFreshRef = useRef(false);
   // Таймер автоперехода к следующему вопросу. Держим ссылку, чтобы отменить
   // его при размонтировании: иначе человек, ответивший и тут же закрывший
   // тест, через 160 мс всё равно получал запись прогресса на страницу, до
@@ -74,45 +77,23 @@ export function useYsqTest({ api, autoResume }: UseYsqTestOptions) {
   // Отдельная функция (не только тело mount-эффекта), чтобы кнопка
   // «Проверить снова» могла повторить её после сетевого сбоя.
   const checkServerState = () => {
-    Promise.all([api.getYsqResult(), api.getYsqProgress()])
-      .then(([serverResult, serverProgress]) => {
+    loadServerYsq(api)
+      .then((server) => {
         setResumeCheckFailed(false);
         if (userStartedRef.current) return;
-        reconcileYsqMirror(serverProgress, serverResult);
-        const serverHasProgress =
-          serverProgress?.answers &&
-          Array.isArray(serverProgress.answers) &&
-          serverProgress.answers.length === QUESTIONS.length;
-        if (serverHasProgress) {
-          writeYsqProgress(serverProgress.answers, serverProgress.page, true);
-          setHasProgress(true);
-        }
-        if (autoResume && serverHasProgress) {
-          setAnswers(serverProgress.answers);
-          setPage(serverProgress.page);
-          setPhase('test');
-        } else if (
-          serverResult?.answers &&
-          Array.isArray(serverResult.answers) &&
-          serverResult.answers.length === QUESTIONS.length
-        ) {
-          const dateStr = serverResult.completedAt ?? new Date().toISOString();
-          writeYsqResult(dateStr, serverResult.answers, true);
-          setAnswers(serverResult.answers);
-          setCompletedAt(dateStr);
+        const saved = resumeYsq(api, server, setResultSaveError);
+        if (saved.progress) setHasProgress(true);
+        if (saved.result && !(autoResume && saved.progress)) {
+          setAnswers(saved.result.answers);
+          setCompletedAt(saved.result.date ?? null);
           setPhase('result');
-        } else if (serverHasProgress) {
-          setAnswers(serverProgress.answers);
-          setPage(serverProgress.page);
+        } else if (saved.progress) {
+          setAnswers(saved.progress.answers);
+          setPage(saved.progress.page);
+          if (autoResume) setPhase('test');
         }
       })
       .catch(() => setResumeCheckFailed(true));
-  };
-
-  /** Черновик прохождения на этом устройстве (или null). */
-  const readDraft = (): { answers: number[]; page: number } | null => {
-    const saved = readLocalJson(YSQ_PROGRESS_KEY, isSavedAnswers, null);
-    return saved ? { answers: saved.answers, page: saved.page ?? 0 } : null;
   };
 
   // Загрузка сохранённого состояния. autoResume означает «сразу к месту, где
@@ -123,7 +104,7 @@ export function useYsqTest({ api, autoResume }: UseYsqTestOptions) {
   useEffect(() => {
     let resumedToTest = false;
     try {
-      const draft = readDraft();
+      const draft = readYsqDraft();
       if (draft) {
         setHasProgress(true);
         setAnswers(draft.answers);
@@ -157,11 +138,9 @@ export function useYsqTest({ api, autoResume }: UseYsqTestOptions) {
     }
   }, []);
 
-  const saveProgress = writeYsqProgress;
-
   const handleContinue = () => {
     userStartedRef.current = true;
-    const draft = readDraft();
+    const draft = readYsqDraft();
     if (draft) {
       setAnswers(draft.answers);
       setPage(draft.page);
@@ -171,6 +150,7 @@ export function useYsqTest({ api, autoResume }: UseYsqTestOptions) {
 
   const handleStartFresh = () => {
     userStartedRef.current = true;
+    startedFreshRef.current ||= hasProgress;
     clearYsqProgress();
     setAnswers(Array(QUESTIONS.length).fill(0));
     setPage(0);
@@ -181,11 +161,15 @@ export function useYsqTest({ api, autoResume }: UseYsqTestOptions) {
   // Ответ = незаконченный тест: после «✕» интро обязано звать «Продолжить», а
   // не «Начать тест», который затирал прогресс (QA 2026-10-26).
   const handleAnswer = (qIndex: number, value: number) => {
-    const next = [...answers];
+    userStartedRef.current = true; // ответ сервера уже не должен менять экран
+    const next = startedFreshRef.current
+      ? [...answers]
+      : fillFromDraft(answers);
     next[qIndex] = value;
     setAnswers(next);
     setHasProgress(true);
-    saveProgress(next, page);
+    writeYsqProgress(next, page, false, startedFreshRef.current);
+    startedFreshRef.current = false;
   };
 
   // Выбор ответа на текущий вопрос: сохраняет ответ сразу, а через
@@ -196,11 +180,13 @@ export function useYsqTest({ api, autoResume }: UseYsqTestOptions) {
     if (advanceTimerRef.current) clearTimeout(advanceTimerRef.current);
     advanceTimerRef.current = setTimeout(() => {
       advanceTimerRef.current = null;
-      const newAnswers = answers.map((a, idx) => (idx === qIdx ? value : a));
+      const newAnswers = fillFromDraft(
+        answers.map((a, idx) => (idx === qIdx ? value : a)),
+      );
       if (page < TOTAL_PAGES - 1) {
         const next = page + 1;
         setPage(next);
-        saveProgress(newAnswers, next);
+        writeYsqProgress(newAnswers, next);
         // Локальный прогресс уже записан выше; сбой фона только в лог.
         pushYsqProgress(api, newAnswers, next);
       } else {
@@ -226,8 +212,9 @@ export function useYsqTest({ api, autoResume }: UseYsqTestOptions) {
     }, ANSWER_ADVANCE_DELAY);
   };
 
-  const submitResult = (a: number[], onSaved?: () => unknown) =>
-    submitYsqResult(api, a, setResultSaveError, onSaved);
+  const submitResult = (a: number[], onSaved?: () => unknown): void => {
+    void submitYsqResult(api, a, setResultSaveError, onSaved);
+  };
   // Повтор отправки после сбоя — локальные ответы уже верны.
   const retrySaveResult = () => submitResult(answers);
 
@@ -235,8 +222,9 @@ export function useYsqTest({ api, autoResume }: UseYsqTestOptions) {
     if (page > 0) {
       const prev = page - 1;
       setPage(prev);
-      saveProgress(answers, prev);
-      pushYsqProgress(api, answers, prev);
+      const filled = fillFromDraft(answers);
+      writeYsqProgress(filled, prev);
+      pushYsqProgress(api, filled, prev);
     } else {
       setPhase('intro');
     }
@@ -247,7 +235,7 @@ export function useYsqTest({ api, autoResume }: UseYsqTestOptions) {
   // итог живёт, пока новое прохождение не завершено: ответы копятся
   // черновиком, последний ответ перезапишет итог (прошлый — в истории).
   const handleRetake = () => {
-    const draft = readDraft(); // брошенный прошлый заход — «Продолжить (N из 116)»
+    const draft = readYsqDraft(); // брошенный прошлый заход — «Продолжить (N из 116)»
     setAnswers(draft?.answers ?? Array(QUESTIONS.length).fill(0));
     setPage(draft?.page ?? 0);
     setHasProgress(draft !== null);

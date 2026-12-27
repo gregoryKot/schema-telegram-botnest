@@ -32,7 +32,7 @@
   position: sticky; top: 56px; z-index: 1;
   display: grid; grid-template-columns: minmax(0, 1fr) 112px; align-items: center; column-gap: 12px;
   margin: 0 calc(-1 * clamp(16px, 4vw, 56px)); padding: 6px clamp(16px, 4vw, 56px);
-  background: var(--bg); border-bottom: 1px solid var(--paper-sunk);
+  background: var(--bg);
 }
 .chw-strip > .ex2-cw-scale { flex-direction: column; justify-content: center; }
 @media (max-width: 767px), (pointer: coarse) and (max-height: 500px) { .chw-strip { top: calc(56px + var(--safe-top)); } }
@@ -120,11 +120,11 @@
 /* ── Примеры под ползунком: четыре точки шкалы с живыми историями ───── */
 .chw-examples { margin-top: 2px; }
 .chw-examples-toggle { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; font-size: 0.875rem; background: none; border: none; padding: 0; cursor: pointer; text-align: left; }
-.chw-examples-list { border: 1px solid var(--line); border-radius: var(--r-14); overflow: hidden; margin-bottom: 8px; }
-.chw-example + .chw-example { border-top: 1px solid var(--paper-sunk); }
+.chw-examples-list { background: var(--field-bg); border-radius: var(--r-20); overflow: hidden; margin-bottom: 8px; }
+.chw-example + .chw-example { border-top: 1px solid var(--line-strong); }
 /* Шапка примера — общая ds-fold-btn (раскладка, шеврон ds-fold-chev по aria-expanded); здесь только
    тон строки и высота 44 вместо 48: четыре примера стоят плотным списком. */
-.chw-example-head.ds-fold-btn { min-height: 44px; padding: 6px 14px; background: var(--paper-tint); font: inherit; }
+.chw-example-head.ds-fold-btn { min-height: 44px; padding: 6px 14px; background: none; font: inherit; }
 .chw-example-text { margin: 0; padding: 10px 14px 14px; font-size: 0.875rem; line-height: 1.6; color: var(--text-sub); }
 /* Оценка примера — бумагой потребности: ниже — бледнее (как недополученная полоска колеса), выше — гуще;
    не красный и зелёный. */

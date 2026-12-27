@@ -80,7 +80,7 @@ describe('TherapistClientSheet — «Открыть на холсте»', () => 
     render(<MemoryRouter><Wrapper /></MemoryRouter>);
     fireEvent.click(await screen.findByText('Анна'));
     await screen.findByText('Обзор');
-    fireEvent.click(screen.getByText('Концептуализация'));
+    fireEvent.click(screen.getByRole('tab', { name: 'Схемы и план' }));
     await screen.findByRole('button', { name: 'Ещё действия' });
     openSchemaSheet();
     fireEvent.click(screen.getByRole('button', { name: 'Открыть на холсте' }));
@@ -97,7 +97,7 @@ describe('TherapistClientSheet — «Открыть на холсте»', () => 
     render(<MemoryRouter><Wrapper /></MemoryRouter>);
     fireEvent.click(await screen.findByText('Анна'));
     await screen.findByText('Обзор');
-    fireEvent.click(screen.getByText('Концептуализация'));
+    fireEvent.click(screen.getByRole('tab', { name: 'Схемы и план' }));
     await screen.findByRole('button', { name: 'Ещё действия' });
     openSchemaSheet();
     fireEvent.click(screen.getByRole('button', { name: 'Открыть на холсте' }));

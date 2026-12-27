@@ -1,4 +1,4 @@
-import type { StevensTechniqueId } from '../../schemaTherapy/guide/techniqueIdsStevens';
+import type { StevensTechniqueId } from '../../schemaTherapy/guide/techniqueIds';
 import type { TechniqueWorkDef } from './techniqueWork';
 
 /** «Что делали»: техника из книги Стивенс и Рёдигер. */

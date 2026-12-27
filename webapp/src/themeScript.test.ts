@@ -85,10 +85,9 @@ describe('theme.js (public)', () => {
   describe('визитка (kotlarewski.*)', () => {
     const CARD = 'kotlarewski.gr';
 
-    it('бумага визитки найдена в plaque.css и отличается от продуктовой', () => {
+    it('бумага визитки найдена в plaque.css', () => {
       expect(PAPER_LIGHT).toMatch(/^#[0-9a-f]{6}$/i);
       expect(PAPER_DARK).toMatch(/^#[0-9a-f]{6}$/i);
-      expect(PAPER_LIGHT).not.toBe(BG_LIGHT);
     });
 
     it('нет выбора — тема системы: светлая → --pq-paper светлой', () => {

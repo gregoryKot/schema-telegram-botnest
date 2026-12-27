@@ -38,7 +38,7 @@ const client = (telegramId: number, name: string): TherapyClientSummary => ({
 const CLIENTS = ['Анна', 'Борис', 'Вера', 'Глеб', 'Дина', 'Ева', 'Клим'].map((n, i) => client(i + 1, n));
 
 const run = () => ({ section: vi.fn(), path: vi.fn(), client: vi.fn(), toggleMode: vi.fn(), quick: vi.fn(), guideSheet: vi.fn(),
-  pickAssignee: vi.fn(), assign: vi.fn(), addClient: vi.fn(), toggleScreenShare: vi.fn(), pattern: vi.fn(), practice: vi.fn(), ownTask: vi.fn(), setting: vi.fn(), logout: vi.fn(),
+  pickAssignee: vi.fn(), assign: vi.fn(), addClient: vi.fn(), toggleScreenShare: vi.fn(), pattern: vi.fn(), practice: vi.fn(), ownTask: vi.fn(), crisis: vi.fn(), setting: vi.fn(), logout: vi.fn(),
 });
 const input = (over: Partial<PaletteInput>): PaletteInput => ({
   query: '', tr, therapist: true, therapistMode: true, screenShare: false, clients: CLIENTS, guide, own: { tasks: [], plans: [] }, casework: [], articles: [], recent: [], assign: null, run: run(), ...over,

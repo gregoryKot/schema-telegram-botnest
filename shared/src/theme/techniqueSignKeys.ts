@@ -1,4 +1,66 @@
-import { TECHNIQUE_OWN_SIGN_KEYS_MORE } from './techniqueSignKeysMore';
+/** Хвост списка знаков техник (после TECHNIQUE_OWN_SIGN_KEYS_MORE). */
+export const TECHNIQUE_OWN_SIGN_KEYS_TAIL = [
+  // TechniqueSignsSimpsonJ.tsx — заметки «Для терапевта» (Симпсон, гл. 10): послания Здорового Взрослого
+  'adult_voice',
+  // TechniqueSignsOwnTail.tsx — техника «Решение проблем» (Арнц) и заметка об образах с детьми (Луз)
+  'solve_paths',
+  'guarded_image',
+  // PracticeSignsRedrawn.tsx и PracticeSignsRedrawnMore.tsx — знаки записей «Для терапевта», разведённые с чужими
+  'mended_cup',
+  'loose_knot',
+  'threshold_bell',
+  'split_step',
+  'feeling_scale',
+  'chair_backing',
+  'role_row',
+  // PracticeSignsTalk.tsx — «Клиент молчит», «Клиент просит совета»
+  'quiet_reply',
+  'returned_choice',
+  // TechniqueSignsPrep.tsx — плитки «Перед сессией»: первая встреча, два стула
+  'first_meeting',
+  'two_chairs',
+] as const;
+
+/** Хвост списка знаков техник (после Рафаэли): пары, тетрадь Фаррелл–Шоу, Стивенс, Райс. */
+export const TECHNIQUE_OWN_SIGN_KEYS_MORE = [
+  // TechniqueSignsCouples.tsx — техники из книги о схема-терапии пар
+  'need_wish',
+  'mutual_hold',
+  'friend_pair',
+  'couple_chairs',
+  // TechniqueSignsFarrellShaw.tsx — тетрадь Фаррелл и Шоу; sentence_gap — TechniqueSignsStevens.tsx; edge_line, paper_masks — TechniqueSignsReiss.tsx
+  'monitor_ring',
+  'mode_page',
+  'review_rows',
+  'sentence_gap',
+  'edge_line',
+  'paper_masks',
+  'double_ask',
+  // TechniqueSignsReissNotes.tsx — заметки «Для терапевта» (Райс–Фогель)
+  'dropout_plan',
+  'anger_axes',
+  // TechniqueSignsSimpsonNotes.tsx — заметка «Для терапевта» (Симпсон)
+  'balance_grid',
+  // TechniqueSignsSimpsonNotes.tsx — техника «Построение позитивной схемы» (Симпсон)
+  'schema_pair',
+  // TechniqueSignsSimpsonD.tsx — заметки «Для терапевта» (Симпсон): КСТ при булимии, группа при РПП
+  'phase_steps',
+  'group_ring',
+  // TechniqueSignsSimpsonZ.tsx — техника «Болезнь на стуле в комнате жизни» и заметка «Режимы, мешающие выздоровлению» (Симпсон)
+  'room_chair',
+  'block_wall',
+  // TechniqueSignsSimpsonI.tsx — заметки «Для терапевта» (Симпсон): застревание группы при РПП, химия терапевта и клиента
+  'stuck_gate',
+  'chemistry_pair',
+  // TechniqueSignsGroupFormats.tsx — заметки «Для терапевта» о форматах группы (Хендбук, гл. IV.5)
+  'group_formats',
+  'group_inpatient',
+  'group_brief_steps',
+  'group_depth',
+  ...TECHNIQUE_OWN_SIGN_KEYS_TAIL,
+] as const;
+export type TechniqueOwnSignMore =
+  (typeof TECHNIQUE_OWN_SIGN_KEYS_MORE)[number];
 
 /** Знаки техник «Справочника», нарисованные после первых 14 (webapp: art/TechniqueSigns*.tsx);
  *  входят в реестр SIGN_KEYS и в знаки листов GUIDE_SIGNS. */

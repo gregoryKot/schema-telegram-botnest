@@ -2,9 +2,9 @@
 <html lang="ru">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96.png" />
-    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=2" />
+    <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96.png?v=2" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=2" />
     <!-- Ярлык/установка с любой страницы сайта ставит приложение: start_url
          ведёт в кабинет /today (страница установки — /install).
          На персональном домене ссылка убирается в applyPersonalSiteChrome. -->
@@ -67,7 +67,7 @@
     <!-- Экран загрузки (#boot в #root): виден, пока не запустился бандл, первый рендер React его заменяет.
          Проявляется через 0.3 с, чтобы быстрый старт не мигал; визитка вырезает блок (src/practice-preview.ts). -->
     <style>
-      #boot { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; padding-bottom: 8vh; opacity: 0; animation: boot-in 0.4s ease-out 0.3s forwards; font: 600 20px/1.2 'Literata', Georgia, serif; color: #4a433b; }
+      #boot { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; padding-bottom: 8vh; opacity: 0; animation: boot-in 0.4s ease-out 0.3s forwards; font: 600 20px/1.2 'Geologica', system-ui, sans-serif; color: #3f3c4b; }
       [data-theme='dark'] #boot { color: #eceae5; }
       /* Текст для краулеров (сервер кладёт в #root): человеку скрыт, React заменит #root целиком. */
       .seo-text { display: none; }
@@ -78,9 +78,9 @@
     </style>
 
     <!-- Address bar / status bar color (updates via JS after load) -->
-    <meta name="theme-color" content="#f6f2eb" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#14141a" media="(prefers-color-scheme: dark)" />
-    <meta name="theme-color" id="theme-color-meta" content="#f6f2eb" />
+    <meta name="theme-color" id="theme-color-meta" content="#ffffff" />
 
     <!-- ── Primary SEO ──────────────────────────────────────────────────────── -->
     <title>Всё по схеме — инструмент схема-терапии</title>
@@ -100,7 +100,7 @@
     <meta property="og:site_name"   content="Всё по схеме" />
     <meta property="og:title"       content="Всё по схеме — инструмент схема-терапии" />
     <meta property="og:description" content="Бесплатное приложение для самостоятельной работы в подходе схема-терапии: дневники схем и режимов, трекер потребностей, тест и практики между сессиями." />
-    <meta property="og:image"       content="https://schemehappens.ru/og-app-v1.jpg" />
+    <meta property="og:image"       content="https://schemehappens.ru/og-app-v3.jpg" />
     <meta property="og:image:type"  content="image/jpeg" />
     <meta property="og:image:width"  content="1200" />
     <meta property="og:image:height" content="630" />
@@ -110,7 +110,7 @@
     <meta name="twitter:card"        content="summary_large_image" />
     <meta name="twitter:title"       content="Всё по схеме — инструмент схема-терапии" />
     <meta name="twitter:description" content="Бесплатное приложение для самостоятельной работы в подходе схема-терапии: дневники схем и режимов, трекер потребностей, тест и практики между сессиями." />
-    <meta name="twitter:image"       content="https://schemehappens.ru/og-app-v1.jpg" />
+    <meta name="twitter:image"       content="https://schemehappens.ru/og-app-v3.jpg" />
 
     <!-- ── Robots / Crawl hints ────────────────────────────────────────────── -->
     <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1" />
@@ -167,12 +167,15 @@
     <!-- ── Fonts (self-hosted – no Google dependency) ─────────────────────────
          В preload — начертания первого экрана лендинга и кабинета: без него файл
          запрашивается после отрисовки, и текст на глазах меняет шрифт и ширину.
-         Набор сверяет src/fontPreload.test.ts; Spectral — запасной, сюда не идёт. -->
-    <link rel="preload" href="/fonts/manrope-cyrillic.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href="/fonts/manrope-latin.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href="/fonts/literata-500-normal.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href="/fonts/literata-400-normal.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href="/fonts/literata-400-italic.woff2" as="font" type="font/woff2" crossorigin />
+         Набор сверяет src/fontPreload.test.ts; Manrope (карточка визитки) сюда не идёт. -->
+    <link rel="preload" href="/fonts/onest-cyrillic-400-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/onest-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/onest-cyrillic-600-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/onest-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/geologica-cyrillic-600-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/geologica-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/geologica-cyrillic-700-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/geologica-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin />
     <script src="/telegram-web-app.js" async></script>
     <!-- Мост MAX: подключается только внутри MAX, решает это сам загрузчик
          (public/max-bridge.js). Внешним файлом, не инлайном: script-src 'self'
@@ -182,11 +185,10 @@
   </head>
   <body>
     <div id="root"><div id="boot"><svg width="88" height="88" viewBox="0 0 512 512" aria-hidden="true">
-  <rect width="512" height="512" rx="112" fill="#f6f2eb"/>
-  <path d="M218 0 L330 0 L298 512 L186 512 Z" fill="#aab499"/>
-  <g transform="translate(256 256) scale(1.06) translate(-256 -256)">
-    <path d="M367.9 237.7 A124 124 0 1 1 224.2 154.7" fill="none" stroke="#6b8156" stroke-width="70" stroke-linecap="round"/>
-    <circle cx="238" cy="300" r="60" fill="#b06f4a"/>
+  <rect width="512" height="512" rx="112" fill="#ffffff"/>
+  <g transform="translate(256 256) scale(1.18) translate(-250 -278)">
+    <path d="M367.9 237.7 A124 124 0 1 1 224.2 154.7" fill="none" stroke="#5b3df5" stroke-width="70" stroke-linecap="round"/>
+    <circle cx="238" cy="300" r="60" fill="#ff7a59"/>
   </g>
 </svg><span>Всё по схеме</span></div></div>
     <script type="module" src="/src/main.tsx"></script>

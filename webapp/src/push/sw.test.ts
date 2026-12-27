@@ -68,8 +68,8 @@ describe('sw.js: push', () => {
     expect(self.registration.showNotification).toHaveBeenCalledWith('Трекер ждёт', {
       body: 'Пять потребностей — минута',
       tag: 'reminder',
-      icon: '/icon-192.png',
-      badge: '/favicon-96.png',
+      icon: '/icon-192.png?v=2',
+      badge: '/favicon-96.png?v=2',
       data: { url: '/today?startapp=tasks_42' },
       silent: true,
     });
@@ -85,8 +85,8 @@ describe('sw.js: push', () => {
     handlers.push(e);
     await Promise.all(e.pending);
     expect(self.registration.showNotification).toHaveBeenCalledWith('Всё по схеме', {
-      icon: '/icon-192.png',
-      badge: '/favicon-96.png',
+      icon: '/icon-192.png?v=2',
+      badge: '/favicon-96.png?v=2',
       data: { url: '/today' },
       silent: false,
     });

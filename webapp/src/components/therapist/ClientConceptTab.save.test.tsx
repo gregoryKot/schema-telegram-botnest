@@ -67,7 +67,7 @@ function Harness() {
 async function openTab() {
   mockApi.getConceptualization.mockResolvedValue(concept());
   render(<Harness />);
-  await screen.findByRole('button', { name: 'Добавить первую схему' });
+  await screen.findByRole('button', { name: 'Добавить схему' });
   vi.useFakeTimers();
 }
 
@@ -96,9 +96,8 @@ describe('ClientConceptTab: видимое сохранение (#879)', () => {
       () => new Promise((resolve) => { resolveSave = resolve; }),
     );
     await openTab();
+    fireEvent.click(screen.getByRole('button', { name: 'Добавить схему' })); // пустая вкладка: выбор схем открывается сразу
     expect(statusText()).not.toMatch(/Изменения|Сохраняю/);
-
-    fireEvent.click(screen.getByRole('button', { name: 'Добавить первую схему' })); // пустая вкладка: выбор схем открывается сразу
     fireEvent.click(screen.getByText('Эмоциональная депривация'));
     expect(statusText()).toBe('Изменения ещё не сохранены');
 
@@ -117,7 +116,7 @@ describe('ClientConceptTab: видимое сохранение (#879)', () => {
     mockApi.saveConceptualization.mockImplementation(async () => concept({ concernIds: ['bpd'] }));
     await openTab();
     vi.useRealTimers(); // названия запросов — ленивый чанк справочника
-    fireEvent.click(screen.getByRole('button', { name: 'Добавить первую схему' })); // пустая вкладка: бланк открывается
+    fireEvent.click(screen.getByRole('button', { name: 'Добавить схему' })); // пустая вкладка: бланк открывается
     fireEvent.click(screen.getByRole('button', { name: 'Добавить: Запрос' }));
     fireEvent.click(screen.getByRole('button', { name: '+ запрос из справочника' }));
     fireEvent.click(await screen.findByText('Пограничное расстройство личности', {}, { timeout: 5000 }));
@@ -132,7 +131,7 @@ describe('ClientConceptTab: видимое сохранение (#879)', () => {
     mockApi.saveConceptualization.mockRejectedValueOnce(new Error('network down'));
     await openTab();
 
-    fireEvent.click(screen.getByRole('button', { name: 'Добавить первую схему' })); // пустая вкладка: выбор схем открывается сразу
+    fireEvent.click(screen.getByRole('button', { name: 'Добавить схему' })); // пустая вкладка: выбор схем открывается сразу
     fireEvent.click(screen.getByText('Эмоциональная депривация'));
     await act(async () => { await vi.advanceTimersByTimeAsync(700); });
     expect(mockApi.saveConceptualization).toHaveBeenCalledTimes(1);
@@ -161,7 +160,7 @@ describe('ClientConceptTab: причина отказа сохранения', (
   ])('%s — причина в строке статуса, «Повторить» на месте', async (_case, err, text) => {
     mockApi.saveConceptualization.mockRejectedValueOnce(err);
     await openTab();
-    fireEvent.click(screen.getByRole('button', { name: 'Добавить первую схему' })); // пустая вкладка: выбор схем открывается сразу
+    fireEvent.click(screen.getByRole('button', { name: 'Добавить схему' })); // пустая вкладка: выбор схем открывается сразу
     fireEvent.click(screen.getByText('Эмоциональная депривация'));
     await act(async () => { await vi.advanceTimersByTimeAsync(700); });
     expect(screen.getByRole('alert').textContent).toBe(`${text}Повторить`);

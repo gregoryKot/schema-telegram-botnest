@@ -1,16 +1,10 @@
-/* Eyebrow встречи в шапке карточки клиента — сам кнопка редактора под ней: шрифт и тон eyebrow, тап-цель 44 без роста
-   строки. «Готово» редактора — тихая ссылка. */
-.tk-eyebrow { font-size: var(--fs-caption); }
-.tk-eyebrow .tk-eyebrow-link, .tk-meet-editor .tk-eyebrow-link { display: inline-flex; align-items: center; min-height: 44px; margin-block: -14px; text-underline-offset: 3px; }
-.tk-eyebrow .tk-eyebrow-link { font: inherit; letter-spacing: inherit; text-transform: inherit; color: inherit; text-align: left; white-space: normal; }
-.tk-eyebrow .tk-eyebrow-link:focus-visible { text-decoration: underline; }
-@media (hover: hover) and (pointer: fine) { .tk-eyebrow .tk-eyebrow-link:hover { color: inherit; text-decoration: underline; } }
-.tk-meet-editor .tk-eyebrow-link { color: var(--text-sub); font-size: var(--fs-small); }
-.tk-meet-editor .tk-eyebrow-link:focus-visible { color: var(--text); text-decoration: underline; }
-@media (hover: hover) and (pointer: fine) { .tk-meet-editor .tk-eyebrow-link:hover { color: var(--text); text-decoration: underline; } }
+/* Встреча в шапке карточки клиента — акцентная текст-кнопка редактора под шапкой, тап-цель 44. */
+.tk-when { min-height: 44px; padding: 0; border: 0; background: none; cursor: pointer; text-align: left; font: 600 var(--fs-body)/1.3 var(--sans); color: var(--accent); }
+@media (hover: hover) and (pointer: fine) { .tk-when:hover { text-decoration: underline; text-underline-offset: 3px; } }
 .tk-meet-editor { max-width: 560px; display: flex; flex-direction: column; align-items: flex-start; gap: 0; }
 .tk-meet-editor .tk-meet { align-self: stretch; }
-.tk-meet-editor .tk-eyebrow-link { align-self: flex-end; margin-block: 4px 0; }
+.tk-meet-editor .tk-meet-done, .tk-invite .tk-meet-done { align-self: flex-end; min-height: 44px; margin-top: 8px; }
+.tk-invite { max-width: 560px; display: flex; flex-direction: column; align-items: flex-start; }
 /* Открытая строка — форма: подпись строки eyebrow-ом, поля — строки на линиях «подпись слева тихо, значение справа». */
 .tk-meet-row.tk-meet-row--edit { flex-direction: column; align-items: stretch; gap: 0; padding: 14px 0 16px; }
 .tk-meet-row--edit > .tk-meet-key { flex: none; font-size: var(--fs-caption); font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--text-sub); }

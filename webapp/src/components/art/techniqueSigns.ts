@@ -1,4 +1,4 @@
-// Знак листа техники: у каждой свой, общих между техниками нет (guideSignsModel.test.tsx). Техники пар 'need_vs_wish', 'mutual_reparenting', 'couple_friendship', 'couple_chairwork' — в couplesTechniqueSign.ts; 'emotional_learning_inquiry' — в stevensTechniqueSign.ts; 'boundary_walk_demo', 'detached_paper_masks', 'double_asking' — в reissTechniqueSign.ts. 'grief_chairwork', 'assertiveness_rehearsal', 'illness_chairwork', 'protagonist_doubling', 'supportive_committee_chairs', 'decision_force_field', 'substance_relationship_chairwork' — в kelloggTechniqueSign.ts; 'critic_argument_complexity' — ниже, KELLOGG_CRITIC_TECHNIQUE_SIGN. 'positive_schema_building', 'illness_chair_room' — в simpsonTechniqueSign.ts.
+// Знак листа техники: у каждой свой, общих между техниками нет (guideSignsModel.test.tsx).
 // Первые 14 — GuideSignsTechniques.tsx и мотивы кабинета, остальные — TechniqueSigns*.tsx.
 import type {
   BorrowedTechniqueId,
@@ -19,12 +19,13 @@ import type {
   KelloggCriticTechniqueId,
   KelloggDreamTechniqueId,
   FarrellShawTechniqueId,
+  CouplesTechniqueId,
+  StevensTechniqueId,
+  ReissTechniqueId,
+  KelloggTechniqueId,
+  SimpsonTechniqueId,
 } from '../../../../shared/src/schemaTherapy/guide/techniqueIds';
 import type { GuideSign } from './guideSignsModel';
-import { COUPLES_TECHNIQUE_SIGN } from './couplesTechniqueSign';
-import { STEVENS_REISS_TECHNIQUE_SIGN } from './reissTechniqueSign';
-import { KELLOGG_TECHNIQUE_SIGN } from './kelloggTechniqueSign';
-import { SIMPSON_TECHNIQUE_SIGN } from './simpsonTechniqueSign';
 
 export const CORE_TECHNIQUE_SIGN: Record<CoreTechniqueId, GuideSign> = {
   imagery_rescripting: 'rescript',
@@ -171,6 +172,34 @@ const KELLOGG_CRITIC_TECHNIQUE_SIGN: Record<
 const KELLOGG_DREAM_TECHNIQUE_SIGN: Record<KelloggDreamTechniqueId, GuideSign> =
   { dream_chairwork: 'balance_axes' };
 
+const COUPLES_TECHNIQUE_SIGN: Record<CouplesTechniqueId, GuideSign> = {
+  need_vs_wish: 'need_wish',
+  mutual_reparenting: 'mutual_hold',
+  couple_friendship: 'friend_pair',
+  couple_chairwork: 'couple_chairs',
+};
+const STEVENS_TECHNIQUE_SIGN: Record<StevensTechniqueId, GuideSign> = {
+  emotional_learning_inquiry: 'sentence_gap',
+};
+const REISS_TECHNIQUE_SIGN: Record<ReissTechniqueId, GuideSign> = {
+  boundary_walk_demo: 'edge_line',
+  detached_paper_masks: 'paper_masks',
+  double_asking: 'double_ask',
+};
+const KELLOGG_TECHNIQUE_SIGN: Record<KelloggTechniqueId, GuideSign> = {
+  grief_chairwork: 'unsaid_chairs',
+  assertiveness_rehearsal: 'assertive_voice',
+  illness_chairwork: 'illness_chairs',
+  supportive_committee_chairs: 'love_committee',
+  decision_force_field: 'force_field',
+  protagonist_doubling: 'join',
+  substance_relationship_chairwork: 'coping_surrender',
+};
+const SIMPSON_TECHNIQUE_SIGN: Record<SimpsonTechniqueId, GuideSign> = {
+  positive_schema_building: 'schema_pair',
+  illness_chair_room: 'room_chair',
+};
+
 export const TECHNIQUE_SIGN: Record<TechniqueId, GuideSign> = {
   ...CORE_TECHNIQUE_SIGN,
   ...SCHEMA_TECHNIQUE_SIGN,
@@ -188,7 +217,8 @@ export const TECHNIQUE_SIGN: Record<TechniqueId, GuideSign> = {
   ...KELLOGG_CRITIC_TECHNIQUE_SIGN,
   ...KELLOGG_DREAM_TECHNIQUE_SIGN,
   ...COUPLES_TECHNIQUE_SIGN,
-  ...STEVENS_REISS_TECHNIQUE_SIGN,
+  ...STEVENS_TECHNIQUE_SIGN,
+  ...REISS_TECHNIQUE_SIGN,
   ...KELLOGG_TECHNIQUE_SIGN,
   ...SIMPSON_TECHNIQUE_SIGN,
   ...FARRELL_SHAW_TECHNIQUE_SIGN,

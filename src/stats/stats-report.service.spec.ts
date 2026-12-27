@@ -113,6 +113,9 @@ describe('StatsReportService.render', () => {
     const diaryJump = {
       render: jest.fn().mockResolvedValue('переходы из записей: 2'),
     };
+    const clientRoad = {
+      render: jest.fn().mockResolvedValue('как люди идут: 4'),
+    };
     const push = {
       render: jest.fn().mockResolvedValue('уведомления в приложении: 3'),
     };
@@ -152,6 +155,7 @@ describe('StatsReportService.render', () => {
         searchEngines,
         push,
         diaryJump,
+        clientRoad,
       },
       service: new StatsReportService(
         product as never,
@@ -193,6 +197,7 @@ describe('StatsReportService.render', () => {
         searchEngines as never,
         push as never,
         diaryJump as never,
+        clientRoad as never,
       ),
     };
   };
@@ -202,7 +207,9 @@ describe('StatsReportService.render', () => {
 
     const out = await service.render();
     expect(
-      out.startsWith('продуктовые метрики\n\nкарточки режимов: 9\n\n'),
+      out.startsWith(
+        'продуктовые метрики\n\nкак люди идут: 4\n\nкарточки режимов: 9\n\n',
+      ),
     ).toBe(true);
     expect(out).toContain(
       'разборы фраз: 7\n\nудаление записей: 2\n\nперенос данных: 2',

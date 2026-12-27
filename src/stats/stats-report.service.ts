@@ -17,6 +17,7 @@ import { ScreenShareMetricsService } from './screen-share-metrics.service';
 import { FormerClientsMetricsService } from './former-clients-metrics.service';
 import { GuideReferenceMetricsService } from './guide-reference-metrics.service';
 import { PlanMetricsService } from './plan-metrics.service';
+import { ClientRoadMetricsService } from './client-road-metrics.service';
 import { PathMetricsService } from './path-metrics.service';
 import { TaskAssignMetricsService } from './task-assign-metrics.service';
 import { SearchMetricsService } from './search-metrics.service';
@@ -89,6 +90,7 @@ export class StatsReportService {
     readonly searchEngines: SearchEnginesMetricsService,
     readonly push: PushMetricsService,
     readonly diaryJump: DiaryJumpMetricsService,
+    readonly clientRoad: ClientRoadMetricsService,
   ) {}
 
   /** Имена блоков — для сверки с разделами (stats-sections.spec). */

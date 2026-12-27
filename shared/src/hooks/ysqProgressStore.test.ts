@@ -9,11 +9,9 @@ import {
   markYsqResultSynced,
   YSQ_PROGRESS_EVENT,
 } from './ysqProgressStore';
-import {
-  reconcileYsqMirror,
-  mirrorServerYsq,
-  pushYsqProgress,
-} from './ysqMirrorSync';
+import { reconcileYsqMirror, mirrorServerYsq } from './ysqMirrorSync';
+import { pushYsqProgress } from './ysqUnsynced';
+import { makeYsqServer } from './ysqServer.test-helpers';
 import { YSQ_PROGRESS_KEY, YSQ_RESULT_KEY } from './ysqStorageKeys';
 
 beforeEach(() => localStorage.clear());
@@ -24,6 +22,7 @@ describe('ysqProgressStore', () => {
     expect(JSON.parse(localStorage.getItem(YSQ_RESULT_KEY)!)).toEqual({
       date: '2026-11-05T10:00:00.000Z',
       answers: [1, 2, 3],
+      synced: false,
     });
   });
 
@@ -73,7 +72,7 @@ describe('ysqProgressStore', () => {
 
     it('после успешной заливки запись считается залитой', () => {
       writeYsqResult('2026-11-05', [1, 2]);
-      markYsqResultSynced();
+      markYsqResultSynced([1, 2]);
       reconcileYsqMirror(null, null);
       expect(localStorage.getItem(YSQ_RESULT_KEY)).toBeNull();
     });
@@ -85,8 +84,10 @@ describe('ysqProgressStore', () => {
     });
   });
   describe('загрузка и фоновая заливка', () => {
-    it('незаконченный тест с сервера ложится на устройство залитым', () => {
-      mirrorServerYsq({ answers: [1, 2], page: 1 }, null);
+    it('незаконченный тест с сервера ложится на устройство залитым', async () => {
+      await mirrorServerYsq(
+        makeYsqServer({ progress: { answers: [1, 2], page: 1 } }).api,
+      );
       const saved = JSON.parse(
         localStorage.getItem(YSQ_PROGRESS_KEY) ?? 'null',
       );
@@ -96,8 +97,13 @@ describe('ysqProgressStore', () => {
       expect(localStorage.getItem(YSQ_PROGRESS_KEY)).toBeNull();
     });
 
-    it('есть итог на сервере — прогресс с сервера не пишется', () => {
-      mirrorServerYsq({ answers: [1], page: 0 }, { answers: [1, 2] });
+    it('есть итог на сервере — прогресс с сервера не пишется', async () => {
+      await mirrorServerYsq(
+        makeYsqServer({
+          progress: { answers: [1], page: 0 },
+          result: { answers: [1, 2], completedAt: '2026-11-05T00:00:00.000Z' },
+        }).api,
+      );
       expect(localStorage.getItem(YSQ_PROGRESS_KEY)).toBeNull();
     });
 

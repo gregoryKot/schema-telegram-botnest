@@ -29,7 +29,7 @@ const MAPS = [
 
 async function renderAt(width: number, initialMapId?: number) {
   window.innerWidth = width;
-  await act(async () => { render(<ModeMapTab clientId={'42' as never} initialMapId={initialMapId} />); });
+  await act(async () => { render(<ModeMapTab clientId={'42' as never} initialMapId={initialMapId} onOpenConcept={vi.fn()} />); });
 }
 
 beforeEach(() => {
@@ -75,10 +75,10 @@ describe('ModeMapTab — телефон', () => {
     expect(document.querySelectorAll('.mm2-sheet')).toHaveLength(2);
   });
 
-  it('карт нет — тихая строка; сбой — отказ словами, а не пустота', async () => {
+  it('карт нет — пустой блок; сбой — отказ словами, а не пустота', async () => {
     listModeMaps.mockResolvedValue([]);
     await renderAt(390);
-    expect(screen.getByText(/Графических карт пока нет/)).toBeTruthy();
+    expect(screen.getByText(/Карты рисуют на компьютере/)).toBeTruthy();
     cleanup();
     listModeMaps.mockRejectedValue(new Error('offline'));
     await renderAt(390);

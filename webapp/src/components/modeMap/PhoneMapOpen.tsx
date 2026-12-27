@@ -19,7 +19,7 @@ export function PhoneMapLoader({ mapId, onBack }: { mapId: number; onBack: () =>
     reportClientError({ message: 'mode map phone list: open failed', section: 'modeMap.phoneList', error: e }); throw e;
   }), [mapId]);
   const { data: map, failed, retry } = useAsyncData<ModeMapFull | null>(fetcher, null);
-  if (failed) return <div><button type="button" className="mmd-phone-back" onClick={onBack}>← Все карты</button><LoadFailed onRetry={() => void retry()} /></div>;
+  if (failed) return <div className="mmd-phone"><button type="button" className="mmd-phone-back" onClick={onBack}>← Все карты</button><LoadFailed onRetry={() => void retry()} /></div>;
   if (!map) return <div className="mm2-fill" aria-hidden><Skeleton height={320} radius={16} /></div>;
   return <PhoneMapView map={map} onBack={onBack} />;
 }

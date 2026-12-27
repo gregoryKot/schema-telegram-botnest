@@ -51,7 +51,7 @@ const buildProtocols: PhaseGuideBuilder = () => ({
     'Арнтц и ван Гендерен — формат с названным сроком в 24 месяца: интенсивный первый год, затем встречи реже, до раза в месяц в последнем квартале [Арнтц ПРЛ, гл. 11].',
   ],
   variants: [
-    'В метаанализе Hu et al., 2023 у группового и индивидуального формата эффект вышел разным, но в этих исследованиях различались и сами клиенты. Поэтому сравнивать форматы по этому метаанализу нельзя [Hu et al., 2023].',
+    'В метаанализе Zhang et al., 2023 у группового и индивидуального формата эффект вышел разным, но в этих исследованиях различались и сами клиенты. Поэтому сравнивать форматы по этому метаанализу нельзя [Zhang et al., 2023].',
   ],
   more: [
     'Отсев при пограничном расстройстве личности выше всего в первом квартале лечения [Arntz et al., 2023]. Отсюда практический вывод: в первые месяцы связь с клиентом и его понимание модели важнее быстрого перехода к техникам.',
@@ -59,7 +59,7 @@ const buildProtocols: PhaseGuideBuilder = () => ({
   ],
   noteIds: ['evidence_limits', 'group_therapy', 'ending_phase'],
   sources:
-    '[Арнтц ПРЛ, гл. 11], [Giesen-Bloo et al., 2006], [Nadort et al., 2009], [Bamelis et al., 2014], [Farrell et al., 2009], [Arntz et al., 2022]',
+    '[Арнтц ПРЛ, гл. 11], [Giesen-Bloo et al., 2006], [Nadort et al., 2009], [Bamelis et al., 2014], [Farrell et al., 2009], [Arntz et al., 2022], Zhang K., Hu X., Ma L. и др. The efficacy of schema therapy for personality disorders: a systematic review and meta-analysis. Nordic Journal of Psychiatry, 2023, 77(7), 641–650. Arntz A., Mensink K., Cox W. и др. Dropout from psychological treatment for borderline personality disorder: a multilevel survival meta-analysis. Psychological Medicine, 2023, 53(3), 668–686. de Klerk N., Abma T. A., Bamelis L. L., Arntz A. Schema therapy for personality disorders: a qualitative study of patients’ and therapists’ perspectives. Behavioural and Cognitive Psychotherapy, 2017, 45(1), 31–45',
 });
 
 export const COURSE_TOPICS: PhaseGuideBuilder[] = [

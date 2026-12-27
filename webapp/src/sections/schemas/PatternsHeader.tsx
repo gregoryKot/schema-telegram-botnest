@@ -12,7 +12,7 @@ export function PatternsHeader({ mobile, onOpenLibrary, onCustomize }: Props) {
       </div>
       <div className="cs-head-actions">
         <div className="cs-head-tools"><CustomizeLink onClick={onCustomize} /></div>
-        <button type="button" onClick={onOpenLibrary} className="ds-btn ds-btn--secondary cs-head-lib">Библиотека</button>
+        <button type="button" onClick={onOpenLibrary} className="ds-link cz-link cs-head-lib">Библиотека</button>
       </div>
     </div>
   );

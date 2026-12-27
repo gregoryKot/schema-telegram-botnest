@@ -239,6 +239,17 @@ describe('шапка: тихая строка', () => {
     expect(css).toMatch(new RegExp(`${DESK} \\{\\s*\\.tcp-graph \\[data-export-skip\\] > \\.ds-fold \\{ width: fit-content`));
   });
 
+  it('пустую концептуализацию показывать нечего: «Показать» нет; уже показанную можно скрыть', async () => {
+    await openTab(null);
+    expect(screen.queryByRole('button', { name: 'Показать' })).toBeNull();
+    cleanup();
+    await openTab(concept({ schemaIds: [], modeIds: [], modeLinks: [], sharedWithClientAt: '2026-10-01T00:00:00.000Z' }));
+    expect(screen.getByRole('button', { name: 'Скрыть' })).toBeTruthy();
+    cleanup();
+    await openTab();
+    expect(screen.getByRole('button', { name: 'Показать' })).toBeTruthy();
+  });
+
   it('порядок в DOM = видимому: сохранение и показ клиенту слева, «⋯» справа', async () => {
     await openTab();
     const line = root().querySelector('.tcp-status-line')!;

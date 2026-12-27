@@ -49,7 +49,7 @@ export function AddClientForm({ addClient, cancelable = false }: Props) {
       <div className="tc-choice" role="radiogroup" aria-label="Как вести клиента">
         <Choice on={withInvite} hue={INVITES_LOOK.hue} sign={<SignArt sign={INVITE_SIGN} size="row" />}
           title="Пригласить в приложение" sub="Клиент получит ссылку и код" onPick={() => setWithInvite(true)} />
-        <Choice on={!withInvite} hue={CLIENT_STATE_HUE.offline} sign={<BrandMark size={34} simple bare />}
+        <Choice on={!withInvite} hue={CLIENT_STATE_HUE.offline} sign={<BrandMark size={34} bare />}
           title="Только карточка" sub="Записи без аккаунта клиента" onPick={() => setWithInvite(false)} />
       </div>
       {withInvite && (

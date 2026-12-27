@@ -47,7 +47,7 @@ describe('NeedScale', () => {
   it('пипсы — цвет данных своей потребности (--nd), бумага выбранного — её оттенок (--h)', () => {
     render(<NeedScale value={undefined} hue={135} needId="limits" onChange={vi.fn()} label="x" />);
     const group = screen.getByRole('group', { name: 'x' }) as HTMLElement;
-    expect(group.style.getPropertyValue('--nd')).toBe('var(--c-moss)');
+    expect(group.style.getPropertyValue('--nd')).toBe('var(--need-5)');
     expect(group.style.getPropertyValue('--h')).toBe('135');
   });
 

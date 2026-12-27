@@ -87,7 +87,7 @@ test.describe.serial('офлайн-клиент: приглашение из к�
     code = (await codeEl.textContent())!.trim();
     await expect(t.getByText(/Ждёт подключения/)).toBeVisible();
     // Тот же код — и в блоке «Ждут подключения» с пометкой офлайн-карточки.
-    await t.getByRole('button', { name: '← Все клиенты' }).click();
+    await t.getByRole('button', { name: 'Все клиенты', exact: true }).click();
     await expect(t.getByText('Ждут подключения')).toBeVisible();
     await expect(t.getByText(/Офлайн-карточка/).first()).toBeVisible();
     await expect(t.getByText(code).first()).toBeVisible();

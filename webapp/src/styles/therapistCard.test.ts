@@ -38,7 +38,7 @@ const phone = block(css, `@media ${PHONE_MEDIA}`);
 
 // Локальные копии примитивов и плитки, ушедшие вместе с заменой на ds-*.
 const GONE = [
-  '.tk-actions-main', '.tk-head--quiet-actions', '.tk-back', '.tk-edit', '.tk-name-row',
+  '.tk-actions-main', '.tk-head--quiet-actions', '.tk-quick', '.tk-badges', '.tk-offline', '.tk-edit', '.tk-name-row',
   '.tk-tile', '.tk-tile-title', '.tk-tile-item', '.tk-tiles', '.tk-quote', '.tk-goal-text', '.tk-mode-col', '.tk-modes',
   '.tk-card-label', '.tk-next-edit', '.tk-next-sub', '.tk-action', '.tk-actions-grid', '.tk-hint', '.tk-block', '.tk-day',
   // b30: цветные квадратики-буллеты, плитки доменов с подложкой и колонки режимов с чертой ушли в SignGroup.
@@ -82,8 +82,8 @@ describe('therapist-card.css: тихая карточка клиента (#906)'
 // длинное слово заметки сессии уезжало за правый край карточки на телефоне.
 describe('therapist-card.css, client-overview.css: имя и заметка (QA 2026-11)', () => {
   // b30: одной строкой с многоточием длинное имя не было видно целиком нигде — теперь перенос.
-  it('имя не рвётся посреди слова и переносится: ноутбук — две строки, телефон — длинное до четырёх', () => {
-    for (const d of [decls(css, '.tk-name'), decls(phone, '.tk-name--long')]) {
+  it('имя не рвётся посреди слова и переносится: обычное — две строки, длинное — до трёх', () => {
+    for (const d of [decls(css, '.tk-name'), decls(css, '.tk-name--long')]) {
       expect(d).not.toContain('anywhere');
       expect(d).not.toContain('word-break');
     }
@@ -91,9 +91,9 @@ describe('therapist-card.css, client-overview.css: имя и заметка (QA 
     expect(decls(css, '.tk-name')).toContain('overflow-wrap: break-word');
     expect(decls(css, '.tk-name')).not.toContain('nowrap');
     expect(decls(css, '.tk-name')).toContain('-webkit-line-clamp: 2');
-    expect(decls(phone, '.tk-name--long')).toContain('-webkit-line-clamp: 4');
-    // Кнопки шапки не сжимают имя: блок действий не сжимается, имя берёт остаток.
-    expect(decls(css, '.tk-actions')).toContain('flex: none');
+    expect(decls(css, '.tk-name--long')).toContain('-webkit-line-clamp: 3');
+    // Кнопки шапки не наезжают на имя: своя колонка по ширине кнопок, имя берёт остаток.
+    expect(decls(css, '.tk-head-row')).toContain('grid-template-columns: 44px minmax(0, 1fr) auto');
   });
 
   it('заметка сессии: длинное слово переносится, строка ≤65ch; на «Обзоре» фраза из неё обрезается по строкам', () => {
@@ -115,10 +115,11 @@ describe('therapist-card.css: «Обзор» на бумаге (b30)', () => {
     expect(decls(css, '.tk-meet-none')).not.toMatch(/err|red|accent/);
   });
 
-  it('вкладки — общие LineTabs: своей маски и счётчика у карточки нет, линия во всю ширину шапки', () => {
+  it('вкладки — общие LineTabs: своей маски и счётчика у карточки нет; на телефоне число — точкой', () => {
     expect(css).not.toMatch(/\.tk-tabs\.is-fade|\.tk-count/);
-    expect(decls(css, '.tk-head .lt.tk-tabs')).toContain('margin: 0 calc(-1 * (var(--tk-center) + var(--tk-gutter)))');
-    expect(decls(css, '.tk-head .lt.tk-tabs')).toContain('margin-right: calc(-1 * (var(--tk-end) + var(--tk-gutter)))');
+    expect(decls(phone, '.tk-tabs .ds-count.lt-count')).toContain('font-size: 0');
+    // База числа стоит до блока телефона — иначе при равной специфичности перебивает точку.
+    expect(css.indexOf('.tk-tabs .ds-count.lt-count')).toBeLessThan(css.indexOf(`@media ${PHONE_MEDIA}`));
   });
 });
 
@@ -133,7 +134,7 @@ describe('therapist-card.css: шапка не прыгает между вкла
   });
 
   it('листы карт и строка ошибки создания — поле шапки, только под ≥768', () => {
-    const field = decls(css, '.tk-head').match(/padding:\s*28px\s+(calc\(.+?\))\s+0;/)?.[1];
+    const field = decls(css, '.tk-head').match(/padding:\s*20px\s+(calc\(.+?\))\s+0;/)?.[1];
     expect(field).toBe('calc(var(--tk-center) + var(--tk-gutter))');
     for (const sel of ['.tk-tabs-body .mm2-top', '.tk-tabs-body .mm2-create-err']) {
       expect(decls(col, sel)).toBe(`padding-inline: ${field}; padding-right: calc(var(--tk-end) + var(--tk-gutter));`);

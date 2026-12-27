@@ -32,3 +32,5 @@
 @container pa-sheet (max-width: 440px) {
   .pa-sheet.ss-hero.ss-hero--bare > .pa-sheet-body > .pa-sheet-title { grid-column: 1; grid-row: 1; align-self: center; margin-top: 0; }
 }
+/* У Geologica нет курсива — наклон был бы синтетическим. */
+.pa-sheet-title i { font-style: normal; }

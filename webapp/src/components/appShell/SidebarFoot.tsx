@@ -69,7 +69,7 @@ export function SidebarFoot({ therapistMode, userRole, needs, ratings, displayNa
             <Avatar initials={avatarInitial(displayName)} className="sb-avatar" />
             <div className="u-fill">
               <div className="sb-acc-name">{displayName || 'Профиль'}</div>
-              <div className="sb-acc-role">{userRole === 'THERAPIST' ? 'Терапевт' : 'Клиент'}</div>
+              <div className="sb-acc-role">{userRole === 'THERAPIST' ? 'Терапевт' : therapistMode ? '' : 'Клиент'}</div>
             </div>
           </NavLink>
           <div className="sb-links">

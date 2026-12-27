@@ -74,21 +74,24 @@ describe('иконки хостов: <head> и файлы', () => {
     for (const [from, to] of PRACTICE_ICON_REDIRECTS) {
       const res = await get(from, PRACTICE);
       expect([from, res.status, res.headers.location]).toEqual([from, 301, to]);
+      // С версией (?v=) — туда же: так их просит общий index.html продукта.
+      const versioned = await get(`${from}?v=2`, PRACTICE);
+      expect([from, versioned.status]).toEqual([from, 301]);
       await expectFile(to, PRACTICE, /^image\/png/);
     }
   });
 
-  it('продукт: в <head> прежние иконки, каждая и /favicon.ico — непустой файл', async () => {
+  it('продукт: в <head> свои иконки с версией, каждая и /favicon.ico — непустой файл', async () => {
     const page = (await get('/', PRODUCT)).body.toString('utf8');
     expect(iconHrefs(page)).toEqual([
-      '/favicon.svg',
-      '/favicon-96.png',
-      '/apple-touch-icon.png',
+      '/favicon.svg?v=2',
+      '/favicon-96.png?v=2',
+      '/apple-touch-icon.png?v=2',
     ]);
     expect(page).toContain('rel="manifest"');
-    await expectFile('/favicon.svg', PRODUCT, /^image\/svg\+xml/);
-    await expectFile('/favicon-96.png', PRODUCT, /^image\/png/);
-    await expectFile('/apple-touch-icon.png', PRODUCT, /^image\/png/);
+    await expectFile('/favicon.svg?v=2', PRODUCT, /^image\/svg\+xml/);
+    await expectFile('/favicon-96.png?v=2', PRODUCT, /^image\/png/);
+    await expectFile('/apple-touch-icon.png?v=2', PRODUCT, /^image\/png/);
     await expectFile('/favicon.ico', PRODUCT, /icon/);
   });
 

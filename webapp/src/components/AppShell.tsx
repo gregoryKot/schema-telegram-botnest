@@ -5,6 +5,7 @@ import { api, type StreakData } from '../api';
 import { useCabinetLightTheme } from '../utils/useCabinetLightTheme';
 import { syncMotionAttr } from '../utils/reducedMotion';
 import { shouldShowChildhoodWheel } from '../utils/storageKeys';
+import { PaletteChunk } from './appShell/paletteChunk'; // ⌘K — по требованию
 import { cacheTherapistMode } from './appShell/therapistModeCache';
 import { isTherapistDisclaimerSeen } from './therapistDisclaimerSeen';
 import { useBootstrapLoad } from './appShell/useBootstrapLoad';
@@ -41,7 +42,6 @@ import { ShellTopbar } from './appShell/ShellTopbar';
 // терапевта — appShell/AppSections.tsx (тоже правило №10).
 const TrackerOverlay = lazy(() => import('./taskRun/TaskTrackerOverlay').then(m => ({ default: m.TaskTrackerOverlay })));
 const HistorySheet   = lazy(() => import('./HistorySheet').then(m => ({ default: m.HistorySheet })));
-const CommandPalette = lazy(() => import('./CommandPalette').then(m => ({ default: m.CommandPalette }))); // ⌘K — по требованию
 
 import { withRating } from '../../../shared/src/needs/ratingRecord';
 import { clientPath, parseClientRef } from '../../../shared/src/utils/clientRef';
@@ -309,7 +309,7 @@ export function AppShell() {
       <QuickActions ov={ov} />
       {/* ── Command palette ─────────────────────────────────────────────────── */}
       {ov.cmdOpen && (<Suspense fallback={null}>
-        <CommandPalette
+        <PaletteChunk
           onNavigate={(s) => { setSection(s); }}
           onClose={() => ov.setCmdOpen(false)}
           userRole={userRole}

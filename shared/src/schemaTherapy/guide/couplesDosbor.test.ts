@@ -8,7 +8,7 @@ import {
   couplesFormats,
   couplesPsychoeducation,
   couplesRelationship,
-} from './concerns/couplesDosbor';
+} from './concerns/couples';
 import type { Tr } from './types';
 
 const ty: Tr = (t) => t;

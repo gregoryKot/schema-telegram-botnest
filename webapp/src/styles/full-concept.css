@@ -10,11 +10,11 @@
 .fc-save { display: inline-flex; align-items: center; gap: 8px; font-size: 0.8125rem; color: var(--text-muted); white-space: nowrap; }
 .fc-plain { display: flex; flex-direction: column; gap: 16px; max-width: 640px; margin: 0 auto; }
 
-.fc { display: grid; grid-template-columns: 272px minmax(0, 660px); justify-content: center; align-items: start; gap: 56px; --fc-tint: color-mix(in oklab, oklch(0.62 0.11 var(--h)) 14%, var(--bg)); --fc-ink: oklch(0.55 0.09 var(--h)); }
+.fc { display: grid; grid-template-columns: 272px minmax(0, 660px); justify-content: center; align-items: start; gap: 56px; --fc-tint: var(--paper-tint); --fc-ink: var(--accent); }
 .fc-aside { position: sticky; top: 0; }
 .fc-toc { display: flex; flex-direction: column; gap: 6px; }
-.fc-toc-item { --fc-item: color-mix(in oklab, oklch(0.62 0.11 var(--h)) 14%, var(--bg)); display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 8px 12px; border: 0; border-radius: var(--r-16); background: transparent; color: var(--text); font: inherit; text-align: left; cursor: pointer; }
-.fc-toc-item.is-on { background: var(--fc-item); }
+.fc-toc-item { --fc-item: var(--paper-tint); display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 8px 12px; border: 0; border-radius: var(--r-16); background: transparent; color: var(--text); font: inherit; text-align: left; cursor: pointer; }
+.fc-toc-item.is-on { background: var(--accent-soft); }
 .fc-toc-text { display: flex; flex-direction: column; flex: 1; min-width: 0; }
 .fc-toc-title { font: 400 var(--fs-heading)/1.25 var(--serif); }
 .fc-toc-sub { display: none; }
@@ -23,13 +23,15 @@
 @media (min-width: 900px) { .fc-toc-title { font-size: 1rem; } }
 
 .fc-main { display: flex; flex-direction: column; min-width: 0; padding-bottom: 8px; }
-.fc-eyebrow { align-self: flex-start; min-height: 44px; margin-top: -12px; padding: 0; border: 0; background: none; font: 600 0.75rem/1.4 var(--sans); letter-spacing: .08em; text-transform: uppercase; color: var(--text-muted); text-align: left; cursor: pointer; }
+.fc-eyebrow { align-self: flex-start; min-height: 44px; margin-top: -12px; padding: 0; border: 0; background: none; font: 600 0.8125rem/1.4 var(--sans); color: var(--text-muted); text-align: left; cursor: pointer; }
+.fc-eyebrow::before { content: ''; display: inline-block; width: 10px; height: 10px; margin-right: 8px; border-radius: 50%; background: oklch(0.5 0.16 var(--h)); }
 .fc-segments { display: flex; gap: 4px; margin-bottom: 20px; }
-.fc-segments span { flex: 1; height: 5px; border-radius: 3px; background: var(--line); }
-.fc-segments span.is-done { background: var(--fc-ink); }
-.fc-segments span.is-now { background: var(--text); }
+.fc-segments span { flex: 1; height: 5px; border-radius: 3px; background: var(--line-strong); }
+.fc-segments span.is-done, .fc-segments span.is-now { background: var(--accent); }
 .fc-head { display: flex; align-items: center; gap: 14px; }
-.fc-sign { flex: none; }
+/* Цвет главы — только в круге знака. */
+.pp-row-art.fc-sign { flex: none; width: 40px; height: 40px; border-radius: 50%; background: oklch(0.9 0.07 var(--h)); }
+.fc-sign .pp-art { width: 32px; height: auto; --c-moss: oklch(0.5 0.16 var(--h)); --c-clay: oklch(0.5 0.16 var(--h)); --c-slate: oklch(0.5 0.16 var(--h)); --c-teal: oklch(0.5 0.16 var(--h)); --c-amber: oklch(0.5 0.16 var(--h)); --c-plum: oklch(0.5 0.16 var(--h)); --text-sub: oklch(0.5 0.16 var(--h)); }
 .fc-head .fc-title.ds-h2 { min-width: 0; margin: 0; overflow-wrap: anywhere; }
 .fc-hint { max-width: 60ch; margin: 8px 0 0; font-size: 0.875rem; color: var(--text-muted); }
 
@@ -39,7 +41,6 @@
 .fc-scale { display: flex; gap: 8px; }
 .fc-cell { flex: 1; min-width: 0; min-height: 56px; border: 0; border-radius: var(--r-12); background: var(--fc-tint); color: var(--text); font: 400 var(--fs-heading)/1.2 var(--serif); cursor: pointer; }
 .fc-cell.is-on { background: var(--fc-ink); color: var(--on-accent); font-weight: 600; }
-.fc-ends { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .fc-unknown { align-self: flex-start; }
 .fc-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .fc-chip.ds-chip--toggle { min-height: 44px; padding: 8px 14px; border: 0; border-radius: var(--r-12); background: var(--fc-tint); }
@@ -71,7 +72,7 @@
 
 .fc-nav { display: flex; justify-content: space-between; gap: 12px; margin-top: 36px; padding-top: 16px; border-top: 1px solid var(--panel-line); }
 .fc-nav .ds-btn { min-height: 48px; min-width: 128px; }
-.fc-nav .ds-btn--secondary { min-width: 0; padding-left: 0; }
+.fc-nav .ds-btn--secondary { min-width: 0; }
 
 @media (max-width: 899px) {
   .tcp-full-entry-word { display: none; }

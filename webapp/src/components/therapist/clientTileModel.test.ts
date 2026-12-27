@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { TherapyClientSummary } from '../../api';
-import { clientState, clientStateHue, CLIENT_STATE_HUE, CLIENT_STATE_LEGEND } from './clientStateLook';
+import { clientState, CLIENT_STATE_HUE, CLIENT_STATE_LEGEND } from './clientStateLook';
 import { sessionPast, tileLine, tileWhen, todayRest } from './clientTileModel';
 
 const TODAY = '2026-12-04'; // пятница, местный день терапевта
@@ -27,8 +27,8 @@ describe('состояние клиента → оттенок плитки', ()
     expect(clientState(client({ nextSession: '2026-12-09T16:00' }))).toBe('rhythm');
   });
   it('оттенки: роза 25, небо 240, мох 145, солома 85; легенда — все четыре состояния', () => {
-    expect(clientStateHue(silent(4))).toBe(25);
-    expect(clientStateHue(offline())).toBe(85);
+    expect(CLIENT_STATE_HUE[clientState(silent(4))]).toBe(25);
+    expect(CLIENT_STATE_HUE[clientState(offline())]).toBe(85);
     expect(CLIENT_STATE_LEGEND.map((l) => l.state).sort()).toEqual(Object.keys(CLIENT_STATE_HUE).sort());
   });
 });

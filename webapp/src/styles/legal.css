@@ -42,7 +42,13 @@
     padding: 4px 0 8px; border: 0; border-left: 1px solid var(--line);
   }
   .lg-toc-toggle { display: none; }
-  .lg-toc-head { display: block; margin: 0 0 6px; padding: 0 16px; font-size: 0.75rem; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--text-sub); }
+  .lg-toc-head { display: block; margin: 0 0 6px; padding: 0 16px; font-size: 0.875rem; font-weight: 600; color: var(--text-sub); }
   .lg-toc-list, .lg-toc-list.is-open { display: block; margin: 0; padding: 0 0 0 8px; }
   .lg-toc-link { min-height: 32px; font-size: 0.8125rem; }
 }
+
+/* «3 · Яркий» — только продукт (визитка .plaque остаётся на своих линиях): оглавление и «Важно» плитками. */
+.lg-root:not(.plaque *) .lg-toc { padding: 0 18px; border: 0; border-radius: var(--r-20); background: var(--paper-tint); }
+.lg-root:not(.plaque *) .ds-aside { padding: 16px 18px; border: 0; border-radius: var(--r-20); background: var(--paper-tint); }
+.lg-root:not(.plaque *) .lg-h2 { padding-bottom: 0 !important; border-bottom: 0 !important; }
+@media (min-width: 1100px) { .lg-root:not(.plaque *) .lg-toc { padding: 14px 0 8px; } }
