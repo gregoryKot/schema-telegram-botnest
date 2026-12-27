@@ -9,6 +9,7 @@ import { paletteExamples, paletteHelp, palettePlaceholder } from './commandPalet
 import { usePaletteActions } from './commandPalette/usePaletteActions'; import { runPaletteRow } from './commandPalette/runPaletteRow';
 import { usePaletteClientData } from './commandPalette/usePaletteClientData';
 import { usePaletteGuide } from './commandPalette/usePaletteGuide';
+import { detectCrisis } from '../../../shared/src/utils/crisisMarkers';
 import { useDialogA11y } from '../../../shared/src/utils/dialogA11y';
 import { useHistorySheet } from '../hooks/useHistorySheet';
 import { useVisualViewportHeight } from '../hooks/useVisualViewportHeight';
@@ -69,6 +70,8 @@ export function CommandPalette({ onNavigate, onClose, userRole, therapistMode, o
     [q, tr, therapist, therapistMode, screenShare, clients, casework, own, articles, guide, recent, assign, actions],
   );
   const rows = found.rows;
+  // Свободный текст — кризисный путь (№7); в кабинете первым стоит лист справочника о риске.
+  const crisis = !cabinet && detectCrisis(found.query);
   const examples = useMemo(() => paletteExamples(guide, cabinet), [guide, cabinet]);
   const typed = q.trim() !== '';
   const run = (row: CmdRow | undefined) => runPaletteRow(row, typed ? found.query : '', goBack);
@@ -91,7 +94,8 @@ export function CommandPalette({ onNavigate, onClose, userRole, therapistMode, o
       if (e.key === 'ArrowUp')   move(e, Math.max(0, sel - 1));
       if (e.key === 'Home' && !typed) move(e, Math.min(last, 0));
       if (e.key === 'End' && !typed)  move(e, last); // набран запрос — Home и End остаются полю
-      if (e.key === 'Enter')     { e.preventDefault(); runRef.current(rows[sel]); }
+      // Enter на телефоне карточки помощи звонит, а не открывает строку.
+      if (e.key === 'Enter' && !(e.target as Element | null)?.closest?.('[data-crisis-card]')) { e.preventDefault(); runRef.current(rows[sel]); }
       if (e.key === 'Backspace' && assign && q === '') leaveAssign(); // пустое поле второго шага — назад к поиску
     }
     // На перехвате: панель гасит всплытие Enter (чтобы не закрыть бэкдроп), до window на всплытии он не доходит.
@@ -136,7 +140,7 @@ export function CommandPalette({ onNavigate, onClose, userRole, therapistMode, o
                      emptyText="Клиент с таким именем не нашёлся" />
           : <CmdList rows={rows} sel={sel} onSelect={setSel} onRun={run} searching={typed}
                      highlight={typed ? found.query : ''} fixedQuery={found.layoutFixed ? found.query.trim() : undefined}
-                     help={paletteHelp(mode)}
+                     help={paletteHelp(mode)} crisis={crisis}
                      examples={examples} onExample={(example) => { setQ(example); inputRef.current?.focus(); }}
                      note={screenShare && therapist ? 'Клиенты скрыты: включён показ экрана' : undefined} />}
       </div>
