@@ -2383,6 +2383,7 @@
   "src/therapy/full-concept.controller.ts": 42,
   "src/therapy/full-concept.fold.ts": 12,
   "src/therapy/full-concept.service.ts": 95,
+  "src/therapy/guide-mark-address-moved.ts": 8,
   "src/therapy/guide-mark-address.ts": 84,
   "src/therapy/guide-mark-move.ts": 32,
   "src/therapy/guide-mark-renames-smi3.ts": 41,
