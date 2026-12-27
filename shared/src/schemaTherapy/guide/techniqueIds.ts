@@ -14,10 +14,6 @@ export type CoreTechniqueId =
   | 'mode_interview'
   | 'self_compassion'
   | 'healthy_adult_imagery';
-import type {
-  FarrellShawTechniqueId,
-  FarrellTechniqueId,
-} from './techniqueIdsFarrell';
 /** Техники схема-терапии, добавленные позже (#1366). */
 export type SchemaTechniqueId =
   | 'limited_reparenting'
@@ -74,8 +70,6 @@ export type ArntzTechniqueId =
 /** Техники из книги Арнтц и Якоб «Практическое руководство» (карта «Арнтц-Якоб»). */
 export type ArntzJacobTechniqueId = 'coping_bypass' | 'mode_figures';
 
-export type { FarrellShawTechniqueId, FarrellTechniqueId };
-
 /** Техники из книги Хис и Стартап о креативных методах (карта «Хис-Стартап»). */
 export type HeathTechniqueId =
   | 'creative_mode_work'
@@ -128,9 +122,38 @@ export type KelloggTechniqueId =
   | 'decision_force_field'
   | 'substance_relationship_chairwork';
 
-import type { CouplesTechniqueId } from './techniqueIdsCouples';
-import type { StevensReissTechniqueId } from './techniqueIdsReiss';
-import type { SimpsonTechniqueId } from './techniqueIdsSimpson';
+/** Техники из книги Фаррелл, Рейсс и Шоу (карта «Фаррелл») и тетради Фаррелл–Шоу (story_unmet_need). */
+export type FarrellTechniqueId =
+  | 'mode_management_plan'
+  | 'healthy_adult_plan'
+  | 'safety_bubble'
+  | 'good_parent_script'
+  | 'story_unmet_need';
+
+/** Техники из тетради Фаррелл и Шоу (карта «Фаррелл-Шоу»). */
+export type FarrellShawTechniqueId =
+  'monitoring_cycle' | 'mode_awareness_summary' | 'progress_by_mode';
+
+/** Техники из книги Симеоне-ДиФранческо, Редигер, Стивенс о схема-терапии пар (карта «Пары»). */
+export type CouplesTechniqueId =
+  | 'need_vs_wish'
+  | 'mutual_reparenting'
+  | 'couple_friendship'
+  | 'couple_chairwork';
+
+/** Техники из книги Стивенс и Рёдигер о схема-терапии отношений (карта «Стивенс-Рёдигер»). */
+export type StevensTechniqueId = 'emotional_learning_inquiry';
+
+/** Групповые упражнения из книги Райс и Фогель об эмпатической конфронтации (карта «Райс-Фогель»). */
+export type ReissTechniqueId =
+  'boundary_walk_demo' | 'detached_paper_masks' | 'double_asking';
+
+/** Хвост цепочки: техники Стивенс–Рёдигер и Райс–Фогель. */
+export type StevensReissTechniqueId = StevensTechniqueId | ReissTechniqueId;
+
+/** Техники, заведённые по книге Симпсон о РПП (карта «Симпсон»). */
+export type SimpsonTechniqueId =
+  'positive_schema_building' | 'illness_chair_room';
 
 /** Техника из библиотеки (guide/techniques/*). */
 export type TechniqueId =
