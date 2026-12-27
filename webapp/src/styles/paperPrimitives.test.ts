@@ -234,13 +234,13 @@ describe('paper-app.css — стили заготовок', () => {
     for (const r of paperRules) for (const x of r.selectors) expect(x, x).not.toMatch(/\.pp-art|\brect\b|\bpath\b/);
   });
 
-  it('итог — без коробки: карточка без заливки, тени и скругления, нет второго листа в полосе, действие на линии', () => {
+  it('итог — без коробки: карточка без заливки, тени и скругления, нет второго листа в полосе, действие главной пилюлей', () => {
     const card = decls(paperRules, '.pa-outcome-card');
     expect(card).not.toMatch(/box-shadow|background|border-radius|overflow/);
     expect(paperRules.flatMap((r) => r.selectors).some((x) => x.includes('.pa-outcome-band::before'))).toBe(false);
     const action = decls(paperRules, '.ds-btn.pa-outcome-action');
-    expect(action).toMatch(/border-top:\s*1px solid var\(--paper-sunk\)/);
-    expect(action).toMatch(/background:\s*transparent/);
+    expect(action).toMatch(/border-radius:\s*var\(--r-pill\)/); // заливка — от .ds-btn
+    expect(action).not.toMatch(/background|border-top/);
   });
 
   it('слот знака у чипа — только с меткой (pa-chip--mark): у чипа без знака поля ровные', () => {

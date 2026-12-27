@@ -6,6 +6,7 @@
   padding: calc(12px + var(--safe-top)) 16px 40px; background: var(--bg); color: var(--text); font-family: var(--sans);
 }
 .ip-top { width: 100%; max-width: 640px; margin: 0 auto 12px; }
+.ip-top .pb-mark--plate { padding: 0; background: none; }
 .pa-spread.ip-main { max-width: 640px; margin: 0 auto; }
 .ip-main > .pa-spread-main { gap: 14px; }
 .ip-hint { margin: 0; font-size: 0.8125rem; line-height: 1.6; color: var(--text-sub); }
