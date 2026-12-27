@@ -11,9 +11,9 @@
 .sd-ticks { display: flex; gap: 4px; margin-bottom: 14px; }
 /* Шаг-полоска прыгает на шаг: зона нажатия 44 по высоте, отрицательный margin держит прежние 24 в раскладке. */
 .sd-tick { flex: 1; min-height: 44px; margin-block: -10px; cursor: pointer; display: flex; align-items: center; }
-.sd-tick::before { content: ''; display: block; width: 100%; height: 5px; border-radius: 3px; background: var(--line-strong); }
-.sd-tick.is-filled::before { background: oklch(0.58 0.12 var(--h)); }
-.sd-tick.is-active::before { height: 8px; box-shadow: 0 0 0 2px oklch(0.88 0.06 var(--h)); }
+.sd-tick::before { content: ''; display: block; width: 100%; height: 4px; border-radius: 2px; background: var(--line-strong); }
+/* Пройденные и текущий — акцентом, без оттенка записи и без рамки. */
+.sd-tick:is(.is-filled, .is-active, :has(~ .is-active))::before { background: var(--accent); }
 .sd-step { display: flex; flex-direction: column; gap: 10px; margin-top: 8px; }
 .sd-step-head { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 8px; }
 .sd-step-n { color: var(--text-sub); }
@@ -26,13 +26,10 @@
    читался сломанным полем. Не ниже четырёх строк; где браузер умеет field-sizing — растёт с текстом. */
 .ds-textarea.sd-area { min-height: calc(6em + 26px); field-sizing: content; }
 .sd-field-label { display: block; margin: 14px 0 6px; font-size: 0.875rem; font-weight: 600; color: var(--text); }
-/* Подсказка (DiaryAside): белый лист со сдвинутым слоем бумаги записи — тише цветного героя. Поле
-   справа и снизу под слой — всегда, а не только в колонке разворота: в колонке (overflow: auto) слой
-   резался краем, в листе «Заметка» заходил в правый отступ страницы (16 слева, ≈7 справа). */
+/* Подсказка (DiaryAside): тихая плитка — тише цветного героя. */
 .sd-aside {
   position: sticky; top: 40px; display: flex; flex-direction: column; gap: 8px;
-  margin: 0 8px 9px 0; padding: 20px 22px 22px; border-radius: var(--r-16); background: var(--surface);
-  box-shadow: 0 0 0 1px var(--panel-line);
+  padding: 20px; border-radius: var(--r-24); background: var(--field-bg);
 }
 .sd-aside-label { color: var(--text-sub); }
 .sd-aside-title { margin: 0; font-family: var(--serif); font-weight: 400; font-size: 1.3125rem; line-height: 1.25; color: var(--text); }

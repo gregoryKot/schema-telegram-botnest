@@ -10,7 +10,7 @@
 /* Знак практики — в правом верхнем углу, «зачем» обтекает его и уходит под него во всю ширину. */
 .qs-sign { float: right; display: flex; width: 112px; margin: -6px -6px 6px 14px; }
 .qs-sign .scn-sign { width: 100%; }
-.ds-label.qs-label { display: block; margin: 2px 0 6px; color: var(--text-sub); }
+.ds-label.qs-label { display: block; margin: 2px 0 6px; font: 600 0.8125rem/1.3 var(--sans); letter-spacing: 0; color: var(--text-muted); }
 .qs-sub { margin: 0; font-size: 0.875rem; line-height: 1.45; color: var(--text-sub); }
 
 /* Шаг: число или буква крупно на белом квадратике, рядом заголовок и подпись. */
