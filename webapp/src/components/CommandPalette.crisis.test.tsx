@@ -4,6 +4,7 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, screen, fireEvent, cleanup } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { CommandPalette } from './CommandPalette';
+import { describeCrisisField } from '../test-support/crisisCardHarness';
 
 const trackEvent = vi.hoisted(() => vi.fn());
 const requestCrisisOpen = vi.hoisted(() => vi.fn());
@@ -14,16 +15,23 @@ vi.mock('../api', () => ({
   api: { trackEvent, listArticles: () => Promise.resolve([]), getTasks: () => Promise.resolve([]), getPlanHistory: () => Promise.resolve([]) },
 }));
 
-function search(query: string) {
+const type = (value: string) => fireEvent.change(screen.getByRole('combobox'), { target: { value } });
+function open() {
   const onNavigate = vi.fn();
   render(<MemoryRouter><CommandPalette onNavigate={onNavigate} onClose={vi.fn()} userRole="CLIENT" /></MemoryRouter>);
-  fireEvent.change(screen.getByRole('combobox'), { target: { value: query } });
+  return onNavigate;
+}
+function search(query: string) {
+  const onNavigate = open();
+  type(query);
   return onNavigate;
 }
 const phones = () => screen.queryAllByRole('link', { name: /Позвонить на телефон доверия/ });
 
 beforeEach(() => { vi.clearAllMocks(); localStorage.clear(); });
 afterEach(cleanup);
+
+describeCrisisField('webapp/src/components/CommandPalette.tsx', { label: 'запрос в общем поиске', open, enter: type });
 
 describe('CommandPalette — кризисный запрос', () => {
   it('«не хочу жить»: телефоны доверия, без «Ничего не нашлось»; показ считается без текста запроса', () => {
