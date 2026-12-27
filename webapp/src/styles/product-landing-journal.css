@@ -114,8 +114,6 @@
   .pl2-app-head { grid-template-columns: minmax(0, 1fr); gap: 0; }
   .pl2-app-art { order: -1; width: 220px; margin: 0 0 24px; }
   .pl2-band { margin: 16px 0; }
-  .pl2-edge { top: -13px; height: 14px; }
-  .pl2-edge--bottom { top: auto; bottom: -13px; }
   /* Сцена шага на телефоне не выше ~210px: холст 320×260 при ширине 256. */
   .pl2-spread-art { max-width: 256px; }
   .pl2-bento, .pl2-trust { grid-template-columns: 1fr; gap: 14px; }

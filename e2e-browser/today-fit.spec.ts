@@ -83,7 +83,8 @@ for (const phone of PHONES) {
 }
 
 // Карточка задания терапевта (today/TaskCard.tsx) и «Ещё N заданий». Задание показано целиком:
-// обычное встаёт в один экран, очень длинное прокручивается страницей.
+// короткое встаёт в один экран; при длинном (~120 знаков) «Начать» видна без прокрутки; очень длинное
+// прокручивается страницей.
 const TITLE = 'Записать три ситуации, где включается Карающий Критик';
 const LONG_TITLE =
   'Собрать карточку о том вечере, когда партнёр долго не отвечает, и записать по пунктам, что известно точно, а что додумано';
@@ -101,15 +102,22 @@ const therapistTask = (id: number, text: string) => ({
   createdAt: '2026-12-22T10:00:00.000Z',
 });
 
-for (const phone of PHONES) {
-  test(`${phone.name}: с заданием терапевта — без прокрутки, «Начать» на экране`, async ({
+const CASES = [
+  { name: 'с заданием терапевта — без прокрутки', text: TITLE, whole: true },
+  { name: 'с длинным названием задания', text: LONG_TITLE, whole: false },
+];
+
+for (const { phone, task } of PHONES.flatMap((phone) =>
+  CASES.map((task) => ({ phone, task })),
+)) {
+  test(`${phone.name}: ${task.name}, «Начать» на экране`, async ({
     page,
     api,
   }) => {
     const profile = FIXTURES['GET /api/profile'] as Record<string, unknown>;
     api.overrides.set('GET /api/profile', { ...profile, name: 'Григорий' });
     api.overrides.set('GET /api/therapy/tasks', [
-      therapistTask(1, TITLE),
+      therapistTask(1, task.text),
       therapistTask(2, 'Письмо себе'),
       therapistTask(3, 'Безопасное место'),
     ]);
@@ -148,10 +156,12 @@ for (const phone of PHONES) {
         ),
       };
     });
-    expect(m.scroll, 'появилась прокрутка').toBeLessThanOrEqual(m.viewport);
-    expect(m.tilesBottom, 'низ плиток ушёл под панель').toBeLessThanOrEqual(
-      m.navTop,
-    );
+    if (task.whole) {
+      expect(m.scroll, 'появилась прокрутка').toBeLessThanOrEqual(m.viewport);
+      expect(m.tilesBottom, 'низ плиток ушёл под панель').toBeLessThanOrEqual(
+        m.navTop,
+      );
+    }
     expect(m.startBottom, '«Начать» не видна').toBeLessThanOrEqual(m.navTop);
     for (const h of m.targets)
       expect(h, 'тап-цель меньше 44').toBeGreaterThanOrEqual(44);
