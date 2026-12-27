@@ -31,6 +31,11 @@ body .pp-paper.ap-sheet { background: var(--paper-tint); box-shadow: none; }
 .ap-note { font-size: 0.875rem; color: var(--text-sub); }
 .ap-fine { margin: 0; font-size: 0.8125rem; line-height: 1.5; color: var(--text-sub); }
 
+/* Суммы доната — пилюли, выбранная бледным акцентом. */
+.pa-chips-line.ap-sums { gap: 6px; border-bottom: 0; }
+.ap-sums .ds-chip.pa-chip.pa-chip--line { min-height: 44px; padding: 0 12px; border: 0; border-radius: var(--r-pill); background: var(--field-bg); }
+.ap-sums .ds-chip.pa-chip.pa-chip--line.is-on { background: var(--accent-soft); color: var(--accent); }
+
 /* ── Тарифы: плитки бумаги ───────────────────────────────────────────────── */
 .ap-plans { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .ap-plan {

@@ -61,7 +61,7 @@ html:has(.pl2-root) { scroll-behavior: smooth; }
 }
 .pl2-pill-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); }
 .pl2-h1 {
-  margin: 0 0 24px; font-family: var(--serif); font-weight: 400; color: var(--text);
+  margin: 0 0 24px; font-family: var(--serif); font-weight: 600; color: var(--text);
   font-size: clamp(min(2.5rem, 10.7vw), 5.2vw, 4.125rem); line-height: 1.04; letter-spacing: -.015em;
 }
 .pl2-h1 em { font-style: normal; color: var(--accent); }
@@ -79,7 +79,7 @@ html:has(.pl2-root) { scroll-behavior: smooth; }
 .pl2-sec--tight { padding-top: 16px; }
 .pl2-eyebrow { display: block; font-size: 0.875rem; font-weight: 600; color: var(--accent); }
 .pl2-h2 {
-  margin: 12px 0 48px; max-width: 700px; font-family: var(--serif); font-weight: 400; color: var(--text);
+  margin: 12px 0 48px; max-width: 700px; font-family: var(--serif); font-weight: 600; color: var(--text);
   font-size: clamp(1.875rem, 3.6vw, 2.75rem); line-height: 1.1; letter-spacing: -.01em;
 }
 .pl2-h2--flush { margin-bottom: 0; }
@@ -147,6 +147,11 @@ body :is(.pl2-root, .pl2-menu) :is(.pp-art:not([data-art]), .scn) {
   --c-amber: var(--accent-hot); --c-amber-strong: var(--accent); --c-plum: var(--accent-hot); --c-teal: var(--accent-hot);
 }
 .pl2-root .scn { --scn-sky: var(--accent-soft); }
+/* Листы за телефоном и второй слой знаков в плитках — один бледный акцент. */
+.pl2-root .hc-sky { fill: var(--accent-soft); }
+.pl2-root .hc-sage { fill: color-mix(in srgb, var(--accent) 30%, var(--surface)); }
+.pl2-root .scn-sign > .pp-art:first-child [fill]:not([fill="none"]) { fill: color-mix(in srgb, var(--accent) 30%, var(--surface)); }
+.pl2-root .scn-sign > .pp-art:first-child [stroke]:not([stroke="none"]) { stroke: color-mix(in srgb, var(--accent) 30%, var(--surface)); }
 .pl2-root .scn :is(.scn-sheet, .scn-patch) { fill: var(--accent-soft); }
 .pl2-footer-in { display: flex; justify-content: space-between; align-items: center; gap: 18px; flex-wrap: wrap; }
 .pl2-footer-nav { display: flex; column-gap: 20px; flex-wrap: wrap; }

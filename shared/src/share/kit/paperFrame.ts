@@ -37,7 +37,11 @@ export function hueFromColor(color: string | undefined): number {
 }
 
 /** Белая страница и плитка на ней. */
-export function paintSheet(ctx: CanvasRenderingContext2D, W: number, H: number) {
+export function paintSheet(
+  ctx: CanvasRenderingContext2D,
+  W: number,
+  H: number,
+) {
   const s = sheetRect(W, H);
   ctx.fillStyle = INK.page;
   ctx.fillRect(0, 0, W, H);
@@ -58,7 +62,12 @@ export function loadCardFonts(timeoutMs = 1500): Promise<boolean> {
   if (fontsReady) return fontsReady;
   const fonts = typeof document === 'undefined' ? undefined : document.fonts;
   if (!fonts?.load) return Promise.resolve(false);
-  const faces = [`20px ${SERIF}`, `bold 20px ${SANS}`, `20px ${SANS}`];
+  const faces = [
+    `600 20px ${SERIF}`,
+    `20px ${SERIF}`,
+    `bold 20px ${SANS}`,
+    `20px ${SANS}`,
+  ];
   const load = Promise.all(faces.map((f) => fonts.load(f, 'Ая'))).then(
     (list) => list.some((l) => l.length > 0),
     () => false,

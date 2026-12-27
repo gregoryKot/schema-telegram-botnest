@@ -73,9 +73,9 @@ describe('drawMonthCard', () => {
 });
 
 describe('drawMonthCard — клетки бумагой', () => {
-  it('день с записью — мох, пустой — тон бумаги глубже; ни градиента, ни свечения', async () => {
+  it('день с записью — акцент, пустой — бледный паз; ни градиента, ни свечения', async () => {
     const { canvasWithMockCtx } = await import('./canvas.test-helpers');
-    const { PAPER_INK, sunkHex, CARD_LOOK } = await import('../cardKit');
+    const { INK } = await import('../cardKit');
     const { canvas, ctx } = canvasWithMockCtx();
     const fills: string[] = [];
     ctx.fill.mockImplementation(() => fills.push(ctx.fillStyle));
@@ -85,12 +85,9 @@ describe('drawMonthCard — клетки бумагой', () => {
       0,
       'июль',
     );
-    expect(
-      fills.filter((f) => f === PAPER_INK.moss).length,
-    ).toBeGreaterThanOrEqual(1);
-    expect(
-      fills.filter((f) => f === sunkHex(CARD_LOOK.tracker.hue)),
-    ).toHaveLength(27);
+    // Акцент есть и в знаках — клетку дня считаем по разнице с пустыми.
+    expect(fills).toContain(INK.accent);
+    expect(fills.filter((f) => f === '#efedf5')).toHaveLength(27);
     expect(ctx.createLinearGradient).not.toHaveBeenCalled();
     expect(ctx.shadowBlur).toBe(0);
   });

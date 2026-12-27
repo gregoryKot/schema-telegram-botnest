@@ -58,15 +58,15 @@ export const PAPER_VARS = {
   surface: '--surface',
 } as const;
 
-/** Бумага знаков значением; sage — --c-moss 55 % на --bg, hollow — --text 10 % (как в PAPER). */
+/** Бумага знаков значением — палитра значков кабинета (paper.css): акцент, коралл, мягкий акцент. */
 export const PAPER_INK = {
-  moss: INK_VARS['--c-moss'],
-  sage: '#aebaa2',
+  moss: INK.accent,
+  sage: '#8b73f7',
   brown: INK_VARS['--text-sub'],
-  clay: INK_VARS['--c-clay'],
-  slate: INK_VARS['--c-slate'],
-  amber: INK_VARS['--c-amber'],
-  plum: INK_VARS['--c-plum'],
+  clay: '#ff7a59',
+  slate: INK.muted,
+  amber: '#8b73f7',
+  plum: '#8b73f7',
   hollow: `rgba(${INK.rgb}, 0.1)`,
   surface: INK_VARS['--surface'],
 } as const;

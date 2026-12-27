@@ -100,6 +100,15 @@
   --c-moss: var(--accent); --c-clay: var(--art-coral); --c-slate: var(--text-sub);
   --c-amber: var(--accent-hot); --c-amber-strong: var(--accent); --c-plum: var(--accent-hot); --c-teal: var(--accent-hot);
 }
+/* Публичные и служебные страницы, лист задания: те же значки и сцены, что в кабинете. */
+:is(.as-root, .pa-outcome, .ap-page, .ip-root, .pl2-root, .sk-sheet) :is(.pp-art:not([data-art]), .tc-letter, .scn) {
+  --c-moss: var(--accent); --c-clay: var(--art-coral); --c-slate: var(--text-sub);
+  --c-amber: var(--accent-hot); --c-amber-strong: var(--accent); --c-plum: var(--accent-hot); --c-teal: var(--accent-hot);
+}
+:is(.pa-outcome, .ap-page, .ip-root) .scn { --scn-sky: var(--accent-soft); }
+:is(.pa-outcome, .ap-page, .ip-root) .scn :is(.scn-sheet, .scn-patch) { fill: var(--accent-soft); }
+:is(.pa-outcome-band, .ip-root, .sk-create-head) .scn-sign > .pp-art:first-child { visibility: hidden; }
+:is(.pa-outcome, .ap-page, .ip-root) .scn :is(.scn-sheet-under, .scn-patch-under, .scn-shade) { display: none; }
 .pp-art[data-art="sos"], .main:not(.main--cabinet) .pp-art[data-art="sos"] { --c-clay: var(--c-rose-strong); }
 /* Прогресс и отмеченное — акцентом (общие файлы читают --progress, в кабинете терапевта он не задан). */
 .main:not(.main--cabinet) { --progress: var(--accent); --progress-strong: var(--accent); }
