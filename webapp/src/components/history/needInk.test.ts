@@ -34,8 +34,8 @@ describe('needInk — цвет потребности в истории', () => 
     }
   });
 
-  it('число — текстовый токен (*-strong или --accent-*), не палитровый --c-* для заливок', () => {
-    for (const id of NEED_ORDER) expect(NEED_TEXT_INK[id]).toMatch(/^var\(--(c-[a-z]+-strong|accent-[a-z]+)\)$/);
+  it('число — текстовый токен --need-N-strong, не заливочный --need-N', () => {
+    for (const id of NEED_ORDER) expect(NEED_TEXT_INK[id]).toMatch(/^var\(--need-[1-5]-strong\)$/);
   });
 
   it('контрольный образец: палитровый --c-clay мелким текстом на белой строке не проходит', () => {

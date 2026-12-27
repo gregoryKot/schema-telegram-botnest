@@ -6,7 +6,7 @@ import { resolve } from 'node:path';
 
 const read = (p: string) => readFileSync(resolve(__dirname, p), 'utf8');
 const html = read('../index.html');
-const css = [read('./styles/cabinet.css'), read('../../shared/src/theme/fonts.css')].join('\n');
+const css = read('../../shared/src/theme/fonts.css');
 
 const preloaded = [...html.matchAll(/<link rel="preload" href="(\/fonts\/[^"]+)" as="font"/g)].map((m) => m[1]);
 const faces = [...css.matchAll(/@font-face\s*\{[^}]*\}/g)].map((m) => ({
@@ -25,17 +25,20 @@ describe('preload шрифтов', () => {
     }
   });
 
-  it('Manrope (весь текст интерфейса) и Literata (заголовки, экран загрузки) — в preload целиком', () => {
-    expect(urlsOf('Manrope').length).toBe(2);
-    expect(urlsOf('Literata').length).toBe(3);
-    for (const url of [...urlsOf('Manrope'), ...urlsOf('Literata')]) expect(preloaded, url).toContain(url);
+  it('первый экран: Onest (текст) 400/600 и Geologica (заголовки) 600/700 — в preload, кириллица и латиница', () => {
+    for (const [family, weight] of [['Onest', 400], ['Onest', 600], ['Geologica', 600], ['Geologica', 700]] as const) {
+      const urls = urlsOf(family).filter((u) => u.includes(`-${weight}-`));
+      expect(urls.length, `${family} ${weight}`).toBe(2);
+      for (const url of urls) expect(preloaded, url).toContain(url);
+    }
   });
 
-  it('запасной Spectral в preload не идёт: первому экрану он не нужен', () => {
-    for (const url of urlsOf('Spectral')) expect(preloaded).not.toContain(url);
+  it('Manrope (карточка визитки) в preload не идёт', () => {
+    for (const url of urlsOf('Manrope')) expect(preloaded).not.toContain(url);
   });
 
-  it('Literata не подменяет запасной шрифт на глазах: font-display block', () => {
-    for (const f of faces.filter((x) => x.family === 'Literata')) expect(f.display, f.url).toBe('block');
+  it('текст виден сразу, пока шрифт грузится: font-display swap', () => {
+    expect(faces.length).toBeGreaterThan(0);
+    for (const f of faces) expect(f.display, f.url).toBe('swap');
   });
 });

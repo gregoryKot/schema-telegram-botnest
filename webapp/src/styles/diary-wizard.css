@@ -26,13 +26,10 @@
    читался сломанным полем. Не ниже четырёх строк; где браузер умеет field-sizing — растёт с текстом. */
 .ds-textarea.sd-area { min-height: calc(6em + 26px); field-sizing: content; }
 .sd-field-label { display: block; margin: 14px 0 6px; font-size: 0.875rem; font-weight: 600; color: var(--text); }
-/* Подсказка (DiaryAside): белый лист со сдвинутым слоем бумаги записи — тише цветного героя. Поле
-   справа и снизу под слой — всегда, а не только в колонке разворота: в колонке (overflow: auto) слой
-   резался краем, в листе «Заметка» заходил в правый отступ страницы (16 слева, ≈7 справа). */
+/* Подсказка (DiaryAside): тихая плитка — тише цветного героя. */
 .sd-aside {
   position: sticky; top: 40px; display: flex; flex-direction: column; gap: 8px;
-  margin: 0 8px 9px 0; padding: 20px 22px 22px; border-radius: var(--r-16); background: var(--surface);
-  box-shadow: 0 0 0 1px var(--panel-line);
+  padding: 20px; border-radius: var(--r-24); background: var(--field-bg);
 }
 .sd-aside-label { color: var(--text-sub); }
 .sd-aside-title { margin: 0; font-family: var(--serif); font-weight: 400; font-size: 1.3125rem; line-height: 1.25; color: var(--text); }

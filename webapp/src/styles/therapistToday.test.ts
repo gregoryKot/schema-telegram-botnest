@@ -1,5 +1,5 @@
 // @vitest-environment node
-// «Сегодня» терапевта: плитки Справочника; сессия — время serif и имя, текст на бумаге — токенами текста.
+// «Сегодня» терапевта: сессии — в акцентном поле, ближайшая — белой плиткой; цвет — токенами.
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -13,9 +13,9 @@ describe('therapist-today.css', () => {
     expect(css).not.toMatch(/--on-panel-/);
     expect(css).not.toMatch(/color:\s*var\(--c-/);
   });
-  it('плитка сессии: время слева, имя справа; бумага — от .gr-row--paper справочника', () => {
-    expect(rule('.gr-list .gr-rows.tt-sess > .gr-row.gr-row--paper')).toContain('grid-template-columns: auto minmax(0, 1fr)');
-    expect(rule('.tt-time')).toContain('var(--serif)');
-    expect(css).not.toMatch(/background:/);
+  it('поле акцентное; плитка сессии: время слева, имя справа; ближайшая — на белом', () => {
+    expect(rule('.tt-sess-wrap')).toContain('background: var(--accent)');
+    expect(rule('.tt-page .gr-list .gr-rows.tt-sess > .gr-row.gr-row--paper')).toContain('grid-template-columns: auto minmax(0, 1fr)');
+    expect(rule('.tt-page .gr-list .gr-rows.tt-sess > .gr-row.gr-row--paper.is-next')).toContain('background: var(--surface)');
   });
 });

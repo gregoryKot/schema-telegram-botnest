@@ -36,13 +36,14 @@ describe('цвет данных потребностей на бумаге', () 
     for (const value of NEED_DATA_PAPER) {
       const token = /^var\((--[a-z0-9-]+)\)$/.exec(value)![1];
       const y = hexLuminance(tokenHex(token));
+      expect(contrast(y, hexLuminance(tokenHex('--paper-tint'))), `${token} на серой плитке`).toBeGreaterThanOrEqual(3);
       for (const h of Object.values(PAPER_HUE)) {
         expect(contrast(y, oklchLuminance(0.915, 0.03, h)), `${token} на бумаге ${h}`).toBeGreaterThanOrEqual(3);
       }
     }
   });
 
-  it('контрольный образец: светлый --c-amber на бумаге соломы не проходит (поэтому взят --c-amber-strong)', () => {
+  it('контрольный образец: светлый --c-amber на бумаге соломы не проходит (поэтому --need-2 темнее)', () => {
     expect(contrast(hexLuminance(tokenHex('--c-amber')), oklchLuminance(0.915, 0.03, 70))).toBeLessThan(3);
   });
 });

@@ -50,7 +50,7 @@
    текст в ней прижат книзу: строка подвала не растёт, зона не заходит на «×» над ней. */
 .cd-draft-foot { grid-column: 1 / -1; display: flex; align-items: last baseline; justify-content: space-between; gap: 12px; min-width: 0; }
 .cd-draft-preview {
-  flex: 1; min-width: 0; margin: 0; font: italic 400 0.9375rem/1.45 var(--serif); color: var(--text); overflow-wrap: anywhere;
+  flex: 1; min-width: 0; margin: 0; font: 400 0.9375rem/1.45 var(--sans); color: var(--text); overflow-wrap: anywhere;
   display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
 }
 .ds-link.cd-draft-go {
@@ -93,9 +93,12 @@
 @container cd-page (min-width: 880px) { .cd-week-n { font-size: 1.375rem; } }
 
 /* Дни: строка даты (DayHead) — дата Literata, «сегодня · понедельник», справа трекер дня полосками. */
-.cd-timeline { display: flex; flex-direction: column; gap: 28px; }
+.cd-timeline { display: flex; flex-direction: column; gap: 24px; }
 .cd-day { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
-.cd-day--bare + .cd-day--bare { margin-top: -12px; }
+/* День только с трекером — строка-плитка; соседние — через зазор 8. */
+.cd-day--bare { min-height: 72px; box-sizing: border-box; justify-content: center; padding: 8px 16px; border-radius: var(--r-20); background: var(--field-bg); --strokes-edge: var(--field-bg); }
+.cd-day--bare + .cd-day--bare { margin-top: -16px; }
+.cd-day--bare .cd-tracker { --strokes-edge: var(--field-bg); }
 /* Узкая страница: дата слева, трекер справа; не помещаются рядом (320: «Трекер — индекс 6,0» ~210px против
    колонки даты) — трекер переносится строкой под дату, а не наезжает на неё (ревью g3 r3). Колонка даты —
    по самой длинной строке без переноса: дата и подпись дня nowrap — «·» не повисает в конце строки («вчера · /
@@ -126,6 +129,7 @@ button.cd-tracker:focus-visible { outline: 2px solid var(--accent); outline-offs
   .cd-day { display: grid; grid-template-columns: 156px minmax(0, 1fr); column-gap: 24px; row-gap: 10px; }
   .cd-day-head { display: contents; }
   .cd-day-when { grid-column: 1; grid-row: 1 / span 2; align-self: start; padding-top: 6px; }
+  .cd-day--bare { align-content: center; }
   .cd-day .cd-tracker { grid-column: 2; justify-self: start; }
   .cd-day-items { grid-column: 2; }
 }
@@ -134,11 +138,11 @@ button.cd-tracker:focus-visible { outline: 2px solid var(--accent); outline-offs
 .ds-link.cd-more { align-self: center; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 14px; font-size: 0.875rem; }
 .cd-more-sign { display: inline-flex; }
 
-/* Месяц над днями ленты: eyebrow с волосяной линией; плотный gap ленты (28) оставляет воздух сверху. */
-.cd-month { padding-top: 10px; border-top: 1px solid var(--panel-line); margin-top: 4px; }
+/* Месяц над днями ленты: eyebrow без линии. */
+.cd-month { padding-top: 10px; margin-top: 4px; }
 /* Тихая строка трекера дня: без плашки, мелким текстом, чтобы разборы и режимы читались первыми. */
 .cd-tracker { --strokes-edge: var(--bg); background: none; font: 400 0.8125rem/1 var(--sans); color: var(--text-sub); }
 button.cd-tracker { transition: color .12s ease; }
-@media (hover: hover) and (pointer: fine) { button.cd-tracker:hover { background: none; color: var(--text); --strokes-edge: var(--bg); } }
+@media (hover: hover) and (pointer: fine) { button.cd-tracker:hover { background: none; color: var(--text); } }
 /* Черновик: бумага карточки с тонкой линией, без цветной подложки и рваного края. */
-.pp-paper.cd-draft { background: var(--surface); border: 1px solid var(--panel-line); border-radius: var(--r-16); clip-path: none; padding-bottom: 12px; }
+.pp-paper.cd-draft { background: var(--field-bg); border-radius: var(--r-24); clip-path: none; padding: 20px 20px 12px; }

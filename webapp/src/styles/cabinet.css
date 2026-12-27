@@ -11,23 +11,6 @@
    считает цвет. L/C общие на всю гамму — домены различаются только оттенком.
    ───────────────────────────────────────────────────────────────────────── */
 
-/* Literata — заголовки, цифры, имена. Свои файлы, не CDN (CSP 'self').
-   Кириллица и латиница слиты в один файл на начертание (~29 КБ): заголовки
-   почти всегда смешивают оба письма, так что раздельные подмножества грузились
-   бы оба. block, не swap: запасной шрифт другой ширины, подмена видна как скачок. */
-@font-face {
-  font-family: 'Literata'; font-style: normal; font-weight: 400; font-display: block;
-  src: url('/fonts/literata-400-normal.woff2') format('woff2');
-}
-@font-face {
-  font-family: 'Literata'; font-style: italic; font-weight: 400; font-display: block;
-  src: url('/fonts/literata-400-italic.woff2') format('woff2');
-}
-@font-face {
-  font-family: 'Literata'; font-style: normal; font-weight: 500 700; font-display: block;
-  src: url('/fonts/literata-500-normal.woff2') format('woff2');
-}
-
 /* ── Тона по hue ─────────────────────────────────────────────────────────── */
 .tone-fill   { background: oklch(0.58 0.12 var(--h)); }
 .tone-tint   { background: oklch(0.94 0.035 var(--h)); color: oklch(0.38 0.1 var(--h)); }
@@ -46,21 +29,21 @@
 /* Верх вкладки карточки клиента — одно поле на все вкладки (кроме «Обзора»): первая строка встаёт под полосой вкладок,
    текст в ней — на высоте подвкладок «Графических карт». */
 .tk-tabs-body > .ds-page, .tk-tabs-body > .page-inner-wide { padding-top: var(--tk-tab-top); }
-.ds-eyebrow {
-  font-size: var(--fs-caption); letter-spacing: .1em; text-transform: uppercase;
-  color: var(--accent); font-weight: 600;
-}
+.ds-eyebrow { font-size: var(--fs-small); color: var(--text-muted); font-weight: 600; }
+.ds-eyebrow .ds-link { font-size: inherit; }
 /* Врезка: линия слева на бумаге, без заливки и рамки (как .gst-about-body); заголовок врезки — .ds-aside-lead. */
 .ds-aside { margin: 12px 0; padding: 2px 0 2px 14px; border-left: 2px solid var(--line); font-size: 0.875rem; line-height: 1.5; color: var(--text-sub); max-width: 65ch; text-wrap: pretty; }
 .ds-aside-lead { margin: 0 0 2px; font-weight: 600; color: var(--text); }
 .ds-label {
-  font-size: var(--fs-caption); letter-spacing: .08em; text-transform: uppercase;
-  color: var(--text-faint); font-weight: 600;
+  font-family: var(--serif); font-size: var(--fs-heading); line-height: 1.3; letter-spacing: -0.02em;
+  color: var(--text); font-weight: 600;
 }
 .ds-h1 {
-  margin: 8px 0 0; font-family: var(--serif); font-weight: 400;
-  font-size: 2.5rem; line-height: 1.05; color: var(--text); text-wrap: balance;
+  margin: 8px 0 0; font-family: var(--serif); font-weight: 700; letter-spacing: -0.04em;
+  font-size: 2.5rem; line-height: 1.04; color: var(--text); text-wrap: balance;
 }
+.ct-head .ds-h1 { font-size: calc(2rem + var(--fit-size, 7.5rem) * .0667); } /* приветствие «Сегодня»: 40, на низком телефоне 32 */
+@media (min-width: 1024px) and (min-height: 501px), (min-width: 1024px) and (pointer: fine) { .ct-head .ds-h1 { font-size: 3.5rem; } }
 .ds-h2 { margin: 0; font-family: var(--serif); font-weight: 400; font-size: var(--fs-display); line-height: 1.2; text-wrap: balance; }
 .ds-h3 { margin: 0; font-family: var(--serif); font-weight: 400; font-size: var(--fs-heading); line-height: 1.25; }
 .ds-num { font-family: var(--serif); font-weight: 400; line-height: 1; }
@@ -96,17 +79,17 @@
   border-radius: var(--r-16); padding: 22px 24px; box-sizing: border-box; min-width: 0;
 }
 .ds-card--row { border-radius: var(--r-16); padding: 16px 20px; }
+/* Плитка клиента вместо обведённой карточки: тихая заливка, без рамки; --row — низкая строка списка. */
+.ds-card.ds-card--tile { background: var(--field-bg); border: 0; border-radius: var(--r-24); padding: 20px; }
+.ds-card.ds-card--tile.ds-card--row { min-height: 72px; border-radius: var(--r-20); padding: 12px 16px; }
+@media (hover: hover) and (pointer: fine) { .ds-card.ds-card--tile.ds-card--hover:hover { background: var(--paper-sunk); } }
+@media (min-width: 768px) { .ds-card.ds-card--tile:not(.ds-card--row) { padding: 28px; } }
 .ds-card--nav { display: flex; align-items: center; gap: 12px; min-height: 44px; box-sizing: border-box; width: 100%; text-align: left; font: inherit; color: inherit; text-decoration: none; }
 .ds-card--flush { padding: 0; overflow: hidden; }
-/* Строки прямо на бумаге между тонкими линиями (как «Аккаунт»); вместо белой коробки ds-card--flush.
-   Две роли линий: края блока — --panel-line, между строками — --paper-sunk. */
-.ds-rows { min-width: 0; border-top: 1px solid var(--panel-line); }
-.ds-rows > .ds-list-row, .ds-rows > button.ds-list-row, .ds-rows > a.ds-list-row { padding-left: 4px; padding-right: 4px; border-bottom: 1px solid var(--paper-sunk); }
-.ds-rows > .ds-list-row:last-child { border-bottom-color: var(--panel-line); }
-/* Строка-карточка на бумаге: без заливки, рамки и скругления, снизу тонкая линия (контейнер — .ds-rows; #1674, К14). */
-.ds-card.ds-card--line { background: none; border: 0; border-bottom: 1px solid var(--paper-sunk); border-radius: 0; padding: 14px 4px; }
-.ds-card.ds-card--line:last-child { border-bottom-color: var(--panel-line); }
-@media (hover: hover) and (pointer: fine) { .ds-card.ds-card--line.ds-card--hover:hover { background: color-mix(in srgb, var(--paper-tint) 60%, transparent); } }
+/* Список — строки-плитки с зазором, без волосяных линий («3 · Яркий»); вместо белой коробки ds-card--flush. */
+.ds-rows { min-width: 0; display: flex; flex-direction: column; gap: 8px; }
+.ds-rows > .ds-list-row, .ds-rows > button.ds-list-row, .ds-rows > a.ds-list-row { min-height: 72px; padding: 12px 16px; box-sizing: border-box; border: 0; border-radius: var(--r-20); background: var(--field-bg); }
+@media (hover: hover) and (pointer: fine) { .ds-rows > .ds-list-row--hover:hover { background: var(--paper-sunk); } }
 .ds-card--hover { cursor: pointer; transition: background-color .12s, border-color .12s, color .12s; }
 @media (hover: hover) and (pointer: fine) { .ds-card--hover:hover { border-color: var(--line-hover); } }
 .ds-card--panel { background: var(--panel); border-color: var(--panel-line); color: var(--on-panel); }
@@ -169,45 +152,37 @@ button.ds-list-row, a.ds-list-row { width: 100%; box-sizing: border-box; border:
 
 /* ── Кнопки ──────────────────────────────────────────────────────────────── */
 .ds-btn {
-  height: 44px; padding: 0 20px; border-radius: var(--r-12); border: none;
+  height: 44px; padding: 0 20px; border-radius: var(--r-pill); border: none;
   background: var(--accent); color: var(--on-accent);
   font: 600 0.875rem var(--sans); cursor: pointer; white-space: nowrap;
   display: inline-flex; align-items: center; justify-content: center; gap: 6px;
   transition: background .12s, border-color .12s, transform var(--dur-press) var(--ease-out);
 }
 @media (hover: hover) and (pointer: fine) { .ds-btn:hover { background: var(--accent-hi); } }
-/* Неактивная хранит силуэт своего варианта и гасит содержимое, без прозрачности (терракота на 50%
-   читалась розовой и активной). Залитая — тот же текст без заливки и контура, --text-muted: рамка
-   читалась белой капсулой; подпись занятости («Сохраняю…») — статус, её читают.
-   Текстовая (--secondary) — подпись --text-faint 60% и бледная линия; занятая (aria-busy) — --text-faint
-   (≥4.5:1). Знак (--icon) — --text-ghost. Своя заливка у .ds-btn.x — с :not(:disabled) или с парой
-   .ds-btn.x:disabled (paperPrimitives.test). */
-.ds-btn:disabled { background: transparent; color: var(--text-muted); box-shadow: none; cursor: default; }
-@media (hover: hover) and (pointer: fine) { .ds-btn:disabled:hover { background: transparent; color: var(--text-muted); box-shadow: none; cursor: default; } }
+/* Неактивная — тихая пилюля --field-bg с приглушённой подписью, без прозрачности (акцент на 50% читается
+   активным). Занятая (aria-busy) — тот же вид: подпись («Сохраняю…») читают. Знак (--icon) — --text-ghost.
+   Своя заливка у .ds-btn.x — с :not(:disabled) или с парой .ds-btn.x:disabled (paperPrimitives.test). */
+.ds-btn:disabled { background: var(--field-bg); color: var(--text-muted); box-shadow: none; cursor: default; }
+@media (hover: hover) and (pointer: fine) { .ds-btn:disabled:hover { background: var(--field-bg); color: var(--text-muted); box-shadow: none; cursor: default; } }
 .ds-btn:disabled[aria-busy='true'] { cursor: progress; }
-.ds-btn.ds-btn--secondary:disabled { background: transparent; box-shadow: none; color: color-mix(in srgb, var(--text-faint) 60%, transparent); text-decoration-color: var(--line); }
-@media (hover: hover) and (pointer: fine) { .ds-btn.ds-btn--secondary:disabled:hover { background: transparent; box-shadow: none; color: color-mix(in srgb, var(--text-faint) 60%, transparent); text-decoration-color: var(--line); } }
-.ds-btn.ds-btn--secondary:disabled[aria-busy='true'] { color: var(--text-faint); }
-@media (hover: hover) and (pointer: fine) { .ds-btn.ds-btn--secondary:disabled[aria-busy='true']:hover { color: var(--text-faint); } }
-/* На терракотовой карточке (ds-card--accent) подпись и линия — светлые: --text на --accent не читается. */
-.ds-card--accent .ds-btn.ds-btn--secondary { color: var(--on-accent); text-decoration-color: color-mix(in srgb, var(--on-accent) 50%, transparent); }
+.ds-btn.ds-btn--secondary:disabled { background: var(--field-bg); box-shadow: none; color: var(--text-muted); }
+@media (hover: hover) and (pointer: fine) { .ds-btn.ds-btn--secondary:disabled:hover { background: var(--field-bg); box-shadow: none; color: var(--text-muted); } }
+/* На акцентной карточке (ds-card--accent) пилюля и подпись — светлые: --text на --accent не читается. */
+.ds-card--accent .ds-btn.ds-btn--secondary { color: var(--on-accent); background: color-mix(in srgb, var(--on-accent) 16%, transparent); }
 .ds-card--accent .ds-btn.ds-btn--secondary:disabled { color: color-mix(in srgb, var(--on-accent) 70%, transparent); }
 @media (hover: hover) and (pointer: fine) { .ds-card--accent .ds-btn.ds-btn--secondary:disabled:hover { color: color-mix(in srgb, var(--on-accent) 70%, transparent); } }
 .ds-btn.ds-btn--icon:disabled { background: transparent; box-shadow: none; color: var(--text-ghost); }
 @media (hover: hover) and (pointer: fine) { .ds-btn.ds-btn--icon:disabled:hover { background: transparent; box-shadow: none; color: var(--text-ghost); } }
-.ds-btn--sm { height: 40px; padding: 0 18px; border-radius: var(--r-12); }
-.ds-btn--lg { height: auto; min-height: 48px; border-radius: var(--r-12); font-size: 0.9375rem; } /* на телефоне во всю колонку — в блоке ≤767; на компьютере по тексту */
-/* Текстовая кнопка журнала: подпись над линией --line-strong, без коробки (#1674, К1); тап-зона — высота .ds-btn. */
-.ds-btn--secondary {
-  background: transparent; color: var(--text); padding: 0 4px; min-width: 44px;
-  text-decoration: underline 1px var(--line-strong); text-underline-offset: 6px;
-}
-@media (hover: hover) and (pointer: fine) { .ds-btn--secondary:hover { background: transparent; text-decoration-color: currentColor; } }
+.ds-btn--sm { height: 40px; padding: 0 18px; }
+.ds-btn--lg { height: auto; min-height: 52px; font-size: 1rem; } /* на телефоне во всю колонку — в блоке ≤767; на компьютере по тексту */
+/* Вторая кнопка — тихая лавандовая пилюля («3 · Яркий»). */
+.ds-btn--secondary { background: var(--accent-soft); color: var(--accent-hi); min-width: 44px; }
+@media (hover: hover) and (pointer: fine) { .ds-btn--secondary:hover { background: color-mix(in srgb, var(--accent) 16%, var(--bg)); } }
 .ds-btn--accent { background: var(--accent); color: var(--on-accent); }
 @media (hover: hover) and (pointer: fine) { .ds-btn--accent:hover { background: var(--accent-hi); } }
-/* Знак без рамки и круга (#1674, К3): иконка в невидимой зоне, наведение — тихий квадрат бумаги. */
-.ds-btn--icon { width: 40px; height: 40px; padding: 0; border-radius: var(--r-8); background: transparent; color: var(--text-sub); }
-@media (hover: hover) and (pointer: fine) { .ds-btn--icon:hover { background: var(--paper-tint); color: var(--text); } }
+/* Знак на тихой круглой подложке («3 · Яркий»), без рамки; наведение — подложка гуще. */
+.ds-btn--icon { width: 40px; height: 40px; padding: 0; background: var(--surface-3); color: var(--text-sub); }
+@media (hover: hover) and (pointer: fine) { .ds-btn--icon:hover { background: color-mix(in srgb, var(--text) 10%, transparent); color: var(--text); } }
 
 /* ── Шапка листа и «Назад» ───────────────────────────────────────────────── */
 /* [ds-back][ds-h2][правый слот]: заголовок растягивается
@@ -224,10 +199,10 @@ button.ds-list-row, a.ds-list-row { width: 100%; box-sizing: border-box; border:
 .ds-sheet-head > .ds-back:first-child { margin-left: 0; } /* одинокий «← Назад» остаётся слева */
 .ds-back {
   display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0;
-  border: none; background: none; font: 600 var(--fs-small) var(--sans); color: var(--accent);
+  border: none; background: none; font: 500 var(--fs-small) var(--sans); color: var(--text-muted);
   cursor: pointer; white-space: nowrap; text-decoration: none;
 }
-@media (hover: hover) and (pointer: fine) { .ds-back:hover { color: var(--accent-hi); } }
+@media (hover: hover) and (pointer: fine) { .ds-back:hover { color: var(--text); } }
 
 /* ── Меню «⋯» и подложка ─────────────────────────────────────────────────── */
 /* Подложка ловит тап мимо меню; z-index ставит потребитель. */
@@ -248,13 +223,9 @@ button.ds-list-row, a.ds-list-row { width: 100%; box-sizing: border-box; border:
 /* ── Чипы, бейджи, аватары ───────────────────────────────────────────────── */
 .ds-chip { display: inline-flex; align-items: center; gap: 6px; border-radius: var(--r-8); padding: 5px 10px; font-size: 0.8125rem; font-weight: 500; }
 .ds-chip--sm { font-size: 0.6875rem; font-weight: 700; padding: 4px 9px; }
-.ds-chip--toggle { min-height: 36px; box-sizing: border-box; border: 1px solid var(--line-strong); background: transparent; color: var(--text); font-family: inherit; cursor: pointer; }
-/* Выбранный — бумага сущности (--h, APP_2026-11.md, принципы 5 и 6: цвет — бумага, а не заливка) и
-   тёмная кромка того же оттенка почти без хромы (к фону ≥4:1, WCAG 1.4.11): заливка к невыбранному
-   чипу ~1.15:1, состояние держат кромка, жирность и галочка SignChip, а не насыщенный цвет (рыжие
-   чипы с коричневой обводкой в брифе были громче всего рабочего экрана). У чипа без --h у предков —
-   запасной оттенок 70 (солома, NEUTRAL_HUE в lib/tone.ts): без него фон и кромка падали в transparent. */
-.ds-chip--toggle.is-on { background: oklch(0.9 0.035 var(--h, 70)); color: var(--text); border-color: oklch(0.55 0.04 var(--h, 70)); font-weight: 600; }
+.ds-chip--toggle { min-height: 36px; box-sizing: border-box; border: 1px solid transparent; border-radius: var(--r-pill); background: var(--field-bg); color: var(--text); font-family: inherit; cursor: pointer; }
+/* Выбранный — лаванда с акцентной кромкой (кромка к фону ≥3:1, WCAG 1.4.11), плюс жирность и галочка SignChip. */
+.ds-chip--toggle.is-on { background: var(--accent-soft); color: var(--text); border-color: var(--accent); font-weight: 600; }
 .ds-badge { display: inline-block; border-radius: var(--r-10); padding: 3px 10px; font-size: 0.75rem; font-weight: 600; white-space: nowrap; background: var(--paper-sunk); color: var(--text-sub); }
 .ds-badge--ok { background: var(--ok-bg); color: var(--ok-ink); }
 .ds-badge--warn { background: var(--warn-bg); color: var(--warn-ink); }
@@ -262,11 +233,11 @@ button.ds-list-row, a.ds-list-row { width: 100%; box-sizing: border-box; border:
 .ds-badge--line { background: var(--line); color: var(--text-sub); }
 .ds-vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .ds-count { font-size: 0.6875rem; background: var(--line-input); border-radius: var(--r-8); padding: 1px 6px; margin-left: 6px; color: var(--text-sub); }
-/* Аватар (components/Avatar.tsx) — буква serif в тонком кольце без заливки (#1674, В5): один вид везде, размер — класс места. */
+/* Аватар (components/Avatar.tsx) — буква на тихой заливке в тонком кольце: один вид везде, размер — класс места. */
 .ds-avatar {
-  border-radius: 50%; flex-shrink: 0; color: var(--text); background: transparent;
+  border-radius: 50%; flex-shrink: 0; color: var(--text); background: var(--surface-3);
   box-shadow: inset 0 0 0 1px var(--line-strong);
-  display: flex; align-items: center; justify-content: center; font-family: var(--serif); font-weight: 400; line-height: 1;
+  display: flex; align-items: center; justify-content: center; font-family: var(--sans); font-weight: 600; line-height: 1;
 }
 .ds-dot { width: 10px; height: 10px; border-radius: 3px; flex-shrink: 0; }
 
@@ -275,25 +246,24 @@ button.ds-list-row, a.ds-list-row { width: 100%; box-sizing: border-box; border:
    Галка — .ds-switch-knob (уголок из двух рамок). Мох к --bg 3.8:1 (WCAG 1.4.11 ≥3). Зона нажатия 44×44 — ::before. */
 .ds-switch { position: relative; flex-shrink: 0; box-sizing: border-box; width: 22px; height: 22px; border-radius: var(--r-4); border: 1.5px solid var(--text-sub); padding: 0; background: none; cursor: pointer; transition: background .15s, border-color .15s; }
 .ds-switch::before { content: ''; position: absolute; inset: -11px; }
-.ds-switch[aria-checked="true"] { border-color: var(--c-moss); background: color-mix(in srgb, var(--c-moss) 14%, transparent); }
+.ds-switch[aria-checked="true"] { border-color: var(--progress, var(--c-moss)); background: color-mix(in srgb, var(--progress, var(--c-moss)) 14%, transparent); }
 .ds-switch:disabled { opacity: .5; cursor: default; }
 .ds-switch[aria-busy="true"] { opacity: .5; cursor: progress; }
-.ds-switch-knob { position: absolute; top: 2px; left: 6px; width: 5px; height: 10px; border: solid var(--c-moss-strong); border-width: 0 2px 2px 0; transform: rotate(45deg); opacity: 0; transition: opacity .15s; }
+.ds-switch-knob { position: absolute; top: 2px; left: 6px; width: 5px; height: 10px; border: solid var(--progress-strong, var(--c-moss-strong)); border-width: 0 2px 2px 0; transform: rotate(45deg); opacity: 0; transition: opacity .15s; }
 .ds-switch[aria-checked="true"] .ds-switch-knob { opacity: 1; }
 .ds-switch--sm { width: 18px; height: 18px; }
 .ds-switch--sm .ds-switch-knob { top: 1px; left: 4.5px; width: 4px; height: 8px; }
 .ds-switch--sm::before { inset: -13px; } /* зона 44×44 вокруг рамки 18 (check-tap-targets) */
 
 /* ── Поля ввода ──────────────────────────────────────────────────────────── */
-/* Строка на бумаге с линией снизу, а не белая коробка (как поле «Настроек»): многострочное — та же
-   линия под текстом и высота на две строки. В фокусе линия акцентная и с клавиатуры толще. */
+/* Поле — тихая плитка --field-bg без линии; в фокусе кольцо 2px (кромка + тень в 1px). */
 .ds-input, .ds-textarea {
-  border: none; border-bottom: 1px solid var(--panel-line); border-radius: 0; background: none;
-  padding: 12px 0; font: 0.875rem/1.5 var(--sans); color: var(--text); box-sizing: border-box; width: 100%;
+  border: 1px solid transparent; border-radius: var(--r-20); background: var(--field-bg);
+  padding: 15px 19px; font: 1rem/1.5 var(--sans); color: var(--text); box-sizing: border-box; width: 100%;
 }
-.ds-textarea { resize: none; min-height: calc(3em + 25px); }
-.ds-input--search { height: 40px; padding: 0; }
-.ds-input--sm { width: auto; height: 40px; padding: 0; }
+.ds-textarea { resize: none; min-height: calc(3em + 32px); }
+.ds-input--search { height: 40px; padding: 0 16px; border-radius: var(--r-pill); }
+.ds-input--sm { width: auto; height: 40px; padding: 0 16px; border-radius: var(--r-pill); }
 /* Поле даты (DateField): подпись «26 ноября» на линии, нативный input прозрачен поверх — календарь устройства. */
 .ds-date { position: relative; display: inline-flex; align-items: center; min-height: 44px; padding-right: 8px; border-bottom: 1px solid var(--panel-line); font: 0.875rem/1.5 var(--sans); color: var(--text); cursor: pointer; }
 .ds-date-input { position: absolute; inset: 0; width: 100%; height: 100%; min-height: 44px; margin: 0; padding: 0; border: none; opacity: 0; cursor: pointer; }
@@ -301,9 +271,9 @@ button.ds-list-row, a.ds-list-row { width: 100%; box-sizing: border-box; border:
 .ds-date-input::-webkit-calendar-picker-indicator { position: absolute; inset: 0; width: auto; height: auto; margin: 0; padding: 0; cursor: pointer; }
 .ds-date:focus-within { border-color: var(--accent); }
 .ds-input:focus, .ds-textarea:focus { outline: none; border-color: var(--accent); }
-.ds-input:focus-visible, .ds-textarea:focus-visible { box-shadow: 0 1px 0 var(--accent); }
+.ds-input:focus-visible, .ds-textarea:focus-visible { box-shadow: 0 0 0 1px var(--accent); }
 .ds-input::placeholder, .ds-textarea::placeholder { color: var(--text-ghost); }
-/* Поле на песочной панели (#906, волна 3): та же линия, подсказка — чернилами панели. */
+/* Поле на песочной панели: кромка панели, подсказка — чернилами панели. */
 .ds-input--on-panel { border-color: var(--panel-line); color: var(--text); }
 .ds-input--on-panel::placeholder { color: var(--on-panel-faint); }
 .ds-input--on-panel:focus { border-color: var(--accent); }

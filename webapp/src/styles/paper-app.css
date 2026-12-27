@@ -22,11 +22,12 @@
   box-sizing: border-box; width: 100%; padding: 28px 28px 28px 32px; border-radius: var(--r-16);
 }
 .pa-sheet-body { display: flex; flex-direction: column; gap: 10px; min-width: 0; overflow-wrap: anywhere; }
-.pa-sheet-label { color: var(--text-sub); }
+.pa-sheet-label.ds-label { font: 600 0.8125rem/1.3 var(--sans); letter-spacing: 0; color: var(--text-muted); }
 .pa-sheet-title {
-  margin: 0; font-family: var(--serif); font-weight: 400; font-size: 2rem; line-height: 1.12;
-  letter-spacing: -0.01em; color: var(--text); text-wrap: balance;
+  margin: 0; font-family: var(--serif); font-weight: 600; font-size: 1.75rem; line-height: 1.15;
+  letter-spacing: -0.02em; color: var(--text); text-wrap: balance;
 }
+h1.pa-sheet-title { font-size: 2rem; }
 .pa-sheet-sub { margin: 0; max-width: 46ch; font-size: 0.9375rem; line-height: 1.5; color: var(--text-sub); text-wrap: pretty; }
 .pa-sheet-meta { font-size: 0.8125rem; font-weight: 600; letter-spacing: .02em; color: var(--text-sub); }
 .pa-sheet-art { display: flex; align-items: center; justify-content: center; width: 160px; }
@@ -63,7 +64,7 @@
   .pa-sheet--compact .pa-sheet-sub, .pa-spread-side .pa-sheet-sub { max-width: 60ch; }
 }
 @container pa-sheet (max-width: 560px) {
-  .pa-sheet-title { font-size: 1.75rem; }
+  .pa-sheet-title { font-size: 1.5rem; }
   .pa-sheet-art { width: 112px; }
 }
 /* Узкий лист с картинкой (телефон, плитка): картинка — в правом верхнем углу на строке надписи,

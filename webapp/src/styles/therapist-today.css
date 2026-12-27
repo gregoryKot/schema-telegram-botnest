@@ -1,17 +1,51 @@
-/* Экран «Сегодня» кабинета терапевта. Префикс tt-. Язык Справочника: «Сессии сегодня» — крупные плитки
-   «время + имя» цветом состояния клиента, ниже группы плиток (guide-reference.css: gr-*). */
+/* Экран «Сегодня» кабинета терапевта. Префикс tt-. «Сессии сегодня» — акцентное поле с плитками
+   «время + имя», ниже группы плиток (guide-reference.css: gr-*). */
 .tt-page { max-width: 1200px; }
 /* Колонка кабинета — та же, что у списка и карточки клиента (index.css). */
 @media (min-width: 768px) and (min-height: 501px), (min-width: 768px) and (pointer: fine) { .tt-page { margin-left: var(--tk-center); max-width: var(--tk-max); padding-inline: var(--tk-gutter); } }
 .tt-head { gap: 10px; }
+.tt-page .tt-head h1.pp-hero-title { font-size: 2.5rem; }
+.tt-head .pp-hero-text { color: var(--text-muted); font-size: 1.125rem; }
 
-.tt-sess-wrap { display: flex; flex-direction: column; gap: 14px; margin-bottom: 8px; }
-.tt-h2 { margin: 0; font: 400 1.375rem/1.2 var(--serif); color: var(--text); }
-/* Плитка сессии: время слева, имя справа; на два класса больше, чем у .gr-row--paper справочника. */
-.gr-list .gr-rows.tt-sess > .gr-row.gr-row--paper {
-  grid-template-columns: auto minmax(0, 1fr); gap: 14px; align-items: start; min-height: 0; padding: 20px 20px 18px;
+/* Фиолетовое поле с главным на экране; ближайшая встреча — белой плиткой. */
+.tt-sess-wrap { display: flex; flex-direction: column; gap: 14px; padding: 16px; border-radius: var(--r-28); background: var(--accent); color: var(--on-accent); }
+.tt-h2 { margin: 0; padding: 4px 4px 0; font: 600 1.125rem/1.3 var(--serif); }
+/* Плитка сессии: время слева, имя справа; на два класса больше, чем у .gr-row--paper (paper.css). */
+.tt-page .gr-list .gr-rows.tt-sess { display: flex; flex-wrap: wrap; gap: 8px; }
+.tt-page .gr-list .gr-rows.tt-sess > .gr-row.gr-row--paper {
+  flex: 1 1 260px; grid-template-columns: auto minmax(0, 1fr); gap: 16px; align-content: center; align-items: center; min-height: 72px; padding: 16px 18px; border-radius: var(--r-20);
+  background: color-mix(in srgb, var(--on-accent) 12%, var(--accent)); color: var(--on-accent);
 }
-.tt-sess .ds-list-title { font: 400 1.125rem/1.25 var(--serif); padding-top: 2px; }
-.tt-time { display: block; font: 400 1.625rem/1 var(--serif); color: var(--text); font-variant-numeric: tabular-nums; }
-.tt-done { display: block; margin-top: 8px; font-size: var(--fs-caption); font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--text-sub); }
-.tt-sess .gr-row:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.tt-page .gr-list .gr-rows.tt-sess > .gr-row.gr-row--paper.is-next { flex: 1.5 1 320px; min-height: 108px; background: var(--surface); color: var(--text); }
+.tt-sess .ds-list-title { font: 600 1.0625rem/1.3 var(--sans); color: inherit; overflow-wrap: anywhere; hyphens: auto; }
+.tt-sess .ds-list-body, .tt-page .gr-list .gr-rows.tt-sess > .gr-row.gr-row--paper { min-width: 0; }
+.tt-time { display: block; font: 700 1.625rem/1 var(--serif); letter-spacing: -0.04em; font-variant-numeric: tabular-nums; }
+.is-next .tt-time { font-size: 2.75rem; color: var(--accent); }
+.tt-done { display: block; margin-top: 4px; font-size: var(--fs-small); font-weight: 500; }
+@media (hover: hover) and (pointer: fine) {
+  .tt-page .gr-list .gr-rows.tt-sess > .gr-row.gr-row--paper:hover { background: color-mix(in srgb, var(--on-accent) 20%, var(--accent)); }
+  .tt-page .gr-list .gr-rows.tt-sess > .gr-row.gr-row--paper.is-next:hover { background: var(--accent-soft); }
+}
+.tt-sess .gr-row:focus-visible { outline: 2px solid var(--surface); outline-offset: 2px; }
+.tt-page .gr-column, .tt-page .gr-list--tiles { gap: 28px; }
+.tt-page .sg-head .ds-label.sg-name { font: 600 1.125rem/1.3 var(--serif); color: var(--text); }
+/* Плитки клиентов: буква в белом круге, имя крупнее, сигнал — цветом. */
+.tt-page .gr-list--tiles .sg-group--plain > .sg-head { margin: 0 0 12px; }
+.tt-page .tt-head .ds-eyebrow { color: var(--text-muted); }
+.tt-page .gr-list .gr-rows > .gr-row.gr-row--paper.tc-tile { align-items: center; min-height: 92px; }
+.tt-page .gr-mark { width: 48px; height: 48px; border-radius: 50%; background: var(--surface); justify-content: center; align-items: center; }
+.tt-page .tc-letter { display: block; width: 26px; height: 26px; overflow: visible; }
+.tt-page .tc-tile .ds-list-body { min-width: 0; gap: 3px; }
+.tt-page .tc-name { font-size: 1.0625rem; font-weight: 600; overflow-wrap: anywhere; }
+.tt-page .tc-line { font-size: 0.9375rem; line-height: 1.4; color: var(--text-muted); }
+.tt-page .tc-alert b { font-weight: 700; color: var(--accent-red); }
+@media (min-width: 768px) and (min-height: 501px), (min-width: 768px) and (pointer: fine) {
+  .tt-page .tt-head h1.pp-hero-title { font-size: 4rem; }
+  .tt-head .pp-hero-text { font-size: 1.25rem; }
+  .tt-sess-wrap { padding: 28px; gap: 18px; }
+  .tt-h2 { padding-inline: 0; }
+  .tt-page .gr-list .gr-rows.tt-sess { gap: 16px; }
+  .tt-page .gr-list .gr-rows.tt-sess > .gr-row.gr-row--paper { min-height: 136px; padding: 28px 24px; gap: 20px; }
+  .tt-time { font-size: 2.5rem; }
+  .is-next .tt-time { font-size: 3.5rem; }
+}

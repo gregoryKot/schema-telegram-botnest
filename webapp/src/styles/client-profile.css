@@ -21,7 +21,7 @@
 .cpf-head-sub { margin-top: 8px; }
 /* Имя читается целиком; без пробелов переносится внутри слова, а не уходит за край. */
 .cpf-head-name { overflow-wrap: anywhere; }
-.cpf-head .ds-h1 i { font-style: italic; color: var(--accent); }
+.cpf-head .ds-h1 i { font-style: normal; color: var(--text); }
 .cpf-head-actions { display: flex; align-items: center; gap: 12px; margin-left: auto; }
 
 /* ── Пустой профиль: лист начала пути и одна кнопка (ProfileStart) ─────────────────────────── */
@@ -31,13 +31,12 @@
 @media (min-width: 768px) and (min-height: 501px), (min-width: 768px) and (pointer: fine) { .cpf-start-cta { width: auto; } }
 
 /* ── Витрина: «Мой путь», «Мой портрет», «Мои тёплые слова» (ProfileShelf) — заметки между линиями ── */
-.cpf-shelf { --cpf-tile-h: 232px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 32px; }
+.cpf-shelf { --cpf-tile-h: 232px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
 .cpf-shelf--n2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .cpf-shelf--n1 { grid-template-columns: minmax(0, 1fr); }
 .cpf-shelf-item { display: flex; min-width: 0; }
 /* Заметки витрины стоят встык с блоками между линиями (старт «Мой портрет», «Ритм»): линия на стыке одна. */
-.cpf-blk:has(> .cpf-start) + .cpf-shelf .pp-block.cpf-tile, .cpf-shelf + .pp-block.cpf-rhythm { border-top: 0; }
-.pp-block.cpf-tile { flex: 1; min-width: 0; min-height: var(--cpf-tile-h); margin: 0; padding-top: 20px; cursor: pointer; }
+.pp-block.cpf-tile { flex: 1; min-width: 0; min-height: var(--cpf-tile-h); margin: 0; padding: 20px; border-radius: var(--r-24); background: var(--field-bg); --strokes-edge: var(--field-bg); cursor: pointer; }
 .pp-block-title.cpf-tile-title { font-size: 1.625rem; line-height: 1.05; }
 .cpf-tile-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 10px; }
 @media (hover: hover) and (pointer: fine) { .cpf-tile:hover .pp-arrow { transform: translateX(3px); } }
@@ -54,7 +53,6 @@
 @media (max-width: 1023px) {
   .cpf-shelf--n3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .cpf-shelf--n3 > :last-child { grid-column: 1 / -1; }
-  .cpf-shelf--n3 > :last-child .pp-block.cpf-tile { border-top: 0; }
   .cpf-shelf--n3 > :last-child .cpf-tile { min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 24px; row-gap: 8px; }
   .cpf-shelf--n3 > :last-child .cpf-tile > :not(.cpf-tile-art) { grid-column: 1; }
   .cpf-shelf--n3 > :last-child .cpf-tile > .cpf-tile-art { grid-column: 2; grid-row: 1 / 3; align-self: center; margin: 0; padding: 0; }
@@ -65,11 +63,11 @@
 .cpf-shelf--n1 .cpf-tile > .cpf-tile-art { grid-column: 2; grid-row: 1 / 3; align-self: center; margin: 0; padding: 0; }
 .cpf-shelf--n1 .cpf-tile > .cpf-tile-foot { grid-column: 1 / -1; }
 
-/* ── Ритм дней: счётчики, серия, теплокарта — один блок между линиями (RhythmBlock) ────────── */
+/* ── Ритм дней: счётчики, серия, теплокарта — один блок (RhythmBlock) ────────── */
 .cpf-rhythm { gap: 24px; }
 .cpf-counters { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
-.cpf-counter { padding: 2px 20px; border-left: 1px solid var(--panel-line); }
-.cpf-counter:first-child { padding-left: 0; border-left: 0; }
+.cpf-counter { padding: 2px 20px; }
+.cpf-counter:first-child { padding-left: 0; }
 .cpf-counter-num { font-size: 2.5rem; }
 .cpf-counter-label { font-size: 0.8125rem; margin-top: 6px; color: var(--text-sub); }
 .cpf-rhythm-row { display: grid; grid-template-columns: minmax(0, 1fr); gap: 28px; }
@@ -82,18 +80,19 @@
 .cpf-streak-top { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
 .cpf-streak-main { display: flex; align-items: baseline; gap: 12px; }
 .cpf-streak-num { font-size: 3.5rem; color: var(--text); }
-.cpf-streak-num.is-done { color: var(--c-moss-strong); }
+.cpf-streak-num.is-done { color: var(--accent); }
 .cpf-streak-cap { font-size: 0.8125rem; font-weight: 600; color: var(--text-sub); line-height: 1.2; white-space: pre-line; }
 .cpf-streak-side { display: flex; gap: 20px; text-align: center; }
+.cpf-streak-side .ds-label { font: 600 0.8125rem/1.3 var(--sans); letter-spacing: 0; color: var(--text-muted); }
 .cpf-streak-val { font-family: var(--serif); font-size: 1.375rem; line-height: 1; color: var(--text); margin-bottom: 4px; }
 .cpf-week { display: flex; gap: 6px; }
 .cpf-week-day { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 5px; }
 /* Серия — мохом, как теплокарта: день есть — полоска цвета данных (≥3:1 к бумаге), сегодня — глубже. */
 .cpf-week-bar { width: 100%; height: 6px; border-radius: 3px; background: var(--paper-sunk); }
-.cpf-week-bar.is-done { background: var(--c-moss); }
-.cpf-week-bar.is-today.is-done { background: var(--c-moss-strong); }
+.cpf-week-bar.is-done { background: var(--accent-hot); }
+.cpf-week-bar.is-today.is-done { background: var(--accent); }
 .cpf-week-name { font-size: 0.6875rem; color: var(--text-faint); }
-.cpf-week-name.is-today { color: var(--c-moss-strong); font-weight: 700; }
+.cpf-week-name.is-today { color: var(--accent); font-weight: 700; }
 .cpf-cta { width: 100%; justify-content: center; min-height: 44px; }
 
 .cpf-heat-tools { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
@@ -102,13 +101,11 @@
 .cpf-heat-months span { font-size: 0.6875rem; color: var(--text-faint); white-space: nowrap; overflow: visible; line-height: 0.8125rem; }
 .cpf-heat-days { display: none; }
 .cpf-heat-grid { grid-auto-flow: column; grid-template-rows: repeat(7, auto); }
-/* Оттенки мха: уровень 1 — --c-moss (3.8:1 к бумаге страницы), дальше глубже к тексту. Пустой день — бумага. */
-/* Пустой день — тон глубже бумаги листа на любом оттенке (как PAPER.hollow), а не --paper-sunk (1.1:1);
-   уровни — мох бледный, мох, мох глубокий: соседние уровни различимы. */
-.cpf-heat { aspect-ratio: 1; border-radius: var(--r-4); background: color-mix(in srgb, var(--text) 13%, transparent); }
-.cpf-heat--1 { background: color-mix(in srgb, var(--c-moss) 50%, transparent); }
-.cpf-heat--2 { background: var(--c-moss); }
-.cpf-heat--3 { background: var(--c-moss-strong); }
+/* Ступени акцента: пустой день — тихая клетка, дальше бледный, мягкий и основной фиолетовый. */
+.cpf-heat { aspect-ratio: 1; border-radius: var(--r-4); background: var(--paper-sunk); }
+.cpf-heat--1 { background: color-mix(in srgb, var(--accent) 30%, var(--bg)); }
+.cpf-heat--2 { background: var(--accent-hot); }
+.cpf-heat--3 { background: var(--accent); }
 .cpf-heat.is-future { visibility: hidden; }
 .cpf-heat-legend { display: flex; gap: 6px; align-items: center; justify-content: flex-end; font-size: 0.75rem; color: var(--text-faint); }
 .cpf-heat-legend .cpf-heat { width: 12px; height: 12px; aspect-ratio: auto; border-radius: 3px; }
@@ -128,7 +125,7 @@
 .cpf-ach-title { font-size: 0.8125rem; font-weight: 700; line-height: 1.3; color: var(--text); }
 .cpf-ach-desc { font-size: 0.75rem; line-height: 1.3; color: var(--text-faint); }
 .cpf-ach:not(.is-earned) .cpf-ach-title { color: var(--text-sub); font-weight: 600; }
-.cpf-ach-progress { font-size: 0.75rem; font-weight: 700; color: var(--c-moss-strong); }
+.cpf-ach-progress { font-size: 0.75rem; font-weight: 700; color: var(--accent); }
 .cpf-ach-more { display: none; }
 .cpf-ach--dlg { padding: 8px; margin: -2px; border-radius: var(--r-14); }
 .cpf-ach--dlg.is-earned { cursor: pointer; }
@@ -176,7 +173,7 @@
 .cpf-prog { display: flex; flex-direction: column; gap: var(--space-6); }
 .cpf-prog-head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-8); font-size: 0.875rem; color: var(--text); }
 .cpf-prog-val { font-size: 0.875rem; white-space: nowrap; }
-.cpf-prog-val.is-up { color: var(--ok); }
+.cpf-prog-val.is-up { color: var(--accent); }
 .cpf-prog-val.is-down { color: var(--err); }
 .cpf-prog-val.is-flat { color: var(--text-faint); }
 .cpf-prog-val.is-none { color: var(--text-faint); }
@@ -195,20 +192,18 @@
 .cpf-therapist-name { font-family: var(--serif); font-size: 1.375rem; line-height: 1.2; margin-top: 2px; overflow-wrap: anywhere; }
 .cpf-therapist-sign { display: inline-flex; flex: none; }
 /* «Схема случая» — своя строка во всю ширину карточки, под терапевтом (MyConceptRow). */
-.cpf-therapist-concept { border-top: 1px solid var(--paper-sunk); border-bottom: none; margin-bottom: -8px; cursor: pointer; }
+.cpf-therapist-concept { border: 0; margin-bottom: -8px; cursor: pointer; }
 .cpf-therapist-concept .ds-sub { text-wrap: pretty; }
 /* Бывший терапевт (FormerTherapistNote): сообщение вместо карточки «Терапевт». */
-.cpf-former { padding: 22px 24px; border-radius: var(--r-16); }
+.cpf-former { padding: 22px 24px; border-radius: var(--r-24); }
 
 /* Ссылки внизу профиля (телефон) и удаление аккаунта. */
-.cpf-links { border-top: 1px solid var(--panel-line); border-bottom: 1px solid var(--panel-line); }
-.cpf-links > .ds-list-row + .ds-list-row { border-top: 1px solid var(--paper-sunk); }
 .cpf-delete { padding-top: 20px; }
 
 /* ── Лист «Мой портрет» ───────────────────────────────────────────────────────────────────── */
 .cpf-testline { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 0.8125rem; color: var(--text-sub); }
 .cpf-delta { font-weight: 700; color: var(--text-sub); }
-.cpf-delta.is-better { color: var(--c-moss-strong); }
+.cpf-delta.is-better { color: var(--accent); }
 .cpf-bar { display: flex; align-items: center; gap: var(--space-10); flex: 1; min-width: 0; }
 .cpf-bar-name { width: 196px; flex-shrink: 0; display: flex; align-items: center; gap: var(--space-8); font-size: 0.875rem; color: var(--text); }
 .cpf-bar-sign { display: inline-flex; width: 44px; justify-content: center; flex: none; }
@@ -216,8 +211,8 @@
 .cpf-bar-fill { height: 100%; border-radius: var(--r-4); background: var(--nd); transition: width .4s ease; }
 .cpf-bar-n { width: 16px; text-align: right; font-size: 0.8125rem; font-weight: 700; color: var(--text); }
 .cpf-bar-n.is-zero { color: var(--text-faint); }
-.cpf-needrows { display: flex; flex-direction: column; margin-bottom: var(--space-20); }
-.cpf-needrow { display: flex; align-items: center; gap: var(--space-8); width: 100%; min-height: 48px; padding: var(--space-6) var(--space-2); background: none; border: none; border-bottom: 1px solid var(--paper-sunk); cursor: pointer; text-align: left; font: inherit; color: inherit; }
+.cpf-needrows { display: flex; flex-direction: column; gap: var(--space-8); margin-bottom: var(--space-20); }
+.cpf-needrow { display: flex; align-items: center; gap: var(--space-8); width: 100%; min-height: 72px; padding: var(--space-8) var(--space-16); background: var(--field-bg); border: none; border-radius: var(--r-20); cursor: pointer; text-align: left; font: inherit; color: inherit; }
 .cpf-needrow-chev { display: inline-flex; width: 12px; height: 12px; color: var(--text-faint); flex-shrink: 0; }
 .cpf-needrow-chev svg { width: 12px; height: 12px; }
 /* Подпись Disclosure не ломает раскладку строки: полоса остаётся прямым flex-потомком кнопки. */
@@ -228,8 +223,6 @@
 .cpf-sheet-lists { display: flex; flex-direction: column; gap: var(--space-24); }
 .cpf-plist { display: flex; flex-direction: column; gap: var(--space-8); }
 .cpf-plist-title { margin: 0; }
-.cpf-plist-rows { border-top: 1px solid var(--panel-line); }
-.cpf-plist-rows > .cpf-prow { border-bottom: 1px solid var(--paper-sunk); }
 .cpf-prow { grid-template-columns: 44px minmax(0, 1fr) auto auto; column-gap: 12px; }
 .cpf-prow > .ds-chev { grid-column: -1; }
 

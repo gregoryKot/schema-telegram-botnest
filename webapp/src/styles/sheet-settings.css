@@ -34,7 +34,7 @@
 
 /* Раздел — цветной лист со знаком и заголовком serif (пачка 3 кабинета, макет v2): бумага .pp-paper своего оттенка
    (--h из settingsNav.ts), строки через линию цвета текста; «Кабинет» терапевта (--lead) плотнее и крупнее. */
-.pp-paper.st-section { --st-rule: color-mix(in oklch, var(--text) 11%, transparent); box-sizing: border-box; min-width: 0; padding: 18px 26px 10px; border-radius: var(--r-16); scroll-margin-top: 16px; }
+.pp-paper.st-section { --st-rule: var(--line-strong); box-sizing: border-box; min-width: 0; padding: 18px 26px 10px; border-radius: var(--r-16); scroll-margin-top: 16px; }
 .pp-paper.st-section--lead { padding: 24px 28px 18px; margin-bottom: 12px; background: oklch(0.885 0.05 var(--h)); }
 .st-sec-head { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; align-items: center; gap: 16px; padding-bottom: 6px; }
 .st-sec-head > .pp-art, .st-sec-head > .pp-art--row { width: 44px; height: auto; }
@@ -136,12 +136,12 @@
 }
 .st-hours-cell[aria-pressed='true'] { color: var(--text); font-weight: 700; }
 @media (hover: hover) and (pointer: fine) { .st-hours-cell:hover { color: var(--text); } }
-.st-hours-tick { display: inline-flex; color: var(--c-moss-strong); }
+.st-hours-tick { display: inline-flex; color: var(--progress-strong, var(--c-moss-strong)); }
 .st-hours-tick > .st-tick { width: 12px; height: 12px; }
 .st-sub { display: flex; flex-direction: column; gap: 12px; }
 .st-opts { display: flex; flex-direction: column; border-top: 1px solid var(--panel-line); }
 .st-opts > .ds-list-row:last-child { border-bottom: 1px solid var(--panel-line); }
-.st-check { display: inline-flex; color: var(--c-moss-strong); }
+.st-check { display: inline-flex; color: var(--progress-strong, var(--c-moss-strong)); }
 .st-check > .st-tick { width: 18px; height: 18px; }
 .st-opts > [aria-pressed='true'] > .ds-list-title { font-weight: 700; }
 .st-pause { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 13px 0; border-bottom: 1px solid var(--panel-line); }
@@ -276,7 +276,7 @@
 .st-steps-line { display: flex; align-items: center; list-style: none; margin: 6px 0 8px; padding: 0; font-size: 0.9375rem; color: var(--text-sub); }
 .st-steps-line > li { display: flex; align-items: center; gap: 10px; white-space: nowrap; }
 .st-steps-line > li + li::before { content: ''; width: 44px; height: 2px; border-radius: 1px; margin: 0 12px; background: color-mix(in oklch, var(--text) 16%, transparent); }
-.st-steps-line > li.is-done + li::before { background: var(--c-moss); }
+.st-steps-line > li.is-done + li::before { background: var(--progress, var(--c-moss)); }
 .st-step-dot { position: relative; display: inline-grid; place-items: center; box-sizing: border-box; width: 52px; height: 52px; border-radius: 50%;
   background: oklch(0.955 0.015 var(--h)); border: 1.5px dashed oklch(0.8 0.05 var(--h)); }
 .st-step-dot > .pp-art--row { width: 32px; height: auto; opacity: .55; }
@@ -287,7 +287,7 @@
 .st-steps-line > .is-now .st-step-dot { box-shadow: 0 0 0 2.5px var(--bg), 0 0 0 4.5px var(--accent); }
 .st-steps-line > .is-fail .st-step-dot { box-shadow: 0 0 0 2.5px var(--bg), 0 0 0 4.5px var(--err); }
 .st-step-badge { position: absolute; right: -4px; bottom: -4px; display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%;
-  font: 700 0.6875rem/1 var(--sans); color: var(--on-accent); background: var(--c-moss-strong); }
+  font: 700 0.6875rem/1 var(--sans); color: var(--on-accent); background: var(--progress-strong, var(--c-moss-strong)); }
 .is-fail .st-step-badge { background: var(--err); }
 .st-form--become { gap: 20px; max-width: 600px; }
 .st-labeled { display: flex; flex-direction: column; gap: 6px; }

@@ -4,15 +4,17 @@
 // (блок `:root, html[data-theme="light"], .light-lock`); сверка — ink.test.ts (правило №4).
 // Имена бумаги знаков (PAPER_INK) — те же, что PAPER в `webapp/src/components/art/paper.ts`
 // (сверка — `webapp/src/share/signsCanvas.test.ts`).
+import { NEED_DATA_VARS, NEED_INK_VARS, NEED_TEXT_VARS } from './needInkVars';
 
 /** CSS-переменная светлой темы → значение. Ключ — имя переменной целиком. */
 export const INK_VARS: Readonly<Record<string, string>> = {
-  '--bg': '#f6f2eb',
-  '--surface': '#fffdf9',
-  '--text': '#1f1b17',
-  '--text-sub': '#4a433b',
-  '--text-muted': '#6b6258',
-  '--accent': '#8a3a2b',
+  '--bg': '#ffffff',
+  '--surface': '#ffffff',
+  '--text': '#17161c',
+  '--text-sub': '#3f3c4b',
+  '--text-muted': '#5e5b6b',
+  '--accent': '#5b3df5',
+  ...NEED_INK_VARS,
   '--c-rose': '#c46b6b',
   '--c-amber': '#c2862a',
   '--c-ochre': '#a17f1f',
@@ -21,14 +23,14 @@ export const INK_VARS: Readonly<Record<string, string>> = {
   '--c-slate': '#5d6d8a',
   '--c-plum': '#8a5a85',
   '--c-clay': '#b06f4a',
-  '--c-rose-strong': '#ad4545',
+  '--c-rose-strong': '#bd1f55',
   '--c-moss-strong': '#5a6e48',
   '--c-amber-strong': '#8c601e',
   '--c-clay-strong': '#8f5b3c',
   '--accent-blue': '#5d6d8a',
   '--accent-green': '#5a6e48',
   '--accent-yellow': '#8c601e',
-  '--accent-red': '#ad4545',
+  '--accent-red': '#bd1f55',
   '--accent-orange': '#8f5b3c',
   '--accent-pink': '#8a5a85',
 };
@@ -42,7 +44,7 @@ export const INK = {
   muted: INK_VARS['--text-muted'],
   accent: INK_VARS['--accent'],
   /** rgb чернил для полупрозрачных линий и пазов. */
-  rgb: '31, 27, 23',
+  rgb: '23, 22, 28',
 } as const;
 
 /** Бумага знаков (PAPER в art/paper.ts): имя → CSS-переменная, которой знак красится на сайте. */
@@ -59,7 +61,7 @@ export const PAPER_VARS = {
 /** Бумага знаков значением; sage — --c-moss 55 % на --bg, hollow — --text 10 % (как в PAPER). */
 export const PAPER_INK = {
   moss: INK_VARS['--c-moss'],
-  sage: '#aab499',
+  sage: '#aebaa2',
   brown: INK_VARS['--text-sub'],
   clay: INK_VARS['--c-clay'],
   slate: INK_VARS['--c-slate'],
@@ -78,22 +80,7 @@ export const NEED_INK_ORDER = [
   'play',
   'limits',
 ] as const;
-/** Цвет данных потребности (NEED_DATA_PAPER, решение 7) — столбик, полоска. */
-export const NEED_DATA_VARS = [
-  '--c-clay',
-  '--c-amber-strong',
-  '--c-slate',
-  '--c-plum',
-  '--c-moss',
-] as const;
-/** Число текстом — читаемый токен того же оттенка (history/needInk.ts). */
-export const NEED_TEXT_VARS = [
-  '--c-clay-strong',
-  '--c-amber-strong',
-  '--accent-blue',
-  '--accent-pink',
-  '--c-moss-strong',
-] as const;
+export { NEED_DATA_VARS, NEED_TEXT_VARS };
 
 const needIndex = (id: string) =>
   (NEED_INK_ORDER as readonly string[]).indexOf(id);
