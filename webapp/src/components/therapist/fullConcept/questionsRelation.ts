@@ -23,7 +23,6 @@ const scale = (key: 'alliance' | 'bond', label: string, ends: [string, string], 
   options: [1, 2, 3, 4, 5].map((n) => ({ id: n, label: String(n) })),
   ...rating(key, 'score', undefined as number | undefined),
 });
-
 const ratingText = (key: 'alliance' | 'bond', field: 'note' | 'improve', label: string, suggest?: FcSuggestion[]) =>
   ({ id: `${key}-${field}`, label, max: FC_MID, suggest, ...rating(key, field, '') });
 

@@ -3,6 +3,9 @@
 import type { FcChapterKey, FcGoal, FullConceptDoc } from '../../../../../shared/src/therapy/fullConcept/types';
 import type { FcHelpKey } from './help/fcHelpTypes';
 import type { FcMarks } from './help/fcMarks';
+import type { FcAbout, FcTab } from './fcTypesNav';
+
+export type { FcAbout, FcTab };
 
 export type Doc = FullConceptDoc;
 export interface FcSuggestion {
@@ -76,20 +79,6 @@ export interface FcStep {
   parts: Extract<FcBlock, { kind: 'pick' | 'texts' }>[];
   /** Строка со ссылкой на другой вопрос. */
   note?: { text: string; to: string; link: string };
-}
-
-export interface FcTab {
-  to: string;
-  label: string;
-  current: boolean;
-  /** «+ …» — ссылкой; create добавляет запись перед переходом. */
-  add?: boolean;
-  create?: (d: Doc) => Doc;
-}
-
-export interface FcAbout {
-  kind: 'schema' | 'mode';
-  id: string;
 }
 
 export interface FcQuestion {

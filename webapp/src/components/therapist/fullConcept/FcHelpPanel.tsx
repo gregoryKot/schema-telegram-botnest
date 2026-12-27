@@ -3,24 +3,24 @@ import { FcExampleLines } from './FcExampleLines';
 import { EXAMPLE_LABEL, FC_EXAMPLE } from './help/fcExample';
 import { FC_HELP } from './help/fcHelp';
 import type { FcHelpKey } from './help/fcHelpTypes';
+import type { FcHelpState } from './useFcHelp';
 import '../../../styles/full-concept-help.css';
 
 interface Props {
   help: FcHelpKey;
   /** Зачем глава — там, где оно не стоит над вопросом. */
   about?: string;
-  open: boolean;
-  onOpen: (open: boolean) => void;
-  onExample: () => void;
+  state: FcHelpState;
 }
 
-export function FcHelpPanel({ help, about, open, onOpen, onExample }: Props) {
+export function FcHelpPanel({ help, about, state }: Props) {
+  const { open } = state;
   const { hint, why, how } = FC_HELP[help];
   const example = FC_EXAMPLE[help];
   return (
     <>
       <p className="fc-hint">{hint}</p>
-      <button type="button" className="fc-help-toggle" aria-expanded={open} onClick={() => onOpen(!open)}>
+      <button type="button" className="fc-help-toggle" aria-expanded={open} onClick={() => state.setOpen(!open)}>
         {open ? 'Свернуть объяснение' : 'Зачем и пример'}
         <span aria-hidden="true">{open ? '▴' : '▾'}</span>
       </button>
@@ -36,7 +36,7 @@ export function FcHelpPanel({ help, about, open, onOpen, onExample }: Props) {
             <p className="fc-example-title">{example.title}</p>
             <FcExampleLines example={example} />
           </figure>
-          <button type="button" className="ds-link fc-help-all" onClick={onExample}>Весь пример целиком →</button>
+          <button type="button" className="ds-link fc-help-all" onClick={() => state.setExample('question')}>Весь пример целиком →</button>
         </div>
       )}
     </>

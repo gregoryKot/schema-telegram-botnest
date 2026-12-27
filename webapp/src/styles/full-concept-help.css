@@ -1,7 +1,7 @@
 /* «Полная концептуализация»: объяснения под вопросом и вымышленный пример.
    Пример отличается от ответов клиента видом: пунктир и подпись, без заливки полей. */
 .fc-chapter-about { max-width: 60ch; margin: 0 0 16px; padding-left: 12px; border-left: 3px solid var(--fc-ink); font-size: 0.875rem; line-height: 1.5; }
-.fc-help-toggle { display: inline-flex; align-items: center; align-self: flex-start; gap: 8px; min-height: 44px; margin-top: 12px; padding: 8px 16px; border: 1px solid var(--fc-ink); border-radius: var(--r-pill); background: var(--bg); color: var(--text); font: 600 0.875rem/1.4 var(--sans); cursor: pointer; }
+.fc-help-toggle { display: inline-flex; align-items: center; align-self: flex-start; gap: 8px; min-height: 44px; margin-top: 12px; padding: 8px 16px; border: 1px solid var(--fc-ink); border-radius: var(--r-12); background: var(--bg); color: var(--text); font: 600 0.875rem/1.4 var(--sans); cursor: pointer; }
 .fc-help-toggle[aria-expanded="true"] { background: var(--fc-tint); }
 .fc-help { max-width: 65ch; margin-top: 12px; font-size: 0.875rem; line-height: 1.55; }
 .fc-help p { margin: 0; }
@@ -24,7 +24,7 @@
 .fc-ex { display: flex; flex-direction: column; font-size: 0.9375rem; line-height: 1.55; }
 .fc-ex-back { align-self: flex-start; }
 .fc-ex h2 { margin: 4px 0 8px; }
-.fc-ex-badge { align-self: flex-start; margin: 0; padding: 4px 12px; border: 1px dashed var(--text-muted); border-radius: var(--r-pill); font-size: 0.8125rem; font-weight: 600; }
+.fc-ex-badge { align-self: flex-start; margin: 0; padding: 4px 12px; border: 1px dashed var(--text-muted); border-radius: var(--r-12); font-size: 0.8125rem; font-weight: 600; }
 .fc-ex-intro { max-width: 65ch; margin: 12px 0 20px; }
 .fc-ex-chapter { border-top: 1px solid var(--panel-line); }
 .fc-ex-chapter summary { display: flex; align-items: center; gap: 12px; min-height: 64px; padding: 8px 0; cursor: pointer; list-style: none; }

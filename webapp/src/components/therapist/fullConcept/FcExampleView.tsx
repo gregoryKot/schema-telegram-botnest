@@ -1,29 +1,32 @@
 // «Пример заполнения»: весь вымышленный случай по главам. Документа клиента не видит.
+import { useLayoutEffect, useRef } from 'react';
 import { SignArt } from '../../art/SignArt';
 import { FcExampleLines } from './FcExampleLines';
 import { EXAMPLE_INTRO, EXAMPLE_LABEL, FC_EXAMPLE } from './help/fcExample';
 import type { FcHelpKey } from './help/fcHelpTypes';
-import type { FcChapter } from './fcChapters';
+import { FC_SCREEN_CHAPTERS } from './fcChapters';
 import '../../../styles/full-concept-help.css';
 
 interface Props {
-  chapters: FcChapter[];
-  /** С какого вопроса пришли: его глава раскрыта. */
-  open?: FcHelpKey;
-  back: string;
+  from: 'toc' | 'question';
+  /** Вопрос на экране: пришли с него — раскрыта его глава. */
+  current: FcHelpKey;
   onBack: () => void;
 }
 
-export function FcExampleView({ chapters, open, back, onBack }: Props) {
-  const current = open ? FC_EXAMPLE[open].chapter : chapters[0].id;
+export function FcExampleView({ from, current, onBack }: Props) {
+  const chapters = FC_SCREEN_CHAPTERS;
+  const opened = from === 'question' ? FC_EXAMPLE[current].chapter : chapters[0].id;
+  const top = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => { top.current?.closest('.cfs-body')?.scrollTo?.(0, 0); }, []);
   return (
-    <div className="fc-ex">
-      <button type="button" className="ds-link fc-ex-back" onClick={onBack}>{back}</button>
+    <div className="fc-ex" ref={top}>
+      <button type="button" className="ds-link fc-ex-back" onClick={onBack}>{from === 'question' ? '‹ К вопросу' : '‹ К главам'}</button>
       <h2 className="ds-h2">Пример заполнения</h2>
       <p className="fc-ex-badge">{EXAMPLE_LABEL}</p>
       <p className="fc-ex-intro">{EXAMPLE_INTRO}</p>
       {chapters.map((c) => (
-        <details key={c.id} className="fc-ex-chapter" open={c.id === current} style={{ '--h': c.hue } as React.CSSProperties}>
+        <details key={c.id} className="fc-ex-chapter" open={c.id === opened} style={{ '--h': c.hue } as React.CSSProperties}>
           <summary>
             <span className="pp-row-art fc-sign" aria-hidden="true"><SignArt sign={c.sign} size="row" /></span>
             <span className="fc-ex-head">
