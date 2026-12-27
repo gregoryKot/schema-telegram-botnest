@@ -10,7 +10,8 @@ import {
   type CardTheme,
 } from './theme';
 import { drawBrandMark } from './brandMark';
-import { INK, inkAlpha, inkOf, needSignFills } from './ink';
+import { INK, inkAlpha, inkOf } from './ink';
+import { needSignFills } from './needPaint';
 import {
   SHEET,
   hueFromColor,

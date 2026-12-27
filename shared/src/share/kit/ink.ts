@@ -4,7 +4,6 @@
 // (блок `:root, html[data-theme="light"], .light-lock`); сверка — ink.test.ts (правило №4).
 // Имена бумаги знаков (PAPER_INK) — те же, что PAPER в `webapp/src/components/art/paper.ts`
 // (сверка — `webapp/src/share/signsCanvas.test.ts`).
-import { softHex } from './color';
 import { NEED_DATA_VARS, NEED_INK_VARS, NEED_TEXT_VARS } from './needInkVars';
 
 /** CSS-переменная светлой темы → значение. Ключ — имя переменной целиком. */
@@ -103,24 +102,6 @@ export function inkOf(value: string): string {
   const m = /^var\((--[\w-]+)\)$/.exec(value.trim());
   if (!m) return value;
   return INK_VARS[m[1]] ?? INK.sub;
-}
-
-/** Вторая форма знака потребности: color-mix(in oklch, цвет 45%, white) значением. */
-const NEED_SOFT: readonly string[] = NEED_INK_ORDER.map((_, i) => softHex(INK_VARS[NEED_DATA_VARS[i]]));
-
-export function needSoftInk(id: string): string | null {
-  return NEED_SOFT[needIndex(id)] ?? null;
-}
-
-/** Полоски трекера и знаки потребностей — цветами потребностей; у остальных знаков своей раскраски нет. */
-export function needSignFills(sign: string): (string | null)[] | undefined {
-  if (sign === 'strokes') return NEED_INK_ORDER.map(needDataInk);
-  const id = sign.startsWith('need_') ? sign.slice(5) : '';
-  const main = needDataInk(id);
-  const soft = needSoftInk(id);
-  if (!main) return undefined;
-  // У автономии первой фигурой идёт земля, а не полоска.
-  return id === 'autonomy' ? [soft, main] : [main, soft];
 }
 
 /** Чернила с прозрачностью: линии, пазы, пустые места. */
