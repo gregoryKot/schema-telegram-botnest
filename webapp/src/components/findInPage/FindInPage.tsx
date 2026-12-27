@@ -39,7 +39,7 @@ function FindBar({ found, close }: { found: FoundOnPage; close: () => void }) {
   const go = (step: number) => setAt((i) => (i + step + n) % n);
   return (
     <div className="find-bar" role="status">
-      <span className="find-bar-text">«{found.query}» · {at < 0 ? `найдено: ${n}` : `${at + 1} из ${n}`}</span>
+      <span className="find-bar-text"><span className="find-bar-query">«{found.query}»</span><span>· {at < 0 ? `найдено: ${n}` : `${at + 1} из ${n}`}</span></span>
       {at < 0 && <button type="button" className="ds-btn ds-btn--secondary find-bar-jump" onClick={jump}>К совпадению</button>}
       {at >= 0 && n > 1 && (
         <>
