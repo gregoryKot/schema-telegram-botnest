@@ -57,7 +57,7 @@
 .al-check input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .al-check a { color: var(--text-muted); text-decoration: underline; }
 /* До согласия — нейтральная пилюля, знаки сервисов в полном цвете. */
-.ds-btn.al-btn-main:disabled, .ds-btn.al-btn-main.al-btn-off, .ds-btn.al-btn-main.al-btn-off:disabled, .ds-btn.al-btn-main.al-btn-off:hover { background: var(--field-bg); color: var(--text-muted); cursor: not-allowed; }
+.ds-btn.al-btn-main:disabled, .ds-btn.al-btn-main.al-btn-off, .ds-btn.al-btn-main.al-btn-off:disabled, .ds-btn.al-btn-main.al-btn-off:hover { background: var(--btn-off-bg); color: var(--text-muted); cursor: not-allowed; }
 .al-note { color: var(--text-sub); font-size: 0.75rem; line-height: 1.7; margin: 0; }
 .al-note a, .al-foot a { color: var(--text-muted); text-decoration: underline; }
 /* Мелкий текст под формой свёрнут: видна строка-суть или вопрос, полный текст — по тапу; сводка — тап-цель 44. */

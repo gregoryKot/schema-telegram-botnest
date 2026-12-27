@@ -7,7 +7,7 @@ import { PaperAlert } from '../../paper/PaperAlert';
 // «Повторить» — тот же запрос заново.
 export function ConceptLoadFailed({ load, onRetry }: { load: ClientDetail['conceptLoad']; onRetry: () => void }) {
   return (
-    <div className="page-inner-wide tcp-page">
+    <div className="page-inner-wide tcp-page tk-col">
       <PaperAlert sign="layers" title="Концептуализация не загрузилась." text="Записанное на сервере цело — поля откроются, когда она придёт"
         onRetry={onRetry} retrying={load.reloading} retryLabel={load.reloading ? 'Загружаю…' : 'Повторить'} />
     </div>

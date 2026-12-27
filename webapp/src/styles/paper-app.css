@@ -205,7 +205,7 @@ h1.pa-sheet-title { font-size: 2rem; }
   justify-content: center; gap: 8px; padding: 0 20px; border: 0; border-radius: var(--r-pill);
   background: var(--accent); color: var(--on-accent);
 }
-.pa-outcome.light-lock .ds-btn.pa-outcome-action:disabled { background: var(--field-bg); color: var(--text-muted); }
+.pa-outcome.light-lock .ds-btn.pa-outcome-action:disabled { background: var(--btn-off-bg); color: var(--text-muted); }
 /* Строки-ссылки итога записи («Сохраните запись») и «когда»: линия сверху, без плашек. */
 .pa-outcome-rows { display: flex; flex-direction: column; width: 100%; margin-top: 8px; }
 .pa-outcome-rows .pa-outcome-eyebrow { margin-bottom: 8px; }

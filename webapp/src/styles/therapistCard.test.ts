@@ -6,7 +6,7 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { PHONE_MEDIA, DESKTOP_MEDIA } from '../utils/phoneLayout';
+import { PHONE_MEDIA } from '../utils/phoneLayout';
 
 const strip = (f: string) => readFileSync(join(__dirname, f), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
 const css = strip('therapist-card.css');
@@ -123,22 +123,9 @@ describe('therapist-card.css: «Обзор» на бумаге (b30)', () => {
   });
 });
 
-// Владелец 2026-11-06: при уходе с «Графических карт» шапка прыгала вбок —
-// #962 давал ей там поле 16px вместо колонки кабинета. Шапка одна на все
-// вкладки; полоса карт над холстом встаёт в колонку с тем же полем, что у
-// шапки. Два места обязаны совпадать — сверка здесь (правило №4).
-describe('therapist-card.css: шапка не прыгает между вкладками (2026-11-06)', () => {
-  const col = block(css, `@media ${DESKTOP_MEDIA} {\n  .tk-tabs-body`);
+// Ширина и поля шапки и вкладок — cabinetColumn.test.ts.
+describe('therapist-card.css: шапка не прыгает между вкладками', () => {
   it('модификаторов у шапки нет: одна шапка на все вкладки, «Графические карты» тоже (К25)', () => {
     expect(css).not.toMatch(/\.tk-head--/);
-  });
-
-  it('листы карт и строка ошибки создания — поле шапки, только под ≥768', () => {
-    const field = decls(css, '.tk-head').match(/padding:\s*20px\s+(calc\(.+?\))\s+0;/)?.[1];
-    expect(field).toBe('calc(var(--tk-center) + var(--tk-gutter))');
-    for (const sel of ['.tk-tabs-body .mm2-top', '.tk-tabs-body .mm2-create-err']) {
-      expect(decls(col, sel)).toBe(`padding-inline: ${field}; padding-right: calc(var(--tk-end) + var(--tk-gutter));`);
-      expect(decls(phone, sel)).toBe('');
-    }
   });
 });

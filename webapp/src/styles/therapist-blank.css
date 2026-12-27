@@ -1,7 +1,5 @@
 /* Общий слой «бланка» для вкладок карточки клиента: подпись в заголовке, строки, лист с текстом, вариант сетки 1.5fr/1fr.
    Сетка, заголовок раздела и тихая строка — в therapist-concept.css (.tcp-blank*). */
-/* Страница вкладки «бланка» («Обзор» — tk-ov, «Задания» и «Сессии» — tk-tab): колонка кабинета и отступ от полосы вкладок. */
-.ds-page.tk-ov, .ds-page.tk-tab { max-width: var(--tk-max); }
 .tcp-blank.tcp-blank--lead { display: flex; flex-wrap: wrap; gap: 32px 56px; } /* 1.5fr/1fr, переносится по ширине колонки */
 .tcp-blank--lead > :first-child { flex: 3 1 380px; min-width: 0; }
 .tcp-blank--lead > :last-child { flex: 2 1 280px; min-width: 0; }
@@ -21,7 +19,7 @@
 .tcp-row-acts { display: flex; align-items: center; gap: var(--space-8); }
 .tcp-row b { display: block; font: 400 var(--fs-body)/1.3 var(--serif); color: var(--text); overflow-wrap: anywhere; }
 .tcp-row.is-done b { color: var(--text-faint); }
-.tcp-row-sub { display: block; margin-top: 2px; font-size: var(--fs-small); line-height: 1.4; color: color-mix(in srgb, var(--text) 70%, transparent); overflow-wrap: anywhere; }
+.tcp-row-sub { display: block; max-width: 65ch; margin-top: 2px; font-size: var(--fs-small); line-height: 1.4; color: color-mix(in srgb, var(--text) 70%, transparent); overflow-wrap: anywhere; }
 .tcp-row--tap .tcp-row-sub { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
 .tcp-row-r { font-size: var(--fs-small); color: var(--text-faint); white-space: nowrap; }
 .tcp-row-r.is-att { color: var(--accent-red); font-weight: 600; }

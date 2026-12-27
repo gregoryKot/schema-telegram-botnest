@@ -88,6 +88,9 @@ runs:
     # Своя кнопка (фон + скругление в правиле btn|cta|submit вне .ds-btn): кнопка — ds-btn, класс страницы — раскладка.
     - run: node scripts/check-own-button.mjs
       shell: bash
+    # Роли текста: шрифт — только `font: var(--type-…)` (shared/src/theme/type.css). Пофайловый храповик.
+    - run: node scripts/check-type-roles.mjs
+      shell: bash
     # Контрол без имени из одного глифа (аудит 2026-10, «Доступность»):
     # `<button>←</button>`, пустой `{...pressable(f)}`-тик, кнопка с одной
     # иконкой — скринридер читает «стрелка влево» или просто «кнопка».

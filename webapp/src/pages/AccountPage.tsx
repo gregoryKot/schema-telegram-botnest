@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../auth/authContext';
 import { useTr } from '../utils/addressForm';
+import { hueStyle } from '../lib/tone';
 import { Limits } from '../components/art/NeedArt';
 import { HistoryConfirmDialog } from '../components/HistoryConfirmDialog';
 import { PaperAlert } from '../components/paper/PaperAlert';
@@ -52,7 +53,7 @@ export function AccountPage() {
             <div className="ds-eyebrow">Аккаунт</div>
             <h1 className="ds-h1">Вход и{'\u00a0'}<i>защита</i></h1>
           </div>
-          <span className="pp-block-sign aa-head-sign" aria-hidden="true"><Limits size="square" /></span>
+          <span className="pp-block-sign aa-head-sign" style={hueStyle(240)} aria-hidden="true"><Limits size="square" /></span>
         </div>
 
         {error && <PaperAlert title={error} sign="limits" className="aa-alert" />}

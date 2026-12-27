@@ -33,7 +33,6 @@ describe('рамка клиентских страниц (client-frame.css)', ()
     expect(cab?.body).toMatch(/--tk-max:\s*clamp\(1440px,[^;]+\)/);
     // Центр кабинет берёт с .main: колонка по центру, а не прижата к меню.
     expect(cab?.body).not.toMatch(/--tk-center\s*:/);
-    expect(cab?.body).toMatch(/--tk-end:\s*var\(--tk-center\)/);
     expect(cab?.body).not.toMatch(/--tk-gutter/);
   });
   it('телефон: общий .page > .ds-page без правил вне ≥768', () => {

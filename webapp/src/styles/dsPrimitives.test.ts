@@ -34,6 +34,8 @@ function decls(src: string, sel: string): string {
 }
 
 const phone = block(css, `@media ${PHONE_MEDIA}`);
+/** Роли текста (кегли примитивов заголовков) — shared/src/theme/type.css. */
+const type = toPx(readFileSync(join(__dirname, '../../../shared/src/theme/type.css'), 'utf8')).replace(/\/\*[\s\S]*?\*\//g, '');
 /** Тап-цели 44: один блок на телефон и на экран под пальцем (планшет). */
 const TAP_MEDIA = '@media (pointer: coarse), (max-width: 767px)';
 const tap = block(css, TAP_MEDIA);
@@ -157,9 +159,9 @@ describe('cabinet.css: примитивы листов (#906)', () => {
 
   it('.ds-label — подзаголовок заголовочным шрифтом весом 600, без капса', () => {
     const d = decls(css, '.ds-label');
-    expect(d).toContain('font-family: var(--serif)');
+    expect(d).toContain('font: var(--type-section)');
     expect(d).not.toContain('text-transform');
-    expect(d).toContain('font-weight: 600');
+    expect(decls(type, ':root')).toMatch(/--type-section: 600 [^;]+ var\(--font-serif\)/);
   });
 
   it('на телефоне и под пальцем: иконочная кнопка 44×44, малая кнопка 44 (вне блока 40); ds-h1 32 — только телефон', () => {
@@ -167,7 +169,10 @@ describe('cabinet.css: примитивы листов (#906)', () => {
     expect(tap).not.toBe('');
     expect(decls(tap, '.ds-btn--icon')).toContain('width: 44px');
     expect(decls(tap, '.ds-btn--icon')).toContain('height: 44px');
-    expect(decls(phone, '.ds-h1')).toContain('font-size: 32px');
+    expect(decls(css, '.ds-h1')).toContain('font: var(--type-page)');
+    expect(decls(phone, '.ds-h1')).toBe(''); // телефонный кегль — у роли
+    expect(decls(block(type, `@media ${PHONE_MEDIA}`), ':root')).toMatch(/--type-page: 700 32px/);
+    expect(decls(type, ':root')).toMatch(/--type-page: 700 40px/);
     expect(decls(tap, '.ds-btn--sm')).toContain('height: 44px');
     expect(decls(top, '.ds-btn--sm')).toContain('height: 40px');
   });

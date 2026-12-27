@@ -66,7 +66,7 @@ export function ClientPlanTab({ selectedClient, detail, onOpenSession }: Props) 
 
   return (
     <DetailGuideScope detail={detail}>
-    <div className="ds-page tk-tab">
+    <div className="ds-page tk-tab tk-col">
       <div className="tcp-blank-col pl-stack">
         {path.failed && (
           <div className="pl-fail" role="alert">

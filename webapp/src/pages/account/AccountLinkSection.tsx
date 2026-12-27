@@ -21,6 +21,7 @@ import { botUsername } from '../../utils/botConfig';
 import { useAuth } from '../../auth/authContext';
 import { useTr } from '../../utils/addressForm';
 import { Skeleton } from '../../components/Skeleton';
+import { hueStyle } from '../../lib/tone';
 import type { AccountProvider } from './ProviderRows';
 
 // authedFetch, а не голый fetch: intent 'link' сервер без сессии отбивает —
@@ -110,7 +111,7 @@ export function AccountLinkSection({
   if (loading || !target) return null;
 
   return (
-    <section className="nt-tile aa-link">
+    <section className="pp-paper aa-link" style={hueStyle(240)}>
       <AccountLinkCard
         target={target}
         state={

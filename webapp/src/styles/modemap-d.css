@@ -23,7 +23,7 @@
 .mm2-tips-acts { display: flex; align-items: center; gap: 4px; }
 
 /* ── Листы карт («Бланк случая»): сетка в 3 колонки, на телефоне в одну; открытая карта — рамка токеном ── */
-.mm2-top { flex: none; padding: 28px 16px 0; }
+.mm2-top { flex: none; padding-top: 28px; }
 .mm2-sheets { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-bottom: 28px; }
 .mm2-sheet { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; min-height: 124px; padding: 16px 18px; border: 0; font: inherit; text-align: left; cursor: pointer; }
 .mm2-sheet[aria-current="true"] { box-shadow: 0 0 0 2px var(--line-strong); }
@@ -38,6 +38,7 @@
 .mm2-open-h .mm2-rename { flex: 1; max-width: 360px; }
 .mm2-open-h > small + div { flex: none; }
 @media (max-width: 767px), (pointer: coarse) and (max-height: 500px) {
+  .mm2-top { padding-inline: 16px; }
   .mm2-sheets { grid-template-columns: minmax(0, 1fr); margin-bottom: 20px; }
   .mm2-sheet { min-height: 96px; }
 }

@@ -68,14 +68,14 @@ export function ConsentScreen({ onAccept, failed, startAt = 'welcome' }: Props) 
           ? CONSENT_PRIVACY_PARAGRAPHS.map((p) => <p key={p}>{p}</p>)
           : <p>{CONSENT_NOT_THERAPY_TEXT}</p>}
         {isPrivacy && startAt === 'privacy' && <ConsentRenewNote />}
-        {isPrivacy && (
-          <p>
-            <a className="ds-link ds-link--inline" href="/consent" target="_blank" rel="noopener noreferrer">Текст согласия →</a>
-            {' '}
-            <a className="ds-link ds-link--inline" href="/privacy" target="_blank" rel="noopener noreferrer">Политика конфиденциальности →</a>
-          </p>
-        )}
       </div>
+      {isPrivacy && (
+        <p className="ef-consent-links">
+          <a className="ds-link ds-link--inline" href="/consent" target="_blank" rel="noopener noreferrer">Текст согласия →</a>
+          {' '}
+          <a className="ds-link ds-link--inline" href="/privacy" target="_blank" rel="noopener noreferrer">Политика конфиденциальности →</a>
+        </p>
+      )}
       <label className="nt-tile ef-check">
         <input
           type="checkbox"

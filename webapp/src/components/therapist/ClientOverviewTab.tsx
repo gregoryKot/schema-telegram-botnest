@@ -43,7 +43,7 @@ export function ClientOverviewTab({ selectedClient, detail }: Props) {
     : null;
 
   return (
-    <div className="ds-page tk-ov">
+    <div className="ds-page tk-ov tk-col">
       <OverviewWho request={sharing ? '' : request} concernIds={sharing ? [] : activeConcernIds} memoShown={memoOpen && !sharing}
         modes={sharing ? [] : recallModes(concept, localConcept)} onMode={() => setClientTab('concept')}>
         <ClientMemoCard key={String(selectedClient.urlCode)} client={selectedClient} detail={detail} open={memoOpen} />
