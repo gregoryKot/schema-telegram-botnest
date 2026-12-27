@@ -96,7 +96,8 @@
 .pl-menu-anchor { display: inline-flex; flex: none; }
 /* Меню статуса и «В фазу…» — по ширине самого длинного названия, но не шире экрана. */
 /* выше нижней панели телефона (.mobile-nav, 49) */
-.ds-menu.pl-menu { z-index: 51; width: max-content; min-width: 180px; max-width: min(360px, calc(100vw - 16px)); }
+/* 16 = два поля от краёв из dropdownPlace.ts: длинный список (20 фаз) прокручивается, а не уезжает за экран. */
+.ds-menu.pl-menu { z-index: 51; width: max-content; min-width: 180px; max-width: min(360px, calc(100vw - 16px)); max-height: calc(100dvh - 16px); overflow-y: auto; overscroll-behavior: contain; overflow-wrap: anywhere; }
 .ds-menu-item.pl-menu-item { min-height: 44px; }
 .ds-label.pl-menu-label { padding: 10px 12px 2px; }
 .pl-menu-mark { flex: none; width: 16px; color: var(--accent); }
