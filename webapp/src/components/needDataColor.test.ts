@@ -6,8 +6,8 @@ import { needDataColor, needDataStyle } from './needDataColor';
 describe('needDataColor', () => {
   it('цвет потребности — по её месту в NEED_ORDER, а не по порядку на экране', () => {
     expect(NEED_ORDER.map(needDataColor)).toEqual([...NEED_DATA_PAPER]);
-    expect(needDataColor('limits')).toBe('var(--c-moss)');
-    expect(needDataColor('autonomy')).toBe('var(--c-amber-strong)');
+    expect(needDataColor('limits')).toBe('var(--need-5)');
+    expect(needDataColor('autonomy')).toBe('var(--need-2)');
   });
 
   it('у каждой из пяти свой цвет', () => {
@@ -21,6 +21,6 @@ describe('needDataColor', () => {
   });
 
   it('style кладёт цвет в --nd', () => {
-    expect(needDataStyle('play')).toEqual({ '--nd': 'var(--c-plum)' });
+    expect(needDataStyle('play')).toEqual({ '--nd': 'var(--need-4)' });
   });
 });

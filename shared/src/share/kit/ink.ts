@@ -4,6 +4,7 @@
 // (блок `:root, html[data-theme="light"], .light-lock`); сверка — ink.test.ts (правило №4).
 // Имена бумаги знаков (PAPER_INK) — те же, что PAPER в `webapp/src/components/art/paper.ts`
 // (сверка — `webapp/src/share/signsCanvas.test.ts`).
+import { NEED_DATA_VARS, NEED_INK_VARS, NEED_TEXT_VARS } from './needInkVars';
 
 /** CSS-переменная светлой темы → значение. Ключ — имя переменной целиком. */
 export const INK_VARS: Readonly<Record<string, string>> = {
@@ -13,6 +14,7 @@ export const INK_VARS: Readonly<Record<string, string>> = {
   '--text-sub': '#3f3c4b',
   '--text-muted': '#5e5b6b',
   '--accent': '#5b3df5',
+  ...NEED_INK_VARS,
   '--c-rose': '#c46b6b',
   '--c-amber': '#c2862a',
   '--c-ochre': '#a17f1f',
@@ -78,22 +80,7 @@ export const NEED_INK_ORDER = [
   'play',
   'limits',
 ] as const;
-/** Цвет данных потребности (NEED_DATA_PAPER, решение 7) — столбик, полоска. */
-export const NEED_DATA_VARS = [
-  '--c-clay',
-  '--c-amber-strong',
-  '--c-slate',
-  '--c-plum',
-  '--c-moss',
-] as const;
-/** Число текстом — читаемый токен того же оттенка (history/needInk.ts). */
-export const NEED_TEXT_VARS = [
-  '--c-clay-strong',
-  '--c-amber-strong',
-  '--accent-blue',
-  '--accent-pink',
-  '--c-moss-strong',
-] as const;
+export { NEED_DATA_VARS, NEED_TEXT_VARS };
 
 const needIndex = (id: string) =>
   (NEED_INK_ORDER as readonly string[]).indexOf(id);

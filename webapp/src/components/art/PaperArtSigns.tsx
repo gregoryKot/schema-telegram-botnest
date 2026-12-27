@@ -66,7 +66,7 @@ export function Check({ size, plate = 'sage' }: ArtProps & { plate?: CheckPlate 
 export const HEART_PATH = 'M60 58 C 40 46, 20 36, 20 22 C 20 12, 30 6, 40 10 C 48 13, 56 20, 60 26 C 64 20, 72 13, 80 10 C 90 6, 100 12, 100 22 C 100 36, 80 46, 60 58 Z';
 
 export function Heart({ size }: ArtProps) {
-  return <Svg size={size} viewBox="0 0 120 64"><path d={HEART_PATH} fill={PAPER.clay} /></Svg>;
+  return <Svg size={size} mark="sos" viewBox="0 0 120 64"><path d={HEART_PATH} fill={PAPER.clay} /></Svg>;
 }
 
 export function Wheel({ size }: ArtProps) {

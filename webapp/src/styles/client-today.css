@@ -37,7 +37,7 @@
   background: var(--accent); color: var(--on-accent); --strokes-edge: var(--bg);
 }
 .ct-home:not(.ct-home--task) .ct-main :is(.ds-label, .pp-hero-title, .pp-hero-text, .pp-meta) { color: var(--on-accent); }
-.ct-home:not(.ct-home--task) .ct-main .ct-strokes { box-sizing: border-box; padding: 6px; border-radius: var(--r-24); background: var(--bg); }
+.ct-home:not(.ct-home--task) .ct-main .ct-strokes { box-sizing: border-box; padding: 5px 6px; border-radius: var(--r-24); background: var(--bg); }
 .ct-home:not(.ct-home--task) .ct-main .pp-cta { min-height: 56px; background: var(--on-accent); color: var(--accent); font-size: 1.0625rem; text-decoration: none; }
 .ct-home:not(.ct-home--task) .ct-main:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 /* Полоски дня (TrackerBlock: SignScene со Strokes values). Телефон и планшет — эталон владельца: знак
@@ -57,7 +57,7 @@
    не больше доли поля квадрата (cqi, ниже), так слово встаёт в поле на любой ширине; на 390 — прежний. */
 .ct-squares > .pp-square { container-type: inline-size; }
 .ct-home .pp-square-foot { align-items: flex-end; }
-.ct-home .pp-square-foot .pp-meta { min-width: 0; text-wrap: balance; font-weight: 500; letter-spacing: 0; color: var(--text-muted); }
+.ct-home .pp-square-foot .pp-meta { min-width: 0; text-wrap: balance; font-size: 0.875rem; font-weight: 500; letter-spacing: 0; color: var(--text-muted); }
 .ct-home .pp-arrow { flex-shrink: 0; }
 
 /* Телефон: «Сегодня» — один экран без прокрутки (владелец 2026-11-06). Страница уезжала на ~70px
@@ -75,10 +75,9 @@
   .ct-home .pp-square { min-height: 0; padding: calc(14px + var(--fit-room) * .03) 18px calc(12px + var(--fit-room) * .02); gap: calc(4px + var(--fit-room) * .02); }
   .ct-home .pp-title { font-size: min(calc(1.375rem + var(--fit-size) * .0333), 19.2cqi); }
   .ct-home .pp-art--square { height: calc(36px + var(--fit-size) * .2); width: auto; max-width: 100%; aspect-ratio: 120 / 64; }
-  /* Мета 12 без разрядки, стрелка 19, зазор 4: «Пока записей нет», «Сегодня 2 записи», «Сегодня: 1 разбор»
-     встают в строку на 390 (квадрат 169, поле под мету 110 — замер шрифта 2026-11), на 360 — с полем ниже. */
+  /* Мета 14, стрелка 19, зазор 4: длинная подпись переносится на вторую строку ровно (text-wrap: balance). */
   .ct-home .pp-square-foot { margin-top: calc(4px + var(--fit-room) * .03); gap: 4px; }
-  .ct-home .pp-square-foot .pp-meta { font-size: 0.75rem; letter-spacing: 0; }
+  .ct-home .pp-square-foot .pp-meta { font-size: calc(0.75rem + var(--fit-size) * .0167); letter-spacing: 0; }
   .ct-home .pp-arrow { font-size: 1.1875rem; }
   .ct-strokes { width: 96px; }
   .ct-home:not(.ct-home--task) .ct-main .ct-strokes { width: 84px; }
@@ -104,8 +103,8 @@
   }
   .ct-home:not(.ct-home--task) .ct-main.pp-block { padding: 30px 36px 36px; transition: background .12s; }
   @media (hover: hover) and (pointer: fine) { .ct-home:not(.ct-home--task) .ct-main.pp-block:hover { background: var(--accent-hi); } }
-  .ct-main .pp-hero { grid-template-columns: minmax(0, 1fr); gap: 22px; align-items: start; }
-  .ct-home:not(.ct-home--task) .ct-main .ct-strokes { order: -1; width: 216px; margin-left: 0; }
+  .ct-main .pp-hero { grid-template-columns: minmax(0, 1fr) auto; gap: 22px; align-items: start; }
+  .ct-home:not(.ct-home--task) .ct-main .ct-strokes { width: 96px; margin-left: 0; }
   .ct-main .pp-hero-title { font-size: 2.5rem; }
   .ct-squares.pp-squares { grid-template-columns: minmax(0, 1fr); grid-auto-rows: 1fr; gap: 24px; }
   /* Плитка как в бенто лендинга: название и подпись во всю ширину, стрелка — в углу на строке
@@ -125,7 +124,6 @@
 /* 1024–1199: колонка ~330px — знаки меньше, иначе знак плитки наезжает на подпись. */
 @media (min-width: 1024px) and (max-width: 1199px) and (min-height: 501px), (min-width: 1024px) and (max-width: 1199px) and (pointer: fine) {
   .ct-home .pp-square > .pp-art { width: 124px; }
-  .ct-main .ct-strokes { width: 180px; }
   .ct-main .pp-hero-title { font-size: 2rem; }
   .ct-home .pp-title { font-size: 1.6875rem; }
 }
