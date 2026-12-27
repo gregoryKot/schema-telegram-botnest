@@ -12,7 +12,7 @@ const questions: Q[] = [
   { key: 'thoughts', label: 'Что думаешь', hint: '', placeholder: '' },
 ] as Q[];
 
-afterEach(cleanup);
+afterEach(() => { cleanup(); localStorage.clear(); });
 
 function mount(props: Partial<React.ComponentProps<typeof CardQuestions>> = {}) {
   const onSave = vi.fn().mockResolvedValue(undefined);
@@ -20,7 +20,7 @@ function mount(props: Partial<React.ComponentProps<typeof CardQuestions>> = {}) 
   const onDeleted = vi.fn();
   render(
     <MemoryRouter>
-      <CardQuestions questions={questions} hue={200} sign="layers" step={1} onStep={vi.fn()}
+      <CardQuestions kind="schema" id="s1" questions={questions} hue={200} sign="layers" step={1} onStep={vi.fn()}
         initial={{ triggers: 'критика', thoughts: 'я плохой' }}
         onSave={onSave} onSaved={vi.fn()} onDelete={onDelete} onDeleted={onDeleted} {...props} />
     </MemoryRouter>,

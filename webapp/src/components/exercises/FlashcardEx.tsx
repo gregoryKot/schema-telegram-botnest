@@ -63,7 +63,7 @@ export function SchemaEx({ onBack, initialSchemaId, onComplete, initialData }: E
         text={tr('Пиши коротко, своими словами – даже одно предложение полезнее, чем идеальный абзац.', 'Пишите коротко, своими словами – даже одно предложение полезнее, чем идеальный абзац.')} />}
     >
       <SavedNoteGate kind="schema" id={picked.id} preset={card.values}>{initial => (
-        <CardQuestions initial={initial} questions={SCHEMA_QUESTIONS} hue={picked.look.hue} sign="layers" step={card.step} onStep={card.setStep} onSaved={card.saved}
+        <CardQuestions kind="schema" id={picked.id} initial={initial} questions={SCHEMA_QUESTIONS} hue={picked.look.hue} sign="layers" step={card.step} onStep={card.setStep} onSaved={card.saved}
           onSave={async (data, clearFields) => { await api.saveSchemaNote({ schemaId: picked.id, ...data, clearFields }); onComplete?.(); }}
           onDelete={() => api.deleteSchemaNote(picked.id)} onDeleted={() => { card.reset(); onComplete?.(); goBack(); }} />
       )}</SavedNoteGate>
@@ -111,7 +111,7 @@ export function ModeEx({ onBack, initialModeId, onComplete, initialData }: ExPro
         ? <ModePortrait card={portrait} hue={picked.look.hue} sign={picked.look.sign} ctaLabel={seen ? 'Назад к вопросам →' : undefined}
             onStart={() => { writeLocal(portraitSeenKey(picked.id), '1'); setShowPortrait(false); }} />
         : <SavedNoteGate kind="mode" id={picked.id} preset={card.values}>{initial => (
-            <CardQuestions initial={initial} questions={questions} hue={picked.look.hue} sign="cluster" step={card.step} onStep={card.setStep} onSaved={card.saved}
+            <CardQuestions kind="mode" id={picked.id} initial={initial} questions={questions} hue={picked.look.hue} sign="cluster" step={card.step} onStep={card.setStep} onSaved={card.saved}
               onDelete={() => api.deleteModeNote(picked.id)} onDeleted={() => { card.reset(); onComplete?.(); goBack(); }}
               onSave={async (data, clearFields) => {
                 await api.saveModeNote({ modeId: picked.id, ...data, clearFields: clearFields as ModeNoteField[] });
