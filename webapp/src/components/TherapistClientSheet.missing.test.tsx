@@ -89,6 +89,11 @@ describe('карточка клиента, которого нет', () => {
     renderAt('/cabinet/-142');
     await screen.findByText('Карточка не открылась');
     expect(screen.queryByText('Клиент не найден')).toBeNull();
+    expect(screen.getByRole('button', { name: 'К списку клиентов' })).toBeTruthy();
+    // «Повторить» спрашивает сервер снова, а не отправляет обновлять страницу.
+    mockApi.getTherapyClients.mockResolvedValue([]);
+    await act(async () => { fireEvent.click(screen.getByRole('button', { name: 'Повторить' })); });
+    expect(screen.getByText('Клиент не найден')).toBeTruthy();
   });
 
   it('удалил клиента → «Назад» в браузере не оживляет карточку', async () => {

@@ -11,6 +11,7 @@
 //                              места на обоих фронтах: вкладка сайта, холст, кнопка мини-аппа.
 //   concept_full_open        — открыл экран «Полная концептуализация» (кнопка внизу вкладки).
 //   concept_full_printed / concept_full_copied — из «Всего случая» того экрана: напечатал / скопировал текст.
+//   concept_full_example     — открыл на том экране «Пример заполнения» целиком (вымышленный случай).
 //   concept_brief_open       — открыл экран «Главное» (кнопка в шапке вкладки).
 //   concept_sync_to_map      — «Добавить на карту» в строке связи над холстом: поля → холст (#963).
 //   concept_sync_from_map    — холст дописал в концептуализацию режим, схему или связь (#963).
@@ -37,6 +38,7 @@ export const CONCEPT_EVENTS = [
   'concept_full_open',
   'concept_full_printed',
   'concept_full_copied',
+  'concept_full_example',
   'concept_sync_to_map',
   'concept_sync_from_map',
   'concept_needs_rated',
