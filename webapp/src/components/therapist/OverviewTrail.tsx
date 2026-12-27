@@ -28,16 +28,13 @@ export function OverviewTrail({ past, since, next, onTab }: Props) {
     <ol className="ov-seq">
       {next && (
         <li className={next.text ? 'is-now' : 'is-now is-bare'}>
-          <h2>{next.title}</h2>
+          <h2>{next.title}</h2>{!next.text && <p className="ov-none">Дел пока нет</p>}
           {next.text ? (
             <button type="button" className={`ov-now${isLongPlan(next.text) ? ' is-long' : ''}`} onClick={() => onTab('plan')}>
               <span className="ov-now-text">{next.text}</span>
             </button>
           ) : (
-            <>
-              <p className="ov-none">Дел пока нет</p>
-              <button type="button" className="ds-btn ov-link" onClick={() => onTab('plan')}>{next.action}</button>
-            </>
+            <button type="button" className="ds-btn ov-link" onClick={() => onTab('plan')}>{next.action}</button>
           )}
         </li>
       )}
