@@ -57,7 +57,8 @@
 .fc-row { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 16px; min-height: 48px; padding: 12px 0; border: 0; border-top: 1px solid var(--panel-line); background: none; color: var(--text); font: inherit; text-align: left; cursor: pointer; }
 .fc-row-label { flex: none; font-size: 0.875rem; color: var(--text-muted); }
 .fc-row-value { flex: 1; min-width: 0; overflow: hidden; text-align: right; text-overflow: ellipsis; white-space: nowrap; }
-.fc-row-value.is-filled { flex: 0 1 auto; max-width: 100%; margin-left: auto; padding: 6px 12px; border-radius: var(--r-12); background: var(--fc-tint); }
+.fc-row-value.is-filled { flex: 0 1 auto; max-width: 100%; margin-left: auto; padding: 8px 16px; font-size: 0.9375rem; border-radius: var(--r-12); background: var(--fc-tint); text-align: left; white-space: normal; overflow-wrap: anywhere; }
+.fc-row-clamp { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 3; }
 .fc-fold { align-self: flex-start; min-height: 44px; margin-top: 16px; }
 .fc-add { align-self: stretch; min-height: 56px; padding: 0 16px; border: 0; border-radius: var(--r-12); background: var(--fc-tint); color: var(--text); text-align: left; cursor: pointer; font: inherit; }
 .fc-problem { display: flex; flex-direction: column; align-items: flex-end; }
@@ -71,6 +72,8 @@
 .fc-take { flex: none; min-width: 44px; min-height: 44px; }
 
 .fc-nav { display: flex; justify-content: space-between; gap: 12px; margin-top: 36px; padding-top: 16px; border-top: 1px solid var(--panel-line); }
+/* Край прокрутки тает над панелью: строка под ней не выглядит срезанной. */
+.fc-nav::before, .fc-resume::before { content: ""; position: absolute; inset: auto 0 calc(100% + 1px); height: 24px; background: linear-gradient(to top, var(--bg), transparent); pointer-events: none; }
 .fc-nav .ds-btn { min-height: 48px; min-width: 128px; }
 .fc-nav .ds-btn--secondary { min-width: 0; }
 
@@ -84,9 +87,13 @@
   .fc-aside { position: static; }
   .fc-toc-item { background: var(--fc-item); }
   .fc-toc-sub { display: block; }
-  .fc-resume { display: block; position: sticky; bottom: 0; width: 100%; min-height: 48px; margin-top: 16px; }
+  .fc-resume { display: block; position: sticky; bottom: calc(-1 * var(--space-20)); margin: 8px 0 calc(-1 * var(--space-20)); padding-bottom: calc(12px + var(--safe-bottom)); background: var(--bg); }
+  .fc-resume::before { bottom: 100%; }
+  .fc-resume .ds-btn { width: 100%; min-height: 48px; }
   .fc-main { min-height: 100%; padding-bottom: 0; }
   .fc-nav { position: sticky; bottom: calc(-1 * var(--space-20)); margin: auto calc(-1 * var(--space-20)) calc(-1 * var(--space-20)); padding: 12px var(--space-20) calc(12px + var(--safe-bottom)); background: var(--bg); }
+  /* Затухание над панелью не ложится на последнюю строку вопроса. */
+  .fc-main > :has(+ .fc-nav) { margin-bottom: 24px; }
   .fc[data-view="question"] { min-height: 100%; }
 }
 

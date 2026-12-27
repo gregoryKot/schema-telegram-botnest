@@ -9,6 +9,8 @@ import '../../../styles/full-concept-help.css';
 
 /** Столько пунктов «как отвечать» видно сразу: длинный список не уводит поле ответа вниз. */
 const HOW_SHOWN = 3;
+/** Столько полей примера видно сразу в колонке: длинный пример не тяжелее самой формы. */
+const LINES_SHOWN = 2;
 
 interface Props {
   help: FcHelpKey;
@@ -24,6 +26,9 @@ export function FcHelpPanel({ help, title, state }: Props) {
   const [allHow, setAllHow] = useState(false);
   // В колонке справа пример виден сразу; под вопросом — по тапу, чтобы поле ответа оставалось рядом.
   const [shown, setShown] = useState(isFcHelpWide);
+  // Под вопросом пример открыт тапом — значит, нужен целиком.
+  const [allLines, setAllLines] = useState(() => !isFcHelpWide());
+  const cut = example.lines.length > LINES_SHOWN + 1 && !allLines;
   const short = how.length > HOW_SHOWN + 1 && !allHow;
   return (
     <>
@@ -43,7 +48,8 @@ export function FcHelpPanel({ help, title, state }: Props) {
             <figure className="fc-example">
               <figcaption>Пример · {EXAMPLE_LABEL.toLowerCase()}</figcaption>
               {example.title !== title && <p className="fc-example-title">{example.title}</p>}
-              <FcExampleLines example={example} brief />
+              <FcExampleLines example={cut ? { ...example, lines: example.lines.slice(0, LINES_SHOWN) } : example} brief />
+              {cut && <button type="button" className="ds-link fc-help-link" onClick={() => setAllLines(true)}>Пример дальше ▾</button>}
             </figure>
           )}
           <div className="fc-help-links">
