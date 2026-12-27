@@ -10,6 +10,7 @@ import { clientRef } from '../../../../shared/src/utils/clientRef';
 import { GUIDE_PATH, guideSheetState } from '../../sections/guide/guideSheetRoute';
 import { PRACTICE_PATH, practiceRouteState } from '../../sections/practice/practiceRoute';
 import { PATTERNS_PATH, patternRouteState } from '../../sections/schemas/patternRoute';
+import { requestCrisisOpen } from '../../sections/practice/crisisLaunch';
 import { requestTasksOpen } from '../../sections/tasks/tasksLaunch';
 import type { Section } from '../appShell/navigation';
 import { readScreenShare } from '../appShell/screenShareMode';
@@ -52,6 +53,7 @@ export function usePaletteActions({ onNavigate, onOpenClient, onToggleMode, onQu
     practice: (target) => { navigate(PRACTICE_PATH, { state: practiceRouteState(target) }); },
     // «Задания» живут листом в «Ещё»: запрос забирает useTasksSheet, как по ссылке из уведомления.
     ownTask: (taskId) => { requestTasksOpen(taskId); onNavigate('more'); },
+    crisis: () => { requestCrisisOpen(); onNavigate('more'); },
     setting: requestSettingsOpen,
     logout: () => { void logout(); },
     pickAssignee: (catalogId) => enter({ catalogId }),

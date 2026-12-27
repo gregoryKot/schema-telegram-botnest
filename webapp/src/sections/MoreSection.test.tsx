@@ -7,6 +7,7 @@ import { render, screen, fireEvent, cleanup, waitFor, within } from '@testing-li
 import { MemoryRouter } from 'react-router-dom';
 import { MoreSection } from './MoreSection';
 import { requestTasksOpen } from './tasks/tasksLaunch';
+import { requestCrisisOpen } from './practice/crisisLaunch';
 
 const trackHomeTile = vi.hoisted(() => vi.fn());
 const trackNudge = vi.hoisted(() => vi.fn());
@@ -275,6 +276,15 @@ describe('MoreSection — то, что переехало с главной', ()
     requestTasksOpen(5);
     setup();
     expect((await screen.findByTestId('tasks-hub')).getAttribute('data-task')).toBe('5');
+  });
+
+  it('строка общего поиска «Мне очень плохо» открывает лист с телефонами доверия, один раз', () => {
+    requestCrisisOpen();
+    setup();
+    expect(screen.getAllByRole('link', { name: /Позвонить на телефон доверия/ }).length).toBeGreaterThan(0);
+    cleanup();
+    setup();
+    expect(screen.queryByRole('link', { name: /Позвонить на телефон доверия/ })).toBeNull();
   });
 
   // #2047: призыв к терапии не повторяется третьей строкой внизу — строка списка и карточка.
