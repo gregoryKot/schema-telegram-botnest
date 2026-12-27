@@ -156,7 +156,7 @@ export function TherapistClientSheet({ view, openClientRef, onViewChange, onOpen
             {/* ── MODE MAP — keep mounted to preserve React Flow state across tab switches */}
             {selectedClient != null && clientTab === 'mode_map' && (
               <div style={{ height: '100%', minHeight: 0, display: 'flex', flexDirection: 'column' }}>
-                <ModeMapTab key={`${selectedClient.urlCode}-${canvasMapId}`} clientId={selectedClient.urlCode} initialMapId={canvasMapId ?? undefined} />
+                <ModeMapTab key={`${selectedClient.urlCode}-${canvasMapId}`} clientId={selectedClient.urlCode} initialMapId={canvasMapId ?? undefined} onOpenConcept={() => detail.setClientTab('concept')} />
               </div>
             )}
 
@@ -194,7 +194,7 @@ export function TherapistClientSheet({ view, openClientRef, onViewChange, onOpen
                 clientSchemaNotesData={clientSchemaNotesData}
                 clientModeNotesData={clientModeNotesData}
                 clientDiary={clientDiary}
-                meetingDay={latestNote(detail.notes)?.date ?? null}
+                meetingDay={latestNote(detail.notes)?.date ?? null} onAssign={openAssign}
               />
             )}
             </GuideTermScope> /* end tabLoading ternary */}

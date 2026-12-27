@@ -7,7 +7,7 @@
 .tcp-col { width: 100%; max-width: 100%; min-width: 0; }
 .tcp-panel { padding-top: 8px; }
 /* Бланк — во всю колонку; панели «⋯» и пустое состояние — шириной списка справочника. */
-.tcp-panel > .tcp-empty, .tcp-col > .tcp-extra { max-width: 690px; }
+.tcp-col > .tcp-extra { max-width: 690px; }
 /* Пункт меню: иконка действия слева, справа название и подсказка под ним (подсказка переносится): ширина 220 — у .ds-menu, тап-цель 44 — у .ds-menu-item. */
 .tcp-menu .ds-menu-item { align-items: flex-start; gap: 8px; padding: 8px 10px; line-height: 1.3; }
 .tcp-menu-icon { margin-top: 1px; color: var(--text-sub); }
@@ -65,12 +65,6 @@
 .ds-btn.tcp-picker-done { align-self: flex-start; min-height: 44px; }
 
 .ds-link.tcp-more { min-height: 44px; font-size: var(--fs-small); color: var(--text-sub); }
-
-/* Пустая концептуализация: сцена, одна подсказка и одно действие. */
-.tcp-empty { display: flex; flex-direction: column; align-items: flex-start; gap: 20px; padding-top: 8px; }
-.tcp-empty-art { display: block; width: 160px; }
-.tcp-empty-text { margin: 0; max-width: 65ch; font-size: var(--fs-body); line-height: 1.6; color: var(--text); }
-.ds-btn.tcp-empty-btn { min-height: 44px; }
 
 .pp-paper.tcp-tile { display: flex; flex-direction: column; gap: 6px; padding: 14px 16px 18px; border-radius: var(--r-16); }
 .tcp-tile-head { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; align-items: center; gap: 14px; }
@@ -155,6 +149,7 @@ button.tcp-blank-need { width: 100%; min-height: 44px; border-left: 0; border-ri
 .tcp-blank .tcp-picker { scroll-margin: 88px; }
 .tcp-blank-adds { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 24px; }
 .tcp-col .tcp-head-actions { margin-left: 0; flex-shrink: 0; }
+.tcp-col > .tcp-status-line:has(+ .tcp-panel > .tk-empty) > .tcp-head-actions { margin-left: auto; } /* над пустым блоком «⋯» — справа */
 .tcp-col .tcp-status-line { justify-content: flex-start; flex-wrap: nowrap; } /* с длинным именем «⋯» не падает отдельной строкой */
 /* Зона нажатия 44 — полями кнопки, отрицательные внешние поля держат высоту заголовка. */
 .tcp-blank-h > .tcp-blank-act { align-self: center; min-height: 44px; padding: 0 8px; margin: -12px -8px -12px -2px; }

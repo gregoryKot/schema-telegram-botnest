@@ -87,7 +87,7 @@ describe('адрес карточки клиента: код и вкладка',
     await act(async () => {});
     expect(path()).toBe('/cabinet/abcdefgh/tasks');
     expect(JSON.parse(screen.getByTestId('state').textContent!)).toEqual({ fromList: true });
-    await act(async () => { fireEvent.click(screen.getByText('← Все клиенты')); });
+    await act(async () => { fireEvent.click(screen.getByRole('button', { name: 'Все клиенты' })); });
     expect(path()).toBe('/cabinet');
   });
 

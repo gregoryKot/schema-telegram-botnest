@@ -1,17 +1,14 @@
 import '../../styles/therapist-tabs.css';
 import '../../styles/therapist-concept.css'; // tcp-status-* — тихая строка статуса, как у концептуализации
 import { SCHEMA_DOMAINS } from '../../schemaTherapyData';
-import { useTr } from '../../utils/addressForm';
 import type { CSSProperties } from 'react';
 import { DOMAIN_HUE } from '../../lib/tone';
-import { ENTITY_LOOK } from '../../../../shared/src/theme/entityLook';
 import { fmtDate, momentDayKey } from '../../utils/format';
 import type { ClientData, TherapyClientSummary } from '../../api';
 import { pluralRu } from '../../../../shared/src/utils/pluralRu';
 import { CONCEPT_EXPORT_EMPTY } from '../../../../shared/src/therapy/conceptExport';
 import { buildYsqRows, YSQ_TOP_N } from './ysqRows';
-import { PaperEmpty } from '../art/PaperEmpty';
-import { ClientEmptyPaper } from './ClientEmptyPaper';
+import { ClientEmptyState } from './ClientEmptyState';
 import { Layers } from '../art/PaperArt';
 import { YSQTable } from './YSQTable';
 import { YSQDynamics } from './YSQDynamics';
@@ -30,27 +27,19 @@ interface Props {
 }
 
 export function ClientYSQTab({ clientData, selectedClient, selfSchemaIds, ysqRequested, ysqError, exportCopied, exportEmpty = false, handleRequestYsq, handleExport }: Props) {
-  const tr = useTr();
   const virtual = selectedClient.offline === true;
 
   if (!clientData?.ysqHistory || clientData.ysqHistory.length === 0) {
-    if (virtual) return ( // офлайн-клиенту тест пройти негде: одна строка со знаком, без линий бумаги и кнопок
-      <div className="ds-page tb-page--ysq" style={{ '--h': ENTITY_LOOK.ysq.hue } as CSSProperties}>
-        <PaperEmpty art={Layers}>У офлайн-клиента нет аккаунта — тест на схемы пройти негде</PaperEmpty>
-      </div>
-    );
+    if (virtual) return null; // без аккаунта и без результатов вкладки нет (clientTabModel.resolveClientTab)
     return (
       <div className="ds-page tb-page--ysq">
-        {/* Пустой YSQ — между линиями на бумаге страницы; знак Layers — тоном схем (ENTITY_LOOK «Схемы вообще»). */}
-        <ClientEmptyPaper kind="ysq" title="Тест на схемы ещё не пройден"
-          text={tr('Запроси тест – у клиента появится задание «Пройти тест на схемы», а в Telegram придёт сообщение, если он привязан', 'Запросите тест – у клиента появится задание «Пройти тест на схемы», а в Telegram придёт сообщение, если он привязан')}>
-          <button onClick={handleRequestYsq} disabled={ysqRequested} className={`ds-btn ds-btn--sm ds-btn--secondary u-self-start${ysqRequested ? ' tb-sent' : ''}`}>
-            {ysqRequested ? '✓ Запрос отправлен' : 'Запросить тест на схемы'}
-          </button>
-          {ysqError && <div className="tb-error">{ysqError}</div>}
-        </ClientEmptyPaper>
+        <ClientEmptyState art={Layers} title="Теста пока нет"
+          text="Клиент получит тест на схемы заданием"
+          action={ysqRequested ? '✓ Запрос отправлен' : 'Запросить тест'} onAction={handleRequestYsq} disabled={ysqRequested}>
+          {ysqError && <div className="tb-error" role="alert">{ysqError}</div>}
+        </ClientEmptyState>
         {selfSchemaIds.length > 0 && (
-          <div>
+          <div className="tk-empty-extra">
             <div className="ds-label tb-archive-label">Схемы, отмеченные клиентом самостоятельно</div>
             <div className="tb-tags">
               {selfSchemaIds.map(id => {

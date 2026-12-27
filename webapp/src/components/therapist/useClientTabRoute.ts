@@ -7,15 +7,14 @@
 // Вкладки списка («Клиенты» / «Задания») — обычный переход: это смена раздела.
 import { useEffect } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import type { TherapyClientSummary } from '../../api';
 import { clientRef, matchesClientRef } from '../../../../shared/src/utils/clientRef';
-import type { ClientTab } from './clientSheetTypes';
+import { useClientTabAccess, type AccessDetail } from './useClientTabAccess';
 import { clientCardPath, clientTabFromPath, LEGACY_TASKS_PATH } from './clientTabRoute';
 
 interface Params {
   view: 'list' | 'client';
   openClientRef?: string | null;
-  detail: { selectedClient: TherapyClientSummary | null; clientTab: ClientTab; setClientTab: (t: ClientTab) => void };
+  detail: AccessDetail;
 }
 
 export function useClientTabRoute({ view, openClientRef, detail }: Params) {
@@ -26,9 +25,10 @@ export function useClientTabRoute({ view, openClientRef, detail }: Params) {
   // Открыта карточка именно того клиента, что в адресе (не прежний, не без адреса в тестах).
   const onCard = view === 'client' && selectedClient != null && matchesClientRef(selectedClient, openClientRef);
 
+  const allowed = useClientTabAccess(onCard, detail);
   // Адрес сменил вкладку у открытой карточки (ссылка в сайдбаре, «Назад»).
   useEffect(() => {
-    if (onCard) detail.setClientTab(routeTab ?? 'overview');
+    if (onCard) detail.setClientTab(allowed(routeTab ?? 'overview'));
   }, [routeTab]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Вкладку сменили в карточке (или карточку открыли) — адрес за ней, без новой записи.

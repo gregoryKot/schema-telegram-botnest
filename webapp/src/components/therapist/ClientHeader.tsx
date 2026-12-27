@@ -1,8 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import type { TherapyClientSummary, UserId } from '../../api';
-import { ClientHeaderBadges } from './ClientHeaderBadges';
 import { RenameDeleteMenu } from '../RenameDeleteMenu';
-import { ClientQuickActions } from './ClientQuickActions';
 import { ClientTabs } from './ClientTabs';
 import { clientDisplayName } from '../../../../shared/src/therapy/clientInitials';
 import type { ClientDetail } from './clientSheetTypes';
@@ -14,13 +12,13 @@ import { ClientHeaderMeeting, ClientMeetingEditor } from './ClientHeaderMeeting'
 import { clientMenuItems } from './clientHeaderMenu';
 import { useScreenShare } from '../appShell/screenShareMode';
 import { useMemoOpen } from './clientMemoOpen';
+import { useHeaderInvite } from './useHeaderInvite';
 import '../../styles/therapist-card.css';
 
 interface Props { selectedClient: TherapyClientSummary; detail: ClientDetail; switchView: (v: 'list' | 'client') => void }
 
-// Шапка карточки клиента (#1840, П3): ссылка назад, eyebrow «Сегодня в 18:00» — он же кнопка (под строкой
-// раскрывается редактор встреч), имя serif, метка «офлайн»; справа «+ Заметка» (залитая), «+ Задание» и «⋯»
-// (редкие действия, переименовать, удалить). На телефоне действия — строкой под именем, «⋯» — в углу у «← Все клиенты».
+// Шапка карточки клиента: круглая «←», имя, встреча (она же кнопка редактора под строкой), «+ Заметка» и «⋯»
+// (задание, приглашение, редкие действия, переименовать, удалить); ниже вкладки.
 export function ClientHeader({ selectedClient, detail, switchView }: Props) {
   const {
     renamingAlias, setRenamingAlias, aliasInput, setAliasInput, aliasSaving, aliasError,
@@ -32,16 +30,16 @@ export function ClientHeader({ selectedClient, detail, switchView }: Props) {
   const displayName = clientDisplayName(selectedClient);
   const [editorFor, setEditorFor] = useState<UserId | null>(null); // раскрыт у этого клиента: смена клиента сворачивает
   const editing = editorFor === selectedClient.urlCode;
+  const invite = useHeaderInvite(selectedClient);
   const [memoOpen, openMemo] = useMemoOpen(selectedClient, detail);
   const sharing = useScreenShare(); // при показе заметку «О клиенте» не раскрывают
   const startRename = () => { setRenamingAlias(true); setAliasInput(selectedClient.clientAlias ?? selectedClient.name ?? ''); };
 
   return (
     <div className="tk-head">
-      <button className="ds-back" onClick={() => switchView('list')}>← Все клиенты</button>
       <div className="tk-head-row">
+        <button type="button" className="tk-back" aria-label="Все клиенты" onClick={() => switchView('list')}>←</button>
         <div className="tk-ident">
-          <ClientHeaderMeeting client={selectedClient} detail={detail} editing={editing} onEdit={() => setEditorFor(selectedClient.urlCode)} />
           {renamingAlias ? (
             <div className="tk-alias-form">
               <input ref={aliasInputRef} className="tk-alias-input" value={aliasInput} onChange={e => setAliasInput(e.target.value)}
@@ -54,17 +52,18 @@ export function ClientHeader({ selectedClient, detail, switchView }: Props) {
           ) : (
             <h1 className={clientNameClass(displayName)}>{displayName}</h1>
           )}
-          <ClientHeaderBadges client={selectedClient} />
+          <ClientHeaderMeeting client={selectedClient} detail={detail} editing={editing} onEdit={() => setEditorFor(selectedClient.urlCode)} />
         </div>
         <div className="tk-actions">
-          <ClientQuickActions detail={detail} />
+          <button type="button" className="ds-btn tk-note" onClick={() => detail.setClientTab('sessions')}>+ Заметка</button>
           <div className="tk-more">
             <RenameDeleteMenu label="Действия с карточкой" deleteLabel="Удалить клиента" onRename={startRename} onDelete={requestDeleteClient} deleteBusy={deleteLoading}
-              extraItems={clientMenuItems(selectedClient, detail, { open: memoOpen || sharing, openMemo })} />
+              extraItems={clientMenuItems(selectedClient, detail, { open: memoOpen || sharing, openMemo }, invite.openInvite)} />
           </div>
         </div>
       </div>
       {editing && <ClientMeetingEditor client={selectedClient} detail={detail} onDone={() => setEditorFor(null)} />}
+      {invite.block}
       <ClientTabs detail={detail} />
       {deleteError && <div className="tk-error" role="alert">{deleteError}</div>}
       {confirmingDelete && (

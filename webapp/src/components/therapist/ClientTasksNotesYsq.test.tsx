@@ -54,10 +54,10 @@ describe('ClientTasksTab', () => {
   });
 
   it('офлайн-клиенту — без шаблонов упражнений и без заметки, ссылающейся на эту же вкладку', () => {
-    render(<ClientTasksTab detail={detailOf({ clientTasks: [], selectedClient: client(-3) })} onAssign={vi.fn()} />);
-    expect(screen.queryByText('Назначить из шаблона')).toBeNull();
+    render(<ClientTasksTab detail={detailOf({ clientTasks: [], selectedClient: { ...client(-3), offline: true } })} onAssign={vi.fn()} />);
+    expect(screen.queryByText('Письмо себе в детстве')).toBeNull();
     expect(screen.queryByText(/Клиент не пользуется приложением/)).toBeNull();
-    expect(screen.getByText('Нет назначенных заданий')).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'Заданий пока нет' })).toBeTruthy();
   });
 
   // QA 2026-11: квадрат 22×22 с рамкой акцента слева выглядел чекбоксом, но на нажатие не отвечал — терапевт задание
@@ -124,7 +124,7 @@ describe('ClientTasksTab — «не вышло» и прогресс серии'
 
 describe('ClientNotesTab', () => {
   it('фильтр по типу и раскрытие карточки с полями', () => {
-    render(<ClientNotesTab
+    render(<ClientNotesTab onAssign={vi.fn()}
       clientDiary={[{ type: 'gratitude', date: '2026-10-02', excerpt: 'спасибо за день' }]}
       clientModeNotesData={[{ modeId: 'x', triggers: 'шум', feelings: '', thoughts: '', needs: '', behavior: '', origins: '', healthyView: '', modeFunction: '', needsMet: '' }]}
       clientSchemaNotesData={[]}
@@ -145,7 +145,7 @@ describe('ClientNotesTab', () => {
 // пустые состояния — общий ds-empty, а не свой курсив/центровка.
 describe('вкладки без заголовков, пустые состояния — ds-empty (#906)', () => {
   it('«Записи клиента»: без заголовка, фильтр подвкладками; пустая категория — ds-empty', () => {
-    const { container } = render(<ClientNotesTab
+    const { container } = render(<ClientNotesTab onAssign={vi.fn()}
       clientDiary={[{ type: 'gratitude', date: '2026-10-02', excerpt: 'спасибо за день' }]}
       clientModeNotesData={[]}
       clientSchemaNotesData={[]}
@@ -157,7 +157,7 @@ describe('вкладки без заголовков, пустые состоя�
   });
 
   it('«Записи клиента»: после встречи — раздел с датой встречи, раньше — свой раздел, карточки — раздел справа', () => {
-    const { container } = render(<ClientNotesTab meetingDay="2026-11-27"
+    const { container } = render(<ClientNotesTab onAssign={vi.fn()} meetingDay="2026-11-27"
       clientDiary={[
         { type: 'gratitude', date: '2026-11-29', excerpt: 'после встречи' },
         { type: 'gratitude', date: '2026-11-18', excerpt: 'до встречи' },
@@ -173,7 +173,7 @@ describe('вкладки без заголовков, пустые состоя�
   });
 
   it('«Записи клиента» без встречи — раздела «После встречи» нет, записи одним разделом', () => {
-    const { container } = render(<ClientNotesTab
+    const { container } = render(<ClientNotesTab onAssign={vi.fn()}
       clientDiary={[{ type: 'gratitude', date: '2026-11-29', excerpt: 'спасибо' }]}
       clientModeNotesData={[]} clientSchemaNotesData={[]}
     />);
@@ -182,9 +182,12 @@ describe('вкладки без заголовков, пустые состоя�
     expect(container.querySelector('section[aria-label="Записи"]')!.textContent).toContain('спасибо');
   });
 
-  it('«Записи клиента» без единой записи — ds-empty', () => {
-    render(<ClientNotesTab clientDiary={[]} clientModeNotesData={[]} clientSchemaNotesData={[]} />);
-    expect(screen.getByText(/Записи, которыми он поделился/).classList.contains('ds-empty')).toBe(true);
+  it('«Записи клиента» без единой записи — общий пустой блок с «Дать дневник»', () => {
+    const onAssign = vi.fn();
+    render(<ClientNotesTab clientDiary={[]} clientModeNotesData={[]} clientSchemaNotesData={[]} onAssign={onAssign} />);
+    expect(screen.getByRole('heading', { name: 'Записей пока нет' })).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Дать дневник' }));
+    expect(onAssign).toHaveBeenCalledWith(expect.objectContaining({ type: 'custom' }));
   });
 
   it('YSQ с прохождениями: без заголовка — тихая строка «Опросник Янга · пройден … · 1 раз», действия остаются', () => {
@@ -222,20 +225,18 @@ describe('вкладки без заголовков, пустые состоя�
     expect(screen.getByText('В концепте пока пусто — экспортировать нечего')).toBeTruthy();
   });
 
-  it('YSQ без прохождений: заголовок пустого состояния без засечного h2, кнопка запроса и чипы схем', () => {
+  it('YSQ без прохождений: общий пустой блок, кнопка запроса и чипы схем', () => {
     const { container } = render(<ClientYSQTab
       clientData={null} selectedClient={client(7)} selfSchemaIds={['failure']} ysqSchemaIds={[]}
       ysqRequested={false} ysqError="" exportCopied={false} handleRequestYsq={vi.fn()} handleExport={vi.fn()}
     />);
-    expect(screen.getByText('Тест на схемы ещё не пройден').classList.contains('ds-list-title')).toBe(true);
-    expect(container.querySelector('.ds-h2')).toBeNull();
-    expect(screen.getByText(/Запроси(те)? тест/)).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'Запросить тест на схемы' })).toBeTruthy();
-    expect(container.querySelector('.tb-tags .pp-tag')).not.toBeNull();
+    expect(screen.getByRole('heading', { name: 'Теста пока нет' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Запросить тест' })).toBeTruthy();
+    expect(container.querySelector('.tk-empty-extra .pp-tag')).not.toBeNull();
   });
 
-  it('«Задания» без заданий — ds-empty', () => {
+  it('«Задания» без заданий — общий пустой блок', () => {
     render(<ClientTasksTab detail={detailOf({ clientTasks: [], setShowAssign: vi.fn() })} onAssign={vi.fn()} />);
-    expect(screen.getByText(/Нет назначенных заданий/).classList.contains('ds-empty')).toBe(true);
+    expect(screen.getByRole('heading', { name: 'Заданий пока нет' })).toBeTruthy();
   });
 });

@@ -2,7 +2,6 @@
    Сетка, заголовок раздела и тихая строка — в therapist-concept.css (.tcp-blank*). */
 /* Страница вкладки «бланка» («Обзор» — tk-ov, «Задания» и «Сессии» — tk-tab): колонка кабинета и отступ от полосы вкладок. */
 .ds-page.tk-ov, .ds-page.tk-tab { max-width: var(--tk-max); }
-.tk-tab > .tcp-blank { margin-top: 16px; } /* вместе с gap страницы — ~28px от полосы вкладок */
 .tcp-blank.tcp-blank--lead { display: flex; flex-wrap: wrap; gap: 32px 56px; } /* 1.5fr/1fr, переносится по ширине колонки */
 .tcp-blank--lead > :first-child { flex: 3 1 380px; min-width: 0; }
 .tcp-blank--lead > :last-child { flex: 2 1 280px; min-width: 0; }

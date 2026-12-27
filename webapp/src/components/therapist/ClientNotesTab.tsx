@@ -6,7 +6,8 @@ import { NoteCard } from './NoteCard';
 import { BlankSection } from './blank/BlankSection';
 import { BlankRows } from './blank/BlankRow';
 import { PaperEmpty } from '../art/PaperEmpty';
-import { ClientEmptyPaper } from './ClientEmptyPaper';
+import { ClientNotesEmpty } from './ClientNotesEmpty';
+import type { AssignPreset } from './assignTemplates';
 import { LineTabs } from '../LineTabs';
 import { fmtDate } from '../../utils/format';
 
@@ -14,22 +15,17 @@ interface Props {
   clientSchemaNotesData: SchemaNoteData[]; clientModeNotesData: ModeNoteData[]; clientDiary: DiaryEntry[];
   /** День прошлой встречи (последняя запись сессии, YYYY-MM-DD); нет — все записи тихим списком. */
   meetingDay?: string | null;
+  onAssign: (preset: AssignPreset) => void;
 }
 
 // «Записи клиента» в языке «бланка»: фильтр подвкладками; записи после прошлой встречи и раньше — строками двух разделов,
 // карточки схем и режимов — раздел справа (на телефоне — под записями).
-export function ClientNotesTab({ clientSchemaNotesData, clientModeNotesData, clientDiary, meetingDay = null }: Props) {
+export function ClientNotesTab({ clientSchemaNotesData, clientModeNotesData, clientDiary, meetingDay = null, onAssign }: Props) {
   const [filter, setFilter] = useState<NoteFilter>('all');
   const [openKey, setOpenKey] = useState<string | null>(null);
   const all = buildNoteItems(clientDiary, clientSchemaNotesData, clientModeNotesData);
 
-  if (all.length === 0) {
-    return (
-      <div className="ds-page tk-tab">
-        <ClientEmptyPaper kind="diary" title="Клиент ещё не заполнял дневник" text="Клиент ведёт дневники у себя. Записи, которыми он поделился, появятся здесь" />
-      </div>
-    );
-  }
+  if (all.length === 0) return <ClientNotesEmpty onAssign={onAssign} />;
   const counts = countByFilter(all);
   const { after, earlier, cards } = splitByMeeting(filterNotes(all, filter), meetingDay);
   const list = (items: NoteItem[]) => <BlankRows>{items.map(item => <NoteCard key={item.key} item={item} expanded={openKey === item.key}
@@ -37,7 +33,7 @@ export function ClientNotesTab({ clientSchemaNotesData, clientModeNotesData, cli
   const empty = after.length + earlier.length + cards.length === 0;
   return (
     <div className="ds-page tk-tab">
-      <LineTabs look="scroll" label="Тип записей" value={filter} onPick={setFilter}
+      <LineTabs look="scroll" className="tk-subtabs" label="Тип записей" value={filter} onPick={setFilter}
         tabs={FILTERS.map(f => ({ id: f.id, label: f.label, count: counts[f.id] }))} />
       {empty ? <PaperEmpty>В этой категории записей нет</PaperEmpty> : (
         <div className="tcp-blank tcp-blank--lead">

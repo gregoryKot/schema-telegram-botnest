@@ -1,40 +1,46 @@
 // @vitest-environment jsdom
-// Одно главное действие на экран: шапка карточки (ClientQuickActions, любая ширина) заливает только «+ Заметка»,
-// «+ Задание» вторичная; вкладка «Задания» своей кнопки назначения не несёт.
+// Одно главное действие на вкладке «Задания»: в пустой — крупная «Выдать задание», в полной — тихая «+ Задание».
 import { describe, it, expect, vi, afterEach } from 'vitest';
-import { render, screen, cleanup } from '@testing-library/react';
+import { render, screen, cleanup, fireEvent } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { ClientTasksTab } from './ClientTasksTab';
-import { ClientQuickActions } from './ClientQuickActions';
+import { ASSIGN_TEMPLATES } from './assignTemplates';
 import { makeClient, makeClientDetail } from './clientDetail.test-helpers';
 
 vi.mock('../../api', () => ({ api: { getTherapyPlan: () => Promise.resolve([]), getGuideMarks: () => Promise.resolve({ marks: [] }) } }));
-const phone = vi.hoisted(() => ({ value: false }));
-vi.mock('../useIsMobile', () => ({ useIsMobile: () => phone.value }));
 
 afterEach(cleanup);
 
-describe('Задания клиента — одна залитая кнопка', () => {
-  const task = { id: 1, userId: '7', assignedBy: '2', type: 'custom', text: 'Прогулка', targetDays: null, needId: null, dueDate: '2099-01-10', done: null, completedAt: null, createdAt: '2026-11-01T09:00:00.000Z' };
-  const renderScreen = (clientTasks: unknown[]) => {
-    const d = makeClientDetail({ selectedClient: makeClient({ telegramId: 7, urlCode: 'aaaaaaah' }), clientTasks: clientTasks as never });
-    render(<MemoryRouter><ClientQuickActions detail={d} /><ClientTasksTab detail={d} onAssign={vi.fn()} /></MemoryRouter>);
-  };
-  // Свёртка «Назначить из шаблона» — раскрытие списка (aria-expanded), а не кнопка назначения.
-  const assignButtons = () => screen.queryAllByRole('button', { name: /Назначить/ }).filter((b) => !b.hasAttribute('aria-expanded'));
-  const filled = () => screen.queryAllByRole('button').filter((b) => b.classList.contains('ds-btn') && !b.classList.contains('ds-btn--secondary') && !b.classList.contains('ds-btn--icon'));
+const task = { id: 1, userId: '7', assignedBy: '2', type: 'custom', text: 'Прогулка', targetDays: null, needId: null, dueDate: '2099-01-10', done: null, completedAt: null, createdAt: '2026-11-01T09:00:00.000Z' };
+const renderTab = (clientTasks: unknown[], offline = false) => {
+  const onAssign = vi.fn();
+  const d = makeClientDetail({ selectedClient: makeClient({ telegramId: 7, urlCode: 'aaaaaaah', offline }), clientTasks: clientTasks as never });
+  render(<MemoryRouter><ClientTasksTab detail={d} onAssign={onAssign} /></MemoryRouter>);
+  return onAssign;
+};
+const filled = () => screen.queryAllByRole('button').filter((b) => b.classList.contains('ds-btn') && !b.classList.contains('ds-btn--secondary') && !b.classList.contains('ds-btn--icon'));
 
-  it.each([true, false])('пустые задания (телефон: %s) — залита только «+ Заметка» шапки', (isPhone) => {
-    phone.value = isPhone;
-    renderScreen([]);
-    expect(filled().map((b) => b.textContent)).toEqual(['+ Заметка']);
-    expect(assignButtons()).toHaveLength(0);
+describe('Задания клиента', () => {
+  it('пусто, клиент с аккаунтом: одна залитая кнопка и готовые шаблоны', () => {
+    const onAssign = renderTab([]);
+    expect(filled().map((b) => b.textContent)).toEqual(['Выдать задание']);
+    fireEvent.click(screen.getByRole('button', { name: 'Выдать задание' }));
+    expect(onAssign).toHaveBeenLastCalledWith();
+    fireEvent.click(screen.getByRole('button', { name: ASSIGN_TEMPLATES[1].title }));
+    expect(onAssign).toHaveBeenLastCalledWith(ASSIGN_TEMPLATES[1].preset);
+    expect(screen.queryByRole('region', { name: 'Выдать новое' })).toBeNull();
   });
 
-  it('телефон, есть задания — вкладка своей кнопки назначения не несёт', () => {
-    phone.value = true;
-    renderScreen([task]);
-    expect(assignButtons()).toHaveLength(0);
-    expect(filled().map((b) => b.textContent)).toEqual(['+ Заметка']);
+  it('пусто, клиент без аккаунта: шаблонов нет', () => {
+    renderTab([], true);
+    expect(filled().map((b) => b.textContent)).toEqual(['Выдать задание']);
+    expect(screen.queryByRole('button', { name: ASSIGN_TEMPLATES[0].title })).toBeNull();
+  });
+
+  it('есть задания — кнопка «+ Задание» тихая, залитых на вкладке нет', () => {
+    const onAssign = renderTab([task]);
+    expect(filled()).toEqual([]);
+    fireEvent.click(screen.getByRole('button', { name: '+ Задание' }));
+    expect(onAssign).toHaveBeenCalledWith();
   });
 });

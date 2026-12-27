@@ -201,16 +201,16 @@ describe('TherapistClientSheet — открытие карточки клиен�
 });
 
 describe('TherapistClientSheet — вкладка «Записи клиента»', () => {
-  it('без записей — пустое состояние "ещё не заполнял дневник"', async () => {
+  it('без записей — пустое состояние «Записей пока нет»', async () => {
     mockApi.getTherapyClients.mockResolvedValue([client({ urlCode: 'aaaaaaah', name: 'Анна' })]);
     renderSheet();
     await screen.findByText('Анна');
     fireEvent.click(screen.getByText('Анна'));
     await screen.findByText('Обзор');
 
-    fireEvent.click(screen.getByText('Записи клиента'));
+    fireEvent.click(screen.getByRole('tab', { name: /^Записи/ }));
 
-    await screen.findByText('Клиент ещё не заполнял дневник');
+    await screen.findByText('Записей пока нет');
   });
 
   it('с записями — показывает реальные данные из api, а не пусто и не чужие данные', async () => {
@@ -223,7 +223,7 @@ describe('TherapistClientSheet — вкладка «Записи клиента�
     fireEvent.click(screen.getByText('Анна'));
     await screen.findByText('Обзор');
 
-    fireEvent.click(screen.getByText('Записи клиента'));
+    fireEvent.click(screen.getByRole('tab', { name: /^Записи/ }));
 
     await screen.findByText('Дневник благодарности');
     expect(screen.getByText('Спасибо за поддержку')).toBeTruthy();
@@ -251,18 +251,18 @@ describe('TherapistClientSheet — изоляция данных между кл
     // Открываем А, проверяем что его запись видна.
     fireEvent.click(screen.getByText('Клиент А'));
     await screen.findByText('Обзор');
-    fireEvent.click(screen.getByText('Записи клиента'));
+    fireEvent.click(screen.getByRole('tab', { name: /^Записи/ }));
     await screen.findByText('Секрет клиента А');
 
     // Назад к списку и открываем Б.
-    fireEvent.click(screen.getByText('← Все клиенты'));
+    fireEvent.click(screen.getByRole('button', { name: 'Все клиенты' }));
     await screen.findByText('Клиент Б');
     fireEvent.click(screen.getByText('Клиент Б'));
     await screen.findByText('Обзор');
-    fireEvent.click(screen.getByText('Записи клиента'));
+    fireEvent.click(screen.getByRole('tab', { name: /^Записи/ }));
 
     // У Б нет записей — пустое состояние, и точно не текст А.
-    await screen.findByText('Клиент ещё не заполнял дневник');
+    await screen.findByText('Записей пока нет');
     expect(screen.queryByText('Секрет клиента А')).toBeNull();
   });
 });
@@ -320,24 +320,25 @@ describe('TherapistClientSheet — вкладка «Схемы» (YSQ)', () => {
     fireEvent.click(screen.getByText('Анна'));
     await screen.findByText('Обзор');
 
-    fireEvent.click(screen.getByText('Схемы'));
-    await screen.findByText('Тест на схемы ещё не пройден');
+    fireEvent.click(screen.getByRole('tab', { name: 'Схемы и план' }));
+    fireEvent.click(screen.getByRole('tab', { name: 'Тест' }));
+    await screen.findByText('Теста пока нет');
 
-    fireEvent.click(screen.getByText('Запросить тест на схемы'));
+    fireEvent.click(screen.getByRole('button', { name: 'Запросить тест' }));
     await waitFor(() => expect(mockApi.requestYsq).toHaveBeenCalledWith('aaaaaaah'));
     await screen.findByText('✓ Запрос отправлен');
   });
 
-  it('офлайн-клиент (offline) не может запросить YSQ — кнопки нет вообще', async () => {
+  it('офлайн-клиент без результатов: ни вкладки «Тест», ни запроса', async () => {
     mockApi.getTherapyClients.mockResolvedValue([client({ urlCode: 'nnnnnnnf', offline: true, name: null, clientAlias: 'Офлайн Клиент' })]);
     renderSheet();
     await screen.findByText('Офлайн Клиент');
     fireEvent.click(screen.getByText('Офлайн Клиент'));
     await screen.findByText('Обзор');
 
-    fireEvent.click(screen.getByText('Схемы'));
-    await screen.findByText('У офлайн-клиента нет аккаунта — тест на схемы пройти негде');
-    expect(screen.queryByText('Запросить тест на схемы')).toBeNull();
+    fireEvent.click(screen.getByRole('tab', { name: 'Схемы и план' }));
+    expect(screen.queryByRole('tab', { name: 'Тест' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Запросить тест' })).toBeNull();
   });
 });
 
@@ -355,11 +356,11 @@ describe('TherapistClientSheet — вкладка «Концептуализац
     fireEvent.click(screen.getByText('Анна'));
     await screen.findByText('Обзор');
 
-    fireEvent.click(screen.getByText('Концептуализация'));
-    await screen.findByRole('button', { name: 'Добавить первую схему' });
+    fireEvent.click(screen.getByRole('tab', { name: 'Схемы и план' }));
+    await screen.findByRole('button', { name: 'Добавить схему' });
 
     // Клик по чипу схемы включает patchConcept → debounce 700мс → autoSave.
-    fireEvent.click(screen.getByRole('button', { name: 'Добавить первую схему' })); // пустая вкладка: выбор схем открывается сразу
+    fireEvent.click(screen.getByRole('button', { name: 'Добавить схему' })); // пустая вкладка: выбор схем открывается сразу
     fireEvent.click(screen.getByText('Эмоциональная депривация'));
 
     await waitFor(
@@ -409,7 +410,7 @@ describe('TherapistClientSheet — вкладка «Задания»', () => {
 
   it('без заданий — пустое состояние с призывом назначить, не выдуманный список', async () => {
     await openAnnaTasks();
-    await screen.findByText(/Нет назначенных заданий/);
+    await screen.findByText('Заданий пока нет');
     expect(screen.queryByText('активных домашних заданий')).toBeNull();
   });
 
@@ -436,7 +437,7 @@ describe('TherapistClientSheet — вкладка «Задания»', () => {
     await openAnnaTasks(true);
     await screen.findByText('Заполнить схема-карточку');
 
-    fireEvent.click(screen.getByText('+ Задание')); // на компьютере назначение — из шапки карточки
+    fireEvent.click(screen.getByRole('button', { name: '+ Задание' }));
     await act(async () => {
       fireEvent.click(screen.getByText('Назначить задание'));
     });
@@ -455,7 +456,7 @@ describe('TherapistClientSheet — вкладка «Задания»', () => {
     render(<MemoryRouter><Wrapper /></MemoryRouter>);
     fireEvent.click(await screen.findByText(clientAlias ?? 'gregory'));
     await screen.findByText('Обзор');
-    fireEvent.click(screen.getByText('+ Задание'));
+    pickHeaderAction('Выдать задание');
     await screen.findByText(shown);
     if (hidden) expect(screen.queryByText(hidden)).toBeNull();
     if (clientAlias) expect(screen.queryByText('gregory')).toBeNull();
@@ -617,7 +618,7 @@ describe('TherapistClientSheet — насыщенная карточка кли�
 
   it('«Концептуализация» показывает историю версий и сверку с YSQ', async () => {
     await openAnna();
-    fireEvent.click(screen.getByRole('tab', { name: /^Концептуализация/ }));
+    fireEvent.click(screen.getByRole('tab', { name: /^Схемы и план/ }));
     // История — свёрнутая раскрывашка под содержанием (#879): заголовок с числом.
     fireEvent.click(screen.getByRole('button', { name: 'Ещё действия' }));
   fireEvent.click(await screen.findByRole('menuitem', { name: 'История версий · 1' }));
@@ -628,7 +629,8 @@ describe('TherapistClientSheet — насыщенная карточка кли�
 
   it('«Схемы» с двумя прохождениями показывает «было → стало» и таблицу с дельтой', async () => {
     await openAnna();
-    fireEvent.click(screen.getByRole('tab', { name: /^Схемы/ }));
+    fireEvent.click(screen.getByRole('tab', { name: /^Схемы и план/ }));
+    fireEvent.click(screen.getByRole('tab', { name: 'Тест' }));
     await screen.findByText('Было → стало');
     expect(screen.getByText('↑ +0,4')).toBeTruthy(); // строка топ-5: изменение к первому замеру
     // Средний балл 4,6 (текущее) против 4,2 (предыдущее) — дельта +0,4; обе меры критерия видны.
@@ -640,7 +642,7 @@ describe('TherapistClientSheet — насыщенная карточка кли�
 
   it('«Записи клиента» показывает схема- и режим-карточки терапевта', async () => {
     await openAnna();
-    fireEvent.click(screen.getByText('Записи клиента'));
+    fireEvent.click(screen.getByRole('tab', { name: /^Записи/ }));
     await screen.findByText('Схема-карточка');
     expect(screen.getByText('Режим-карточка')).toBeTruthy();
     // Поля карточки раскрываются по клику.
@@ -688,7 +690,7 @@ describe('TherapistClientSheet — переименование клиента (
 
     await screen.findByText('Не удалось сохранить имя');
     // Список клиентов не обновился новым именем — rename не «тихо прошёл».
-    fireEvent.click(screen.getByText('← Все клиенты'));
+    fireEvent.click(screen.getByRole('button', { name: 'Все клиенты' }));
     await screen.findByText('Иван Петров');
     expect(screen.queryByText('Новое имя')).toBeNull();
   });

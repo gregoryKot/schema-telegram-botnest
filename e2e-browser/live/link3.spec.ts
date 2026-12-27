@@ -126,7 +126,8 @@ test.describe.serial('связь: жизненный цикл, часть 2', ()
     const offline = clients.find((x: { name: string }) => x.name === 'Вера О.');
     expect(offline.offline, 'офлайн-карточка').toBe(true);
     await t.locator('.tc-name', { hasText: 'Вера О.' }).first().click();
-    await t.getByRole('button', { name: '+ Задание' }).first().click();
+    await t.getByRole('button', { name: 'Действия с карточкой' }).click();
+    await t.getByRole('menuitem', { name: 'Выдать задание' }).click();
     await t.getByText('Своё задание').first().click();
     await t
       .getByPlaceholder('Например: позвонить другу раз в неделю')

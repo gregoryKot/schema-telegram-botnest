@@ -13,7 +13,7 @@ export function OverviewInvite({ selectedClient, quiet = false }: { selectedClie
     <>
       <button type="button" className={quiet ? 'ds-link ov-link' : 'ov-chip'} aria-expanded={open} onClick={() => setOpen((v) => !v)}>
         {!quiet && <SignArt sign="join" size="nav" />}
-        {invite ? 'Приглашение' : 'Пригласить'}
+        {invite || (quiet && open) ? 'Приглашение' : quiet ? 'Пригласить в приложение' : 'Пригласить'}
       </button>
       {open && <div className="tsd-fold ov-invite"><OfflineInviteCard selectedClient={selectedClient} /></div>}
     </>
