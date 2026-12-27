@@ -92,16 +92,18 @@
 .ef-consent-text p:last-child { margin-bottom: 0; }
 /* Низкий экран (390×664, 360×640): галочка и «Далее» уходили за край окна, и согласие нельзя было дать, не
    догадавшись прокрутить (QA мобильной версии 2026-11, М4). Окно согласий — колонка: прокручивается текст,
-   галочка и кнопки стоят на месте. Тень снизу текста видна, пока под ней ещё есть строки (фон local/scroll). */
+   ссылки, галочка и кнопки стоят на месте. Низ текста гаснет в цвет окна, под последней строкой — пустое поле. */
 .sk-dialog-box:has(> .ef-consent-text) { display: flex; flex-direction: column; max-height: min(calc(var(--vvh, 100dvh) * 0.9), calc(var(--vvh, 100dvh) - 32px)); }
 /* Сжимается только текст: у галочки свой min-height, и без flex-shrink: 0 она сплющивалась под кнопки. */
 .sk-dialog-box:has(> .ef-consent-text) > :not(.ef-consent-text) { flex-shrink: 0; }
 .sk-dialog-box > .ef-consent-text {
   flex: 1 1 auto; min-height: 80px; overflow-y: auto; overscroll-behavior: contain;
-  background:
-    linear-gradient(transparent, var(--surface) 60%) bottom / 100% 24px no-repeat local,
-    linear-gradient(to top, rgba(var(--fg-rgb), 0.12), transparent) bottom / 100% 10px no-repeat scroll;
 }
+.ef-consent-text::after {
+  content: ''; display: block; position: sticky; bottom: 0; height: 24px; pointer-events: none;
+  background: linear-gradient(transparent, var(--surface));
+}
+.ef-consent-links { margin: 0; font-size: 0.875rem; line-height: 1.7; }
 .sk-dialog-box > .ef-consent-text + .ds-link { margin-top: 10px; align-self: flex-start; }
 /* Галочка — главное действие шага: тихая плитка. */
 .ef-check {

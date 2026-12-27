@@ -21,7 +21,7 @@ export function AchievementDetail({ id, meta, look, onClose }: Props) {
     <>
       <Dialog label={meta.title} onClose={goBack} closeOnEscape zIndex={400} maxWidth={380} center>
         <div className="cpf-paper-dlg cpf-ach-detail">
-          {look && <SignHero sign={look.sign} count={look.n} className="cpf-ach-detail-art" />}
+          {look && <SignHero sign={look.sign} count={look.n} className="nt-art" />}
           <h2 className="dialog-title cpf-ach-detail-title">{meta.title}</h2>
           <p className="dialog-text">{meta.desc}</p>
           <button onClick={() => setShowShare(true)} className="ds-btn u-w100">Поделиться</button>

@@ -140,7 +140,8 @@
   --paper-sunk:     #efedf5;
   --scrim:          color-mix(in srgb, color-mix(in srgb, var(--accent) 24%, var(--text)) 38%, transparent); /* подложка окон: тон акцента в тени */
   --paper-tint:     #f4f3f8;
-  --field-bg:       var(--paper-tint); /* поля, чипы, неактивные кнопки, строки-плитки */
+  --field-bg:       var(--paper-tint); /* поля, чипы, строки-плитки */
+  --btn-off-bg:     #e5e3ec; /* неактивная кнопка: видна и на белом, и на --field-bg */
   --line-hover:     #c3bed6; --line-control: #8f8aa3;
 
   /* ── Тона по hue: один L/C на всю гамму, разный оттенок. Компонент задаёт
@@ -271,6 +272,7 @@ html[data-theme="dark"] {
   --text-ghost:    rgba(236,234,229,0.20);
 
   --field-bg:      rgba(255,255,255,0.08);
+  --btn-off-bg:    rgba(255,255,255,0.14);
   /* Акцент — светлый фиолетовый: светлый блок выше матчит и :root, поэтому повторён здесь. */
   --accent:        #a594ff;
   --accent-rgb:    165, 148, 255;

@@ -159,14 +159,14 @@ button.ds-list-row, a.ds-list-row { width: 100%; box-sizing: border-box; border:
   transition: background .12s, border-color .12s, transform var(--dur-press) var(--ease-out);
 }
 @media (hover: hover) and (pointer: fine) { .ds-btn:hover { background: var(--accent-hi); } }
-/* Неактивная — тихая пилюля --field-bg с приглушённой подписью, без прозрачности (акцент на 50% читается
+/* Неактивная — серая пилюля --btn-off-bg с приглушённой подписью, без прозрачности (акцент на 50% читается
    активным). Занятая (aria-busy) — тот же вид: подпись («Сохраняю…») читают. Знак (--icon) — --text-ghost.
    Своя заливка у .ds-btn.x — с :not(:disabled) или с парой .ds-btn.x:disabled (paperPrimitives.test). */
-.ds-btn:disabled { background: var(--field-bg); color: var(--text-muted); box-shadow: none; cursor: default; }
-@media (hover: hover) and (pointer: fine) { .ds-btn:disabled:hover { background: var(--field-bg); color: var(--text-muted); box-shadow: none; cursor: default; } }
+.ds-btn:disabled { background: var(--btn-off-bg); color: var(--text-muted); box-shadow: none; cursor: default; }
+@media (hover: hover) and (pointer: fine) { .ds-btn:disabled:hover { background: var(--btn-off-bg); color: var(--text-muted); box-shadow: none; cursor: default; } }
 .ds-btn:disabled[aria-busy='true'] { cursor: progress; }
-.ds-btn.ds-btn--secondary:disabled { background: var(--field-bg); box-shadow: none; color: var(--text-muted); }
-@media (hover: hover) and (pointer: fine) { .ds-btn.ds-btn--secondary:disabled:hover { background: var(--field-bg); box-shadow: none; color: var(--text-muted); } }
+.ds-btn.ds-btn--secondary:disabled { background: var(--btn-off-bg); box-shadow: none; color: var(--text-muted); }
+@media (hover: hover) and (pointer: fine) { .ds-btn.ds-btn--secondary:disabled:hover { background: var(--btn-off-bg); box-shadow: none; color: var(--text-muted); } }
 /* На акцентной карточке (ds-card--accent) пилюля и подпись — светлые: --text на --accent не читается. */
 .ds-card--accent .ds-btn.ds-btn--secondary { color: var(--on-accent); background: color-mix(in srgb, var(--on-accent) 16%, transparent); }
 .ds-card--accent .ds-btn.ds-btn--secondary:disabled { color: color-mix(in srgb, var(--on-accent) 70%, transparent); background: color-mix(in srgb, var(--on-accent) 16%, transparent); }

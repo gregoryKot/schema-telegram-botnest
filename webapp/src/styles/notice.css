@@ -2,6 +2,11 @@
    Без оттенка: различают знак и слова. Свой радиус плашка задаёт в своём файле на два класса. */
 .nt-tile { background: var(--field-bg); --strokes-edge: var(--field-bg); color: var(--text); border-radius: var(--r-16); }
 
+/* Плашка под крупным знаком праздничных окон; листы прошлых дней на ней — в палитре вида, без слоя тени. */
+.nt-art { box-sizing: border-box; width: 168px; margin: 0 auto 14px; padding: 24px 20px; border-radius: var(--r-28); background: var(--accent-soft); --strokes-edge: var(--accent-soft); }
+.nt-art .scn { --scn-sky: color-mix(in srgb, var(--accent) 28%, var(--surface)); }
+.nt-art .scn-shade { display: none; }
+
 /* Значки и сцены окон, плашек и первых входов — те же цвета, что в кабинете (paper.css их сюда не достаёт). */
 :is(.sk-dialog-box, .nt-tile, .pa-sheet--window, .sk-priv, .am-root) :is(.pp-art:not([data-art="sos"]), .tc-letter, .scn) {
   --c-moss: var(--accent); --c-clay: var(--art-coral); --c-slate: var(--text-sub);

@@ -36,6 +36,25 @@ afterEach(() => {
 });
 
 describe('useConfetti', () => {
+  it('цвета кусочков — из токенов палитры вида', () => {
+    vi.spyOn(reducedMotion, 'isReducedMotion').mockReturnValue(false);
+    vi.spyOn(window, 'getComputedStyle').mockReturnValue(
+      { getPropertyValue: (name: string) => ` c(${name})` } as unknown as CSSStyleDeclaration,
+    );
+    const ctx = fakeCtx();
+    const seen = new Set<string>();
+    ctx.fillRect.mockImplementation(() => seen.add(ctx.fillStyle));
+    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(ctx as never);
+    let frames = 0;
+    vi.stubGlobal('requestAnimationFrame', (cb: FrameRequestCallback) => { if (frames++ < 2) cb(0); return frames; });
+    vi.stubGlobal('cancelAnimationFrame', () => {});
+
+    render(<TestCanvas />);
+
+    expect([...seen].every((c) => ['c(--accent)', 'c(--art-coral)', 'c(--accent-hot)'].includes(c))).toBe(true);
+    expect(seen.size).toBeGreaterThan(1);
+  });
+
   it('возвращает ref для canvas', () => {
     vi.spyOn(reducedMotion, 'isReducedMotion').mockReturnValue(true);
     const { result } = renderHook(() => useConfetti());

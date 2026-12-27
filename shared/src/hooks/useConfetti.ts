@@ -6,15 +6,8 @@
 import { useEffect, useRef } from 'react';
 import { isReducedMotion } from '../utils/reducedMotion';
 
-// Canvas fillStyle не понимает CSS-переменные — только hex
-const COLORS = [
-  '#ff6b9d',
-  '#facc15',
-  '#06d6a0',
-  '#a78bfa',
-  '#4fa3f7',
-  '#ff9a3c',
-];
+// Canvas не понимает var() — значения токенов палитры вида читаются при запуске.
+const COLOR_TOKENS = ['--accent', '--art-coral', '--accent-hot'];
 
 interface Particle {
   x: number;
@@ -40,12 +33,15 @@ export function useConfetti() {
     canvas.width = window.innerWidth;
     canvas.height = window.innerHeight;
 
+    const root = getComputedStyle(document.documentElement);
+    const colors = COLOR_TOKENS.map((t) => root.getPropertyValue(t).trim());
+
     const particles: Particle[] = Array.from({ length: 80 }, () => ({
       x: Math.random() * canvas.width,
       y: -10 - Math.random() * 100,
       vx: (Math.random() - 0.5) * 3,
       vy: 2 + Math.random() * 4,
-      color: COLORS[Math.floor(Math.random() * COLORS.length)],
+      color: colors[Math.floor(Math.random() * colors.length)],
       size: 6 + Math.random() * 8,
       rotation: Math.random() * 360,
       vr: (Math.random() - 0.5) * 8,
