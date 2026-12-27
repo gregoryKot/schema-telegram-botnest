@@ -19,7 +19,7 @@ export function SessionsBlock({ sessions, nowTime, onOpen }: {
             return (
               <button key={c.urlCode} type="button" className={`ds-list-row gr-row pp-paper gr-row--paper${c === next ? ' is-next' : ''}`}
                 onClick={() => onOpen(c.urlCode)}>
-                <span><span className="tt-time">{time || '—'}</span>{sessionPast(time, nowTime) && <span className="tt-done">прошла</span>}</span>
+                {time && <span><span className="tt-time">{time}</span>{sessionPast(time, nowTime) && <span className="tt-done">прошла</span>}</span>}
                 <span className="ds-list-body"><span className="ds-list-title">{clientDisplayName(c)}</span></span>
               </button>
             );

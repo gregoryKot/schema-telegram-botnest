@@ -51,8 +51,11 @@ body .pp-paper.pa-alert.al-alert { background: color-mix(in oklch, var(--art-cor
   background: none; border: 0; padding: 0; min-height: 44px; display: inline-flex; align-items: center; align-self: flex-start;
   color: var(--text-sub); font: 0.8125rem var(--sans); text-decoration: underline; cursor: pointer;
 }
-.al-check { display: flex; align-items: flex-start; gap: 12px; min-height: 44px; padding: 10px 0; font-size: 0.875rem; line-height: 1.5; color: var(--text); cursor: pointer; }
-.al-check input { flex-shrink: 0; width: 22px; height: 22px; margin: 0; accent-color: var(--accent); cursor: pointer; }
+.al-check { display: flex; align-items: flex-start; gap: 12px; min-height: 44px; padding: var(--space-16); border-radius: var(--r-20); background: var(--accent-soft); font-size: 0.875rem; line-height: 1.5; color: var(--text); cursor: pointer; }
+.al-check input { appearance: none; position: relative; flex-shrink: 0; box-sizing: border-box; width: 24px; height: 24px; margin: 0; border: 2px solid var(--accent); border-radius: var(--r-8); background: var(--surface); cursor: pointer; }
+.al-check input:checked { background: var(--accent); }
+.al-check input:checked::after { content: ''; position: absolute; left: 7px; top: 3px; width: 5px; height: 10px; border: solid var(--on-accent); border-width: 0 2px 2px 0; transform: rotate(45deg); }
+.al-check input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .al-check a { color: var(--text-muted); text-decoration: underline; }
 /* До согласия — нейтральная пилюля, знаки сервисов в полном цвете. */
 .ds-btn.al-btn-main:disabled, .ds-btn.al-btn-main.al-btn-off, .ds-btn.al-btn-main.al-btn-off:disabled, .ds-btn.al-btn-main.al-btn-off:hover { background: var(--field-bg); color: var(--text-muted); cursor: not-allowed; }
