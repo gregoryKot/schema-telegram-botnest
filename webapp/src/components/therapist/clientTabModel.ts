@@ -51,10 +51,11 @@ export function tabCountLabel(n: number | undefined): number | '99+' | null {
 }
 
 /** Первый ряд вкладок клиента: без записей и аккаунта «Записей» нет. */
-export function topTabList(d: AccessSource & Parameters<typeof clientTabCounts>[0]) {
+export function topTabList(d: AccessSource & Parameters<typeof clientTabCounts>[0] & { tabLoading?: boolean }) {
   const access = clientTabAccess(d);
   const counts = clientTabCounts(d);
-  return TOP_TABS.filter(([id]) => id !== 'client_notes' || access.notes).map(([id, label]) => ({ id, label, count: tabCountLabel(counts[id]) }));
+  const count = (id: TopTab) => (d.tabLoading && (id === 'tasks' || id === 'client_notes') ? 'wait' as const : tabCountLabel(counts[id]));
+  return TOP_TABS.filter(([id]) => id !== 'client_notes' || access.notes).map(([id, label]) => ({ id, label, count: count(id) }));
 }
 
 /** «Схемы и план» открываются концептуализацией; повторный тап вложенную вкладку не меняет. */

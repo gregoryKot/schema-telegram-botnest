@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { clientTabAccess, clientTabCounts, resolveClientTab, tabCountLabel, topTabOf } from './clientTabModel';
+import { clientTabAccess, clientTabCounts, resolveClientTab, tabCountLabel, topTabOf, topTabList } from './clientTabModel';
 import type { ClientDetail } from './clientSheetTypes';
 
 const offline = { offline: true } as ClientDetail['selectedClient'];
@@ -54,5 +54,12 @@ describe('числа у вкладок', () => {
 
   it('ноль не показываем, больше 99 — «99+»', () => {
     expect([0, undefined, 7, 99, 100].map(tabCountLabel)).toEqual([null, null, 7, 99, '99+']);
+  });
+});
+
+describe('topTabList', () => {
+  it('пока карточка грузится, на месте чисел — плашка: вкладки не прыгают', () => {
+    const tabs = topTabList({ selectedClient: null, clientData: null, clientDiary: [], clientSchemaNotesData: [], clientModeNotesData: [], clientTasks: [], notes: [], tabLoading: true });
+    expect(tabs.map(t => [t.id, t.count])).toEqual([['overview', null], ['sessions', null], ['tasks', 'wait'], ['case', null], ['client_notes', 'wait']]);
   });
 });
