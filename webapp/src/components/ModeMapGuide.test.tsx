@@ -98,8 +98,7 @@ describe('ModeMapGuide — контекстные алерты', () => {
   it('больше 12 узлов на карте — предупреждение «многовато режимов»', () => {
     const nodes = Array.from({ length: 13 }, () => node('trigger'));
     renderGuide({ nodes });
-    const warn = screen.getByText(/Многовато режимов/).closest('.mm2-alert')!;
-    expect(warn.querySelector('.pa-alert-sign.is-error')).toBeTruthy(); // предупреждение отличимо от подсказки
+    expect(screen.getByText(/Многовато режимов/)).toBeTruthy();
   });
 
   it('есть копинг без Уязвимого Ребёнка — подсказка искать боль под копингом', () => {

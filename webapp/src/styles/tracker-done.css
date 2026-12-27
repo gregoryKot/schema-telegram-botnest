@@ -1,13 +1,13 @@
-/* Экран «Готово» трекера (CompletionScreen, b07, docs/archive/APP_2026-11.md): тихая плитка —
+/* Экран «Готово» трекера (CompletionScreen, b07, docs/archive/APP_2026-11.md): лист шалфея —
    надпись, индекс дня Literata 72, наблюдение и пять столбиков в пазах (знака-полосок над ними
    нет: та же картинка дважды, ревью g2 r2); на компьютере
    разворотом (SpreadLayout) — лист слева 400–480, справа кнопки и строки-переходы со знаками;
    на телефоне лист сверху, под ним то же колонкой. Столбик — цвет данных потребности (--bar,
-   needDataColor), паз — тон глубже плитки. Правила спора с примитивом пишутся на два класса
+   needDataColor), паз — тон глубже бумаги. Правила спора с примитивом пишутся на два класса
    (.tq-fin .pa-spread): файл может встать в сборке и раньше, и позже paper-app.css. */
 .tq-fin { box-sizing: border-box; width: 100%; max-width: 600px; margin: 0 auto; padding: var(--space-16) var(--space-16) var(--space-32); }
 .tq-day {
-  --bar-max: 112px; background: var(--field-bg); color: var(--text);
+  --h: 135; --bar-max: 112px;
   display: flex; flex-direction: column; align-items: center; gap: var(--space-8); box-sizing: border-box;
   padding: var(--space-24) var(--space-20) var(--space-20); border-radius: var(--r-28); text-align: center;
 }

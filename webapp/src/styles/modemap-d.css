@@ -29,8 +29,6 @@
 .mm2-sheet[aria-current="true"] { box-shadow: 0 0 0 2px var(--line-strong); }
 .mm2-sheet-eye { display: flex; align-items: center; gap: 10px; font: 600 var(--fs-caption) var(--sans); color: var(--text-muted); }
 .mm2-sheet-eye .pp-art { width: 34px; height: auto; flex: none; }
-/* Кружок знака на чипе — акцентом, а не оттенком типа (сильнее правила paper.css). */
-.mm2-sheets > .mm2-sheet .mm2-sheet-eye .pp-art.pp-art--row { background: var(--accent-soft); }
 .mm2-sheet b { font: 400 var(--fs-heading)/1.25 var(--serif); color: var(--text); overflow-wrap: anywhere; }
 .mm2-sheet small { font-size: var(--fs-small); color: var(--text-sub); }
 .mm2-sheet--new { flex-direction: row; gap: 6px; align-items: center; justify-content: center; border: 1px dashed var(--line-strong); border-radius: var(--r-16); background: none; color: var(--text); font: 500 var(--fs-small) var(--sans); }
