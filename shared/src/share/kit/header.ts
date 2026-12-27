@@ -6,7 +6,7 @@ import { clampLines, wrapLines } from './text';
 import { INK } from './ink';
 import { SHEET } from './paperFrame';
 import { canvasSign } from './signs';
-import { sign, tracking, type Card } from './frame';
+import { sign, type Card } from './frame';
 import { glueSpaces } from '../../utils/typo';
 
 export interface HeaderOpts {
@@ -100,19 +100,17 @@ export function header(c: Card, o: HeaderOpts, pre?: HeaderLines): number {
       HEADER_SIGN_W,
     );
   if (o.eyebrow) {
-    ctx.font = cardFont(10.5, 'bold');
+    ctx.font = cardFont(13, 'bold');
     ctx.fillStyle = c.accent;
-    tracking(ctx, 1.1);
     const [eyebrow] = clampLines(
       wrapLines(
         (s) => ctx.measureText(s).width,
-        o.eyebrow.toUpperCase(),
+        o.eyebrow,
         textWidth(c, o),
       ),
       1,
     );
     ctx.fillText(eyebrow ?? '', CARD_PAD, 52);
-    tracking(ctx, 0);
   }
   let y = TITLE_Y;
   ctx.font = serifFont(26);

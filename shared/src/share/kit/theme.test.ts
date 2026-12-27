@@ -15,7 +15,7 @@ import {
   needDataInk,
   needTextInk,
 } from './ink';
-import { paperHex, layerHex, hueFromColor } from './paperFrame';
+import { paperHex, hueFromColor } from './paperFrame';
 import { oklchHex, toneHex } from '../../theme/entityHue';
 
 const REPO_ROOT = join(__dirname, '..', '..', '..', '..');
@@ -87,13 +87,7 @@ describe('бумага листа', () => {
       expect(oklchHex(0.58, 0.12, h)).toBe(toneHex(h));
   });
 
-  it('лист светлее второго листа под ним и одного оттенка', () => {
-    const lum = (hex: string) =>
-      parseInt(hex.slice(1, 3), 16) +
-      parseInt(hex.slice(3, 5), 16) +
-      parseInt(hex.slice(5, 7), 16);
-    for (const h of [25, 70, 195, 310])
-      expect(lum(paperHex(h))).toBeGreaterThan(lum(layerHex(h)));
+  it('оттенок плашки читается обратно, без цвета — небо', () => {
     expect(hueFromColor(paperHex(195))).toBe(195);
     expect(hueFromColor(undefined)).toBe(240);
   });
@@ -101,9 +95,9 @@ describe('бумага листа', () => {
 
 describe('палитра данных потребностей', () => {
   it('цвет данных и цвет числа — по id, неизвестная — без выдуманного цвета', () => {
-    expect(needDataInk('attachment')).toBe(INK_VARS['--c-clay']);
-    expect(needDataInk('autonomy')).toBe(INK_VARS['--c-amber-strong']);
-    expect(needTextInk('expression')).toBe(INK_VARS['--accent-blue']);
+    expect(needDataInk('attachment')).toBe(INK_VARS['--need-1']);
+    expect(needDataInk('autonomy')).toBe(INK_VARS['--need-2']);
+    expect(needTextInk('expression')).toBe(INK_VARS['--need-3-strong']);
     expect(needDataInk('safety')).toBeNull();
     expect(needTextInk('safety')).toBe(INK.sub);
   });

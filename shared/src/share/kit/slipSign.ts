@@ -23,7 +23,7 @@ export function slipSign(
 ) {
   const d = lookDrawing(look);
   if (!look || !d) {
-    paperSlip(c, x, y, b.w, b.h, c.hue, { r: 10, fill: c.sunk, shadow: false });
+    paperSlip(c, x, y, b.w, b.h, c.hue, { r: 10, fill: c.sunk });
     return;
   }
   paperSlip(

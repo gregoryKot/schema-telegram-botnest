@@ -16,7 +16,6 @@ import {
   lookDrawing,
   measureClamp,
   serifFont,
-  tracking,
 } from '../cardKit';
 
 export interface JourneyItemCardData {
@@ -67,11 +66,9 @@ export function drawJourneyItemCard(
   const cx = c.W / 2;
 
   ctx.textAlign = 'center';
-  ctx.font = cardFont(10.5, 'bold');
+  ctx.font = cardFont(13, 'bold');
   ctx.fillStyle = c.accent;
-  tracking(ctx, 1.1);
-  ctx.fillText('МОЙ ПУТЬ', cx, EYEBROW_Y);
-  tracking(ctx, 0);
+  ctx.fillText('Мой путь', cx, EYEBROW_Y);
 
   if (art) {
     const h0 = drawingHeight(art, ART_W);

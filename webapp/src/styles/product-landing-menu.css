@@ -16,14 +16,14 @@
 .pl2-menu-nav { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 /* Бумага плиток — насыщенности полос лендинга (.pl2-band), а не кабинета: плитка «Как это
    работает» того же цвета, что её полоса на странице. */
-.pp-paper.pl2-menu-link { background: oklch(0.93 0.045 var(--h)); }
+.pp-paper.pl2-menu-link { background: var(--paper-tint); }
 .pl2-menu-link {
   display: flex; flex-direction: column; justify-content: space-between; gap: 14px;
   min-width: 0; min-height: clamp(128px, 18dvh, 168px); box-sizing: border-box;
   padding: 16px 12px 12px 14px; font-family: var(--serif); font-size: clamp(1rem, 5vw, 1.3125rem); line-height: 1.15;
   color: var(--text); text-decoration: none; hyphens: auto; overflow-wrap: anywhere;
 }
-.pp-paper.pl2-menu-link:active, .pp-paper.pl2-menu-link:focus-visible { background: oklch(0.885 0.045 var(--h)); }
+body .pp-paper.pl2-menu-link:active, body .pp-paper.pl2-menu-link:focus-visible { background: var(--paper-sunk); }
 /* Низ плитки: знак секции слева, стрелка справа. Знак меряется высотой, как бейдж теста:
    колесо (Wheel) и полоски (Strokes) весят вровень с широкими слоями и камешками. */
 .pl2-menu-foot { display: flex; align-items: flex-end; justify-content: space-between; gap: 8px; }

@@ -1,18 +1,15 @@
-// Лист бумаги share-карточки (docs/archive/APP_2026-11.md, b23a): цветная бумага оттенка
-// сущности `oklch(0.915 0.03 h)` лежит на втором листе тоном глубже (`oklch(0.86 0.045 h)`,
-// как `--pa-layer-lc` у листов сайта), сдвинутом вправо-вниз, — сплошная тень-вырезка без blur
-// и градиентов. Под листом — бумага страницы (--bg). oklch канвасу отдаём значением sRGB
-// (oklchHex): старые webview мессенджеров не разбирают oklch() в fillStyle.
+// Плитка share-карточки на белой странице, без теней и градиентов. Оттенок сущности живёт в
+// плашках и чернилах; oklch канвасу отдаём значением sRGB (oklchHex): старые webview его не разбирают.
 import { oklchHex } from '../../theme/entityHue';
 import { PAPER_HUE } from '../../theme/signKeys';
 import { INK, inkOf } from './ink';
 import { nearestHue, oklchHue } from './color';
 import { SANS, SERIF } from './theme';
 
-/** Бумага листа (.pp-paper). */
+/** Плитка карточки (.pp-paper сайта). */
+export const TILE = '#f4f3f8';
+/** Плашка оттенка на плитке. */
 export const paperHex = (h: number) => oklchHex(0.915, 0.03, h);
-/** Второй лист под ним — тень-вырезка (--pa-layer-lc). */
-export const layerHex = (h: number) => oklchHex(0.86, 0.045, h);
 /** Тон бумаги глубже: пустая клетка, паз столбика. */
 export const sunkHex = (h: number) => oklchHex(0.87, 0.035, h);
 /** Силуэт знака на тихой бумаге (неполученный значок): один тон, ≥3:1 к пазу (WCAG 1.4.11). */
@@ -20,17 +17,12 @@ export const silhouetteHex = (h: number) => oklchHex(0.56, 0.03, h);
 /** Читаемые чернила оттенка листа: эйбрау, числа, номера шагов (≥4.5:1 к бумаге). */
 export const hueInkHex = (h: number) => oklchHex(0.42, 0.08, h);
 
-/** Где лежит лист внутри канваса: отступ от края и сдвиг второго листа. */
-export const SHEET = { x: 12, y: 12, dx: 6, dy: 7, r: 22 } as const;
+/** Где лежит плитка внутри канваса: отступ от края. */
+export const SHEET = { x: 12, y: 12, r: 28 } as const;
 
-/** Прямоугольник лицевого листа для канваса W×H. */
+/** Прямоугольник плитки для канваса W×H. */
 export function sheetRect(W: number, H: number) {
-  return {
-    x: SHEET.x,
-    y: SHEET.y,
-    w: W - SHEET.x * 2 - SHEET.dx,
-    h: H - SHEET.y * 2 - SHEET.dy,
-  };
+  return { x: SHEET.x, y: SHEET.y, w: W - SHEET.x * 2, h: H - SHEET.y * 2 };
 }
 
 const HUES = Object.values(PAPER_HUE) as number[];
@@ -44,21 +36,12 @@ export function hueFromColor(color: string | undefined): number {
   return h === null ? 240 : nearestHue(h, HUES);
 }
 
-/** Страница, второй лист и лицевой лист оттенка h. */
-export function paintSheet(
-  ctx: CanvasRenderingContext2D,
-  W: number,
-  H: number,
-  h: number,
-) {
+/** Белая страница и плитка на ней. */
+export function paintSheet(ctx: CanvasRenderingContext2D, W: number, H: number) {
   const s = sheetRect(W, H);
   ctx.fillStyle = INK.page;
   ctx.fillRect(0, 0, W, H);
-  ctx.fillStyle = layerHex(h);
-  ctx.beginPath();
-  ctx.roundRect(s.x + SHEET.dx, s.y + SHEET.dy, s.w, s.h, SHEET.r);
-  ctx.fill();
-  ctx.fillStyle = paperHex(h);
+  ctx.fillStyle = TILE;
   ctx.beginPath();
   ctx.roundRect(s.x, s.y, s.w, s.h, SHEET.r);
   ctx.fill();
