@@ -19,7 +19,7 @@ export function runPaletteRow(row: CmdRow | undefined, query: string, close: (th
   if (typed && FIND_KINDS.has(row.kind)) requestFind(query);
   if (!row.transient) {
     trackSearchResultOpen(api, row.kind, typed, row.group === RECENT_GROUP);
-    pushRecent(row.key);
+    if (!row.noRecent) pushRecent(row.key);
   }
   if (row.stay) row.action();
   else close(row.action);
