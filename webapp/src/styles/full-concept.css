@@ -10,11 +10,11 @@
 .fc-save { display: inline-flex; align-items: center; gap: 8px; font-size: 0.8125rem; color: var(--text-muted); white-space: nowrap; }
 .fc-plain { display: flex; flex-direction: column; gap: 16px; max-width: 640px; margin: 0 auto; }
 
-.fc { display: grid; grid-template-columns: 272px minmax(0, 660px); justify-content: center; align-items: start; gap: 56px; --fc-tint: color-mix(in oklab, oklch(0.62 0.11 var(--h)) 14%, var(--bg)); --fc-ink: oklch(0.55 0.09 var(--h)); }
+.fc { display: grid; grid-template-columns: 272px minmax(0, 660px); justify-content: center; align-items: start; gap: 56px; --fc-tint: var(--paper-tint); --fc-ink: var(--accent); }
 .fc-aside { position: sticky; top: 0; }
 .fc-toc { display: flex; flex-direction: column; gap: 6px; }
-.fc-toc-item { --fc-item: color-mix(in oklab, oklch(0.62 0.11 var(--h)) 14%, var(--bg)); display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 8px 12px; border: 0; border-radius: var(--r-16); background: transparent; color: var(--text); font: inherit; text-align: left; cursor: pointer; }
-.fc-toc-item.is-on { background: var(--fc-item); }
+.fc-toc-item { --fc-item: var(--paper-tint); display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 8px 12px; border: 0; border-radius: var(--r-16); background: transparent; color: var(--text); font: inherit; text-align: left; cursor: pointer; }
+.fc-toc-item.is-on { background: var(--accent-soft); }
 .fc-toc-text { display: flex; flex-direction: column; flex: 1; min-width: 0; }
 .fc-toc-title { font: 400 var(--fs-heading)/1.25 var(--serif); }
 .fc-toc-sub { display: none; }
