@@ -280,7 +280,7 @@
 .mm2-kind-menu .mm2-kinds-note { padding: 8px 12px 4px; text-align: left; }
 .mm2-center { display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100%; gap: 12px; color: var(--text-sub); text-align: center; }
 /* Пустые карты — серая плитка, типы внутри белыми строками (MapKindButton cards). */
-.mm2-kinds-tile { display: flex; flex: none; flex-direction: column; gap: 12px; box-sizing: border-box; width: 100%; max-width: 720px; padding: 24px; border-radius: var(--r-24); background: var(--paper-tint); }
+.mm2-kinds-tile { display: flex; flex: none; flex-direction: column; gap: 12px; box-sizing: border-box; width: 100%; padding: 24px; border-radius: var(--r-24); background: var(--paper-tint); }
 .mm2-kinds { display: flex; flex-direction: column; gap: 4px; width: 100%; text-align: left; }
 .ds-list-row.mm2-kind-row { min-height: 64px; padding: 10px 16px; border: 0; border-radius: var(--r-16); background: var(--surface); cursor: pointer; }
 .mm2-kind-row .mm2-kind-name { font: 400 var(--fs-body)/1.25 var(--serif); }
@@ -289,15 +289,14 @@
 :is(.mm2-fill, .mm2-kind-menu) .pp-art { --c-moss: var(--accent); --c-clay: var(--art-coral); --c-slate: var(--text-sub); --c-amber: var(--accent-hot); --c-plum: var(--accent-hot); --c-teal: var(--accent-hot); }
 .mm2-kind-row:disabled { cursor: default; }
 .mm2-kind-row:disabled > * { opacity: .5; }
-.mm2-kinds .mm2-kinds-note { max-width: none; margin-top: 12px; text-align: left; }
-@media (max-width: 1023px) { .mm2-center--kinds { padding-inline: 16px; } } /* в карточке клиента — поле шапки (therapist-card.css) */
+.mm2-kinds .mm2-kinds-note { max-width: 65ch; margin-top: 12px; text-align: left; }
 /* Пустые «Графические карты»: заголовок без знака (знак режимов уже в плитке «Карта режимов»), блок — от верха вкладки
    и от левого края колонки, как остальные вкладки; заголовок — serif, как у раздела «бланка» (.tcp-blank-h h3). */
 .mm2-center--kinds { justify-content: flex-start; align-items: flex-start; box-sizing: border-box; padding-top: 20px; text-align: left; }
 .mm2-kinds-head { display: flex; flex-direction: column; gap: 4px; }
 .mm2-kinds-head > p, .mm2-kinds-title { margin: 0; }
 .mm2-kinds-title { font: 400 var(--fs-heading)/1.2 var(--serif); color: var(--text); }
-.mm2-create-err { margin: 0; padding: 6px 16px; font-size: 0.8125rem; color: var(--err); flex-shrink: 0; }
+.mm2-create-err { margin: 0; padding-block: 6px; font-size: 0.8125rem; color: var(--err); flex-shrink: 0; }
 /* Статус холста (ModeMapCanvas): сохранение и связь с концептуализацией (ConceptSyncLine, #963) — тихая
    строка над холстом, а не плашка поверх него: одна линия, текст режет многоточие (все имена — в title
    и по тапу, .is-open), кнопки не сжимаются. Пустая строка не рисуется. */
@@ -347,6 +346,7 @@ button.mm2-sync-text { min-height: 44px; margin: -12px 0; padding: 0; border: no
    Пустое состояние в фиксированной высоте не центрируется насильно, а
    растёт, и .mm2-body прокручивает его, если не влезло. */
 @media (max-width: 767px), (pointer: coarse) and (max-height: 500px) {
+  .mm2-create-err { padding-inline: 16px; }
   .mm2-body {
     --mm2-top: 240px; /* запасное значение до первого замера; useCanvasTop перекрывает его инлайном */
     --mm2-chrome: calc(var(--mm2-top) + var(--safe-bottom) + var(--mobile-nav-h));

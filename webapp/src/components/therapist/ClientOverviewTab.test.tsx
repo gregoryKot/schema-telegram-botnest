@@ -88,6 +88,16 @@ describe('заполненный клиент', () => {
     expect(screen.queryByRole('button', { name: 'Составить план' })).toBeNull();
   });
 
+  it('дел нет — поле «Сегодня» по содержимому и говорит об этом; дело есть — поле обычное', () => {
+    show(online, filled);
+    expect(screen.getByText('Дел пока нет').closest('li')!.className).toContain('is-bare');
+    cleanup();
+    plan.state = { items: [item('active', 'Диалог на стульях')], failed: false };
+    show(online, filled);
+    expect(screen.queryByText('Дел пока нет')).toBeNull();
+    expect(screen.getByText('Диалог на стульях').closest('li')!.className).not.toContain('is-bare');
+  });
+
   it('узел без данных не рисуется: без заметок нет ни «В прошлый раз», ни «С тех пор»; без просрочки нет числа', () => {
     show(online, { ...filled, notes: [], clientTasks: [] });
     expect(headings()).toEqual(['Дальше']);

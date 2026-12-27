@@ -182,7 +182,7 @@ describe('шапка: имя и встреча', () => {
     const name = screen.getByRole('heading', { name: 'Анна' });
     expect(name.className).toContain('ds-h2');
     expect(container.querySelector('.ds-avatar')).toBeNull();
-    expect(container.querySelector('.tk-head')!.className).toBe('tk-head');
+    expect(container.querySelector('.tk-head')!.className).toBe('tk-head tk-col');
     expect(name.compareDocumentPosition(screen.getByRole('button', { name: 'Указать встречу' })) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 });
@@ -192,6 +192,6 @@ describe('шапка одна на все вкладки', () => {
   const TABS: ClientTab[] = ['overview', 'concept', 'plan', 'mode_map', 'sessions', 'tasks', 'ysq', 'client_notes'];
   it.each(TABS)('%s — тот же класс .tk-head без модификаторов', (clientTab) => {
     renderHeader(detailOf({ clientTab }));
-    expect(screen.getByRole('button', { name: 'Все клиенты' }).closest('.tk-head')!.className).toBe('tk-head');
+    expect(screen.getByRole('button', { name: 'Все клиенты' }).closest('.tk-head')!.className).toBe('tk-head tk-col');
   });
 });
