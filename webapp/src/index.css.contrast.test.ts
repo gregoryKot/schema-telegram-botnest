@@ -1,8 +1,8 @@
 // Регрессионный тест на a11y-аудит 2026-08 (главная страница webapp, узлы
 // «Выйти» в сайдбаре и «⌘K» в топбаре — axe color-contrast, serious).
 //
-// «⌘K» с 2026-11 — плашка .ds-kbd (styles/cabinet.css, контур без заливки) на --paper-sunk
-// поля поиска .search-pill: тест держит --text-muted к --paper-sunk (кабинет только светлый).
+// «⌘K» — плашка .ds-kbd (styles/cabinet.css, контур без заливки) на заливке --paper-tint
+// поля поиска .search-pill: тест держит --text-muted к ней (кабинет только светлый).
 // «Выйти» сидит на --bg-rail, обычного --c-rose там не хватало (3.12:1) — тест пересчитывает
 // контраст --c-rose-strong против того же фона, чтобы правку нельзя было тихо откатить.
 // @vitest-environment node
@@ -18,12 +18,12 @@ const LIGHT = extractBlock(CSS, ':root, html[data-theme="light"]');
 const DARK = extractBlock(CSS, 'html[data-theme="dark"]');
 
 describe('a11y: цвета токенов --text-muted (⌘K) / --c-rose-strong держат ≥4.5:1', () => {
-  // b04 (2026-11): поле «Перейти к…» тише кризисного входа рядом — бумага страницы (--bg) и линия.
-  it('.ds-kbd (⌘K) на --bg поля поиска — светлая тема', () => {
+  // Поле «Перейти к…» тише кризисного входа рядом — тихая заливка без рамки.
+  it('.ds-kbd (⌘K) на --paper-tint поля поиска — светлая тема', () => {
     const css = CSS + readFileSync(join(__dirname, 'styles', 'cabinet.css'), 'utf8');
-    expect(css).toMatch(/\.search-pill \{[^}]*background: var\(--bg\)/);
+    expect(css).toMatch(/\.search-pill \{[^}]*background: var\(--paper-tint\)/);
     expect(css).toMatch(/\.ds-kbd \{[^}]*color: var\(--text-muted\)/);
-    const bg = parseColor(tokenInBlock(LIGHT, '--bg')).rgb;
+    const bg = parseColor(tokenInBlock(LIGHT, '--paper-tint')).rgb;
     const fg = parseColor(tokenInBlock(LIGHT, '--text-muted')).rgb;
     expect(contrastRatio(fg, bg)).toBeGreaterThanOrEqual(4.5);
   });
@@ -113,11 +113,11 @@ describe('a11y: текст на песочной --panel держит ≥4.5:1',
     expect(contrastRatio(fg, bg)).toBeGreaterThanOrEqual(4.5);
   });
 
-  it('панель светлее чернил и темнее бумаги: это плашка на бумаге, а не второй чёрный', () => {
+  it('панель светлее чернил и не светлее фона: светлая плашка, а не второй чёрный', () => {
     const panel = luminance(parseColor(resolveToken(LIGHT, '--panel')).rgb);
     const paper = luminance(parseColor(resolveToken(LIGHT, '--bg')).rgb);
     const ink = luminance(parseColor(resolveToken(LIGHT, '--text')).rgb);
-    expect(panel).toBeLessThan(paper);
+    expect(panel).toBeLessThanOrEqual(paper);
     expect(panel).toBeGreaterThan(0.5);
     expect(ink).toBeLessThan(0.1);
   });

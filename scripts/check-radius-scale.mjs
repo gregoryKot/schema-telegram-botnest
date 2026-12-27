@@ -1,8 +1,7 @@
 #!/usr/bin/env node
-// Шкала радиусов сайта (#1619, решение 3): журнальный стиль вместо iOS-капсул.
-//   • карточки и блоки — не круглее 16px (литерал ≤16 или var(--r-N));
-//   • var(--r-20) — только верхние углы листа: `var(--r-20) var(--r-20) 0 0`;
-//   • капсула var(--r-pill) — только у чипов (правила — check-radius-scale-rules.mjs);
+// Шкала радиусов сайта (стиль «3 · Яркий», docs/design/REDESIGN_2026-10.md):
+//   • карточки и блоки — не круглее 28px (литерал ≤28 или var(--r-N));
+//   • капсула var(--r-pill) — только у кнопок-действий и чипов (правила — check-radius-scale-rules.mjs);
 //     литерал 999/9999/100px не пишется вовсе.
 // Смотрит border-radius в .css и borderRadius / radius={N} в .ts/.tsx (webapp/src, shared/src).
 // Абсолютный, без бейслайна: замены сделаны целиком, замораживать нечему.
@@ -12,15 +11,14 @@ import { fileURLToPath } from 'url';
 import { stripComments } from './gate-strip-comments.mjs';
 import {
   EXEMPT,
-  CHIP_SELECTOR,
-  CHIP_ALLOW,
+  PILL_SELECTOR,
+  PILL_ALLOW,
   INLINE_PILL_ALLOW,
   MAX_PX,
 } from './check-radius-scale-rules.mjs';
 
 const ROOT = join(import.meta.dirname, '..');
 const SCAN_DIRS = ['webapp/src', 'shared/src'];
-const TOP_20 = /^var\(--r-20\)\s+var\(--r-20\)\s+0(px)?\s+0(px)?$/;
 
 function walk(dir, acc = []) {
   let entries;
@@ -44,12 +42,10 @@ function walk(dir, acc = []) {
 const bigPx = (v) => (v.match(/(\d+(?:\.\d+)?)px/g) ?? []).some((p) => parseFloat(p) > MAX_PX);
 
 /** Причина нарушения для значения радиуса или null. */
-function judge(value, { prop = 'border-radius', isChip, pillOk }) {
+function judge(value, { pillOk }) {
   const v = value.trim();
-  if (bigPx(v)) return `литерал круглее ${MAX_PX}px — var(--r-16) и ниже, у чипа var(--r-pill)`;
-  if (/var\(--r-20\)/.test(v) && !TOP_20.test(v) && !/^border-top-(left|right)-radius$/.test(prop))
-    return 'var(--r-20) — только верхние углы листа: var(--r-20) var(--r-20) 0 0';
-  if (/var\(--r-pill\)/.test(v) && !(isChip || pillOk)) return 'капсула var(--r-pill) — только у чипов';
+  if (bigPx(v)) return `литерал круглее ${MAX_PX}px — var(--r-28) и ниже, у кнопки и чипа var(--r-pill)`;
+  if (/var\(--r-pill\)/.test(v) && !pillOk) return 'капсула var(--r-pill) — только у кнопок и чипов';
   return null;
 }
 
@@ -64,10 +60,11 @@ function scanCss(text) {
   const css = stripComments(text, true);
   for (const m of css.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
     const sel = m[1].trim().replace(/\s+/g, ' ');
-    const isChip = CHIP_SELECTOR.test(sel) || sel.split(',').some((s) => CHIP_ALLOW.has(s.trim()));
+    // Каждый селектор списка — кнопка или чип: соседство с карточкой в одном правиле капсулу ей не даёт.
+    const pillOk = sel.split(',').every((s) => PILL_SELECTOR.test(s) || PILL_ALLOW.has(s.trim()));
     const bodyAt = m.index + m[1].length + 1;
     for (const d of m[2].matchAll(/(border(?:-[a-z]+)*-radius)\s*:\s*([^;]+)/g)) {
-      const why = judge(d[2], { prop: d[1], isChip, pillOk: false });
+      const why = judge(d[2], { pillOk });
       if (why) hits.push({ ln: lineAt(css, bodyAt + d.index), hit: `${sel} { ${d[0].trim()} }`, why });
     }
   }
@@ -83,11 +80,11 @@ function scanTs(text, file) {
       for (const m of line.matchAll(/\b(border\w*Radius)\s*:\s*(\d+(?:\.\d+)?|'[^']*'|"[^"]*")/g)) {
         const raw = m[2].replace(/^['"]|['"]$/g, '');
         const v = /^\d+(\.\d+)?$/.test(raw) ? `${raw}px` : raw;
-        const why = judge(v, { isChip: false, pillOk });
+        const why = judge(v, { pillOk });
         if (why) hits.push({ ln: i + 1, hit: m[0], why });
       }
       for (const m of line.matchAll(/\bradius=(?:\{(\d+(?:\.\d+)?)\}|['"](\d+(?:\.\d+)?)(?:px)?['"])/g)) {
-        if (parseFloat(m[1] ?? m[2]) > MAX_PX) hits.push({ ln: i + 1, hit: m[0], why: `скелетон круглее ${MAX_PX}px — форма контента ≤16` });
+        if (parseFloat(m[1] ?? m[2]) > MAX_PX) hits.push({ ln: i + 1, hit: m[0], why: `скелетон круглее ${MAX_PX}px — форма контента ≤${MAX_PX}` });
       }
     });
   return hits;
@@ -116,9 +113,9 @@ function main() {
     console.error(`❌ Радиус мимо шкалы: ${found.length}.\n`);
     for (const h of found) console.error(`  ${h.file}:${h.ln} «${h.hit}»\n    ${h.why}`);
     console.error(
-      '\nШкала (#1619, решение 3): блоки и карточки ≤16 (var(--r-16) и ниже), верх листа — ' +
-        'var(--r-20) var(--r-20) 0 0, капсула var(--r-pill) — только у чипов; круг — 50%.\n' +
-        'Новый чип с другим именем — строка в CHIP_ALLOW (scripts/check-radius-scale-rules.mjs) с причиной.',
+      '\nШкала: блоки и карточки ≤28 (var(--r-28) и ниже), капсула var(--r-pill) — только у кнопок ' +
+        'и чипов; круг — 50%.\n' +
+        'Новая кнопка или чип с другим именем — строка в PILL_ALLOW (scripts/check-radius-scale-rules.mjs) с причиной.',
     );
     process.exit(1);
   }
