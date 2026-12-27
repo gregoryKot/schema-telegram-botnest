@@ -89,6 +89,10 @@
       "owner": "shared/src/beliefCheck/useBeliefCheckForm.ts",
       "kind": "local"
     },
+    "exercise_draft_card_*": {
+      "owner": "webapp/src/components/exercises/cardFlow/useCardDraft.ts",
+      "kind": "local"
+    },
     "exercise_draft_letter": {
       "owner": "webapp/src/components/exercises/LetterEx.tsx",
       "kind": "local"

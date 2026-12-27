@@ -26,7 +26,7 @@ export function ModeMapPhoneList({ clientId, initialMapId, onPick }: { clientId:
   }, [missing]); // eslint-disable-line react-hooks/exhaustive-deps -- onPick не повторяется на каждый рендер
 
   if (openId !== null && !(missing && openId === initialMapId)) return <PhoneMapLoader mapId={openId} onBack={() => open(null)} />;
-  if (failed) return <LoadFailed onRetry={() => void retry()} />;
+  if (failed) return <div className="mmd-phone"><LoadFailed onRetry={() => void retry()} /></div>;
   if (maps && maps.length === 0) return <p className="mmd-phone-note">Графических карт пока нет — их создают на компьютере или планшете.</p>;
   return (
     <div className="mmd-phone">
