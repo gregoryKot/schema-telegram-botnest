@@ -15,7 +15,7 @@ import { computeScores, type Phase, type YsqHistoryEntry } from './ysqScoring';
 
 // Ключи — в ysqStorageKeys.ts; ре-экспорт держит старые `from './useYsqTest'`.
 import { loadServerYsq, resumeYsq } from './ysqMirrorSync';
-import { pushYsqProgress, readYsqDraft } from './ysqUnsynced';
+import { fillFromDraft, pushYsqProgress, readYsqDraft } from './ysqUnsynced';
 import { YSQ_RESULT_KEY, YSQ_PROGRESS_KEY } from './ysqStorageKeys';
 export { YSQ_RESULT_KEY, YSQ_PROGRESS_KEY };
 import {
@@ -150,7 +150,7 @@ export function useYsqTest({ api, autoResume }: UseYsqTestOptions) {
 
   const handleStartFresh = () => {
     userStartedRef.current = true;
-    startedFreshRef.current = hasProgress;
+    startedFreshRef.current ||= hasProgress;
     clearYsqProgress();
     setAnswers(Array(QUESTIONS.length).fill(0));
     setPage(0);
@@ -162,7 +162,9 @@ export function useYsqTest({ api, autoResume }: UseYsqTestOptions) {
   // не «Начать тест», который затирал прогресс (QA 2026-10-26).
   const handleAnswer = (qIndex: number, value: number) => {
     userStartedRef.current = true; // ответ сервера уже не должен менять экран
-    const next = [...answers];
+    const next = startedFreshRef.current
+      ? [...answers]
+      : fillFromDraft(answers);
     next[qIndex] = value;
     setAnswers(next);
     setHasProgress(true);
@@ -178,7 +180,9 @@ export function useYsqTest({ api, autoResume }: UseYsqTestOptions) {
     if (advanceTimerRef.current) clearTimeout(advanceTimerRef.current);
     advanceTimerRef.current = setTimeout(() => {
       advanceTimerRef.current = null;
-      const newAnswers = answers.map((a, idx) => (idx === qIdx ? value : a));
+      const newAnswers = fillFromDraft(
+        answers.map((a, idx) => (idx === qIdx ? value : a)),
+      );
       if (page < TOTAL_PAGES - 1) {
         const next = page + 1;
         setPage(next);
@@ -217,8 +221,9 @@ export function useYsqTest({ api, autoResume }: UseYsqTestOptions) {
     if (page > 0) {
       const prev = page - 1;
       setPage(prev);
-      writeYsqProgress(answers, prev);
-      pushYsqProgress(api, answers, prev);
+      const filled = fillFromDraft(answers);
+      writeYsqProgress(filled, prev);
+      pushYsqProgress(api, filled, prev);
     } else {
       setPhase('intro');
     }

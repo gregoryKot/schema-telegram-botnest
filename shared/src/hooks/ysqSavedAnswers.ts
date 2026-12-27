@@ -12,6 +12,8 @@ export interface SavedAnswers {
   completedAt?: string;
   /** false — сервер этого ещё не видел; нет поля — запись старой версии. */
   synced?: boolean;
+  /** Когда дан последний незалитый ответ (мс). */
+  at?: number;
   /** Тест начат заново: прежние ответы с сервера не подмешивать. */
   fresh?: boolean;
 }

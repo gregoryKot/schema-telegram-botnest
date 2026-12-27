@@ -31,6 +31,7 @@ export function writeYsqProgress(
       answers,
       page,
       synced,
+      ...(synced ? {} : { at: Date.now() }),
       ...(isFresh ? { fresh: true } : {}),
     }),
   );

@@ -112,6 +112,62 @@ describe('ответы без связи переживают перезагру
     expect(stored(YSQ_PROGRESS_KEY)?.fresh).toBeUndefined();
   });
 
+  it('«Начать заново», закрыть без ответа, снова начать — прежние ответы не подмешиваются', async () => {
+    const server = makeYsqServer({
+      progress: { answers: filled(10, 6), page: 10 },
+    });
+    const view = await openTest(server);
+    server.state.online = false;
+    act(() => view.result.current.handleStartFresh());
+    act(() => view.result.current.handleBack());
+    act(() => view.result.current.handleStartFresh());
+    await answer(view, 0, 2, 1);
+    view.unmount();
+    server.state.online = true;
+    await mirrorServerYsq(server.api);
+    await settle();
+    expect(server.state.progress?.answers).toEqual(filled(2, 1));
+  });
+
+  it('тест уже открыт, а старт приложения дописал ответы другого устройства — следующий ответ их не затирает', async () => {
+    writeYsqProgress(filled(2, 1), 2);
+    const server = makeYsqServer({
+      progress: { answers: filled(5, 6), page: 5 },
+    });
+    const view = await openTest(server, true);
+    await mirrorServerYsq(server.api);
+    await settle();
+    await answer(view, 2, 3, 3);
+    expect(server.state.progress?.answers.slice(0, 6)).toEqual([
+      1, 1, 3, 6, 6, 0,
+    ]);
+  });
+
+  it('тест сдан на другом устройстве позже — черновик не воскресает', async () => {
+    writeYsqProgress(filled(20), 20);
+    const server = makeYsqServer({
+      result: {
+        answers: filled(QUESTIONS.length, 2),
+        completedAt: '2026-12-27T12:00:00.000Z',
+      },
+    });
+    await mirrorServerYsq(server.api);
+    await settle();
+    expect(stored(YSQ_PROGRESS_KEY)).toBeNull();
+    expect(server.state.progress).toBeNull();
+  });
+
+  it('часы устройства отстают: новый заход после известного итога остаётся', async () => {
+    const answers = filled(QUESTIONS.length, 2);
+    const completedAt = '2026-12-27T12:00:00.000Z';
+    writeYsqResult(completedAt, answers, true);
+    writeYsqProgress(filled(20), 20);
+    const server = makeYsqServer({ result: { answers, completedAt } });
+    await mirrorServerYsq(server.api);
+    await settle();
+    expect(count(server.state.progress?.answers)).toBe(20);
+  });
+
   it('ответы с другого устройства не теряются, свой ответ важнее', () => {
     const local = { answers: [...filled(2, 1)], page: 2 };
     const merged = mergeYsqDraft(local, { answers: filled(5, 6), page: 5 });
@@ -231,6 +287,18 @@ describe('итог, полученный без связи, переживает
     expect(view.result.current.phase).toBe('result');
     expect(server.state.attempts).toBe(0);
     expect(server.state.progress).toBeNull();
+  });
+
+  it('итог принят, а на другом устройстве начат новый заход с теми же первыми ответами — он цел', async () => {
+    const server = await finishedOffline();
+    server.state.result = {
+      answers: finished,
+      completedAt: '2026-12-27T10:00:01.000Z',
+    };
+    server.state.progress = { answers: filled(3, 5), page: 3 };
+    await mirrorServerYsq(server.api);
+    await settle();
+    expect(count(server.state.progress?.answers)).toBe(3);
   });
 
   it('новый заход, начатый без связи после итога, не стёрт отправкой итога', async () => {

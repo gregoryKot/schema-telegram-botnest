@@ -2,6 +2,7 @@
 // приложения и при открытии теста серверная копия их не затирает, а они досылаются.
 import { readLocalJson } from '../utils/localJson';
 import {
+  clearYsqProgress,
   markYsqProgressSynced,
   writeYsqProgress,
   writeYsqResult,
@@ -34,6 +35,13 @@ const sameAnswers = (a: unknown, b: unknown) =>
 export function readYsqDraft(): YsqDraft | null {
   const saved = readLocalJson(YSQ_PROGRESS_KEY, isSavedAnswers, null);
   return saved && { answers: saved.answers, page: saved.page ?? 0 };
+}
+
+/** Пустые ответы — из черновика на устройстве: пока тест открыт, старт
+ *  приложения мог дописать туда ответы с другого устройства. */
+export function fillFromDraft(answers: number[]): number[] {
+  const draft = readYsqDraft();
+  return draft ? answers.map((a, i) => a || draft.answers[i]) : answers;
 }
 
 /** Свой ответ важнее серверного; вопросы без своего ответа берутся с сервера
@@ -69,6 +77,18 @@ function pushDraftAgain(api: YsqSendApi): void {
   if (next) pushYsqProgress(api, next.answers, next.page);
 }
 
+/** Тест сдан на другом устройстве позже этих ответов: черновик не нужен. Итог,
+ *  уже известный устройству, не в счёт — черновик начат после него. */
+function isFinishedElsewhere(
+  draft: SavedAnswers,
+  known: SavedAnswers | null,
+  result: ServerCopy,
+): boolean {
+  if (!draft.at || !isSavedAnswers(result)) return false;
+  if (sameAnswers(known?.answers, result.answers)) return false;
+  return (Date.parse(result.completedAt ?? '') || 0) > draft.at;
+}
+
 function sendDraft(api: YsqSendApi, server: ServerCopy): YsqDraft | null {
   const local = readLocalJson(YSQ_PROGRESS_KEY, isSavedAnswers, null);
   if (!local || local.synced) return null;
@@ -93,9 +113,11 @@ function resultFate(local: SavedAnswers, server: ServerCopy): ResultFate {
   return serverAt < Date.parse(local.date ?? '') ? 'send' : 'outdated';
 }
 
-/** Прогресс на сервере — остаток того же прохождения, что и сданный итог. */
+/** Прогресс на сервере — остаток того же прохождения, что и сданный итог.
+ *  Меньше десяти совпавших ответов — это может быть новый заход. */
 const isLeftover = (progress: ServerCopy, result: SavedAnswers) =>
   isSavedAnswers(progress) &&
+  progress.answers.filter((a) => a > 0).length >= 10 &&
   progress.answers.every((a, i) => !a || a === result.answers[i]);
 
 /** Досылает незалитое. draft и result — показывать вместо серверных копий;
@@ -134,5 +156,12 @@ export function sendUnsyncedYsq(
     }
   }
   const { progress } = server;
+  const draft = readLocalJson(YSQ_PROGRESS_KEY, isSavedAnswers, null);
+  if (
+    draft &&
+    !draft.synced &&
+    isFinishedElsewhere(draft, local, server.result)
+  )
+    clearYsqProgress();
   return { draft: sendDraft(api, progress), result: null, progress };
 }
