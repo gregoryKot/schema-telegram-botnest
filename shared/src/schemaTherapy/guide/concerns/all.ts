@@ -17,7 +17,7 @@ import { buildNarcissismGuide } from './narcissism';
 import { buildOlderAdultsGuide } from './older_adults';
 import { buildOcdGuide } from './ocd';
 import { buildOtherPersonalityDisordersGuide } from './other_personality_disorders';
-import { buildRelationshipGuide } from './relationshipStevens';
+import { buildRelationshipGuide } from './relationship';
 import type { ConcernGuide, ConcernGuideBuilder } from './types';
 
 export type { ConcernGuide, ConcernGuideBuilder } from './types';
