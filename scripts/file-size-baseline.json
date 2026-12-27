@@ -177,7 +177,7 @@
   "scripts/check-public-scripts.mjs": 138,
   "scripts/check-query-plans.mjs": 277,
   "scripts/check-radius-scale-rules.mjs": 21,
-  "scripts/check-radius-scale.mjs": 129,
+  "scripts/check-radius-scale.mjs": 126,
   "scripts/check-raw-sql-live.mjs": 177,
   "scripts/check-recorded-fixtures.mjs": 190,
   "scripts/check-render-poison.mjs": 160,

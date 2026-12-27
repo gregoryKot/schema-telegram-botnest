@@ -89,7 +89,8 @@
 .tt-page .gr-list .gr-rows > .gr-row.gr-row--paper.tc-tile:has(.tc-alert) { background: color-mix(in srgb, var(--accent-red) 10%, var(--bg)); }
 /* Значки кабинета: фиолетовый с коралловым, чернила для контура. */
 :is(.tt-page, .tk-ov, .ct-page, .sidebar, .mobile-nav, .topbar) :is(.pp-art, .tc-letter) {
-  --c-moss: #5b3df5; --c-clay: #ff7a59; --c-slate: #3f3c4b; --c-amber: #8b73f7; --c-amber-strong: #8b73f7; --c-plum: #8b73f7; --text-sub: #3f3c4b;
+  --c-moss: var(--accent); --c-clay: var(--art-coral); --c-slate: var(--text-sub);
+  --c-amber: var(--accent-hot); --c-amber-strong: var(--accent); --c-plum: var(--accent-hot);
 }
 .pp-strokes-values > [data-rated="no"] { fill: color-mix(in srgb, currentColor 34%, var(--bg)); stroke: var(--strokes-edge); stroke-width: 2.5; }
 .scn-sign > .pp-art:first-child .pp-strokes-values > [data-rated="no"] { visibility: hidden; }
