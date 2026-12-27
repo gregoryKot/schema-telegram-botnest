@@ -39,7 +39,7 @@ describe('drawJourneyItemCard', () => {
     const texts = ctx.printed.map((p) => p.text);
     expect(texts).toEqual(
       expect.arrayContaining([
-        'МОЙ ПУТЬ',
+        'Мой путь',
         'Благодарность',
         'Привязанность',
         '3 мая',

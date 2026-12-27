@@ -8,7 +8,8 @@ import {
   type NeedsDayRow,
 } from './needsDayCard';
 import { canvasWithMockCtx, printedText } from './canvas.test-helpers';
-import { needDataInk, paperHex, DAY_DONE_HUE } from '../cardKit';
+import { needDataInk } from '../cardKit';
+import { TILE } from '../kit/paperFrame';
 
 afterEach(() => vi.restoreAllMocks());
 
@@ -39,7 +40,7 @@ describe('needsDayCardHeight', () => {
 });
 
 describe('drawNeedsDayCard', () => {
-  it('лист шалфея «Готово», индекс и подпись, числа и «—» у пропущенной', () => {
+  it('плитка «Готово», индекс и подпись, числа и «—» у пропущенной', () => {
     const { canvas, ctx } = canvasWithMockCtx();
     const fills: string[] = [];
     ctx.fill.mockImplementation(() => fills.push(ctx.fillStyle));
@@ -50,7 +51,7 @@ describe('drawNeedsDayCard', () => {
     expect(text).toContain('индекс');
     expect(text).toContain('Привязанность');
     expect(text).toContain('—');
-    expect(fills).toContain(paperHex(DAY_DONE_HUE));
+    expect(fills).toContain(TILE);
     // Столбики оценённых — цвет данных своей потребности; у пропущенной столбика нет.
     expect(fills).toContain(needDataInk('attachment'));
     expect(fills).toContain(needDataInk('limits'));

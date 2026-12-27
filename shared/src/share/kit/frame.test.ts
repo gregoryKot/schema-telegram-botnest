@@ -11,7 +11,7 @@ import {
   measureHeader,
 } from './header';
 import { CARD_PAD, SERIF } from './theme';
-import { SHEET, layerHex, paperHex, hueFromColor } from './paperFrame';
+import { SHEET, TILE, paperHex, hueFromColor } from './paperFrame';
 import { INK } from './ink';
 import { canvasWithMockCtx } from '../cards/canvas.test-helpers';
 
@@ -21,19 +21,15 @@ const texts = (ctx: ReturnType<typeof canvasWithMockCtx>['ctx']) =>
   ctx.printed.map((p) => p.text);
 
 describe('beginCard', () => {
-  it('страница, второй лист со сдвигом и лист бумаги оттенка — без единого градиента', () => {
+  it('белая страница и плитка на ней — без тени и градиентов', () => {
     const { canvas, ctx } = canvasWithMockCtx();
     const fills: string[] = [];
     ctx.fill.mockImplementation(() => fills.push(ctx.fillStyle));
     const c = beginCard(canvas, 300, { hue: 195 });
     expect(c.hue).toBe(195);
     expect(ctx.fillRect).toHaveBeenCalledWith(0, 0, c.W, 300);
-    expect(fills).toEqual([layerHex(195), paperHex(195)]);
-    expect(ctx.roundRect.mock.calls[0].slice(0, 2)).toEqual([
-      SHEET.x + SHEET.dx,
-      SHEET.y + SHEET.dy,
-    ]);
-    expect(ctx.roundRect.mock.calls[1].slice(0, 2)).toEqual([SHEET.x, SHEET.y]);
+    expect(fills).toEqual([TILE]);
+    expect(ctx.roundRect.mock.calls[0].slice(0, 2)).toEqual([SHEET.x, SHEET.y]);
     expect(ctx.createLinearGradient).not.toHaveBeenCalled();
     expect(ctx.createRadialGradient).not.toHaveBeenCalled();
   });
@@ -58,7 +54,7 @@ describe('header', () => {
     });
     const title = ctx.printed.find((p) => p.text === 'Мой день')!;
     expect(title.font).toContain(SERIF);
-    expect(ctx.printed.find((p) => p.text === 'ТРЕКЕР')).toBeDefined();
+    expect(ctx.printed.find((p) => p.text === 'Трекер')).toBeDefined();
     expect(y).toBe(headerHeight(1, 1));
     expect(
       measureHeader(canvas, { title: 'Мой день', subtitle: '12 ноя' }),
@@ -111,24 +107,24 @@ describe('footer', () => {
   });
 });
 
-describe('paperSlip — бумажка с тенью-вырезкой', () => {
-  it('второй лист тоном глубже со сдвигом, сверху бумага своего оттенка', () => {
+describe('paperSlip — плашка на плитке', () => {
+  it('цвет своего оттенка, один слой', () => {
     const { canvas, ctx } = canvasWithMockCtx();
     const c = beginCard(canvas, 300, { hue: 240 });
     const fills: string[] = [];
     ctx.fill.mockImplementation(() => fills.push(ctx.fillStyle));
     paperSlip(c, 40, 40, 60, 40, 70);
-    expect(fills).toEqual([layerHex(70), paperHex(70)]);
+    expect(fills).toEqual([paperHex(70)]);
   });
 
-  it('оттенок самого листа — светлая бумажка (иначе сливается); без тени — один слой', () => {
+  it('оттенок самой карточки — белая плашка; свой fill сильнее', () => {
     const { canvas, ctx } = canvasWithMockCtx();
     const c = beginCard(canvas, 300, { hue: 240 });
     const fills: string[] = [];
     ctx.fill.mockImplementation(() => fills.push(ctx.fillStyle));
     paperSlip(c, 40, 40, 60, 40, 240);
-    paperSlip(c, 40, 40, 60, 40, 70, { fill: c.sunk, shadow: false });
-    expect(fills).toEqual([layerHex(240), INK.surface, c.sunk]);
+    paperSlip(c, 40, 40, 60, 40, 70, { fill: c.sunk });
+    expect(fills).toEqual([INK.surface, c.sunk]);
   });
 
   it('шапка: короткий предлог уходит со своим словом; pre — рисуются строки замера', () => {

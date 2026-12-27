@@ -28,10 +28,10 @@ describe('drawStatTiles', () => {
         100,
       ),
     ).toBe(100 + STAT_TILE_H);
-    expect(ctx.printed.map((p) => p.text)).toEqual(['ЗАПИСЕЙ', '7', 'записей']);
+    expect(ctx.printed.map((p) => p.text)).toEqual(['Записей', '7', 'записей']);
     ctx.printed.length = 0;
     drawStatTiles(c, [{ label: 'Серия', value: '12' }], 0);
-    expect(ctx.printed.map((p) => p.text)).toEqual(['СЕРИЯ', '12']);
+    expect(ctx.printed.map((p) => p.text)).toEqual(['Серия', '12']);
   });
 
   it('несколько плиток делят ширину поровну; пустой список не падает', () => {
