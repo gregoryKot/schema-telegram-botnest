@@ -1,6 +1,5 @@
 import type { UserTask } from '../../api';
 import { Sheets } from '../../components/art/PaperArt';
-import { ClampText } from '../../components/ClampText';
 import { Skeleton } from '../../components/Skeleton';
 import { GlyphCheck } from '../../components/exercises/ExGlyphs';
 import { hueStyle } from '../../lib/tone';
@@ -31,11 +30,12 @@ export function TaskCard({ task, more, busy, done, failed, onStart, onAll }: Pro
   const tr = useTr();
   const meta = todayTaskMeta(task, todayStr());
   const self = taskRoute(task).kind === 'self';
+  const title = taskTitleText(task, tr); // длиннее 90 — кегль меньше: задание видно целиком
   return (
     <section className="tk-card pp-paper" style={PAPER} aria-label="Задание от терапевта">
       <span className="tk-label">Задание от терапевта</span>
       <Sheets />
-      <ClampText key={task.id} as="h2" className="tk-title">{glueSpaces(taskTitleText(task, tr))}</ClampText>
+      <h2 className={title.length > 90 ? 'tk-title tk-title--long' : 'tk-title'}>{glueSpaces(title)}</h2>
       {meta && <p className="tk-meta">{meta}</p>}
       {failed && <TaskSaveError />}
       {done

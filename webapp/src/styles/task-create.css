@@ -12,14 +12,15 @@
   color: var(--text); font-family: var(--sans); text-align: left; cursor: pointer;
   transition: background .12s, box-shadow .12s, transform .12s;
 }
-@media (hover: hover) and (pointer: fine) { .sk-tpl:hover { background: oklch(0.895 0.04 var(--h)); } }
-.sk-tpl.is-selected { background: oklch(0.87 0.05 var(--h)); box-shadow: 0 0 0 1px var(--accent); transform: translate(-2px, -2px); }
+@media (hover: hover) and (pointer: fine) { .sk-tpl:hover { background: var(--paper-sunk); } }
+.sk-sheet .pp-paper:is(.sk-create-head, .sk-tpl) { --strokes-edge: var(--paper-tint); background: var(--paper-tint); box-shadow: none; }
+.sk-sheet .pp-paper.sk-tpl.is-selected { --strokes-edge: var(--accent-soft); background: var(--accent-soft); box-shadow: 0 0 0 2px var(--accent); }
 .sk-tpl:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 .sk-tpl-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; align-self: stretch; margin-bottom: 6px; }
 .sk-tpl-sign .pp-art--row { width: 60px; height: 32px; }
 .sk-tpl-stamp {
   display: inline-flex; align-items: center; justify-content: center; flex: none;
-  width: 26px; height: 26px; border-radius: 50%; background: var(--text); color: var(--surface);
+  width: 26px; height: 26px; border-radius: 50%; background: var(--accent); color: var(--on-accent);
 }
 .sk-tpl-label { font-size: 0.9375rem; font-weight: 700; line-height: 1.3; overflow-wrap: anywhere; }
 .sk-tpl-sub { font-size: 0.8125rem; line-height: 1.4; color: var(--text-sub); }

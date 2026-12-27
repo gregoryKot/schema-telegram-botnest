@@ -126,7 +126,7 @@ describe('drawJourneyResultCard', () => {
       ['Ситуация', false],
       ['', false],
     ]);
-    expect(printedText(ctx)).toContain('ЗДОРОВЫЙ ВЗГЛЯД');
+    expect(printedText(ctx)).toContain('Здоровый взгляд');
     expect(printedText(ctx)).not.toMatch(/\p{Extended_Pictographic}/u);
   });
 });

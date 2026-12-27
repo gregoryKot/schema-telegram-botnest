@@ -54,8 +54,8 @@ self.addEventListener('push', function (event) {
   var data = readPayload(event);
   var title = typeof data.title === 'string' && data.title ? data.title : FALLBACK_TITLE;
   var options = {
-    icon: '/icon-192.png',
-    badge: '/favicon-96.png',
+    icon: '/icon-192.png?v=2',
+    badge: '/favicon-96.png?v=2',
     data: { url: typeof data.url === 'string' ? data.url : FALLBACK_PATH },
     silent: data.silent === true,
   };

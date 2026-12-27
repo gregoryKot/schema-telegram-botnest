@@ -71,7 +71,7 @@ export function SchemaDetailSheet({ schemaId, onClose }: Props) {
       <SsHead look={look} eyebrow={domainEntry.domain} title={schema.name} lede={lede} />
 
       {beliefs.length > 0 && (
-        <div className="ds-card ss-card-stack ss-beliefs" style={{ '--h': look.hue } as CSSProperties}>
+        <div className="ds-card ds-card--tile ss-card-stack ss-beliefs" style={{ '--h': look.hue } as CSSProperties}>
           <div className="ds-label">Типичные убеждения</div>
           <div>
             {beliefs.map((b, i) => (
@@ -89,7 +89,7 @@ export function SchemaDetailSheet({ schemaId, onClose }: Props) {
           Познакомиться →
         </button>
         <div className="ss-detail-row">
-          <SignChip label={isAdded ? 'В моих схемах' : '+ В мои схемы'} on={isAdded} onToggle={toggleSchema} hue={look.hue} />
+          <SignChip label={isAdded ? 'В моих схемах' : '+ В мои схемы'} on={isAdded} onToggle={toggleSchema} hue={look.hue} className="ss-detail-mine" />
           <ShareLink onClick={() => setShowShare(true)} />
         </div>
         <SelectionSaveNote failed={save.failed} blocked={save.blocked} sign={look.sign} onRetry={save.retry} />

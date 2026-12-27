@@ -12,9 +12,19 @@ import { PAPER, NEED_DATA_PAPER } from '../components/art/paper';
 import { CANVAS_SIGNS, CANVAS_SIGN_KEYS, type SignPrim } from '../../../shared/src/share/kit/signs';
 import { NEED_DATA_VARS, PAPER_VARS } from '../../../shared/src/share/kit/ink';
 import { countedDrawing } from '../../../shared/src/share/kit/countedSigns';
+import { needSignFills } from '../../../shared/src/share/kit/needPaint';
 
 const NAME_BY_PAPER = new Map<string, string>(Object.entries(PAPER).map(([k, v]) => [v, k]));
 NAME_BY_PAPER.set('var(--surface)', 'surface');
+
+// Знаки потребностей на canvas красятся значениями (needPaint), на сайте — --need-N и его смесью с белым.
+const NEED_IDS = ['attachment', 'autonomy', 'expression', 'play', 'limits'];
+NEED_IDS.forEach((id, i) => {
+  const [a, b] = needSignFills(`need_${id}`)!;
+  const [main, soft] = id === 'autonomy' ? [b, a] : [a, b];
+  NAME_BY_PAPER.set(`var(--need-${i + 1})`, main!);
+  NAME_BY_PAPER.set(`color-mix(in oklch, var(--need-${i + 1}) 45%, white)`, soft!);
+});
 
 const num = (el: Element, a: string) => Number(el.getAttribute(a));
 const paint = (v: string | null) => (v == null || v === 'none' ? undefined : NAME_BY_PAPER.get(v) ?? `?${v}`);
@@ -66,7 +76,14 @@ describe('знаки canvas = SVG-мотивы сайта', () => {
     const kit = CANVAS_SIGNS[key];
     expect(svg.view).toEqual([...kit.view]);
     const strip = (o: Record<string, unknown>) => Object.fromEntries(Object.entries(o).filter(([, v]) => v !== undefined));
-    expect(svg.prims.map(strip)).toEqual(kit.prims.map((p) => strip(kitPrim(p))));
+    const fills = key.startsWith('need_') ? needSignFills(key) : undefined;
+    const painted = kit.prims.map((p, i) => {
+      const out = strip(kitPrim(p));
+      if (fills && out.fill) out.fill = fills[i];
+      if (fills && out.stroke) out.stroke = fills[i];
+      return out;
+    });
+    expect(svg.prims.map(strip)).toEqual(painted);
   });
 
   it.each([['strokes', 2], ['strokes', 3], ['strokes', 4], ['strokes', 7], ['sheets', 2], ['sheets', 4], ['pebbles', 0], ['pebbles', 1]] as const)(

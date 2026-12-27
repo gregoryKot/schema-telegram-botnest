@@ -281,12 +281,14 @@
 .mm2-kinds-note { max-width: 640px; margin: 6px 0 0; text-align: left; color: var(--text-faint); }
 .mm2-kind-menu .mm2-kinds-note { padding: 8px 12px 4px; text-align: left; }
 .mm2-center { display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100%; gap: 12px; color: var(--text-sub); text-align: center; }
-/* Типы первой карты — строки на линии со знаком на бумаге типа (MapKindButton cards, К31), колонкой до 640 по центру. */
-.mm2-kinds { display: flex; flex-direction: column; width: 100%; max-width: 720px; margin-top: 8px; border-top: 1px solid var(--paper-sunk); text-align: left; }
-.ds-list-row.mm2-kind-row { min-height: 64px; padding-block: 10px; cursor: pointer; }
+/* Пустые карты — серая плитка, типы внутри белыми строками (MapKindButton cards). */
+.mm2-kinds-tile { display: flex; flex: none; flex-direction: column; gap: 12px; box-sizing: border-box; width: 100%; max-width: 720px; padding: 24px; border-radius: var(--r-24); background: var(--paper-tint); }
+.mm2-kinds { display: flex; flex-direction: column; gap: 4px; width: 100%; text-align: left; }
+.ds-list-row.mm2-kind-row { min-height: 64px; padding: 10px 16px; border: 0; border-radius: var(--r-16); background: var(--surface); cursor: pointer; }
 .mm2-kind-row .mm2-kind-name { font: 400 var(--fs-body)/1.25 var(--serif); }
 .mm2-kind-row .mm2-kind-hint { font-size: var(--fs-small); line-height: 1.4; }
-.pp-row-art.mm2-kind-sign { height: 36px; border-radius: var(--r-10); background: oklch(0.915 0.03 var(--h)); }
+.pp-row-art.mm2-kind-sign { height: 36px; border-radius: var(--r-10); background: var(--accent-soft); }
+:is(.mm2-fill, .mm2-kind-menu) .pp-art { --c-moss: var(--accent); --c-clay: var(--art-coral); --c-slate: var(--text-sub); --c-amber: var(--accent-hot); --c-plum: var(--accent-hot); --c-teal: var(--accent-hot); }
 .mm2-kind-row:disabled { cursor: default; }
 .mm2-kind-row:disabled > * { opacity: .5; }
 .mm2-kinds .mm2-kinds-note { max-width: none; margin-top: 12px; text-align: left; }

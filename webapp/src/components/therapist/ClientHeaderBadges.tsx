@@ -7,7 +7,7 @@ export function ClientHeaderBadges({ client }: { client: TherapyClientSummary })
   if (!isVirtualClient(client)) return null;
   return (
     <div className="tk-badges">
-      <span className="tk-offline"><BrandMark size={20} simple bare />офлайн</span>
+      <span className="tk-offline"><BrandMark size={20} bare />офлайн</span>
     </div>
   );
 }

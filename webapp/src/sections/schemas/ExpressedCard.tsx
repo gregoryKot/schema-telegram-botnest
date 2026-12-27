@@ -30,7 +30,7 @@ interface Props {
   onOpenSchema: (id: string) => void;
 }
 
-/** Карточка «Выраженные схемы»: бары цвета домена по результатам YSQ — плотный список данных на белом
+/** Карточка «Выраженные схемы»: полоски акцентом (цвет домена — только у знака) по результатам YSQ — плотный список данных на белом
  *  листе (принцип 6: белая карточка остаётся у плотных списков), у строки — знак домена. Рисуется только с
  *  данными или пока грузится (patternsHero.topPair): пустой карточки нет. */
 export function ExpressedCard({ loading, ysqSchemaIds, ysqScores, completedAt, onOpenSchema }: Props) {
@@ -38,7 +38,7 @@ export function ExpressedCard({ loading, ysqSchemaIds, ysqScores, completedAt, o
   const items = rankExpressed(SCHEMA_DOMAINS, ysqSchemaIds, ysqScores);
   const starts = runStarts(items.map(it => domainOf(it.id)));
   return (
-    <div className="ds-card cs-expressed">
+    <div className="ds-card ds-card--tile cs-expressed">
       <div className="ds-head-row">
         <h3 className="ds-h3">{tr('Твои выраженные схемы', 'Ваши выраженные схемы')}</h3>
         {completedAt && <span className="ds-sub">тест от {fmtDate(momentDayKey(completedAt))}</span>}
@@ -47,8 +47,8 @@ export function ExpressedCard({ loading, ysqSchemaIds, ysqScores, completedAt, o
         {loading ? [0, 1, 2, 3].map(i => <Skeleton key={i} height={22} />) : items.map((it, i) => (
           <button key={it.id} className="cs-bar-row" style={hueStyle(it.hue)} onClick={() => onOpenSchema(it.id)}>
             <span className="cs-bar-name"><DomainSign id={it.id} start={starts[i]} />{it.name}</span>
-            <span className="cs-bar-track"><span className="cs-bar-fill tone-fill" style={{ width: `${it.barPct}%` }} /></span>
-            <span className="cs-bar-val tone-ink">{it.valueLabel}</span>
+            <span className="cs-bar-track"><span className="cs-bar-fill" style={{ width: `${it.barPct}%` }} /></span>
+            <span className="cs-bar-val">{it.valueLabel}</span>
           </button>
         ))}
       </div>

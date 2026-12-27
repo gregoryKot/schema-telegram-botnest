@@ -42,10 +42,10 @@
 .cmd-empty { padding: 18px 16px 8px; }
 /* Приглушённая строка под последним из показанных клиентов — в колонке подписей, не выбирается. */
 .cmd-after { margin: 0; padding: 2px 12px 6px 64px; }
-/* Примеры запросов — подчёркнутый текст с переносом (разделитель — зазор, не «·»), без капсул; каждый — цель под палец (44px). */
-.cmd-examples { display: flex; flex-wrap: wrap; align-items: center; column-gap: 14px; padding: 4px 16px 6px; }
-.cmd-example { min-height: 44px; padding: 0 2px; border: 0; background: none; font: inherit; font-size: 0.875rem; color: var(--text); text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 3px; cursor: pointer; }
-@media (hover: hover) and (pointer: fine) { .cmd-example:hover { text-decoration-color: currentColor; } }
+/* Примеры запросов — серые пилюли 36 с переносом; прозрачные поля добирают цель под палец до 44px. */
+.cmd-examples { display: flex; flex-wrap: wrap; align-items: center; column-gap: 8px; padding: 4px 16px 6px; }
+.cmd-example { min-height: 44px; padding: 0 14px; border: solid transparent; border-width: 4px 0; border-radius: var(--r-24); background: var(--paper-tint) padding-box; font: inherit; font-size: 0.875rem; font-weight: 500; color: var(--text); cursor: pointer; }
+@media (hover: hover) and (pointer: fine) { .cmd-example:hover { background-color: var(--paper-sunk); } }
 
 /* Телефон: панель во весь видимый экран от верха — поле не прыгает с числом результатов, список
    занимает остаток. Высота и сдвиг — видимая область над клавиатурой (--cmd-vvh, --cmd-vvt ставит

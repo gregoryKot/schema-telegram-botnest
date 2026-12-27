@@ -27,7 +27,7 @@ export function WhySheet({ onClose }: Props) {
       <div className="cw-inner">
         <header className="cw-why-head">
           <div className="ds-eyebrow">Зачем это всё</div>
-          <span className="pp-paper cw-why-mark" aria-hidden="true"><BrandMark size={64} /></span>
+          <span className="cw-why-mark" aria-hidden="true"><BrandMark size={64} /></span>
           <h1 className="ds-h1">Три вещи, которые здесь можно делать</h1>
           <p className="cw-lead">{glue('Всё строится на схема-терапии: у человека есть пять базовых потребностей — привязанность, '
             + 'автономия, выражение чувств, спонтанность, границы. Когда их долго не хватает, включаются старые паттерны. '

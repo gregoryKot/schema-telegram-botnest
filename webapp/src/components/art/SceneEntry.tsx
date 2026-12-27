@@ -1,12 +1,9 @@
 // Сцена входа (docs/design/PAPER_2026-11.md, `SceneEntry`, партия b26): лист персика, на земле
-// знак продукта крупно — плитка с дугой-ладонями и кругом, та же геометрия, что у BrandMark и
-// favicon (shared/src/share/kit/brandMark.ts), — слева полоски-потребности стоят на земле, над
+// знак продукта крупно — плитка с дугой-ладонями и кругом, это сам BrandMark, — слева полоски-потребности стоят на земле, над
 // ними лента волной от знака вниз к полоскам, справа легли камешки. Вход под заботу Здорового Взрослого, где замечают
 // потребности, моменты и мысли. Каркас и тень — sceneKit (сплошной сдвинутый слой, без filter).
 // Едет отдельным чанком (LoginShell, React.lazy): место под сцену держит рамка `.al-scene`.
-import {
-  ARC, ARC_D, CORE, MARK_VIEW, STRIPE_D, TILE_RX, fitTransform, markFit,
-} from '../../../../shared/src/share/kit/brandMark';
+import { BrandMark } from './BrandMark';
 import { INK } from './scenePaper';
 import { Lift, SceneSvg } from './sceneKit';
 
@@ -29,15 +26,9 @@ const PEBBLES = [
 ] as const;
 
 function MarkTile() {
-  const k = TILE.s / MARK_VIEW;
   return (
-    <g transform={`translate(${TILE.x} ${TILE.y}) scale(${k})`} data-brand-mark="scene">
-      <rect width={MARK_VIEW} height={MARK_VIEW} rx={TILE_RX} fill="var(--bg)" />
-      <path d={STRIPE_D} fill={INK.sage} />
-      <g transform={fitTransform(markFit(false))}>
-        <path d={ARC_D} fill="none" stroke={INK.moss} strokeWidth={ARC.width} strokeLinecap="round" />
-        <circle cx={CORE.cx} cy={CORE.cy} r={CORE.r} fill={INK.clay} />
-      </g>
+    <g transform={`translate(${TILE.x} ${TILE.y})`} data-brand-mark="scene">
+      <BrandMark size={TILE.s} />
     </g>
   );
 }

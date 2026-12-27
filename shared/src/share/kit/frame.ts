@@ -11,11 +11,11 @@ import {
 } from './theme';
 import { drawBrandMark } from './brandMark';
 import { INK, inkAlpha, inkOf } from './ink';
+import { needSignFills } from './needPaint';
 import {
   SHEET,
   hueFromColor,
   hueInkHex,
-  layerHex,
   paintSheet,
   paperHex,
   sunkHex,
@@ -63,7 +63,7 @@ export function beginCard(
   const ctx = canvas.getContext('2d')!;
   ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
   const hue = opts.hue ?? hueFromColor(opts.accent);
-  paintSheet(ctx, W, H, hue);
+  paintSheet(ctx, W, H);
   return {
     ctx,
     W,
@@ -76,7 +76,7 @@ export function beginCard(
   };
 }
 
-/** Светлая плашка на листе (плитка, цитата): бумага светлее, без рамки и тени. */
+/** Белая плашка на плитке карточки (цифры, цитата): без рамки и тени. */
 export function panel(
   c: Card,
   x: number,
@@ -85,7 +85,7 @@ export function panel(
   h: number,
   radius = 14,
 ) {
-  c.ctx.fillStyle = 'rgba(255, 253, 249, 0.62)';
+  c.ctx.fillStyle = INK.surface;
   c.ctx.beginPath();
   c.ctx.roundRect(x, y, w, h, radius);
   c.ctx.fill();
@@ -102,7 +102,7 @@ export function sign(
 ): number {
   const k = canvasSign(key);
   if (!k) return 0;
-  drawSign(c.ctx, k, x, y, w, paint);
+  drawSign(c.ctx, k, x, y, w, paint ?? { fills: needSignFills(k) });
   return signHeight(k, w);
 }
 
@@ -113,11 +113,8 @@ export const hueGap = (a: number, b: number) => {
 };
 
 /**
- * Бумажка оттенка hue на листе — плитка значка, подложка знака строки, билет: бумага с
- * тенью-вырезкой (второй лист тоном глубже, сдвинут вправо-вниз), как .pp-paper сайта.
- * fill — своя бумага вместо бумаги оттенка (светлый билет); shadow: false — тихая бумага без
- * второго листа (неполученный значок). Бумажка оттенка самого листа (ближе 25°) иначе сливалась
- * бы с ним — она светлая (--surface) на втором листе своего оттенка.
+ * Плашка оттенка hue на плитке — значок, знак строки, билет. fill — свой цвет вместо оттенка.
+ * Оттенок самой карточки (ближе 25°) — белая плашка.
  */
 export function paperSlip(
   c: Card,
@@ -126,21 +123,13 @@ export function paperSlip(
   w: number,
   h: number,
   hue: number,
-  o: { r?: number; fill?: string; shadow?: boolean } = {},
+  o: { r?: number; fill?: string } = {},
 ) {
   const { ctx } = c;
-  const r = o.r ?? 12;
-  const d = Math.max(3, Math.round(Math.min(w, h) * 0.06));
-  if (o.shadow !== false) {
-    ctx.fillStyle = layerHex(hue);
-    ctx.beginPath();
-    ctx.roundRect(x + d, y + d, w, h, r);
-    ctx.fill();
-  }
   ctx.fillStyle =
     o.fill ?? (hueGap(hue, c.hue) < 25 ? INK.surface : paperHex(hue));
   ctx.beginPath();
-  ctx.roundRect(x, y, w, h, r);
+  ctx.roundRect(x, y, w, h, o.r ?? 12);
   ctx.fill();
 }
 
@@ -161,12 +150,10 @@ export function sectionLabel(
   color?: string,
 ): number {
   const { ctx } = c;
-  ctx.font = cardFont(10.5, 'bold');
+  ctx.font = cardFont(13, 'bold');
   ctx.fillStyle = color ? inkOf(color) : INK.sub;
   ctx.textAlign = 'left';
-  tracking(ctx, 0.9);
-  ctx.fillText(text.toUpperCase(), CARD_PAD, y);
-  tracking(ctx, 0);
+  ctx.fillText(text, CARD_PAD, y);
   return y + 18;
 }
 
@@ -182,14 +169,14 @@ export interface FooterOpts {
 /** Подвал: знак продукта и @SchemeHappens слева, подпись карточки справа. */
 export function footer(c: Card, label: string, o: FooterOpts = {}) {
   const { ctx } = c;
-  const y = c.H - SHEET.y - SHEET.dy - 26;
+  const y = c.H - SHEET.y - 26;
   ctx.textAlign = 'left';
   if (o.brand) {
     ctx.font = cardFont(12);
     ctx.fillStyle = INK.sub;
     ctx.fillText(o.brand, CARD_PAD, y);
   } else {
-    drawBrandMark(ctx, CARD_PAD, y - 16, 22, true);
+    drawBrandMark(ctx, CARD_PAD, y - 16, 22);
     ctx.font = cardFont(12, 'bold');
     ctx.fillStyle = INK.sub;
     ctx.fillText(BRAND, CARD_PAD + 30, y);

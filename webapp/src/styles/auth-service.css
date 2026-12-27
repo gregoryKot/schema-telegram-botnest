@@ -1,6 +1,5 @@
 /* Служебные страницы входа вне AppShell (редизайн 2026-11, b26). Префикс as-. Рабочая форма
-   (сверка входа /auth/confirm) — ServicePage: белый лист по центру с тенью-слоем
-   тоном бумаги экрана (--h), шапка со знаком продукта, у сверки — полоса бумаги со знаком. Исходы
+   (сверка входа /auth/confirm) — ServicePage: серая плитка по центру, шапка со знаком продукта, у сверки — полоса бумаги со знаком. Исходы
    (готово, отказ, устарело, сбой) — PaperOutcome (paper-app.css). Корень сам красит экран
    (light-lock) и занимает всю ширину #root (flex-ряд, pageRoots.test.ts). */
 .as-root {
@@ -13,8 +12,7 @@
    и снизу остаются (ревью b26: верх прилипал к y=0, тень снизу срезалась). */
 .as-root > .as-card { margin-block: auto; }
 .as-card {
-  width: 100%; max-width: 460px; min-width: 0; overflow: hidden; border-radius: var(--r-16); background: var(--surface);
-  box-shadow: 12px 13px 0 oklch(var(--pa-layer-lc) var(--h));
+  width: 100%; max-width: 460px; min-width: 0; overflow: hidden; border-radius: var(--r-28); background: var(--paper-tint);
 }
 .as-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 22px 30px 0; }
 .as-head--paper { border-radius: 0; padding: 14px 24px 14px 30px; min-height: 104px; box-sizing: border-box; }
@@ -42,16 +40,15 @@
 .as-quiet-links .ds-link.pa-quiet { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; padding: 0 8px; }
 
 /* Загрузка страницы-посредника (ServiceLoading): силуэт листа исхода — полоса и строки. */
-.as-card--skel { box-shadow: 12px 13px 0 var(--paper-sunk); }
 .as-skel-band { height: 176px; background: var(--paper-sunk); }
 
 @media (max-width: 767px), (pointer: coarse) and (max-height: 500px) {
   .as-root { padding: calc(16px + var(--safe-top)) 16px calc(24px + var(--safe-bottom)); }
-  .as-card { border-radius: var(--r-16); box-shadow: 7px 8px 0 oklch(var(--pa-layer-lc) var(--h)); }
-  .as-card--skel { box-shadow: 7px 8px 0 var(--paper-sunk); }
+  .as-card { border-radius: var(--r-24); }
   .as-skel-band { height: 148px; }
   .as-head { padding: 18px 20px 0; }
   .as-head--paper { padding: 10px 16px 10px 20px; min-height: 88px; }
   .as-head-sign { width: 72px; }
   .as-main { padding: 20px 20px 24px; }
 }
+body .as-card .pp-paper { background: var(--accent-soft); box-shadow: none; }
