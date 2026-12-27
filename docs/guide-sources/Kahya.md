@@ -32,18 +32,18 @@
 
 ## Порядок пачек
 
-Одна пачка — один PR. Строки пачки ищутся в карте по «пачка N». Общие файлы дописываются по порядку номеров, каждая пачка — своими абзацами: `concerns/neurodivergence*.ts` — пачки 1 → 2 → 3 → 4 → 5 → 6 → 7 → 9; `practiceTherapistCulture.ts` — пачка 7; `concerns/adolescentsSessions.ts` и `parent_work` — пачка 8 после пачки 10 карты «Дети» (она создаёт `parent_work`); `concerns/ptsd*.ts` — пачка 9 (досбор).
+Одна пачка — один PR. Строки пачки ищутся в карте по «пачка N». Общие файлы дописываются по порядку номеров, каждая пачка — своими абзацами: `concerns/neurodivergence*.ts` — пачки 1 → 2 → 3 → 4 → 5 → 6 → 7 → 9; `practiceTherapistCulture.ts` — пачка 7; `concerns/adolescents.ts` и `parent_work` — пачка 8 после пачки 10 карты «Дети» (она создаёт `parent_work`); `concerns/ptsd*.ts` — пачка 9 (досбор).
 
 | Пачка | Что (главы) | Строк | Куда в справочнике |
 |---|---|---|---|
 | 1 ✅ #1752 | Запрос: ядро — модель нейроразнообразия, черты, стресс нейроменьшинства, привязанность и школа, сопутствующее (разд. 1, гл. 1, 2, 4, разд. 2) | 37 | новая статья `neurodivergence` (`concerns/neurodivergence.ts`): `essence`, `origins`, `comorbidity`, `psychoeducation`, `differential`; полка «Кахья»; каталог `written`; `docs/guide-sources/README.md` |
-| 2 ✅ #1833 | Модель режимов и отношения: STAND Attuned шаги 1–5, выводы (гл. 11, 13) | 21 | `concerns/neurodivergenceModes.ts`: `modeModel`, `relationship`, `stuck` |
-| 3 ✅ #1833 | Адаптации сессии и техник: сенсорика, мельтдаун, афантазия, исполнительные функции, шаги 6–7, кейс Майи (гл. 2, 5, 11) | 31 | `concerns/neurodivergenceSessions.ts`: `inSession`, `formats`, `crisis`, `course`; новая заметка `neuro_session_adaptations` (`practiceNeuro.ts`); абзацы в `techniques/imageryRescripting*.ts`, `modes/detachedProtector*.ts` |
+| 2 ✅ #1833 | Модель режимов и отношения: STAND Attuned шаги 1–5, выводы (гл. 11, 13) | 21 | `concerns/neurodivergence.ts`: `modeModel`, `relationship`, `stuck` |
+| 3 ✅ #1833 | Адаптации сессии и техник: сенсорика, мельтдаун, афантазия, исполнительные функции, шаги 6–7, кейс Майи (гл. 2, 5, 11) | 31 | `concerns/neurodivergence.ts`: `inSession`, `formats`, `crisis`, `course`; новая заметка `neuro_session_adaptations` (`practiceNeuro.ts`); абзацы в `techniques/imageryRescripting*.ts`, `modes/detachedProtector*.ts` |
 | 4 ✅ #1836 | Ограничения при сверхкомпенсации у аутичных клиентов, аффирмативный ≠ согласный, кейс Трэвиса (гл. 6) | 29 | новая заметка `affirming_limit_setting` (`practiceNeuroLimits.ts`); `neurodivergence` → `differential`; дополнение `concerns/narcissism*.ts` → `differential` |
 | 5 ✅ #1836 | PDA и низкотребовательная рамка (гл. 12) | 18 | новая заметка `demand_avoidance_stance` (`practiceNeuroPda.ts`); оговорка в `practiceModelRoediger.ts` |
 | 6 ✅ #1838 | СДВГ: схемы, чувствительность к отвержению, позитивные схемы, «внутренний дом», стулья (гл. 4, 9) | 29 | заметки `rejection_sensitivity`, `positive_schemas` (`practiceNeuroAdhd.ts`); новая техника `inner_home_resourcing` (`techniques/innerHomeResourcing.ts`); абзацы в `modes/childAngry.ts`, `undisciplinedChild.ts`, `healthyMore.ts`, `schemas/limitsMore.ts` |
 | 7 ✅ #1838 | Культура, раса, интерсекциональность: CPR, броукинг, разрыв и ремонт, четыре вида работы со стульями при угнетении (гл. 4, 7, 8) | 38 | новая заметка `broaching_difference` (`practiceTherapistCultureNeuro.ts`); дополнение `practiceTherapistCulture.ts`; `neurodivergence` → `origins`, `relationship` |
-| 8 ✅ #1836 | Родители аутичных подростков: три препятствия, знания, навыки, реакции родителей, кейс Эммы (гл. 10) | 17 | дополнение `concerns/adolescentsSessions.ts`, `parent_work` (после пачки 10 карты «Дети»); `neurodivergence` → `formats` |
+| 8 ✅ #1836 | Родители аутичных подростков: три препятствия, знания, навыки, реакции родителей, кейс Эммы (гл. 10) | 17 | дополнение `concerns/adolescents.ts`, `parent_work` (после пачки 10 карты «Дети»); `neurodivergence` → `formats` |
 | 9 ✅ #1837 | Запрос: досбор `ptsd` — травма у нейроотличных, двойная обработка, поливагальная метафора, ось ГГН, сексуальное насилие (гл. 3, 4) | 14 | `concerns/ptsd*.ts` → `essence`, `modeModel`, `crisis`; `neurodivergence` → `crisis`, `comorbidity` |
 
 ## Карта
