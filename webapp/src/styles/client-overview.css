@@ -96,9 +96,9 @@ button.ov-now { display: block; width: 100%; min-height: 44px; padding: 0; backg
   .ov-req { max-width: 44ch; }
   .ov-memo-line { max-width: 100%; }
   .ov-modes { flex-wrap: wrap; gap: 8px 24px; align-content: flex-start; }
-  .ov-modes li { width: auto; }
-  .ov-mode { flex-direction: row; gap: 8px; margin: 0; padding: 0; font-size: var(--fs-small); text-align: left; overflow-wrap: normal; }
-  .ov-mode-name, .ov-mode-name.is-long { max-width: none; }
+  .ov-modes li { width: auto; min-width: 0; max-width: 100%; }
+  .ov-mode { flex-direction: row; gap: 8px; margin: 0; padding: 0; font-size: var(--fs-small); text-align: left; }
+  .ov-mode-name, .ov-mode-name.is-long { min-width: 0; max-width: none; }
   .pp-paper.ov-mode-sign { width: 36px; height: 36px; flex: none; }
   .ov-mode-sign .pp-art { width: 26px; }
   /* Прошлое — в две колонки; один узел — во всю ширину. */
