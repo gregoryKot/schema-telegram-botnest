@@ -104,11 +104,7 @@ export function header(c: Card, o: HeaderOpts, pre?: HeaderLines): number {
     ctx.font = `600 13px ${SANS}`;
     ctx.fillStyle = INK.muted;
     const [eyebrow] = clampLines(
-      wrapLines(
-        (s) => ctx.measureText(s).width,
-        o.eyebrow,
-        textWidth(c, o),
-      ),
+      wrapLines((s) => ctx.measureText(s).width, o.eyebrow, textWidth(c, o)),
       1,
     );
     ctx.fillText(eyebrow ?? '', CARD_PAD, 52);

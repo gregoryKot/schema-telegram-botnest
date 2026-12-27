@@ -40,21 +40,6 @@ function lightTokens(): Record<string, string> {
   );
 }
 
-const mix = (a: string, b: string, k: number) => {
-  const ch = (h: string, i: number) =>
-    parseInt(h.slice(1 + i * 2, 3 + i * 2), 16);
-  return (
-    '#' +
-    [0, 1, 2]
-      .map((i) =>
-        Math.round(ch(a, i) * k + ch(b, i) * (1 - k))
-          .toString(16)
-          .padStart(2, '0'),
-      )
-      .join('')
-  );
-};
-
 describe('чернила карточки = светлая тема сайта', () => {
   const tokens = lightTokens();
   it.each(Object.entries(INK_VARS))('%s', (name, value) => {
