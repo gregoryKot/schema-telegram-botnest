@@ -32,6 +32,7 @@
 .ct-home .pp-title, .ct-home .pp-hero-title { font-weight: 700; letter-spacing: -0.035em; }
 /* Задания нет — фиолетовое поле у главного действия, трекера. Полоски данных — на подложке цвета
    страницы: цвета потребностей на поле не читаются. */
+.ct-main.pp-block { border-radius: var(--r-24); background: var(--field-bg); }
 .ct-home:not(.ct-home--task) .ct-main.pp-block {
   padding: 22px; border: 0; border-radius: var(--r-28);
   background: var(--accent); color: var(--on-accent); --strokes-edge: var(--bg);

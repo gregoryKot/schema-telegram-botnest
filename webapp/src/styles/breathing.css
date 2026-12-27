@@ -30,7 +30,7 @@
 .qb-track { display: flex; gap: 6px; margin: 0; padding: 0; list-style: none; }
 .qb-seg { flex: 1 1 0; min-width: min-content; display: flex; flex-direction: column; gap: 6px; }
 .qb-bar { position: relative; display: block; height: 8px; border-radius: var(--r-4); overflow: hidden; background: color-mix(in srgb, var(--text) 10%, transparent); }
-.qb-fill { position: absolute; inset: 0; border-radius: inherit; background: var(--progress, var(--c-moss)); transform-origin: left center; transform: scaleX(0); }
+.qb-fill { position: absolute; inset: 0; border-radius: inherit; background: var(--progress); transform-origin: left center; transform: scaleX(0); }
 .qb-seg.is-done .qb-fill { transform: scaleX(1); }
 .qb-seg.is-now .qb-fill { animation: qb-fill var(--qb-s) linear forwards; }
 @keyframes qb-fill { from { transform: scaleX(0); } to { transform: scaleX(1); } }

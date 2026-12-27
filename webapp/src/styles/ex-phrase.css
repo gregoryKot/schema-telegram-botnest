@@ -40,7 +40,7 @@
 .ds-link.pa-quiet.ex2-open { display: inline-flex; align-items: center; padding: 0; font-size: 0.9375rem; color: var(--accent); }
 .ex2-check { display: flex; align-items: flex-start; gap: 12px; padding: 14px 16px; margin: 18px 0 0; border-radius: var(--r-20); background: var(--field-bg); border: 1px solid transparent; cursor: pointer; }
 .ex2-check > .pp-art { flex: none; margin-top: -1px; }
-.ex2-check input { width: 22px; height: 22px; margin: 1px 0 0; flex: 0 0 auto; accent-color: var(--progress, var(--c-moss)); cursor: inherit; }
+.ex2-check input { width: 22px; height: 22px; margin: 1px 0 0; flex: 0 0 auto; accent-color: var(--progress); cursor: inherit; }
 .ex2-check:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
 .ex2-check-text { font-size: 0.875rem; line-height: 1.5; color: var(--text); }
 .ex2-check-text small { display: block; margin-top: 2px; font-size: 0.8125rem; color: var(--text-sub); }

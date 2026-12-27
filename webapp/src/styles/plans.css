@@ -22,7 +22,7 @@
 .sk-page--wide { max-width: 900px; padding-top: 32px; padding-bottom: 80px; }
 /* Итог в листе плана: сделанная доля — мох на тоне глубже бумаги (данные ≥3:1 к шалфею), не красная линия. */
 .sk-bar { width: min(100%, 280px); height: 6px; margin-top: 4px; border-radius: 3px; background: color-mix(in srgb, var(--text) 12%, transparent); overflow: hidden; }
-.sk-bar > i { display: block; height: 100%; background: var(--progress, var(--c-moss)); border-radius: 3px; }
+.sk-bar > i { display: block; height: 100%; background: var(--progress); border-radius: 3px; }
 .sk-group { display: flex; flex-direction: column; gap: 12px; }
 .sk-list { display: flex; flex-direction: column; gap: 10px; }
 .ds-card.sk-plan { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; align-items: start; column-gap: 14px; padding: 20px; }
@@ -36,7 +36,7 @@
 .sk-plan-actions .ds-btn { flex: 1; }
 .sk-plan-mark { display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; border-radius: 50%; }
 .sk-plan-mark svg { width: 14px; height: 14px; }
-.sk-plan-mark.is-ok { background: var(--progress, var(--c-moss)); color: var(--on-accent); }
+.sk-plan-mark.is-ok { background: var(--progress); color: var(--on-accent); }
 .sk-plan-mark.is-no { background: color-mix(in srgb, var(--text) 10%, transparent); color: var(--text-sub); }
 .sk-self-start { align-self: flex-start; }
 
