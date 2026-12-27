@@ -4,7 +4,7 @@
    index.css — правило, спорящее с ds-*, пишется на два класса. Мелкий текст на бумаге — --text-sub.
    Размеры — по ширине самого листа (container query): он стоит и в колонке раздела, и в листе 560. */
 .qb { container: qb / inline-size; box-sizing: border-box; width: 100%; padding: 18px 20px 16px; }
-.pp-paper.qb { border-radius: var(--r-16); }
+.pp-paper.qb { border-radius: var(--r-24); }
 /* Сетка — во внутренней обёртке: запрос по ширине контейнера не меняет сам контейнер. */
 .qb-in { display: grid; grid-template-columns: minmax(0, 1fr); row-gap: 6px; }
 .qb-scene { position: relative; justify-self: center; width: min(100%, 248px); }
@@ -64,10 +64,3 @@ html[data-reduce-motion="1"] .qb-seg.is-now .qb-fill { animation-duration: var(-
   .qb-seg-label { font-size: 0.75rem; }
   .qb-title { font-size: 1.875rem; }
 }
-
-/* Единственное фиолетовое поле «Практик» — дыхание на странице; лист остаётся без поля. */
-.pp-paper.qb:not(.qb--sheet) { background: var(--accent); color: var(--on-accent); }
-.qb:not(.qb--sheet) :is(.ds-label.qb-label, .qb-title, .qb-text, .qb-cycle, .qb-seg-label, .qb-seg.is-now .qb-seg-label, .qb-foot, .qb-foot *, .ds-link.pa-quiet) { color: var(--on-accent); }
-.qb:not(.qb--sheet) .ds-btn.qb-main { background: var(--on-accent); border-color: var(--on-accent); color: var(--accent); }
-.qb:not(.qb--sheet) .qb-bar { background: color-mix(in srgb, var(--on-accent) 32%, transparent); }
-.qb:not(.qb--sheet) .qb-fill { background: var(--on-accent); }

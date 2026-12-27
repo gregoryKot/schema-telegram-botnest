@@ -17,13 +17,13 @@
 .tc-add-name:focus { outline: none; border-bottom-color: var(--accent); }
 .tc-add-name::placeholder { color: var(--text-ghost); }
 .tc-choice { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 14px; }
-/* Невыбранная — обводка и светлый тон оттенка, выбранная — заливка плитки (pp-paper) и галочка. */
+/* Невыбранная — серая плитка, выбранная — лавандовая с галочкой. */
 .tc-opt {
   display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; align-items: center; gap: 16px; min-height: 84px; padding: 16px 20px;
   text-align: left; cursor: pointer; font: inherit; color: var(--text);
-  border-radius: var(--r-16); border: 1.5px solid oklch(0.86 0.045 var(--h)); background: oklch(0.965 0.012 var(--h));
+  border: 0; border-radius: var(--r-16); background: var(--field-bg);
 }
-.tc-opt.pp-paper { background: oklch(0.915 0.03 var(--h)); }
+.tc-opt[aria-checked="true"] { background: var(--accent-soft); }
 .tc-opt:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .tc-opt .gr-mark .pp-art--row { width: 44px; height: auto; }
 .tc-opt-text b { display: block; font: 400 var(--fs-heading)/1.2 var(--serif); }

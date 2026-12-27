@@ -45,7 +45,7 @@
    :where — вес одного класса: свои фоны компонентов по-прежнему старше. Имена --sheet* берут и копии в guide-reference.css. */
 :where(.gr-page:not(.tt-page), .gd-page, .gr-ref) .pp-paper {
   --sheet: oklch(0.915 0.03 var(--h)); --sheet-hover: oklch(0.895 0.04 var(--h));
-  background: var(--sheet); --strokes-edge: var(--sheet);
+  background: var(--sheet);
 }
 .pp-square {
   display: flex; flex-direction: column; gap: 8px; min-height: 232px; box-sizing: border-box;

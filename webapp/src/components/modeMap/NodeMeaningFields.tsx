@@ -98,8 +98,8 @@ export function NodeMeaningFields({ node, patchData, needRef, healthyRef }: {
 
       {(type === 'child' || type === 'critic' || type === 'coping') && (
         <>
-          <label className="ds-label is-ok" htmlFor="mm-node-healthy">Что сказал бы Здоровый Взрослый</label>
-          <textarea id="mm-node-healthy" ref={healthyRef} className="ds-textarea is-ok" style={{ minHeight: 48 }} rows={2} maxLength={MODE_MAP_NODE_TEXT_MAX}
+          <label className="ds-label" htmlFor="mm-node-healthy">Что сказал бы Здоровый Взрослый</label>
+          <textarea id="mm-node-healthy" ref={healthyRef} className="ds-textarea" style={{ minHeight: 48 }} rows={2} maxLength={MODE_MAP_NODE_TEXT_MAX}
             value={data.healthyResponse ?? ''} onChange={e => patchData({ healthyResponse: e.target.value || undefined })}
             placeholder={type === 'critic' ? tr('Ответ критику: «От тебя не требуется безупречность…»', 'Ответ критику: «От вас не требуется безупречность…»')
               : type === 'coping' ? 'Зачем защита? «Я могу выдержать эту боль…»'

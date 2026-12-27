@@ -133,4 +133,4 @@
   font: 600 0.9375rem var(--sans); color: var(--text); text-decoration: none;
 }
 @media (hover: hover) and (pointer: fine) { .tk2-adv-link:hover { color: var(--accent); } }
-.ds-btn.tk2-adv-ok { width: 100%; height: auto; min-height: 48px; margin-top: 18px; border-radius: var(--r-12); font-size: 0.9375rem; }
+.ds-btn.tk2-adv-ok { width: 100%; height: auto; min-height: 48px; margin-top: 18px; font-size: 0.9375rem; }
