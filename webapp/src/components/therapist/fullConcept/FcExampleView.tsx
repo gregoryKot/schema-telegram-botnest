@@ -18,10 +18,11 @@ export function FcExampleView({ from, current, onBack }: Props) {
   const chapters = FC_SCREEN_CHAPTERS;
   const opened = from === 'question' ? FC_EXAMPLE[current].chapter : chapters[0].id;
   const top = useRef<HTMLDivElement>(null);
-  useLayoutEffect(() => { top.current?.closest('.cfs-body')?.scrollTo?.(0, 0); }, []);
+  const toTop = () => top.current?.closest('.cfs-body')?.scrollTo?.(0, 0);
+  useLayoutEffect(() => { toTop(); }, []);
   return (
-    <div className="fc-ex" ref={top}>
-      <button type="button" className="ds-link fc-ex-back" onClick={onBack}>{from === 'question' ? '‹ К вопросу' : '‹ К главам'}</button>
+    <div className="fc fc--case fc-ex" ref={top}>
+      <button type="button" className="ds-link fc-ex-back" onClick={() => { toTop(); onBack(); }}>{from === 'question' ? '‹ К вопросу' : '‹ К главам'}</button>
       <h2 className="ds-h2">Пример заполнения</h2>
       <p className="fc-ex-badge">{EXAMPLE_LABEL}</p>
       <p className="fc-ex-intro">{EXAMPLE_INTRO}</p>

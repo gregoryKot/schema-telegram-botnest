@@ -45,9 +45,7 @@ export function FcBody({ detail, doc, onChange, onGuide }: Props) {
   const [allGaps, setAllGaps] = useState(false);
   const top = useRef<HTMLDivElement>(null);
   const scroller = () => top.current?.closest('.cfs-body');
-  useLayoutEffect(() => {
-    if (view === 'case') top.current?.closest('.cfs-body')?.scrollTo?.(0, caseScroll.current);
-  }, [view]);
+  useLayoutEffect(() => { if (view === 'case') top.current?.closest('.cfs-body')?.scrollTo?.(0, caseScroll.current); }, [view]);
   const index = Math.max(0, questions.findIndex((q) => q.id === currentId));
   const question = questions[index];
   const chapter = FC_SCREEN_CHAPTERS.find((c) => c.id === question.chapter) ?? FC_SCREEN_CHAPTERS[0];
@@ -75,13 +73,7 @@ export function FcBody({ detail, doc, onChange, onGuide }: Props) {
       </div>
     );
   }
-  if (help.example) {
-    return (
-      <div className="fc fc--case" ref={top}>
-        <FcExampleView from={help.example} current={question.help} onBack={() => { help.setExample(null); scroller()?.scrollTo?.(0, 0); }} />
-      </div>
-    );
-  }
+  if (help.example) return <FcExampleView from={help.example} current={question.help} onBack={() => help.setExample(null)} />;
   return (
     <div className="fc" data-view={view} style={{ '--h': chapter.hue } as React.CSSProperties} ref={top}>
       <FcAside questions={questions} doc={doc} currentChapter={chapter.id} onCase={() => showCase()}

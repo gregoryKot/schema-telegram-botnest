@@ -21,7 +21,7 @@
 .fc-help p.fc-example-link { margin-top: 10px; }
 .fc-mark { margin: 0; }
 
-.fc-ex { display: flex; flex-direction: column; font-size: 0.9375rem; line-height: 1.55; }
+.fc.fc--case.fc-ex { display: flex; flex-direction: column; font-size: 0.9375rem; line-height: 1.55; }
 .fc-ex-back { align-self: flex-start; }
 .fc-ex h2 { margin: 4px 0 8px; }
 .fc-ex-badge { align-self: flex-start; margin: 0; padding: 4px 12px; border: 1px dashed var(--text-muted); border-radius: var(--r-12); font-size: 0.8125rem; font-weight: 600; }
