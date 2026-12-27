@@ -3,7 +3,7 @@ import { Skeleton } from '../../components/Skeleton';
 /** Силуэт «Справочника»: строка поиска, переключатель и сетка — плиток «Перед сессией» (`prep`) или карточек групп. */
 export function GuideReferenceSkeleton({ prep = false }: { prep?: boolean }) {
   return (
-    <div aria-hidden className="gr-column">
+    <div aria-hidden className="gr-column gr-ref">
       <Skeleton height={44} radius={12} />
       <Skeleton width={300} height={34} radius={16} style={{ maxWidth: '100%' }} />
       <div className="gr-wrap">

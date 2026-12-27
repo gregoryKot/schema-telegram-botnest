@@ -40,13 +40,13 @@ describe('CompletionScreen — мост к терапевту', () => {
     expect(screen.getByText(/Если нужна терапия, есть с кем поговорить/)).toBeTruthy();
   });
 
-  it('экран «Готово» — цветная бумага: индекс и столбики без знака-полосок над ними (одна картинка, не две); кнопки — рядом с листом', () => {
+  it('экран «Готово» — тихая плитка: индекс и столбики без знака-полосок над ними (одна картинка, не две); кнопки — рядом с листом', () => {
     const { container } = render(
       <MemoryRouter>
         <CompletionScreen needs={NEEDS} effectiveRatings={{ attachment: 5 }} isBackfill={false} goBack={vi.fn()} onReview={vi.fn()} onOpenNote={vi.fn()} />
       </MemoryRouter>,
     );
-    const sheet = container.querySelector('.pa-spread-side > .tq-day.pp-paper')!;
+    const sheet = container.querySelector('.pa-spread-side > .tq-day:not(.pp-paper)')!;
     expect(sheet.querySelector(':scope > svg')).toBeNull();
     expect(sheet.querySelector('.tq-bars')).toBeTruthy();
     const main = container.querySelector('.pa-spread-main')!;

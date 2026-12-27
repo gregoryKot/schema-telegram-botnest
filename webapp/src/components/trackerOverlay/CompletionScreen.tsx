@@ -72,7 +72,7 @@ export function CompletionScreen({
   const close = isBackfill ? (onDone ?? goBack) : goBack;
 
   const sheet = (
-    <div className="tq-day pp-paper">
+    <div className="tq-day">
       <p className="tq-eyebrow">Трекер · {when}</p>
       <TaskName />
       <div className="tq-index" aria-label={headline.aria}>{headline.big}</div>

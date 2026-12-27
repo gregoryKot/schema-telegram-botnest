@@ -787,19 +787,16 @@ input.sb-search {
 /* Подсказка о вечернем напоминании (ReminderHint.tsx): на телефоне — полоса на месте баннера куки,
    на компьютере — карточка в правом нижнем углу колонки контента, а не полоса во всю ширину. */
 .reminder-hint {
-  --h: 70;
   width: 100%; margin: 0; box-sizing: border-box; pointer-events: auto;
   display: flex; flex-direction: column; gap: 6px; padding: 14px 16px;
-  border-top: 1px solid var(--panel-line);
+  background: var(--surface); color: var(--text); border-radius: var(--r-28) var(--r-28) 0 0; box-shadow: var(--shadow-nav);
   animation: cookie-in .35s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
-.pp-paper.reminder-hint { border-radius: 0; }
 .reminder-hint .cookie-text { font-size: 0.875rem; max-width: 65ch; }
 .reminder-hint .cookie-text.reminder-hint-warn { color: var(--warn-ink); }
 .reminder-hint-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; margin-top: 8px; }
 @media (min-width: 768px) and (min-height: 501px), (min-width: 768px) and (pointer: fine) {
-  .reminder-hint { width: min(400px, calc(100% - 48px)); margin: 0 24px 24px auto; padding: 18px 20px; border: 1px solid var(--panel-line); }
-  .pp-paper.reminder-hint { border-radius: var(--r-16); }
+  .reminder-hint { width: min(400px, calc(100% - 48px)); margin: 0 24px 24px auto; padding: 18px 20px; border-radius: var(--r-28); box-shadow: var(--shadow-2); }
 }
 /* Лендинг: низ страницы не уходит под полосу. */
 body:has(.cookie-banner-wrap) .pl2-root { padding-bottom: calc(190px + var(--safe-bottom)); }
@@ -815,10 +812,10 @@ body:has(.cookie-banner-wrap) .pl2-root { padding-bottom: calc(190px + var(--saf
    Во всю ширину колонки и в ритме .ds-page: шапка, лист бумаги тише экрана и строки списка.
    Шапка, лист и тихая бумага — общие с силуэтами разделов (ShellSkeletons, shell-skeletons.css): здесь,
    в главном CSS, потому что общий силуэт рисуется и без их чанка. Тихая бумага — тот же лист pp-paper,
-   что у экрана, хрома вдвое ниже (место уже цветное, а данных ещё нет); --sks-paper — для блока, который
+   что у экрана, тихий; --sks-paper — для блока, который
    бумагой становится только на компьютере (разворот «Сегодня»). */
 .sks-head { display: flex; flex-direction: column; gap: 12px; }
-.sks-paper { --sks-paper: oklch(0.94 0.015 var(--h, 70)); }
+.sks-paper { --sks-paper: var(--paper-tint); }
 .pp-paper.sks-paper { background: var(--sks-paper); cursor: default; }
 @media (hover: hover) and (pointer: fine) { .pp-paper.sks-paper:hover { background: var(--sks-paper); cursor: default; } }
 .sks-sheet { display: flex; flex-direction: column; gap: 14px; padding: 22px 20px; }

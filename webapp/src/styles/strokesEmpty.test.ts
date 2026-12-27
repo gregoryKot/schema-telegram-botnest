@@ -19,7 +19,7 @@ describe('пустое место полосок дня — одно прави�
   it('кромка — цветом бумаги: на .pp-paper её бумага, без бумаги — фон страницы', () => {
     const paper = strip(readFileSync(join(__dirname, 'paper.css'), 'utf8'));
     expect(paper).toMatch(/:root\s*\{\s*--strokes-edge:\s*var\(--bg\);/);
-    expect(paper).toMatch(/\.pp-paper\s*\{\s*--strokes-edge:\s*oklch\(0\.915 0\.03 var\(--h\)\);/);
+    expect(paper).toMatch(/\.pp-paper\s*\{\s*--strokes-edge:\s*var\(--paper-tint\);/);
   });
   it('гейт ловит правило пустого места вне paper.css', () => {
     expect(fillsEmpty('.ct-strokes [data-rated="no"] { fill: red; }')).toEqual(['.ct-strokes [data-rated="no"]']);

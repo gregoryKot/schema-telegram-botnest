@@ -21,7 +21,7 @@ import type { GuideMarkClient } from '../../components/therapist/guide/marks/use
 import { CABINET_GUIDE_TABLE_EVENT } from '../../../../shared/src/share/analyticsCabinetGuide';
 /**
  * Тело «Справочника»: пока чанк текстов грузится — силуэт списка, не
- * загрузился — лист соломы (PaperAlert) и «Повторить» (родитель монтирует тело заново).
+ * загрузился — плашка сбоя (PaperAlert) и «Повторить» (родитель монтирует тело заново).
  */
 export function GuideReference({ onRetry, client, openAddress, home = false }: {
   onRetry: () => void;
@@ -66,7 +66,7 @@ function GuideReferenceLoaded({ texts, client: fixedClient, openAddress, view }:
   useAddressSheet(ref, open, openAddress);
   useRouteGuideSheet(ref, open, pickNext); // лист из общего поиска (⌘K): состояние маршрута → open
   return scope(
-    <div className="gr-column">
+    <div className="gr-column gr-ref">
       <input
         type="search" value={query} onChange={(e) => setQuery(e.target.value)} maxLength={80} aria-label="Найти в справочнике"
         placeholder={tab === 'prep' ? 'Другая ситуация: опаздывает, болтает…' : 'Найти по названию или тексту'} className="ds-input ds-input--search gr-search"

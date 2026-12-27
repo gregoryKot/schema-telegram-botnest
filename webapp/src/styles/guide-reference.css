@@ -22,7 +22,7 @@
   transition: background .12s, transform var(--dur-press) var(--ease-out);
 }
 .gr-tile:active { transform: scale(.98); }
-@media (hover: hover) and (pointer: fine) { .gr-tile:hover { background: oklch(0.895 0.04 var(--h)); } }
+@media (hover: hover) and (pointer: fine) { .gr-tile:hover { background: var(--sheet-hover); } }
 .gr-tile .pp-art { width: 84px; height: 45px; margin-left: -6px; }
 .gr-tile-name { font: 500 1.1875rem/1.2 var(--serif); text-wrap: balance; }
 .gr-search::placeholder { color: var(--text-sub); opacity: 1; }
@@ -143,9 +143,9 @@
 .gr-list .gr-rows { display: grid; gap: 12px; border-radius: 0; background: none; overflow: visible; }
 .gr-list .gr-rows > .gr-row.gr-row--paper {
   grid-template-columns: 44px minmax(0, 1fr) auto; gap: 4px 14px; padding: 14px 16px; border: none; border-radius: var(--r-16);
-  background: oklch(0.915 0.03 var(--h));
+  background: var(--sheet);
 }
-@media (hover: hover) and (pointer: fine) { .gr-list .gr-rows > .gr-row.gr-row--paper:hover { background: oklch(0.895 0.04 var(--h)); } }
+@media (hover: hover) and (pointer: fine) { .gr-list .gr-rows > .gr-row.gr-row--paper:hover { background: var(--sheet-hover); } }
 .gr-mark { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; }
 .gr-mark .pp-art--row { width: 44px; height: auto; }
 .gr-row--paper .ds-list-sub { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; color: var(--text-sub); }
@@ -163,7 +163,7 @@
 .gr-fold > .gr-row.gr-row--paper {
   grid-template-columns: 44px minmax(0, 1fr) auto auto; gap: 4px 14px; padding: 14px 16px; border: none; border-radius: var(--r-16); background: none;
 }
-@media (hover: hover) and (pointer: fine) { .gr-fold > .gr-row.gr-row--paper:hover { background: oklch(0.895 0.04 var(--h)); } }
+@media (hover: hover) and (pointer: fine) { .gr-fold > .gr-row.gr-row--paper:hover { background: var(--sheet-hover); } }
 .gr-card > .gr-count { align-self: center; font-size: 0.75rem; color: var(--text-faint); }
 .gr-card .ds-list-title { font: 400 1.125rem/1.25 var(--serif); overflow-wrap: anywhere; hyphens: auto; }
 .gr-card .ds-list-sub { -webkit-line-clamp: 1; }

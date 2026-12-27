@@ -134,7 +134,7 @@ export function ModeMapGuide({ nodes, kind, onAdd, onOpenNeed }: Props) {
       {alerts.length > 0 && ( /* что нужно этой карте сейчас — отдельно от случайных советов */
         <div className="mm2-alerts">
           {alerts.map((a, i) => (
-            <div key={i} className={`mm2-alert${a.level === 'warn' ? ' is-warn' : ''}`}><b>{a.level === 'warn' ? '!' : 'i'}</b><span>{a.text}</span></div>
+            <div key={i} className={`mm2-alert${a.level === 'warn' ? ' is-warn' : ''}`}>{a.level === 'warn' ? <span className="pa-alert-sign is-error" aria-hidden="true" /> : <b>i</b>}<span>{a.text}</span></div>
           ))}
         </div>
       )}

@@ -30,7 +30,7 @@ export function ReminderHint({ settings, onClose }: { settings: UserSettings; on
   const copy = reminderHintCopy(tr, settings.notifyLocalHour, channel, push.state);
   return (
     <div className="cookie-banner-wrap">
-      <div className="light-lock pp-paper reminder-hint" role="status">
+      <div className="light-lock reminder-hint" role="status">
         <div className="cookie-title">Вечернее напоминание</div>
         <p className="cookie-text">{copy.text}</p>
         {push.notice && <p className="cookie-text reminder-hint-warn">{pushNoticeText(push.notice, tr)}</p>}

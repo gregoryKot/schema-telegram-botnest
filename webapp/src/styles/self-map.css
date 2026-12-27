@@ -29,7 +29,7 @@
 .sm-hint { margin: 0; font-size: 0.8125rem; line-height: 1.5; color: var(--text-sub); }
 
 /* Силуэт загрузки: место под сцену — лист тоном глубже бумаги, по пропорции холста сцены. */
-.sm-scene-skel { display: block; width: 100%; aspect-ratio: 320 / 260; border-radius: var(--r-16); background: oklch(0.895 0.035 var(--h)); }
+.sm-scene-skel { display: block; width: 100%; aspect-ratio: 320 / 260; border-radius: var(--r-16); background: var(--accent-soft); }
 .sm-skel { display: flex; flex-direction: column; gap: 14px; }
 
 @media (max-width: 767px), (pointer: coarse) and (max-height: 500px) {
