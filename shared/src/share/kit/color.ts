@@ -1,5 +1,6 @@
 // Цветовая арифметика share-карточек: альфа к готовому цвету и яркость.
 // Вынесено из theme.ts, чтобы тема не пухла (правило №10).
+import { oklchHex } from '../../theme/entityHue';
 
 /** '#rrggbb' + alpha → 'rgba(r,g,b,a)'. Принимает и уже готовые rgb/rgba. */
 export function withAlpha(color: string, alpha: number): string {
@@ -38,8 +39,8 @@ const lin = (c: number) => {
   return v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
 };
 
-/** Оттенок oklch цвета '#rrggbb' в градусах 0..360; не hex или серый — null. */
-export function oklchHue(color: string): number | null {
+/** '#rrggbb' → [L, C, h°]; не hex — null. */
+function toOklch(color: string): [number, number, number] | null {
   const m = /^#([0-9a-f]{6})$/i.exec(color.trim());
   if (!m) return null;
   const n = parseInt(m[1], 16);
@@ -49,9 +50,21 @@ export function oklchHue(color: string): number | null {
   const s = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b);
   const A = 1.9779984951 * l - 2.428592205 * mm + 0.4505937099 * s;
   const B = 0.0259040371 * l + 0.7827717662 * mm - 0.808675766 * s;
-  if (Math.hypot(A, B) < 0.02) return null;
+  const L = 0.2104542553 * l + 0.793617785 * mm - 0.0040720468 * s;
   const deg = (Math.atan2(B, A) * 180) / Math.PI;
-  return deg < 0 ? deg + 360 : deg;
+  return [L, Math.hypot(A, B), deg < 0 ? deg + 360 : deg];
+}
+
+/** Оттенок oklch цвета '#rrggbb' в градусах 0..360; не hex или серый — null. */
+export function oklchHue(color: string): number | null {
+  const v = toOklch(color);
+  return v && v[1] >= 0.02 ? v[2] : null;
+}
+
+/** color-mix(in oklch, color 45%, white) значением: вторая форма знака потребности. */
+export function softHex(color: string): string {
+  const v = toOklch(color);
+  return v ? oklchHex(v[0] * 0.45 + 0.55, v[1] * 0.45, v[2]) : color;
 }
 
 /** Ближайший оттенок из списка по кругу (цвет сущности → бумага). */

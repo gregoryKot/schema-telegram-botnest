@@ -10,7 +10,7 @@ import {
   type CardTheme,
 } from './theme';
 import { drawBrandMark } from './brandMark';
-import { INK, inkAlpha, inkOf } from './ink';
+import { INK, inkAlpha, inkOf, needSignFills } from './ink';
 import {
   SHEET,
   hueFromColor,
@@ -101,7 +101,7 @@ export function sign(
 ): number {
   const k = canvasSign(key);
   if (!k) return 0;
-  drawSign(c.ctx, k, x, y, w, paint);
+  drawSign(c.ctx, k, x, y, w, paint ?? { fills: needSignFills(k) });
   return signHeight(k, w);
 }
 

@@ -25,7 +25,7 @@ export function drawStatTiles(c: Card, tiles: StatTile[], y: number): number {
 
   tiles.forEach((t, i) => {
     const x = CARD_PAD + i * (w + gap);
-    panel(c, x, y, w, STAT_TILE_H, 14);
+    panel(c, x, y, w, STAT_TILE_H, 16);
     ctx.textAlign = 'left';
     ctx.font = cardFont(12, 'bold');
     ctx.fillStyle = INK.sub;

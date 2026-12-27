@@ -55,7 +55,8 @@ describe('drawNeedsDayCard', () => {
     // Столбики оценённых — цвет данных своей потребности; у пропущенной столбика нет.
     expect(fills).toContain(needDataInk('attachment'));
     expect(fills).toContain(needDataInk('limits'));
-    expect(fills).not.toContain(needDataInk('autonomy'));
+    // Цвет пропущенной — только у знаков (пять полосок шапки и подпись под пазом): столбика и метки нет.
+    expect(fills.filter((f) => f === needDataInk('autonomy'))).toHaveLength(2);
   });
 
   it('высота канваса совпадает с формулой', () => {

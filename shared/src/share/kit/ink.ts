@@ -4,6 +4,7 @@
 // (блок `:root, html[data-theme="light"], .light-lock`); сверка — ink.test.ts (правило №4).
 // Имена бумаги знаков (PAPER_INK) — те же, что PAPER в `webapp/src/components/art/paper.ts`
 // (сверка — `webapp/src/share/signsCanvas.test.ts`).
+import { softHex } from './color';
 import { NEED_DATA_VARS, NEED_INK_VARS, NEED_TEXT_VARS } from './needInkVars';
 
 /** CSS-переменная светлой темы → значение. Ключ — имя переменной целиком. */
@@ -58,15 +59,15 @@ export const PAPER_VARS = {
   surface: '--surface',
 } as const;
 
-/** Бумага знаков значением; sage — --c-moss 55 % на --bg, hollow — --text 10 % (как в PAPER). */
+/** Бумага знаков значением — палитра значков кабинета (paper.css): акцент, коралл, мягкий акцент. */
 export const PAPER_INK = {
-  moss: INK_VARS['--c-moss'],
-  sage: '#aebaa2',
+  moss: INK.accent,
+  sage: '#8b73f7',
   brown: INK_VARS['--text-sub'],
-  clay: INK_VARS['--c-clay'],
-  slate: INK_VARS['--c-slate'],
-  amber: INK_VARS['--c-amber'],
-  plum: INK_VARS['--c-plum'],
+  clay: '#ff7a59',
+  slate: INK.muted,
+  amber: '#8b73f7',
+  plum: '#8b73f7',
   hollow: `rgba(${INK.rgb}, 0.1)`,
   surface: INK_VARS['--surface'],
 } as const;
@@ -102,6 +103,24 @@ export function inkOf(value: string): string {
   const m = /^var\((--[\w-]+)\)$/.exec(value.trim());
   if (!m) return value;
   return INK_VARS[m[1]] ?? INK.sub;
+}
+
+/** Вторая форма знака потребности: color-mix(in oklch, цвет 45%, white) значением. */
+const NEED_SOFT: readonly string[] = NEED_INK_ORDER.map((_, i) => softHex(INK_VARS[NEED_DATA_VARS[i]]));
+
+export function needSoftInk(id: string): string | null {
+  return NEED_SOFT[needIndex(id)] ?? null;
+}
+
+/** Полоски трекера и знаки потребностей — цветами потребностей; у остальных знаков своей раскраски нет. */
+export function needSignFills(sign: string): (string | null)[] | undefined {
+  if (sign === 'strokes') return NEED_INK_ORDER.map(needDataInk);
+  const id = sign.startsWith('need_') ? sign.slice(5) : '';
+  const main = needDataInk(id);
+  const soft = needSoftInk(id);
+  if (!main) return undefined;
+  // У автономии первой фигурой идёт земля, а не полоска.
+  return id === 'autonomy' ? [soft, main] : [main, soft];
 }
 
 /** Чернила с прозрачностью: линии, пазы, пустые места. */

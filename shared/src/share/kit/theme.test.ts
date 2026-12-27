@@ -1,7 +1,7 @@
 /// <reference types="node" />
 // Тема и чернила карточки (правило №4): карточка всегда светлая, чернила — значения светлой
 // темы сайта. Таблица INK_VARS сверяется с `webapp/src/index.css` (блок светлой темы, var()
-// разворачивается), бумага знаков — с PAPER (sage — смесь мха и фона), бумага листа — с
+// разворачивается), бумага знаков — с палитрой значков кабинета, бумага листа — с
 // формулой oklch (сверка с toneHex, которую уже держит entityHue.test).
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
@@ -61,8 +61,11 @@ describe('чернила карточки = светлая тема сайта',
     expect(tokens[name]).toBe(value);
   });
 
-  it('sage знаков — --c-moss 55 % на --bg, как PAPER.sage', () => {
-    expect(PAPER_INK.sage).toBe(mix(tokens['--c-moss'], tokens['--bg'], 0.55));
+  it('бумага знаков — палитра значков кабинета: акцент, коралл, мягкий акцент', () => {
+    expect(PAPER_INK.moss).toBe(tokens['--accent']);
+    expect(PAPER_INK.clay).toBe(tokens['--art-coral']);
+    for (const soft of [PAPER_INK.sage, PAPER_INK.amber, PAPER_INK.plum])
+      expect(soft).toBe(tokens['--accent-hot']);
   });
 });
 

@@ -10,8 +10,8 @@ import {
   INK,
   INVITE_LOOK,
   NEED_INK_ORDER,
+  SERIF,
   beginCard,
-  cardFont,
   drawWrapped,
   footer,
   header,
@@ -46,6 +46,9 @@ const HERO_H: Record<InviteKind, number> = {
   therapist: 104,
 };
 const TICKET_H = 96;
+/** Вырезы и перфорация билета. */
+const PERF = '#dddae8';
+const codeFont = (size: number) => `600 ${size}px ${SERIF}`;
 const STUB_W = 96;
 
 /** Пять полосок потребностей цветами данных (мотив Strokes, как «Зачем это всё»). */
@@ -71,14 +74,14 @@ function drawTicket(c: Card, code: string, y: number) {
   paperSlip(c, x, y, w, TICKET_H, c.hue, { r: 14, fill: INK.surface });
   const perfX = x + STUB_W;
   // Вырезы сверху и снизу у линии отрыва — бумагой листа, сплошным цветом.
-  ctx.fillStyle = c.paper;
+  ctx.fillStyle = PERF;
   for (const cy of [y, y + TICKET_H]) {
     ctx.beginPath();
     ctx.arc(perfX, cy, 9, 0, Math.PI * 2);
     ctx.fill();
   }
   // Перфорация — ряд точек тоном глубже листа.
-  ctx.fillStyle = c.sunk;
+  ctx.fillStyle = PERF;
   for (let py = y + 18; py <= y + TICKET_H - 16; py += 10) {
     ctx.beginPath();
     ctx.arc(perfX, py, 2, 0, Math.PI * 2);
@@ -97,11 +100,11 @@ function drawTicket(c: Card, code: string, y: number) {
   const areaX = perfX + 14;
   const areaW = x + w - areaX - 16;
   let size = 34;
-  ctx.font = cardFont(size, 'bold');
+  ctx.font = codeFont(size);
   tracking(ctx, 2);
   while (size > 16 && ctx.measureText(code).width > areaW) {
     size -= 2;
-    ctx.font = cardFont(size, 'bold');
+    ctx.font = codeFont(size);
   }
   ctx.fillStyle = INK.text;
   ctx.textAlign = 'center';

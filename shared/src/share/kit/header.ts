@@ -1,7 +1,7 @@
 // Шапка share-карточки на бумаге: эйбрау чернилами оттенка листа, заголовок Literata (до двух
 // строк), подпись с переносом и многоточием, знак сущности справа. Высоту шапки карточка
 // считает до beginCard (`headerLines(ctx, opts).height`) — тем же расчётом, что рисует header.
-import { CARD_PAD, CARD_W, cardFont, serifFont } from './theme';
+import { CARD_PAD, CARD_W, SANS, SERIF, cardFont } from './theme';
 import { clampLines, wrapLines } from './text';
 import { INK } from './ink';
 import { SHEET } from './paperFrame';
@@ -20,8 +20,9 @@ export interface HeaderOpts {
   sign?: string;
 }
 
+const titleFont = `600 28px ${SERIF}`;
 const TITLE_Y = 84;
-const TITLE_LH = 31;
+const TITLE_LH = 32;
 const SUB_GAP = 25;
 const SUB_LH = 19;
 const HEAD_GAP = 26;
@@ -59,7 +60,7 @@ export function headerLines(ctx: CanvasRenderingContext2D, o: HeaderOpts) {
   const maxW =
     textWidth({ W: CARD_W }, o) + (o.sign && canvasSign(o.sign) ? 1 : 0);
   const measure = (s: string) => ctx.measureText(s).width;
-  ctx.font = serifFont(26);
+  ctx.font = titleFont;
   // Короткий предлог не висит в конце строки заголовка («Приглашение от / терапевта»).
   const title = clampLines(wrapLines(measure, glueSpaces(o.title), maxW), 2);
   ctx.font = cardFont(13.5);
@@ -100,8 +101,8 @@ export function header(c: Card, o: HeaderOpts, pre?: HeaderLines): number {
       HEADER_SIGN_W,
     );
   if (o.eyebrow) {
-    ctx.font = cardFont(13, 'bold');
-    ctx.fillStyle = c.accent;
+    ctx.font = `600 13px ${SANS}`;
+    ctx.fillStyle = INK.muted;
     const [eyebrow] = clampLines(
       wrapLines(
         (s) => ctx.measureText(s).width,
@@ -113,7 +114,7 @@ export function header(c: Card, o: HeaderOpts, pre?: HeaderLines): number {
     ctx.fillText(eyebrow ?? '', CARD_PAD, 52);
   }
   let y = TITLE_Y;
-  ctx.font = serifFont(26);
+  ctx.font = titleFont;
   ctx.fillStyle = INK.text;
   for (const line of title) {
     ctx.fillText(line, CARD_PAD, y);

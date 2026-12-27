@@ -1,10 +1,9 @@
 // Карточка месяца: сетка активности за последние 4 недели (7×4) + счётчики.
 // Чистая подготовка сетки (buildMonthGrid) тестируется без canvas.
-// Лист соломы трекера, клетки — оттенки мха, как теплокарта «Активности» профиля.
+// Клетки — как теплокарта «Активности» профиля.
 import {
   CARD_LOOK,
   FOOTER_H,
-  PAPER_INK,
   INK,
   STAT_TILE_H,
   beginCard,
@@ -43,9 +42,9 @@ const GRID_W = 7 * CELL + 6 * GAP;
 const GRID_H = 4 * CELL + 3 * GAP;
 const WEEKDAY_ROW_H = 22;
 const WEEKDAYS = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'];
-/** Клетка дня с записью — мох (--c-moss, оттенок теплокарты профиля), сплошной, без свечения:
- *  светлый тон теплокарты .cpf-heat--2 на соломе читался ярко-зелёным пятном. */
-const HEAT_ON = PAPER_INK.moss;
+/** Клетки теплокарты профиля: день с записью — акцент, пустой — бледный паз. */
+const HEAT_ON = INK.accent;
+const HEAT_OFF = '#efedf5';
 
 /** Высота карточки месяца — чистая. */
 export const monthCardHeight = () =>
@@ -85,12 +84,12 @@ export function drawMonthCard(
   });
   ctx.textAlign = 'left';
 
-  // Клетки — бумага: день с записью — мох, пустой — тон бумаги глубже.
+  // Клетки: день с записью — акцент, пустой — паз.
   const gy = contentY + WEEKDAY_ROW_H;
   grid.cells.forEach((on, i) => {
     const x = gx + (i % 7) * (CELL + GAP);
     const y = gy + Math.floor(i / 7) * (CELL + GAP);
-    ctx.fillStyle = on ? HEAT_ON : c.sunk;
+    ctx.fillStyle = on ? HEAT_ON : HEAT_OFF;
     ctx.beginPath();
     ctx.roundRect(x, y, CELL, CELL, 9);
     ctx.fill();

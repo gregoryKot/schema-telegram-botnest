@@ -16,7 +16,7 @@ import {
   footer,
   header,
   headerHeight,
-  serifFont,
+  SERIF,
 } from '../cardKit';
 
 export interface NeedsDayRow {
@@ -74,13 +74,13 @@ export function drawNeedsDayCard(
 
   // Индекс дня — как на «Готово»: число Literata и подпись рядом.
   ctx.textAlign = 'left';
-  ctx.font = serifFont(52);
+  ctx.font = `600 56px ${SERIF}`;
   ctx.fillStyle = INK.text;
-  ctx.fillText(d.center.value, CARD_PAD, top + 44);
+  ctx.fillText(d.center.value, CARD_PAD, top + 46);
   const w = ctx.measureText(d.center.value).width;
   ctx.font = cardFont(13);
   ctx.fillStyle = INK.sub;
-  ctx.fillText(d.center.caption, CARD_PAD + w + 10, top + 44);
+  ctx.fillText(d.center.caption, CARD_PAD + w + 10, top + 46);
 
   const barsW = c.W - CARD_PAD * 2;
   let y =

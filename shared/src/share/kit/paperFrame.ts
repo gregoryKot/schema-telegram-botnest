@@ -58,7 +58,7 @@ export function loadCardFonts(timeoutMs = 1500): Promise<boolean> {
   if (fontsReady) return fontsReady;
   const fonts = typeof document === 'undefined' ? undefined : document.fonts;
   if (!fonts?.load) return Promise.resolve(false);
-  const faces = [`20px ${SERIF}`, `bold 20px ${SANS}`, `20px ${SANS}`];
+  const faces = [`600 20px ${SERIF}`, `20px ${SERIF}`, `bold 20px ${SANS}`, `20px ${SANS}`];
   const load = Promise.all(faces.map((f) => fonts.load(f, 'Ая'))).then(
     (list) => list.some((l) => l.length > 0),
     () => false,
