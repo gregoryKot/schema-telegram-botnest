@@ -39,7 +39,7 @@ function childQuestion(id: string, s: FcSources, doc: Doc, cards: Cards): FcQues
   const { note, link, card } = about(s, cards, id);
   const copingModeId = child.field(id, 'copingModeId', undefined as string | undefined);
   return {
-    id: `child-${id}`, chapter: 'modes', group: 'Детские режимы', title: `Когда приходит ${modeName(id)}?`,
+    id: `child-${id}`, chapter: 'modes', help: 'child', group: 'Детские режимы', title: `Когда приходит ${modeName(id)}?`,
     about: { kind: 'mode', id },
     blocks: [
       {
@@ -68,7 +68,7 @@ function childQuestion(id: string, s: FcSources, doc: Doc, cards: Cards): FcQues
 function criticQuestion(id: string, s: FcSources, cards: Cards): FcQuestion {
   const { note, link, card } = about(s, cards, id);
   return {
-    id: `critic-${id}`, chapter: 'modes', group: 'Критик', title: `Что говорит ${modeName(id)}?`,
+    id: `critic-${id}`, chapter: 'modes', help: 'critic', group: 'Критик', title: `Что говорит ${modeName(id)}?`,
     about: { kind: 'mode', id },
     blocks: [{
       kind: 'texts',
@@ -87,7 +87,7 @@ function copingQuestion(id: string, s: FcSources, chosen: string[], cards: Cards
     ({ id: `${key}-${id}`, label, title, max: FC_MID, suggest, ...coping.field(id, key, '') });
   const tabs = chosen.map((x) => ({ to: `coping-${x}`, label: modeName(x), current: x === id }));
   return {
-    id: `coping-${id}`, chapter: 'modes', group: 'Копинги', title: `Что делает ${name}?`, about: { kind: 'mode', id },
+    id: `coping-${id}`, chapter: 'modes', help: 'coping', group: 'Копинги', title: `Что делает ${name}?`, about: { kind: 'mode', id },
     tabs: chosen.length < FC_MAX.copings ? [...tabs, { to: 'copings', label: '+ копинг', current: false, add: true }] : tabs,
     blocks: [{
       kind: 'texts',
@@ -106,8 +106,7 @@ export function modeListQuestions(s: FcSources, doc: Doc, cards: Cards): FcQuest
   const chosen = coping.choice.value(doc);
   return [
     {
-      id: 'children', chapter: 'modes', group: 'Детские режимы', title: 'Какие детские режимы включаются чаще?',
-      hint: 'Дальше по каждому: что запускает, как переживается и какой копинг идёт следом.',
+      id: 'children', chapter: 'modes', help: 'children', group: 'Детские режимы', title: 'Какие детские режимы включаются чаще?',
       blocks: [{
         kind: 'pick', catalog: 'mode', label: 'Детские режимы', groupIds: ['child'], max: FC_MAX.childEpisodes,
         quick: candidates(s, ['child'], CHILD_COMMON), ...child.choice, written: child.written,
@@ -115,8 +114,7 @@ export function modeListQuestions(s: FcSources, doc: Doc, cards: Cards): FcQuest
     },
     ...child.choice.value(doc).map((id) => childQuestion(id, s, doc, cards)),
     {
-      id: 'critics', chapter: 'modes', group: 'Критик', title: 'Какой Критик звучит?',
-      hint: 'У каждого своё послание: требование, наказание или вина.',
+      id: 'critics', chapter: 'modes', help: 'critics', group: 'Критик', title: 'Какой Критик звучит?',
       blocks: [{
         kind: 'pick', catalog: 'mode', label: 'Критикующие режимы', groupIds: ['critic'], max: FC_MAX.critics,
         quick: candidates(s, ['critic'], CRITICS), ...critic.choice, written: critic.written,
@@ -124,8 +122,7 @@ export function modeListQuestions(s: FcSources, doc: Doc, cards: Cards): FcQuest
     },
     ...critic.choice.value(doc).map((id) => criticQuestion(id, s, cards)),
     {
-      id: 'copings', chapter: 'modes', group: 'Копинги', title: 'Какие копинги главные?',
-      hint: 'Не больше трёх: капитуляция, избегание или гиперкомпенсация.',
+      id: 'copings', chapter: 'modes', help: 'copings', group: 'Копинги', title: 'Какие копинги главные?',
       blocks: [{
         kind: 'pick', catalog: 'mode', label: 'Копинговые режимы', groupIds: COPING_GROUPS, max: FC_MAX.copings,
         quick: candidates(s, COPING_GROUPS, [...(doc.modes?.child ?? []).flatMap((c) => c.copingModeId ?? []), ...COPING_COMMON]),

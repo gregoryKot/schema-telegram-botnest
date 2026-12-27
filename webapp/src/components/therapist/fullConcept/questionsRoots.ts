@@ -5,6 +5,7 @@ import { FC_NEED_LINKS } from '../../../../../shared/src/therapy/fullConcept/nee
 import type { FcNeed } from '../../../../../shared/src/therapy/fullConcept/types';
 import { getSchemaById } from '../../../../../shared/src/schemaTherapy/schemaTherapyData';
 import { chapterList, chapterText, entry, patchChapter } from './fcDoc';
+import { NEED_MARKS } from './help/fcMarks';
 import { FROM_CARD, FROM_CONCEPT, suggestions, type FcSources } from './fcSources';
 import type { FcOption, FcQuestion } from './fcTypes';
 
@@ -41,10 +42,10 @@ function needQuestion(id: FcNeedId, s: FcSources): FcQuestion {
     `${FROM_CARD} · схема «${getSchemaById(schemaId)?.name ?? schemaId}»`,
   ]);
   return {
-    id: `need-${id}`, chapter: 'roots', group: 'Потребности', title: NEED_NAMES[id],
+    id: `need-${id}`, chapter: 'roots', help: `need-${id}`, group: 'Потребности', title: NEED_NAMES[id],
     blocks: [
       {
-        kind: 'scale', label: 'Хватало в детстве?', ends: ['почти не было', 'хватало вполне'],
+        kind: 'scale', label: 'Хватало в детстве?', marks: NEED_MARKS,
         options: [0, 1, 2, 3, 4, 5].map((n) => ({ id: n, label: String(n) })),
         unknown: { id: -1, label: 'мало данных' },
         facts: child === undefined ? [] : [`На «Колесе детства» у клиента: ${child} из 10`],
@@ -68,8 +69,7 @@ function needQuestion(id: FcNeedId, s: FcSources): FcQuestion {
 export function rootsQuestions(s: FcSources): FcQuestion[] {
   return [
     {
-      id: 'childhood', chapter: 'roots', group: 'Детство', title: 'Что было в детстве?',
-      hint: 'Семья, школа, переломные события — своими словами.',
+      id: 'childhood', chapter: 'roots', help: 'childhood', group: 'Детство', title: 'Что было в детстве?',
       blocks: [{
         kind: 'texts',
         fields: [{
@@ -80,14 +80,14 @@ export function rootsQuestions(s: FcSources): FcQuestion[] {
     },
     ...FC_NEEDS.map((id) => needQuestion(id, s)),
     {
-      id: 'temperament', chapter: 'roots', group: 'Характер и среда', title: 'Какой темперамент от природы?',
+      id: 'temperament', chapter: 'roots', help: 'temperament', group: 'Характер и среда', title: 'Какой темперамент от природы?',
       blocks: [
         { kind: 'pairs', label: 'Что ближе', pairs: TEMPERAMENT, ...chapterList('roots', 'temperament') },
         { kind: 'texts', fields: [{ id: 'temperamentNote', label: 'Своими словами', max: FC_MID, ...chapterText('roots', 'temperamentNote') }] },
       ],
     },
     {
-      id: 'culture', chapter: 'roots', group: 'Характер и среда', title: 'Что дали культура и окружение?',
+      id: 'culture', chapter: 'roots', help: 'culture', group: 'Характер и среда', title: 'Что дали культура и окружение?',
       blocks: [{ kind: 'texts', fields: [{ id: 'culture', label: 'Вера, традиции, место и время', max: FC_MID, ...chapterText('roots', 'culture') }] }],
     },
   ];
