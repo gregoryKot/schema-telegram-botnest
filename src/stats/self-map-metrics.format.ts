@@ -9,18 +9,28 @@ export const EMPTY_SELF_MAP_METRICS: SelfMapMetrics = {
   patterns: 0,
   ysq_test: 0,
   map: 0,
+  reply: 0,
+  new_case: 0,
+  critic: 0,
+  critic_diary: 0,
+  critic_person: 0,
+  critic_breathe: 0,
+  critic_help: 0,
 };
 
 /** Текстовый блок для /stats. Чистая функция; язык без терминов. */
 export function formatSelfMapMetrics(m: SelfMapMetrics): string {
   const lines = ['🗺 <b>Карта себя: переходы</b> (за месяц)'];
-  const total = m.mode + m.schema + m.patterns + m.ysq_test + m.map;
+  const total = Object.values(m).reduce((sum, n) => sum + n, 0);
   if (total === 0) {
     lines.push('Пока никто не переходил');
     return lines.join('\n');
   }
   lines.push(
     `В карточку режима ${m.mode} · в схему ${m.schema} · в «Мои паттерны» ${m.patterns} · в тест ${m.ysq_test} · из «Моих паттернов» на карту ${m.map}`,
+    `С карты: «Ответить этой части» ${m.reply} · разобрать момент ${m.new_case}`,
+    `Экран про Карающего Критика открыли с карты ${m.critic} · после дневника ${m.critic_diary}`,
+    `На нём: позвали человека ${m.critic_person} · подышали ${m.critic_breathe} · «Мне очень плохо» ${m.critic_help}`,
   );
   return lines.join('\n');
 }

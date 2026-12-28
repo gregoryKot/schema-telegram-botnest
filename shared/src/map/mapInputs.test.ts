@@ -110,17 +110,6 @@ describe('buildNextStepInput', () => {
     expect(buildNextStepInput(cases, [], false, TODAY).repeatedNeed).toBe(true);
   });
 
-  it('считает только заполненные ответы Здорового Взрослого', () => {
-    const cases = [
-      wall(1, { healthyResponse: 'Побудь, я рядом' }),
-      wall(2, { healthyResponse: '  ' }),
-      wall(3),
-    ];
-    expect(
-      buildNextStepInput(cases, [], false, TODAY).healthyResponseCount,
-    ).toBe(1);
-  });
-
   it('на пустой истории ничего не выдумывает', () => {
     const out = buildNextStepInput([], [], false, TODAY);
     expect(out.caseCount).toBe(0);

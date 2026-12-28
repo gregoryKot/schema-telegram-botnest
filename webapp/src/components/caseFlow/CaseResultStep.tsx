@@ -7,8 +7,7 @@ import { PathHeader } from '../path/PathHeader';
 import { NeedPersonLink } from '../path/NeedPersonLink';
 import { usePathStep } from '../path/usePathStep';
 import { QuickPracticeSheet } from '../practice/QuickPracticeSheet';
-import { GlyphChevron } from '../exercises/ExGlyphs';
-import { Disclosure } from '../../../../shared/src/components/Disclosure';
+import { PathMore } from '../path/PathMore';
 import type { QuickResultView } from '../../../../shared/src/case/quick/caseQuick';
 import { PUNITIVE_MODE_ID, buildPunitiveSupport, modePlainPart } from '../../../../shared/src/mode/modePlainWords';
 import { NEED_NAMES_GEN } from '../../../../shared/src/needs/needNames';
@@ -18,8 +17,6 @@ import { trackDoneNextStep } from '../../sections/today/trackHomeTile';
 import { sheetEnter } from '../../hooks/openSheets';
 import { haptic } from '../../haptic';
 import '../../styles/case-quick.css';
-
-const MORE = { root: 'cq-res-more', btn: 'cq-res-more-btn', label: '', chev: 'cq-res-more-chev', body: 'cq-res-more-body' };
 
 /**
  * Итог разбора на пути: сначала часть простыми словами, имя режима второй строкой; «Показать на карте»
@@ -75,12 +72,12 @@ export function CaseResultStep({ view, needId, impulseIds, saving, failed, onBac
           {scene && <div><dt>Что было</dt><dd className="cq-res-scene">{scene}</dd></div>}
           {lacked && <div><dt>Чего не хватило</dt><dd>{lacked[0].toUpperCase() + lacked.slice(1)}</dd></div>}
         </dl>
-        <Disclosure title="Подробнее об этой части" classes={MORE} chev={<GlyphChevron />} keepMounted>
+        <PathMore title="Подробнее об этой части" body="cq-res-more-body" keepMounted>
           {view.desc && <p>{glue(view.desc)}</p>}
           {view.need && <p>{glue(`Что здесь нужно: ${view.need}`)}</p>}
           <CaseSummaryAside rows={view.rows} signs={false} />
           <CaseNeedBridge needId={needId} onOpenTracker={onOpenTracker} note="Разбор при этом сохранится." />
-        </Disclosure>
+        </PathMore>
         {failed && <CaseSaveError />}
         <div className="pt-end">
           <p className="cq-res-note">{glue('Разбор сохранится, и эта часть появится на карте.')}</p>

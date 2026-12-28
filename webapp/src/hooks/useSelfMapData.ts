@@ -7,6 +7,7 @@ import {
   buildNextStepInput,
 } from '../../../shared/src/map/mapInputs';
 import type { MapInput } from '../../../shared/src/map/mapVm';
+import { buildMapFocus, type MapFocus } from '../../../shared/src/map/mapFocus';
 import type { OriginsInput } from '../../../shared/src/map/mapOrigins';
 import { MY_SCHEMA_IDS_KEY, cachedMyIds, trustedProfileLists } from '../utils/storageKeys';
 import type { NextStepInput } from '../../../shared/src/case/caseNextStep';
@@ -16,6 +17,7 @@ interface SelfMapData {
   map: MapInput;
   next: NextStepInput;
   origins: OriginsInput;
+  focus: MapFocus;
 }
 
 /**
@@ -27,18 +29,22 @@ export function useSelfMapData(refreshKey = 0): {
   map: MapInput | null;
   next: NextStepInput | null;
   origins: OriginsInput | null;
+  focus: MapFocus | null;
   failed: boolean;
   retry: () => Promise<void>;
 } {
   const fetcher = useCallback(async (): Promise<SelfMapData> => {
     try {
       // Все записи режимов: `fromCase` появился в этапе 4 простого клиента, фильтрация — отдельное решение (docs/open/frontend-ux.md).
-      const [cases, notes, profile] = await Promise.all([api.getModeDiary(), api.getModeNotes(), api.getProfile()]);
+      const [cases, notes, profile, phrases] = await Promise.all([api.getModeDiary(), api.getModeNotes(), api.getProfile(), api.getPhraseChecks()]);
       const today = todayStr();
       const ysqDone = !!profile.ysq?.completedAt;
-      const warm = collectWarmWords(notes, cases);
+      // Свои слова — из всех мест: дневник и разбор, карточки режимов, «Разбор фразы».
+      const warm = collectWarmWords(notes, cases, phrases);
+      const map = buildMapInput(cases, notes, ysqDone, warm.map((w) => w.text), today);
       return {
-        map: buildMapInput(cases, notes, ysqDone, warm.map((w) => w.text), today),
+        map,
+        focus: buildMapFocus(map, cases),
         next: buildNextStepInput(cases, notes, ysqDone, today),
         // Схемы — тот же источник, что у «Моих паттернов» (useSchemasData): тест + ручной выбор.
         origins: {
@@ -54,5 +60,5 @@ export function useSelfMapData(refreshKey = 0): {
     // eslint-disable-next-line react-hooks/exhaustive-deps -- refreshKey: перечитать после изменения
   }, [refreshKey]);
   const { data, failed, retry } = useAsyncData<SelfMapData | null>(fetcher, null);
-  return { map: data?.map ?? null, next: data?.next ?? null, origins: data?.origins ?? null, failed, retry };
+  return { map: data?.map ?? null, next: data?.next ?? null, origins: data?.origins ?? null, focus: data?.focus ?? null, failed, retry };
 }

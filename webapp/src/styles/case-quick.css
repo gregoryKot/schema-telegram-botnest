@@ -1,28 +1,9 @@
-/* «Что случилось» в три шага (components/caseFlow/*) и сцена-герой «Карты себя». Префикс cq-.
+/* «Что случилось» в три шага (components/caseFlow/*). Префикс cq-.
    Оболочка — ex2-* (sheet-exercises.css), лист-герой и разворот — pa-* (paper-app.css), чипы —
    SignChip. Редизайн 2026-11 (docs/archive/APP_2026-11.md, b09): лист шалфея на всех шагах, на
    компьютере разворот с «Что собрали»; итог — рамка пути (path.css) и блоки cq-res-*. Цвета — токены и
    oklch от --h. Правило, которое спорит с ex2- и ds-примитивами, пишется на два класса: файлы встают в сборке
    в разном порядке. */
-
-/* ── Сцена-герой «Карты себя» ────────────────────────────────────────────── */
-/* Сцену читают, а не узнают: на узком листе она встаёт над надписью во всю ширину, а не углом 96px,
-   как знак сущности (EntitySheet, paper-app.css); на широком листе планшета — справа, крупнее знака;
-   в колонке разворота — во всю колонку. :has — сцена своя у экрана, класс листа не задать. */
-@container pa-sheet (max-width: 560px) {
-  .ex2-hero.pa-sheet:has(.cq-scene) > .pa-sheet-art {
-    grid-column: 1 / -1; grid-row: 1; justify-self: center; align-self: auto; width: min(100%, 320px); margin: -10px 0 6px;
-  }
-  .ex2-hero.pa-sheet:has(.cq-scene) > .pa-sheet-body { grid-column: 1 / -1; grid-row: 2; display: flex; }
-  .ex2-hero.pa-sheet:has(.cq-scene) > .pa-sheet-body > * { margin-top: 0; }
-  .ex2-hero.pa-sheet:has(.cq-scene) .pa-sheet-label { align-self: flex-start; }
-}
-@container pa-sheet (min-width: 561px) {
-  .ex2-hero.pa-sheet:has(.cq-scene) > .pa-sheet-art { width: 300px; }
-}
-@media (min-width: 1024px) and (min-height: 501px), (min-width: 1024px) and (pointer: fine) {
-  .pa-spread-side .ex2-hero.pa-sheet:has(.cq-scene) > .pa-sheet-art { width: 100%; margin: -8px 0 4px; }
-}
 
 /* «Ровный день»: Strokes even — холст 120×100, в слоте сцены 96 знак выходил ~90 высотой, строка
    надписи растягивалась, и «Что случилось» отрывалось от заголовка на ~70px. Слот как у Ribbon (~56). */
@@ -87,10 +68,6 @@
 .cq-res-list dt { font: var(--type-caption); color: var(--text-muted); }
 .cq-res-list dd { margin: var(--space-4) 0 0; font: var(--type-text); overflow-wrap: anywhere; }
 .cq-res-list dd.cq-res-scene { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; overflow: hidden; }
-.cq-res-more-btn { display: flex; align-items: center; gap: var(--space-8); min-height: 44px; padding: 0; border: 0; background: none; cursor: pointer; font: var(--type-caption); color: var(--text-muted); }
-.cq-res-more-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: var(--r-10); }
-.cq-res-more-chev { display: inline-flex; width: 12px; height: 12px; }
-.cq-res-more-btn[aria-expanded='true'] > .cq-res-more-chev { transform: rotate(180deg); }
 .cq-res-more-body > p:not(.cq-res-note) { margin: 0 0 var(--space-12); font: var(--type-text); color: var(--text-sub); }
 .cq-res-more-body > .cq-res-note { text-align: left; }
 .pt-tail.cq-res-tail { flex-wrap: nowrap; align-items: stretch; column-gap: var(--space-16); }

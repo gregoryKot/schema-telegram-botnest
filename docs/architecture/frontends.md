@@ -100,7 +100,7 @@
 | `shared/src/host/` | абстракция хоста: telegram, max, web (`getHost`, safezone) |
 | `shared/src/journey/` | «Мой путь»: лента активности, периоды, детали; вид шага (знак и бумага ENTITY_LOOK) — `journeyLook.ts`, порядок плиток счётчиков по оттенку — `journeyStatOrder.ts`, рисунки знаков приходят от сайта инъекцией (`kit` в `JourneyView`, `art` в `JourneyItemDetail` — `webapp/src/components/journey/webJourneyKit.ts`) |
 | `shared/src/limits/` | `textLimits`: зеркало лимитов длины текста бэка |
-| `shared/src/map/` | «Карта себя»: вью-модель и входы |
+| `shared/src/map/` | «Карта себя» («Моя карта»): три блока (`mapFocus.ts`), дорожки и входы |
 | `shared/src/mode/` | режимы: карточки, тест, подсказки, пояснения потоков |
 | `shared/src/modeMap/` | контуры фигур карты режимов |
 | `shared/src/needs/` | тексты и цвета пяти потребностей (`needData`), индекс дня (`dayIndex.ts` — одна формула для главной, трекера и сигнала моста; `fmtIndex` — показ любого среднего с десятичной запятой: «6,4»), `indexDelta.ts` (`fmtIndexDelta`, `deltaSign` — разница индекса текстом и знаком цвета), `ratingShare` — доля оценки для длины столбика и штриха |

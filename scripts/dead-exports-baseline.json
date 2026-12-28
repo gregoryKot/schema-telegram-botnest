@@ -99,7 +99,6 @@
   "webapp/src/auth/refreshSession.ts#resetRefreshLockForTests": "test-only",
   "webapp/src/components/booking/clientBookingCopy.ts#ClientBookingCopy": "unused",
   "webapp/src/components/landing-kit-hooks.ts#INK_ON_DARK": "test-only",
-  "webapp/src/components/selfMap/selfMapStage.ts#isEmptyStage": "test-only",
   "webapp/src/components/therapist/concept/ConceptSelected.tsx#SelectedModes": "test-only",
   "webapp/src/components/therapist/rosterModel.ts#rosterActivity": "test-only",
   "webapp/src/hooks/useInstallHandoff.ts#_resetInstallHandoffForTests": "test-only",
