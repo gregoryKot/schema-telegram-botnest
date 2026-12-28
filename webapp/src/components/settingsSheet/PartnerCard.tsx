@@ -69,7 +69,7 @@ export function PartnerCard({ partner, confirmLeaveCode, setConfirmLeaveCode, on
       {confirmLeaveCode === partner.code ? (
         <div className="st-pc-confirm">
           <button type="button" className="ds-link st-act" onClick={() => setConfirmLeaveCode(null)}>Отмена</button>
-          <button className="ds-btn ds-btn--sm ds-btn--secondary st-btn-danger is-solid" onClick={() => onLeave(partner.code)}>Выйти</button>
+          <button className="ds-btn ds-btn--danger" onClick={() => onLeave(partner.code)}>Выйти</button>
         </div>
       ) : (
         <button className="ds-link ds-link--danger" onClick={() => setConfirmLeaveCode(partner.code)}>Выйти из пары</button>

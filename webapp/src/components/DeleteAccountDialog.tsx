@@ -41,7 +41,7 @@ export function DeleteAccountDialog({ onClose }: { onClose: () => void }) {
       <div className="sk-dialog-actions">
         <button className="ds-btn ds-btn--secondary" onClick={goBack} disabled={deleting}>Отмена</button>
         {!confirming && (
-          <button className="ds-btn sk-btn-danger" onClick={() => { setFailed(false); setConfirming(true); }}>
+          <button className="ds-btn ds-btn--danger" onClick={() => { setFailed(false); setConfirming(true); }}>
             Удалить
           </button>
         )}
