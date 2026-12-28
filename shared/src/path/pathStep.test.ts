@@ -3,7 +3,12 @@ import { pathFacts, pathStep, type PathFacts } from './pathStep';
 import { NEED_NAMES, NEED_NAMES_GEN } from '../needs/needNames';
 
 const NONE: PathFacts = {
-  planSaved: false, trackerDays: 0, cases: 0, selfAnswers: 0, firstDay: null, today: '2026-12-28',
+  planSaved: false,
+  trackerDays: 0,
+  cases: 0,
+  selfAnswers: 0,
+  firstDay: null,
+  today: '2026-12-28',
 };
 const step = (f: Partial<PathFacts>) => pathStep({ ...NONE, ...f });
 
@@ -43,22 +48,38 @@ describe('pathFacts — факты из «Моего пути» и дневни�
 
   it('первый день — самый ранний, ответы себе — только непустые', () => {
     const f = pathFacts({
-      journey, today: '2026-12-28',
-      modeEntries: [{ healthyResponse: 'я рядом' }, { healthyResponse: '  ' }, {}],
+      journey,
+      today: '2026-12-28',
+      modeEntries: [
+        { healthyResponse: 'я рядом' },
+        { healthyResponse: '  ' },
+        {},
+      ],
     });
-    expect(f).toMatchObject({ firstDay: '2026-12-01', selfAnswers: 1, cases: 1, trackerDays: 2, planSaved: false });
+    expect(f).toMatchObject({
+      firstDay: '2026-12-01',
+      selfAnswers: 1,
+      cases: 1,
+      trackerDays: 2,
+      planSaved: false,
+    });
   });
 
   it('сегодняшняя отметка добавляется, только если сервер её ещё не считал', () => {
     const base = { modeEntries: [], today: '2026-12-28', todayMarked: true };
     expect(pathFacts({ ...base, journey }).trackerDays).toBe(3);
-    const counted = { ...journey, items: [{ type: 'tracker_day', at: '2026-12-28' }] };
+    const counted = {
+      ...journey,
+      items: [{ type: 'tracker_day', at: '2026-12-28' }],
+    };
     expect(pathFacts({ ...base, journey: counted }).trackerDays).toBe(2);
   });
 });
 
 describe('родительный падеж потребностей', () => {
   it('есть у каждой из пяти', () => {
-    expect(Object.keys(NEED_NAMES_GEN).sort()).toEqual(Object.keys(NEED_NAMES).sort());
+    expect(Object.keys(NEED_NAMES_GEN).sort()).toEqual(
+      Object.keys(NEED_NAMES).sort(),
+    );
   });
 });
