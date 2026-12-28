@@ -36,7 +36,7 @@ describe('листы «Справочника»', () => {
     }
   }, 30_000);
 
-  it('таблица схем, плитки «Перед сессией» и страница листа — с числами набора', () => {
+  it('таблица схем, карточки «Перед сессией» и страница листа — с числами набора', () => {
     const { container } = render(
       <MemoryRouter>
         <GuideSchemaTable groups={ref.schemas} guides={guide.buildSchemaDomainGuides(tr)} onOpen={noop} />
@@ -44,7 +44,7 @@ describe('листы «Справочника»', () => {
         <GuidePage label="Техника" title="Лист" lede="Суть." sources="" look={{ hue: PAPER_HUE.sky, sign: 'talk' }} onClose={noop} />
       </MemoryRouter>,
     );
-    const all = [...sheets(container, '.pp-paper.sg-group, .pp-paper.gr-tile'), ...sheets(document.body, '.gd-page')];
+    const all = [...sheets(container, '.pp-paper.sg-group, .pp-paper.gr-row--paper'), ...sheets(document.body, '.gd-page')];
     expect(all.length).toBe(guide.buildSchemaDomainGuides(tr).length + PREP_TILES.length + 1);
     expect(bare(all)).toEqual([]);
   });
@@ -58,12 +58,19 @@ describe('листы «Справочника»', () => {
     expect([...new Set(tags.map(hueOf))].sort()).toEqual([...expected].sort());
   });
 
-  it('силуэт: плитки — цвета «Перед сессией», карточки — цвета групп режимов по порядку', () => {
-    const prep = render(<GuideReferenceSkeleton prep />);
-    expect(sheets(prep.container).map(hueOf)).toEqual(PREP_TILES.map((t) => t.hue));
+  it('«Перед сессией»: карточка того же оттенка, что лист, который она открывает', () => {
+    const { container } = render(<GuidePrepTiles data={ref} onOpen={noop} />);
+    const sheetHue = PREP_TILES.map((t) => {
+      const group = Object.values(ref).flat().find((g) => g.items.some((i) => i.kind === t.kind && i.id === t.id))!;
+      return group.items.find((i) => i.kind === t.kind && i.id === t.id)!.hue ?? group.look.hue;
+    });
+    expect(sheets(container, '.gr-row--paper').map(hueOf)).toEqual(sheetHue);
+  });
+
+  it('силуэт: карточки — цвета групп режимов по порядку', () => {
     const cards = render(<GuideReferenceSkeleton />);
     expect(sheets(cards.container).map(hueOf)).toEqual(ref.modes.slice(0, 6).map((g) => g.look.hue));
-    expect(bare([...sheets(prep.container), ...sheets(cards.container)])).toEqual([]);
+    expect(bare(sheets(cards.container))).toEqual([]);
     expect(sheets(cards.container)[0].style.background).toBe('var(--sheet)');
   });
 });
