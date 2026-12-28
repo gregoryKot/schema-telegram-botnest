@@ -6,30 +6,30 @@ import type { NeedId } from '../needs/types';
 
 /** Домены схем → hue (порядок SCHEMA_DOMAINS, D1…D5). */
 export const DOMAIN_HUE: Record<string, number> = {
-  rejection: 28,
-  autonomy: 70,
-  limits: 135,
-  other_directed: 240,
-  vigilance: 310,
+  rejection: 40,
+  autonomy: 90,
+  limits: 155,
+  other_directed: 266,
+  vigilance: 326,
 };
 
-/** Группы режимов (id из MODE_GROUPS). Три копинговые — один «копинговый» тон. */
+/** Группы режимов (id из MODE_GROUPS). У трёх копингов свои тона — те же, что у их групп в «Справочнике». */
 export const MODE_GROUP_HUE: Record<string, number> = {
-  child: 28,
-  critic: 310,
-  coping_surrender: 240,
-  coping_avoidance: 240,
-  coping_overcompensation: 240,
-  healthy: 145,
+  child: 40,
+  critic: 326,
+  coping_surrender: 90,
+  coping_avoidance: 266,
+  coping_overcompensation: 200,
+  healthy: 163,
 };
 
 /** Потребность → hue домена, который она питает. */
 export const NEED_HUE: Record<NeedId, number> = {
-  attachment: 28,
-  autonomy: 70,
-  limits: 135,
-  expression: 240,
-  play: 310,
+  attachment: 40,
+  autonomy: 90,
+  limits: 155,
+  expression: 266,
+  play: 326,
 };
 
 const gamma = (x: number): number => {

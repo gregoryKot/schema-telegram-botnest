@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-// Значок потребности красится её цветом, в «Справочнике» — тоном листа.
+// Значок потребности красится её цветом, в «Справочнике» — фиолетовым с коралловым.
 import { describe, it, expect } from 'vitest';
 import { render } from '@testing-library/react';
 import { readFileSync } from 'fs';
@@ -17,8 +17,9 @@ describe('NeedArt', () => {
     });
   });
 
-  it('«Справочник» терапевта остаётся на тоне своего листа: --need-N там переназначены на значках', () => {
+  it('«Справочник» терапевта: --need-N на значках переназначены, четвёртая — коралловая', () => {
     const css = readFileSync(join(__dirname, '../../styles/paper.css'), 'utf8');
-    expect(css).toMatch(/:is\(\.gr-page, \.gd-page\) \.pp-art\[data-art="need"\] \{[^}]*--need-1: var\(--c-moss\)/);
+    expect(css).toMatch(/:is\(\.gr-page, \.gd-page, \.gr-ref\) \.pp-art\[data-art="need"\] \{[^}]*--need-1: var\(--c-moss\)[^}]*--need-4: var\(--c-clay\)/);
+    expect(css).toContain('.pp-art[data-art="need"] [fill^="color-mix"] { fill: var(--accent-hot); }'); // бледная форма — сиреневая
   });
 });

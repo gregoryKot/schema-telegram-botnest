@@ -28,9 +28,9 @@ export interface AchievementsCardItem {
   earned: boolean;
 }
 
-/** Лист сводки — шалфей «готово» (ENTITY_LOOK, исход «готово» 135): значки собраны. Бумага профиля
+/** Лист сводки — шалфей «готово» (ENTITY_LOOK, исход «готово» 155): значки собраны. Бумага профиля
  *  (195) совпала бы со значком «Хороший день» (лист профиля), и он пропадал бы на листе. */
-const SHEET_HUE = 135;
+const SHEET_HUE = 155;
 const PER_ROW = 4;
 const GAP = 12;
 const TILE = (CARD_W - CARD_PAD * 2 - GAP * (PER_ROW - 1)) / PER_ROW;

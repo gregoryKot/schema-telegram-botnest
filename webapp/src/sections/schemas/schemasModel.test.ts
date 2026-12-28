@@ -33,7 +33,7 @@ describe('rankExpressed', () => {
   it('неизвестные id отбрасываются, оттенок — домена', () => {
     const r = rankExpressed(SCHEMA_DOMAINS, ['nope', a.id], {});
     expect(r).toHaveLength(1);
-    expect(r[0].hue).toBe(28);
+    expect(r[0].hue).toBe(40);
   });
 });
 

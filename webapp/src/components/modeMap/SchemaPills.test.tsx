@@ -92,7 +92,7 @@ describe('SchemaPills — схемы клиента на узле режима',
     renderPills(concept([link('vulnerable_child', ['abandonment'])]));
     const pill = screen.getByText('Покинутость / Нестабильность').parentElement as HTMLElement;
     expect(pill.className).toBe('mm2-pill');
-    expect(pill.style.getPropertyValue('--h')).toBe('28'); // домен «Нарушение связи и отвержение»
+    expect(pill.style.getPropertyValue('--h')).toBe('40'); // домен «Нарушение связи и отвержение»
     expect(pill.style.color).toBe('');
     expect(pill.style.background).toBe('');
     expect(pill.querySelector('i[aria-hidden="true"]')).toBeTruthy();

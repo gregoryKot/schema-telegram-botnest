@@ -89,7 +89,7 @@ describe('ExScreen — герой и раскладки', () => {
     const sheet = container.querySelector('.ex2-main > .pa-sheet.ex2-hero') as HTMLElement;
     expect(sheet).toBeTruthy();
     expect(sheet.getAttribute('data-sign')).toBe('sheets');
-    expect(sheet.style.getPropertyValue('--h')).toBe('290');
+    expect(sheet.style.getPropertyValue('--h')).toBe('294');
     const h1 = screen.getByRole('heading', { level: 1 });
     expect(h1.className).toBe('pa-sheet-title');
     expect(sheet.contains(screen.getByText('Ребёнку, которым ты был'))).toBe(true);

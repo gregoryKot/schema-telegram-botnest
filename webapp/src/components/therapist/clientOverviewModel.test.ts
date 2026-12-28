@@ -21,6 +21,6 @@ describe('groupModesByGroup', () => {
       ['child', 'Детские режимы', ['Уязвимый Ребёнок']],
       [groups[1].id, groups[1].name, ['Требовательный Критик']],
     ]);
-    expect(groups[1].hue).toBe(310);
+    expect(groups[1].hue).toBe(326);
   });
 });

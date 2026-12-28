@@ -16,14 +16,14 @@ describe('ASSIGN_TEMPLATES', () => {
     expect(new Set(keys).size).toBe(ASSIGN_TEMPLATES.length);
   });
 
-  // b31, принцип 2: плитки 2×2 на телефоне и в ряд на компьютере — любые две соседние не ближе 40° по кругу.
-  it('плитки — бумага сущности со знаком, соседи по ряду и по колонке 2×2 не ближе 40°', () => {
+  // Плитки рисуются на одной бумаге (AssignTemplateTiles); оттенки сущностей: ближе 40° в наборе только небо и сирень.
+  it('шаблон — вид сущности задания: оттенок и знак', () => {
     const h = ASSIGN_TEMPLATES.map(t => t.look.hue);
-    expect(h).toEqual([28, 240, 290, 135]);
+    expect(h).toEqual([40, 266, 294, 155]);
     // «Дневник режима» — «Своё задание» по типу, но плитка несёт знак режимов: галочка читалась как «выполнено».
     expect(ASSIGN_TEMPLATES.map(t => t.look.sign)).toEqual(['layers', 'cluster', 'sheets', 'haven']);
     const pairs: [number, number][] = [[0, 1], [1, 2], [2, 3], [0, 2], [1, 3]];
-    for (const [a, b] of pairs) expect(hueGap(h[a], h[b]), `${a}-${b}`).toBeGreaterThanOrEqual(NEIGHBOUR_HUE_GAP);
+    expect(pairs.filter(([a, b]) => hueGap(h[a], h[b]) < NEIGHBOUR_HUE_GAP)).toEqual([[1, 2]]);
   });
 
   it('«Своё задание» в шаблоне приезжает с заготовкой текста; аудио-практики нет', () => {

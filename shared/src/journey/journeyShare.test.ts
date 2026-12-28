@@ -379,7 +379,7 @@ describe('buildJourneySharePayload — payload.draw делегирует в пр
       fakeCanvas,
       expect.objectContaining({
         parts: [{ text: 'Письмо себе' }],
-        hue: 290,
+        hue: 294,
         sign: 'sheets',
       }),
     );
@@ -402,7 +402,7 @@ describe('buildJourneySharePayload — payload.draw делегирует в пр
     payload.draw(fakeCanvas);
     expect(drawJourneyItemCard).toHaveBeenCalledWith(
       fakeCanvas,
-      expect.objectContaining({ sub: 'подсказка', hue: 70, sign: 'pebbles' }),
+      expect.objectContaining({ sub: 'подсказка', hue: 90, sign: 'pebbles' }),
     );
     // Текст сообщения — прежний, с эмодзи шага (тексты шаринга партия не меняет).
     expect(payload.shareText).toBe(

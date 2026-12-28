@@ -1,4 +1,4 @@
-import type { CSSProperties } from 'react';
+import type { CSSProperties } from 'react'; import { sheetVars } from '../../../../shared/src/theme/paperSheet'; import type { PaperHue } from '../../../../shared/src/theme/paperHue';
 import { SignArt } from '../../components/art/SignArt';
 import { SignGroup } from '../../components/schemaSheets/SignGroup';
 import { hasEntry, useGuideClient, type GuideClientContextValue } from '../../components/therapist/guide/guideClientContext';
@@ -8,7 +8,7 @@ import type { ReferenceGroup, ReferenceItem, ReferenceLayout } from './guideRefe
 import { Hit } from '../../components/commandPalette/Hit'; import '../../styles/guide-reference.css';
 
 type Open = (item: ReferenceItem) => void;
-const paper = (hue: number) => ({ '--h': hue } as CSSProperties);
+const paper = (hue: PaperHue) => sheetVars(hue) as CSSProperties;
 /** Листы вкладки и выдача поиска: с оттенком — бумажная карточка (знак, название, суть), без оттенка — строка со знаком. */
 const rows = (g: Pick<ReferenceGroup, 'items'>, onOpen: Open, client: GuideClientContextValue | null, hl = '') => g.items.map((item) => (
   <button

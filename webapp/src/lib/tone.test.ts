@@ -19,8 +19,8 @@ describe('tone: реестры оттенков сверены с данными
 
 describe('tone: hueStyle', () => {
   it('кладёт только --h, без hue — нейтральный оттенок', () => {
-    expect(hueStyle(28)).toEqual({ '--h': 28 });
-    expect(hueStyle(240)).toEqual({ '--h': 240 });
-    expect(hueStyle(undefined)).toEqual({ '--h': 70 });
+    expect(hueStyle(40)).toEqual({ '--h': 40 });
+    expect(hueStyle(266)).toEqual({ '--h': 266 });
+    expect(hueStyle(undefined)).toEqual({ '--h': 90 });
   });
 });

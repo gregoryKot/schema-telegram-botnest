@@ -80,7 +80,7 @@ function ManualConfirm({ code }: { code: string }) {
   if (phase === 'denied') return <TicketDenied><ToAppLink /></TicketDenied>;
 
   return (
-    <ServicePage look={{ hue: 240, sign: 'limits' }}>
+    <ServicePage look={{ hue: 266, sign: 'limits' }}>
       <div className="as-body">
         <div className="ds-eyebrow">Вход по коду</div>
         {/* Безлично: страница вне AddressFormProvider, формы взять неоткуда (как DonatePage). */}

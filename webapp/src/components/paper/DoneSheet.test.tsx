@@ -36,8 +36,8 @@ describe('DoneSheet', () => {
   });
 
   it('трекер: лист дня в серии по реальным дням; своя бумага листа', () => {
-    const { container } = render(<DoneSheet entity="tracker" hue={135} days={3} {...base} />);
-    expect((container.querySelector('.pa-done-sheet') as HTMLElement).style.getPropertyValue('--h')).toBe('135');
+    const { container } = render(<DoneSheet entity="tracker" hue={155} days={3} {...base} />);
+    expect((container.querySelector('.pa-done-sheet') as HTMLElement).style.getPropertyValue('--h')).toBe('155');
     expect(container.querySelector('.pa-done-scene svg.scn')).toBeTruthy();
   });
 
