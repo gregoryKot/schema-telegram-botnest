@@ -65,7 +65,7 @@ const BASE_RULES: Rule[] = [
       str(body?.needId) ? [`/api/practices?needId=${str(body?.needId)}`] : [],
   },
   simple('DELETE', /^\/api\/practices\/\d+$/, ...PRACTICE_DELETE_TARGETS),
-  simple('POST', /^\/api\/plan$/, '/api/plan/pending'),
+  simple('POST', /^\/api\/plan$/, '/api/plan/pending', { prefix: '/api/plans/history' }),
   // Чек-ин меняет и сам шаг: «Мой путь» открывает его по id (GET /api/plan/:id).
   {
     method: 'POST',

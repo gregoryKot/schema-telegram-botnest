@@ -50,3 +50,13 @@ export function buildSafePlaceDescription(
     ),
   ].join('\n');
 }
+
+/** Почему «Сохранить» ещё серая: чего не хватает; пусто — всё на месте. */
+export function safePlaceMissing(overview: string, senses: Record<string, string>): string {
+  const place = Boolean(overview.trim());
+  const sense = Object.values(senses).some((s) => s.trim());
+  if (place && sense) return '';
+  if (place) return 'Чтобы сохранить, не хватает одного чувства: что там видно, слышно, ощущается или пахнет.';
+  if (sense) return 'Чтобы сохранить, не хватает первого ответа — что это за место.';
+  return 'Чтобы сохранить, нужны описание места и хотя бы одно чувство.';
+}

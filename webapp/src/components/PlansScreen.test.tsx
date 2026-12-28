@@ -101,6 +101,19 @@ describe('PlansScreen — пустое состояние', () => {
   });
 });
 
+describe('PlansScreen — второй план', () => {
+  it('при непустой истории плитки открываются по «Новый план», после сохранения список перечитан', async () => {
+    getPlanHistory.mockResolvedValue([
+      { id: 1, needId: 'safety', practiceText: 'Прогулка', scheduledDate: today, done: null },
+    ]);
+    renderScreen();
+    fireEvent.click(await screen.findByRole('button', { name: 'Новый план' }));
+    fireEvent.click(screen.getByText('Автономия'));
+    fireEvent.click(screen.getByText('plan-saved'));
+    await waitFor(() => expect(getPlanHistory).toHaveBeenCalledTimes(2));
+  });
+});
+
 // U5 (аудит 2026-11): «с напоминанием» звучало и тем, кому напоминание не
 // дойдёт — без канала уведомлений (ни Telegram, ни веб-пушей).
 describe('PlansScreen — пустое состояние не обещает напоминание без канала', () => {

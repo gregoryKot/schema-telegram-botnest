@@ -31,7 +31,7 @@ const DRAFT_TYPES: DiaryType[] = ['schema', 'mode', 'gratitude'];
 
 // «Записи» клиента.
 export function DiarySection({ onOpenTrackerHistory, onStart }: {
-  onOpenTrackerHistory?: () => void;
+  onOpenTrackerHistory?: (date: string) => void;
   /** Пустые «Трекер» и «Разборы»: открыть отметку трекера или разбор (быстрые действия оболочки). */
   onStart?: (what: 'tracker' | 'case') => void;
 } = {}) {

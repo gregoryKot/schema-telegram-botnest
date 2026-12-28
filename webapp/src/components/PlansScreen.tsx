@@ -8,6 +8,7 @@ import '../styles/sheet-tasks.css';
 import { useTr } from '../utils/addressForm';
 import { plansEmptyText, plansSummary } from '../../../shared/src/practices/plansCopy';
 import { PlanNeedPicker } from './plans/PlanNeedPicker';
+import { NewPlan } from './plans/NewPlan';
 import { PlanCard } from './plans/PlanCard';
 import { EntitySheet } from './paper/EntitySheet';
 import { PaperAlert } from './paper/PaperAlert';
@@ -25,9 +26,8 @@ interface Props {
   focus?: PlanFocus | null;
 }
 
-// «История планов» (b20): шапка — лист плана (шалфей 135 + Check из ENTITY_LOOK) с итогом «1 активный · 3
-// завершённых» и полосой мха; пусто — тот же лист «Планов пока нет» и пять плиток потребностей (NeedTiles);
-// сбой — наклейка PaperAlert с повтором; строки — PlanCard. «Закрыть» — в полосе листа, а не кнопкой в шапке.
+// «История планов» (b20): шапка — лист плана с итогом и полосой; пусто — пять плиток потребностей (NeedTiles);
+// сбой — PaperAlert с повтором; строки — PlanCard. «Закрыть» — в полосе листа, а не кнопкой в шапке.
 export function PlansScreen({ onClose, onOpenTracker, focus }: Props) {
   const goBack = useHistorySheet(onClose);
   const tr = useTr();
@@ -65,7 +65,6 @@ export function PlansScreen({ onClose, onOpenTracker, focus }: Props) {
           )}
 
           {loadFailed ? (
-            // Сбой ≠ пусто: не путать с «Планов пока нет» — там реальный пустой ответ, здесь запрос не прошёл вовсе.
             <PaperAlert title={tr('Не удалось загрузить планы. Проверь соединение', 'Не удалось загрузить планы. Проверьте соединение')}
               sign="check" onRetry={load} retryLabel="Попробовать ещё раз" />
           ) : !plans ? (
@@ -81,6 +80,7 @@ export function PlansScreen({ onClose, onOpenTracker, focus }: Props) {
             </div>
           ) : (
             <>
+              <NewPlan onPlanned={load} />
               {pending.length > 0 && (
                 <div className="sk-group">
                   <h2 className="sk-group-title">Ожидают выполнения</h2>

@@ -4,7 +4,9 @@
 // сети рисовал пустую историю, будто записей нет, и уходил unhandled rejection.
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { act, renderHook } from '@testing-library/react';
-import { useTrackerHistory } from './useTrackerHistory';
+import { historyWindow, useTrackerHistory } from './useTrackerHistory';
+import { todayStr } from '../../../../shared/src/utils/format';
+import { shiftCalendarDay } from '../../../../shared/src/utils/calendarDate';
 
 const history = vi.fn();
 const reportClientError = vi.fn();
@@ -68,5 +70,14 @@ describe('useTrackerHistory', () => {
     act(() => { hook.result.current.onHistoryRefreshed([day('2026-11-03')]); });
     expect(hook.result.current.historyFailed).toBe(false);
     expect(hook.result.current.history).toEqual([day('2026-11-03')]);
+  });
+});
+
+describe('historyWindow', () => {
+  it('обычно 30 дней; старый день из «Записей» расширяет окно до него, но не дальше года', () => {
+    expect(historyWindow()).toBe(30);
+    expect(historyWindow(shiftCalendarDay(todayStr(), -3))).toBe(30);
+    expect(historyWindow(shiftCalendarDay(todayStr(), -100))).toBe(101);
+    expect(historyWindow(shiftCalendarDay(todayStr(), -900))).toBe(365);
   });
 });

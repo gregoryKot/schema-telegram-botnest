@@ -8,15 +8,14 @@ import { userTimezone } from '../bot/user-tz';
 // (правило №10); доступ (assertHasClient, therapistShareCards) сервис
 // проверяет ДО вызова.
 //
-// Дата записи — местный день клиента (E15 аудита 2026-11). Дневники схем и
-// режимов хранят момент createdAt, и день брался в UTC: запись в 01:30 по
-// Москве стояла вчерашним числом, рядом с благодарностью, у которой день —
-// календарь самого клиента.
+// Дата записи — местный день клиента (E15 аудита 2026-11): по UTC запись в
+// 01:30 по Москве стояла вчерашним числом.
 
 export interface ClientDiaryEntry {
   type: 'schema' | 'mode' | 'gratitude';
   date: string;
   schemaIds?: string[];
+  thought?: boolean; // без схем и чувств — у клиента это «Мысль»
   modeId?: string;
   excerpt: string;
 }
@@ -40,7 +39,7 @@ export async function readClientDiaryEntries(
       where: { userId },
       orderBy: { createdAt: 'desc' },
       take: LIMIT,
-      select: { schemaIds: true, trigger: true, createdAt: true },
+      select: { schemaIds: true, emotions: true, trigger: true, createdAt: true },
     }),
     prisma.modeDiaryEntry.findMany({
       where: { userId },
@@ -62,6 +61,7 @@ export async function readClientDiaryEntries(
       dateMs: r.createdAt.getTime(),
       date: localDate(tz, r.createdAt),
       schemaIds: stringList(r.schemaIds),
+      thought: !stringList(r.schemaIds).length && !stringList(r.emotions).length,
       excerpt: decrypt(r.trigger) ?? r.trigger,
     })),
     ...modeRows.map((r) => ({

@@ -20,6 +20,7 @@ import { TelegramAuthGuard } from './telegram-auth.guard';
 import { CheckinDto } from './dto/misc.dto';
 import { AddPracticeDto, CreatePlanDto } from './dto/practice-plan.dto';
 import { localDate } from '../utils/tz';
+import { shiftCalendarDay } from '../../shared/src/utils/calendarDate';
 import { planDay, planReminderAt } from './plan-reminder';
 
 interface AuthRequest extends Request {
@@ -78,9 +79,9 @@ export class PlansController {
     const tz =
       (await this.botService.getUserSettings(uid(req)))?.notifyTimezone ??
       'Europe/Moscow';
-    const today = localDate(tz);
-    const plans = await this.practicesService.getPendingPlans(uid(req), today);
-    return plans;
+    // Со вчерашнего дня: о вчерашнем шаге приложение спрашивает «Получилось?».
+    const since = shiftCalendarDay(localDate(tz), -1);
+    return this.practicesService.getPendingPlans(uid(req), since);
   }
 
   // Шаг плана по id: «Мой путь» открывает и запись старше окна истории (год).

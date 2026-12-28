@@ -3,8 +3,16 @@ import { idle, useAsyncData } from '../../hooks/useAsyncData';
 import { api, reportClientError } from '../../api';
 import type { DayHistory } from '../../types';
 import { fillHistoryGaps } from './navigation';
+import { dateStringMs } from '../../../../shared/src/utils/calendarDate';
+import { todayStr } from '../../../../shared/src/utils/format';
 
 const NO_DAYS: DayHistory[] = [];
+
+/** Окно истории: 30 дней, шире — если открывают более старый день из «Записей». */
+export function historyWindow(date?: string): number {
+  const back = date ? (dateStringMs(todayStr()) - dateStringMs(date)) / 86_400_000 + 1 : 0;
+  return Math.min(365, Math.max(30, Math.round(back)));
+}
 
 /**
  * История потребностей для вкладки «История» трекера: грузится, когда вкладку

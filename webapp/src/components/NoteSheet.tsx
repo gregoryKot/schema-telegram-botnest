@@ -31,6 +31,7 @@ export function NoteSheet({ date, onClose }: Props) {
   const [selectedTags, setSelectedTags] = useState<Set<string>>(new Set());
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState(false);
+  const [done, setDone] = useState(false); // сохранено — кнопка говорит об этом и закрывает лист
   const { status, note, reload } = useDayNote(date);
   const ready = status === 'ready';
   // Ответ сервера ложится в форму, только пока человек ничего не менял (аудит 2026-11, E7).
@@ -42,12 +43,8 @@ export function NoteSheet({ date, onClose }: Props) {
   }
 
   function toggleTag(id: string) {
-    setDirty(true);
-    setSelectedTags(prev => {
-      const next = new Set(prev);
-      if (next.has(id)) next.delete(id); else next.add(id);
-      return next;
-    });
+    setDirty(true); setDone(false);
+    setSelectedTags(prev => new Set(prev.has(id) ? [...prev].filter(t => t !== id) : [...prev, id]));
   }
 
   const hasContent = text.trim().length > 0 || selectedTags.size > 0;
@@ -58,7 +55,7 @@ export function NoteSheet({ date, onClose }: Props) {
     setError(false);
     try {
       await api.saveNote(date, text.trim(), [...selectedTags]);
-      goBack();
+      setDone(true);
     } catch {
       setError(true);
     } finally {
@@ -78,7 +75,7 @@ export function NoteSheet({ date, onClose }: Props) {
       onBack={goBack} backLabel="Назад"
       look="note"
       spread
-      eyebrow={day ? glue(`Дневник · ${day}`) : 'Дневник'}
+      eyebrow={day ? glue(`Трекер · ${day}`) : 'Трекер'}
       title={<>Заметка <span className="it">к дню</span></>}
       lede={tr('Запиши момент — что происходило и какие были чувства.', 'Запишите момент — что происходило и какие были чувства.')}
       aside={<NoteWhy />}
@@ -88,7 +85,7 @@ export function NoteSheet({ date, onClose }: Props) {
           max={Math.max(DAY_NOTE_MAX, applied?.text?.length ?? 0)} // слитая заметка — правка без роста (src/bot/day-note-limit.ts)
           alwaysCount
           value={text}
-          onChange={e => { setDirty(true); setText(e.target.value); }}
+          onChange={e => { setDirty(true); setDone(false); setText(e.target.value); }}
           placeholder="Что происходило сегодня? Любая мысль…"
           aria-label="Запись"
           rows={6}
@@ -98,9 +95,10 @@ export function NoteSheet({ date, onClose }: Props) {
         <NoteTagsPicker selectedTags={selectedTags} onToggle={toggleTag} />
       </div>}
 
-      <button onClick={handleSave} disabled={!ready || !hasContent || saving} className="ds-btn sd-note-save">
-        {saving ? '…' : 'Сохранить'}
+      <button onClick={done ? () => goBack() : handleSave} disabled={!ready || !hasContent || saving} className="ds-btn sd-note-save">
+        {done ? 'Готово' : saving ? '…' : 'Сохранить'}
       </button>
+      {done && <p role="status" className="sd-why-body">Сохранено. Заметка лежит под этим днём в истории трекера и в «Моём пути».</p>}
 
       {/* Под кнопкой: ошибка не уводит «Сохранить» из-под пальца. */}
       {error && (

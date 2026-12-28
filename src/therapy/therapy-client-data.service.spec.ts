@@ -318,10 +318,18 @@ describe('TherapyClientDataService — расшифровка на пути чт
     const gratEntry = entries.find((e) => e.type === 'gratitude')!;
     expect(schemaEntry.excerpt).toBe('меня проигнорировали');
     expect(schemaEntry.schemaIds).toEqual(['abandonment', 'mistrust']);
+    expect(schemaEntry.thought).toBe(false);
     expect(modeEntry.modeId).toBe('vulnerable_child');
     expect(modeEntry.excerpt).toBe('поругались с партнёром');
     // excerpt дневника благодарности — первые 2 пункта через « · »
     expect(gratEntry.excerpt).toBe('выспалась · вкусный кофе');
+  });
+
+  it('запись без схем и чувств помечена мыслью — как в ленте клиента', async () => {
+    const { svc, schemaDiary } = makeService([relA]);
+    schemaDiary.push({ ...mkDiaryRow(CLIENT_A, [], 'просто мысль'), emotions: encryptJson([]) });
+    const [entry] = await svc.getClientDiaryEntries(T1, CID_A);
+    expect(entry.thought).toBe(true);
   });
 
   // Регрессия инцидента 2026-09-17: дата благодарности хранится календарным

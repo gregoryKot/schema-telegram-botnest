@@ -50,7 +50,7 @@ export function PatternsSchemasPane({ mobile, d, pat, allSchemaIds, onStartTest,
             {top.tile && <YsqTestCard progressAnswered={d.ysqProgressAnswered} completedAt={d.ysqCompletedAt} onStart={onStartTest} onPaper={ysqEntry === 'paper'} solo={!top.expressed} />}
           </div>
         )}
-        <MySchemasBlock loading={d.loading} ids={allSchemaIds} {...mine} note={note} />
+        <MySchemasBlock loading={d.loading} ids={allSchemaIds} tested={d.ysqCompletedAt !== null} {...mine} note={note} />
         <SchemaMap mineIds={allSchemaIds} onOpenSchema={onOpenDetail} />
       </>
     );

@@ -20,7 +20,7 @@ import { ENTITY_LOOK } from '../../../../shared/src/theme/entityLook';
 import { ExHint, ExHintList, ExHintSub, ExHintText } from './ExHint';
 import { glueSpaces } from '../../../../shared/src/utils/typo';
 import { LimitedTextarea } from '../../../../shared/src/components/LimitedTextarea';
-import { SENSES, SAFE_PLACE_FIELD_MAX, buildSafePlaceDescription } from './safePlaceText';
+import { SENSES, SAFE_PLACE_FIELD_MAX, buildSafePlaceDescription, safePlaceMissing } from './safePlaceText';
 import { FocusTrap } from '../FocusTrap';
 
 // Вид (редизайн 2026-11, b18): герой — лист шалфея со сценой SceneHaven: место собирается из того, что
@@ -50,16 +50,12 @@ export function SafePlaceEx({
     if (!done) overviewRef.current?.focus();
   }, [done]);
 
-  const filled = overview.trim() && Object.values(senses).some((s) => s.trim());
+  const missing = safePlaceMissing(overview, senses);
   function update(k: string, v: string) {
     setSenses((s) => ({ ...s, [k]: v }));
   }
 
-  // Раньше сбой saveSafePlace намеренно глотался («best-effort») и экран
-  // всё равно показывал «готово» — тот же экран-тупик, что нашли в
-  // FlashcardEx (аудит 2026-08-22, находка №2): человек уходит с уверенностью,
-  // что место сохранено, а на деле запрос не прошёл. Плюс не было защиты от
-  // двойного нажатия. useSavingAction — общий примитив (см. его комментарий).
+  // Сбой сохранения виден на экране («готово» только после ответа), двойной тап гасит useSavingAction.
   const { saving, error, run } = useSavingAction();
   async function save() {
     const desc = buildSafePlaceDescription(overview, senses);
@@ -150,12 +146,13 @@ export function SafePlaceEx({
       {error && (
         <PaperAlert sign="haven" className="ex2-alert" title={tr('Не удалось сохранить. Проверь связь и попробуй ещё раз.', 'Не удалось сохранить. Проверьте связь и попробуйте ещё раз.')} />
       )}
+      {missing && <p className="ex2-prompt-hint" role="status">{missing}</p>}
       <div className="ex2-foot">
         {saved && <SafePlaceRemove onRemoved={removed} />}
         <span className="ex2-spacer" />
         <button
           className="ds-btn"
-          disabled={!filled || saving}
+          disabled={Boolean(missing) || saving}
           onClick={save}
         >
           {saving ? 'Сохраняю…' : <>Сохранить место <GlyphCheck /></>}

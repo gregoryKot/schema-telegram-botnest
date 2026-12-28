@@ -7,8 +7,9 @@ import { NEED_NAMES } from '../../../../shared/src/needs/needNames';
 const MOCK_NEEDS = [
   { id: 'attachment', name: NEED_NAMES.attachment, v: 7, c: 'var(--need-1)' },
   { id: 'autonomy',   name: NEED_NAMES.autonomy, v: 8, c: 'var(--need-2)' },
-  { id: 'limits',     name: NEED_NAMES.limits, v: 4, c: 'var(--need-5)' },
+  { id: 'expression', name: NEED_NAMES.expression, v: 5, c: 'var(--need-3)' },
   { id: 'play',       name: NEED_NAMES.play, v: 6, c: 'var(--need-4)' },
+  { id: 'limits',     name: NEED_NAMES.limits, v: 4, c: 'var(--need-5)' },
 ];
 const MOCK_SPARK = [4, 5, 3, 6, 5, 7, 6, 8, 7, 8, 6, 9];
 
@@ -42,8 +43,8 @@ export function AppPreview() {
         <small>Покинутость · 3-й раз за неделю</small>
       </div>
       <div className="pl2-note-card pl2-note-card--b">
-        Критик — тише
-        <small>реже, чем месяц назад</small>
+        Критик замечен
+        <small>ответ ему — своими словами</small>
       </div>
     </div>
   );

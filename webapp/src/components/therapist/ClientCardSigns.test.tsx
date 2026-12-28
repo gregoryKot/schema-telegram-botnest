@@ -42,6 +42,8 @@ describe('пустые вкладки карточки клиента: знак 
     const { container } = render(<ClientNotesTab clientDiary={[]} clientModeNotesData={[]} clientSchemaNotesData={[]} onAssign={vi.fn()} />);
     expect(emptySign(container)).toBe('Pebbles');
     expect(screen.getByRole('heading', { name: 'Записей пока нет' })).toBeTruthy();
+    // Пустой ответ сервера бывает и при закрытом доступе — не утверждать, что клиент не писал.
+    expect(screen.getByText(/не писал в дневниках или закрыл их от терапевта/)).toBeTruthy();
   });
 });
 

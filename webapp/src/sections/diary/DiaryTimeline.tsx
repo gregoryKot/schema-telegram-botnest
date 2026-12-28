@@ -14,7 +14,7 @@ export function DiaryTimeline({ groups, onDelete, onOpenTrackerHistory, onOpenPa
   groups: { dateKey: string; items: AnyEntry[] }[];
   onDelete: (type: DiaryType, id: number) => Promise<void>;
   /** Тап по трекеру дня; без него строка не нажимается (лист «Дневники» из практик). */
-  onOpenTrackerHistory?: () => void;
+  onOpenTrackerHistory?: (date: string) => void;
   /** Переход из раскрытой записи к карточке схемы или режима. */
   onOpenPattern?: (t: PatternTarget) => void;
 }) {

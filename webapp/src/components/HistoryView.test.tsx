@@ -119,6 +119,14 @@ describe('HistoryView — день с реальными данными', () => 
     expect(screen.getByText('7,5')).toBeTruthy();
   });
 
+  it('открывает тот день, по которому тапнули в «Записях», а не последний', async () => {
+    await act(async () => {
+      renderView({ history: HISTORY, initialDate: '2020-01-02' });
+    });
+    expect(screen.getByText('3,0')).toBeTruthy();
+    expect(screen.queryByText('7,5')).toBeNull();
+  });
+
   it('клик по потребности в списке открывает NeedHistorySheet', async () => {
     await act(async () => {
       renderView({ history: HISTORY, currentRatings: { attachment: 8, autonomy: 7 } });
