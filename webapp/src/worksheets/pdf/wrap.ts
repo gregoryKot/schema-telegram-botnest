@@ -21,13 +21,16 @@ export function wrapText(text: string, width: number, measure: (s: string) => nu
   return out;
 }
 
-/** Знаки, которых нет в шрифтах листа (эмодзи, стрелки), печатались бы пустыми квадратами. */
+/** Ровно то, что есть во всех четырёх шрифтах листа (сверяет fonts.test.ts). */
+const NO_GLYPH = /[^\n\u0020-\u007e\u00a0-\u00a3\u00a5\u00a7-\u00ab\u00ae-\u00b4\u00b6-\u00ff\u0401-\u040c\u040e-\u044f\u0451-\u045c\u045e\u045f\u2013\u2014\u2018-\u201a\u201c-\u201e\u2022\u2026\u2039\u203a\u20ac\u20bd\u2116\u2190-\u2193\u2212]/gu;
+
+/** Знаки, которых нет в шрифтах листа (эмодзи), печатались бы пустыми квадратами. */
 export function cleanText(text: string): string {
   return text
     .replace(/\r\n?/g, '\n')
     .replace(/[\t\u2009\u202f]/g, ' ')
     .replace(/[\u2010\u2011]/g, '-')
-    .replace(/[^\n\u0020-\u007e\u00a0-\u00ff\u0401-\u045f\u2013\u2014\u2018\u2019\u201c-\u201e\u2022\u2026\u2116\u2212]/gu, '')
+    .replace(NO_GLYPH, '')
     .replace(/ {2,}/g, ' ')
     .trim();
 }

@@ -1,7 +1,11 @@
 import type { jsPDF } from 'jspdf';
-import { FONT, INK, M, BOTTOM, FOOT, LINE, CREAM, PT, FAINT, SOFT, ACCENT, lineH, type Face, type Rgb } from './theme';
+import { FONT, INK, M, BOTTOM, FOOT, LINE, PT, FAINT, HINT_INK, SOFT, ACCENT, lineH, type Face, type Rgb } from './theme';
 import { cleanText, wrapText } from './wrap';
+import { drawMark } from './mark';
 import type { Sheet } from '../types';
+
+/** Ширина знака в подвале, мм. */
+const MARK = 3.6;
 
 export interface TextStyle { size: number; face?: Face; color?: Rgb; space?: number }
 
@@ -54,17 +58,11 @@ export class Pen {
   }
   rule(y: number) { this.line(M, y, this.right, y, INK, 0.45); }
 
-  paper() {
-    if (!this.sheet.cream) return;
-    this.doc.setFillColor(CREAM[0], CREAM[1], CREAM[2]);
-    this.doc.rect(0, 0, this.w, this.h, 'F');
-  }
   /** Продолжение: короткая шапка с названием, чтобы разлетевшиеся листы не перепутались. */
   nextPage() {
     this.doc.addPage();
-    this.paper();
     this.text(this.sheet.title, M, M + 3, { size: 12, face: 'serif' });
-    this.text('продолжение', this.right, M + 3, { size: 9, color: FAINT }, 'right');
+    this.text('продолжение', this.right, M + 3, { size: 9, color: HINT_INK }, 'right');
     this.y = M + 7;
   }
   footers() {
@@ -73,8 +71,10 @@ export class Pen {
       this.doc.setPage(p);
       const y = this.h - FOOT;
       const name = 'Всё по схеме';
-      this.text(name, M, y, { size: 8, face: 'bold' });
-      this.text('· schemehappens.ru', M + this.width(name, { size: 8, face: 'bold' }) + 0.8, y, { size: 8, color: SOFT });
+      const x = M + MARK + 1.6;
+      drawMark(this.doc, M, y - MARK + 0.7, MARK);
+      this.text(name, x, y, { size: 8, face: 'bold' });
+      this.text('· schemehappens.ru', x + this.width(name, { size: 8, face: 'bold' }) + 0.8, y, { size: 8, color: SOFT });
       this.text(`${p} из ${total}`, this.right, y, { size: 8, color: SOFT }, 'right');
     }
   }

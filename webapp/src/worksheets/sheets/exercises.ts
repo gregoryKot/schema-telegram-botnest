@@ -1,12 +1,12 @@
 import { exerciseCard } from '../../../../shared/src/exercises/exerciseCatalog';
 import { PHRASE_CRITERIA } from '../../../../shared/src/phraseCheck/criteria';
-import { NEED_HUE, toneHex } from '../../../../shared/src/theme/entityHue';
 import {
   LETTER_HELLO, PHRASE_QUESTION, PHRASE_REWRITE, SAFE_PLACE_QUESTION,
   buildBeliefTexts, buildLetterLede, buildPhraseLede, buildPhraseRewriteHint, buildSafePlaceLede,
 } from '../../components/exercises/exerciseTexts';
 import { NEEDS } from '../../components/exercises/childhoodWheel/needs';
 import { SENSES } from '../../components/exercises/safePlaceText';
+import { NEED_INK } from '../pdf/theme';
 import type { Sheet, SheetCell } from '../types';
 import type { SheetRequest } from './request';
 import { day, type SheetTr } from './day';
@@ -47,20 +47,17 @@ export function safeSheet({ answers: a }: Of<'safe'>, tr: SheetTr): Sheet {
   };
 }
 
-const channel = (hex: string, at: number) => parseInt(hex.slice(at, at + 2), 16);
-const rgb = (hex: string) => [channel(hex, 1), channel(hex, 3), channel(hex, 5)] as const;
-
 export function wheelSheet({ answers: a }: Of<'wheel'>, tr: SheetTr): Sheet {
   const card = exerciseCard('wheel');
   return {
-    file: 'koleso-detstva', eyebrow: card.eyebrow, title: card.title, date: day(a), cream: true,
+    file: 'koleso-detstva', eyebrow: card.eyebrow, title: card.title, date: day(a),
     lede: 'Пять базовых эмоциональных потребностей: насколько каждая была закрыта в детстве, примерно до 12 лет.',
     blocks: [
       ...(a ? [] : [{ kind: 'note' as const, lead: 'Как заполнять', text: tr(
         'Оцени каждую потребность от 0 до 10. Ноль: совсем не закрыта, десять: закрыта полностью. Закрась сектор от центра до нужного кольца и впиши ту же цифру в таблицу. Правильных цифр нет, ставь по первому ощущению.',
         'Оцените каждую потребность от 0 до 10. Ноль: совсем не закрыта, десять: закрыта полностью. Закрасьте сектор от центра до нужного кольца и впишите ту же цифру в таблицу. Правильных цифр нет, ставьте по первому ощущению.',
       ) }]),
-      { kind: 'wheel', sectors: NEEDS.map((n) => ({ title: n.label, hint: n.question, color: rgb(toneHex(NEED_HUE[n.id])), value: a?.[n.id] })) },
+      { kind: 'wheel', sectors: NEEDS.map((n) => ({ title: n.label, hint: n.question, color: NEED_INK[n.id], value: a?.[n.id] })) },
     ],
   };
 }
