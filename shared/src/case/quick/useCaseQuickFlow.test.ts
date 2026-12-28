@@ -329,4 +329,13 @@ describe('useCaseQuickFlow — разбор из трекера', () => {
     });
     expect(flow('play').result.current.fields.needId).toBe('limits');
   });
+
+  it('черновик без потребности не затирает ту, с которой позвали', () => {
+    saveQuickDraft({
+      ...INITIAL_QUICK_FIELDS,
+      step: 'feel',
+      scene: 'было',
+    });
+    expect(flow('play').result.current.fields.needId).toBe('play');
+  });
 });

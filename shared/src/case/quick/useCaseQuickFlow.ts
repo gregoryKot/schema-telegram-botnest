@@ -49,7 +49,7 @@ function initialState(needId = ''): {
   const base = { ...INITIAL_QUICK_FIELDS, needId };
   if (!draft) return { step: 'scene', fields: base };
   const { step, ...rest } = draft;
-  const fields = { ...base, ...rest };
+  const fields = { ...base, ...rest, needId: rest.needId || needId };
   if (step === 'steady' || fields.gateId === STEADY_GATE_ID) {
     return { step: 'feel', fields: { ...fields, gateId: null } };
   }

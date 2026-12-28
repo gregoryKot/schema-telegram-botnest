@@ -33,6 +33,8 @@ interface Props {
   onRetakeConfirm: (v: boolean) => void;
   onRetake: () => void;
   onOpenSchema: (name: string) => void;
+  /** Тест открыт там, где карточку схемы показать негде (задание): кнопки «Открыть эту схему» нет. */
+  noSchemaCard?: boolean;
   onDone: () => void;
 }
 
@@ -45,7 +47,7 @@ export function YsqResult(p: Props) {
     <>
       {p.resultSaveError && p.retrySaveResult && <YsqSyncNote variant="result-save" onRetry={p.retrySaveResult} />}
 
-      <YsqStartHere schemas={p.view.activeSchemas} tr={p.tr} onOpen={p.onOpenSchema} />
+      <YsqStartHere schemas={p.view.activeSchemas} tr={p.tr} onOpen={p.noSchemaCard ? undefined : p.onOpenSchema} />
 
       {/* Без оценки «хорошо/плохо»: при избегании баллы занижены (Young 2003, гл. 2), об этом — «Как понимать». */}
       {activeCount === 0 && <p className="ss-body">По ответам ни одна схема не выражена. Баллы бывают ниже, когда на вопросы отвечает внутренний защитник: об этом в «Как понимать».</p>}

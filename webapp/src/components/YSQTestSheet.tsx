@@ -96,6 +96,7 @@ export function YSQTestSheet({ onClose, ratings, autoResume, onViewSchemas }: Pr
             onRetakeConfirm={setRetakeConfirm}
             onRetake={handleRetake}
             onOpenSchema={(name) => { toSchema.current = !!onViewSchemas; goBack(onViewSchemas && (() => onViewSchemas(name))); }}
+            noSchemaCard={!onViewSchemas}
             onDone={goBack}
           />
         )}
