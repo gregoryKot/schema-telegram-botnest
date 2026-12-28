@@ -84,6 +84,7 @@
   "webapp/src/pages/admin/ScheduleSection.tsx": 8,
   "webapp/src/pages/admin/ScheduleSlotStepPicker.tsx": 3,
   "webapp/src/pages/admin/ScheduleTimezonePicker.tsx": 3,
+  "webapp/src/pages/admin/styleBook/TypeBlock.tsx": 1,
   "webapp/src/pages/admin/SubPricesManager.tsx": 3,
   "webapp/src/pages/admin/useCopyText.tsx": 2,
   "webapp/src/pages/admin/useSaveFeedback.tsx": 2,
