@@ -9,8 +9,7 @@ interface Props {
   progressAnswered: number | null;
   completedAt: string | null;
   onStart: () => void;
-  /** Бумага теста — только если герой над плиткой и первая группа «Моих схем» под ней отстоят от глины на 40° и
-   *  больше (ysqEntryLook, patternsTop); иначе белый лист с тенью-слоем глины, как строка теста на телефоне. */
+  /** Бумага теста — если герой и первая группа «Моих схем» отстоят от глины на 40°+ (ysqEntryLook); иначе белый лист. */
   onPaper: boolean;
   /** Одна во весь ряд (пустых «Выраженных» рядом нет, topPair). */
   solo?: boolean;
@@ -18,16 +17,14 @@ interface Props {
 
 const YSQ = ENTITY_LOOK.ysq;
 
-/** Плитка теста YSQ (компьютер): знак теста из ENTITY_LOOK (слои крупно, с тенью-вырезкой) на бумаге теста
- *  или белом листе (onPaper), подпись Literata и одно действие — пройти / продолжить / посмотреть результаты. */
+/** Плитка теста YSQ (компьютер): знак теста из ENTITY_LOOK и одно действие — пройти / продолжить / результаты. */
 export function YsqTestCard({ progressAnswered, completedAt, onStart, onPaper, solo }: Props) {
   const tr = useTr();
-  // Незаконченный прогресс приоритетнее результата: кнопка ведёт в тест на
-  // сохранённый вопрос (autoResume), поэтому и подпись — «продолжить».
+  // Незаконченный прогресс приоритетнее результата: кнопка ведёт на сохранённый вопрос (autoResume).
   const action = progressAnswered !== null
     ? `продолжить (${progressAnswered} из 116) →`
     : completedAt
-      ? `пройден ${fmtDate(momentDayKey(completedAt))} · результаты →`
+      ? 'Результаты'
       : 'Начать →';
   const text = progressAnswered !== null
     ? 'Тест начат – прогресс сохранён, можно продолжить с того же места'
@@ -39,7 +36,10 @@ export function YsqTestCard({ progressAnswered, completedAt, onStart, onPaper, s
       <div className="cs-test-body">
         <div className="ds-label cs-test-label">Тест на схемы</div>
         <p className="cs-test-text">{glue(text)}</p>
-        <button className="ds-btn ds-btn--secondary cs-test-btn" onClick={onStart}>{action}</button>
+        <div className="cs-test-act">
+          <button className="ds-btn ds-btn--secondary" onClick={onStart}>{action}</button>
+          {progressAnswered === null && completedAt && <span className="cs-test-when">пройден {fmtDate(momentDayKey(completedAt))}</span>}
+        </div>
       </div>
       <div className="cs-test-art" aria-hidden="true"><SignHero sign={YSQ.sign} /></div>
     </div></div>

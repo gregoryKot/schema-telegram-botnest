@@ -17,7 +17,7 @@ export function SchemaMap({ mineIds, onOpenSchema }: Props) {
   return (
     <section className="cs-map">
       <div className="ds-head-row">
-        <h2 className="ds-h2">Полная карта · {total} {schemasWord(total)}</h2>
+        <h2 className="cs-title">Полная карта · {total} {schemasWord(total)}</h2>
         <span className="ds-sub">
           {domains.length} {domainsWord(domains.length)} · {tr('нажми на схему, чтобы открыть описание', 'нажмите на схему, чтобы открыть описание')}
         </span>

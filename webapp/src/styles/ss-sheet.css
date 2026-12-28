@@ -7,25 +7,26 @@
 /* Мягкий вход (hooks/openSheets: sheetEnter); backwards — transform не остаётся и не ломает fixed внутри. */
 .ss-sheet[data-enter] { animation: slide-up var(--dur-fade) var(--ease-out) backwards; }
 .ss-scroll { flex: 1; min-height: 0; overflow-y: auto; }
-.ss-inner { max-width: 720px; margin: 0 auto; padding: 40px clamp(16px, 4vw, 24px) 80px; display: flex; flex-direction: column; gap: 24px; box-sizing: border-box; }
-.ss-inner--narrow { max-width: 580px; }
+.ss-inner { max-width: var(--sheet-col); margin: 0 auto; padding: 40px clamp(16px, 4vw, 24px) 80px; display: flex; flex-direction: column; gap: 24px; box-sizing: border-box; }
+.ss-inner--narrow { max-width: var(--sheet-col); }
 /* Разворот (SsSheet spread): на ≥1024 герой слева, содержимое справа — колонка шире 720;
    уже 1024 SpreadLayout ставит героя сверху в прежней колонке. Шапка листа — вне прокрутки,
    поэтому липкой колонке хватает отступа по умолчанию (--pa-sticky-top, paper-app.css). */
 @media (min-width: 1024px) and (min-height: 501px), (min-width: 1024px) and (pointer: fine) {
-  .ss-inner--spread { max-width: 1136px; }
+  .ss-inner--spread { max-width: var(--page-max); }
 }
 .ss-head { display: flex; flex-direction: column; gap: 8px; }
-.ss-title { margin: 0; font-family: var(--serif); font-weight: 400; font-size: 2.125rem; line-height: 1.15; color: var(--text); }
+.ss-title { margin: 0; font: var(--type-page); color: var(--text); }
 .ss-lede { margin: 0; font-size: 0.9375rem; line-height: 1.6; color: var(--text-sub); }
 .ss-head--paper { padding: 20px; box-sizing: border-box; }
 .ss-head--center { text-align: center; align-items: center; }
 
 @media (max-width: 767px), (pointer: coarse) and (max-height: 500px) {
   .ss-sheet { padding-top: var(--safe-top); }
-  .ss-title { font-size: 1.75rem; }
   .ss-inner { padding-top: 24px; }
 }
+/* Герой полноэкранного листа — та же роль, что .ss-title; длинные названия схем подбирает .cs-hero--long. */
+.ss-sheet .pa-sheet.ss-hero:not(.cs-hero--long) .pa-sheet-title { font: var(--type-page); }
 .ss-head--center .pp-head { justify-content: center; }
 /* Герой без надписи (SsHead без eyebrow — «Мои режимы»): на узком листе заголовок встаёт в строку знака, а не под
    пустой строкой с одним знаком; парный лист «Мои схемы» с надписью — как был (ревью g5 r2). */

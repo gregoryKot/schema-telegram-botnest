@@ -40,7 +40,7 @@ export function ExpressedCard({ loading, ysqSchemaIds, ysqScores, completedAt, o
   return (
     <div className="ds-card ds-card--tile cs-expressed">
       <div className="ds-head-row">
-        <h3 className="ds-h3">{tr('Твои выраженные схемы', 'Ваши выраженные схемы')}</h3>
+        <h3 className="cs-title">{tr('Твои выраженные схемы', 'Ваши выраженные схемы')}</h3>
         {completedAt && <span className="ds-sub">тест от {fmtDate(momentDayKey(completedAt))}</span>}
       </div>
       <div className="cs-expressed-list">
