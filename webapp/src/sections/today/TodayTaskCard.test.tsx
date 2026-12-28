@@ -118,18 +118,6 @@ describe('«Сегодня» с заданием терапевта', () => {
     expect(mockApi.trackEvent).toHaveBeenCalledWith('home_tile', { tile: 'tasks_all' });
   });
 
-  it('подсказка по экрану при карточке начинает с трекера и проходит те же шаги', async () => {
-    vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockReturnValue(
-      { top: 100, left: 16, width: 300, height: 76, right: 316, bottom: 176 } as DOMRect);
-    mockApi.getTasks.mockResolvedValue([task(1)]);
-    renderToday();
-    await card();
-    await click('Зачем это?');
-    expect(await screen.findByRole('dialog', { name: 'Трекер' })).toBeTruthy();
-    expect(screen.getByText('Шаг 1 из 3')).toBeTruthy();
-    vi.mocked(HTMLElement.prototype.getBoundingClientRect).mockRestore();
-  });
-
   it('одно задание — строки «Ещё» нет; сбой загрузки — прежний экран', async () => {
     mockApi.getTasks.mockResolvedValue([task(1)]);
     renderToday();

@@ -14,7 +14,6 @@ import { useOverlays } from './appShell/useOverlays';
 import { TODAY_REFRESH, PROFILE_REFRESH } from './appShell/openOverlays';
 import { AppOverlays } from './appShell/AppOverlays';
 import { EntryFlows } from './appShell/EntryFlows';
-import { EntryFlowsDoneContext } from './appShell/entryQueue';
 import { AppSections } from './appShell/AppSections';
 import { AppShellSkeleton } from './appShell/AppShellSkeleton';
 import { Sidebar } from './appShell/Sidebar';
@@ -209,8 +208,6 @@ export function AppShell() {
           сквозь открытый оверлей — AppSections получает inert=ov.anyOpen
           (любой оверлей, палитра тоже).
         */}
-        {/* Автопоказы секций (WhySheet «Сегодня») ждут конца очереди входов — EntryFlows ниже. */}
-        <EntryFlowsDoneContext.Provider value={entryDone}>
         <AppSections
           inert={ov.anyOpen}
           therapistMode={therapistMode}
@@ -233,7 +230,6 @@ export function AppShell() {
           helpTasksKey={helpTasksKey}
           setHelpTasksKey={setHelpTasksKey}
         />
-        </EntryFlowsDoneContext.Provider>
 
         {/* ── TrackerOverlay ── */}
         {ov.showTrackerOverlay && (

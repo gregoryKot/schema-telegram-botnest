@@ -14,11 +14,9 @@
 //   done_next_step — тап по предложенному «Что дальше» после трекера, дневника или
 //               разбора, meta { from: NEXT_STEP_FROM, to: NEXT_STEP_TO }.
 //               Строка в /stats — «Что дальше: …».
-//   first_tour — подсказка первого входа; реестр и meta — first-tour.constants.ts.
 //   therapy_nudge — «Мост к терапевту»; реестр, meta и блок в /stats —
 //               therapy-nudge.constants.ts.
 import { THERAPY_NUDGE_EVENT } from './therapy-nudge.constants';
-import { FIRST_TOUR_EVENT } from './first-tour.constants';
 
 export const HOME_EVENTS = [
   'home_tile',
@@ -26,7 +24,6 @@ export const HOME_EVENTS = [
   'diary_quick_save',
   'done_next_step',
   THERAPY_NUDGE_EVENT,
-  FIRST_TOUR_EVENT,
 ] as const;
 
 export const DIARY_QUICK_TAGS = [

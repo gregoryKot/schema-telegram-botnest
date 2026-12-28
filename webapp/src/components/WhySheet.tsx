@@ -10,7 +10,7 @@ import { useTherapyBridgeTexts } from './therapy/useTherapyBridgeTexts';
 import { useTr } from '../utils/addressForm';
 import '../styles/client-why.css';
 
-// Открывается из «Ещё» и по «Подробнее» в конце подсказки первого входа (FirstRunTour).
+// Открывается из «Ещё» и по «Зачем это?» на «Сегодня».
 interface Props { onClose: () => void }
 
 // «Зачем это всё» — «откуда это и зачем» на пути (frontend-visual.md): знак продукта, три листа оттенков и знаков

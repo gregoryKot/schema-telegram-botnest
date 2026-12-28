@@ -1,10 +1,9 @@
 // @vitest-environment jsdom
-// Шапка окон первого входа (b06-entry): белый лист во всю ширину окна без цветной бумаги, знак — на
-// лавандовой плашке (ef-art); без надписи заголовок встаёт рядом со знаком (ef-bare); сцена приветствия — над
-// листом, наклейка беты читается, сама сцена скрыта от чтения; шаги — метками.
+// Шапка окон входа (b06-entry): белый лист во всю ширину окна без цветной бумаги, знак — на
+// лавандовой плашке (ef-art); без надписи заголовок встаёт рядом со знаком (ef-bare).
 import { describe, it, expect, afterEach } from 'vitest';
 import { render, screen, cleanup } from '@testing-library/react';
-import { EntryBrand, EntryHead, EntrySteps } from './EntryHead';
+import { EntryBrand, EntryHead } from './EntryHead';
 import { readCss } from '../../styles/cssRules.test-helpers';
 
 afterEach(cleanup);
@@ -43,17 +42,6 @@ describe('EntryHead', () => {
     expect(screen.getByRole('heading', { level: 2 }).textContent).toBe('Данные и\u00a0конфиденциальность');
   });
 
-  it('сцена над листом: сцена скрыта от чтения, наклейка — текст; лист без знака', () => {
-    const { container } = render(
-      <EntryHead look={{}} title="Всё по схеме" scene={{ art: <svg data-testid="art" />, sticker: 'БЕТА-ВЕРСИЯ' }} />,
-    );
-    const strip = container.querySelector('.ef-head-scene')!;
-    expect(strip.querySelector('.ef-head-scene-art')!.getAttribute('aria-hidden')).toBe('true');
-    expect(screen.getByText('БЕТА-ВЕРСИЯ').closest('[aria-hidden]')).toBeNull();
-    const sheet = container.querySelector('.ef-head > .pa-sheet')!;
-    expect(sheet.className).toContain('pa-sheet--plain');
-  });
-
   it('своя картинка (знак продукта) вместо знака сущности — в углу листа, скрыта от чтения', () => {
     const { container } = render(<EntryHead look={{}} art={<EntryBrand />} title="Поддержать проект" />);
     const art = container.querySelector('.pa-sheet-art')!;
@@ -64,14 +52,12 @@ describe('EntryHead', () => {
 });
 
 describe('шапка окна не берёт оттенок бумаги', () => {
-  it('ни у сущности с оттенком, ни у сцены нет pp-paper и --h', () => {
+  it('у сущности с оттенком нет pp-paper и --h', () => {
     const { container } = render(<>
       <EntryHead look="therapist" title="Открыть доступ терапевту?" />
       <EntryHead look="pair" title="Присоединиться к паре?" />
-      <EntryHead look={{}} title="Всё по схеме" scene={{ art: <svg />, sticker: 'БЕТА' }} />
-      <EntrySteps count={3} at={0} />
     </>);
-    expect(container.querySelectorAll('.pa-sheet.pa-sheet--window')).toHaveLength(3);
+    expect(container.querySelectorAll('.pa-sheet.pa-sheet--window')).toHaveLength(2);
     expect(container.querySelector('.pp-paper')).toBeNull();
     expect(Array.from(container.querySelectorAll<HTMLElement>('*')).filter((el) => hueOf(el))).toEqual([]);
   });
@@ -80,14 +66,5 @@ describe('шапка окна не берёт оттенок бумаги', () =
     const css = readCss('entry-flows.css');
     expect(css.filter((r) => /oklch\(|var\(--h\)/.test(r.body)).map((r) => r.selectors)).toEqual([]);
     expect(css.find((r) => r.selectors.includes('.pa-sheet.pa-sheet--window'))?.body).toContain('background: var(--surface)');
-  });
-});
-
-describe('EntrySteps', () => {
-  it('пройденные — is-done, текущий — is-on, впереди — без класса; декор скрыт', () => {
-    const { container } = render(<EntrySteps count={3} at={1} />);
-    const row = container.querySelector('.ef-steps')!;
-    expect(row.getAttribute('aria-hidden')).toBe('true');
-    expect(Array.from(row.children).map((m) => m.className)).toEqual(['is-done', 'is-on', '']);
   });
 });

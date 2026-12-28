@@ -10,8 +10,6 @@
   "shared/src/limits/textLimits.ts#CUSTOM_MODE_EMOJI_MAX": "unused",
   "shared/src/limits/textLimits.ts#GUIDE_MARK_SNAPSHOT_MAX": "unused",
   "shared/src/needs/exampleRotation.ts#resetExampleRotation": "test-only",
-  "shared/src/onboarding/consents.ts#CONSENT_ANALYTICS_STEPS": "test-only",
-  "shared/src/onboarding/consents.ts#CONSENT_PRIVACY_CHECK": "test-only",
   "shared/src/onboarding/onboardingExplainers.ts#CASE_HOOK_LEDE": "test-only",
   "shared/src/schemaTherapy/guide/address/addressSlots.ts#EXTRA_SLOT": "test-only",
   "shared/src/schemaTherapy/guide/address/addressSlots.ts#SECTION_SLOT": "test-only",

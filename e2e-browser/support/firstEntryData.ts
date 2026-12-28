@@ -27,10 +27,9 @@ export const FIRST_ENTRY: Record<string, UserCase> = {
   },
 };
 
-export const withNoAddressForm = (api: StubApiHandle) => {
+/** Новичок: форма обращения не выбрана и согласий нет. */
+export const withFirstEntry = (api: StubApiHandle) => {
   api.settings.fields.addressForm = null;
-};
-export const withNoConsent = (api: StubApiHandle) => {
   api.overrides.set(
     'GET /api/disclaimer',
     FIRST_ENTRY['GET /api/disclaimer'].fixture,

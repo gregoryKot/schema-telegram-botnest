@@ -38,7 +38,7 @@ export function reminderHintCopy(
     };
   }
   if (push === 'ios-install') {
-    return { text: `${lead} На iPhone и iPad уведомления приходят только в приложение с экрана «Домой».`, canEnable: false };
+    return { text: `${lead} На iPhone и iPad уведомления приходят только в приложение с экрана «Домой»: в меню «Поделиться» браузера — «На экран „Домой“».`, canEnable: false };
   }
   return { text: `${lead} ${notifyUnreachableCopy(tr, false).text}`, canEnable: false };
 }

@@ -79,9 +79,7 @@ const PROFILE = {
   unreadableLists: [],
 };
 
-// GET /api/settings — умолчания src/api/settings.controller.ts, кроме addressForm:
-// при null AddressFormPicker («Как удобнее общаться?») кладёт fixed-оверлей поверх
-// приложения и перехватывает клики сценариев (выбор формы — AddressFormPicker.test.tsx).
+// GET /api/settings — умолчания settings.controller.ts, кроме addressForm: null открывает экран первого входа.
 const SETTINGS = {
   notifyEnabled: true,
   notifyLocalHour: 21,
@@ -193,6 +191,7 @@ export const FIXTURES: Record<string, unknown> = {
   'GET /api/ysq-result': null,
   'POST /api/activity': { ok: true }, // tracker.controller.ts
   'POST /api/auth/refresh': { accessToken: 'e2e-test-token', expiresIn: 900 },
+  'POST /api/disclaimer': { ok: true }, // api.controller.ts
   'POST /api/event': { ok: true }, // analytics.controller.ts
   'POST /api/public-event': { ok: true }, // public-events.controller.ts (asset-recovery.js)
   'POST /api/init': { ok: true }, // api.controller.ts

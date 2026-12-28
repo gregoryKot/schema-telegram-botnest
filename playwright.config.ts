@@ -48,7 +48,7 @@ export default defineConfig({
         'sheet-scroll.spec.ts',
         'wheel-fit.spec.ts',
         'telegram-dark.spec.ts',
-        'first-tour.spec.ts',
+        'first-entry.spec.ts',
         'mode-map-smoke.spec.ts',
         'first-frame.spec.ts',
         'guide-walk.spec.ts',

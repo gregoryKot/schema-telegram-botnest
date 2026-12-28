@@ -12,15 +12,15 @@ vi.mock('../../api', () => ({
   api: {
     getDisclaimer: vi.fn(), acceptDisclaimer: vi.fn(), trackEvent: vi.fn(),
     joinPair: vi.fn(), joinTherapy: vi.fn(), getTherapyRelation: vi.fn(), previewTherapyInvite: vi.fn(),
-    getSettings: vi.fn(), updateSettings: vi.fn(),
+    getSettings: vi.fn(), updateSettings: vi.fn(), getJourney: vi.fn(), getProfile: vi.fn(),
   },
   reportClientError: vi.fn(),
 }));
-vi.mock('../../utils/addressForm', () => ({ useTr: () => (ty: string) => ty, useSetAddressForm: () => vi.fn() }));
+vi.mock('../../utils/addressForm', () => ({ useTr: () => (ty: string) => ty, useAddressForm: () => 'ty', useSetAddressForm: () => vi.fn() }));
 vi.mock('../../utils/therapistContact', () => ({ cacheClientRelation: vi.fn() }));
 const requestTasksOpen = vi.hoisted(() => vi.fn());
 vi.mock('../../sections/tasks/tasksLaunch', () => ({ requestTasksOpen }));
-import { api, reportClientError } from '../../api';
+import { api } from '../../api';
 import { cacheClientRelation } from '../../utils/therapistContact';
 import { EntryFlows } from './EntryFlows';
 
@@ -48,6 +48,8 @@ beforeEach(() => {
   m.previewTherapyInvite.mockResolvedValue({ therapistName: 'Анна' });
   m.getSettings.mockResolvedValue({ addressForm: 'ty' });
   m.updateSettings.mockResolvedValue({});
+  m.getJourney.mockResolvedValue({ items: [{}] }); // записи есть: экран первого входа не нужен
+  m.getProfile.mockResolvedValue({ name: null, role: 'CLIENT' });
 });
 afterEach(cleanup);
 
@@ -134,74 +136,9 @@ describe('EntryFlows', () => {
     startParam = 'pair_Z';
     m.getDisclaimer.mockResolvedValue({ accepted: false, version: null });
     setup();
-    // Экран согласий открывается приветствием: ссылка ждёт и на нём.
-    await screen.findByText('БЕТА-ВЕРСИЯ');
+    await screen.findByRole('button', { name: 'Начать' });
     expect(screen.queryByText('Присоединиться к паре?')).toBeNull();
     expect(m.joinPair).not.toHaveBeenCalled();
-  });
-});
-
-// QA 2026-11: вопрос «Как удобнее общаться?» открывался под согласиями, потом —
-// после них, и согласия звучали на «ты» до выбора формы (A-З7). Теперь очередь как
-// в мини-аппе: вопрос → согласия → ссылка-приглашение → конец очереди (onDone).
-describe('EntryFlows — очередь: вопрос «ты/вы» первым, один слой за раз', () => {
-  const PICKER = 'Как удобнее общаться?';
-  // Вопрос открыт и его запись в истории легла (useHistorySheet пушит в эффекте).
-  async function pickerShown() {
-    expect(await screen.findByText(PICKER)).toBeTruthy();
-    await act(async () => {});
-  }
-
-  it('вопрос «ты/вы» до согласий: пока он открыт, согласий нет; после ответа — согласия', async () => {
-    m.getDisclaimer.mockResolvedValue({ accepted: false, version: null });
-    m.getSettings.mockResolvedValue({ addressForm: null });
-    const ov = setup();
-    await pickerShown();
-    expect(screen.queryByText('БЕТА-ВЕРСИЯ')).toBeNull();
-
-    fireEvent.click(screen.getByText('На «вы»'));
-    expect(await screen.findByText('БЕТА-ВЕРСИЯ')).toBeTruthy();
-    expect(screen.queryByText(PICKER)).toBeNull();
-    expect(m.updateSettings).toHaveBeenCalledWith({ addressForm: 'vy' });
-    expect(ov.onDone).not.toHaveBeenCalled();
-
-    fireEvent.click(screen.getByText('Далее'));
-    fireEvent.click(screen.getByRole('checkbox'));
-    fireEvent.click(screen.getByText('Далее'));
-    fireEvent.click(screen.getByRole('checkbox'));
-    fireEvent.click(screen.getByText('Начать'));
-    await waitFor(() => expect(ov.onDone).toHaveBeenCalledWith(true));
-    expect(screen.queryByText('Важно знать')).toBeNull();
-  });
-
-  it('«Позже» тоже пропускает к согласиям', async () => {
-    m.getDisclaimer.mockResolvedValue({ accepted: false, version: null });
-    m.getSettings.mockResolvedValue({ addressForm: null });
-    setup();
-    await pickerShown();
-    fireEvent.click(screen.getByText('Позже'));
-    expect(await screen.findByText('БЕТА-ВЕРСИЯ')).toBeTruthy();
-  });
-
-  it('настройки не загрузились — вопрос не запирает вход: сразу согласия, сбой в отчёт', async () => {
-    m.getDisclaimer.mockResolvedValue({ accepted: false, version: null });
-    m.getSettings.mockRejectedValue(new Error('offline'));
-    setup();
-    expect(await screen.findByText('БЕТА-ВЕРСИЯ')).toBeTruthy();
-    expect(reportClientError).toHaveBeenCalledWith(expect.objectContaining({ message: expect.stringContaining('address picker') }));
-  });
-
-  it('ссылка-приглашение ждёт вопроса и согласий; конец очереди — только после неё', async () => {
-    startParam = 'pair_Z';
-    m.getSettings.mockResolvedValue({ addressForm: null });
-    const ov = setup();
-    await pickerShown();
-    expect(screen.queryByText('Присоединиться к паре?')).toBeNull();
-    fireEvent.click(screen.getByText('Позже'));
-    expect(await screen.findByText('Присоединиться к паре?')).toBeTruthy();
-    expect(ov.onDone).not.toHaveBeenCalled();
-    fireEvent.click(screen.getByText('Не сейчас'));
-    await waitFor(() => expect(ov.onDone).toHaveBeenCalledWith(true));
   });
 
   it('спрашивать нечего (форма выбрана, согласия есть, ссылки нет) — конец очереди сразу, слоёв нет', async () => {
@@ -212,6 +149,17 @@ describe('EntryFlows — очередь: вопрос «ты/вы» первым
 });
 
 describe('EntryFlows — подсказка о напоминании и дисклеймер терапевта', () => {
+  const reminderOn = { addressForm: 'ty', notifyEnabled: true, notifyReminderEnabled: true };
+
+  it('не раньше первой записи: записей нет — подсказки нет, очередь кончается', async () => {
+    localStorage.setItem('why_seen_v1', '1');
+    m.getSettings.mockResolvedValue(reminderOn);
+    m.getJourney.mockResolvedValue({ items: [] });
+    const ov = setup();
+    await waitFor(() => expect(ov.onDone).toHaveBeenCalledWith(true));
+    expect(screen.queryByText('Вечернее напоминание')).toBeNull();
+  });
+
   it('пока открыт дисклеймер терапевта подсказки нет; после закрытия появляется', async () => {
     m.getSettings.mockResolvedValue({ addressForm: 'ty', notifyEnabled: true, notifyReminderEnabled: true });
     const ov = { setTrackerNeedId: vi.fn(), setShowTrackerOverlay: vi.fn(), openSchema: vi.fn(), showTherapistDisclaimer: true };
