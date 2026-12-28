@@ -11,7 +11,8 @@ vi.mock('../../push/usePushDevice', () => ({ usePushDevice: () => ({ state: push
 import { ReminderHint } from './ReminderHint';
 import { hasReminderHintSeen } from './reminderHintSeen';
 import { renderHook } from '@testing-library/react';
-import { useAnySheetOpen } from '../../hooks/openSheets';
+import { markSheetOpen, useAnySheetOpen } from '../../hooks/openSheets';
+import { act } from '@testing-library/react';
 
 const settings = { notifyLocalHour: 21, notifyChannel: null } as never;
 
@@ -33,6 +34,15 @@ describe('ReminderHint', () => {
     view.unmount();
     rerender();
     expect(result.current).toBe(false);
+  });
+
+  it('поверх открытого листа не ложится на его кнопки и возвращается, когда лист закрыт', () => {
+    render(<ReminderHint settings={settings} onClose={vi.fn()} />);
+    let close = () => {};
+    act(() => { close = markSheetOpen('some-sheet'); });
+    expect(screen.queryByText('Вечернее напоминание')).toBeNull();
+    act(() => close());
+    expect(screen.getByText('Вечернее напоминание')).toBeTruthy();
   });
 
   it('«Хорошо» ставит флаг и закрывает', () => {

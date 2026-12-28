@@ -87,7 +87,7 @@ export function SelfMapOverlay({
           else onStartCase();
         })}
       />
-      {critic && <CriticSheet onClose={() => setCritic(false)} />}
+      {critic && <CriticSheet onClose={() => setCritic(false)} onSaved={reread} />}
       {reply && focus.forward && <ReplySheet modeId={focus.forward.modeId} needId={focus.needId} onClose={() => setReply(false)} onSaved={reread} />}
       {plan && <Suspense fallback={null}><PlanSheet onClose={() => { setPlan(false); reread(); }} /></Suspense>}
       {pat.layer}
