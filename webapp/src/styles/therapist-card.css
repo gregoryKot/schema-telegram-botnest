@@ -17,6 +17,7 @@
 .tk-tabs-body .mm2-center--kinds, .tk-tabs-body .mmd-phone, .tk-tabs-body .mm2-top { padding-top: var(--tk-tab-top); }
 .tk-tabs-body .mmd-phone > .mmd-phone-note:first-child:not(:only-child) { padding-top: 0; }
 .tk-tabs-body .mmd-phone > .mmd-phone-note:only-child { margin-top: 0; }
+.tk-tabs-body .mmd-phone > .pa-alert:first-child { margin-top: 0; }
 /* Свой ряд отбора («Записи») стоит там же, где второй ряд «Схем и плана» в шапке, и на --tk-tab-top от содержимого. */
 .tk-tabs-body > .tk-tab:has(> .tk-subtabs:first-child) { padding-top: 12px; gap: var(--tk-tab-top); }
 .tk-tabs-body { padding: 0; }
@@ -132,6 +133,7 @@
   .tk-tabs .lt-tab { padding: 0 clamp(3px, calc((100vw - 310px) / 10), 12px); } /* с 390 поля ≥8, на 360 влезают все пять */
   .tk-tabs .lt-tab:focus-visible::after { inset: 2px -3px; } /* поля узкие: кольцо внутри пилюли ложилось бы на буквы */
   .tk-tabs .lt-count-wait { display: none; } /* на телефоне числа нет — плашка не раздвигает вкладки */
+  .tk-tabs .ds-count.lt-count.lt-count--none { display: none; } /* число неизвестно — точки нет */
   .tk-tabs .ds-count.lt-count {
     position: absolute; top: 8px; right: 4px; width: 6px; min-width: 0; height: 6px; margin: 0; overflow: hidden;
     border-radius: 50%; background: var(--accent); color: transparent;

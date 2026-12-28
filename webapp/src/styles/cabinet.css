@@ -25,7 +25,7 @@
   display: flex; flex-direction: column; gap: 32px;
   max-width: 1200px; box-sizing: border-box; width: 100%;
 }
-:root { --tk-tab-top: 4px; }
+:root { --tk-tab-top: 4px; --tk-edge: 16px; }
 /* Верх вкладки карточки клиента — одно поле на все вкладки (кроме «Обзора»): первая строка встаёт под полосой вкладок,
    текст в ней — на высоте подвкладок «Графических карт». */
 .tk-tabs-body > .ds-page, .tk-tabs-body > .page-inner-wide { padding-top: var(--tk-tab-top); }
@@ -205,7 +205,7 @@ button.ds-list-row, a.ds-list-row { width: 100%; box-sizing: border-box; border:
 .ds-sheet-head > .ds-back:first-child { margin-left: 0; } /* одинокий «← Назад» остаётся слева */
 .ds-back {
   display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0;
-  border: none; background: none; font: 500 var(--fs-small) var(--sans); color: var(--text-muted);
+  border: none; background: none; font: var(--type-action); color: var(--text-muted);
   cursor: pointer; white-space: nowrap; text-decoration: none;
 }
 @media (hover: hover) and (pointer: fine) { .ds-back:hover { color: var(--text); } }

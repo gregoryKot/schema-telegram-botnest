@@ -14,10 +14,8 @@
 .tsd-note { display: flex; flex-direction: column; min-width: 0; }
 .tsd-note .sw-block { gap: 8px; }
 
-/* Заголовки вкладки — без знака и линейки. Метка с полем даты (44) не выше самой строки заголовка:
-   заголовок стоит на --tk-tab-top, как на других вкладках. */
-.tcp-blank-h.tcp-blank-h--plain { padding: 0; border: 0; }
-.tcp-blank-h--plain small { margin-block: -12px; color: var(--text-muted); }
+/* Метка с полем даты (44) не выше строки заголовка: тот стоит на --tk-tab-top, как на других вкладках. */
+.tcp-blank-h small:has(.tb-note-meta) { margin-block: -12px; }
 
 /* Поле — главное: светлая поверхность без рамки. */
 .tsd-field { box-sizing: border-box; width: 100%; field-sizing: content; resize: none; min-height: clamp(120px, 20dvh, 200px); padding: 20px; border: 0; border-radius: var(--r-16); background: var(--field-bg); font: var(--type-text); color: var(--text); overflow-wrap: anywhere; }

@@ -11,9 +11,16 @@ describe('ClientCardFallback: загрузка', () => {
   it('«Обзор» — свой силуэт', () => {
     expect(loading('overview').querySelector('.sks-brief-who')).toBeTruthy();
   });
-  it('«Задания» — листы со строками', () => {
-    const c = loading('tasks');
+  it.each([
+    ['sessions', '.sks-tab--sessions'],
+    ['tasks', '.sks-tab--tasks'],
+    ['ysq', '.sks-tab--test'],
+    ['client_notes', '.sks-tab-filters'],
+    ['mode_map', '.sks-map-pal'],
+    ['plan', '.ps-cols'],
+  ])('вкладка %s — силуэт по форме своего экрана', (tab, mark) => {
+    const c = loading(tab);
     expect(c.querySelector('.sks-brief-who')).toBeNull();
-    expect(c.querySelectorAll('.sks-leaf').length).toBeGreaterThan(0);
+    expect(c.querySelector(mark)).toBeTruthy();
   });
 });

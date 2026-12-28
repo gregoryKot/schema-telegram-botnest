@@ -38,7 +38,7 @@ export function PaperAlert({ title, text, sign, onRetry, retryLabel = 'Повт�
         {text && <p className="pa-alert-text">{glueIf(text)}</p>}
       </div>
       {onRetry && (
-        <button type="button" className="ds-btn ds-btn--secondary ds-btn--sm pa-alert-retry" onClick={onRetry} disabled={retrying} aria-busy={retrying || undefined}>
+        <button type="button" className="ds-btn ds-btn--secondary pa-alert-retry" onClick={onRetry} disabled={retrying} aria-busy={retrying || undefined}>
           {retryLabel}
         </button>
       )}

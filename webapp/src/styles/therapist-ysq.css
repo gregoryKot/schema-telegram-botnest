@@ -1,5 +1,5 @@
 /* Вкладка «Схемы» карточки клиента в языке «бланка» (YSQTable): выраженные — плитки бумагой домена, невыраженные — строки. */
-.ty { display: flex; flex-direction: column; gap: 32px; margin-top: 16px; }
+.ty { display: flex; flex-direction: column; gap: 32px; }
 .ty + section { margin-top: 32px; }
 .ty-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px; }
 .pp-paper.ty-card { display: flex; flex-direction: column; gap: 12px; min-width: 0; padding: 20px; border-radius: var(--r-24); }
@@ -21,6 +21,7 @@
   .ty-cards { grid-template-columns: minmax(0, 1fr); }
   .tcp-status-line.ty-status { flex-wrap: wrap; }
   .ty-status > .tcp-status-info { flex: 1 1 100%; }
+  .tcp-col .ty-status > .tcp-head-actions, .ty-status > .tcp-head-actions { flex: 1 1 100%; margin-left: 0; justify-content: flex-start; }
   /* Подпись раздела («первый и последний замер») — под заголовком, а не за краем. */
   .tk-tab:has(.ty) .tcp-blank-h { flex-wrap: wrap; }
   .tk-tab:has(.ty) .tcp-blank-h small { white-space: normal; }

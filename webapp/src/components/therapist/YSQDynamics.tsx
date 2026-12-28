@@ -12,7 +12,7 @@ const avgText = (p: YsqPoint) => String(p.avg).replace('.', ',');
 export function YSQDynamics({ chronHist, top }: { chronHist: YsqHistoryEntry[]; top: YsqRow[] }) {
   const rows = buildYsqDynamics(chronHist, top);
   return (
-    <BlankSection sign="horizon" title="Было → стало" meta="средний балл, первый и последний замер">
+    <BlankSection title="Было → стало" meta="средний балл, первый и последний замер">
       <BlankRows>
         {rows.map(({ id, name, first, last, delta }) => (
           <BlankRow key={id}

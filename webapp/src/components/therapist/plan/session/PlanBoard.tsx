@@ -1,4 +1,4 @@
-import { useRef, useState, type ReactNode } from 'react';
+import { useRef, useState, type ReactNode } from 'react'; import { PaperAlert } from '../../../paper/PaperAlert';
 import type { TherapyClientSummary } from '../../../../api';
 import type { TherapyPath } from '../../../../../../shared/src/therapy/path/pathModel';
 import type { PathTemplate } from '../../../../../../shared/src/therapy/path/templates';
@@ -121,7 +121,7 @@ export function PlanBoard({ client, path, current, items, deps, templates, clock
         </div>
       )}
       {m.loose.length > 0 && <PlanList title={current ? 'Без фазы' : 'Пункты плана'} entries={m.loose} deps={deps} />}
-      {path.error && !asking && !rebuild && <div className="tb-error" role="alert">{path.error}</div>}
+      {path.error && !asking && !rebuild && <PaperAlert title={path.error} />}
       {asking && <PathPhaseAsk row={asking} busy={path.busy} error={path.error} run={() => step.run(asking)} onCancel={step.cancel} />}
       {rebuild && (
         <PathCreateFlow path={path} items={items} titleOf={titleOfAddress(deps)} inTherapy={inTherapy} onBuilt={deps.plan.reload} onClose={() => setRebuild(false)} />

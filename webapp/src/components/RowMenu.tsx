@@ -12,7 +12,7 @@ interface Props {
   children: (pick: (fn: () => void) => () => void) => ReactNode;
 }
 
-/** «···» у строки списка: редкие и опасные действия живут в меню и не теснят строку. Стили — .pl-menu* (therapist-tabs.css). */
+/** «⋯» у строки списка: редкие и опасные действия живут в меню и не теснят строку. Стили — .pl-menu* (therapist-tabs.css). */
 export function RowMenu({ label, menuLabel, busy, children }: Props) {
   const { open, setOpen, btnRef, pick } = useMenuPick();
   const wrapRef = useRef<HTMLSpanElement>(null);
@@ -22,7 +22,7 @@ export function RowMenu({ label, menuLabel, busy, children }: Props) {
         ref={btnRef} type="button" className="ds-btn ds-btn--icon tb-del pl-more" disabled={busy} aria-label={label}
         aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen((o) => !o)}
       >
-        <span aria-hidden>···</span>
+        <span aria-hidden>⋯</span>
       </button>
       {open && (
         <Dropdown anchorRef={wrapRef} onClose={() => setOpen(false)} role="menu" label={menuLabel} className="pl-menu" portal>

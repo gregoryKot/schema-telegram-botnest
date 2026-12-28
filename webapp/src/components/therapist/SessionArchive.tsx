@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { fmtDate } from '../../utils/format';
 import { sessionNumbers } from './sessionNumbers';
-import { HistoryConfirmDialog } from '../HistoryConfirmDialog';
+import { HistoryConfirmDialog } from '../HistoryConfirmDialog'; import { PaperEmpty } from '../art/PaperEmpty'; import { Talk } from '../art/PaperArtSigns';
 import { NotesTruncationHint } from '../../../../shared/src/therapy/NotesTruncationHint';
 import type { TherapistNotesPage } from '../../../../shared/src/therapy/notesPage';
 import { BlankSection } from './blank/BlankSection';
@@ -45,7 +45,7 @@ export function SessionArchive({ page, removeNote, takeFocus, customModes, clien
     <BlankSection title="Прошлые сессии" meta={total > 0 ? total : undefined /* пусто — одна строка «Заметок пока нет» без «0» */}>
       <NotesTruncationHint page={page} />
       {notes.length === 0 ? (
-        <p className="ds-empty tb-empty-row">Заметок пока нет</p>
+        <PaperEmpty art={Talk}>Заметок пока нет</PaperEmpty>
       ) : (
         <div className="tcp-rows">{notes.map(note => (
           <SessionNoteRow

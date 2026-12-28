@@ -36,9 +36,9 @@
 .ps-start-own { display: flex; flex-direction: column; align-items: center; align-self: stretch; }
 .ps-start-own > .ph-add { align-self: stretch; text-align: left; }
 .ps-start-own > .ph-add-btn { align-self: center; color: var(--accent); }
-/* На серой заливке листа тихая серая «Отмена» формы пункта сливается. */
-.ps-sheet .ph-add .ds-btn.ds-btn--quiet:not(:disabled) { background: var(--surface); }
-@media (hover: hover) and (pointer: fine) { .ps-sheet .ph-add .ds-btn.ds-btn--quiet:hover:not(:disabled) { background: var(--paper-sunk); } }
+/* На серой заливке листа тихая серая «Отмена» формы пункта сливается — здесь она вида «вторая сиреневая». */
+.ps-sheet .ph-add .ds-btn.ds-btn--quiet:not(:disabled) { background: var(--accent-soft); color: var(--accent-hi); }
+@media (hover: hover) and (pointer: fine) { .ps-sheet .ph-add .ds-btn.ds-btn--quiet:hover:not(:disabled) { background: color-mix(in srgb, var(--accent) 16%, var(--bg)); } }
 
 .ps-rows { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; }
 .ps-row { display: flex; align-items: center; gap: 12px; min-height: 52px; border-top: 1px solid var(--paper-sunk); font: var(--type-row); color: var(--text); }
@@ -54,6 +54,7 @@
 /* кнопка и простой текст — одного роста: строки списка не разнобоят */
 .ps-open, .ps-text { box-sizing: border-box; min-height: 44px; padding: 12px 0; }
 .ps-open { border: 0; background: none; font: inherit; color: inherit; text-align: left; cursor: pointer; }
+@media (hover: hover) and (pointer: fine) { .ps-open:hover { color: var(--accent); } .ps .ph-add-btn:hover { color: var(--accent-hi); } }
 .ps-text, .ps-open, .ps-goalline > span { max-width: var(--measure); } /* рамка строки — во всю колонку, текст — читаемой длины */
 .ps-row.is-done .ps-text, .ps-row.is-done .ps-open { color: color-mix(in srgb, var(--text) 65%, transparent); }
 .ps-note { display: flex; flex-wrap: wrap; align-items: center; gap: 0 12px; font: var(--type-caption); color: var(--text-sub); }
@@ -62,7 +63,8 @@
 .ps-check { display: grid; flex: none; place-items: center; width: 44px; min-height: 44px; margin-inline: -11px; cursor: pointer; }
 .ps-crit { cursor: pointer; }
 .ps-check + .ps-row-main { margin-left: 12px; }
-.ps-x { flex: none; width: 44px; height: 44px; padding: 0; border: 0; background: none; font: var(--type-row); color: color-mix(in srgb, var(--text) 75%, transparent); cursor: pointer; }
+.ps-x { flex: none; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: var(--surface-3); font: var(--type-row); color: var(--text-muted); cursor: pointer; }
+@media (hover: hover) and (pointer: fine) { .ps-x:hover:not(:disabled) { background: var(--paper-sunk); color: var(--text); } }
 
 .ps .ph-add-btn { color: var(--accent); }
 .ps-cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 48px; }
@@ -95,9 +97,8 @@
 
 /* Общие примитивы на вкладке (строки, кнопки, поля, пустое состояние) — те же роли, что и свои классы. */
 .ps-foot .tcp-row b { font: var(--type-row); }
-.ps-foot .tcp-row-sub, .ps-foot .tcp-row-r, .ps-foot .ds-sub, .ps .ph-overdue, .ps .tb-error, .ps-foot .tb-error,
-.pl-stack > .tb-error, .pl-fail .tb-error { font: var(--type-caption); }
-.ps .ds-btn, .ps-foot .ds-btn, .pl-fail .ds-btn, .ps .ph-add-btn, .tcp-blank-col.pl-stack .tk-empty .ds-btn,
+.ps-foot .tcp-row-sub, .ps-foot .tcp-row-r, .ps-foot .ds-sub, .ps .ph-overdue, .ps .tb-error, .ps-foot .tb-error { font: var(--type-caption); }
+.ps .ds-btn, .ps-foot .ds-btn, .ps .ph-add-btn, .tcp-blank-col.pl-stack .tk-empty .ds-btn,
 .tcp-blank-col.pl-stack .tk-empty .ph-add-btn { font: var(--type-action); }
 .ps .pl-form .ds-textarea, .ps-goaledit .pl-goal-area, .tcp-blank-col.pl-stack .tk-empty .ds-textarea,
 .tcp-blank-col.pl-stack .tk-empty p { font: var(--type-text); }
@@ -129,8 +130,8 @@
   .ps-sheet .ps-row--list { flex-wrap: wrap; }
   .ps-sheet .ps-row--list > .ps-row-main { flex-basis: 100%; }
   .ps-sheet > .ps-sheet-art { display: none; }
-  /* тексту пункта — вся ширина: «×» занимает только свою зону 44px у края карточки */
-  .ps-sheet .ps-row > .ps-x { margin: 0 calc(-1 * var(--space-16)) 0 calc(-1 * var(--space-12)); }
+  /* тексту пункта — почти вся ширина: круг «×» 44px у края карточки */
+  .ps-sheet .ps-row > .ps-x { margin: 0 calc(-1 * var(--space-8)) 0 calc(-1 * var(--space-4)); }
   /* у сделанного пункта слово и «повторить» уходят под текст, «···» остаётся в первой строке */
   .ps-col .ps-row--list.is-done { flex-wrap: wrap; row-gap: 0; }
   .ps-col .ps-row--list.is-done > .ps-row-main { flex-basis: calc(100% - 44px - var(--space-12)); }

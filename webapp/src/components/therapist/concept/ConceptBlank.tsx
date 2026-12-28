@@ -53,15 +53,15 @@ export function ConceptBlank({ detail, records, onOpen, notes, picker: pickerAtS
     ]} />
     <div className="tcp-blank tcp-blank--case" data-export-skip>
       <div className="tcp-blank-col">
-        {request && <Section sign="talk" title="Запрос">
+        {request && <Section title="Запрос">
           {text('currentProblems', 'Запрос', true)}
           <div className="tcp-blank-concern"><ConceptConcernCard detail={detail} onEditing={(open) => mark('concern', open)} /></div>
         </Section>}
-        {shown('goals') && <Section sign="horizon" title="Цель">{text('goals', 'Цель', true)}</Section>}
-        {shown('earlyExperience') && <Section sign="roots" title="Ранний опыт">{text('earlyExperience', 'Ранний опыт')}</Section>}
+        {shown('goals') && <Section title="Цель">{text('goals', 'Цель', true)}</Section>}
+        {shown('earlyExperience') && <Section title="Ранний опыт">{text('earlyExperience', 'Ранний опыт')}</Section>}
       </div>
       <div className="tcp-blank-col">
-        {(schemas.length > 0 || picker === 'schema') && <Section sign="layers" title="Схемы" action={picker !== 'schema' && add('schema', '+ схема')}>
+        {(schemas.length > 0 || picker === 'schema') && <Section title="Схемы" action={picker !== 'schema' && add('schema', '+ схема')}>
           {schemas.map((s) => (
             <button key={s.id} type="button" className="tcp-blank-sch" onClick={() => onOpen({ kind: 'schema', id: s.id })}>
               {s.sign ? <SignArt sign={s.sign} size="nav" /> : <span />}
@@ -70,7 +70,7 @@ export function ConceptBlank({ detail, records, onOpen, notes, picker: pickerAtS
           ))}
           {picked('schema')}
         </Section>}
-        {needs.length > 0 && <Section sign="need_attachment" title="Потребности">
+        {needs.length > 0 && <Section title="Потребности">
           <ul className="tcp-blank-needs">
             {needs.map((n) => (
               <li key={n.id}>
@@ -89,12 +89,12 @@ export function ConceptBlank({ detail, records, onOpen, notes, picker: pickerAtS
         )}
       </div>
       <div className="tcp-blank-col">
-        {shown('triggers') && <Section sign="flare" title="Триггеры">{text('triggers', 'Триггеры')}</Section>}
-        {(hasModes || picker === 'mode') && <Section sign="cluster" title="Режимы" action={picker !== 'mode' && add('mode', '+ режим')}>
+        {shown('triggers') && <Section title="Триггеры">{text('triggers', 'Триггеры')}</Section>}
+        {(hasModes || picker === 'mode') && <Section title="Режимы" action={picker !== 'mode' && add('mode', '+ режим')}>
           <ConceptModeSheets sheets={sheets} onOpen={onOpen} />
           {picked('mode')}
         </Section>}
-        {shown('modeTransitions') && <Section sign="wheel" title="Цикл режимов">{text('modeTransitions', 'Цикл режимов', false, (t) => cycleLines(t, [...records.schemas, ...records.modes]))}</Section>}
+        {shown('modeTransitions') && <Section title="Цикл режимов">{text('modeTransitions', 'Цикл режимов', false, (t) => cycleLines(t, [...records.schemas, ...records.modes]))}</Section>}
       </div>
     </div>
     </>
