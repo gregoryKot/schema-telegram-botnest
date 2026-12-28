@@ -9,7 +9,7 @@ import { execFileSync } from 'child_process';
 import { fileURLToPath } from 'url';
 
 // Читают тесты живых документов — их правка идёт полным кругом.
-const READ_BY_TESTS = [/^docs\/design\//, /^docs\/RUNBOOKS\.md$/];
+const READ_BY_TESTS = [/^docs\/design\//, /^docs\/(RUNBOOKS|STYLE)\.md$/];
 const DOC_PATHS = [/^docs\//, /^[^/]+\.md$/, /^\.claude\/rules\//];
 
 export const isDocPath = (p) =>

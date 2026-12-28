@@ -1,5 +1,5 @@
 import type { SheetBlock } from '../types';
-import { INK, M, lineH } from './theme';
+import { FAINT, INK, M, lineH } from './theme';
 import type { Pen } from './pen';
 
 const STEP = 9;
@@ -13,7 +13,7 @@ export function drawLines(pen: Pen, { lead, text }: Extract<SheetBlock, { kind: 
   pen.y += 3;
   if (lead) pen.y = pen.lines([lead], M, pen.y + 1, LEAD_STYLE) + 1;
   if (!text?.trim()) {
-    for (let y = pen.y + STEP; y < pen.bottom - 1; y += STEP) pen.line(M, y, pen.right, y);
+    for (let y = pen.y + STEP; y < pen.bottom - 1; y += STEP) pen.line(M, y, pen.right, y, FAINT, 0.2);
     pen.y = pen.bottom;
     pen.rule(pen.y);
     return;

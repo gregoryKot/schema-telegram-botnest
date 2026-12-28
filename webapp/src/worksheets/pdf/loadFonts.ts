@@ -1,7 +1,7 @@
 import { fetchWithTimeout } from '../../apiClient';
 import type { SheetFonts } from './renderSheet';
 
-const FILES = { serif: 'literata-400', text: 'manrope-400', medium: 'manrope-500', bold: 'manrope-700' } as const;
+const FILES = { serif: 'geologica-600', text: 'onest-400', medium: 'onest-500', bold: 'onest-700' } as const;
 
 let cached: Promise<SheetFonts> | null = null;
 
