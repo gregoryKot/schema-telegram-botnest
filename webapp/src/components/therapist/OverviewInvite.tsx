@@ -1,19 +1,16 @@
 import { useState } from 'react';
 import { api, type TherapyClientSummary } from '../../api';
 import { offlineClientInvite, usePendingInvites } from '../../../../shared/src/therapy/therapyInvites';
-import { SignArt } from '../art/SignArt';
 import { OfflineInviteCard } from './OfflineInviteCard';
 
-/** Офлайн-клиент: «Пригласить» (есть живое приглашение — «Приглашение») раскрывает под собой карточку приглашения.
- *  quiet — тихой ссылкой под «Первой сессией», иначе кнопкой в ряду разделов. */
-export function OverviewInvite({ selectedClient, quiet = false }: { selectedClient: TherapyClientSummary; quiet?: boolean }) {
+/** Офлайн-клиент: тихая ссылка раскрывает под собой карточку приглашения (есть живое — «Приглашение»). */
+export function OverviewInvite({ selectedClient }: { selectedClient: TherapyClientSummary }) {
   const [open, setOpen] = useState(false);
   const invite = offlineClientInvite(usePendingInvites(api).invites, selectedClient.urlCode);
   return (
     <>
-      <button type="button" className={quiet ? 'ds-link ov-link' : 'ov-chip'} aria-expanded={open} onClick={() => setOpen((v) => !v)}>
-        {!quiet && <SignArt sign="join" size="nav" />}
-        {invite || (quiet && open) ? 'Приглашение' : quiet ? 'Пригласить в приложение' : 'Пригласить'}
+      <button type="button" className="ds-link ov-link" aria-expanded={open} onClick={() => setOpen((v) => !v)}>
+        {invite || open ? 'Приглашение' : 'Пригласить в приложение'}
       </button>
       {open && <div className="tsd-fold ov-invite"><OfflineInviteCard selectedClient={selectedClient} /></div>}
     </>

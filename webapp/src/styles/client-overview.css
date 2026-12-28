@@ -1,130 +1,81 @@
-/* «Обзор» карточки клиента: кто это (запрос, «О клиенте», режимы знаками), «сегодня» полем, под ним «в прошлый раз» и
-   «с тех пор», кнопки разделов; у нового клиента — одна карточка «Первая сессия». */
+/* «Обзор» карточки клиента: запрос и «О клиенте», пункт плана акцентным полем, под ним плитки («в прошлый раз»,
+   «с тех пор», задание, режимы); у нового клиента — общий пустой блок карточки. */
 /* Промежутки между блоками — общий ритм ds-page. */
-.ov-mode, .ov-node, .ov-chip, .ov-memo-line, button.ov-now { border: 0; font-family: inherit; color: var(--text); cursor: pointer; }
-.ov-node { background: none; }
+.ov-mode, .ov-node, .ov-memo-line, button.ov-now { border: 0; font-family: inherit; color: var(--text); cursor: pointer; }
 /* Поля внутрь и столько же наружу: рамка фокуса не вплотную к тексту, раскладка та же. */
 /* вылет кнопки — только влево: правее колонки ничего не выступает */
 .ov-mode, .ov-node, .ov-memo-line { padding: 4px; margin: -4px 0 -4px -4px; background: none; min-height: 44px; }
 .ov-link { align-self: flex-start; min-height: 44px; }
 
-/* Кто это. */
-.ov-who { display: flex; justify-content: space-between; align-items: flex-start; gap: 24px 56px; }
+/* С чем пришёл. */
+.ov-who { min-width: 0; }
 .ov-who[hidden] { display: none; }
-.ov-who-text { flex: 1 1 0; min-width: 0; }
-.ov-who-text:empty { display: none; }
-.ov-req { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; overflow: hidden; max-width: 30ch; margin: 0; font: 600 1.25rem/1.35 var(--serif); letter-spacing: -0.02em; overflow-wrap: anywhere; }
+.ov-req { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; overflow: hidden; max-width: 40rem; margin: 0; font: 600 1.25rem/1.35 var(--serif); letter-spacing: -0.02em; overflow-wrap: anywhere; }
 /* Строка «О клиенте»: тап-цель 44 за счёт полей наружу, по высоте ряда — одна строка в 8px под запросом. */
-.ov-memo-line { display: block; max-width: calc(min(52ch, 100%) + 4px); margin: -3px 0 -11px -4px; font-size: 0.9375rem; color: var(--text-sub); text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ov-memo-line { display: block; max-width: calc(min(40rem, 100%) + 4px); margin: -3px 0 -11px -4px; font-size: 0.9375rem; color: var(--text-sub); text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ov-memo-body { display: flex; flex-direction: column; gap: 8px; max-width: 52ch; margin-top: 16px; }
 .ov-memo-text { margin: 0; font: 400 var(--fs-body)/1.5 var(--sans); white-space: pre-wrap; overflow-wrap: anywhere; }
 .tk-ov .ds-textarea.tsd-area { field-sizing: content; }
 @supports not (field-sizing: content) { .tk-ov .ds-textarea.tsd-area { min-height: 14em; } }
 
-.ov-modes { display: flex; flex: none; gap: 0; margin: 0; padding: 0; list-style: none; }
-.ov-modes li { width: 128px; }
-.ov-mode { display: flex; flex-direction: column; align-items: center; gap: 8px; width: 100%; margin: -4px 0; padding: 4px 0; font-size: 0.875rem; line-height: 1.25; text-align: center; overflow-wrap: anywhere; }
-/* Соседние подписи не слипаются в одну строку; длинному слову — вся ширина. */
-.ov-mode-name { max-width: 116px; }
-.ov-mode-name.is-long { max-width: none; }
-.pp-paper.ov-mode-sign { display: grid; place-items: center; width: 76px; height: 76px; border-radius: 50%; }
-.ov-mode-sign .pp-art { width: 54px; height: auto; }
-.tk-ov .pp-paper.ov-mode-sign { background: oklch(0.93 0.05 var(--h)); --strokes-edge: oklch(0.93 0.05 var(--h)); }
+/* Пункт плана — главное на экране; без пункта поля нет. */
+.ov-field { padding: 24px; border-radius: var(--r-28); background: var(--accent); color: var(--on-accent); }
+.ov-next h2 { margin: 0 0 8px; font: 600 1rem/1.3 var(--serif); color: var(--on-accent); }
+button.ov-now { display: block; width: 100%; min-height: 44px; padding: 0; background: none; color: inherit; text-align: left; }
+/* Высота строки 1.2+: при меньшей обрезка по строкам срезает хвосты «у», «р». */
+.ov-now-text { max-width: min(100%, 30em); margin: 0; padding-bottom: .08em; font: 700 1.5rem/1.15 var(--serif); letter-spacing: -0.03em; }
+.ov-now.is-long .ov-now-text { font-size: 1.25rem; }
+.ov-now:focus-visible { outline: 2px solid var(--on-accent); outline-offset: 4px; }
 
-/* «Сегодня» — акцентным полем во всю ширину и первым; прошлое — тихими плитками под ним. */
+/* Плитки. */
 .ov-seq { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; margin: 0; padding: 0; list-style: none; }
 .ov-seq > li { min-width: 0; padding: 20px; border-radius: var(--r-24); background: var(--paper-tint); }
-.ov-seq > li.is-now, .ov-field { padding: 24px; border-radius: var(--r-28); background: var(--accent); color: var(--on-accent); }
-.ov-seq h2 { margin: 0 0 8px; font: 600 1rem/1.3 var(--serif); color: var(--text-muted); }
-.ov-seq > .is-now h2 { color: var(--on-accent); }
-.ov-seq > .is-now h2:has(~ .ov-link) { font-size: 1.5rem; font-weight: 600; }
-.ov-none { margin: 0 0 14px; font: 400 var(--fs-body)/1.4 var(--sans); }
+.ov-seq h2 { margin: 0 0 8px; font: 500 var(--fs-small)/1.3 var(--sans); letter-spacing: 0; color: var(--text-muted); }
 .ov-node { display: flex; flex-direction: column; align-items: flex-start; justify-content: flex-start; width: calc(100% + 4px); text-align: left; }
 .ov-t, .ov-quote, .ov-now-text { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; line-clamp: 4; overflow: hidden; overflow-wrap: anywhere; }
-.ov-t { font: 500 1.0625rem/1.45 var(--sans); }
+.ov-t { font: 500 1.0625rem/1.45 var(--sans); -webkit-line-clamp: 3; line-clamp: 3; }
+/* Задание — две строки: рядом с «В прошлый раз» две простыни не читаются за минуту. */
+.ov-task .ov-t { -webkit-line-clamp: 2; line-clamp: 2; }
 .ov-quote { margin-top: 10px; font: 400 0.9375rem/1.5 var(--sans); color: var(--text-muted); -webkit-line-clamp: 3; line-clamp: 3; }
 .ov-quote:first-child { margin-top: 0; }
+.ov-foot { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-top: 8px; font: 400 0.9375rem/1.4 var(--sans); color: var(--text-muted); }
+.ov-foot b { font-weight: 600; color: var(--accent-red); }
 .ov-spark { display: block; width: 120px; height: 34px; margin-bottom: 8px; }
 .ov-spark polyline { fill: none; stroke: var(--accent); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
 .ov-spark circle { fill: var(--accent); }
-.ov-seq .ov-link { display: flex; width: max-content; min-width: 240px; justify-content: center; min-height: 52px; background: var(--surface); color: var(--accent); }
 
-button.ov-now { display: block; width: 100%; min-height: 44px; padding: 0; background: none; color: inherit; text-align: left; }
-/* Высота строки 1.2+: при меньшей обрезка по строкам срезает хвосты «у», «р». */
-.ov-now-text { max-width: 24ch; margin: 0; padding-bottom: .08em; font: 700 1.75rem/1.15 var(--serif); letter-spacing: -0.03em; }
-.ov-now.is-long .ov-now-text { font-size: 1.375rem; }
-.ov-now:focus-visible, .ov-seq .ov-link:focus-visible { outline: 2px solid var(--on-accent); outline-offset: 4px; }
+/* Режимы — знак и имя рядом; вылет по высоте ставит имя на строку соседней плитки, цель остаётся 44. */
+.ov-modes { display: flex; flex-wrap: wrap; gap: 16px 24px; margin: 0; padding: 0; list-style: none; }
+.ov-modes li { min-width: 0; max-width: 100%; }
+.ov-mode { display: flex; align-items: center; gap: 10px; margin: -8px 0; padding: 0; font: 500 var(--fs-body)/1.3 var(--sans); text-align: left; overflow-wrap: anywhere; }
+.ov-mode-name { min-width: 0; }
+.pp-paper.ov-mode-sign { display: grid; flex: none; place-items: center; width: 32px; height: 32px; border-radius: 50%; }
+.ov-mode-sign .pp-art { width: 24px; height: auto; }
+.tk-ov .pp-paper.ov-mode-sign { background: oklch(0.93 0.05 var(--h)); --strokes-edge: oklch(0.93 0.05 var(--h)); }
 
-/* Кнопки разделов. */
-.ov-more { display: flex; flex-wrap: wrap; gap: 8px 10px; padding-top: 4px; }
-.ov-chip { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px 0 12px; border-radius: var(--r-pill); background: var(--paper-tint); font-size: 0.9375rem; font-weight: 500; }
-@media (hover: hover) and (pointer: fine) { .ov-chip:hover { background: var(--paper-sunk); } }
-.ov-chip .pp-art { width: 26px; height: auto; }
-.ov-chip b { font-weight: 600; color: var(--accent-red); }
-
-/* Приглашение офлайн-клиента — тихая рамка под кнопкой на всю ширину. */
+/* Действия, которых нет наверху: составить план, пригласить офлайн-клиента. */
+.ov-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; }
+.ov-actions:empty { display: none; }
 .ov-invite { flex-basis: 100%; padding: 14px 18px; }
 .ov2-invite { display: flex; flex-direction: column; gap: 10px; }
 
-.ov-first { display: flex; flex-direction: column; gap: 8px; }
-.ov-field .ds-btn { margin-top: 18px; background: var(--surface); color: var(--accent); }
-
 @media (max-width: 767px), (pointer: coarse) and (max-height: 500px) {
-  .ov-who { flex-direction: column; align-items: stretch; gap: 16px; }
-  .ov-who-text { flex: none; }
   .ov-req { font-size: 1.1875rem; -webkit-line-clamp: 2; line-clamp: 2; }
   .ov-memo-line { max-width: calc(100% + 4px); margin-top: -7px; font-size: var(--fs-small); }
-  .ov-modes { gap: 16px; }
-  .ov-modes li { flex: 0 1 auto; width: auto; min-width: 0; }
-  .ov-mode { gap: 5px; align-items: flex-start; font-size: 0.8125rem; text-align: left; }
-  .ov-mode-name.is-long { font-size: 0.75rem; }
-  .pp-paper.ov-mode-sign { width: 40px; height: 40px; }
-  .ov-mode-sign .pp-art { width: 28px; }
-  .ov-t { font-size: var(--fs-body); line-height: 1.4; -webkit-line-clamp: 3; line-clamp: 3; }
+  .ov-modes { flex-direction: column; }
+  .ov-t { font-size: var(--fs-body); line-height: 1.4; }
   .ov-spark { width: 96px; height: 24px; margin-bottom: 2px; }
-  .ov-seq .ov-link { width: 100%; }
-  .ov-more { display: grid; grid-template-columns: 1fr 1fr; }
-  .ov-chip { min-height: 56px; }
-  .ov-invite { grid-column: 1 / -1; }
+  .ov-actions > .ds-btn { width: 100%; }
 }
 
-/* ── Широкое окно: верх и дорожка на одних вертикалях, имя режима рядом со знаком ── */
+/* Широкое окно: плитки по две; нечётная последняя — во всю ширину, дыр в ряду нет. */
 @media (min-width: 768px) and (min-height: 501px), (min-width: 768px) and (pointer: fine) {
-  .ds-page.tk-ov { --ov-cols: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.4fr); }
-  .ov-who { display: grid; grid-template-columns: var(--ov-cols); gap: 20px 36px; }
-  .ov-who-text { grid-column: 1 / span 2; }
-  .ov-who-text:not(:empty) + .ov-modes { grid-column: 3; }
-  .ov-who-text:empty + .ov-modes { grid-column: 1 / -1; }
-  .ov-req { max-width: 44ch; }
-  .ov-memo-line { max-width: 100%; }
-  .ov-modes { flex-wrap: wrap; gap: 8px 24px; align-content: flex-start; }
-  .ov-modes li { width: auto; min-width: 0; max-width: 100%; }
-  .ov-mode { flex-direction: row; gap: 8px; margin: 0; padding: 0; font-size: var(--fs-small); text-align: left; }
-  .ov-mode-name, .ov-mode-name.is-long { min-width: 0; max-width: none; }
-  .pp-paper.ov-mode-sign { width: 36px; height: 36px; flex: none; }
-  .ov-mode-sign .pp-art { width: 26px; }
-  /* Прошлое — в две колонки; один узел — во всю ширину. */
+  .ov-req { -webkit-line-clamp: 2; line-clamp: 2; }
+  .ov-actions > .ds-btn + .ov-link { margin-left: auto; }
   .ov-seq { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
   .ov-seq > li { padding: 22px 26px; }
-  .ov-seq > li.is-now, .ov-field { grid-column: 1 / -1; padding: 28px 32px 32px; }
-  .ov-seq > .is-now + li:last-child, .ov-seq > li:only-child { grid-column: 1 / -1; }
-  /* Дела на сессию нет: поле с одной кнопкой — по содержимому, прошлое встаёт рядом. */
-  .ov-seq:has(> .is-bare) { display: flex; flex-wrap: wrap; }
-  .ov-seq:has(> .is-bare) > li { flex: 1 1 240px; }
-  .ov-seq:has(> .is-bare) > .is-bare { flex: 0 0 auto; }
-  @media (max-width: 1023px) { .ov-seq:has(> .is-bare) > .is-bare:not(:only-child) { flex-basis: 100%; } }
-  .ov-first > .ov-field { align-self: flex-start; }
-  .ov-now-text { font-size: 2.5rem; line-height: 1.1; }
+  .ov-seq > li:last-child:nth-child(odd) { grid-column: 1 / -1; }
+  .ov-field.ov-next { padding: 28px 32px 32px; }
+  .ov-now-text { font-size: 2.5rem; line-height: 1.1; -webkit-line-clamp: 3; line-clamp: 3; text-wrap: balance; }
   .ov-now.is-long .ov-now-text { font-size: 1.75rem; }
 }
-@media (min-width: 1100px) {
-  .ov-mode { gap: 10px; font-size: 0.9375rem; }
-  .pp-paper.ov-mode-sign { width: 44px; height: 44px; }
-  .ov-mode-sign .pp-art { width: 32px; }
-}
-@media (min-width: 1680px) {
-  .ov-who-text { grid-column: 1; }
-  .ov-who-text:not(:empty) + .ov-modes { grid-column: 2 / -1; }
-  .ov-memo-line { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; white-space: normal; line-height: 1.4; margin-top: 2px; margin-bottom: -4px; }
-}
-.ov-now-text { text-wrap: balance; }

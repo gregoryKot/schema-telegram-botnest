@@ -21,7 +21,10 @@ describe('planBlock', () => {
   it('пунктов нет или все сняты — «плана нет»; есть, но не в работе — idle', () => {
     expect(planBlock([], false).kind).toBe('empty');
     expect(planBlock([item(1, 'dropped')], false).kind).toBe('empty');
-    expect(planBlock([item(1, 'planned'), item(2, 'done')], false).kind).toBe('idle');
+    expect(planBlock([item(1, 'done'), item(2, 'planned'), item(3, 'planned')], false)).toEqual({ kind: 'idle', next: item(2, 'planned') });
+    expect(planBlock([item(1, 'done'), item(2, 'postponed')], false)).toEqual({ kind: 'idle', next: null });
+    const safety = { ...item(5, 'planned'), rubric: 'safety' as const };
+    expect(planBlock([item(2, 'planned'), safety], false)).toEqual({ kind: 'idle', next: safety });
   });
   it('берётся первый пункт в работе', () => {
     const b = planBlock([item(1, 'planned'), item(2, 'active'), item(3, 'active')], false);
@@ -41,7 +44,7 @@ describe('overviewState: новый клиент', () => {
   it('есть что-то одно — «filled», даже пока план грузится', () => {
     for (const k of ['request', 'goals', 'memo'] as const) expect(overviewState({ ...base, [k]: true })).toBe('filled');
     for (const k of ['schemas', 'modes', 'notes', 'diary', 'tasks'] as const) expect(overviewState({ ...base, [k]: 1 })).toBe('filled');
-    expect(overviewState({ ...base, plan: { kind: 'idle' } })).toBe('filled');
+    expect(overviewState({ ...base, plan: { kind: 'idle', next: null } })).toBe('filled');
     expect(overviewState({ ...base, notes: 1, plan: { kind: 'pending' } })).toBe('filled');
   });
 });
