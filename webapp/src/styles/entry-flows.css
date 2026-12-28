@@ -39,7 +39,7 @@
 
 /* Картинка в углу листа — на одной для всех окон лавандовой плашке 72×72, знак целиком внутри. */
 .ef-head .pa-sheet.ef-art > .pa-sheet-art {
-  width: 72px; height: 72px; padding: 0; margin: 0; align-self: center; border-radius: var(--r-28);
+  width: 72px; height: 72px; padding: 0; margin: 0; align-self: center; border-radius: var(--r-24);
   background: var(--accent-soft); --strokes-edge: var(--accent-soft);
 }
 .ef-head .pa-sheet.ef-art .ef-brand > svg { max-width: 48px; }

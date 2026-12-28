@@ -8,7 +8,7 @@
    HowSection.tsx, FeaturesSection.tsx, PaperBand.tsx. База — product-landing.css. */
 
 /* ── Полоса цветной бумаги, край — срез ножницами в два слоя ──────────────── */
-.pl2-band { margin: 22px 12px; border-radius: var(--r-28); background: var(--paper-tint); }
+.pl2-band { margin: 22px 12px; border-radius: var(--r-24); background: var(--paper-tint); }
 /* Внутри серой полосы плашки вопросов и установки — белые. */
 .pl2-band :is(.pl2-faq-item, .pl2-install) { background: var(--surface); }
 
