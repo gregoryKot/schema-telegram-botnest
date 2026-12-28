@@ -147,7 +147,7 @@ button.tcp-blank-need { width: 100%; min-height: 44px; border-left: 0; border-ri
 .tcp-col .tcp-head-actions { margin-left: auto; flex-shrink: 0; } /* «⋯» — всегда у правого края строки статуса */
 .tcp-col .tcp-status-line { justify-content: flex-start; flex-wrap: nowrap; } /* с длинным именем «⋯» не падает отдельной строкой */
 /* Зона нажатия 44 — полями кнопки, отрицательные внешние поля держат высоту заголовка. */
-.tcp-blank-h > .tcp-blank-act { align-self: center; min-height: 44px; padding: 0 8px; margin: -12px -8px -12px -2px; }
+.tcp-blank-h > :is(.tcp-blank-act, .ds-link) { align-self: center; min-height: 44px; padding: 0 8px; margin: -12px -8px -12px -2px; }
 .tcp-blank--case > .tcp-blank-col:empty { display: none; }
 .tcp-blank--case .tcp-blank-h { margin-bottom: 8px; }
 .tcp-blank--case .tcp-blank-line { padding: 7px 0; }

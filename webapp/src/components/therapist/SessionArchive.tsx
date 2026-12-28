@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { fmtDate } from '../../utils/format';
 import { sessionNumbers } from './sessionNumbers';
-import { HistoryConfirmDialog } from '../HistoryConfirmDialog'; import { PaperEmpty } from '../art/PaperEmpty'; import { Talk } from '../art/PaperArtSigns';
+import { HistoryConfirmDialog } from '../HistoryConfirmDialog';
+import { PaperEmpty } from '../art/PaperEmpty';
+import { Talk } from '../art/PaperArtSigns';
 import { NotesTruncationHint } from '../../../../shared/src/therapy/NotesTruncationHint';
 import type { TherapistNotesPage } from '../../../../shared/src/therapy/notesPage';
 import { BlankSection } from './blank/BlankSection';
@@ -11,10 +13,8 @@ import { latestNote } from './sessionArchiveModel'; import { useSessionFocus } f
 import type { UserId } from '../../../../shared/src/userId';
 import type { NamedMode } from './useCustomModeNames';
 
-// Архив заметок сессий. Удаление — через подтверждение: до 2026-10-26 заметку
-// стирал один клик по «✕» рядом с датой (QA-проход), вернуть её было нельзя.
 export function SessionArchive({ page, removeNote, takeFocus, customModes, clientId, onOpenPlan }: {
-  /** true — заметка удалена. */
+  /** removeNote: true — удалена; вернуть нельзя, поэтому через подтверждение. */
   page: TherapistNotesPage; removeNote: (id: number) => boolean | Promise<boolean>;
   /** Запись, к которой пришли из журнала «На сессиях»: прокручивается в вид и подсвечена. */
   takeFocus?: () => number | null;

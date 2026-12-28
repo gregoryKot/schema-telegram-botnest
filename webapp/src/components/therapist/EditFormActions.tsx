@@ -19,7 +19,7 @@ export function EditFormActions({ saving, error, onSave, onCancel, hint = null }
         <button className="ds-btn" disabled={saving || hint !== null} aria-busy={saving || undefined} onClick={() => void onSave()}>
           {saving ? '...' : 'Сохранить'}
         </button>
-        <button className="ds-btn ds-btn--quiet" onClick={onCancel}>Отмена</button>
+        <button className="ds-btn ds-btn--secondary" onClick={onCancel}>Отмена</button>
       </div>
       {message && <div role="alert" className={hint !== null ? 'ds-sub' : 'tk-error'}>{message}</div>}
     </>

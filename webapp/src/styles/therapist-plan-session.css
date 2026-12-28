@@ -37,8 +37,6 @@
 .ps-start-own > .ph-add { align-self: stretch; text-align: left; }
 .ps-start-own > .ph-add-btn { align-self: center; color: var(--accent); }
 /* На серой заливке листа тихая серая «Отмена» формы пункта сливается — здесь она вида «вторая сиреневая». */
-.ps-sheet .ph-add .ds-btn.ds-btn--quiet:not(:disabled) { background: var(--accent-soft); color: var(--accent-hi); }
-@media (hover: hover) and (pointer: fine) { .ps-sheet .ph-add .ds-btn.ds-btn--quiet:hover:not(:disabled) { background: color-mix(in srgb, var(--accent) 16%, var(--bg)); } }
 
 .ps-rows { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; }
 .ps-row { display: flex; align-items: center; gap: 12px; min-height: 52px; border-top: 1px solid var(--paper-sunk); font: var(--type-row); color: var(--text); }
@@ -91,7 +89,7 @@
 
 .ps-phase { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; min-height: 52px; border-top: 1px solid var(--paper-sunk); font: var(--type-row); }
 .ps-phase > .ph-form { flex: 1; min-width: 0; }
-.ps-phase > .ps-row-main { flex-basis: 12rem; } /* на телефоне кнопки уходят строкой ниже, а не сжимают название в столбик */
+.ps-phase > .ps-row-main { flex-basis: 12rem; }
 .ps-sep { height: 1px; margin: 8px; background: var(--line); }
 .ps-danger { color: var(--accent-red); }
 
@@ -130,6 +128,10 @@
   .ps-sheet .ps-row--list { flex-wrap: wrap; }
   .ps-sheet .ps-row--list > .ps-row-main { flex-basis: 100%; }
   .ps-sheet > .ps-sheet-art { display: none; }
+  /* фаза: название во всю строку, под ним «Изменить» слева и три знака одним рядом справа */
+  .ps-phase { padding-block: 12px 8px; }
+  .ps-phase > .ps-row-main { flex-basis: 100%; }
+  .ps-phase > .ps-link { margin-right: auto; }
   /* тексту пункта — почти вся ширина: круг «×» 44px у края карточки */
   .ps-sheet .ps-row > .ps-x { margin: 0 calc(-1 * var(--space-8)) 0 calc(-1 * var(--space-4)); }
   /* у сделанного пункта слово и «повторить» уходят под текст, «···» остаётся в первой строке */

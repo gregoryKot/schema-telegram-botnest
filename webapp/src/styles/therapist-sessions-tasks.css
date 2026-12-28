@@ -41,6 +41,7 @@
 .tsd-saved:not(:empty) + .tsd-note-foot { margin-top: 8px; }
 .tsd-link { min-height: 46px; padding: 0; border: 0; background: none; font: var(--type-action); color: var(--accent); text-align: left; cursor: pointer; }
 .tsd-add { align-self: flex-start; }
+@media (hover: hover) and (pointer: fine) { .tsd-link:hover { color: var(--accent-hi); } }
 
 .tsd-note-foot { display: flex; align-items: center; gap: 20px; margin-top: 16px; }
 .tsd-note-foot .tsd-link { white-space: nowrap; }

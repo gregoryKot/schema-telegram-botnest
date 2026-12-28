@@ -15,6 +15,9 @@
 }
 .tk-empty + .tcp-blank { margin-top: 32px; }
 .tk-empty-extra { margin-top: 20px; }
+/* Задания, тест, записи — без подложки на любой ширине; шаблоны там серые, как тихая кнопка. */
+.tk-tab > .tk-empty { background: none; }
+.tk-tab > .tk-empty .tk-empty-chips > button { background: var(--field-bg); }
 /* Под блоком есть отмеченное клиентом — блок низкий, чтобы список был виден. */
 .tk-empty:has(+ .tk-empty-extra) { min-height: 0; padding: 32px 32px; gap: 8px; }
 .tk-empty:has(+ .tk-empty-extra) .tk-empty-art { display: none; }
@@ -22,7 +25,7 @@
 .tk-empty:has(+ .tk-empty-extra) .ds-btn.tk-empty-btn { margin-top: 8px; }
 @media (max-width: 767px), (pointer: coarse) and (max-height: 500px) {
   .tk-empty { min-height: 0; padding: 32px 20px 32px; }
-  .tk-empty-chips { display: grid; grid-template-columns: 1fr 1fr; width: 100%; }
+  .tk-empty-chips { display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: 1fr; width: 100%; }
   .tk-empty-chips > button { padding-inline: 12px; }
 }
 /* Широкий экран: блок во всю колонку без подложки — серая заливка вокруг трёх строк читалась пустым прямоугольником. */

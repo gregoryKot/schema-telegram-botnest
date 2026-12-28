@@ -40,6 +40,7 @@
 .tt-page .gr-mark { width: 48px; height: 48px; border-radius: 50%; background: var(--surface); justify-content: center; align-items: center; }
 .tt-page .tc-letter { display: block; width: 26px; height: 26px; overflow: visible; }
 .tt-page .tc-tile .ds-list-body { min-width: 0; gap: 3px; }
+@media (hover: hover) and (pointer: fine) { .tt-page .gr-list .gr-rows > .gr-row.gr-row--paper.tc-tile:has(.tc-alert):hover { background: color-mix(in srgb, var(--accent-red) 16%, var(--bg)); } }
 .tt-page .tc-name { font-size: 1.0625rem; font-weight: 600; overflow-wrap: anywhere; }
 .tt-page .tc-line { font-size: 0.9375rem; line-height: 1.4; color: var(--text-muted); }
 .tt-page .tc-alert b { font-weight: 700; color: var(--accent-red); }

@@ -15,10 +15,18 @@
 .ty-foot { display: flex; flex-wrap: wrap; gap: 4px 12px; font: var(--type-caption); color: color-mix(in srgb, var(--text) 70%, transparent); }
 .ty-off .tcp-row-r { font: var(--type-caption); }
 .ty-status .tcp-head-actions { gap: 20px; }
+/* Название схемы — без линии; отклик мыши — цветом, как у строк карточки. */
+.ty button.cg-link { text-decoration: none; }
+@media (hover: hover) and (pointer: fine) {
+  .ty button.cg-link:hover { color: var(--accent); }
+  .ty-status .ds-link.tcp-status-act:hover:not(:disabled) { color: var(--accent-hi); }
+}
 .ty-status .ds-link.tcp-status-act { color: var(--accent); font-weight: 600; }
 .ty-note { max-width: var(--measure); margin: 0; font: var(--type-caption); color: var(--text-muted); }
 @media (max-width: 767px), (pointer: coarse) and (max-height: 500px) {
   .ty-cards { grid-template-columns: minmax(0, 1fr); }
+  /* «Экспорт» держит ширину под «Скопировано» — стоит последним, чтобы запас не был дырой между действиями */
+  .ty-status .tcp-export { order: 1; }
   .tcp-status-line.ty-status { flex-wrap: wrap; }
   .ty-status > .tcp-status-info { flex: 1 1 100%; }
   .tcp-col .ty-status > .tcp-head-actions, .ty-status > .tcp-head-actions { flex: 1 1 100%; margin-left: 0; justify-content: flex-start; }

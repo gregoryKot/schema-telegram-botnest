@@ -64,13 +64,12 @@
   overflow-wrap: break-word; -webkit-hyphens: auto; hyphens: auto; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2;
 }
 .tk-alias-form { flex: 1 1 100%; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-.tk-alias-input {
-  flex: 1 1 14ch; min-width: 0; max-width: var(--sheet-col); padding: 4px 0; color: var(--text); background: transparent;
-  font: var(--type-page); border: none; border-bottom: 2px solid var(--accent); outline: none;
-}
+/* Поле имени — общее .ds-input, кегль как у имени; «ОК» и «×» в одной строке с ним. */
+.ds-input.tk-alias-input { flex: 1 1 0; width: auto; min-width: 0; max-width: var(--sheet-col); font: var(--type-page); letter-spacing: -.035em; }
 .tk-alias-form .ds-btn { min-height: 44px; }
 .tk-alias-form .ds-btn--icon { width: 44px; }
 .tk-error { font: var(--type-caption); color: var(--err); }
+.tk-alias-form > .tk-error { flex-basis: 100%; }
 /* «+ Заметка» — тёмная таблетка (.ds-btn--dark): фиолетовое поле на экране одно. */
 .tk-actions { grid-column: 3; display: flex; flex: none; gap: 8px; align-items: center; white-space: nowrap; }
 .tk-actions .ds-btn.tk-note { padding-inline: 24px; }
@@ -133,12 +132,13 @@
   .tk-tabs .lt-tab { padding: 0 clamp(3px, calc((100vw - 310px) / 10), 12px); } /* с 390 поля ≥8, на 360 влезают все пять */
   .tk-tabs .lt-tab:focus-visible::after { inset: 2px -3px; } /* поля узкие: кольцо внутри пилюли ложилось бы на буквы */
   .tk-tabs .lt-count-wait { display: none; } /* на телефоне числа нет — плашка не раздвигает вкладки */
-  .tk-tabs .ds-count.lt-count.lt-count--none { display: none; } /* число неизвестно — точки нет */
   .tk-tabs .ds-count.lt-count {
     position: absolute; top: 8px; right: 4px; width: 6px; min-width: 0; height: 6px; margin: 0; overflow: hidden;
     border-radius: 50%; background: var(--accent); color: transparent;
     direction: rtl; /* скрытое число выезжает внутрь пилюли, а не за кольцо фокуса */
   }
+  /* число неизвестно — тихая черта на месте точки: «нет» и «не загрузилось» различаются */
+  .tk-tabs .ds-count.lt-count.lt-count--none { top: 11px; width: 8px; height: 2px; border-radius: var(--r-4); background: var(--text-muted); }
   /* Поля уже десктопных: все четыре отбора «Записей» влезают в 390. */
   .tk-subtabs { margin: 0 -8px; }
   .tk-subtabs .lt-tab { padding: 0 8px; }
@@ -148,7 +148,7 @@
   .tk-meet-row { flex-direction: column; align-items: flex-start; gap: 0; padding: 12px 0 0; }
   .tk-meet-key { flex: none; }
   .tk-meet-row > .tk-start { flex: none; margin: 0; }
-  .tk-alias-input { flex-basis: 100%; font: var(--type-section); }
+  .tk-ident > .tk-alias-form { flex: none; align-self: stretch; }
   .tk-sheet { --tk-tab-top: 16px; }
   .pa-outcome.tk-outcome { padding: 16px 16px 24px; }
 }

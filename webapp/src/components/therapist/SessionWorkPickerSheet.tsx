@@ -59,7 +59,7 @@ export function SessionWorkPicker({ onPick, onClose }: { onPick: (o: WorkOption)
   return (
     <div className="sw-picker" role="group" aria-label="Что делали: выбор">
       <SessionWorkPickerList onPick={onPick} />
-      <button type="button" className="ds-btn ds-btn--quiet sw-close" onClick={() => onClose()}>Отмена</button>
+      <button type="button" className="ds-btn ds-btn--secondary sw-close" onClick={() => onClose()}>Закрыть</button>
     </div>
   );
 }

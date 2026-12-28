@@ -1,4 +1,5 @@
-import { useRef, useState, type ReactNode } from 'react'; import { PaperAlert } from '../../../paper/PaperAlert';
+import { useRef, useState, type ReactNode } from 'react';
+import { PaperAlert } from '../../../paper/PaperAlert';
 import type { TherapyClientSummary } from '../../../../api';
 import type { TherapyPath } from '../../../../../../shared/src/therapy/path/pathModel';
 import type { PathTemplate } from '../../../../../../shared/src/therapy/path/templates';
@@ -34,7 +35,6 @@ interface Props {
   clock: SheetClock;
   work: ReadonlyMap<number, PlanWorkSummary>;
   inTherapy: boolean;
-  /** «Собрать путь» на вкладке без пути. */
   lead?: ReactNode;
 }
 
