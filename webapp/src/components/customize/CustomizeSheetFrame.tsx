@@ -22,7 +22,7 @@ export function CustomizeSheetFrame({ title, subtitle, onClose, children }: Prop
       <h2 className="ds-h3">{title}</h2>
       <div className="ds-sub cz-lead">{subtitle}</div>
       {children(goBack)}
-      <button type="button" className="ds-btn cz-done" onClick={goBack}>Готово</button>
+      <button type="button" className="ds-btn ds-btn--lg cz-done" onClick={goBack}>Готово</button>
     </BottomSheetShell>
   );
 }

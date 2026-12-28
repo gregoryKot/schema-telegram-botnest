@@ -66,7 +66,8 @@ describe('needInk — цвет потребности в истории', () => 
 // на бумаге — --text/--text-sub.
 // .sk-plan-need — в белой .ds-card плана (PlanCard).
 const ON_WHITE = new Set(['.sd-spark-score', '.ss-res-num', '.sk-plan-need']);
-const fontPx = (body: string) => Number(body.match(/font(?:-size)?\s*:[^;]*?([\d.]+)px/)?.[1] ?? 0);
+// Роли крупного числа (--type-num, --type-num-big) — крупный текст: размера в px у них в правиле нет.
+const fontPx = (body: string) => /var\(--type-num(-big)?\)/.test(body) ? 32 : Number(body.match(/font(?:-size)?\s*:[^;]*?([\d.]+)px/)?.[1] ?? 0);
 const PAPER_BG = /background(?:-color)?\s*:\s*oklch\(0\.9/;
 function smallNeedTextOnPaper(rules: Rule[]): string[] {
   return rules

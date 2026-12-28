@@ -14,7 +14,7 @@ interface Props {
 export function ModeMap({ myModeIds, onOpenMode, hideTitle }: Props) {
   return (
     <section className="cs-block">
-      {!hideTitle && <h3 className="ds-h3">Все режимы</h3>}
+      {!hideTitle && <h3 className="cs-title">Все режимы</h3>}
       <div className="cs-mapfolds">
         {MODE_GROUPS.map(group => (
           <MapFold

@@ -167,11 +167,12 @@ describe('SchemasSection — реальные данные YSQ/профиля', 
     expect(screen.queryByText('продолжить (3 из 116) →')).toBeNull();
   });
 
-  it('завершённый тест без прогресса — "пройден <дата> · результаты →"', async () => {
+  it('завершённый тест без прогресса — кнопка «Результаты» и дата подписью рядом', async () => {
     mockApi.getProfile.mockResolvedValue(profile({ completedAt: '2026-07-15T00:00:00Z' }));
     renderSection();
 
-    await waitFor(() => expect(screen.getByText(/пройден/)).toBeTruthy());
+    await waitFor(() => expect(document.querySelector('.cs-test-when')?.textContent).toMatch(/^пройден /));
+    expect(document.querySelector('.cs-test-act button')?.textContent).toBe('Результаты');
   });
 });
 

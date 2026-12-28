@@ -18,7 +18,7 @@ export function NeedsBlock({ childhoodRatings, onOpenChildhoodWheel, onOpenNeed 
   return (
     <section className="cs-block">
       <div className="ds-head-row">
-        <h3 className="ds-h3">Базовые потребности</h3>
+        <h3 className="cs-title">Базовые потребности</h3>
         {hasChildhood && <button className="ds-link" onClick={() => onOpenChildhoodWheel?.()}>Изменить детство →</button>}
       </div>
       {!hasChildhood && <p className="ds-empty">{NEEDS_WHAT}</p>}
