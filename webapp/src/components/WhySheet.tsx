@@ -4,6 +4,7 @@ import { useQuietFocus } from '../hooks/useQuietFocus';
 import { BrandMark } from './art/BrandMark';
 import { WhyThree } from './why/WhyThree';
 import { WhyLegend } from './why/WhyLegend';
+import { SoloLimits } from './path/SoloLimits';
 import { glue } from '../../../shared/src/utils/typo';
 import { TherapyLine } from './therapy/TherapyLine';
 import { useTherapyBridgeTexts } from './therapy/useTherapyBridgeTexts';
@@ -37,6 +38,7 @@ export function WhySheet({ onClose }: Props) {
         <WhyThree />
         <p className="cw-tip">{glue('Из трёх действий складывается карта себя: через 3–5 дней проступают паттерны — какие потребности проседают и какие режимы включаются чаще.')}</p>
         <WhyLegend />
+        <SoloLimits />
         <div className="cw-sticky"><button type="button" className="ds-btn ds-btn--lg" onClick={goBack}>Понятно, начнём</button></div>
         <TherapyLine place="why" text={bridge.lineHome} className="cw-foot" />
       </div>

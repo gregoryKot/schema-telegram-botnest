@@ -44,6 +44,7 @@ export const HOME_TILES = [
   'task', // «Начать» / «Готово» на карточке задания терапевта
   'tasks_all', // «Ещё N заданий» на той же карточке
   'path', // карточка «Мой путь · шаг N из 5»
+  'sos', // «Мне плохо» в шапке на телефоне
 ] as const;
 
 export const NEXT_STEP_FROM = [
@@ -51,6 +52,8 @@ export const NEXT_STEP_FROM = [
   'diary',
   'case_result', // итог «Что случилось»
   'mode_diary', // «Запись сохранена» подробного дневника режимов
+  'notice', // кнопка уведомления («Итоги недели», «Разобрать момент»)
+  'ysq_result', // «С чего начать» на результате теста
 ] as const;
 export const NEXT_STEP_TO = [
   'case',
@@ -58,4 +61,5 @@ export const NEXT_STEP_TO = [
   'mode',
   'schema',
   'map',
+  'week', // итоги недели в истории трекера
 ] as const;

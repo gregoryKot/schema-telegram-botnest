@@ -54,9 +54,19 @@ describe('ссылки запуска в уведомлениях о задан�
     expect(launchParam(url)).toBe('ysq');
   });
 
+  it('«Итоги недели» и паузы ведут туда, о чём говорят', () => {
+    const urls = (type: 'weekly' | 'dormant_7' | 'lapsing_3') =>
+      JSON.stringify(renderTemplate(type)!.keyboard);
+    expect(urls('weekly')).toContain('startapp=week');
+    expect(urls('dormant_7')).toContain('startapp=case');
+    expect(urls('lapsing_3')).toContain('startapp=case');
+  });
+
   it('фронт разбирает каждое значение, которое кладёт бот', () => {
-    expect(PARSER).toContain("raw === 'tasks'");
-    expect(PARSER).toContain("raw === 'ysq'");
+    const plain = /const PLAIN = \[([^\]]+)\]/.exec(PARSER)?.[1] ?? '';
+    for (const value of ['tasks', 'ysq', 'selfmap', 'week', 'case']) {
+      expect(plain).toContain(`'${value}'`);
+    }
     expect(PARSER).toMatch(/TASK_PREFIX = 'tasks_'/);
     expect(PARSER).toContain("['therapy', 'therapy_']");
   });

@@ -17,6 +17,7 @@ import { modeGroupLook } from '../../../../shared/src/theme/entityLook';
 import { LimitedTextarea } from '../../../../shared/src/components/LimitedTextarea';
 import { EXERCISE_TEXT_MAX } from '../../../../shared/src/limits/textLimits';
 import { glue } from '../../../../shared/src/utils/typo';
+import { NEED_FEEL } from '../../../../shared/src/needs/needNames';
 
 type Tr = (ty: string, vy: string) => string;
 interface Common { stepIndex: number; total: number; onBack: () => void; backLabel: string }
@@ -95,7 +96,7 @@ export function StepNeed({ needs, selected, onPick, ...c }: Common & {
             <button key={n.id} onClick={() => onPick(n.id)} aria-pressed={selected === n.id}
               className={'pp-paper sk-fc-need' + (selected === n.id ? ' is-selected' : '')} style={paper(look?.hue)}>
               <span className="sk-fc-need-sign" aria-hidden="true">{look && <SignArt sign={look.sign} size="square" />}</span>
-              <span className="sk-fc-need-title">{n.label}</span>
+              <span><span className="sk-fc-need-title">{n.label}</span><br /><span className="sk-fc-choice-desc">{NEED_FEEL[n.id]}</span></span>
             </button>
           );
         })}

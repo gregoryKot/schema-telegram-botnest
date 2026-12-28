@@ -1,12 +1,12 @@
 // @vitest-environment jsdom
-// «Практики» по состоянию маршрута: упражнение и «Мои планы» из общего поиска, карточка схемы из
-// «О схеме» ({ openSchemaEx }). Цель исполняется один раз; незнакомое упражнение — ничего.
+// «Практики» по состоянию маршрута: упражнение и «Мои планы» из общего поиска. Цель исполняется
+// один раз; незнакомое упражнение — ничего.
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import { render, cleanup, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { practiceRouteState, practiceTargetOf, useRoutePractice } from './practiceRoute';
 
-const open = { exercise: vi.fn(), schemaCard: vi.fn(), plans: vi.fn() };
+const open = { exercise: vi.fn(), plans: vi.fn() };
 function Screen() {
   useRoutePractice(open);
   return null;
@@ -16,7 +16,7 @@ const go = (state: unknown) => render(<MemoryRouter initialEntries={[{ pathname:
 afterEach(() => { cleanup(); vi.clearAllMocks(); });
 
 describe('состояние маршрута «Практик»', () => {
-  it('упражнение, планы и карточка схемы зовут своё открытие по разу', async () => {
+  it('упражнение и планы зовут своё открытие по разу', async () => {
     go(practiceRouteState({ kind: 'exercise', id: 'safe' }));
     await waitFor(() => expect(open.exercise).toHaveBeenCalledWith('safe'));
     cleanup();
@@ -27,9 +27,6 @@ describe('состояние маршрута «Практик»', () => {
     go(practiceRouteState({ kind: 'plans', focus: { id: 5, date: '2026-03-01' } }));
     await waitFor(() => expect(open.plans).toHaveBeenLastCalledWith({ id: 5, date: '2026-03-01' }));
     expect(practiceTargetOf({ practiceOpen: { kind: 'plans', focus: { id: '5', date: 'вчера' } } })).toEqual({ kind: 'plans' });
-    cleanup();
-    go({ openSchemaEx: 'abandonment' });
-    await waitFor(() => expect(open.schemaCard).toHaveBeenCalledWith('abandonment'));
     expect(open.exercise).toHaveBeenCalledTimes(1);
   });
 

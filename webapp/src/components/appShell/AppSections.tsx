@@ -109,7 +109,7 @@ export function AppSections({
             ratings={ratings}
             onOpenSchema={ov.openSchema}
             onOpenTracker={ov.openTracker} onOpenTaskTracker={ov.openTrackerTask} onOpenChildhoodWheel={ov.openChildhoodWheel}
-            refreshKey={todayRefreshKey} onSearch={() => ov.setCmdOpen(true)}
+            refreshKey={todayRefreshKey} onSearch={() => ov.setCmdOpen(true)} onSos={() => ov.setShowSosCard(true)}
           />
           </ErrorBoundary>
         )}

@@ -18,11 +18,11 @@ interface Props extends TaskScreens {
   ratings: Record<string, number>;
   onOpenSchema: (opts?: { startTest?: boolean; tab?: 'needs'|'schemas'|'modes'; highlight?: string }) => void;
   onOpenTracker: (needId?: string) => void;
-  refreshKey?: number; onSearch?: () => void;
+  refreshKey?: number; onSearch?: () => void; onSos?: () => void;
 }
 
 // Главная «Сегодня» (docs/design/CLIENT_SIMPLE_2026-10.md): три действия, при открытом задании терапевта над ними его карточка.
-export function TodaySection({ needs, ratings, onOpenSchema, onOpenTracker, refreshKey, onSearch, ...screens }: Props) {
+export function TodaySection({ needs, ratings, onOpenSchema, onOpenTracker, refreshKey, onSearch, onSos, ...screens }: Props) {
   const data = useTodayData(refreshKey);
   const { profile, feed, casesToday, lastAt, diariesLoaded, reloadDiaries, modeEntries } = data;
   const [caseOpen, setCaseOpen] = useState<false | 'flow' | 'map'>(false);
@@ -40,7 +40,7 @@ export function TodaySection({ needs, ratings, onOpenSchema, onOpenTracker, refr
 
   return (
     <div className="ds-page ds-page--fit ct-page">
-      <TodayHead firstName={profile?.name?.split(' ')[0] ?? ''} onWhy={() => { trackHomeTile('why'); setWhyOpen(true); }} onSearch={onSearch}
+      <TodayHead firstName={profile?.name?.split(' ')[0] ?? ''} onWhy={() => { trackHomeTile('why'); setWhyOpen(true); }} onSearch={onSearch} onSos={onSos && (() => { trackHomeTile('sos'); onSos(); })}
         mapNew={hasNewOnMap(modeEntries, mapSeen)}
         onMap={() => { trackHomeTile('selfmap'); seeMap(); setCaseOpen('map'); }} />
 

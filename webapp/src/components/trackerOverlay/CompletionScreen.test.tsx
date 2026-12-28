@@ -54,7 +54,8 @@ describe('CompletionScreen', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Готово' }));
     expect(p.goBack).toHaveBeenCalled();
     fireEvent.click(screen.getByRole('button', { name: 'Что-то задело сейчас? Разобрать →' }));
-    expect(p.goBack).toHaveBeenCalledWith(p.onOpenCase);
+    vi.mocked(p.goBack).mock.lastCall![0]();
+    expect(p.onOpenCase).toHaveBeenCalledWith(undefined);
     expect(mock.trackEvent).toHaveBeenCalledWith('done_next_step', { from: 'tracker', to: 'case' });
   });
 
@@ -65,7 +66,8 @@ describe('CompletionScreen', () => {
     expect(screen.queryByRole('button', { name: 'Готово' })).toBeNull();
     expect(screen.queryByText(/^Это/)).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Разобрать момент' }));
-    expect(p.goBack).toHaveBeenCalledWith(p.onOpenCase);
+    vi.mocked(p.goBack).mock.lastCall![0]();
+    expect(p.onOpenCase).toHaveBeenCalledWith('attachment'); // разбор начинается с того, чего не хватает
     fireEvent.click(screen.getByRole('button', { name: 'Сначала сделать что-то для себя' }));
     expect(p.onOpenPractice).toHaveBeenCalledWith('attachment');
   });

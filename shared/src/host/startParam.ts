@@ -5,8 +5,9 @@
 
 export type StartAction =
   | { kind: 'join'; joinKind: 'pair' | 'therapy'; code: string }
-  | { kind: 'diaries' }
-  | { kind: 'tracker' }
+  | { kind: 'diaries' | 'tracker' }
+  /** Кнопки уведомлений: «Итоги недели» (история, вкладка «Неделя») и «Разобрать момент». */
+  | { kind: 'week' | 'case' }
   /** «Задания»; с taskId — сразу это задание (кнопка уведомления о новом задании). */
   | { kind: 'tasks'; taskId?: number }
   /** «Карта себя» (кнопка еженедельного уведомления «Повторы недели»). */
@@ -20,6 +21,17 @@ const JOIN_PREFIXES: ReadonlyArray<['pair' | 'therapy', string]> = [
   ['pair', 'pair_'],
   ['therapy', 'therapy_'],
 ];
+
+/** Параметры без аргумента: значение совпадает с именем действия. */
+const PLAIN = [
+  'diaries',
+  'tracker',
+  'ysq',
+  'tasks',
+  'selfmap',
+  'week',
+  'case',
+] as const;
 
 const TASK_PREFIX = 'tasks_';
 const LOGIN_PREFIX = 'login_';
@@ -39,11 +51,8 @@ export function parseStartParam(
       return code ? { kind: 'join', joinKind, code } : null;
     }
   }
-  if (raw === 'diaries') return { kind: 'diaries' };
-  if (raw === 'tracker') return { kind: 'tracker' };
-  if (raw === 'ysq') return { kind: 'ysq' };
-  if (raw === 'tasks') return { kind: 'tasks' };
-  if (raw === 'selfmap') return { kind: 'selfmap' };
+  const plain = PLAIN.find((k) => k === raw);
+  if (plain) return { kind: plain };
   if (raw.startsWith(LOGIN_PREFIX)) {
     // Алфавит и длина — как у кода билета (src/auth/login-ticket/ticket-user-code.ts).
     const code = raw.slice(LOGIN_PREFIX.length);

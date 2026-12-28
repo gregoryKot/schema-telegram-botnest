@@ -4,6 +4,8 @@ import { CaseFlowFoot } from './caseFlowUi';
 import { detectCrisisAny } from '../../utils/crisisMarkers';
 import { LimitedTextarea } from '../../../../shared/src/components/LimitedTextarea';
 import { DIARY_FIELD_MAX } from '../../../../shared/src/limits/textLimits';
+import { NEED_NAMES_GEN } from '../../../../shared/src/needs/needNames';
+import { useTr } from '../../utils/addressForm';
 
 /**
  * Шаг 1 из 4 — единственное текстовое поле потока: момент своими словами,
@@ -14,6 +16,7 @@ import { DIARY_FIELD_MAX } from '../../../../shared/src/limits/textLimits';
  * на листе шалфея (CaseStepScreen), а не отдельной строкой над полем.
  */
 export function CaseSceneStep({
+  lackedNeed,
   value,
   onChange,
   onBack,
@@ -21,6 +24,8 @@ export function CaseSceneStep({
   crisis,
   onHardNow,
 }: {
+  /** Разбор позвал трекер: чего не хватает несколько дней подряд. */
+  lackedNeed?: string;
   value: string;
   onChange: (v: string) => void;
   onBack: () => void;
@@ -28,6 +33,8 @@ export function CaseSceneStep({
   crisis: boolean;
   onHardNow: () => void;
 }) {
+  const tr = useTr();
+  const lacked = lackedNeed && NEED_NAMES_GEN[lackedNeed];
   const areaRef = useRef<HTMLTextAreaElement>(null);
   useEffect(() => { areaRef.current?.focus(); }, []);
   return (
@@ -35,7 +42,9 @@ export function CaseSceneStep({
       onBack={onBack} caution
       eyebrow="Что случилось · 1 из 4"
       title="Что случилось?"
-      lede="Крупное необязательно. Хватит мелочи: сообщение, взгляд, тишина в ответ."
+      lede={lacked
+        ? tr(`Несколько дней подряд не хватает ${lacked}. Вспомни один такой момент — хватит мелочи.`, `Несколько дней подряд не хватает ${lacked}. Вспомните один такой момент — хватит мелочи.`)
+        : 'Крупное необязательно. Хватит мелочи: сообщение, взгляд, тишина в ответ.'}
     >
       <LimitedTextarea
         max={DIARY_FIELD_MAX}

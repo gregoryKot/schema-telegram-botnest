@@ -41,8 +41,8 @@ export function CompletionScreen({
   onReview: (idx: number) => void;
   onOpenNote?: () => void;
   onOpenHistory?: () => void;
-  /** «Разобрать»: «Готово» закрывается, открывается «Что случилось». */
-  onOpenCase?: () => void;
+  /** «Разобрать»: «Готово» закрывается, открывается «Что случилось» (с потребностью, если зовём из-за неё). */
+  onOpenCase?: (needId?: string) => void;
   /** «Сначала сделать что-то для себя» — шаг по потребности (лист плана поверх «Готово»). */
   onOpenPractice?: (needId: string) => void;
   /** Хотя бы одна оценка не дошла до сервера и ждёт в очереди (shared/src/api/ratingApi.ts). */
@@ -68,7 +68,8 @@ export function CompletionScreen({
   const close = isBackfill ? (onDone ?? goBack) : goBack;
   const toCase = () => {
     trackDoneNextStep({ from: 'tracker', to: 'case' });
-    goBack(onOpenCase);
+    const needId = invite && focus.length === 1 ? focus[0] : undefined;
+    goBack(() => onOpenCase?.(needId));
   };
   const practiceId = invite && onOpenPractice && (CURATED[focus[0]]?.length ?? 0) > 0 ? focus[0] : null;
   const toPractice = (id: string) => {

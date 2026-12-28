@@ -37,10 +37,16 @@
 .pt-lead { margin: 0; font: var(--type-text); }
 .pt-field-title { margin: var(--space-4) 0 0; font: var(--type-section); overflow-wrap: anywhere; }
 .ds-link.pt-link.pt-link--alarm { color: var(--accent-red); }
-.pt-more-btn { display: flex; align-items: center; gap: var(--space-8); min-height: 44px; padding: 0; border: 0; background: none; cursor: pointer; font: var(--type-caption); color: var(--text-muted); }
+.pt-more-btn { display: flex; align-items: center; gap: var(--space-8); min-height: 44px; padding: 0; border: 0; background: none; cursor: pointer; text-align: left; font: var(--type-caption); color: var(--text-muted); }
 .pt-more-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: var(--r-8); }
 .pt-more-chev { display: inline-flex; width: 12px; height: 12px; }
 .pt-more-btn[aria-expanded='true'] > .pt-more-chev { transform: rotate(180deg); }
+/* «Что можно самостоятельно и когда нужен специалист» (SoloLimits). */
+.pt-limits { font: var(--type-caption); color: var(--text); }
+.pt-limits > p { margin: 0 0 var(--space-8); }
+.pt-limits > ul { margin: 0 0 var(--space-8); padding-left: var(--space-20); }
+.pt-limits li { margin-bottom: var(--space-4); }
+.cr-sheet .pt-more-btn { margin-top: var(--space-8); }
 
 /* «Мой путь» и план на трудный день. */
 .pt-head-open { min-height: 44px; min-width: 44px; padding: 0 var(--space-4); border: 0; background: none; cursor: pointer; }
