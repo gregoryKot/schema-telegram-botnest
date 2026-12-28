@@ -91,11 +91,12 @@ button.ov-now { display: block; width: calc(100% + 8px); min-height: 44px; margi
   .ov-main:has(> .ov-seq > li:nth-child(2):last-child) > .ov-next { grid-row: span 2; }
   /* Три плитки под полем: последняя (режимы в ряд) занимает две доли. */
   .ov-main > .ov-next + .ov-seq > li:nth-child(3):last-child { grid-column: span 2; }
-  /* Ряд из трёх разной высоты — каждая по своему тексту. */
+  /* Ряд из трёх разной высоты и одинокая плитка у поля — по своему тексту. */
+  .ov-main > .ov-next + .ov-seq > li:only-child,
   .ov-main > .ov-next + .ov-seq:has(> li:nth-child(4)) > li:not(:first-child) { align-self: start; }
   .ds-card.ov-next { display: flex; flex-direction: column; justify-content: center; }
   .ov-now-text { -webkit-line-clamp: 5; line-clamp: 5; }
   .ov-next + .ov-seq > li:first-child:not(.ov-task) .ov-t { -webkit-line-clamp: 4; line-clamp: 4; }
-  .ov-main .ov-modes { row-gap: 20px; }
+  .ov-main .ov-modes { row-gap: 26px; }
   .ov-main > .ov-actions { margin-top: 12px; }
 }
