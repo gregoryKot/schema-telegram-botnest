@@ -1,39 +1,33 @@
-import type { CSSProperties } from 'react'; import { sheetVars } from '../../../../shared/src/theme/paperSheet';
 import { api } from '../../api';
-import { SignArt } from '../../components/art/SignArt';
-import { PAPER_HUE, type PaperHue } from '../../../../shared/src/theme/entityLook';
 import { CABINET_GUIDE_PREP_EVENT } from '../../../../shared/src/share/analyticsCabinetGuide';
-import { findReferenceItem, type GuideSheetTarget } from './guideSheetRoute';
+import { ReferenceRows } from './GuideReferenceList';
+import { findReferenceEntry, type GuideSheetTarget } from './guideSheetRoute';
 import type { Reference, ReferenceItem } from './guideReferenceModel';
-import '../../styles/guide-reference.css';
 
-/** Частые случаи перед сессией: подпись плитки словами терапевта и лист, который она открывает. */
-export const PREP_TILES: (GuideSheetTarget & { title: string; hue: PaperHue })[] = [
-  { kind: 'note', id: 'first_session', title: 'Первая встреча', hue: PAPER_HUE.straw },
-  { kind: 'note', id: 'silent_client', title: 'Клиент молчит', hue: PAPER_HUE.sky },
-  { kind: 'note', id: 'angry_client', title: 'Клиент злится', hue: PAPER_HUE.rose },
-  { kind: 'note', id: 'advice_seeking', title: 'Клиент просит совета', hue: PAPER_HUE.teal },
-  { kind: 'technique', id: 'chairwork', title: 'Работа со стульями', hue: PAPER_HUE.moss },
-  { kind: 'phase', id: 'overview', title: 'Что дальше в терапии', hue: PAPER_HUE.plum },
+/** Частые случаи перед сессией: название и суть карточки словами терапевта и лист, который она открывает. */
+export const PREP_TILES: (GuideSheetTarget & { title: string; sub: string })[] = [
+  { kind: 'note', id: 'first_session', title: 'Первая встреча', sub: 'Клиент уходит с опытом, что его услышали' },
+  { kind: 'note', id: 'silent_client', title: 'Клиент молчит', sub: 'Чаще всего это Отстранённый или Избегающий Защитник' },
+  { kind: 'note', id: 'angry_client', title: 'Клиент злится', sub: 'Сначала прояснить злость и признать её понятной' },
+  { kind: 'note', id: 'advice_seeking', title: 'Клиент просит совета', sub: 'Просьба ещё не говорит о схеме Зависимости' },
+  { kind: 'technique', id: 'chairwork', title: 'Работа со стульями', sub: 'Каждой части клиента — свой стул и голос' },
+  { kind: 'phase', id: 'overview', title: 'Что дальше в терапии', sub: 'Фазы показывают направление работы' },
 ];
 
-/** Вкладка «Перед сессией»: крупные плитки со знаком листа. Листа в справочнике нет — плитки тоже нет. */
+/** Карточки «Перед сессией» — те же, что на остальных вкладках: оттенок и знак берутся у листа и его группы. Листа нет — карточки нет. */
+function prepItems(data: Reference): ReferenceItem[] {
+  return PREP_TILES.flatMap((tile) => {
+    const entry = findReferenceEntry(data, tile);
+    return entry ? [{ ...entry.item, name: tile.title, sub: tile.sub, step: undefined, hue: entry.item.hue ?? entry.group.look.hue, sign: entry.item.sign ?? entry.group.look.sign }] : [];
+  });
+}
+
 export function GuidePrepTiles({ data, onOpen }: { data: Reference; onOpen: (item: ReferenceItem) => void }) {
+  const open = (item: ReferenceItem) => { api.trackEvent(CABINET_GUIDE_PREP_EVENT); onOpen(item); };
   return (
     <div className="gr-wrap">
-      <div className="gr-prep">
-        {PREP_TILES.map((tile) => {
-          const item = findReferenceItem(data, tile);
-          return item && (
-            <button
-              key={tile.id} type="button" className="pp-paper gr-tile" style={sheetVars(tile.hue) as CSSProperties}
-              onClick={() => { api.trackEvent(CABINET_GUIDE_PREP_EVENT); onOpen(item); }}
-            >
-              {item.sign && <SignArt sign={item.sign} size="row" />}
-              <span className="gr-tile-name">{tile.title}</span>
-            </button>
-          );
-        })}
+      <div className="gr-list gr-list--tiles">
+        <div className="gr-rows"><ReferenceRows items={prepItems(data)} onOpen={open} /></div>
       </div>
     </div>
   );

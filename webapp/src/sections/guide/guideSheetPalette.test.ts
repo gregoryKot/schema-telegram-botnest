@@ -17,7 +17,7 @@ const css = (f: string) => read(f).replace(/\/\*[\s\S]*?\*\//g, '');
 const [L, C] = PAPER_SHEET.peach; // без чисел от вызывающего лист — персик
 const PAGE_DEFAULT = `--h: ${PAPER_HUE.peach};`;
 
-const SHEET_CLASS = /\.(pp-paper|gr-row--paper|gr-fold|gr-tile|gd-voice|gd-hero-art|sg-group)(?![\w-])/;
+const SHEET_CLASS = /\.(pp-paper|gr-row--paper|gr-fold|gd-voice|gd-hero-art|sg-group)(?![\w-])/;
 const SET_FILL = /^(var\(--sheet(-hover)?\)|none|transparent)$/;
 
 /** Свой цвет листа мимо набора: в коде — переменные цвета руками, в CSS — они же или фон листа не из набора. */
@@ -47,14 +47,14 @@ describe('цвет листа «Справочника» — только из �
 
   it('красный образец: --h руками, свой фон листа, запас не из набора', () => {
     expect(ownColorProblems('a.tsx', "style={{ '--h': 45 }}")).toHaveLength(1);
-    expect(ownColorProblems('a.css', '.gr-tile:hover { background: oklch(0.9 0.1 20); }')).toHaveLength(1);
+    expect(ownColorProblems('a.css', '.gr-fold:hover { background: oklch(0.9 0.1 20); }')).toHaveLength(1);
     expect(ownColorProblems('a.css', '.pp-paper.gd-voice { background: var(--accent-soft); }')).toHaveLength(1);
     expect(ownColorProblems('a.css', '.gd-page { --h: 45; max-width: 1px; }')).toHaveLength(1);
   });
 
   it('контрольный образец: числа из sheetVars и фон из набора — чисто', () => {
     expect(ownColorProblems('a.tsx', 'style={sheetVars(tile.hue)}')).toEqual([]);
-    expect(ownColorProblems('a.css', `.gd-page { ${PAGE_DEFAULT} } .gr-tile { background: var(--sheet-hover); } .gst-bar { background: var(--bg); }`)).toEqual([]);
+    expect(ownColorProblems('a.css', `.gd-page { ${PAGE_DEFAULT} } .gr-fold { background: var(--sheet-hover); } .gst-bar { background: var(--bg); }`)).toEqual([]);
   });
 });
 
