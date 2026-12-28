@@ -8,7 +8,7 @@ import type { SheetRequest } from './sheets/request';
 import { blankSheetPath, sheetFromPath } from './sheetLinks';
 
 const font = (f: string) => readFileSync(`public/fonts/pdf/${f}.ttf`).toString('base64');
-const FONTS = { serif: font('literata-400'), text: font('manrope-400'), medium: font('manrope-500'), bold: font('manrope-700') };
+const FONTS = { serif: font('geologica-600'), text: font('onest-400'), medium: font('onest-500'), bold: font('onest-700') };
 const ty = (t: string) => t;
 const vy = (_: string, v: string) => v;
 /** Строки, которые легли на лист: рисование подменять не нужно, хватает записи вызовов. */
