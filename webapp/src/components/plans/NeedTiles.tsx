@@ -1,12 +1,10 @@
-// Пять потребностей плитками цветной бумаги (b20, принцип 3: выбор из равных — плитки, не белая таблица) — одна
+// Пять потребностей плитками (b20, принцип 3: выбор из равных — плитки, не белая таблица) — одна
 // механика на два экрана: «Планы» (пусто — с какой потребности начать план) и «Что питает» (какая потребность
-// открыта). Бумага — NEED_HUE, знак — NeedArt; выбранная (только у «Что питает») — тон глубже и приподнята
-// сдвинутым слоем. До b20 у «Планов» были белые строки со знаком, у «Что питает» — серые вкладки без знаков с
+// открыта). Плитки тихие, цвет — у знака NeedArt; выбранная (только у «Что питает») — сиреневая с кольцом. До b20 у «Планов» были белые строки со знаком, у «Что питает» — серые вкладки без знаков с
 // обрезанным «Выражение ч…» на 390. Ширина — по месту: плитки переносятся рядами, а не уезжают в прокрутку.
 import type { ReactNode } from 'react';
 import { useNeedData } from '../../needData';
 import { NEED_ORDER } from '../../../../shared/src/needs/types';
-import { NEED_HUE, hueStyle } from '../../lib/tone';
 import { NeedArt } from '../art/NeedArt';
 
 interface Props {
@@ -27,7 +25,7 @@ export function NeedTiles({ label, onPick, value, meta }: Props) {
         const on = value === id;
         return (
           <button
-            key={id} type="button" className={'pp-paper sk-need' + (on ? ' is-on' : '')} style={hueStyle(NEED_HUE[id])}
+            key={id} type="button" className={'pp-paper sk-need' + (on ? ' is-on' : '')}
             aria-pressed={value === undefined ? undefined : on} onClick={() => onPick(id)}
           >
             <span className="sk-need-sign" aria-hidden="true"><NeedArt id={id} size="row" /></span>

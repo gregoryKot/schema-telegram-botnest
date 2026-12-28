@@ -10,7 +10,7 @@ const FormerClientsSheet = lazy(() =>
   import('./FormerClientsSheet').then((m) => ({ default: m.FormerClientsSheet })),
 );
 
-// Плитка «Бывшие клиенты» в группе «Приглашения и архив»: знак Horizon на сливе, число и кто ушёл; тап — лист бывших.
+// Плитка «Бывшие клиенты» в группе «Приглашения и архив»: знак Horizon, число и кто ушёл; тап — лист бывших.
 export function FormerClientsEntry({ list, retry }: { list: FormerList; retry: () => void }) {
   const [open, setOpen] = useState(false);
   const sent = useRef(false);

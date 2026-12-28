@@ -11,7 +11,7 @@ export interface PatternEntries {
   modeEntries: ModeDiaryEntry[];
   setModeEntries: Dispatch<SetStateAction<ModeDiaryEntry[]>>;
 }
-export type PatternEntriesSource = PatternEntries & { ready: boolean; failed?: boolean };
+export type PatternEntriesSource = PatternEntries & { ready: boolean; failed?: boolean; retry?: () => void };
 
 type Loaded = { schema: SchemaDiaryEntry[]; mode: ModeDiaryEntry[] };
 const NO_SCHEMA: SchemaDiaryEntry[] = [], NO_MODE: ModeDiaryEntry[] = [];
@@ -29,9 +29,9 @@ export function usePatternEntries(source?: PatternEntriesSource): PatternEntries
       throw e;
     }
   }, [external]);
-  const { data, setData, failed } = useAsyncData<Loaded | null>(fetcher, null);
+  const { data, setData, failed, retry } = useAsyncData<Loaded | null>(fetcher, null);
   const setSchemaEntries = useCallback((next: SetStateAction<SchemaDiaryEntry[]>) => setData(d => d && { ...d, schema: apply(next, d.schema) }), [setData]);
   const setModeEntries = useCallback((next: SetStateAction<ModeDiaryEntry[]>) => setData(d => d && { ...d, mode: apply(next, d.mode) }), [setData]);
 
-  return source ?? { schemaEntries: data?.schema ?? NO_SCHEMA, setSchemaEntries, modeEntries: data?.mode ?? NO_MODE, setModeEntries, ready: !!data, failed };
+  return source ?? { schemaEntries: data?.schema ?? NO_SCHEMA, setSchemaEntries, modeEntries: data?.mode ?? NO_MODE, setModeEntries, ready: !!data, failed, retry };
 }

@@ -37,12 +37,11 @@
 .tc-add-note { margin: -8px 0 0; font-size: var(--fs-small); color: var(--text-sub); max-width: 65ch; }
 .tc-add-actions { display: flex; align-items: center; gap: 22px; }
 .tc-add-actions .ds-link, .tc-receipt .ds-link { min-height: 44px; }
-/* Квитанция: тихий лист, крупный знак слева, тело под заголовком. Фон задан здесь: .tc-page стоит внутри .gr-page. */
+/* Квитанция: тихий лист, крупный знак слева, тело под заголовком. */
 .pp-paper.tc-receipt {
   --sg-rule: color-mix(in srgb, var(--text) 14%, transparent); /* линия на листе, как у SignGroup */
   display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 6px 20px; max-width: 640px; box-sizing: border-box;
   padding: 26px 30px 24px; margin: 4px 0 30px; border-radius: var(--r-16);
-  background: var(--paper-tint); --strokes-edge: var(--paper-tint);
 }
 .tc-receipt-sign { grid-row: span 2; align-self: start; padding-top: 4px; }
 .tc-receipt-sign .pp-art--row { width: 76px; height: auto; }
@@ -91,6 +90,8 @@
 /* «Приглашения и архив»: заголовок плитки serif, как у клиента; плитки не тянутся под высокую соседку. */
 .tc-archive .ds-list-title { font: 400 var(--fs-body)/1.25 var(--serif); color: var(--text); }
 .tc-archive .gr-rows { align-items: start; }
+/* Плитки группы тихие: цвет листа, который спрашивает строка Справочника (guide-reference.css). */
+.tc-archive .pp-paper { --sheet: var(--paper-tint); --sheet-hover: var(--paper-sunk); }
 /* «Ждут подключения» плиткой: строки приглашений под заголовком. */
 .gr-list .gr-rows > .gr-row.gr-row--paper.tc-invites { grid-template-columns: 44px minmax(0, 1fr); align-items: start; }
 .tc-invites li { overflow-wrap: anywhere; }

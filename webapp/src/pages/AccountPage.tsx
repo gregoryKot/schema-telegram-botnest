@@ -3,7 +3,8 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../auth/authContext';
 import { useTr } from '../utils/addressForm';
 import { Limits } from '../components/art/NeedArt';
-import { HistoryConfirmDialog } from '../components/HistoryConfirmDialog';
+import { OfflineBanner } from '../components/OfflineBanner';
+import { useIsOffline } from '../hooks/useIsOffline';
 import { PaperAlert } from '../components/paper/PaperAlert';
 import { TherapistRoleGroup } from './account/TherapistRoleGroup';
 import { TwoFactorSection } from './account/TwoFactorSection';
@@ -17,7 +18,7 @@ import { accountInitials } from './account/accountMethods';
 import { emailLinkNotice } from './account/emailLinkNotice';
 import { useAccountData } from './account/useAccountData';
 import { useProviderActions } from './account/useProviderActions';
-import { PROVIDER_NAMES } from './account/providerNames';
+import { UnlinkConfirm } from './account/UnlinkConfirm';
 import { accountBackPathFromStorage } from './account/accountBackPath';
 import '../styles/auth-account.css';
 import { BackLabel } from '../components/NavGlyphs';
@@ -27,6 +28,7 @@ import { Avatar } from '../components/Avatar';
 export function AccountPage() {
   const { accessToken, logout } = useAuth();
   const tr = useTr();
+  const isOffline = useIsOffline();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const { userId, providers, totp, loading, error, setError, refresh } = useAccountData(accessToken);
@@ -44,6 +46,7 @@ export function AccountPage() {
         <button type="button" className="ds-back" onClick={() => navigate(accountBackPathFromStorage())}><BackLabel>Назад</BackLabel></button>
       </div>
       <div className="aa-page">
+        <OfflineBanner offline={isOffline} />
         <div className="aa-head">
           {initials
             ? <Avatar initials={initials} className="aa-avatar" />
@@ -78,16 +81,7 @@ export function AccountPage() {
         </div>
         <AccountFooter logout={logout} />
       </div>
-      {/* Своя запись истории: «Назад» закрывает диалог; отвязка (и окно кода 2FA) — после снятия записи. */}
-      {unlinkProvider && (
-        <HistoryConfirmDialog
-          title={`Отвязать ${PROVIDER_NAMES[unlinkProvider]}?`}
-          message={unlinkProvider === 'email' ? 'Письма о безопасности аккаунта на этот адрес больше не придут.' : 'Понадобится другой способ входа в аккаунт.'}
-          confirmLabel="Отвязать"
-          onConfirm={() => { void actions.performUnlink(unlinkProvider); }}
-          onCancel={() => actions.setUnlinkProvider(null)}
-        />
-      )}
+      {unlinkProvider && <UnlinkConfirm provider={unlinkProvider} onConfirm={actions.performUnlink} onCancel={() => actions.setUnlinkProvider(null)} />}
     </div>
   );
 }

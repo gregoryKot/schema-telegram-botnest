@@ -25,7 +25,7 @@
 .sm-next .ds-label { color: var(--text-sub); }
 /* Подпись шага бывает длинной («Разобрать, кто стоит за Тянет к телефону…»): переносится внутри
    кнопки, а не выталкивает её за край экрана на 390 (аудит diary-selfmap). */
-.ds-btn.sm-next-btn { max-width: 100%; height: auto; min-height: 48px; border-radius: var(--r-12); padding-top: 12px; padding-bottom: 12px; white-space: normal; text-align: center; text-wrap: balance; overflow-wrap: anywhere; }
+.ds-btn.sm-next-btn { max-width: 100%; height: auto; min-height: 44px; padding-top: 10px; padding-bottom: 10px; white-space: normal; text-align: center; text-wrap: balance; overflow-wrap: anywhere; }
 .sm-hint { margin: 0; font-size: 0.8125rem; line-height: 1.5; color: var(--text-sub); }
 
 /* Силуэт загрузки: место под сцену — лист тоном глубже бумаги, по пропорции холста сцены. */

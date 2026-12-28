@@ -21,7 +21,7 @@ function fills(...ancestors: string[]): string[] {
 
 describe('.pp-paper: цвет только в «Справочнике»', () => {
   it.each([
-    [[]], [['main']], [['main main--cabinet']], [['main main--cabinet', 'tk-ov']], [['main main--cabinet', 'ds-page gr-page tt-page']],
+    [[]], [['main']], [['main main--cabinet']], [['main main--cabinet', 'tk-ov']], [['main main--cabinet', 'ds-page gr-page tt-page']], [['main main--cabinet', 'ds-page gr-page tc-page']],
   ])('вне справочника %j — тихий лист без оттенка', (ancestors) => {
     expect(fills(...ancestors)).toEqual(['var(--paper-tint)']);
   });
@@ -36,9 +36,10 @@ describe('.pp-paper: цвет только в «Справочнике»', () =>
     expect(readFileSync(join(process.cwd(), `src/sections/guide/${name}.tsx`), 'utf8')).toContain('gr-column gr-ref');
   });
 
-  // Квитанция приглашения лежит внутри .gr-page.tc-page: тихой её делает своё правило, старшее правила справочника.
-  it('квитанция в кабинете клиентов — тихий лист', () => {
-    expect(read('therapist-clients.css').match(/\.pp-paper\.tc-receipt\s*\{([^}]*)\}/)?.[1]).toContain('background: var(--paper-tint)');
+  // Строка Справочника красится от --sheet; вне «Справочника» его задаёт свой блок, иначе плитка прозрачна.
+  it('плитки «Приглашения и архив» — тихий лист и в покое, и под курсором', () => {
+    expect(read('therapist-clients.css').match(/\.tc-archive \.pp-paper\s*\{([^}]*)\}/)?.[1])
+      .toMatch(/--sheet:\s*var\(--paper-tint\);\s*--sheet-hover:\s*var\(--paper-sunk\)/);
   });
 
   // Копии бумаги вне справочника остаются, только где цвет несёт смысл: выбранное, потребность, знак, статус.
