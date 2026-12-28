@@ -67,7 +67,7 @@
 | `--scrim` | смесь | смесь | подложка под окном и листом |
 | `--surface-2`, `--surface-3` | rgba(23,22,28,0.035), rgba(23,22,28,0.06) | rgba(255,255,255,0.04), rgba(255,255,255,0.08) | подложка знаковой кнопки, аватара, силуэта; не заливка плитки |
 
-**Цвета «Справочника» — готовится.** Имена --h, .tone-*, --c-* — цвета «Справочника», в новые экраны не берутся (--c-* вне него — долг; оттенок сущности через --h задаёт shared/src/theme). Решаются отдельно; после слияния той работы страница Книги читает ту же таблицу из кода; чисел здесь нет.
+**Цвета «Справочника».** Оттенок листа — смысловая группа; цвет листу дают только PAPER_HUE и sheetVars. Имена --h, .tone-*, --c-* в новые экраны вне «Справочника» не берутся (--c-* вне него — долг; оттенок сущности через --h задаёт shared/src/theme). Имя h · L · C: rose 4 · 0.912 · 0.047; clay 40 · 0.94 · 0.031; peach 56 · 0.93 · 0.04; sand 70 · 0.935 · 0.045; straw 90 · 0.953 · 0.059; olive 108 · 0.95 · 0.05; fern 128 · 0.945 · 0.047; sage 155 · 0.94 · 0.04; moss 163 · 0.94 · 0.04; mint 178 · 0.937 · 0.037; teal 200 · 0.932 · 0.036; lagoon 224 · 0.928 · 0.036; sky 266 · 0.905 · 0.045; iris 278 · 0.915 · 0.04; lilac 294 · 0.93 · 0.036; plum 326 · 0.92 · 0.04; mauve 342 · 0.92 · 0.038; berry 357 · 0.92 · 0.038.
 
 Вычеркнуто → замена: `--bg-elev, --bg-rail, --panel` → --surface или --bg; --paper-tint, --panel-2 как заливка плитки → `--field-bg`; `--panel-3` → `--accent-soft`; `--text-faint, --on-panel-faint` → `--text-muted`; `--on-panel, --on-panel-sub` → `--text, --text-sub`; `--panel-line` → `--line`; `--line-input, --line-hover` → `--line-strong`; `--c-rose-strong, --on-panel-danger` → `--accent-red`; `--accent-green, -yellow, -orange, -blue, -indigo` → `--ok, --warn, --err, --text-muted, --accent`; `--progress*` → `--accent`; оттенок числом (--h) в экране → нейтральный фон; оттенок сущности только из shared/src/theme.
 
@@ -178,7 +178,7 @@ booking/Chip — чип визитки, не трогать. Компонент�
 | E5 | своя среда | печать (pt) и картинки «Поделиться» | своя среда | `webapp/src/styles/path-print.css` `.prt-sheet`; `shared/src/share/kit/ink.ts` `INK` |
 | E6 | кегль | абзац статьи 1.0625rem | длинное чтение | `webapp/src/styles/article-body.css` `.article-content p` |
 | E7 | радиус | радиусы фигур рисунков | не блок интерфейса | `webapp/src/styles/modemap-paper.css` `.mm2-n--origin > .mm2-n-face` |
-| E8 | цвет | цвета «Справочника»: готовится | решаются отдельно | адрес появится с гейтом |
+| E8 | цвет | цвета листов «Справочника»: набор оттенков бумаги | группы различаются оттенком листа | `shared/src/theme/paperHue.ts` `PAPER_HUE`; `shared/src/theme/paperSheet.ts` `PAPER_SHEET`; `webapp/src/styles/paper.css` `--sheet`; `webapp/src/styles/paper.css` `--sheet-hover` |
 | E9 | цвет | цвета чужих брендов на кнопках входа | бренд площадки | `scripts/check-color-drift.mjs` `ALLOW_BRAND_COLORS` |
 | E10 | кегль и отступы | кегль и отступы через calc() на «Сегодня» в один экран | зависит от высоты телефона | `webapp/src/styles/client-today.css` `--fit-size`; `webapp/src/styles/client-today.css` `--fit-room` |
 | E11 | кегль | --type-action-lg: большая кнопка | в высоте 52 нужен кегль крупнее action | `shared/src/theme/type.css` `--type-action-lg` |
@@ -188,7 +188,6 @@ booking/Chip — чип визитки, не трогать. Компонент�
 
 ## 10. Гейты и как убавить долг
 
-Часть Книги уже проверяется в CI: `scripts/check-type-roles.mjs` (роли текста), `scripts/check-radius-scale.mjs`,
-`scripts/check-scale-drift.mjs` (радиусы и отступы), `scripts/check-color-drift.mjs`, `scripts/check-token-contract.mjs`,
-`scripts/check-tiny-fonts.mjs`, `scripts/check-own-button.mjs`, `scripts/check-tap-targets.mjs`. Остальное смотрит ревью.
+Значения вне Книги (цвета, радиусы, тени, отступы, ширины, оттенки, ds-классы) краснит `scripts/check-style-book.mjs`; кроме него — `scripts/check-type-roles.mjs`, `scripts/check-radius-scale.mjs`, `scripts/check-scale-drift.mjs`,
+`scripts/check-color-drift.mjs`, `scripts/check-token-contract.mjs`, `scripts/check-tiny-fonts.mjs`, `scripts/check-own-button.mjs`, `scripts/check-tap-targets.mjs`. Остальное смотрит ревью.
 Долг только убывает: исправить файл, затем тот же гейт с `--update`, где у него есть счётчик.

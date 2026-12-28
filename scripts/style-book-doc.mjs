@@ -9,6 +9,7 @@ import {
   resolve,
   tokenProblems,
 } from './style-book-values.mjs';
+import { guidePalette } from './style-book-guide-colors.mjs';
 
 const ROOT = join(import.meta.dirname, '..');
 const BOOK = 'shared/src/theme/style-book.json';
@@ -56,7 +57,7 @@ function signSize(css, name) {
   );
 }
 
-export function render(book, t, signCss) {
+export function render(book, t, signCss, palette) {
   const v = (name) => resolve(t, name) ?? '—';
   const list = (items) => items.map((s) => `- ${s}`);
   const { frame } = book;
@@ -103,7 +104,7 @@ export function render(book, t, signCss) {
       ]),
     ),
     '',
-    `**Цвета «Справочника» — ${book.guideColors.status}.** ${book.guideColors.note}`,
+    `**Цвета «Справочника».** ${book.guideColors.note} Имя h · L · C: ${palette}.`,
     '',
     'Вычеркнуто → замена: ' +
       book.retiredColors
@@ -194,9 +195,8 @@ export function render(book, t, signCss) {
     '',
     '## 10. Гейты и как убавить долг',
     '',
-    'Часть Книги уже проверяется в CI: `scripts/check-type-roles.mjs` (роли текста), `scripts/check-radius-scale.mjs`,',
-    '`scripts/check-scale-drift.mjs` (радиусы и отступы), `scripts/check-color-drift.mjs`, `scripts/check-token-contract.mjs`,',
-    '`scripts/check-tiny-fonts.mjs`, `scripts/check-own-button.mjs`, `scripts/check-tap-targets.mjs`. Остальное смотрит ревью.',
+    'Значения вне Книги (цвета, радиусы, тени, отступы, ширины, оттенки, ds-классы) краснит `scripts/check-style-book.mjs`; кроме него — `scripts/check-type-roles.mjs`, `scripts/check-radius-scale.mjs`, `scripts/check-scale-drift.mjs`,',
+    '`scripts/check-color-drift.mjs`, `scripts/check-token-contract.mjs`, `scripts/check-tiny-fonts.mjs`, `scripts/check-own-button.mjs`, `scripts/check-tap-targets.mjs`. Остальное смотрит ревью.',
     'Долг только убывает: исправить файл, затем тот же гейт с `--update`, где у него есть счётчик.',
     '',
   ].join('\n');
@@ -208,7 +208,7 @@ export function build(root) {
   const signCss = readFileSync(join(root, SIGN_CSS), 'utf8');
   return {
     problems: tokenProblems(book, tokens),
-    text: render(book, tokens, signCss),
+    text: render(book, tokens, signCss, guidePalette(root, book)),
   };
 }
 

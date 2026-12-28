@@ -91,6 +91,9 @@ runs:
     # Роли текста: шрифт — только `font: var(--type-…)` (shared/src/theme/type.css). Пофайловый храповик.
     - run: node scripts/check-type-roles.mjs
       shell: bash
+    # Книга стиля: цвета, радиусы, тени, отступы, ширины, оттенки и ds-классы — только из style-book.json. Только вниз.
+    - run: node scripts/check-style-book.mjs
+      shell: bash
     # Контрол без имени из одного глифа (аудит 2026-10, «Доступность»):
     # `<button>←</button>`, пустой `{...pressable(f)}`-тик, кнопка с одной
     # иконкой — скринридер читает «стрелка влево» или просто «кнопка».
