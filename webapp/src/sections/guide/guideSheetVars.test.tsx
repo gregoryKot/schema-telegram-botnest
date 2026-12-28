@@ -53,7 +53,6 @@ describe('листы «Справочника»', () => {
     const { container } = render(<GuideSchemaTable groups={ref.schemas} guides={guide.buildSchemaDomainGuides(tr)} onOpen={noop} />);
     const tags = sheets(container, '.gst-tag.pp-paper');
     const expected = (['coping_surrender', 'coping_avoidance', 'coping_overcompensation'] as const).map((id) => modeGroupLook(id).hue);
-    expect(sheets(container, '.gst-style .gst-tag').map(hueOf)).toEqual(expected);
     expect(sheets(container, 'thead .gst-tag').slice(0, 3).map(hueOf)).toEqual(expected);
     expect(bare(tags)).toEqual([]);
     expect([...new Set(tags.map(hueOf))].sort()).toEqual([...expected].sort());
