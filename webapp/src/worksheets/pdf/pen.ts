@@ -1,5 +1,5 @@
 import type { jsPDF } from 'jspdf';
-import { FONT, INK, M, BOTTOM, FOOT, LINE, PT, FAINT, HINT_INK, SOFT, ACCENT, lineH, type Face, type Rgb } from './theme';
+import { FONT, INK, M, BOTTOM, FOOT, LINE, PT, HINT_INK, SOFT, ACCENT, lineH, type Face, type Rgb } from './theme';
 import { cleanText, wrapText } from './wrap';
 import { drawMark } from './mark';
 import type { Sheet } from '../types';
