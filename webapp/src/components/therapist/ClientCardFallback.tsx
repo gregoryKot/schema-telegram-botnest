@@ -1,8 +1,8 @@
-// Вид «карточка клиента», когда карточки нет (clientCardState.ts): силуэт (CardSkeleton — тот же, что у оболочки),
-// пока список грузится; иначе — исход на бумаге (PaperOutcome, APP_2026-11.md «Исходы служебных страниц»): не найден —
-// как 404, `Cup` на соломе; сбой — «на нашей стороне», `Breath` на персике; у верха колонки (tk-outcome).
+// Карточки нет (clientCardState.ts): силуэт, пока список грузится; иначе исход PaperOutcome —
+// не найден как 404, сбой «на нашей стороне».
 import { useTr } from '../../utils/addressForm';
-import { CardHeadSkeleton, OverviewSkeleton } from './CardSkeleton';
+import { CardHeadSkeleton } from './CardSkeleton';
+import { ClientTabSkeleton } from './ClientTabSkeleton';
 import { PaperOutcome } from '../paper/PaperOutcome';
 import type { ClientCardState } from './clientCardState';
 import '../../styles/therapist-card.css';
@@ -19,7 +19,7 @@ export function ClientCardFallback({ state, onBack, onRetry, tab }: Props) {
       // Шапка над прокручиваемым телом (therapist-scroll--tabs): силуэт выше окна не режется overflow: hidden.
       <div className="therapist-scroll therapist-scroll--client" aria-hidden data-testid="client-card-skeleton">
         <CardHeadSkeleton />
-        <div className="therapist-scroll therapist-scroll--tabs"><OverviewSkeleton tab={tab} /></div>
+        <div className="therapist-scroll therapist-scroll--tabs"><ClientTabSkeleton tab={tab} /></div>
       </div>
     );
   }

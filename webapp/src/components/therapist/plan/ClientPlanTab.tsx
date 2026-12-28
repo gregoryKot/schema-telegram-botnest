@@ -17,6 +17,8 @@ import { CONCEPT_TRACK } from '../guide/useConceptGuide';
 import { guideMarkClient } from '../guide/marks/useClientGuideMarks';
 import { DetailGuideScope } from '../guide/GuideClientScope';
 import { usePlanItems } from './usePlanItems'; import { usePlanWork } from './usePlanWork'; import { usePlanItemFocus } from './usePlanItemFocus';
+import { PaperAlert } from '../../paper/PaperAlert';
+import { PlanLoadFailed } from './PlanLoadFailed';
 import { PlanSkeleton } from './PlanSkeleton'; import { PlanGuide } from './PlanGuide'; import { PlanSide } from './PlanSide';
 import type { PlanSourceLink } from './planSource';
 import { PathDraftEntry } from './path/PathDraftEntry';
@@ -68,21 +70,11 @@ export function ClientPlanTab({ selectedClient, detail, onOpenSession }: Props) 
     <DetailGuideScope detail={detail}>
     <div className="ds-page tk-tab tk-col">
       <div className="tcp-blank-col pl-stack">
-        {path.failed && (
-          <div className="pl-fail" role="alert">
-            <span className="tb-error">Путь не загрузился.</span>
-            <button type="button" className="ds-btn ds-btn--secondary" onClick={path.reload}>Повторить</button>
-          </div>
-        )}
-        {plan.failed ? (
-          <div className="pl-fail" role="alert">
-            <span className="tb-error">План не загрузился.</span>
-            <button type="button" className="ds-btn ds-btn--secondary" onClick={plan.reload}>Повторить</button>
-          </div>
-        ) : loading ? <PlanSkeleton /> : path.path === null && items.length === 0 ? (
+        <PlanLoadFailed path={path} plan={plan} />
+        {plan.failed ? null : loading ? <PlanSkeleton /> : path.path === null && items.length === 0 ? (
           <>
             <PlanStart busy={path.busy || plan.busyId !== null} onBuild={() => void build()} onAdd={(text) => plan.addToPhase(null, 'custom', text, 'active')} />
-            {path.error && <div className="tb-error" role="alert">{path.error}</div>}
+            {path.error && <PaperAlert title={path.error} />}
           </>
         ) : (
           <PlanBoard
@@ -91,7 +83,7 @@ export function ClientPlanTab({ selectedClient, detail, onOpenSession }: Props) 
             lead={path.path === null ? buildButton : undefined}
           />
         )}
-        {plan.error && !confirmDelete && <div className="tb-error" role="alert">{plan.error}</div>}
+        {plan.error && !confirmDelete && <PaperAlert title={plan.error} />}
         {ready && !loading && (
           <div className="ps-foot">
             <PlanGoalLine detail={detail} />

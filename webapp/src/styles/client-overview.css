@@ -7,6 +7,12 @@
 /* вылет кнопки — только влево: правее колонки ничего не выступает */
 .ov-mode, .ov-node, .ov-memo-line { padding: 4px; margin: -4px 0 -4px -4px; background: none; min-height: 44px; }
 .ov-link { align-self: flex-start; min-height: 44px; }
+/* Тихий отклик мыши: плитка — пазом, поле — темнее, режим — цветом имени. */
+@media (hover: hover) and (pointer: fine) {
+  .ov-seq > li.ds-card:has(> .ov-node:hover) { background: var(--paper-sunk); }
+  .ds-card.ov-next:has(> button.ov-now:hover) { background: var(--accent-hi); }
+  .ov-mode:hover .ov-mode-name, button.ov-memo-line:hover { color: var(--accent); }
+}
 
 /* С чем пришёл. */
 .ov-who { min-width: 0; }
@@ -65,7 +71,8 @@ button.ov-now { display: block; width: calc(100% + 8px); min-height: 44px; margi
   .ov-req { -webkit-line-clamp: 2; line-clamp: 2; }
   .ov-memo-line { margin-top: -7px; font: var(--type-caption); color: var(--text-sub); }
   .ov-now.is-mid .ov-now-text { font: var(--type-section); }
-  .ov-modes { flex-direction: column; }
+  .ov-modes { flex-direction: column; gap: 8px; }
+  .ov-mode { margin-block: 0; }
   .ov-spark { width: 96px; height: 24px; margin-bottom: 4px; }
   .ov-actions > .ds-btn { width: 100%; }
 }

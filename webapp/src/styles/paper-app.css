@@ -153,7 +153,7 @@
 .pa-alert-body { flex: 1 1 140px; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
 /* pretty: фраза сбоя не кончается висячим словом — вторая («…попробуй ещё / раз.» на 360, ревью g3 r6) и первая
    («…изменение / задания.» на 390, ревью g4 r6). */
-.pa-alert-title { margin: 0; font-size: 0.9375rem; font-weight: 600; line-height: 1.4; color: var(--text); text-wrap: pretty; }
+.pa-alert-title { margin: 0; font: var(--type-row); color: var(--text); text-wrap: pretty; }
 .pa-alert-text { margin: 0; font-size: 0.875rem; line-height: 1.5; color: var(--text-sub); text-wrap: pretty; }
 .ds-btn.pa-alert-retry { flex: none; padding-inline: 16px; }
 /* Ошибка у поля (FieldError): тот же лист, компактнее — строкой под полем кода, почты, формы. */
