@@ -9,7 +9,7 @@
 .mm2-sec + .mm2-sec { margin-top: 0; }
 .mm2-sec > .mm2-pal-head, .mm2-sec > div > .mm2-pal-head, .mm2-sec > div > .mm2-pal-headrow > .mm2-pal-head { min-height: 48px; }
 .mm2-sec > .mm2-pal-head .mm2-pal-head-name, .mm2-sec > div > .mm2-pal-head .mm2-pal-head-name,
-.mm2-sec > div > .mm2-pal-headrow .mm2-pal-head-name { font: 500 var(--fs-body)/1.2 var(--serif); }
+.mm2-sec > div > .mm2-pal-headrow .mm2-pal-head-name { font: var(--type-row); }
 
 /* ── Подсказки: чипы и панель над ними ── */
 .mm2-guide-dock { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
@@ -31,7 +31,7 @@
 .mm2-sheet-eye .pp-art { width: 34px; height: auto; flex: none; }
 /* Кружок знака на чипе — акцентом, а не оттенком типа (сильнее правила paper.css). */
 .mm2-sheets > .mm2-sheet .mm2-sheet-eye .pp-art.pp-art--row { background: var(--accent-soft); }
-.mm2-sheet b { font: 400 var(--fs-heading)/1.25 var(--serif); color: var(--text); overflow-wrap: anywhere; }
+.mm2-sheet b { font: var(--type-row); color: var(--text); overflow-wrap: anywhere; }
 .mm2-sheet small { font-size: var(--fs-small); color: var(--text-sub); }
 .mm2-sheet--new { flex-direction: row; gap: 6px; align-items: center; justify-content: center; border: 1px dashed var(--line-strong); border-radius: var(--r-16); background: none; color: var(--text); font: 500 var(--fs-small) var(--sans); }
 .mm2-sheet--new.is-active { background: var(--paper-tint); }
@@ -48,7 +48,7 @@
 /* ── Телефон: список карт ── */
 .mmd-phone { padding: 4px 16px 24px; }
 .mmd-phone-note { margin: 0; padding: 16px; font-size: var(--fs-small); line-height: 1.45; color: var(--text-sub); }
-.mmd-phone > .mmd-phone-note { padding: 12px 0 8px; }
+.mmd-phone > .mmd-phone-note { padding: 12px 0 16px; }
 .mmd-phone-note.is-err { color: var(--err); }
 .mmd-phone-head { display: flex; flex-direction: column; align-items: stretch; padding: 0 16px; }
 .mmd-phone-head > .tcp-blank-h { margin-bottom: 12px; }
@@ -63,8 +63,8 @@
   .mm2-top > :first-child > .tcp-blank-h { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   /* Десятки карт — два ряда и край третьего с прокруткой: холст остаётся на экране. */
   .mm2-sheets { display: flex; flex-wrap: wrap; gap: 8px; margin: -4px; padding: 4px; max-height: 122px; overflow-y: auto; }
-  .mm2-sheet { flex-direction: row; align-items: center; gap: 10px; min-height: 44px; padding: 0 14px; border-radius: var(--r-12); }
-  .mm2-sheet b { font-size: var(--fs-body); }
+  .mm2-sheet { flex-direction: row; align-items: center; gap: 10px; min-height: 44px; padding: 0 16px; }
+  .mm2-sheet.mm2-chip { border-radius: var(--r-pill); }
   .mm2-sheet-eye { font-size: 0; gap: 0; }
   .mm2-open-h { flex: none; padding: 0; border: 0; }
   .mm2-open-h > :is(.pp-art, small) { display: none; }

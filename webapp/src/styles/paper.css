@@ -170,7 +170,7 @@ html[data-theme="dark"] { --sheet-day: 0; }
 /* --row-bg задаёт состояние строки выбора (наведение, раскрытие): само оно слабее этого правила. */
 .main:not(.main--cabinet) .sg-group.pp-paper .sg-rows > * { border: 0; border-radius: var(--r-16); background: var(--row-bg); }
 :where(.sg-rows > *) { --row-bg: var(--surface); }
-.main:not(.main--cabinet) .sg-group.pp-paper .sg-rows > .is-selected { background: var(--accent-soft); }
+.main:not(.main--cabinet) .sg-group.pp-paper .sg-rows > .is-selected { background: var(--accent-soft); box-shadow: inset 0 0 0 1px var(--accent); }
 
 /* ── Пустое состояние: картинка и текст ─────────────────────────────────── */
 .pp-empty { display: flex; align-items: center; gap: 16px; }

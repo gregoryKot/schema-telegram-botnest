@@ -16,7 +16,7 @@
 /* Экран пути: колонка во всю высоту — шапка, одно фиолетовое поле, кнопки прижаты к низу. */
 .pt-page { box-sizing: border-box; width: 100%; max-width: 480px; min-height: 100%; margin: 0 auto; padding: calc(var(--space-8) + var(--safe-top)) var(--space-16) var(--space-16); display: flex; flex-direction: column; gap: var(--space-12); }
 .tk2-overlay .pt-page { padding-top: var(--space-8); }
-.pt-field { padding: var(--space-20); border-radius: var(--r-28); background: var(--accent); color: var(--on-accent); }
+.pt-field { padding: var(--space-20); border-radius: var(--r-24); background: var(--accent); color: var(--on-accent); }
 .pt-field > p { margin: var(--space-8) 0 0; font: var(--type-text); }
 .pt-field > p:first-child { margin-top: 0; }
 .pt-field > p.pt-field-title { font: var(--type-section); }
