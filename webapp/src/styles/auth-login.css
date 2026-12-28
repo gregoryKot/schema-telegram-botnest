@@ -57,6 +57,7 @@
 .al-note a, .al-foot a { color: var(--text-muted); text-decoration: underline; }
 /* Мелкий текст под формой свёрнут: видна строка-суть или вопрос, полный текст — по тапу; сводка — тап-цель 44. */
 .al-consent { display: flex; flex-direction: column; }
+.al-consent > .al-note { margin-top: var(--space-8); }
 .al-more > .al-note + .al-note { margin-top: 8px; }
 .al-more-sum {
   display: inline-flex; align-items: center; min-height: 44px; list-style: none; cursor: pointer;
@@ -88,6 +89,9 @@
   border: 0; background: none; cursor: text;
 }
 
+@media (max-width: 767px), (pointer: coarse) and (max-height: 500px) {
+  .al-slogan { font: var(--type-section); }
+}
 @media (max-width: 359px) {
   .al-hero-art { width: 96px; }
   .ds-btn.al-btn-main { gap: 12px; padding: 0 16px; }
