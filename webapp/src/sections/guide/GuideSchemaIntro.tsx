@@ -3,7 +3,6 @@ import { Cited } from '../../components/therapist/guide/GuideText';
 import { Disclosure } from '../../../../shared/src/components/Disclosure';
 import { COPING_ABOUT } from '../../../../shared/src/schemaTherapy/guide/schemas/copingAbout';
 import { COPING_STYLES } from '../../../../shared/src/schemaTherapy/guide/copingStyles';
-import { styleVars } from './guideSchemaTableModel';
 
 const ABOUT_CLASSES = { root: 'gst-about', btn: 'gst-about-btn', label: 'ds-label', chev: 'ds-fold-chev', body: 'gst-about-body' };
 
@@ -20,7 +19,7 @@ export function GuideSchemaIntro() {
         {COPING_STYLES.map((s) => (
           <li key={s.id} className="gst-style">
             <span className="gst-style-sign" aria-hidden="true"><SignArt sign={s.sign} size="nav" /></span>
-            <span className="gst-style-name gst-tag pp-paper" style={styleVars(s)}>{s.label}</span>
+            <span className="gst-style-name">{s.label}</span>
             <span className="gst-style-gist">Человек {s.gist}</span>
           </li>
         ))}
