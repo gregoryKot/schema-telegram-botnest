@@ -10,8 +10,6 @@
 import type { CSSProperties } from 'react';
 import { GlyphCheck } from '../exercises/ExGlyphs';
 import { useTr } from '../../utils/addressForm';
-import { NEED_HUE, hueStyle } from '../../lib/tone';
-import type { NeedId } from '../../../../shared/src/needs/types';
 import { REMINDER_OPTIONS, type usePlanSheetState } from '../../../../shared/src/practices/usePlanSheetState';
 import { planNoReminderNote } from '../../../../shared/src/practices/planReminderCopy';
 import { planEventStartMs } from '../../../../shared/src/utils/planEventStart';
@@ -24,13 +22,11 @@ type PlanState = ReturnType<typeof usePlanSheetState>;
 
 interface Props {
   s: PlanState;
-  needId: string;
   needLabel: string;
 }
 
-export function PlanConfirm({ s, needId, needLabel }: Props) {
+export function PlanConfirm({ s, needLabel }: Props) {
   const tr = useTr();
-  const hue = hueStyle(NEED_HUE[needId as NeedId]);
   // null (настроек ещё нет) — как раньше: пугать без ответа сервера незачем.
   const calendarOnly = s.notifyReach === false;
   const options = REMINDER_OPTIONS.map((opt, i) => ({ opt, i }))
@@ -46,7 +42,7 @@ export function PlanConfirm({ s, needId, needLabel }: Props) {
     <div className="sk-plan-confirm">
       <div className="sk-field">
         <div className="ds-label">Действие</div>
-        <div className="sk-chosen" style={hue}>{glueSpaces(s.selectedText)}</div>
+        <div className="sk-chosen">{glueSpaces(s.selectedText)}</div>
       </div>
 
       {calendarOnly && <p role="note" className="pp-paper sk-hint" style={{ '--h': 70 } as CSSProperties}>{planNoReminderNote(tr)}</p>}
@@ -58,7 +54,7 @@ export function PlanConfirm({ s, needId, needLabel }: Props) {
             const on = s.reminderIdx === i;
             return (
               <button key={i} type="button" aria-pressed={on} onClick={() => s.setReminderIdx(i)}
-                className={'sk-slot' + (on ? ' is-on' : '')} style={hue}>
+                className={'sk-slot' + (on ? ' is-on' : '')}>
                 <span className="sk-slot-label">{opt.label}</span>
                 {opt.localHour !== null && <span className="sk-slot-hour">{reminderHour(opt.localHour)}</span>}
                 {on && <span className="sk-slot-check" aria-hidden="true"><GlyphCheck /></span>}

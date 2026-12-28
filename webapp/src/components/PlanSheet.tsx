@@ -62,7 +62,7 @@ export function PlanSheet({ needId, needLabel, onClose, onSaved }: Props) {
           {practicesFailed && (
             <PaperAlert title={tr('Не удалось загрузить твой список «Что меня питает» — ниже только готовые варианты', 'Не удалось загрузить ваш список «Что меня питает» — ниже только готовые варианты')} sign="leaf" />
           )}
-          <PlanOptions s={state} needId={needId} />
+          <PlanOptions s={state} />
 
           <div className="sk-field sk-field--own">
             <div className="ds-label" id={ownId}>{allOptions.length > 0 ? 'Или своё' : tr('Что планируешь?', 'Что планируете?')}</div>
@@ -81,7 +81,7 @@ export function PlanSheet({ needId, needLabel, onClose, onSaved }: Props) {
 
       {phase === 'confirm' && (state.savedOk
         ? <PlanDone s={state} needLabel={needLabel} onDone={finish} />
-        : <PlanConfirm s={state} needId={needId} needLabel={needLabel} />)}
+        : <PlanConfirm s={state} needLabel={needLabel} />)}
     </ExScreen></FocusTrap>
   );
 }

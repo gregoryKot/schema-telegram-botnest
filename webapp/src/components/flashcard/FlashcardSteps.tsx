@@ -74,7 +74,7 @@ export function StepResponse({ tr, response, reflection, setReflection, onNext, 
         className="ds-textarea ds-textarea--prose sk-fc-field"
       />
       {detectCrisisAny(reflection) && <CrisisCard surface="flashcard" />}
-      <button onClick={onNext} className="ds-btn sk-fc-wide">Дальше →</button>
+      <button onClick={onNext} className="ds-btn ds-btn--lg sk-fc-wide">Дальше →</button>
       <div className="sk-fc-note"><TherapyNote compact /></div>
     </FlashcardFrame>
   );
@@ -134,7 +134,7 @@ export function StepAction({ tr, need, action, setAction, onSave, ...c }: Common
         className="ds-textarea ds-textarea--prose sk-fc-field"
       />
       {detectCrisisAny(action) && <CrisisCard surface="flashcard" />}
-      <button onClick={onSave} disabled={!action.trim()} className="ds-btn sk-fc-wide">Сохранить</button>
+      <button onClick={onSave} disabled={!action.trim()} className="ds-btn ds-btn--lg sk-fc-wide">Сохранить</button>
       <div className="sk-fc-note"><TherapyNote compact /></div>
     </FlashcardFrame>
   );

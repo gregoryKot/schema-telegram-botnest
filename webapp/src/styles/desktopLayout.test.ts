@@ -26,6 +26,8 @@ const PHONE_SAME: [string, RegExp | null, RegExp | null][] = [
 const LG: Record<string, ['own' | 'stretch' | 'content', string]> = {
   'components/customize/CustomizeSheetFrame.tsx': ['own', '.cz-done'],
   'components/WhySheet.tsx': ['own', '.cw-inner .ds-btn--lg'],
+  'components/flashcard/FlashcardGrounding.tsx': ['own', '.ds-btn.sk-fc-wide'],
+  'components/flashcard/FlashcardSteps.tsx': ['own', '.ds-btn.sk-fc-wide'],
   'components/exercises/childhoodWheel/ChildhoodIntro.tsx': ['content', '.chw-actions > .ds-btn--lg'], // вступление колеса: в строку с «Пропустить»
   'components/booking/ClientBookingSheet.tsx': ['own', '.cbk-actions .ds-btn'], // колонка листа до 560 (client-booking.css)
   'components/settingsSheet/AboutSheet.tsx': ['own', '.st-done'],

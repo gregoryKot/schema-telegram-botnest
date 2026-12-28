@@ -6,10 +6,10 @@
 /* Редизайн b14 (docs/archive/APP_2026-11.md): герой дыхания, квадраты бумаги быстрых практик,
    кризисная полоса, бенто библиотеки. Белые ds-card остались у плотных строк (задания, цели,
    каталоги); плитки — тихий лист .pp-paper, мелкий текст на нём — --text-sub. */
-.cp-page { max-width: 1100px; }
+.cp-page { max-width: var(--page-max); }
 .cp-open-card { display: contents; } /* обёртка не участвует в flex-gap .cp-block (телефон как в main) */
-.cp-block { display: flex; flex-direction: column; gap: 14px; scroll-margin-top: 16px; }
-.cp-here { gap: 18px; container: cp-here / inline-size; }
+.cp-block { display: flex; flex-direction: column; gap: 16px; scroll-margin-top: 16px; }
+.cp-here { gap: 20px; container: cp-here / inline-size; }
 .cp-here-text { margin: 0; max-width: 78ch; line-height: 1.6; text-wrap: pretty; }
 
 /* Квадраты «Здесь и сейчас» (QuickSquares, плитка QuickTile): как два квадрата «Сегодня», знак — с тенью-вырезкой.
@@ -20,7 +20,7 @@
 .cp-squares { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .cp-squares--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .cp-sq { min-height: 0; container-type: inline-size; }
-.cp-sq > .pp-title { font-size: clamp(1.125rem, 16cqi, 1.625rem); line-height: 1.08; }
+.cp-sq > .pp-title { font: var(--type-section); }
 @container cp-here (max-width: 640px) {
   .cp-squares--3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .cp-squares--3 > .cp-sq:last-child {
@@ -39,13 +39,13 @@
 .cp-sq:focus-visible, .cp-ex:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 
 /* Задания и цели */
-.cp-tasks { display: flex; flex-direction: column; gap: 10px; }
+.cp-tasks { display: flex; flex-direction: column; gap: 12px; }
 .cp-tasks.ds-rows { gap: 8px; }
 .cp-task { display: flex; align-items: center; gap: 16px; min-height: 44px; }
 .cp-task-body { flex: 1; min-width: 0; }
 /* Название — текст терапевта или клиента: склейка пробелов в TaskRow (glueSpaces), pretty — без одинокого слова в последней строке. */
-.cp-task-title { font-size: 0.9375rem; font-weight: 700; overflow-wrap: anywhere; text-wrap: pretty; }
-.cp-actions { display: flex; gap: 18px; align-items: center; flex-wrap: wrap; }
+.cp-task-title { font: var(--type-row); overflow-wrap: anywhere; text-wrap: pretty; }
+.cp-actions { display: flex; gap: 20px; align-items: center; flex-wrap: wrap; }
 
 /* Библиотека — бенто плиток бумаги (ExerciseTile): знак и время, название, строка описания,
    мета и стрелка. Колонки — по ширине самого раздела (container), без дыр: последняя плитка
@@ -54,25 +54,25 @@
 .cp-lib { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
 .cp-ex {
   display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto auto 1fr auto;
-  grid-template-areas: "art time" "title title" "desc desc" "foot foot"; column-gap: 12px; row-gap: 6px;
-  align-items: start; box-sizing: border-box; min-height: 236px; padding: 18px 22px 16px; border: 0;
+  grid-template-areas: "art time" "title title" "desc desc" "foot foot"; column-gap: 12px; row-gap: 8px;
+  align-items: start; box-sizing: border-box; min-height: 236px; padding: 20px 24px 16px; border: 0;
   text-align: left; cursor: pointer; font-family: var(--sans); transition: background .12s, transform var(--dur-press) var(--ease-out);
 }
 .pp-paper.cp-ex { border-radius: var(--r-16); } /* на два класса: .pp-paper (20px) не зависит от порядка чанков */
 @media (hover: hover) and (pointer: fine) { .cp-ex:hover { background: var(--paper-sunk); } }
 .cp-ex-art { grid-area: art; display: block; width: 104px; margin: 0 0 8px -8px; }
 .cp-ex-art .scn-sign { width: 100%; }
-.cp-ex-time { grid-area: time; justify-self: end; font-size: 0.8125rem; font-weight: 600; color: var(--text-sub); white-space: nowrap; }
-.cp-ex-title { grid-area: title; font-family: var(--serif); font-size: 1.4375rem; line-height: 1.12; letter-spacing: -0.005em; text-wrap: balance; }
+.cp-ex-time { grid-area: time; justify-self: end; font: var(--type-caption); color: var(--text-sub); white-space: nowrap; }
+.cp-ex-title { grid-area: title; font: var(--type-section); text-wrap: balance; }
 .cp-ex-desc { grid-area: desc; font-size: 0.875rem; line-height: 1.45; color: var(--text-sub); text-wrap: pretty; }
-.cp-ex-foot { grid-area: foot; display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 10px; }
-.cp-ex-state { font-size: 0.8125rem; font-weight: 600; color: var(--text-sub); }
+.cp-ex-foot { grid-area: foot; display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 12px; }
+.cp-ex-state { font: var(--type-caption); color: var(--text-sub); }
 .cp-ex-state > span { white-space: nowrap; } /* «3 дн. назад» не рвётся посередине — только после « ·» */
 @container cp-lib (min-width: 720px) {
   .cp-ex:last-child:nth-child(3n+2) { grid-column: span 2; }
   .cp-ex:last-child:nth-child(3n+1) { grid-column: 1 / -1; }
   .cp-ex:last-child:not(:nth-child(3n)) { grid-template-areas: "time art" "title art" "desc art" "foot foot"; }
-  .cp-ex:last-child:not(:nth-child(3n)) > .cp-ex-desc { max-width: 46ch; }
+  .cp-ex:last-child:not(:nth-child(3n)) > .cp-ex-desc { max-width: var(--measure); }
   .cp-ex:last-child:not(:nth-child(3n)) > .cp-ex-art { align-self: center; width: 150px; margin: 0 8px 0 0; }
   .cp-ex:last-child:not(:nth-child(3n)) > .cp-ex-time { justify-self: start; }
 }
@@ -91,10 +91,10 @@
 .cp-here-lead { margin: 0; font-size: 0.875rem; line-height: 1.5; }
 .cp-here-intro { display: flex; flex-direction: column; align-items: flex-start; }
 .cp-here-intro > .cp-selfhelp { margin-bottom: -8px; }
-.cp-page--phone .cp-block { gap: var(--space-10); }
+.cp-page--phone .cp-block { gap: var(--space-12); }
 .cp-page--phone .cp-here { gap: var(--space-12); }
-.cp-page--phone .cp-squares { gap: var(--space-10); }
-.cp-page--phone .cp-sq { padding: 18px 16px 14px; gap: 6px; }
+.cp-page--phone .cp-squares { gap: var(--space-12); }
+.cp-page--phone .cp-sq { padding: 20px 16px 16px; gap: 8px; }
 .cp-page--phone .cp-sq .pp-text { font-size: 0.875rem; line-height: 1.4; }
 .cp-page--phone .cp-sq-art { width: 92px; margin-left: -6px; }
 .cp-page--phone .cp-sq .pp-meta { font-size: 0.8125rem; letter-spacing: 0; }
@@ -106,9 +106,9 @@
 .cp-page--phone .qb-body { display: contents; }
 .cp-page--phone .qb-scene { grid-column: 2; grid-row: 1 / span 2; align-self: center; width: 100%; }
 .cp-page--phone .qb-label { grid-column: 1; grid-row: 1; align-self: end; }
-.cp-page--phone .qb-title { grid-column: 1; grid-row: 2; align-self: start; font-size: 1.75rem; }
+.cp-page--phone .qb-title { grid-column: 1; grid-row: 2; align-self: start; font: var(--type-section); }
 .cp-page--phone .qb-body > :not(.qb-label):not(.qb-title) { grid-column: 1 / -1; }
-.cp-page--phone .qb-count { width: 40px; height: 40px; border-radius: var(--r-10); font-size: 1.5rem; }
+.cp-page--phone .qb-count { width: 40px; height: 40px; }
 
 /* Строки целей и каталогов: плотность и сетка «Готово под текстом» до 559px — на самой строке, в task-row.css. */
 /* Слово не рвётся посередине («недостаточ / но»): ломается только токен длиннее строки. Без hyphens: auto —
@@ -117,19 +117,18 @@
 .cp-page--phone .cp-sq .pp-meta { white-space: nowrap; } /* «прошли 3 раза» — одной строкой */
 
 /* Плитки «Инструментов» */
-.cp-page--phone .cp-lib { gap: var(--space-10); }
+.cp-page--phone .cp-lib { gap: var(--space-12); }
 .cp-page--phone .cp-ex {
-  min-height: 0; padding: 14px 14px 12px 16px; border-radius: var(--r-16); row-gap: 4px;
+  min-height: 0; padding: 16px 16px 12px 16px; border-radius: var(--r-16); row-gap: 4px;
   grid-template-areas: "art art" "title title" "time time" "desc desc" "foot foot"; grid-template-rows: auto auto auto auto 1fr;
 }
-@media (hover: hover) and (pointer: fine) { .cp-page--phone .cp-ex:hover { background: var(--paper-tint); } }
-.cp-page--phone .cp-ex-art { width: 78px; margin: -2px 0 6px -6px; }
-.cp-page--phone .cp-ex-title { font-size: 1.1875rem; line-height: 1.15; }
-.cp-page--phone .cp-ex-time { justify-self: start; font-size: 0.8125rem; }
+@media (hover: hover) and (pointer: fine) { .cp-page--phone .cp-ex:hover { background: var(--field-bg); } }
+.cp-page--phone .cp-ex-art { width: 78px; margin: -2px 0 8px -6px; }
+.cp-page--phone .cp-ex-time { justify-self: start; }
 /* Описание — только у не начатой плитки (меты нет): ответ новичку «откуда это и зачем», поэтому целиком, без
    многоточия — с обрезкой в 2–3 строки на 390 «Тёплые слова» обрывались на «Слова поддержки — перечитать, когда…»,
    а в пустом разделе обрезались 5 описаний из 8; ряд и так вровень с более высокой соседкой (ревью g4 r3, r5). */
-.cp-page--phone .cp-ex-desc { margin-top: 2px; font-size: 0.8125rem; line-height: 1.4; }
-.cp-page--phone .cp-ex-foot { align-self: end; margin-top: 6px; justify-content: flex-end; }
+.cp-page--phone .cp-ex-desc { margin-top: 4px; font-size: 0.8125rem; line-height: 1.4; }
+.cp-page--phone .cp-ex-foot { align-self: end; margin-top: 8px; justify-content: flex-end; }
 .cp-page--phone .cp-ex-state { margin-right: auto; }
 

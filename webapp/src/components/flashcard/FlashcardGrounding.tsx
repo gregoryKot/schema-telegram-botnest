@@ -51,7 +51,7 @@ export function FlashcardGrounding({ tr, historyCount, onContinue, onHistory, on
       <p className="sk-fc-feet">
         {glue(tr('Почувствуй ноги на полу. Ты в безопасности.', 'Почувствуйте ноги на полу. Вы в безопасности.'))}
       </p>
-      <button onClick={onContinue} className="ds-btn sk-fc-wide">
+      <button onClick={onContinue} className="ds-btn ds-btn--lg sk-fc-wide">
         Стало чуть лучше – разобраться →
       </button>
       <div className="sk-fc-links">

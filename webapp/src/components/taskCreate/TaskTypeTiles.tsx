@@ -5,7 +5,6 @@
 import { haptic } from '../../haptic';
 import { hueStyle } from '../../lib/tone';
 import { SignArt } from '../art/SignArt';
-import { GlyphCheck } from '../exercises/ExGlyphs';
 import type { TaskOption, TaskType } from './taskOptions';
 
 export function TaskTypeTiles({ options, value, onPick }: { options: TaskOption[]; value: TaskType; onPick: (t: TaskType) => void }) {
@@ -21,7 +20,6 @@ export function TaskTypeTiles({ options, value, onPick }: { options: TaskOption[
           >
             <span className="sk-tpl-top">
               <span className="sk-tpl-sign" aria-hidden="true"><SignArt sign={opt.sign} size="row" /></span>
-              {on && <span className="sk-tpl-stamp" aria-hidden="true"><GlyphCheck /></span>}
             </span>
             <span className="sk-tpl-label">{opt.label}</span>
             <span className="sk-tpl-sub">{opt.sub}</span>
