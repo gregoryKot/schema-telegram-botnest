@@ -72,7 +72,6 @@ button.ov-now { display: block; width: calc(100% + 8px); min-height: 44px; margi
 /* Широкое окно: плитки по две; нечётная последняя — во всю ширину, дыр в ряду нет. */
 @media (min-width: 768px) and (min-height: 501px), (min-width: 768px) and (pointer: fine) {
   .ov-req { -webkit-line-clamp: 2; line-clamp: 2; }
-  .ov-actions > .ds-btn + .ov-link { margin-left: auto; }
   .ov-seq { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
   .ov-seq > li:last-child:nth-child(odd) { grid-column: 1 / -1; }
   .ds-card.ov-next { padding: 24px 32px 32px; }
@@ -82,22 +81,21 @@ button.ov-now { display: block; width: calc(100% + 8px); min-height: 44px; margi
 /* Уже 1100px блоки идут столбиком ритмом ds-page: обёртки для раскладки нет. */
 .ov-main { display: contents; }
 
-/* Широкий экран: одинокого блока во всю ширину нет — растянутая заливка пуста. Поле делит первый ряд с плиткой
-   (с двумя — столбиком), остальные плитки ниже делят ряд поровну. */
+/* Широкий экран: сетка 8 + 4 и 4 + 4 + 4, швы рядов совпадают. Блок не шире своего содержания: растянутая заливка пуста. */
 @media (min-width: 1100px) and (min-height: 501px), (min-width: 1100px) and (pointer: fine) {
-  .ov-main { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 12px; }
+  .ov-main { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
   .ov-main > * { grid-column: 1 / -1; }
   .ov-main > .ov-seq { display: contents; }
-  .ov-main > .ov-seq > li, .ov-main > .ov-seq > li:last-child:nth-child(odd) { grid-column: span 6; }
-  .ov-main:not(:has(> .ov-next)) > .ov-seq:has(> li:nth-child(3):last-child) > li,
-  .ov-main:has(> .ov-next) > .ov-seq:has(> li:nth-child(4)) > li:not(:first-child) { grid-column: span 4; }
-  .ov-main > .ov-next { grid-column: span 7; }
-  .ov-main > .ov-next + .ov-seq > li:first-child:nth-child(odd), .ov-main > .ov-next + .ov-seq > li:nth-child(2):last-child { grid-column: span 5; }
+  .ov-main > .ov-seq > li, .ov-main > .ov-seq > li:last-child:nth-child(odd) { grid-column: auto; }
+  .ov-main > .ov-next { grid-column: span 2; }
   .ov-main:has(> .ov-seq > li:nth-child(2):last-child) > .ov-next { grid-row: span 2; }
-  .ds-card.ov-next { display: flex; flex-direction: column; justify-content: space-between; gap: 24px; padding: 28px 32px 32px; }
-  .ov-next h2 { margin: 0; }
+  /* Три плитки под полем: последняя (режимы в ряд) занимает две доли. */
+  .ov-main > .ov-next + .ov-seq > li:nth-child(3):last-child { grid-column: span 2; }
+  /* Ряд из трёх разной высоты — каждая по своему тексту. */
+  .ov-main > .ov-next + .ov-seq:has(> li:nth-child(4)) > li:not(:first-child) { align-self: start; }
+  .ds-card.ov-next { display: flex; flex-direction: column; justify-content: center; }
   .ov-now-text { -webkit-line-clamp: 5; line-clamp: 5; }
+  .ov-next + .ov-seq > li:first-child:not(.ov-task) .ov-t { -webkit-line-clamp: 4; line-clamp: 4; }
+  .ov-main .ov-modes { row-gap: 20px; }
   .ov-main > .ov-actions { margin-top: 12px; }
 }
-/* Поле уже и в один ряд: крупный средний текст раздул бы его. Рядом с двумя плитками поле высокое, крупный помещается. */
-@media (min-width: 1100px) and (max-width: 1359px) { .ov-main:not(:has(> .ov-seq > li:nth-child(2):last-child)) .ov-now.is-mid .ov-now-text { font: var(--type-section); } }
