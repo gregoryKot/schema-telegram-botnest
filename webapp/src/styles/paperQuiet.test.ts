@@ -47,7 +47,7 @@ describe('.pp-paper: цвет только в «Справочнике»', () =>
     const dir = join(process.cwd(), 'src/styles');
     const where = readdirSync(dir).filter((f) => f.endsWith('.css') && /(background|--strokes-edge):\s*oklch\(0\.(915|895) 0\.0[34]5? var\(--h/.test(read(f)));
     expect(where.sort()).toEqual([
-      'history.css', 'modemap-paper.css', 'paper-app.css', 'paper.css', 'plans.css', 'sheet-childhood.css', 'sheet-modemap.css',
+      'history.css', 'modemap-paper.css', 'paper-app.css', 'paper.css', 'sheet-childhood.css', 'sheet-modemap.css',
       'sheet-tracker.css',
     ]);
   });

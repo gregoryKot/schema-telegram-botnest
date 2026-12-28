@@ -86,7 +86,8 @@
 /* Вход «Специалист» на карточке и лист «Специалистам» (SpecialistEntry, SpecialistSheet). */
 .th-card .th-back.th-spec-btn { margin-left: auto; padding: 0 4px; font-weight: 400; font-size: 0.75rem; color: var(--text-muted); text-decoration: underline; text-underline-offset: 3px; }
 .th-spec-block { display: flex; flex-direction: column; gap: 12px; margin-top: 32px; }
+.th-spec-block .ds-btn.st-become-go { align-self: stretch; width: 100%; }
 .th-spec-points { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 16px; }
-.th-spec-points > li { display: flex; flex-direction: column; gap: 4px; max-width: var(--measure); font-size: 0.875rem; line-height: 1.5; color: var(--text-sub); text-wrap: pretty; }
-.th-spec-points strong { font-weight: 600; color: var(--text); }
-.th-spec-free { margin: 4px 0 0; padding-top: 16px; border-top: 1px solid var(--line); max-width: var(--measure); font-size: 0.875rem; line-height: 1.5; color: var(--text); }
+.th-spec-points > li { display: flex; flex-direction: column; gap: 4px; max-width: var(--measure); font: var(--type-caption); color: var(--text-sub); text-wrap: pretty; }
+.th-spec-points strong { font: var(--type-row); color: var(--text); }
+.th-spec-free { margin: 16px 0 0; max-width: var(--measure); font: var(--type-caption); color: var(--text); }

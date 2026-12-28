@@ -27,7 +27,7 @@ describe('PaperAlert', () => {
     expect(sign.getAttribute('aria-hidden')).toBe('true');
     expect(sign.querySelector('svg.pp-art--row')).toBeTruthy();
     const retry = screen.getByRole('button', { name: 'Повторить' });
-    expect(retry.className).toContain('ds-btn--secondary');
+    expect(retry.className).toContain('ds-btn--on-accent');
     fireEvent.click(retry);
     expect(onRetry).toHaveBeenCalledTimes(1);
   });

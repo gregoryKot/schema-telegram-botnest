@@ -1,9 +1,7 @@
-// Части «Что меня питает» (PracticesScreen, b20): строка действия со знаком Leaf (сущность «Что питает» из
-// ENTITY_LOOK) и тихой ссылкой «удалить» (красная ссылка в каждой строке кричала; подтверждение — вторым тапом,
-// тогда — тоном ошибки), оценка потребности за сегодня — полоской длины n/10 цветом данных потребности (вместо
-// цифры во вкладке без подписи).
+// Части «Что меня питает» (PracticesScreen): строка действия с «×» (удаление — вторым тапом) и оценка дня полоской.
 import type { CSSProperties } from 'react';
 import { SignArt } from '../art/SignArt';
+import { GlyphX } from '../exercises/ExGlyphs';
 import { inkVars } from '../history/needInk';
 import { glueSpaces } from '../../../../shared/src/utils/typo';
 
@@ -12,9 +10,11 @@ export function NourishRow({ text, pending, onDelete }: { text: string; pending:
     <div className="ds-card ds-card--row ds-card--tile sk-practice">
       <span className="pp-row-art" aria-hidden="true"><SignArt sign="leaf" size="row" /></span>
       <div className="sk-practice-text">{glueSpaces(text)}</div>
-      <button type="button" onClick={onDelete} className={'ds-link sk-practice-del' + (pending ? ' is-pending' : '')}>
-        {pending ? 'Точно удалить?' : 'удалить'}
-      </button>
+      {pending ? (
+        <button type="button" onClick={onDelete} className="ds-link ds-link--danger sk-practice-del">Точно удалить?</button>
+      ) : (
+        <button type="button" onClick={onDelete} className="ds-btn ds-btn--icon sk-del" aria-label="Удалить" title="Удалить"><GlyphX /></button>
+      )}
     </div>
   );
 }

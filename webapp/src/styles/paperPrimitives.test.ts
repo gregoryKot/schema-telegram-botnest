@@ -24,6 +24,7 @@ const decls = (rs: Rule[], sel: string) => rs.filter((r) => r.media === (sel.inc
 const HOVER = '@media (hover: hover) and (pointer: fine)';
 const cabinet = rules('cabinet.css');
 const dialogs = rules('dialogs.css');
+const buttons = rules('ds-buttons.css');
 const paperApp = read('paper-app.css');
 const paperRules = rules('paper-app.css');
 
@@ -140,9 +141,22 @@ describe('диалоги (dialogs.css)', () => {
     expect(decls(index, "[data-focus='quiet']:focus-visible")).toContain('outline: none');
   });
 
-  it('опасная кнопка неактивной выглядит как все неактивные: её цвет — только у активной', () => {
-    expect(decls(dialogs, '.ds-btn.sk-btn-danger:not(:disabled)')).toContain('var(--accent-red)');
-    expect(decls(dialogs, '.ds-btn.sk-btn-danger')).toBe('');
+  it('опасная и белая кнопки: заливка только у активной, неактивная — как все', () => {
+    for (const [mod, fill] of [['danger', '--accent-red'], ['on-accent', '--on-accent']]) {
+      expect(decls(buttons, `.ds-btn.ds-btn--${mod}:not(:disabled)`)).toContain(`background: var(${fill})`);
+      expect(decls(buttons, `.ds-btn.ds-btn--${mod}`)).toBe('');
+    }
+  });
+
+  it('фокус белой кнопки виден и на фиолетовом поле, и на плитке: кольцо двойное', () => {
+    const ring = decls(buttons, '.ds-btn.ds-btn--on-accent:focus-visible');
+    expect(ring).toMatch(/outline: 2px solid var\(--on-accent\)/);
+    expect(ring).toMatch(/box-shadow: 0 0 0 2px var\(--accent\)/);
+  });
+
+  it('своих копий опасной кнопки в стилях нет', () => {
+    const files = readdirSync(__dirname).filter((f) => f.endsWith('.css'));
+    expect(files.filter((f) => /(sk|st)-btn-danger/.test(read(f)))).toEqual([]);
   });
 });
 
@@ -210,11 +224,10 @@ describe('paper-app.css — стили заготовок', () => {
     expect(decls(paperRules, '.pa-sheet--compact .pa-sheet-sub')).toBe(strip);
   });
 
-  it('compact и лист разворота уже 1024 — полоса: Literata ≤24; колонка ≥1024 — своим контейнером', () => {
-    const compactTitle = decls(paperRules, '.pa-sheet--compact .pa-sheet-title');
-    expect(Number(compactTitle.match(/font-size: (\d+)px/)?.[1])).toBeLessThanOrEqual(24);
-    expect(decls(paperRules, '.pa-spread-side .pa-sheet-title')).toBe(compactTitle);
-    // на ≥1024 колонка разворота уходит из-под узких правил pa-sheet (знак сверху, Literata 32)
+  it('заголовок листа один — page (без ступеней compact и разворота), в окне — section; колонка ≥1024 — своим контейнером', () => {
+    expect(src).toMatch(/\.pa-sheet-title \{[^}]*font: var\(--type-page\);/);
+    expect(src).not.toMatch(/(--compact|pa-spread-side)[^{}]*\.pa-sheet-title/);
+    expect(src).toMatch(/\.pa-sheet--window \.pa-sheet-title[^{]*\{ font: var\(--type-section\); \}/);
     expect(src).toMatch(/\.pa-spread-side \.pa-sheet \{\s*container-name: pa-spread-sheet;/);
   });
 

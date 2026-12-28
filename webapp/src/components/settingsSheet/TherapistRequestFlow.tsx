@@ -57,7 +57,7 @@ export function TherapistRequestFlow() {
       ) : therapistReq?.status === 'approved' ? (
         <div className="st-text st-text--ok">{therapistRequestApprovedText(tr)}</div>
       ) : !showReqForm ? (
-        <button type="button" className="ds-btn st-become-go" onClick={() => setShowReqForm(true)}>
+        <button type="button" className="ds-btn ds-btn--lg st-become-go" onClick={() => setShowReqForm(true)}>
           Я психолог — подать заявку
         </button>
       ) : (

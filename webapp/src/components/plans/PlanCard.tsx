@@ -48,20 +48,20 @@ export function PlanCard({ plan, onUpdate }: { plan: PracticePlan; onUpdate: Dis
       <span className="pp-row-art">{needData && <NeedArt id={plan.needId} size="row" />}</span>
       <div className="sk-plan-body">
         <div className="sk-plan-meta">
-          <span className="sk-plan-need">{needData?.name ?? plan.needId}</span>
+          <span>{needData?.name ?? plan.needId}</span>
           <span aria-hidden="true">·</span>
           <span>{planDateLabel(plan.scheduledDate)}</span>
         </div>
         <div className="sk-plan-text">{glueSpaces(plan.practiceText)}</div>
         {isPending && (
           <div className="sk-plan-actions">
-            <button onClick={() => checkin(true)} className="ds-btn ds-btn--sm ds-btn--secondary">
+            <button onClick={() => checkin(true)} className="ds-btn ds-btn--secondary">
               Выполнено
             </button>
-            <button onClick={() => checkin(false)} className="ds-btn ds-btn--sm ds-btn--secondary">
+            <button onClick={() => checkin(false)} className="ds-btn ds-btn--secondary">
               Не вышло
             </button>
-            <button onClick={() => setAsking(true)} className="ds-link pa-quiet pa-quiet--pad">
+            <button onClick={() => setAsking(true)} className="ds-link ds-link--danger">
               Убрать
             </button>
           </div>

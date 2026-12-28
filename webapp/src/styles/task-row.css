@@ -9,21 +9,19 @@
 /* Сделано сегодня: знак бледнее, текст прежний — серая полупрозрачная строка читалась выключенной (аудит b20). */
 .cp-task--done > .pp-row-art { opacity: .5; }
 
-/* «Готово» у своего задания — круг 44 с галочкой: пустой круг = не сделано, залитый (ниже) = сделано. */
+/* «Готово» у своего задания — квадрат 22 радиус 4 (Книга: галочка «сделано») внутри цели 44. */
 .cp-task-done {
   position: relative; flex: none; display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box;
-  width: 44px; height: 44px; padding: 0; border-radius: 50%; cursor: pointer;
-  border: 1.5px solid var(--line-strong); background: var(--surface); color: var(--text-sub);
+  width: 44px; height: 44px; padding: 0; border: 0; border-radius: var(--r-8); background: none; cursor: pointer; color: transparent;
 }
-.cp-task-done svg { width: 16px; height: 16px; }
-/* Слово «Готово» — имя кнопки для чтения с экрана, глазу хватает круга с галочкой. */
+.cp-task-done svg { box-sizing: border-box; width: 22px; height: 22px; padding: 4px; border: 1.5px solid var(--line-contrast); border-radius: var(--r-4); }
 .cp-task-done-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-.cp-task-done:focus-visible { border-color: var(--accent); color: var(--accent); }
-@media (hover: hover) and (pointer: fine) { .cp-task-done:hover { border-color: var(--accent); color: var(--accent); } }
+.cp-task-done:focus-visible svg { border-color: var(--accent); color: var(--accent); }
+@media (hover: hover) and (pointer: fine) { .cp-task-done:hover svg { border-color: var(--accent); color: var(--accent); } }
 .cp-task-done:disabled { opacity: .55; cursor: default; }
 .cp-task-check {
   flex: none; display: inline-flex; align-items: center; justify-content: center;
-  width: 32px; height: 32px; margin: 0 8px; border-radius: 50%; background: var(--accent); color: var(--on-accent);
+  width: 22px; height: 22px; margin: 0 12px; border-radius: var(--r-4); background: var(--accent); color: var(--on-accent);
 }
 .cp-task-check svg { width: 14px; height: 14px; }
 
