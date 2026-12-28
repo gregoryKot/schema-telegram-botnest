@@ -77,12 +77,13 @@ export function CaseResultStep({ view, needId, impulseIds, saving, failed, onBac
         </dl>
         <Disclosure title="Подробнее об этой части" classes={MORE} chev={<GlyphChevron />} keepMounted>
           {view.desc && <p>{glue(view.desc)}</p>}
-          {view.need && <p>{glue(`Что нужно этой части: ${view.need}`)}</p>}
+          {view.need && <p>{glue(`Что здесь нужно: ${view.need}`)}</p>}
           <CaseSummaryAside rows={view.rows} signs={false} />
-          <CaseNeedBridge needId={needId} onOpenTracker={onOpenTracker} />
+          <CaseNeedBridge needId={needId} onOpenTracker={onOpenTracker} note="Разбор при этом сохранится." />
         </Disclosure>
         {failed && <CaseSaveError />}
         <div className="pt-end">
+          <p className="cq-res-note">{glue('Разбор сохранится, и эта часть появится на карте.')}</p>
           <button type="button" className="ds-btn ds-btn--lg pt-main" disabled={saving} onClick={() => { haptic.tap(); onShowMap(); }}>
             {saving ? 'Сохраняю…' : 'Показать на карте'}
           </button>

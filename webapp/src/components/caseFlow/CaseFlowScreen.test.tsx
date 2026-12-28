@@ -115,7 +115,7 @@ describe('CaseFlowScreen — четыре шага и итог', () => {
     expect(await screen.findByText('Мой путь · 2 из 5')).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Мне нужен человек' })).toBeTruthy();
     // под «Подробнее»: описание, что нужно части (через glue) и остальные ответы
-    expect(screen.getByText(/Что нужно этой части:/).textContent).toContain('с\u00a0тем');
+    expect(screen.getByText(/Что здесь нужно:/).textContent).toContain('с\u00a0тем');
     expect(screen.getByText('Страшно, тревожно')).toBeTruthy();
     expect(screen.getByText('свернуть разговор')).toBeTruthy();
     click('Сейчас тяжело — подышать');
@@ -123,6 +123,10 @@ describe('CaseFlowScreen — четыре шага и итог', () => {
     click('practice-breathing');
     expect(screen.queryByText('practice-breathing')).toBeNull();
 
+    // до тапа сказано, что он сделает
+    expect(document.querySelector('.pt-end > .cq-res-note')?.textContent?.replace(/\u00a0/g, ' ')).toBe(
+      'Разбор сохранится, и эта часть появится на карте.',
+    );
     click('Показать на карте');
     await vi.waitFor(() => expect(p.onOpenMap).toHaveBeenCalledTimes(1));
     expect(p.onSave).toHaveBeenCalledWith(
@@ -360,6 +364,7 @@ describe('CaseFlowScreen — «Чего не хватило?» и мост в т
     driveToNeed();
     click('Привязанность');
     click('Дальше');
+    expect(screen.getByText('Разбор при этом сохранится.')).toBeTruthy();
     click('Отметь в трекере: Привязанность');
     await vi.waitFor(() => expect(p.onOpenTracker).toHaveBeenCalledWith('attachment'));
     expect(p.onSave).toHaveBeenCalledTimes(1);
@@ -443,6 +448,22 @@ describe('CaseFlowScreen — кризис и «Тяжело прямо сейч�
 
   // docs/open/frontend-ux.md: флаг crisis получали все шаги, кроме итога —
   // после сохранения кризисной сцены карточки на «Записано» не было вовсе.
+  it('мост в трекер с кризисным текстом: сохраняет и остаётся на «Записано» с карточкой', async () => {
+    const p = renderFlow({ onOpenTracker: vi.fn() });
+    typeScene('хочу умереть');
+    click('Дальше');
+    click('Страшно, тревожно');
+    click('Дальше');
+    click('Свернуть разговор');
+    click('Дальше');
+    click('Привязанность');
+    click('Дальше');
+    click('Отметь в трекере: Привязанность');
+    await screen.findByText('Записано');
+    expect(p.onOpenTracker).not.toHaveBeenCalled();
+    expect(screen.getByText(CRISIS_HOTLINES[0].display)).toBeTruthy();
+  });
+
   it('кризисная сцена: карточка на итоге и на «Записано», на карту сами не уводим', async () => {
     const p = renderFlow();
     typeScene('хочу умереть');

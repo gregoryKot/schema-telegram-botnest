@@ -41,14 +41,14 @@ function CaseFlowSteps(props: CaseQuickProps) {
   const common = { crisis: f.crisis, onHardNow: f.handleHardNow, onBack: f.back };
   const collected = collectedRows(f.step, f.fields, f.bodyChips);
   const repeatOf = (modeId: string) => history ? modeRepeatCount(history, modeId, todayStr()) : 1;
-  // «Показать на карте» сохраняет и ведёт на карту; с кризисным текстом остаётся «Записано» с карточкой.
+  // Тап на итоге сохраняет и ведёт дальше; с кризисным текстом остаётся «Записано» с карточкой.
   const showOnMap = async (modeId: string) => {
     const repeat = repeatOf(modeId) >= 2;
     if (!(await f.save()) || f.crisis) return;
     api.trackEvent('case_map_opened', { repeat });
     props.onOpenMap();
   };
-  const saveToTracker = async (needId: string) => { if (await f.save()) props.onOpenTracker?.(needId); };
+  const saveToTracker = async (needId: string) => { if ((await f.save()) && !f.crisis) props.onOpenTracker?.(needId); };
   return (
     <CaseSupportProvider flow={f}>
       <CaseCollectedProvider rows={collected}>{renderStep()}</CaseCollectedProvider>
