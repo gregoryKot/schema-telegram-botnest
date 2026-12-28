@@ -1,33 +1,32 @@
 /* Карточка записи ленты «Записей» (sections/diary/EntryShell.tsx, b11): тихая плитка без боковых полос; тип
-   читается знаком колонкой слева и ярлыком тоном бумаги типа. Раскрытая карточка — с кольцом акцента. Узкая
+   читается знаком колонкой слева и ярлыком тоном бумаги типа. Раскрытую видно по содержимому, без кольца. Узкая
    карточка — знак в строке ярлыка, текст на всю ширину.
    Раскладка — по ширине самой карточки (обёртка .cd-entry-box — контейнер cd-entry), а не страницы: та же
    карточка стоит и вне ленты («Записи дневника» в «Моей карточке», PatternEntriesSection), где контейнера
    cd-page нет, и на 390 там была широкой раскладкой с колонкой знака (ревью g3 r2). */
 .cd-entry-box { container: cd-entry / inline-size; }
 .cd-entry {
-  display: grid; grid-template-columns: 44px minmax(0, 1fr); column-gap: 14px; row-gap: 6px; align-items: start;
-  min-height: 72px; box-sizing: border-box; padding: 16px 18px; border-radius: var(--r-20); background: var(--field-bg); text-align: left; cursor: pointer;
-  transition: background .12s ease, box-shadow .12s ease;
+  display: grid; grid-template-columns: 44px minmax(0, 1fr); column-gap: 16px; row-gap: 8px; align-items: start;
+  min-height: 72px; box-sizing: border-box; padding: 16px 20px; border-radius: var(--r-20); background: var(--field-bg); text-align: left; cursor: pointer;
+  transition: background .12s ease;
 }
 /* Подсветка — только у мыши: на телефоне после тапа (свернуть запись, закрыть лист поверх ленты) :hover
    залипал на карточке под пальцем, и она читалась выбранной. */
 @media (hover: hover) and (pointer: fine) { .cd-entry:not(.is-open):hover { background: var(--paper-sunk); } }
 .cd-entry:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-.cd-entry.is-open { box-shadow: 0 0 0 1px var(--accent); }
-.cd-sign { justify-content: flex-start; padding-top: 1px; }
-.cd-entry-body { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
-.cd-entry-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 26px; }
+.cd-sign { justify-content: flex-start; padding-top: 4px; }
+.cd-entry-body { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.cd-entry-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 26px; }
 /* Ярлык типа .cd-kind — общий .pp-tag (paper.css). */
-.cd-entry-time { font-size: 0.8125rem; color: var(--text-sub); white-space: nowrap; font-variant-numeric: tabular-nums; }
-.cd-entry-title { font-size: 1rem; font-weight: 650; line-height: 1.35; color: var(--text); overflow-wrap: anywhere; }
+.cd-entry-time { font: var(--type-caption); color: var(--text-muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.cd-entry-title { font: var(--type-row); color: var(--text); overflow-wrap: anywhere; }
 .cd-entry-text { font-size: 0.875rem; line-height: 1.55; color: var(--text-sub); overflow-wrap: anywhere; }
 .cd-entry-text:empty { display: none; }
-.cd-entry-meta { font-size: 0.8125rem; line-height: 1.45; color: var(--text-sub); margin-top: 4px; }
+.cd-entry-meta { font: var(--type-caption); color: var(--text-muted); margin-top: 4px; }
 .cd-entry-more-hint { font-weight: 600; color: var(--accent); white-space: nowrap; }
 
 @container cd-entry (max-width: 440px) {
-  .cd-entry { column-gap: 10px; padding: 14px; }
+  .cd-entry { column-gap: 12px; padding: 16px; }
   .cd-entry-body { display: contents; }
   .cd-entry-head { grid-column: 2; }
   .cd-entry-body > :not(.cd-entry-head) { grid-column: 1 / -1; }
@@ -36,24 +35,23 @@
 /* Благодарность: пункты списком, номер тише текста. */
 .cd-grat { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; font-size: 0.875rem; line-height: 1.55; color: var(--text); }
 .cd-grat li { overflow-wrap: anywhere; }
-.cd-grat-num { font-size: 0.6875rem; color: var(--text-sub); margin-right: 10px; font-variant-numeric: tabular-nums; }
+.cd-grat-num { font: var(--type-caption); color: var(--text-muted); margin-right: 12px; font-variant-numeric: tabular-nums; }
 .cd-grat-more { color: var(--text-sub); }
 
 /* Раскрытая запись: поля (на широкой странице в две колонки), голос Здорового Взрослого — вставкой мха на
    всю ширину (HealthyVoice, paper-app.css), действия одной строкой — «Поделиться» слева, «Удалить» справа. */
-.cd-entry-more { display: flex; flex-direction: column; gap: 16px; margin-top: 8px; padding-top: 14px; border-top: 1px solid var(--line-strong); cursor: default; }
+.cd-entry-more { display: flex; flex-direction: column; gap: 16px; margin-top: 8px; padding-top: 16px; border-top: 1px solid var(--line-strong); cursor: default; }
 .cd-fields { display: grid; gap: 12px 24px; }
 @container cd-entry (min-width: 560px) {
   .cd-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .cd-field--healthy { grid-column: 1 / -1; }
 }
-.cd-field-label { margin-bottom: 3px; font: 600 0.75rem/1.35 var(--sans); letter-spacing: .01em; color: var(--text-sub); }
-.cd-field-label.is-accent { color: var(--accent); }
+.cd-field-label { margin-bottom: 4px; font: var(--type-caption); color: var(--text-muted); }
 .cd-field-text { font-size: 0.875rem; line-height: 1.55; color: var(--text); overflow-wrap: anywhere; }
 /* Переходы к карточкам схем и режима записи (PatternLinks): тихие ссылки столбиком, зона ≥44. */
 .cd-entry-links { display: flex; flex-direction: column; align-items: flex-start; row-gap: 8px; }
 .ds-link.cd-entry-link { min-height: 44px; text-align: start; white-space: normal; font-size: 0.875rem; }
-.cd-entry-actions { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px 16px; }
+.cd-entry-actions { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px 16px; }
 .cd-entry-share { flex: 1 1 240px; min-width: 0; }
 .cd-entry-actions > .cd-del, .cd-entry-actions > .cd-del-row { margin-left: auto; }
 /* Подтверждение справа и при ошибке: строка с ошибкой (flex-basis 100%) растягивалась на всю ширину, и

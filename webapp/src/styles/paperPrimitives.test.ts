@@ -246,7 +246,7 @@ describe('paper-app.css — стили заготовок', () => {
   });
 
   it('слот знака у чипа — только с меткой (pa-chip--mark): у чипа без знака поля ровные', () => {
-    expect(decls(paperRules, '.ds-chip.pa-chip--mark')).toContain('padding-left: 6px');
+    expect(decls(paperRules, '.ds-chip.pa-chip--mark')).toContain('padding-left: 8px');
     expect(decls(paperRules, '.ds-chip.pa-chip')).toBe('');
   });
 

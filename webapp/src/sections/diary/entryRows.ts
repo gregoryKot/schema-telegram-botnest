@@ -1,8 +1,8 @@
 import type { SchemaDiaryEntry, ModeDiaryEntry, EmotionEntry } from '../../types';
 import { EMOTIONS, getSchemaById } from '../../schemaTherapyData';
 
-/** accent — подпись цветом (что было нужно); healthy — голос Здорового Взрослого вставкой мха (EntryFields). */
-export type FieldRow = [label: string, text: string | null | undefined, mark?: 'accent' | 'healthy'];
+/** healthy — голос Здорового Взрослого вставкой мха (EntryFields). */
+export type FieldRow = [label: string, text: string | null | undefined, mark?: 'healthy'];
 // Все поля формы записи — как в мини-аппе (SchemaCard/ModeCard), порядок тот же.
 export function schemaEntryRows(entry: SchemaDiaryEntry): FieldRow[] {
   const emotions = EMOTIONS.filter(e => entry.emotions.some((em: EmotionEntry) => em.id === e.id));
@@ -27,7 +27,7 @@ export function modeEntryRows(entry: ModeDiaryEntry): FieldRow[] {
     ['Чувства', entry.feelings],
     ['Тело', entry.bodyFeelings],
     ['Действия', entry.actions],
-    ['Что было нужно', entry.actualNeed, 'accent'],
+    ['Что было нужно', entry.actualNeed],
     ['Откуда знакомо', entry.childhoodMemories],
     ['Здоровый Взрослый', entry.healthyResponse, 'healthy'],
   ];
