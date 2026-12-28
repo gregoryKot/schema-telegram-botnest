@@ -65,6 +65,23 @@ describe('buildMapFocus', () => {
     expect(supporter('Я хочу умереть')).toBeNull();
   });
 
+  it('счёт ответов — серверный, без кризисных из загруженных', () => {
+    const words = map([], { warmWords: ['Я хочу умереть', 'Дышу'] });
+    expect(buildMapFocus(words, [], 45).supporter?.count).toBe(44);
+    expect(buildMapFocus(words, [], 0).supporter?.count).toBe(1);
+  });
+
+  it('потребность для ответа — из самой свежей записи вышедшей части', () => {
+    const f = buildMapFocus(map([SOOTHER]), [
+      need('lonely_child', 'автономия'),
+      need(SOOTHER, 'своими словами'),
+      need(SOOTHER, 'Спонтанность'),
+      need(SOOTHER, 'привязанность'),
+    ]);
+    expect(f.needId).toBe('play');
+    expect(buildMapFocus(map([SOOTHER]), []).needId).toBeNull();
+  });
+
   it('разборы только со здоровыми частями — вперёд никто, но записи есть', () => {
     const f = buildMapFocus(map(['happy_child']), []);
     expect(f.forward).toBeNull();

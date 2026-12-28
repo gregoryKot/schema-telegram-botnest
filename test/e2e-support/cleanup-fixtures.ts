@@ -37,6 +37,7 @@ const USER_ID_TABLES = [
   'practiceSession',
   'userBeliefCheck',
   'userPhraseCheck',
+  'userSelfAnswer',
   'userLetter',
   'userSafePlace',
   'therapistPathTemplate',

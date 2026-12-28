@@ -10,6 +10,10 @@ export const EMPTY_SELF_MAP_METRICS: SelfMapMetrics = {
   ysq_test: 0,
   map: 0,
   reply: 0,
+  reply_shown: 0,
+  reply_ready: 0,
+  reply_own: 0,
+  reply_skip: 0,
   new_case: 0,
   critic: 0,
   critic_diary: 0,
@@ -29,6 +33,7 @@ export function formatSelfMapMetrics(m: SelfMapMetrics): string {
   lines.push(
     `В карточку режима ${m.mode} · в схему ${m.schema} · в «Мои паттерны» ${m.patterns} · в тест ${m.ysq_test} · из «Моих паттернов» на карту ${m.map}`,
     `С карты: «Ответить этой части» ${m.reply} · разобрать момент ${m.new_case}`,
+    `Ответ себе: открыли ${m.reply_shown} · сказали готовой фразой ${m.reply_ready} · своими словами ${m.reply_own} · пропустили ${m.reply_skip}`,
     `Экран про Карающего Критика открыли с карты ${m.critic} · после дневника ${m.critic_diary}`,
     `На нём: позвали человека ${m.critic_person} · подышали ${m.critic_breathe} · «Мне очень плохо» ${m.critic_help}`,
   );

@@ -1,38 +1,50 @@
 // @vitest-environment jsdom
-// Карточка «Мои тёплые слова» в профиле: пусто — карточки нет (не выдуманная
-// фраза), с данными — самая свежая фраза и счётчик, тап открывает полный список.
+// Плитка «Тёплых слов»: убранный ответ уходит и с неё; кризисная фраза не показывается как поддержка.
 import { describe, it, expect, vi, afterEach } from 'vitest';
-import { render, screen, fireEvent, cleanup } from '@testing-library/react';
+import { render, screen, cleanup, fireEvent, act } from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
 import { WarmWordsCard } from './WarmWordsCard';
-import type { WarmWordsItem } from '../../../../shared/src/warmWords/collectWarmWords';
+import { useAboutMe } from '../../../../shared/src/portrait/useAboutMe';
+import { api } from '../../api';
 
-vi.mock('../../components/exercises/WarmWordsEx', () => ({
-  WarmWordsEx: (p: { onBack: () => void }) => <div data-testid="warm-list"><button onClick={p.onBack}>назад</button></div>,
-}));
-
+vi.mock('../../api', () => {
+  const empty = () => vi.fn().mockResolvedValue([]);
+  return {
+    api: {
+      getProfile: vi.fn().mockReturnValue(new Promise(() => {})), getYsqHistory: empty(), getSchemaDiary: empty(),
+      getModeDiary: empty(), getModeNotes: empty(), getPhraseChecks: empty(),
+      getSelfAnswers: vi.fn().mockResolvedValue([
+        { id: 3, modeId: 'detached_protector', text: 'Я не хочу жить', createdAt: '2026-01-22T00:00:00.000Z' },
+        { id: 2, modeId: 'detached_protector', text: 'Это можно чувствовать', createdAt: '2026-01-21T00:00:00.000Z' },
+        { id: 1, modeId: 'detached_protector', text: 'Спешить некуда', createdAt: '2026-01-20T00:00:00.000Z' },
+      ]),
+      deleteSelfAnswer: vi.fn().mockResolvedValue({}),
+      trackEvent: vi.fn(),
+    },
+    reportClientError: vi.fn(),
+  };
+});
 afterEach(cleanup);
 
-const item = (text: string): WarmWordsItem => ({ text, modeId: 'healthy_adult', at: '2026-08-10T00:00:00.000Z' } as unknown as WarmWordsItem);
+function Tile() {
+  const about = useAboutMe(api);
+  return <WarmWordsCard items={about.warmWordsItems} onRemoved={about.dropSelfAnswer} />;
+}
 
 describe('WarmWordsCard', () => {
-  it('пусто — ничего не рисует', () => {
-    const { container } = render(<WarmWordsCard items={[]} />);
-    expect(container.firstChild).toBeNull();
-  });
-
-  it('показывает первую (самую свежую) фразу и склонённый счётчик', () => {
-    render(<WarmWordsCard items={[item('Ты справляешься'), item('Старое'), item('Ещё')]} />);
-    expect(screen.getByText('«Ты справляешься»')).toBeTruthy();
-    expect(screen.getByText('3 фразы')).toBeTruthy();
-    expect(screen.queryByText('«Старое»')).toBeNull();
-  });
-
-  it('тап открывает полный список, «назад» закрывает', async () => {
-    render(<WarmWordsCard items={[item('Одно')]} />);
-    expect(screen.getByText('1 фраза')).toBeTruthy();
-    fireEvent.click(screen.getByLabelText('Мои тёплые слова'));
-    expect(await screen.findByTestId('warm-list')).toBeTruthy();
-    fireEvent.click(screen.getByText('назад'));
-    expect(screen.queryByTestId('warm-list')).toBeNull();
+  it('кризисной фразы нет ни на плитке, ни в списке; убрал → нет на плитке, число меньше', async () => {
+    render(<MemoryRouter><Tile /></MemoryRouter>);
+    await act(async () => {});
+    expect(screen.getByText('«Это можно чувствовать»')).toBeTruthy();
+    expect(screen.getByText('2 фразы')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: /Мои тёплые слова/ }));
+    await screen.findByText('Спешить некуда');
+    expect(screen.queryByText(/не хочу жить/)).toBeNull();
+    fireEvent.click(screen.getAllByRole('button', { name: 'Убрать эту фразу' })[0]);
+    await act(async () => { fireEvent.click(await screen.findByRole('button', { name: 'Убрать' })); });
+    fireEvent.keyDown(document, { key: 'Escape' });
+    expect(await screen.findByText('1 фраза')).toBeTruthy();
+    expect(screen.queryByText(/Это можно чувствовать/)).toBeNull();
+    expect(screen.getByText('«Спешить некуда»')).toBeTruthy();
   });
 });

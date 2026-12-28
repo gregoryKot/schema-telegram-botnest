@@ -16,6 +16,7 @@ export const USER_OWNED_TABLES = [
   'UserModeNote',
   'UserBeliefCheck',
   'UserPhraseCheck',
+  'UserSelfAnswer',
   'UserLetter',
   'UserSafePlace',
   'UserFlashcard',

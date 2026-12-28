@@ -21,6 +21,7 @@ function makePrisma() {
     'userModeNote',
     'userBeliefCheck',
     'userPhraseCheck',
+    'userSelfAnswer',
     'userLetter',
     'userSafePlace',
     'therapistPathTemplate',

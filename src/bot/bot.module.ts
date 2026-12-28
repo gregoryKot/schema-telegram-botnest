@@ -10,6 +10,7 @@ import { PairsService } from './pairs.service';
 import { PracticesService } from './practices.service';
 import { ExercisesService } from './exercises.service';
 import { PhraseCheckService } from './phrase-check.service';
+import { SelfAnswerService } from './self-answer.service';
 import { NotesService } from './notes.service';
 import { NotesRemovalService } from './notes-removal.service';
 import { HealthyAdultService } from './healthy-adult.service';
@@ -29,6 +30,7 @@ const EXPORTED_PROVIDERS = [
   PracticesService,
   ExercisesService,
   PhraseCheckService,
+  SelfAnswerService,
   NotesService,
   NotesRemovalService,
   HealthyAdultService,

@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { api } from '../../api';
 import { ExScreen } from './ExScreen';
 import { WarmWordNote } from './WarmWordNote';
@@ -29,10 +30,14 @@ const SKELETON_HEIGHTS = [132, 104, 156];
 // чтение: кризисная детекция была на этапе записи (правило №7 CLAUDE.md).
 // Вид: герой — лист соломы со знаком ChildCare (ENTITY_LOOK.warm_words), слова — записками тёплой бумаги
 // (WarmWordNote); пусто — знак ChildCare, откуда появятся слова, и ссылка в карточку режима; сбой — PaperAlert.
-export function WarmWordsEx({ onBack, onOpenModeCard }: { onBack: () => void; onOpenModeCard?: () => void }) {
+export function WarmWordsEx({ onBack, onOpenModeCard, onRemoved }: {
+  onBack: () => void; onOpenModeCard?: () => void; onRemoved?: (answerId: number) => void;
+}) {
   const text = buildWarmWordsTexts(useTr());
   const goBack = useHistorySheet(onBack);
-  const { items, failed } = useWarmWords(api);
+  const { items: loaded, failed } = useWarmWords(api);
+  const [removed, setRemoved] = useState<string[]>([]);
+  const items = loaded && loaded.filter((i) => !removed.includes(i.key));
 
   return (
     <FocusTrap label="Тёплые слова"><ExScreen
@@ -63,7 +68,7 @@ export function WarmWordsEx({ onBack, onOpenModeCard }: { onBack: () => void; on
               {items.length} {pluralEntries(items.length)}
             </div>
             <div className="ex2-notes">
-              {items.map((item, i) => <WarmWordNote key={item.key} item={item} index={i} />)}
+              {items.map((item, i) => <WarmWordNote key={item.key} item={item} index={i} onRemoved={(id) => { setRemoved((r) => [...r, item.key]); onRemoved?.(id); }} />)}
             </div>
           </>
         )}

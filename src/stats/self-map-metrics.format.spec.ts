@@ -14,6 +14,10 @@ describe('formatSelfMapMetrics', () => {
     const t = formatSelfMapMetrics({
       ...EMPTY_SELF_MAP_METRICS,
       reply: 7,
+      reply_shown: 9,
+      reply_ready: 5,
+      reply_own: 2,
+      reply_skip: 1,
       new_case: 6,
       critic: 5,
       critic_diary: 4,
@@ -22,6 +26,9 @@ describe('formatSelfMapMetrics', () => {
       critic_help: 1,
     });
     expect(t).toContain('«Ответить этой части» 7 · разобрать момент 6');
+    expect(t).toContain(
+      'открыли 9 · сказали готовой фразой 5 · своими словами 2 · пропустили 1',
+    );
     expect(t).toContain('с карты 5 · после дневника 4');
     expect(t).toContain(
       'позвали человека 3 · подышали 2 · «Мне очень плохо» 1',
