@@ -37,6 +37,26 @@ describe('style-book-doc.mjs', () => {
     expect(real(DOC)).toContain('нижний таб-бар h52');
   });
 
+  it('у исключения есть категория и живой адрес; без адреса — только «готовится»', () => {
+    type Exception = {
+      code: string;
+      category?: string;
+      places?: { file: string; selector: string }[];
+    };
+    const { exceptions } = JSON.parse(real(BOOK)) as {
+      exceptions: Exception[];
+    };
+    expect(exceptions.filter((e) => !e.category)).toEqual([]);
+    expect(exceptions.filter((e) => !e.places).map((e) => e.code)).toEqual([
+      'E8',
+      'E14',
+    ]);
+    const dead = exceptions
+      .flatMap((e) => e.places ?? [])
+      .filter((p) => !real(p.file).includes(p.selector));
+    expect(dead).toEqual([]);
+  });
+
   it('STYLE.md поправлен руками — красный', () => {
     const res = check({ [DOC]: files[DOC] + 'своя строка\n' });
     expect(res.status).toBe(1);

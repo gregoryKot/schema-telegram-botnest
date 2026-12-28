@@ -5,7 +5,7 @@
     { "name": "row", "token": "--type-row", "use": "строка списка, имя в плитке" },
     { "name": "text", "token": "--type-text", "use": "абзац, поле ввода" },
     { "name": "caption", "token": "--type-caption", "use": "подпись, подсказка, надпись над заголовком" },
-    { "name": "action", "token": "--type-action", "use": "кнопка, ссылка-действие, вкладка, чип, метка группы в меню" },
+    { "name": "action", "token": "--type-action", "use": "кнопка, ссылка-действие, вкладка, чип, метка группы в меню (цветом --text-muted)" },
     { "name": "mini", "token": "--type-mini", "use": "только нижнее меню, бейдж, счётчик, буква в аватаре", "exception": "E1" },
     { "name": "action-lg", "token": "--type-action-lg", "use": "только большая кнопка", "exception": "E11" },
     { "name": "num", "token": "--type-num", "use": "крупное число", "exception": "E2" },
@@ -29,7 +29,7 @@
     { "tokens": ["--on-accent"], "use": "текст на акценте", "status": "ready" },
     { "tokens": ["--text"], "use": "текст, тёмная пилюля", "status": "ready" },
     { "tokens": ["--text-sub"], "use": "пояснение", "status": "ready" },
-    { "tokens": ["--text-muted"], "use": "подпись, текст неактивной кнопки", "status": "ready" },
+    { "tokens": ["--text-muted"], "use": "подпись, текст неактивной кнопки, метка группы в меню", "status": "ready" },
     { "tokens": ["--text-ghost"], "use": "только подсказка в поле и неактивный знак", "status": "ready" },
     { "tokens": ["--line"], "use": "разделитель", "status": "ready" },
     { "tokens": ["--line-strong"], "use": "кольцо, граница поля выбора", "status": "ready" },
@@ -45,7 +45,7 @@
     { "tokens": ["--scrim"], "use": "подложка под окном и листом", "status": "ready" },
     { "tokens": ["--surface-2", "--surface-3"], "use": "подложка знаковой кнопки, аватара, силуэта; не заливка плитки", "status": "ready" }
   ],
-  "guideColors": { "status": "готовится", "note": "Решаются отдельно; после слияния той работы страница Книги читает ту же таблицу из кода; чисел здесь нет." },
+  "guideColors": { "status": "готовится", "note": "Имена --h, .tone-*, --c-* — цвета «Справочника», в новые экраны не берутся (--c-* вне него — долг; оттенок сущности через --h задаёт shared/src/theme). Решаются отдельно; после слияния той работы страница Книги читает ту же таблицу из кода; чисел здесь нет." },
   "retiredColors": [
     { "from": "--bg-elev, --bg-rail, --panel", "to": "--surface или --bg" },
     { "from": "--paper-tint, --panel-2 как заливка плитки", "to": "--field-bg" },
@@ -68,8 +68,8 @@
     { "token": "--r-8", "use": "пункт меню, силуэт строки текста" },
     { "token": "--r-16", "use": "меню, окно, поле, всё вложенное в карточку или окно" },
     { "token": "--r-20", "use": "строка списка прямо на странице" },
-    { "token": "--r-24", "use": "карточка и плитка" },
-    { "token": "--r-28", "use": "фиолетовое поле, крупный блок" },
+    { "token": "--r-24", "use": "карточка, плитка, фиолетовое поле и лист «На сессии»/«Сегодня»" },
+    { "token": "--r-28", "use": "крупный блок; не карточка и не фиолетовое поле" },
     { "token": "--r-pill", "use": "кнопка, вкладка, чип, пункт навигации; круг пишется 50%" }
   ],
   "radiiNote": "Замены: 1–3 и 5 → 4; 6, 7, 9–11 → 8; 12, 14, 15 → 16 (кнопки и чипы — pill). Фигуры рисунков — исключение.",
@@ -78,7 +78,7 @@
     { "token": "--shadow-nav", "use": "нижнее меню" },
     { "token": "--shadow-float", "use": "меню и всплывающее" }
   ],
-  "rings": "Кольца — не тени: фокус outline 2px акцентом с отступом 4px (внутрь у вкладок и бокового меню), фокус поля — кромка и 1px акцента, выбор — внутренняя обводка 2px. Волосяной рамки вокруг плитки нет.",
+  "rings": "Кольца — не тени: фокус outline 2px акцентом с отступом 4px (внутрь у вкладок и бокового меню), фокус поля — кромка и 1px акцента, выбор — внутренняя обводка 2px, вырез точки-метки — `0 0 0 2px var(--bg)`. Волосяной рамки вокруг плитки нет.",
   "widths": [
     { "token": "--tk-max", "use": "любой раздел внутри оболочки (кабинет на широком экране до 1760)" },
     { "token": "--page-max", "use": "страницы вне оболочки, развороты" },
@@ -114,7 +114,7 @@
       "Большая сцена пустого раздела — шириной 248; своих размеров не заводить. Плашка под знаком — круг 40 или квадрат r16, её цвет готовится."
     ]
   },
-  "states": "Д — действие (обычный, наведение, нажатие, фокус, выключен, загрузка, тьма); В — ввод (плюс ошибка, без загрузки); К — контейнер (обычный, тьма; нажимаемый — ещё наведение, нажатие, фокус). Наведение только при мыши, цель нажатия ≥44.",
+  "states": "Д — действие (обычный, наведение, нажатие, фокус, выключен, загрузка, тьма); В — ввод (плюс ошибка, без загрузки); К — контейнер (обычный, тьма; нажимаемый — ещё наведение, нажатие, фокус). Нажатие: кнопка scale(.97), на тач opacity .7, строка — 6% --text внутрь. Фокус — кольцо из раздела 5 (поле — кромка и 1px акцента). Выключено, без прозрачности: кнопка --btn-off-bg, поле и чип --field-bg, текст --text-muted. Загрузка кнопки: aria-busy, вид выключенной, «Сохраняю…». Наведение только при мыши, цель нажатия ≥44.",
   "elements": [
     { "id": "btn-primary", "name": "Главная кнопка", "as": ".ds-btn", "status": "есть", "use": "одно главное действие экрана; высота 44", "good": "одна «Сохранить»", "bad": "две залитые рядом", "states": "Д" },
     { "id": "btn-secondary", "name": "Вторая сиреневая", "as": ".ds-btn--secondary", "status": "есть", "use": "действие рядом с главным", "good": "мягкая заливка", "bad": "обводка", "states": "Д" },
@@ -126,7 +126,7 @@
     { "id": "btn-icon", "name": "Знаковая кнопка", "as": ".ds-btn--icon", "status": "есть", "use": "«⋯», закрыть; круг 40, нажатие 44", "good": "с подписью для чтения с экрана", "bad": "без aria-label", "states": "Д" },
     { "id": "link", "name": "Ссылка-действие", "as": ".ds-link", "status": "есть", "use": "действие без веса", "good": "«Изменить»", "bad": "«назад» своим классом", "states": "Д" },
     { "id": "field", "name": "Поле ввода", "as": ".ds-input, .ds-textarea, LimitedInput, DateField, select", "status": "есть", "use": "ввод; один вид, радиус 16", "good": "заливка r16", "bad": "поле с нижней линией", "states": "В" },
-    { "id": "checkbox", "name": "Галочка (настройка)", "as": ".ds-switch", "status": "есть", "use": "вкл и выкл; один квадрат на всех экранах", "good": "нажимается вся строка", "bad": "капсула или круг", "states": "В" },
+    { "id": "checkbox", "name": "Галочка (настройка)", "as": ".ds-switch", "status": "есть", "use": "вкл и выкл; один квадрат 22px, радиус 4, на всех экранах", "good": "нажимается вся строка", "bad": "капсула или круг", "states": "В" },
     { "id": "consent", "name": "Галочка согласия", "as": ".ds-check", "status": "завести", "use": "согласие в форме, тот же квадрат", "good": "строка с галочкой", "bad": "голый input", "states": "В" },
     { "id": "tabs", "name": "Вкладки", "as": "LineTabs scroll и fill", "status": "есть", "use": "разделы экрана; fill — ещё смена роли", "good": "черта под вкладкой", "bad": "пилюли, .ds-tabs", "states": "Д" },
     { "id": "subtabs", "name": "Подвкладки", "as": "LineTabs quiet", "status": "есть", "use": "вид внутри раздела", "good": "тихий текст", "bad": "второй ряд пилюль", "states": "Д" },
@@ -159,9 +159,10 @@
   "classes": [
     { "name": ".ds-card--nav", "fate": "остаётся", "why": "строка-переход" },
     { "name": ".ds-card--hover", "fate": "остаётся", "why": "наведение нажимаемой плитки" },
-    { "name": ".ds-spark", "fate": "остаётся", "why": "график в строке" },
     { "name": ".ds-dot", "fate": "остаётся", "why": "легенда графика" },
     { "name": ".ds-kbd", "fate": "остаётся", "why": "клавиша ⌘K" },
+    { "name": ".ds-spark", "fate": "убывает", "why": "нет потребителя в экранах" },
+    { "name": ".ds-switch--sm", "fate": "убывает", "why": "галочка одна" },
     { "name": ".ds-btn--sm", "fate": "убывает", "why": "размеров кнопки два: 44 и 52" },
     { "name": ".ds-btn--accent", "fate": "убывает", "why": "дубль .ds-btn" },
     { "name": ".ds-btn--primary", "fate": "убывает", "why": "нет CSS" },
@@ -184,19 +185,19 @@
     "Фаз больше, чем помещается подписей: на любой ширине без подписей и строка «название · фаза 2 из 20»."
   ],
   "exceptions": [
-    { "code": "E1", "what": "--type-mini: нижнее меню, бейдж, счётчик, буква в аватаре", "why": "0.875rem не помещается на 390" },
-    { "code": "E2", "what": "--type-num и --type-num-big: крупное число", "why": "рисунок из цифр" },
-    { "code": "E3", "what": "кегль под длину слова и крупный заголовок посадочной", "why": "зависит от ширины" },
-    { "code": "E4", "what": "холст: карта режимов, схема случая", "why": "посчитанная геометрия" },
-    { "code": "E5", "what": "печать (pt) и картинки «Поделиться»", "why": "своя среда" },
-    { "code": "E6", "what": "абзац статьи 1.0625rem", "why": "длинное чтение", "file": "webapp/src/styles/article-body.css", "selector": ".article-content p" },
-    { "code": "E7", "what": "радиусы фигур рисунков", "why": "не блок интерфейса" },
-    { "code": "E8", "what": "цвета «Справочника»: готовится", "why": "решаются отдельно" },
-    { "code": "E9", "what": "цвета чужих брендов на кнопках входа", "why": "бренд площадки", "file": "scripts/check-color-drift.mjs", "selector": "ALLOW_BRAND_COLORS" },
-    { "code": "E10", "what": "кегль и отступы через calc() на «Сегодня» в один экран", "why": "зависит от высоты телефона", "file": "webapp/src/styles/client-today.css", "selector": "--fit-size, --fit-room" },
-    { "code": "E11", "what": "--type-action-lg: большая кнопка", "why": "в высоте 52 нужен кегль крупнее action" },
-    { "code": "E12", "what": "--type-greeting: приветствие «Сегодня»", "why": "крупное приветствие есть в одобренном макете" },
-    { "code": "E13", "what": "розовая подложка --sos-*, только «Мне плохо»", "why": "помощь должна быть заметна" },
-    { "code": "E14", "what": "PDF-бланки и их шрифты: готовится", "why": "ведутся отдельно" }
+    { "code": "E1", "category": "кегль", "what": "--type-mini: нижнее меню, бейдж, счётчик, буква в аватаре", "why": "0.875rem не помещается на 390", "places": [{ "file": "shared/src/theme/type.css", "selector": "--type-mini" }] },
+    { "code": "E2", "category": "кегль", "what": "--type-num и --type-num-big: крупное число", "why": "рисунок из цифр", "places": [{ "file": "shared/src/theme/type.css", "selector": "--type-num" }, { "file": "shared/src/theme/type.css", "selector": "--type-num-big" }] },
+    { "code": "E3", "category": "кегль", "what": "кегль под длину слова и крупный заголовок посадочной", "why": "зависит от ширины", "places": [{ "file": "webapp/src/styles/client-schemas.css", "selector": ".cs-hero--long .pa-sheet-title" }, { "file": "webapp/src/styles/product-landing.css", "selector": ".pl2-h1" }] },
+    { "code": "E4", "category": "геометрия", "what": "холст: карта режимов, схема случая", "why": "посчитанная геометрия", "places": [{ "file": "webapp/src/styles/sheet-modemap.css", "selector": ".mm2-canvas" }, { "file": "shared/src/therapy/conceptGraph/diagram/DiagramShape.tsx", "selector": "DiagramShape" }] },
+    { "code": "E5", "category": "своя среда", "what": "печать (pt) и картинки «Поделиться»", "why": "своя среда", "places": [{ "file": "webapp/src/styles/path-print.css", "selector": ".prt-sheet" }, { "file": "shared/src/share/kit/ink.ts", "selector": "INK" }] },
+    { "code": "E6", "category": "кегль", "what": "абзац статьи 1.0625rem", "why": "длинное чтение", "places": [{ "file": "webapp/src/styles/article-body.css", "selector": ".article-content p" }] },
+    { "code": "E7", "category": "радиус", "what": "радиусы фигур рисунков", "why": "не блок интерфейса", "places": [{ "file": "webapp/src/styles/modemap-paper.css", "selector": ".mm2-n--origin > .mm2-n-face" }] },
+    { "code": "E8", "category": "цвет", "what": "цвета «Справочника»: готовится", "why": "решаются отдельно", "later": "адрес появится с гейтом" },
+    { "code": "E9", "category": "цвет", "what": "цвета чужих брендов на кнопках входа", "why": "бренд площадки", "places": [{ "file": "scripts/check-color-drift.mjs", "selector": "ALLOW_BRAND_COLORS" }] },
+    { "code": "E10", "category": "кегль и отступы", "what": "кегль и отступы через calc() на «Сегодня» в один экран", "why": "зависит от высоты телефона", "places": [{ "file": "webapp/src/styles/client-today.css", "selector": "--fit-size" }, { "file": "webapp/src/styles/client-today.css", "selector": "--fit-room" }] },
+    { "code": "E11", "category": "кегль", "what": "--type-action-lg: большая кнопка", "why": "в высоте 52 нужен кегль крупнее action", "places": [{ "file": "shared/src/theme/type.css", "selector": "--type-action-lg" }] },
+    { "code": "E12", "category": "кегль", "what": "--type-greeting: приветствие «Сегодня»", "why": "крупное приветствие есть в одобренном макете", "places": [{ "file": "shared/src/theme/type.css", "selector": "--type-greeting" }] },
+    { "code": "E13", "category": "цвет", "what": "розовая подложка --sos-*, только «Мне плохо»", "why": "помощь должна быть заметна", "places": [{ "file": "webapp/src/index.css", "selector": "--sos-bg" }, { "file": "webapp/src/index.css", "selector": ".topbar-sos" }] },
+    { "code": "E14", "category": "своя среда", "what": "PDF-бланки и их шрифты: готовится", "why": "ведутся отдельно", "later": "адрес появится с гейтом" }
   ]
 }
