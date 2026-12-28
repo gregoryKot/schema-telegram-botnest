@@ -24,7 +24,7 @@ const code = (s) => `\`${s}\``;
 /** Латиница — кодом, русское описание — как есть. */
 const asText = (s) => (/^[\x20-\x7e]+$/.test(s) ? code(s) : s);
 
-function font(value) {
+export function font(value) {
   const m = value?.match(
     /^(\d+) ([\d.]+rem)\/[\d.]+ var\(--font-(serif|sans)\)$/,
   );

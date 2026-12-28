@@ -6,15 +6,11 @@ import { PhotoSection } from './admin/PhotoSection';
 import { HealthyAdultSection } from './admin/HealthyAdultSection';
 import { AnalyticsSection } from './admin/analytics/AnalyticsSection';
 import { btn } from './admin/shared';
+import { StyleBookTab } from './admin/styleBook/StyleBookTab';
+import { TABS, type Tab } from './admin/tabs';
 
 // L7 (аудит 2026-08): ключ админа в sessionStorage, не localStorage — XSS не
 // утащит его из закрытой вкладки и он не переживает браузер (вводится раз в сессию).
-
-type Tab = 'analytics' | 'booking' | 'articles' | 'photo' | 'healthyAdult';
-const TABS: { id: Tab; label: string }[] = [
-  { id: 'analytics', label: 'Аналитика' }, { id: 'booking', label: 'Запись' }, { id: 'articles', label: 'Статьи' },
-  { id: 'photo', label: 'Фото' }, { id: 'healthyAdult', label: 'Канал ЗВ' },
-];
 
 /** Single admin panel for the whole site — one key, tabbed sections. */
 export function AdminPage() {
@@ -55,7 +51,7 @@ export function AdminPage() {
   );
 
   return (
-    <div className="ym-hide-content" style={{ maxWidth: 760, margin: '40px auto', padding: '0 20px 80px', fontFamily: 'var(--sans)' }}>
+    <div className="ym-hide-content" style={{ width: '100%', boxSizing: 'border-box', maxWidth: 760, margin: '40px auto', padding: '0 20px 80px', fontFamily: 'var(--sans)' }}>
       <h1 style={{ fontFamily: 'var(--serif)', fontSize: '1.875rem', fontWeight: 400, color: 'var(--text)', marginBottom: 20 }}>Админка</h1>
 
       <div style={{ display: 'flex', gap: 6, marginBottom: 24, flexWrap: 'wrap' }}>
@@ -70,6 +66,7 @@ export function AdminPage() {
       {tab === 'articles' && <ArticlesSection adminKey={key} />}
       {tab === 'photo' && <PhotoSection adminKey={key} />}
       {tab === 'healthyAdult' && <HealthyAdultSection adminKey={key} />}
+      {tab === 'style' && <StyleBookTab />}
     </div>
   );
 }

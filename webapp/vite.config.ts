@@ -2,15 +2,15 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import { requireBotUsernamePlugin } from '../shared/src/build/requireBotUsername.ts';
+import { styleBookValuesPlugin } from '../scripts/style-book-vite.mjs';
 
 export default defineConfig({
-  plugins: [react(), requireBotUsernamePlugin()],
+  plugins: [react(), requireBotUsernamePlugin(), styleBookValuesPlugin()],
   // shared/ импортирует react: без dedupe он резолвится в КОРНЕВОЙ
   // node_modules → два инстанса React (hooks dispatcher = null).
   resolve: { dedupe: ['react', 'react-dom'] },
   server: {
-    // dev-сервер должен читать ../shared (реэкспорты выходят за root)
-    fs: { allow: ['..'] },
+    fs: { allow: ['..'] }, // dev-сервер читает ../shared (реэкспорты выходят за root)
     port: 5174,
     proxy: {
       '/api': { target: 'http://localhost:3000', changeOrigin: true },
