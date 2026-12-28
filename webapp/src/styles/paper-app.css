@@ -195,7 +195,10 @@
   --strokes-edge: var(--accent-soft); justify-content: center; width: 128px; height: 128px; margin-left: 4px; padding: 0;
   background: var(--accent-soft); border-radius: var(--r-24);
 }
-.pa-outcome.light-lock .pa-outcome-title { font-weight: 600; font-size: 1.75rem; }
+.pa-outcome.light-lock .pa-outcome-title { font: var(--type-page); letter-spacing: -0.02em; }
+.pa-outcome.light-lock .pa-outcome-lead { font: var(--type-text); }
+/* Стрелка — только у перехода на другой экран; «Повторить» остаётся без неё. */
+.pa-outcome.light-lock button.pa-outcome-action::after { content: none; }
 .pa-outcome.light-lock .ds-btn.pa-outcome-action {
   justify-content: center; gap: 8px; padding: 0 20px; border: 0; border-radius: var(--r-pill);
   background: var(--accent); color: var(--on-accent);

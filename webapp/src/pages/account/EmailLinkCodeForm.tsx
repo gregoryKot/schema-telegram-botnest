@@ -41,7 +41,7 @@ export function EmailLinkCodeForm({ accessToken, onLinked, onError, error = null
     <form onSubmit={confirm} className="aa-email-code">
       <TicketCodeField label="Код из письма" value={code} onChange={setCode} matches disabled={busy} />
       {error && <FieldError className="aa-email-code-err">{error}</FieldError>}
-      <button type="submit" disabled={busy || code.length !== USER_CODE_LENGTH} className="ds-btn ds-btn--sm ds-btn--secondary" aria-busy={busy || undefined}>
+      <button type="submit" disabled={busy || code.length !== USER_CODE_LENGTH} className="ds-btn ds-btn--secondary" aria-busy={busy || undefined}>
         {busy ? '…' : 'Привязать'}
       </button>
     </form>

@@ -106,7 +106,7 @@ export function EmailLinkRow({
               onChange={(e) => setValue(e.target.value)}
               className="ds-input"
             />
-            <button type="submit" disabled={sending} className="ds-btn ds-btn--sm ds-btn--secondary" aria-busy={sending || undefined}>
+            <button type="submit" disabled={sending} className="ds-btn ds-btn--secondary" aria-busy={sending || undefined}>
               {sending ? '…' : 'Отправить'}
             </button>
             {error && <p role="alert" className="aa-field-err aa-email-err">{error}</p>}

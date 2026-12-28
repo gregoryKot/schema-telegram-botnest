@@ -29,7 +29,7 @@ export function SkeletonLines({ widths, height = 12, gap = 10 }: { widths: (numb
 export function ScreenSkeleton() {
   return (
     <div {...LOADING} className="ds-page sks-screen">
-      <div className="sks-head"><Skeleton width={120} height={12} /><Skeleton width="55%" height={34} radius={10} /></div>
+      <div className="sks-head"><Skeleton width={120} height={12} /><Skeleton width="55%" height={34} radius="var(--r-8)" /></div>
       <div className="sks-sheet sks-sheet--plain"><Skeleton width="45%" height={20} /><Skeleton width="80%" height={12} /></div>
       <SkeletonList rows={3} height={64} />
     </div>
@@ -53,7 +53,7 @@ export function SkeletonCard({
         height,
         borderRadius: radius,
         border: '1px solid var(--line)',
-        padding: '22px 20px',
+        padding: '24px 20px',
         boxSizing: 'border-box',
         display: 'flex',
         flexDirection: 'column',

@@ -63,7 +63,7 @@ export function BookingCancelControl({ cancelToken, startsAt, onCancelled }: {
         </button>
       )}
       {phase === 'confirm' && (
-        <div style={{ marginTop: 4 }}>
+        <div className="u-mt3">
           <p style={{ color: 'var(--text-sub)', fontSize: '0.875rem', margin: '0 0 12px' }}>Точно отменить эту встречу?</p>
           <div style={{ display: 'flex', gap: 'var(--space-10)', justifyContent: 'center' }}>
             <button type="button" className="ds-btn sk-btn-danger" onClick={doCancel}>

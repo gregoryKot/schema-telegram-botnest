@@ -390,14 +390,14 @@ a { color: inherit; text-decoration: none; }
   color: var(--on-panel-sub);
   display: flex;
   flex-direction: column;
-  gap: 22px;
+  gap: 24px;
   min-height: 0;
-  padding: 20px 14px;
+  padding: 20px 16px;
   overflow-y: auto;
 }
 
 .sb-brand {
-  padding: 0 6px;
+  padding: 0 8px;
   display: flex; align-items: center;
   flex-shrink: 0;
 }
@@ -429,8 +429,8 @@ a { color: inherit; text-decoration: none; }
    телефоне .sidebar скрыт целиком (блок ≤767 ниже). */
 .app-shell:has(> .sidebar.is-collapsed) { --sidebar-w: 64px; }
 /* Знак сверху на той же высоте, что в развёрнутом (отступ 20px), шеврон под ним. */
-.sidebar.is-collapsed { align-items: center; gap: 18px; padding: 20px 10px 14px; overflow-x: hidden; }
-.sb-rail-head { display: flex; flex-direction: column; align-items: center; gap: 6px; flex-shrink: 0; }
+.sidebar.is-collapsed { align-items: center; gap: 20px; padding: 20px 12px 16px; overflow-x: hidden; }
+.sb-rail-head { display: flex; flex-direction: column; align-items: center; gap: 8px; flex-shrink: 0; }
 .sidebar.is-collapsed .sb-toggle { margin: 0; }
 .sidebar.is-collapsed .sb-home { width: 44px; justify-content: center; }
 .sidebar.is-collapsed .sb-foot-wrap { align-items: center; }
@@ -442,19 +442,19 @@ a { color: inherit; text-decoration: none; }
 
 /* «Клиент / Терапевт» на панели: LineTabs fill без подложки; линия и текст — токены панели. */
 .sb-mode-switch.lt { flex-shrink: 0; }
-.sb-mode-switch .lt-strip { background: var(--paper-tint); border-radius: var(--r-pill); padding: 3px; }
+.sb-mode-switch .lt-strip { background: var(--paper-tint); border-radius: var(--r-pill); padding: 4px; }
 .sb-mode-switch .lt-tab { color: var(--on-panel-faint); font-size: 0.8125rem; }
 @media (hover: hover) and (pointer: fine) { .sb-mode-switch .lt-tab:hover { color: var(--on-panel); } }
 .sb-mode-switch .lt-tab[aria-selected="true"] { background: var(--text); color: var(--bg); }
 
 .sb-section-label {
-  padding: 0 10px 6px;
+  padding: 0 12px 8px;
   font-size: 0.875rem; font-weight: 600; color: var(--on-panel-faint);
 }
-.sb-nav { display: flex; flex-direction: column; gap: 2px; }
+.sb-nav { display: flex; flex-direction: column; gap: 4px; }
 .sb-item {
   display: flex; align-items: center; gap: var(--space-10);
-  padding: 9px 10px 9px 14px; border-radius: var(--r-pill);
+  padding: 12px 12px 12px 16px; border-radius: var(--r-pill);
   color: var(--on-panel-faint);
   font-size: 0.9375rem; font-weight: 400;
   text-align: left; width: 100%;
@@ -483,8 +483,8 @@ a { color: inherit; text-decoration: none; }
    --accent — 5.04:1 (пара под index.css.contrast.test.ts). */
 .sb-item.is-active .badge { color: var(--accent); }
 
-.sb-clients { display: flex; flex-direction: column; gap: 4px; margin-top: 14px; }
-.sb-client-item { padding: 7px 10px; font-size: 0.8125rem; }
+.sb-clients { display: flex; flex-direction: column; gap: 4px; margin-top: 16px; }
+.sb-client-item { padding: 8px 12px; font-size: 0.8125rem; }
 .sb-client-av { width: 24px; height: 24px; font-size: 0.6875rem; }
 .sb-rail-item > .sb-client-av { width: 30px; height: 30px; font-size: 0.8125rem; }
 .sb-active-dot {
@@ -496,7 +496,7 @@ a { color: inherit; text-decoration: none; }
 /* «Показ экрана» над списком клиентов (appShell/ScreenShareSwitch): весь ряд — label тумблера. */
 .sb-share {
   display: flex; align-items: center; gap: var(--space-10);
-  min-height: 44px; padding: 4px 10px; border-radius: var(--r-8);
+  min-height: 44px; padding: 4px 12px; border-radius: var(--r-8);
   cursor: pointer; transition: background .1s;
 }
 @media (hover: hover) and (pointer: fine) { .sb-share:hover { background: var(--panel-2); } }
@@ -507,7 +507,7 @@ a { color: inherit; text-decoration: none; }
 .ss-stub { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-12); max-width: 65ch; margin: var(--space-24) auto; }
 
 /* Footer wrapper pushed to the bottom (margin-top: auto on the wrapper div, not .sb-foot) */
-.sb-foot-wrap { margin-top: auto; flex-shrink: 0; display: flex; flex-direction: column; gap: 14px; }
+.sb-foot-wrap { margin-top: auto; flex-shrink: 0; display: flex; flex-direction: column; gap: 16px; }
 .sb-foot {
   padding-top: 12px;
   border-top: 1px solid var(--panel-line);
@@ -516,26 +516,26 @@ a { color: inherit; text-decoration: none; }
    оценкам дня. Нижняя линия — у подвала (.sb-foot), своя дала бы две черты подряд. Два класса — правило не
    спорит с paper.css порядком в сборке. */
 .pp-block.sb-today {
-  display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 10px;
-  padding: 14px 0 0; border-bottom: 0;
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 12px;
+  padding: 16px 0 0; border-bottom: 0;
 }
 .sb-today-body { min-width: 0; }
 .sb-today-art { display: flex; padding-bottom: 4px; }
 .sb-today-art .pp-art--row { width: 52px; height: 44px; }
 .sb-today-body > .ds-eyebrow { margin-bottom: var(--space-6); color: var(--text-sub); }
-.sb-today-index { display: flex; align-items: baseline; gap: 3px; }
+.sb-today-index { display: flex; align-items: baseline; gap: 4px; }
 .sb-today-num {
   font-family: var(--serif); font-size: 2.375rem; font-weight: 400;
   color: var(--text); line-height: 1;
 }
-.sb-today-denom { font-size: 0.75rem; color: var(--text-sub); padding-bottom: 3px; }
-.sb-today-sub { font-size: 0.75rem; color: var(--text-sub); margin-top: 3px; }
+.sb-today-denom { font-size: 0.75rem; color: var(--text-sub); padding-bottom: 4px; }
+.sb-today-sub { font-size: 0.75rem; color: var(--text-sub); margin-top: 4px; }
 /* «Заполнить трекер →» — текстовая кнопка примитива (ds-btn--secondary), класс задаёт только место. */
 .sb-today-cta { grid-column: 1 / -1; justify-self: start; }
 
 .sb-account {
   display: flex; align-items: center; gap: var(--space-10);
-  padding: 6px 10px; border-radius: var(--r-8);
+  padding: 8px 12px; border-radius: var(--r-8);
   cursor: pointer; width: 100%; text-align: left;
   transition: background .1s;
 }
@@ -549,7 +549,7 @@ a { color: inherit; text-decoration: none; }
 /* Ряд мелких ссылок подвала: Настройки · Аккаунт · Выйти. Текст мелкий, подложки у ссылок нет.
    Мышь — как до #912 (отступ строки 6px) и зона не меньше 24px по высоте (WCAG 2.5.8);
    под палец — 44 по высоте (QA 2026-11, A-М8: было 18), выросла только строка, видимый размер прежний. */
-.sb-links { display: flex; gap: 14px; padding: 6px 10px; }
+.sb-links { display: flex; gap: 16px; padding: 8px 12px; }
 .sb-links .sb-item { width: auto; min-height: 24px; padding: 0; font-size: 0.75rem; color: var(--on-panel-faint); background: none; }
 @media (hover: hover) and (pointer: fine) { .sb-links .sb-item:hover { color: var(--on-panel); background: none; } }
 /* У мелких ссылок полей нет — кольцо наружу, иначе оно ложится на буквы. */
@@ -560,18 +560,18 @@ a { color: inherit; text-decoration: none; }
    пункты компактные, как до #912, но не меньше 24px по высоте. */
 @media (pointer: coarse), (max-width: 767px) {
   .sb-nav > .sb-item, .sb-clients .sb-client-item { min-height: 44px; }
-  .sb-links { padding: 0 10px; }
+  .sb-links { padding: 0 12px; }
   .sb-links .sb-item { min-width: 44px; min-height: 44px; }
   .sb-legal a { min-width: 44px; min-height: 44px; }
 }
 /* Силуэт меню (SidebarSkeleton): плашки тоном панели, строки — по форме пунктов. */
 .skel.sb-skel { background: var(--panel-2); flex-shrink: 0; }
-.sb-skel-item { display: flex; align-items: center; gap: var(--space-10); min-height: 40px; padding: 0 10px; }
+.sb-skel-item { display: flex; align-items: center; gap: var(--space-10); min-height: 40px; padding: 0 12px; }
 .sb-skel-rail { width: 44px; height: 44px; border-radius: var(--r-8); }
 .sb-skel-avatar { width: 32px; height: 32px; border-radius: 50%; }
-.sb-skel-clients { display: flex; flex-direction: column; gap: 2px; padding: 14px 0 0 10px; }
+.sb-skel-clients { display: flex; flex-direction: column; gap: 4px; padding: 16px 0 0 12px; }
 .sb-skel-clients .sb-skel-item { padding-left: 0; min-height: 36px; }
-.pp-block.sb-skel-today { display: flex; flex-direction: column; gap: 10px; height: 96px; }
+.pp-block.sb-skel-today { display: flex; flex-direction: column; gap: 12px; height: 96px; }
 .sb-skel-account { padding-top: 12px; border-top: 1px solid var(--panel-line); }
 input.sb-search {
   margin: 0 0 4px; width: 100%; padding: 0 16px; border-radius: var(--r-pill);
@@ -639,13 +639,13 @@ input.sb-search {
 /* Плашка «нет сети» (OfflineBanner, .nt-tile) со знаком Cup («подождём»): смысл текста — «всё
    сохранится», поэтому без красного. На компьютере — под верхней строкой, на телефоне — вверху. */
 .offline-banner {
-  display: flex; align-items: center; gap: 10px; min-height: 40px; box-sizing: border-box;
-  margin: 12px calc(var(--tk-gutter) + var(--tk-center)) 0; padding: 8px 14px; border-radius: var(--r-12);
+  display: flex; align-items: center; gap: 12px; min-height: 40px; box-sizing: border-box;
+  margin: 12px calc(var(--tk-gutter) + var(--tk-center)) 0; padding: 8px 16px; border-radius: var(--r-12);
   font-size: 0.8125rem; line-height: 1.4;
 }
 /* Чашка — на лавандовой пластине: сама по себе на плитке сливалась в пятно. */
 .offline-banner-art { position: relative; display: flex; flex-shrink: 0; }
-.offline-banner-art::before { content: ''; position: absolute; inset: -3px -2px; border-radius: 9px; background: var(--accent-soft); }
+.offline-banner-art::before { content: ''; position: absolute; inset: -3px -2px; border-radius: var(--r-8); background: var(--accent-soft); }
 .offline-banner-art > .pp-art { position: relative; width: 34px; height: 29px; }
 /* Фон — чтобы тень меню не проступала полосой в ряду плашки. */
 .main:has(> .offline-banner) { grid-template-rows: auto auto 1fr; background: var(--bg); }
@@ -663,9 +663,9 @@ input.sb-search {
   scrollbar-gutter: stable;
   background: var(--bg);
 }
-.page-inner-wide { padding: 48px 64px 96px; max-width: 1280px; margin: 0 auto; }
+.page-inner-wide { padding: 48px 48px 48px; max-width: 1280px; margin: 0 auto; }
 @media (max-width: 767px), (pointer: coarse) and (max-height: 500px) {
-  .page-inner-wide { padding: 20px 16px 40px; }
+  .page-inner-wide { padding: 20px 16px 32px; }
 }
 
 /* ─── Typography scale ───────────────────────────────────────────────────── */
@@ -729,7 +729,7 @@ input.sb-search {
 .flex  { display: flex; }
 .col   { display: flex; flex-direction: column; }
 .row   { display: flex; flex-direction: row; }
-.doc-grid { display: grid; grid-template-columns: 1fr 320px; gap: 72px; align-items: start; }
+.doc-grid { display: grid; grid-template-columns: 1fr 320px; gap: 48px; align-items: start; }
 @media (max-width: 1240px) { .doc-grid { grid-template-columns: 1fr; gap: var(--space-48); } }
 @media (max-width: 767px), (pointer: coarse) and (max-height: 500px) { .doc-grid { gap: var(--space-32); } }
 
@@ -762,10 +762,10 @@ input.sb-search {
 .cookie-banner {
   --h: 70;
   width: 100%; margin: 0; box-sizing: border-box; pointer-events: auto;
-  display: flex; flex-direction: column; align-items: flex-start; gap: 12px; padding: 14px 16px;
+  display: flex; flex-direction: column; align-items: flex-start; gap: 12px; padding: 16px 16px;
   animation: cookie-in .35s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
-.cookie-banner--compact { flex-direction: row; align-items: center; padding: 10px 16px; }
+.cookie-banner--compact { flex-direction: row; align-items: center; padding: 12px 16px; }
 /* Полоса без скругления; на два класса: .pp-paper (r-16) из paper.css встаёт в сборке позже. */
 .pp-paper.cookie-banner { border-radius: var(--r-24) var(--r-24) 0 0; background: var(--paper-tint); }
 /* Карточка: заголовок и «Понятно» в одной строке, текст под ними — баннер ниже на высоту кнопки. */
@@ -783,7 +783,7 @@ input.sb-search {
 .cookie-banner--compact .ds-btn.cookie-btn { align-self: center; }
 @media (min-width: 768px) and (min-height: 501px), (min-width: 768px) and (pointer: fine) {
   /* Одна строка: заголовок и текст слева (текст не шире 90ch), «Понятно» справа по центру. */
-  .cookie-banner:not(.cookie-banner--compact) { grid-template-columns: minmax(0, 90ch) auto; justify-content: space-between; padding: 14px 32px; }
+  .cookie-banner:not(.cookie-banner--compact) { grid-template-columns: minmax(0, 90ch) auto; justify-content: space-between; padding: 16px 32px; }
   .cookie-banner:not(.cookie-banner--compact) .cookie-text { grid-column: 1; }
   .cookie-banner:not(.cookie-banner--compact) .ds-btn.cookie-btn { grid-row: 1 / span 2; align-self: center; }
   /* В кабинете — у края колонки контента, а не поверх меню и его карточки дня. */
@@ -794,7 +794,7 @@ input.sb-search {
    на компьютере — карточка в правом нижнем углу колонки контента, а не полоса во всю ширину. */
 .reminder-hint {
   width: 100%; margin: 0; box-sizing: border-box; pointer-events: auto;
-  display: flex; flex-direction: column; gap: 6px; padding: 14px 16px;
+  display: flex; flex-direction: column; gap: 8px; padding: 16px 16px;
   background: var(--surface); color: var(--text); border-radius: var(--r-28) var(--r-28) 0 0; box-shadow: var(--shadow-nav);
   animation: cookie-in .35s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
@@ -802,7 +802,7 @@ input.sb-search {
 .reminder-hint .cookie-text.reminder-hint-warn { color: var(--warn-ink); }
 .reminder-hint-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; margin-top: 8px; }
 @media (min-width: 768px) and (min-height: 501px), (min-width: 768px) and (pointer: fine) {
-  .reminder-hint { width: min(400px, calc(100% - 48px)); margin: 0 24px 24px auto; padding: 18px 20px; border-radius: var(--r-24); box-shadow: var(--shadow-2); }
+  .reminder-hint { width: min(400px, calc(100% - 48px)); margin: 0 24px 24px auto; padding: 20px 20px; border-radius: var(--r-24); box-shadow: var(--shadow-2); }
 }
 /* Лендинг: низ страницы не уходит под полосу. */
 body:has(.cookie-banner-wrap) .pl2-root { padding-bottom: calc(190px + var(--safe-bottom)); }
@@ -824,7 +824,7 @@ body:has(.cookie-banner-wrap) .pl2-root { padding-bottom: calc(190px + var(--saf
 .sks-paper { --sks-paper: var(--paper-tint); }
 .pp-paper.sks-paper { background: var(--sks-paper); cursor: default; }
 @media (hover: hover) and (pointer: fine) { .pp-paper.sks-paper:hover { background: var(--sks-paper); cursor: default; } }
-.sks-sheet { display: flex; flex-direction: column; gap: 14px; padding: 22px 20px; }
+.sks-sheet { display: flex; flex-direction: column; gap: 16px; padding: 24px 20px; }
 /* Лист общего силуэта (ScreenSkeleton) — без оттенка: у раздела без своего силуэта («Записи», «Профиль»)
    чужой цвет мигал до экрана (ревью владельца g1 r2); силуэт по форме ленты — партии раздела (b11, b21). */
 .sks-sheet--plain { border-radius: var(--r-16); background: var(--paper-sunk); }
@@ -907,7 +907,7 @@ html[data-reduce-motion="1"] .spinner { animation: spinner-pulse 1.6s ease-in-ou
 }
 /* Счётчик новых заданий терапевта (U2): строка «Задания» в «Ещё» и пункт «Ещё» сайдбара. */
 .new-badge {
-  display: inline-block; margin-left: 8px; min-width: 20px; padding: 0 6px; border-radius: var(--r-10);
+  display: inline-block; margin-left: 8px; min-width: 20px; padding: 0 8px; border-radius: var(--r-10);
   background: var(--accent); color: var(--on-accent); font-size: 0.75rem; font-weight: 600;
   line-height: 1.25rem; text-align: center; vertical-align: 1px;
 }
@@ -987,7 +987,7 @@ html[data-reduce-motion="1"] .spinner { animation: spinner-pulse 1.6s ease-in-ou
   .sheet-modal-box {
     border-radius: var(--r-16);
     border: 1px solid var(--line); /* лист бумаги с тонким контуром, без смещённой тени-подложки */
-    padding: 36px 40px 40px;
+    padding: 32px 32px 32px;
     max-width: 520px;
     animation: modal-in var(--dur-fade) var(--ease-out);
   }
