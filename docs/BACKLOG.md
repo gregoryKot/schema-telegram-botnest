@@ -160,7 +160,8 @@
 
 ### P2 — заметно пользователю
 
-- ⬜ **Ревизия клиентской части по Книге стиля: остальные группы** — профиль и настройки; оболочка; «Моя карта» и путь клиента (`webapp/src/styles/`, правила — `docs/STYLE.md`).
+- ⬜ **Ревизия клиентской части по Книге стиля: осталась «Моя карта» и путь клиента** — `webapp/src/components/selfMap/`, `webapp/src/styles/self-map.css`, `path.css`; правила — `docs/STYLE.md`.
+- ⬜ **Книга стиля: свои галочки вместо `.ds-check`** (нашла соседняя сессия, 2026-12-28) — `webapp/src/pages/merge/AckCheck.tsx`, `pages/subscribe/SubscribeForm.tsx`, `pages/admin/HealthyAdultSchedule.tsx`, `PhraseVerdict.tsx`, `WheelFields.tsx`.
 - ⬜ **Ревизия стиля «Мои паттерны»: что осталось** — кромка выбранной строки пикера (`styles/paper.css`); малый кегль у шапок упражнения (`paper-app.css`, `ExHead.tsx`); шапка и размеры кнопок карты режимов (`ModeMapViewer.tsx`, `sheet-modemap.css`), там же кольца-тени и оттенки `--h`; знак у каждой строки «Выраженных схем» (`ExpressedCard.tsx`); кольца `case-quick.css`; мини-тесты, флеш-карточки и концептуализация — со своими группами (`product-tests.css`, `flashcard.css`, `full-concept*.css`, `concept-graph.css`).
 - ⬜ **Книга стиля, практики (упражнения, планы, цели, дыхание — приведены): что не взято** — `.tk-box` живёт в `therapist-tabs.css`, у клиента квадрат 22 повторён стилем (`plans.css`, `task-row.css`): вынести в общий CSS; список схем флеш-карточки плиткой в плитке (`ModeGroupList.tsx`); прогресс шагов заявки (`TherapistRequestFlow.tsx`) не на `.pl2-progress`; свои кегли шапок в `entry-flows.css`, `tracker-question.css`, `auth-pay.css`, `schema-library.css`; долг гейта: оттенки `--h` в упражнениях и `sheet-childhood.css`, `quick-practice.css`, радиусы скелетонов (`PracticeSkeleton.tsx`, `SavedNoteGate.tsx`).
 - ⬜ **Книга стиля: „удалить“ у черновика красит `--on-panel-danger`** (вычеркнутый токен) ради контраста на цветной бумаге; `webapp/src/styles/client-diary.css`.
