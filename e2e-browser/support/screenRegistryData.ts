@@ -110,4 +110,13 @@ export const SCREEN_DATA: Record<
   'tracker-completion': fourToday,
   'celebration-dialog': fourTodaySecondDay,
   'share-card-sheet': fourToday,
+  'critic-sheet': (api) =>
+    api.overrides.set('GET /api/diary/mode', [
+      {
+        id: 1,
+        modeId: 'punitive_critic',
+        situation: 'Ошибка',
+        createdAt: stubNow().toISOString(),
+      },
+    ]),
 };

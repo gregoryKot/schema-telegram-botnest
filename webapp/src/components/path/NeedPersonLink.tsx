@@ -5,14 +5,15 @@ import { useTherapyTarget } from '../therapy/useTherapyTarget';
 import { trackTherapyNudge } from '../therapy/trackTherapyNudge';
 import '../../styles/path.css';
 
-/** «Мне нужен человек» — один элемент на все экраны пути: специалист, близкий и телефоны доверия. */
-export function NeedPersonLink() {
+/** «Мне нужен человек» — один элемент на все экраны пути: специалист, близкий и телефоны доверия.
+ *  `main` — главной кнопкой экрана (экран про Карающего Критика). */
+export function NeedPersonLink({ main = false, onShow }: { main?: boolean; onShow?: () => void } = {}) {
   const [open, setOpen] = useState(false);
   const target = useTherapyTarget('need_person');
-  const show = () => { trackTherapyNudge('need_person', 'shown'); setOpen(true); };
+  const show = () => { trackTherapyNudge('need_person', 'shown'); onShow?.(); setOpen(true); };
   return (
     <>
-      <button type="button" className="ds-link pt-link" onClick={show}>Мне нужен человек</button>
+      <button type="button" className={main ? 'ds-btn ds-btn--lg pt-main' : 'ds-link pt-link'} onClick={show}>Мне нужен человек</button>
       {open && (
         <CrisisContactsSheet
           onClose={() => setOpen(false)}

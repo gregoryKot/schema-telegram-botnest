@@ -95,7 +95,7 @@ html[data-theme="dark"] { --sheet-day: 0; }
    :where держит вес правила равным .страница .pp-paper. */
 :is(.tt-page, .tk-ov, .main:where(:not(.main--cabinet))) .pp-paper:not(.cpf-pill, .sd-chain-chip, .tcp-chip, .offline-banner) { border-radius: var(--r-24); }
 .main:not(.main--cabinet) .pp-paper .scn-sign > .pp-art:first-child { visibility: hidden; }
-.main:not(.main--cabinet) .pp-paper:is(.pp-square, .cs-banner, .jr-hero, .sm-where, .ty-card, .cpf-therapist):not(.ct-tile) { padding: 28px; }
+.main:not(.main--cabinet) .pp-paper:is(.pp-square, .cs-banner, .jr-hero, .ty-card, .cpf-therapist):not(.ct-tile) { padding: 28px; }
 .tt-page .gr-row.gr-row--paper, .tt-page .gr-list .gr-rows > .gr-row.gr-row--paper { background: var(--paper-tint); border: 0; border-radius: var(--r-24); }
 @media (hover: hover) and (pointer: fine) {
   .tt-page .gr-list .gr-rows > .gr-row.gr-row--paper:hover { background: var(--paper-sunk); }
@@ -198,6 +198,6 @@ html[data-theme="dark"] { --sheet-day: 0; }
 
 @media (max-width: 767px), (pointer: coarse) and (max-height: 500px) {
   .pp-square { padding: 20px 18px 16px; min-height: 216px; }
-  .main:not(.main--cabinet) .pp-paper:is(.pp-square, .cs-banner, .jr-hero, .sm-where, .ty-card, .cpf-therapist):not(.ct-tile) { padding: 20px; }
+  .main:not(.main--cabinet) .pp-paper:is(.pp-square, .cs-banner, .jr-hero, .ty-card, .cpf-therapist):not(.ct-tile) { padding: 20px; }
   .pp-art--hero { width: 96px; height: 80px; }
 }

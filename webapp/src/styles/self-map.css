@@ -1,9 +1,18 @@
-/* «Карта себя» (components/selfMap/*), редизайн 2026-11 (docs/archive/APP_2026-11.md, b09). Префикс sm-.
-   Герой — лист режимов (небо) со сценой-театром SceneStage во всю ширину (правило сцены-героя —
-   case-quick.css, общее с итогом разбора); на компьютере — разворот, полосы справа. Строки полос —
-   ds-list-row со знаком группы режима (.pp-row-art), «Где я сейчас» — лист соломы, «Что дальше» —
-   одна залитая кнопка. Мелкий текст — --text-sub. Цвета — токены и oklch от --h. */
+/* «Моя карта» (components/selfMap/*): три блока и «Подробнее о карте» на колонке пути (path.css).
+   Префикс sm-. Строки дорожек — ds-list-row со знаком группы режима (.pp-row-art). */
 
+.sm-block { border-radius: var(--r-28); }
+.sm-block > p { margin: var(--space-4) 0 0; font: var(--type-text); overflow-wrap: anywhere; }
+.sm-block--quiet, .sm-block--empty { padding: var(--space-12) var(--space-20); }
+.sm-block--quiet { background: var(--field-bg); }
+.sm-block--empty { border: 2px dashed color-mix(in srgb, var(--text) 24%, transparent); }
+.sm-block > p.sm-cap { margin: 0; font: var(--type-caption); }
+.sm-block > h2 + p.sm-cap, .sm-block > p.sm-phrase + p.sm-cap { margin-top: var(--space-8); }
+.sm-block--quiet > p.sm-cap, .sm-block--empty > p.sm-cap { color: var(--text-muted); }
+.sm-block > p.sm-phrase { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; overflow: hidden; }
+.sm-line { margin: 0 0 var(--space-12); text-align: center; font: var(--type-text); }
+
+.sm-details { padding-top: var(--space-8); }
 .sm-lane { margin: 0 0 24px; }
 .ds-label.sm-lane-title { margin: 0 0 10px; color: var(--text-sub); }
 .sm-lane-empty { margin: 0; font-size: 0.875rem; line-height: 1.55; color: var(--text-sub); text-wrap: pretty; }
@@ -15,28 +24,7 @@
   font-size: 0.75rem; font-weight: 600; color: var(--text-sub);
 }
 
-.sm-note { margin: -4px 0 24px; font-size: 0.8125rem; line-height: 1.5; color: var(--text-sub); }
+.sm-note { margin: -4px 0 24px; font: var(--type-caption); color: var(--text-sub); }
 
-.sm-where { --h: 70; display: flex; flex-direction: column; gap: 8px; margin: 0 0 28px; padding: 18px 22px 20px; border-radius: var(--r-16); }
-.sm-where .ds-label { color: var(--text-sub); }
-.sm-where-text { margin: 0; font-size: 0.9375rem; line-height: 1.55; color: var(--text); text-wrap: pretty; }
-
-.sm-next { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; }
-.sm-next .ds-label { color: var(--text-sub); }
-/* Подпись шага бывает длинной («Разобрать, кто стоит за Тянет к телефону…»): переносится внутри
-   кнопки, а не выталкивает её за край экрана на 390 (аудит diary-selfmap). */
-.ds-btn.sm-next-btn { max-width: 100%; height: auto; min-height: 44px; padding-top: 10px; padding-bottom: 10px; white-space: normal; text-align: center; text-wrap: balance; overflow-wrap: anywhere; }
-.sm-hint { margin: 0; font-size: 0.8125rem; line-height: 1.5; color: var(--text-sub); }
-
-/* Силуэт загрузки: место под сцену — лист тоном глубже бумаги, по пропорции холста сцены. */
-.sm-scene-skel { display: block; width: 100%; aspect-ratio: 320 / 260; border-radius: var(--r-16); background: var(--accent-soft); }
-.sm-skel { display: flex; flex-direction: column; gap: 14px; }
-
-@media (max-width: 767px), (pointer: coarse) and (max-height: 500px) {
-  .sm-next { align-items: stretch; }
-  .ds-btn.sm-next-btn { width: 100%; }
-  .sm-where { padding: 16px 18px 18px; }
-}
-
-/* Мост в «Мои паттерны» — тихая ссылка под «Что дальше», не второе главное действие. */
-.ds-link.sm-patterns-link { align-self: flex-start; min-height: 44px; margin-top: 16px; }
+.sm-details .ds-link.sm-link { display: block; min-height: 44px; text-align: left; white-space: normal; overflow-wrap: anywhere; }
+.sm-skel { display: flex; flex-direction: column; gap: var(--space-12); }

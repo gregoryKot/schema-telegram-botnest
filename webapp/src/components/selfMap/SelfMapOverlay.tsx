@@ -1,14 +1,15 @@
+import { useState } from 'react';
 import { useHistorySheet } from '../../hooks/useHistorySheet';
-import { ExScreen } from '../exercises/ExScreen';
-import { Skeleton, SkeletonList } from '../Skeleton';
+import { Skeleton } from '../Skeleton';
 import { SelfMapScreen } from './SelfMapScreen';
+import { CriticSheet } from '../path/CriticScreen';
+import { PathHeader } from '../path/PathHeader';
 import { useSelfMapData } from '../../hooks/useSelfMapData';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { api } from '../../api';
 import { usePatternLayer } from '../../sections/schemas/usePatternLayer';
 import { PATTERNS_PATH } from '../../sections/schemas/patternRoute';
 import { SELF_MAP_LINK_EVENT, type SelfMapLinkTarget } from '../../../../shared/src/share/analytics';
-import '../../styles/case-quick.css';
 import '../../styles/self-map.css';
 import { FocusTrap } from '../FocusTrap';
 import { PaperAlert } from '../paper/PaperAlert';
@@ -29,32 +30,40 @@ export function SelfMapOverlay({
   onOpenSchema: (opts?: { startTest?: boolean }) => void;
 }) {
   const goBack = useHistorySheet(onClose);
-  const { map, next, origins, failed, retry } = useSelfMapData();
+  const { map, next, origins, focus, failed, retry } = useSelfMapData();
   // Режим и схема открываются тем же экраном паттерна, что в «Моих паттернах» (PatternSheet поверх карты).
   const pat = usePatternLayer();
+  const [critic, setCritic] = useState(false);
   const navigate = useNavigate();
   const { pathname } = useLocation();
   const track = (to: SelfMapLinkTarget) => { void api.trackEvent(SELF_MAP_LINK_EVENT, { to }); };
 
-  if (!map || !next || !origins) {
+  if (!map || !next || !origins || !focus) {
     return (
-      <FocusTrap label="Карта меня"><ExScreen onBack={goBack} backLabel="Закрыть" spread look="modes" heroArt={<span className="cq-scene sm-scene-skel" />} eyebrow={null} title="Карта себя">
+      <FocusTrap label="Моя карта"><div className="ex2-screen"><div className="pt-page">
+        <PathHeader onBack={() => goBack()} step={null} label="Закрыть" />
+        <h1 className="pt-title">Моя карта</h1>
         {failed ? <PaperAlert title="Не удалось загрузить карту" sign="cup" onRetry={() => void retry()} /> : <div className="sm-skel" aria-hidden>
-          <Skeleton width={150} height={11} />
-          <SkeletonList rows={3} height={60} />
-          <Skeleton width="100%" height={88} radius={16} />
+          <Skeleton width="100%" height={104} radius="var(--r-28)" />
+          <Skeleton width="100%" height={160} radius="var(--r-28)" />
+          <Skeleton width="100%" height={88} radius="var(--r-28)" />
         </div>}
-      </ExScreen></FocusTrap>
+      </div></div></FocusTrap>
     );
   }
 
   return (
-    <FocusTrap label="Карта меня"><>
+    <FocusTrap label="Моя карта"><>
       <SelfMapScreen
         map={map}
         next={next}
         origins={origins}
-        onBack={goBack}
+        focus={focus}
+        onBack={() => goBack()}
+        // Экран ответа появится следующей частью пути: меняется только эта цель.
+        onReply={() => { track('reply'); goBack(onStartCase); }}
+        onOpenCritic={() => setCritic(true)}
+        onNewCase={() => { track('new_case'); goBack(onStartCase); }}
         onPickMode={(id) => { track('mode'); pat.openPattern('mode', id); }}
         onPickSchema={(id) => { track('schema'); pat.openPattern('schema', id); }}
         onOpenPatterns={() => {
@@ -69,6 +78,7 @@ export function SelfMapOverlay({
           else onStartCase();
         })}
       />
+      {critic && <CriticSheet onClose={() => setCritic(false)} />}
       {pat.layer}
     </></FocusTrap>
   );

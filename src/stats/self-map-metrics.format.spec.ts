@@ -10,8 +10,27 @@ describe('formatSelfMapMetrics', () => {
     expect(t).not.toMatch(/NaN|undefined/);
   });
 
+  it('действия карты и экрана про Критика — отдельными строками', () => {
+    const t = formatSelfMapMetrics({
+      ...EMPTY_SELF_MAP_METRICS,
+      reply: 7,
+      new_case: 6,
+      critic: 5,
+      critic_diary: 4,
+      critic_person: 3,
+      critic_breathe: 2,
+      critic_help: 1,
+    });
+    expect(t).toContain('«Ответить этой части» 7 · разобрать момент 6');
+    expect(t).toContain('с карты 5 · после дневника 4');
+    expect(t).toContain(
+      'позвали человека 3 · подышали 2 · «Мне очень плохо» 1',
+    );
+  });
+
   it('показывает все пять переходов', () => {
     const t = formatSelfMapMetrics({
+      ...EMPTY_SELF_MAP_METRICS,
       mode: 5,
       schema: 4,
       patterns: 3,

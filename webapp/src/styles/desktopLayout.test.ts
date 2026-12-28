@@ -49,6 +49,7 @@ const LG: Record<string, ['own' | 'stretch' | 'content', string]> = {
   'components/trackerOverlay/CompletionScreen.tsx': ['own', '.ds-btn.pt-main'], // колонка итога дня до 480
   'components/caseFlow/CaseResultStep.tsx': ['own', '.ds-btn.pt-main'], // та же колонка пути
   'components/path/NeedPersonLink.tsx': ['own', '.ds-btn.pt-person'], // во всю колонку листа «Мне нужен человек»
+  'components/selfMap/MapActions.tsx': ['own', '.ds-btn.pt-main'], // колонка «Моей карты»
   'sections/today/TrackerBlock.tsx': ['stretch', '.pp-block'], // блок трекера — колонка pp-block во всю ширину колонки
   'pages/subscribe/SubscribeForm.tsx': ['own', '.ap-main .ds-btn--lg'], // во всю колонку формы (PayLayout)
   'pages/subscribe/CancelControl.tsx': ['own', '.ap-main .ds-btn--lg'],

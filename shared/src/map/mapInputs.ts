@@ -96,7 +96,6 @@ export function buildNextStepInput(
     modeStats,
     hasChildMode: modeStats.some((m) => laneForMode(m.modeId) === 'backstage'),
     hasCopingMode: modeStats.some((m) => laneForMode(m.modeId) === 'stage'),
-    healthyResponseCount: cases.filter((c) => filled(c.healthyResponse)).length,
     repeatedTrigger: modeStats.some((m) => m.count >= 3),
     repeatedNeed: cases.filter((c) => filled(c.actualNeed)).length >= 3,
     ysqDone,

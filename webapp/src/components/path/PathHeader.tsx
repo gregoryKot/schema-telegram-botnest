@@ -1,13 +1,16 @@
+import type { ReactNode } from 'react';
 import { BackLabel } from '../NavGlyphs';
 import type { PathStep } from '../../../../shared/src/path/pathStep';
 import '../../styles/path.css';
 
-/** Верх экрана пути: «← Назад» и «Мой путь · N из 5» (нет шага — справа пусто). */
-export function PathHeader({ onBack, step }: { onBack: () => void; step: PathStep | null }) {
+/** Верх экрана пути: «← Назад» и справа «Мой путь · N из 5» (или своя подпись `right`). */
+export function PathHeader({ onBack, step, label = 'Назад', right }: {
+  onBack: () => void; step: PathStep | null; label?: string; right?: ReactNode;
+}) {
   return (
     <div className="pt-head">
-      <button type="button" className="ds-back" onClick={onBack}><BackLabel>Назад</BackLabel></button>
-      {typeof step === 'number' && <span className="pt-head-step">Мой путь · {step} из 5</span>}
+      <button type="button" className="ds-back" onClick={onBack}><BackLabel>{label}</BackLabel></button>
+      {right ?? (typeof step === 'number' && <span className="pt-head-step">Мой путь · {step} из 5</span>)}
     </div>
   );
 }
