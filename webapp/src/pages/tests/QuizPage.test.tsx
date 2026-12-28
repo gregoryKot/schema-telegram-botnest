@@ -50,6 +50,7 @@ function renderQuiz(quizId = 'anger') {
 
 beforeEach(() => {
   vi.clearAllMocks();
+  sessionStorage.clear();
 });
 
 afterEach(() => {
@@ -160,5 +161,45 @@ describe('QuizPage — цвет теста', () => {
     fireEvent.click(screen.getByText('Спорю'));
     fireEvent.click(screen.getByText('Настаиваю'));
     expect((container.querySelector('.pl2-result') as HTMLElement).style.getPropertyValue('--h')).toBe(hue);
+  });
+});
+
+describe('QuizPage — ответы не пропадают', () => {
+  beforeEach(() => { mockUseQuizzes.mockReturnValue({ quizzes: [QUIZ], error: false }); });
+  const pass = () => {
+    fireEvent.click(screen.getByRole('button', { name: /Начать/ }));
+    fireEvent.click(screen.getByText('Спорю'));
+    fireEvent.click(screen.getByText('Настаиваю'));
+  };
+
+  it('ушли на вход и вернулись — тот же результат, событие второй раз не уходит', () => {
+    renderQuiz();
+    pass();
+    cleanup();
+    trackMock.mockClear();
+    renderQuiz();
+    expect(screen.getByRole('heading', { name: 'Боец' })).toBeTruthy();
+    expect(trackMock).not.toHaveBeenCalled();
+  });
+
+  it('вернулись на второй вопрос и нажали «прошлый» — вопрос 1, а не вступление', () => {
+    renderQuiz();
+    fireEvent.click(screen.getByRole('button', { name: /Начать/ }));
+    fireEvent.click(screen.getByText('Спорю'));
+    cleanup();
+    trackMock.mockClear();
+    renderQuiz();
+    fireEvent.click(screen.getByRole('button', { name: '← прошлый вопрос' }));
+    expect(screen.getByText('Вопрос 1')).toBeTruthy();
+    expect(trackMock).not.toHaveBeenCalled();
+  });
+
+  it('прошлый ответ можно исправить; посреди вопросов кнопок входа нет', () => {
+    renderQuiz();
+    fireEvent.click(screen.getByRole('button', { name: /Начать/ }));
+    fireEvent.click(screen.getByText('Спорю'));
+    expect(screen.queryByText('Начать в приложении →')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: '← прошлый вопрос' }));
+    expect(screen.getByText('Вопрос 1')).toBeTruthy();
   });
 });

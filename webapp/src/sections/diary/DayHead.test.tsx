@@ -13,7 +13,7 @@ describe('DayHead', () => {
     const onOpen = vi.fn();
     const { container } = render(<DayHead dateKey="2026-10-15" tracker={day} onOpenTracker={onOpen} />);
     fireEvent.click(screen.getByRole('button', { name: 'Трекер — индекс 7,2' }));
-    expect(onOpen).toHaveBeenCalledTimes(1);
+    expect(onOpen).toHaveBeenCalledWith('2026-10-15'); // тап открывает именно этот день
     expect(screen.getByText('индекс 7,2')).toBeTruthy();
     expect(container.querySelectorAll('[data-rated="yes"]')).toHaveLength(5);
   });

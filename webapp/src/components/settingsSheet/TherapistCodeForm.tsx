@@ -1,6 +1,8 @@
 import { useId } from 'react';
 import type { TherapyCodeJoin } from '../../../../shared/src/therapy/useTherapyCodeJoin';
-import { THERAPY_INVITE_CODE_PLACEHOLDER, THERAPY_INVITE_INPUT_MAX } from '../../../../shared/src/therapy/inviteCode';
+import { THERAPY_INVITE_CODE_LENGTH, THERAPY_INVITE_CODE_PLACEHOLDER, THERAPY_INVITE_INPUT_MAX } from '../../../../shared/src/therapy/inviteCode';
+import { therapistJoinExplain } from '../../../../shared/src/therapy/therapistLinkCopy';
+import { TherapistCodeName } from './TherapistCodeName';
 import { useTr } from '../../utils/addressForm';
 import '../../styles/sheet-settings.css';
 
@@ -13,11 +15,7 @@ export function TherapistCodeForm({ join }: { join: TherapyCodeJoin }) {
       <p className="st-text">
         {tr('Код или ссылку от терапевта вставь в поле ниже.', 'Код или ссылку от терапевта вставьте в поле ниже.')}
       </p>
-      <p className="st-text st-text--faint">
-        Ввод кода — это согласие открыть терапевту доступ к своим записям:
-        дневникам, заметкам и результатам опросников (объём настраивается после
-        подключения, отключить терапевта можно в любой момент).
-      </p>
+      <p className="st-text st-text--faint">{therapistJoinExplain(tr)}</p>
       <div className="st-actions">
         <input className={`ds-input st-grow st-code${join.error ? ' st-input-err' : ''}`}
           aria-label="Код от терапевта"
@@ -30,6 +28,7 @@ export function TherapistCodeForm({ join }: { join: TherapyCodeJoin }) {
           {join.busy ? 'Подключаю…' : 'Подключиться'}
         </button>
       </div>
+      {join.code.length === THERAPY_INVITE_CODE_LENGTH && <TherapistCodeName key={join.code} code={join.code} />}
       {join.error && <div id={errorId} role="alert" className="st-err">{join.error}</div>}
     </>
   );

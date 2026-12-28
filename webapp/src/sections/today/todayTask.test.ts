@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest';
 import type { UserTask } from '../../api';
 import { otherTasksCount, pickTodayTask, todayTaskMeta } from './todayTask';
 import { diaryTileMeta, trackerTileMeta } from './todayFeedModel';
+import { TASK_OPTIONS } from '../../components/taskCreate/taskOptions';
 
 const task = (id: number, over: Partial<UserTask> = {}): UserTask => ({
   id, assignedBy: 9 as UserTask['assignedBy'], type: 'flashcard', text: `Задание ${id}`, targetDays: null, needId: null,
@@ -44,6 +45,14 @@ describe('подпись своего задания', () => {
     expect(todayTaskMeta(task(1, { type: 'custom' }), '2026-12-25')).toBe('Отметить, когда сделано');
     expect(todayTaskMeta(task(1, { type: 'custom', dueDate: '2026-12-29' }), '2026-12-25').split('\n')).toHaveLength(2);
   });
+
+  it('задание что-то записать говорит, где писать: поля ввода у карточки нет', () => {
+    expect(todayTaskMeta(task(1, { type: 'custom', text: 'Запиши три случая' }), '2026-12-25')).toContain('Писать — в «Дневнике» или на бумаге');
+    expect(todayTaskMeta(task(1, { type: 'custom', text: 'Записать 5 эпизодов' }), '2026-12-25')).toContain('в «Дневнике»');
+    for (const text of ['Записаться к врачу', 'Запишись в бассейн', 'Запишитесь на танцы']) {
+      expect(todayTaskMeta(task(1, { type: 'custom', text }), '2026-12-25')).toBe('Отметить, когда сделано');
+    }
+  });
 });
 
 describe('todayTaskMeta', () => {
@@ -73,5 +82,11 @@ describe('подписи плиток рядом с заданием', () => {
     const at = new Date(Date.now() - 3 * 86_400_000).toISOString();
     expect(diaryTileMeta(true, 0, at, true)).toBe('запись 3 дн. назад');
     expect(diaryTileMeta(true, 0, at)).toBe('Последняя запись — 3 дн. назад');
+  });
+});
+
+describe('выбор задания', () => {
+  it('в подписях нет буквы N вместо числа дней — число выбирают следующим шагом', () => {
+    expect(TASK_OPTIONS.filter((o) => /\sN\s/.test(o.sub))).toEqual([]);
   });
 });

@@ -6,8 +6,7 @@ import { SAFE_PLACE_TEXT_MAX } from '../../../../shared/src/limits/textLimits';
 import {
   SENSES,
   SAFE_PLACE_FIELD_MAX,
-  buildSafePlaceDescription,
-} from './safePlaceText';
+  buildSafePlaceDescription, safePlaceMissing } from './safePlaceText';
 
 describe('safePlaceText', () => {
   it('все пять полей на пределе — описание влезает в предел сервера', () => {
@@ -31,5 +30,14 @@ describe('safePlaceText', () => {
         smell: 'хвоя',
       }),
     ).toBe('веранда\nЧто я вижу: сосны\nЧто я обоняю: хвоя');
+  });
+});
+
+describe('safePlaceMissing — почему «Сохранить» серая', () => {
+  it('называет то, чего не хватает; когда всё есть — пусто', () => {
+    expect(safePlaceMissing('', {})).toContain('описание места и хотя бы одно чувство');
+    expect(safePlaceMissing('веранда', { see: ' ' })).toContain('одного чувства');
+    expect(safePlaceMissing('', { see: 'сосны' })).toContain('первого ответа');
+    expect(safePlaceMissing('веранда', { see: 'сосны' })).toBe('');
   });
 });

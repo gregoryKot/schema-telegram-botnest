@@ -14,8 +14,7 @@ type TrackerTab = 'today' | 'history';
 export function useOverlays() {
   const [flags, set] = useOpenFlags();
   const [showSettings, setShowSettings] = useSettingsOpen();
-  // Быстрое действие «+»/⌘K, открытое оверлеем (дневники, разбор, практики).
-  const [quickAction, setQuickAction] = useState<OverlayQuickActionId | null>(null);
+  const [quickAction, setQuickAction] = useState<OverlayQuickActionId | null>(null); // «+»/⌘K оверлеем
   const [celebrationStreak, setCelebrationStreak] = useState<number | null>(null);
   const [plansFocus, setPlansFocus] = useState<PlanFocus | null>(null); // план из общего поиска
   const [schemaAutoStartTest, setSchemaAutoStartTest] = useState(false);
@@ -23,6 +22,7 @@ export function useOverlays() {
   const [schemaHighlight, setSchemaHighlight] = useState<string | undefined>();
   const [trackerNeedId, setTrackerNeedId] = useState<string | null>(null);
   const [trackerTab, setTrackerTab] = useState<TrackerTab>('today');
+  const [historyDate, setHistoryDate] = useState<string>(); // день, по которому тапнули в «Записях»
   const task = useTaskOverlays(set, setTrackerNeedId);
 
   const open = new Set<OverlayId>(flags);
@@ -55,7 +55,7 @@ export function useOverlays() {
     showTracker: flags.has('history'), setShowTracker: set.history,
     showTrackerOverlay: flags.has('tracker'),
     trackerNeedId, setTrackerNeedId,
-    trackerTab, setTrackerTab,
+    trackerTab, setTrackerTab, historyDate, setHistoryDate,
     showChildhoodWheel: flags.has('childhoodWheel'),
     showTherapistDisclaimer: flags.has('therapistDisclaimer'), setShowTherapistDisclaimer: set.therapistDisclaimer,
     showSosCard: flags.has('sosCard'), setShowSosCard: set.sosCard,

@@ -27,7 +27,7 @@ export interface DiaryFeedProps {
   more: { has: boolean; state: MoreState; load: () => void };
   onRetry: () => void;
   onDelete: (type: DiaryType, id: number) => Promise<void>;
-  onOpenTrackerHistory?: () => void;
+  onOpenTrackerHistory?: (date: string) => void;
   onOpenPattern?: (t: PatternTarget) => void;
   /** Пустые «Трекер» и «Разборы»: кнопка сразу открывает отметку или разбор. */
   onStart?: (what: 'tracker' | 'case') => void;
