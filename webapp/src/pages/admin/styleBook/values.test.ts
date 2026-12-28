@@ -13,6 +13,6 @@ describe('scripts/style-book-vite.mjs', () => {
 
   it('тёмное значение есть только там, где отличается от светлого', () => {
     expect(values['--bg'].dark).not.toBeNull();
-    expect(values['--ok'].dark).toBeNull();
+    expect(values['--r-4'].dark).toBeNull();
   });
 });

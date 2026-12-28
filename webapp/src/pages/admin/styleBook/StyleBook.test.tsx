@@ -14,7 +14,7 @@ describe('Вкладка «Стиль»', () => {
   it('тёмная колонка: своё значение или пометка, что его нет', () => {
     expect(inTheme('--bg', 'dark').own).toBe(true);
     expect(inTheme('--bg', 'dark').value).not.toBe(light('--bg'));
-    expect(inTheme('--ok', 'dark')).toEqual({ value: light('--ok'), own: false });
+    expect(inTheme('--r-4', 'dark')).toEqual({ value: light('--r-4'), own: false });
     expect(colorText('x'.repeat(41))).toBe('смесь');
     expect(colorText('rgba(255,255,255,0.08)')).toBe('rgba(255, 255, 255, 0.08)');
   });
