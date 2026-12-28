@@ -14,7 +14,7 @@
 }
 @media (hover: hover) and (pointer: fine) { .sk-tpl:hover { background: var(--paper-sunk); } }
 .sk-sheet .pp-paper:is(.sk-create-head, .sk-tpl) { --strokes-edge: var(--paper-tint); background: var(--paper-tint); box-shadow: none; }
-.sk-sheet .pp-paper.sk-tpl.is-selected { --strokes-edge: var(--accent-soft); background: var(--accent-soft); box-shadow: 0 0 0 2px var(--accent); }
+.sk-sheet .pp-paper.sk-tpl.is-selected { --strokes-edge: var(--accent-soft); background: var(--accent-soft); box-shadow: 0 0 0 1px var(--accent); }
 .sk-tpl:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 .sk-tpl-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; align-self: stretch; margin-bottom: 6px; }
 .sk-tpl-sign .pp-art--row { width: 60px; height: 32px; }
