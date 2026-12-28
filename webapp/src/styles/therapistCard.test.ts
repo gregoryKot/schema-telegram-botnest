@@ -60,10 +60,10 @@ describe('therapist-card.css: тихая карточка клиента (#906)'
     expect(css).not.toMatch(new RegExp(`${cls.replace(/[.-]/g, '\\$&')}(?![\\w-])`));
   });
 
-  it('кегль имени задаёт ds-h2/ds-h3: у .tk-name только перенос', () => {
-    for (const d of [decls(css, '.tk-name'), decls(phone, '.tk-name'), decls(phone, '.tk-name--long')]) {
-      expect(d).not.toContain('font');
-    }
+  it('кегль имени — роль page (32 на телефоне задаёт сама роль), своих кеглей у имени нет', () => {
+    expect(decls(css, '.tk-head h1.tk-name')).toContain('font: var(--type-page)');
+    expect(decls(phone, '.tk-head h1.tk-name')).toBe('');
+    expect(css).not.toContain('tk-name--long');
   });
 
   it('аватара и строки «Встреча» (.tc-meeting) в шапке нет: встреча — eyebrow, в therapist-card.css нет .mm2-item и .tk-menu', () => {
@@ -81,24 +81,21 @@ describe('therapist-card.css: тихая карточка клиента (#906)'
 // QA 2026-11: длинное имя клиента рвалось посреди слова («Константинопо/льская»),
 // длинное слово заметки сессии уезжало за правый край карточки на телефоне.
 describe('therapist-card.css, client-overview.css: имя и заметка (QA 2026-11)', () => {
-  // b30: одной строкой с многоточием длинное имя не было видно целиком нигде — теперь перенос.
-  it('имя не рвётся посреди слова и переносится: обычное — две строки, длинное — до трёх', () => {
-    for (const d of [decls(css, '.tk-name'), decls(css, '.tk-name--long')]) {
-      expect(d).not.toContain('anywhere');
-      expect(d).not.toContain('word-break');
-    }
-    // Слово шире шапки всё же переносится, а не уходит за край экрана.
+  // Книга стиля: имя — до двух строк с многоточием; слово без пробелов переносится и не уезжает за край.
+  it('имя переносится до двух строк, длинное слово не уходит за край', () => {
+    // Слово шире строки переносится с дефисом; balance рвал и фамилию, которая помещается целиком.
     expect(decls(css, '.tk-name')).toContain('overflow-wrap: break-word');
+    expect(decls(css, '.tk-name')).toContain('hyphens: auto');
+    expect(decls(css, '.tk-head h1.tk-name')).not.toContain('balance');
     expect(decls(css, '.tk-name')).not.toContain('nowrap');
     expect(decls(css, '.tk-name')).toContain('-webkit-line-clamp: 2');
-    expect(decls(css, '.tk-name--long')).toContain('-webkit-line-clamp: 3');
     // Кнопки шапки не наезжают на имя: своя колонка по ширине кнопок, имя берёт остаток.
     expect(decls(css, '.tk-head-row')).toContain('grid-template-columns: 44px minmax(0, 1fr) auto');
   });
 
   it('заметка сессии: длинное слово переносится, строка ≤65ch; на «Обзоре» фраза из неё обрезается по строкам', () => {
     expect(decls(sessions, '.tsd-text')).toMatch(/overflow-wrap: (anywhere|break-word)/);
-    expect(decls(sessions, '.tsd-text')).toContain('max-width: 65ch');
+    expect(decls(sessions, '.tsd-text')).toContain('max-width: var(--measure)');
     expect(decls(overview, '.ov-t')).toContain('-webkit-line-clamp');
     expect(decls(overview, '.ov-t')).toMatch(/overflow-wrap: (anywhere|break-word)/);
   });
@@ -117,7 +114,7 @@ describe('therapist-card.css: «Обзор» на бумаге (b30)', () => {
 
   it('вкладки — общие LineTabs: своей маски и счётчика у карточки нет; на телефоне число — точкой', () => {
     expect(css).not.toMatch(/\.tk-tabs\.is-fade|\.tk-count/);
-    expect(decls(phone, '.tk-tabs .ds-count.lt-count')).toContain('font-size: 0');
+    expect(decls(phone, '.tk-tabs .ds-count.lt-count')).toContain('color: transparent');
     // База числа стоит до блока телефона — иначе при равной специфичности перебивает точку.
     expect(css.indexOf('.tk-tabs .ds-count.lt-count')).toBeLessThan(css.indexOf(`@media ${PHONE_MEDIA}`));
   });

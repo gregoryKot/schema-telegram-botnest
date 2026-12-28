@@ -103,7 +103,7 @@ export function ConceptVersionHistory({ detail }: { detail: ClientDetail }) {
                   {h.unreadable && h.unreadable.length > 0 ? (
                     <div className="u-mt12"><ConceptUnreadableNote fields={h.unreadable} what="Эта версия" /></div>
                   ) : (
-                    <button type="button" className="ds-btn ds-btn--secondary ds-btn--sm u-mt12" onClick={() => setRestoreIdx(i)}>
+                    <button type="button" className="ds-btn ds-btn--secondary u-mt12" onClick={() => setRestoreIdx(i)}>
                       Восстановить эту версию
                     </button>
                   )}

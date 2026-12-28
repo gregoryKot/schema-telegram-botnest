@@ -42,8 +42,8 @@ export function PathPhaseForm({ initial, busy, onSave, onClose }: Props) {
         <input type="number" inputMode="numeric" min={1} max={PATH_PHASE_WEEKS_MAX} className="ds-input" value={weeks} onChange={(e) => setWeeks(e.target.value)} />
       </label>
       <div className="tb-actions">
-        <button type="button" className="ds-btn ds-btn--sm" disabled={!cleanName || !parsed.valid || busy} aria-busy={busy || undefined} onClick={save}>Сохранить</button>
-        <button type="button" className="ds-btn ds-btn--sm ds-btn--secondary" onClick={onClose}>Отмена</button>
+        <button type="button" className="ds-btn" disabled={!cleanName || !parsed.valid || busy} aria-busy={busy || undefined} onClick={save}>Сохранить</button>
+        <button type="button" className="ds-btn ds-btn--quiet" onClick={onClose}>Отмена</button>
       </div>
     </div>
   );

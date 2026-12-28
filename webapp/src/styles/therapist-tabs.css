@@ -1,21 +1,27 @@
 /* Вкладки карточки клиента: Сессии, Задания, YSQ (префикс tb-). Заголовка вкладки нет — имя уже во вкладке шапки.
    Пустые состояния — ds-empty, иконочные кнопки — ds-btn--icon (cabinet.css); здесь только раскладка. */
-.tb-hint { font-size: var(--fs-caption); color: var(--text-sub); }
-.tb-meta { max-width: 65ch; font-size: var(--fs-caption); color: var(--text-faint); }
+.tb-hint { font: var(--type-caption); color: var(--text-sub); }
+.tb-meta { max-width: var(--measure); font: var(--type-caption); color: var(--text-muted); }
 .tb-nowrap { white-space: nowrap; }
-.tb-error { font-size: var(--fs-small); color: var(--err); }
+.tb-error { font: var(--type-caption); color: var(--err); }
+/* Галочка «сделано» — одна на «Сессии» и «План»: квадрат 22, радиус 4 (docs/STYLE.md). */
+.tk-box { appearance: none; box-sizing: border-box; display: grid; flex: none; place-items: center; width: 22px; height: 22px; margin: 0; border: 1.5px solid var(--line-control); border-radius: var(--r-4); background: none; font: var(--type-caption); color: var(--on-accent); cursor: pointer; }
+.tk-box:checked, [aria-pressed="true"] > .tk-box { border-color: var(--accent); background: var(--accent); }
+.tk-box:checked::after, [aria-pressed="true"] > .tk-box::after { content: '✓'; }
+.tk-box:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.tk-box:disabled { cursor: default; opacity: .6; }
 .tb-mt16 { margin-top: 16px; }
 .tb-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
 .tb-tags { display: flex; flex-wrap: wrap; gap: 8px; }
 
 /* ── Сессии ───────────────────────────────────────────────────────────── */
 .tb-archive-label { margin-bottom: 20px; }
-.tb-empty-row { display: flex; align-items: center; gap: 10px; margin: 0; }
+.tb-empty-row { display: flex; align-items: center; gap: 12px; margin: 0; }
 /* Корзина — знак 44, иконка --text-muted (r1): на каждой заметке она тише самой заметки. */
 .ds-btn--icon.tb-del { color: var(--text-muted); }
 @media (hover: hover) and (pointer: fine) { .ds-btn--icon.tb-del:hover { background: var(--paper-sunk); color: var(--text); } }
 
-.tb-col { display: flex; flex-direction: column; gap: 28px; min-width: 0; }
+.tb-col { display: flex; flex-direction: column; gap: 32px; min-width: 0; }
 
 /* Корзина — 44 и на компьютере (ds-btn--icon там 40): тап-цель ≥44. */
 .ds-btn--icon.tb-del { width: 44px; height: 44px; }
@@ -24,12 +30,12 @@
    название — как техника в листе подсказок (.tcp-guide-link). */
 .tb-journal { display: flex; flex-direction: column; gap: 8px; scroll-margin-top: 16px; }
 .tb-journal-list { list-style: none; margin: 4px 0 0; padding: 0; }
-.tb-journal-day { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 12px; border-top: 1px solid var(--paper-sunk); }
-.tb-journal-row { max-width: 65ch; }
-.tb-journal-date { padding-top: 12px; font-size: var(--fs-small); color: var(--text-sub); }
+.tb-journal-day { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 12px; border-top: 1px solid var(--line); }
+.tb-journal-row { max-width: var(--measure); }
+.tb-journal-date { padding-top: 12px; font: var(--type-caption); color: var(--text-sub); }
 .tb-journal-row {
-  display: block; width: 100%; min-height: 44px; padding: 10px 0; border: none; background: none;
-  cursor: pointer; text-align: left; font: var(--fs-small)/1.4 var(--sans); color: var(--text); overflow-wrap: anywhere;
+  display: block; width: 100%; min-height: 44px; padding: 12px 0; border: none; background: none;
+  cursor: pointer; text-align: left; font: var(--type-caption); color: var(--text); overflow-wrap: anywhere;
 }
 .tb-journal-row--static { cursor: default; }
 .tb-journal-row--static .tb-journal-tech { text-decoration: none; }
@@ -38,7 +44,7 @@
 .tb-journal-empty { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; }
 .tb-journal-link, .sw-pick-all {
   min-height: 44px; padding: 0; border: none; background: none; cursor: pointer;
-  font: 600 var(--fs-small)/1.4 var(--sans); color: var(--text);
+  font: var(--type-action); color: var(--text);
   text-decoration: underline; text-decoration-color: var(--line-strong); text-underline-offset: 3px;
 }
 
@@ -46,10 +52,10 @@
 /* ── «Что делали» в итогах сессии (#1330) ─────────────────────────────── */
 .sw-block, .sw-item, .sw-picker, .sw-with { display: flex; flex-direction: column; gap: 12px; }
 /* Панель выбора на компьютере — без заливки и рамки: линия сверху, группы — свёртки на линиях, как в справочнике. */
-.sw-picker { gap: 4px; padding-top: 12px; border-top: 1px solid var(--panel-line); }
+.sw-picker { gap: 4px; padding-top: 12px; border-top: 1px solid var(--line); }
 /* Пункт «Что делали» — строка между линиями, не коробка. */
-.sw-item { padding: 14px 0 6px; }
-.sw-item + .sw-item { border-top: 1px solid var(--panel-line); }
+.sw-item { padding: 16px 0 8px; }
+.sw-item + .sw-item { border-top: 1px solid var(--line); }
 .sw-done, .spb-note { min-width: 0; max-width: 100%; overflow-wrap: anywhere; }
 .sw-item-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
 /* Вид строки-ссылки — общий с .tb-journal-link (правило выше). */
@@ -57,34 +63,34 @@
 .sw-sheet { display: flex; flex-direction: column; gap: 8px; }
 .sw-sheet-group { display: flex; flex-direction: column; }
 .sw-sheet-head, .sw-sheet-row {
-  display: flex; align-items: center; gap: 12px; width: 100%; min-height: 48px; padding: 10px 0; box-sizing: border-box;
-  border: 0; border-bottom: 1px solid var(--panel-line); border-radius: 0; background: none; color: var(--text);
-  font: 400 var(--fs-small)/1.35 var(--sans); text-align: left; cursor: pointer; break-inside: avoid;
+  display: flex; align-items: center; gap: 12px; width: 100%; min-height: 48px; padding: 12px 0; box-sizing: border-box;
+  border: 0; border-bottom: 1px solid var(--line); border-radius: 0; background: none; color: var(--text);
+  font: var(--type-caption); text-align: left; cursor: pointer; break-inside: avoid;
 }
-.sw-sheet-title { flex: 1 1 auto; font: 400 var(--fs-body)/1.3 var(--serif); }
+.sw-sheet-title { flex: 1 1 auto; font: var(--type-row); }
 .sw-sheet-head:disabled { cursor: default; }
 .sw-sheet-head .ds-fold-chev { color: var(--text-sub); }
-.sw-sheet-head + .sw-sheet-opts { padding-left: 14px; border-left: 2px solid var(--panel-line); }
+.sw-sheet-head + .sw-sheet-opts { padding-left: 16px; border-left: 2px solid var(--line); }
 @media (hover: hover) and (pointer: fine) { .sw-sheet-head:hover .sw-sheet-title, .sw-sheet-row:hover { color: var(--accent); } }
-.sw-picker .sw-sheet-head + .sw-sheet-opts { columns: 2 220px; column-gap: 28px; }
+.sw-picker .sw-sheet-head + .sw-sheet-opts { columns: 2 220px; column-gap: 32px; }
 .ds-btn.sw-close { align-self: flex-start; }
 .sw-pick { display: flex; flex-direction: column; gap: 8px; }
 .sw-field { display: flex; flex-direction: column; gap: 4px; }
 /* Под записью: пункты тише текста заметки, поля — подпись и ответ. */
-.sw-list { list-style: none; margin: 12px 0 0; padding: 0; display: flex; flex-direction: column; gap: 10px; max-width: 640px; }
-.sw-done { padding: 10px 14px; border-left: 2px solid var(--line-strong); display: flex; flex-direction: column; gap: 6px; }
-.sw-done-title { font-size: var(--fs-small); font-weight: 700; }
-.sw-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+.sw-list { list-style: none; margin: 12px 0 0; padding: 0; display: flex; flex-direction: column; gap: 12px; max-width: var(--sheet-col); }
+.sw-done { padding: 12px 16px; border-left: 2px solid var(--line-strong); display: flex; flex-direction: column; gap: 8px; }
+.sw-done-title { font: var(--type-action); }
+.sw-tags { display: flex; flex-wrap: wrap; gap: 8px; }
 .sw-tag { background: var(--paper-sunk); color: var(--text-sub); }
 /* Метка-ссылка на запись справочника: чип линию не наследует — темнеет текст. */
 .cg-link:focus-visible .sw-tag { color: var(--text); }
 @media (hover: hover) and (pointer: fine) { .cg-link:hover .sw-tag { color: var(--text); } }
-.sw-done-field { font-size: var(--fs-small); line-height: 1.6; color: var(--text-sub); white-space: pre-wrap; overflow-wrap: anywhere; }
+.sw-done-field { font: var(--type-caption); color: var(--text-sub); white-space: pre-wrap; overflow-wrap: anywhere; }
 
 /* «План работы» (префикс pl-) в языке «Бланка случая» (разделы и строки — therapist-blank.css): страница — колонка разделов; пункт — строка BlankRow:
    serif-текст и тихая строка под ним, справа статус словом (тап — меню), «⋯». Цель — поле на листе бумаги. */
-.pl-goal-area { width: 100%; max-width: 65ch; padding: 2px 0; box-sizing: border-box; border: 0; border-radius: 0; resize: none; font: 400 var(--fs-heading)/1.3 var(--serif); color: var(--text); background: transparent; field-sizing: content; }
-.pl-goal-area:focus { outline: none; box-shadow: 0 1px 0 var(--accent); }
+.pl-goal-area { width: 100%; max-width: var(--measure); padding: 4px 0; box-sizing: border-box; border: 0; border-radius: 0; resize: none; font: var(--type-row); color: var(--text); background: transparent; field-sizing: content; }
+.pl-goal-area:focus { outline: none; box-shadow: 0 0 0 2px var(--accent); }
 /* Цель читается целиком: поле растёт с текстом; без field-sizing — три строки и прокрутка, а не срез на первой. */
 @supports not (field-sizing: content) { .pl-goal-area { min-height: calc(3.9em + 6px); } }
 /* Статус — точка тона статуса (--h) и слово; тап-зона 44 через ::before. */
@@ -94,24 +100,24 @@
 /* 16 = два поля от краёв из dropdownPlace.ts: длинный список (20 фаз) прокручивается, а не уезжает за экран. */
 .ds-menu.pl-menu { z-index: 51; width: max-content; min-width: 180px; max-width: min(360px, calc(100vw - 16px)); max-height: calc(100dvh - 16px); overflow-y: auto; overscroll-behavior: contain; overflow-wrap: anywhere; }
 .ds-menu-item.pl-menu-item { min-height: 44px; }
-.ds-label.pl-menu-label { padding: 10px 12px 2px; }
+.ds-label.pl-menu-label { padding: 12px 12px 4px; }
 .pl-menu-mark { flex: none; width: 16px; color: var(--accent); }
 .pl-more { font-weight: 700; letter-spacing: .08em; }
-.ps-row.is-focus, .tb-task--focus { background: var(--paper-tint); } /* пункт плана и задание из адреса (?item=, ?task=) */
+.ps-row.is-focus, .tb-task--focus { background: var(--field-bg); } /* пункт плана и задание из адреса (?item=, ?task=) */
 .ds-link.pl-source { color: var(--text-sub); font-weight: 400; min-height: 44px; text-align: left; white-space: normal; overflow-wrap: anywhere; }
 /* Стрелка без соседа — бледная иконка, без кольца простаивающей кнопки. */
 .tcp-row-acts .ds-btn--icon.tb-del:disabled { background: transparent; opacity: .35; }
-.pl-form { display: flex; flex-direction: column; gap: 10px; }
+.pl-form { display: flex; flex-direction: column; gap: 12px; }
 /* Рубрика — eyebrow над капсулами; «Сохранить» заливкой, «Отмена» текстом. */
-.pl-form-rubric { display: flex; flex-direction: column; gap: 8px; margin-top: 6px; }
-.pl-rubrics { display: flex; flex-wrap: wrap; gap: 6px; }
-.pl-form-acts { margin-top: 6px; gap: 16px; }
-.pl-add { padding: 16px 0; border-top: 1px solid var(--paper-sunk); }
+.pl-form-rubric { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
+.pl-rubrics { display: flex; flex-wrap: wrap; gap: 8px; }
+.pl-form-acts { margin-top: 8px; gap: 16px; }
+.pl-add { padding: 16px 0; border-top: 1px solid var(--line); }
 .pl-fail { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
 /* «Справочник советует» — строка раздела «Подсказки»: тело — строки записей одной колонкой. */
-.pl-advice-body { display: flex; flex-direction: column; gap: 4px; padding: 0 0 10px; }
-p.pl-advice { margin: 0; padding: 11px 0; }
+.pl-advice-body { display: flex; flex-direction: column; gap: 4px; padding: 0 0 12px; }
+p.pl-advice { margin: 0; padding: 12px 0; }
 .pl-hints { display: flex; flex-direction: column; }
-.pl-hints > * + * { border-top: 1px solid var(--paper-sunk); }
-.pl-hints .tcp-row:first-child { border-top: 0; padding: 11px 0; }
-.spb-note { margin-top: 6px; color: var(--text-sub); }
+.pl-hints > * + * { border-top: 1px solid var(--line); }
+.pl-hints .tcp-row:first-child { border-top: 0; padding: 12px 0; }
+.spb-note { margin-top: 8px; color: var(--text-sub); }

@@ -12,7 +12,7 @@ export function CardHeadSkeleton() {
     <div className="tk-head-bar"><div className="sks-card-top tk-col">
       <div className="sks-card-head">
         <Skeleton width={44} height={44} radius="50%" />
-        <div className="sks-card-name"><Skeleton width={180} height={28} radius={8} /><Skeleton width={120} height={14} /></div>
+        <div className="sks-card-name"><Skeleton width={180} height={28} radius="var(--r-8)" /><Skeleton width={120} height={14} /></div>
         <Skeleton className="sks-card-note" width={120} height={44} radius="var(--r-pill)" />
         <Skeleton width={44} height={44} radius="50%" />
       </div>
@@ -33,7 +33,7 @@ export function OverviewSkeleton({ tab = 'overview' }: { tab?: string }) {
         <div className="sks-brief-modes">{[96, 44, 56].map((w) => <div key={w} className="sks-brief-mode"><Skeleton width={44} height={44} radius="50%" /><Skeleton width={w} height={12} /></div>)}</div>
       </div>
       <div className="sks-brief-seq">
-        <Skeleton className="sks-brief-now" height="auto" radius="var(--r-28)" />
+        <Skeleton className="sks-brief-now" height="auto" radius="var(--r-24)" />
         {[0, 1].map((i) => <Skeleton key={i} className="sks-brief-card" height="auto" radius="var(--r-24)" />)}
       </div>
       <div className="sks-brief-more">{[122, 98, 96, 114].map((w) => <Skeleton key={w} width={w} height={44} radius="var(--r-pill)" />)}</div>

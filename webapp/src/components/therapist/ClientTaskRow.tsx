@@ -41,7 +41,7 @@ export function ClientTaskRow({ task: t, today, planItem, onOpenPlan, busy = fal
   );
   const actions = onDelete && (
     <>
-      {therapistClosesTask(t, offline) && <button className="ds-btn ds-btn--sm ds-btn--secondary" disabled={busy} aria-busy={busy || undefined} onClick={onMarkDone}>Отметить выполненным</button>}
+      {therapistClosesTask(t, offline) && <button className="ds-btn ds-btn--secondary" disabled={busy} aria-busy={busy || undefined} onClick={onMarkDone}>Отметить выполненным</button>}
       <RowMenu label={`Действия с заданием «${resolveTaskDisplayText(t, 'full')}»`} menuLabel="Действия с заданием" busy={busy}>{(pick) => (
         <>
           {sheets.map((s) => <RowMenuItem key={s.label} onClick={pick(() => void sheet.download(s.request))}>{sheets.length > 1 ? `PDF: ${s.label}` : 'Скачать бланк PDF'}</RowMenuItem>)}

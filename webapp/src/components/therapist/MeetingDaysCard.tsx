@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import type { TherapyClientSummary } from '../../api';
 import { MEETING_DAYS_ORDER, toggleMeetingDay, sortMeetingDays } from '../../../../shared/src/therapy/meetingDays';
-import { hueStyle } from '../../lib/tone';
 import { DAY_NAMES } from './clientSheetHelpers';
 import type { ClientDetail } from './clientSheetTypes';
 import { EditFormActions } from './EditFormActions';
@@ -17,7 +16,7 @@ export function MeetingDaysCard({ selectedClient, detail }: { selectedClient: Th
       <span className="tk-meet-key">Дни встреч</span>
       {editing ? (
         <div className="tk-edit-form">
-          <div className="tk-days" role="group" aria-label="Дни встреч" style={hueStyle(undefined)}>
+          <div className="tk-days" role="group" aria-label="Дни встреч">
             {MEETING_DAYS_ORDER.map(d => (
               <button key={d} type="button" className={`ds-chip ds-chip--toggle${local.includes(d) ? ' is-on' : ''}`} aria-pressed={local.includes(d)} onClick={() => setLocal(prev => toggleMeetingDay(prev, d))}>
                 {DAY_NAMES[d]}

@@ -48,7 +48,7 @@ export function OfflineInviteCard({ selectedClient }: Props) {
       {pending.invites !== undefined && !invite && (
         <>
           <p className="ds-sub">Клиент подключится по коду — кабинет спросит, тот ли это человек; после «Да» записи карточки переедут на его аккаунт.</p>
-          <button className="ds-btn ds-btn--secondary ds-btn--sm" onClick={create} disabled={submitting} aria-busy={submitting || undefined}>
+          <button className="ds-btn ds-btn--secondary" onClick={create} disabled={submitting} aria-busy={submitting || undefined}>
             {submitting ? '…' : 'Пригласить в приложение'}
           </button>
           {error && <div role="alert" className="tk-error">{error}</div>}
@@ -59,7 +59,7 @@ export function OfflineInviteCard({ selectedClient }: Props) {
           <p className="ds-sub">Ждёт подключения · {inviteExpiryLabel(invite.expiresAt)}</p>
           <div className="tc-invite">
             <code>{invite.url}</code>
-            <button className="ds-btn ds-btn--sm" onClick={() => void copy(invite.url)}>
+            <button className="ds-btn" onClick={() => void copy(invite.url)}>
               {copied ? '✓ Скопировано' : 'Скопировать'}
             </button>
             <TherapistInviteShare invite={invite} />

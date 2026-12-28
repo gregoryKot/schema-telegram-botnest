@@ -11,22 +11,31 @@
 /* ── Обёртка карточки ────────────────────────────────────────────────────── */
 /* Ширина шапки и вкладок — класс tk-col (cabinet-column.css). */
 .tk-sheet { background: var(--bg); --tk-tab-top: 24px; }
-/* Содержимое всех вкладок начинается на одной высоте — --tk-tab-top от шапки. */
-.tk-tabs-body .tcp-panel:has(> .tk-empty) { padding-top: 0; }
-.tk-tabs-body .mm2-center--kinds { padding-top: var(--tk-tab-top); }
-.tk-tabs-body .mmd-phone { padding-top: var(--tk-tab-top); }
-/* Фильтр записей — на месте второго ряда вкладок шапки (как у «Схем и плана»). */
-.tk-tab > .tk-subtabs:first-child { margin-top: calc(10px - var(--tk-tab-top)); margin-bottom: 8px; }
+/* Первый блок любой вкладки — на --tk-tab-top от вкладок (корень вкладки: cabinet.css). Свои верхние поля
+   внутри вкладок гасятся только здесь, а не в каждой. */
+.tk-tabs-body .tcp-panel:first-child, .tk-tabs-body .tcp-panel:has(> .tk-empty) { padding-top: 0; }
+.tk-tabs-body .mm2-center--kinds, .tk-tabs-body .mmd-phone, .tk-tabs-body .mm2-top { padding-top: var(--tk-tab-top); }
+.tk-tabs-body .mmd-phone > .mmd-phone-note:first-child:not(:only-child) { padding-top: 0; }
+.tk-tabs-body .mmd-phone > .mmd-phone-note:only-child { margin-top: 0; }
+/* Свой ряд отбора («Записи») стоит там же, где второй ряд «Схем и плана» в шапке, и на --tk-tab-top от содержимого. */
+.tk-tabs-body > .tk-tab:has(> .tk-subtabs:first-child) { padding-top: 12px; gap: var(--tk-tab-top); }
 .tk-tabs-body { padding: 0; }
 /* Клиента нет или список не загрузился — исход на бумаге у верха колонки (ClientCardFallback.tsx), а не по
    центру окна высотой 100vh: карточка живёт в прокрутке кабинета. Два класса — сильнее .pa-outcome. */
-.pa-outcome.tk-outcome { min-height: 0; align-items: flex-start; padding: 56px var(--tk-gutter) 48px; background: transparent; }
+.pa-outcome.tk-outcome { min-height: 0; align-items: flex-start; padding: 48px var(--tk-gutter); background: transparent; }
 .pa-outcome.tk-outcome > .pa-outcome-card { margin-block: 0; } /* у верха колонки: .pa-outcome-card центрирует margin-block: auto */
 @media (min-width: 768px) and (min-height: 501px), (min-width: 768px) and (pointer: fine) {
   .therapist-scroll--list > .ds-page { margin-left: var(--tk-center); max-width: var(--tk-max); padding-inline: var(--tk-gutter); }
   /* «Карты»: холст во всю ширину; поле поиска палитры, чипы справа и панель свойств — по краям колонки. */
   .tk-canvas { --tk-edge: calc(var(--tk-center) + var(--tk-gutter)); }
-  .tk-canvas .mm2-pal-col { padding-left: calc(var(--tk-edge) - 10px); }
+  .tk-canvas .mm2-pal-col { padding-left: var(--tk-edge); }
+  .tk-canvas .mm2-pal-search { padding-left: 0; }
+  /* Карты — одна строка с прокруткой: вторая и третья не обрезаются по высоте. */
+  .tk-canvas .mm2-sheets { flex-wrap: nowrap; max-height: none; overflow: auto hidden; }
+  .tk-canvas .mm2-sheets > * { flex: none; }
+  .tk-canvas .mm2-strip { display: flex; align-items: flex-start; gap: 8px; }
+  .tk-canvas .mm2-strip > .mm2-sheets { min-width: 0; }
+  .tk-canvas .mm2-strip > .mm2-sheet { flex: none; white-space: nowrap; }
   .tk-canvas .mm2-skel-bar { left: var(--tk-edge); }
   .tk-canvas .mm2-canvas:last-child .react-flow__panel.right, .tk-canvas .ds-card.mm2-panel { margin-right: var(--tk-edge); }
 }
@@ -35,49 +44,49 @@
 .tk-head {
   background: var(--bg);
   padding-top: 20px; flex-shrink: 0;
-  display: flex; flex-direction: column; gap: 10px;
+  display: flex; flex-direction: column; gap: 12px;
 }
 /* «←» · имя со встречей · действия; «←» и действия стоят по первой строке имени, а не посередине блока. */
-.tk-head-row { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; gap: 8px 14px; align-items: start; }
+.tk-head-row { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; gap: 8px 16px; align-items: start; }
 .tk-back, .tk-actions .ds-btn--icon {
   width: 44px; height: 44px; padding: 0; border: 0; background: var(--field-bg); color: var(--text); cursor: pointer;
 }
-.tk-back { border-radius: 50%; display: grid; place-items: center; font: 500 var(--fs-heading)/1 var(--sans); }
+.tk-back { border-radius: 50%; display: grid; place-items: center; font: var(--type-section); }
 @media (hover: hover) and (pointer: fine) { .tk-back:hover, .tk-actions .ds-btn--icon:hover { background: var(--paper-sunk); } }
-.tk-ident { min-width: 0; min-height: 44px; display: flex; flex-wrap: wrap; align-items: baseline; align-content: center; column-gap: 18px; }
-/* Кегль имени; перенос — у .tk-name ниже. Длинное (clientNameFit.ts) — мельче, встреча уходит под него. */
-.tk-head h1.tk-name { font-size: calc(var(--fs-display) + 0.5rem); font-weight: 700; line-height: 1.15; letter-spacing: -.035em; }
-.tk-head h1.tk-name.tk-name--long { font-size: var(--fs-display); margin-top: 6px; }
+.tk-ident { min-width: 0; min-height: 44px; display: flex; flex-wrap: wrap; align-items: baseline; align-content: center; column-gap: 20px; }
+.tk-head h1.tk-name { margin: 0; font: var(--type-page); letter-spacing: -.035em; }
 .tk-head .tk-when { margin-block: -6px; }
-/* Кегль имени — ds-h2; здесь только перенос: до двух строк по пробелам и дефису, целиком. Одной строкой с
-   многоточием длинное имя («Константин Константинопольский-Задунайский») не было видно нигде (b30). */
+/* Имя — до двух строк, дальше многоточие; длинное слово переносится по слогам (без словаря — по буквам),
+   а не уходит за край. Поле снизу: при обрезке по строкам не срезаются хвосты «у», «р». */
 .tk-name {
-  white-space: normal; overflow: hidden; min-width: 0; color: var(--text); text-wrap: balance; overflow-wrap: break-word;
-  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2;
+  white-space: normal; overflow: hidden; min-width: 0; max-width: 100%; padding-bottom: .08em; color: var(--text);
+  overflow-wrap: break-word; -webkit-hyphens: auto; hyphens: auto; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2;
 }
-.tk-name--long { -webkit-line-clamp: 3; }
 .tk-alias-form { flex: 1 1 100%; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .tk-alias-input {
-  flex: 1 1 14ch; min-width: 0; max-width: 760px; padding: 1px 0; color: var(--text); background: transparent;
-  font: 700 var(--fs-display)/1.2 var(--serif); border: none; border-bottom: 2px solid var(--accent); outline: none;
+  flex: 1 1 14ch; min-width: 0; max-width: var(--sheet-col); padding: 4px 0; color: var(--text); background: transparent;
+  font: var(--type-page); border: none; border-bottom: 2px solid var(--accent); outline: none;
 }
 .tk-alias-form .ds-btn { min-height: 44px; }
 .tk-alias-form .ds-btn--icon { width: 44px; }
-.tk-error { font-size: var(--fs-small); color: var(--err); }
-/* «+ Заметка» — тёмная таблетка: фиолетовое поле на экране одно. */
+.tk-error { font: var(--type-caption); color: var(--err); }
+/* «+ Заметка» — тёмная таблетка (.ds-btn--dark): фиолетовое поле на экране одно. */
 .tk-actions { grid-column: 3; display: flex; flex: none; gap: 8px; align-items: center; white-space: nowrap; }
-.tk-actions .ds-btn.tk-note { min-height: 44px; padding-inline: 24px; background: var(--text); color: var(--bg); }
-@media (hover: hover) and (pointer: fine) { .tk-actions .ds-btn.tk-note:hover { background: var(--text-sub); } }
-/* Вкладки: пилюли кеглем текста, край первой — по краю «←»; второй ряд «Схем и плана» — тихими словами по краю колонки. */
-.tk-tabs .lt-tab { padding: 0 18px; font-size: var(--fs-body); }
-.tk-tabs .ds-count.lt-count { margin-left: 6px; font-size: var(--fs-body); font-weight: 600; color: var(--accent); } /* число — кеглем вкладки */
+.tk-actions .ds-btn.tk-note { padding-inline: 24px; }
+/* Вкладки: пилюли, на компьютере край первой — по краю «←»; второй ряд «Схем и плана» — тихими словами по краю колонки. */
+.tk-tabs .lt-tab { padding: 0 20px; }
+/* Число и плашка загрузки — одной ширины и кегля: ряд не сдвигается, когда число приходит. Нуля нет — места тоже нет. */
+.tk-tabs .ds-count.lt-count, .tk-tabs .lt-count-wait { margin-left: 8px; min-width: 2ch; font: var(--type-action); font-variant-numeric: tabular-nums; }
+.tk-tabs .ds-count.lt-count { display: inline-block; color: var(--accent); }
 .tk-head .lt-strip--scroll { --lt-fade: 56px; } /* затухание у края видно: за ним ещё вкладки */
 .tk-subrow { display: flex; align-items: center; gap: 8px; }
 .tk-subrow > .tk-subtabs { flex: 1; min-width: 0; }
 .tk-subrow-end:empty { display: none; }
 .tk-subtabs { margin-left: -12px; }
 .tk-subtabs .lt-tab { justify-content: center; min-width: 44px; padding: 0 12px; }
-.tk-subtabs .lt-tab[aria-selected="true"] { background: none; color: var(--text); font-weight: 700; }
+.tk-subtabs .lt-tab:not([aria-selected="true"]) { color: var(--text-muted); }
+.tk-subtabs .lt-tab[aria-selected="true"] { background: none; }
+.tk-subtabs .lt-tab[aria-selected="true"], .tk-subtabs .lt-tab[aria-selected="true"] .ds-count.lt-count { color: var(--text); }
 /* Шапка одна на все вкладки и не меняет поле: иначе при переходе она прыгает вбок. */
 
 /* ── Обзор ───────────────────────────────────────────────────────────────── */
@@ -88,20 +97,20 @@
 /* Редактор «Встреч» в шапке — три строки «ключ · значение · тихая ссылка» в одну линию (#2047); под каждой тонкая линия. */
 /* Подписи — --text-sub (L6): --text-faint .ds-label на цветной бумаге «Трекера» 4.29:1. */
 .tk-goal .ds-label { color: var(--text-sub); }
-.tk-meet-row { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; padding: 10px 0; border-bottom: 1px solid var(--paper-sunk); }
-.tk-meet-key { flex: 0 0 9.5em; font-size: var(--fs-small); color: var(--text-sub); }
+.tk-meet-row { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; padding: 12px 0; border-bottom: 1px solid var(--paper-sunk); }
+.tk-meet-key { flex: 0 0 9.5em; font: var(--type-caption); color: var(--text-sub); }
 .tk-meet-row > .tk-start { flex: 1 1 10em; margin-top: 0; }
 .tk-meet-row > .tk-edit-form { flex-basis: 100%; }
-.tk-next { font: 400 var(--fs-body)/1.3 var(--serif); color: var(--text); overflow-wrap: anywhere; }
-.tk-meet-none { font-size: var(--fs-small); color: var(--text-sub); }
-.tk-edit-form { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
+.tk-next { font: var(--type-text); color: var(--text); overflow-wrap: anywhere; }
+.tk-meet-none { font: var(--type-caption); color: var(--text-sub); }
+.tk-edit-form { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
 .tk-edit-actions { display: flex; gap: 8px; flex-wrap: wrap; }
-.tk-start { display: flex; align-items: center; gap: 6px 16px; flex-wrap: wrap; margin-top: 8px; }
+.tk-start { display: flex; align-items: center; gap: 8px 16px; flex-wrap: wrap; margin-top: 8px; }
 /* «Изменить →» / «Указать →» во «Встречах» — тихие (ревью r1): три акцентных ссылки подряд спорили с датой. */
 .tk-meet .ds-link { color: var(--text-sub); text-underline-offset: 3px; }
 .tk-meet .ds-link:focus-visible { color: var(--text); text-decoration: underline; }
 @media (hover: hover) and (pointer: fine) { .tk-meet .ds-link:hover { color: var(--text); text-decoration: underline; } }
-.tk-days { display: flex; flex-wrap: wrap; gap: var(--space-6); }
+.tk-days { display: flex; flex-wrap: wrap; gap: var(--space-8); }
 /* Чип дня — тап-цель ≥44 и в ширину (L8): «Пн» был 36–38×44. Вид — общий .ds-chip--toggle, как у клиента. */
 .tk-days > .ds-chip--toggle { min-width: 44px; justify-content: center; }
 /* Мышь (1280: колонка ~240px): семь дней в ряд, без переноса 4+3; под пальцем — 44 в ширину и перенос. */
@@ -117,30 +126,31 @@
   .tk-back { grid-area: 1 / 1; }
   .tk-actions { grid-area: 1 / 3; }
   .tk-ident { grid-area: 2 / 1 / auto / -1; flex-flow: column nowrap; align-items: flex-start; min-height: 0; }
-  .tk-head h1.tk-name { font-size: var(--fs-display); }
-  .tk-head h1.tk-name.tk-name--long { font-size: var(--fs-heading); line-height: 1.2; margin-top: 0; }
   .tk-head .lt-strip--scroll { --lt-fade: 32px; }
-  .tk-head .lt.tk-tabs { margin-right: -8px; }
+  .tk-head .lt.tk-tabs { margin: 0 -12px 0 -8px; } /* подпись первой — по краю имени; справа — запас, чтобы все пять влезли */
   .tk-tabs .lt-strip { gap: 0; }
-  .tk-tabs .lt-tab { padding: 0 clamp(3px, calc((100vw - 348px) / 6), 7px); font-size: var(--fs-small); } /* на 360 влезают все пять */
+  .tk-tabs .lt-tab { padding: 0 clamp(3px, calc((100vw - 310px) / 10), 12px); } /* с 390 поля ≥8, на 360 влезают все пять */
   .tk-tabs .lt-tab:focus-visible::after { inset: 2px -3px; } /* поля узкие: кольцо внутри пилюли ложилось бы на буквы */
   .tk-tabs .lt-count-wait { display: none; } /* на телефоне числа нет — плашка не раздвигает вкладки */
   .tk-tabs .ds-count.lt-count {
-    position: absolute; top: 8px; right: 4px; width: 6px; height: 6px; margin: 0; border-radius: 50%;
-    background: var(--accent); font-size: 0;
+    position: absolute; top: 8px; right: 4px; width: 6px; min-width: 0; height: 6px; margin: 0; overflow: hidden;
+    border-radius: 50%; background: var(--accent); color: transparent;
+    direction: rtl; /* скрытое число выезжает внутрь пилюли, а не за кольцо фокуса */
   }
-  .tk-subtabs { margin: 0 -10px; }
-  .tk-subtabs .lt-tab { padding: 0 10px; }
+  /* Поля уже десктопных: все четыре отбора «Записей» влезают в 390. */
+  .tk-subtabs { margin: 0 -8px; }
+  .tk-subtabs .lt-tab { padding: 0 8px; }
+  .tk-subtabs .ds-count.lt-count { margin-left: 4px; }
+  .tk-tabs-body > .tk-tab:has(> .tk-subtabs:first-child) { padding-top: 8px; }
   /* Ссылка строки «Встреч» на телефоне — тап-цель 44, она и задаёт высоту строки: свои поля не нужны. */
-  .tk-meet-row { flex-direction: column; align-items: flex-start; gap: 0; padding: 10px 0 0; }
+  .tk-meet-row { flex-direction: column; align-items: flex-start; gap: 0; padding: 12px 0 0; }
   .tk-meet-key { flex: none; }
   .tk-meet-row > .tk-start { flex: none; margin: 0; }
-  .tk-alias-input { flex-basis: 100%; font-size: var(--fs-heading); }
+  .tk-alias-input { flex-basis: 100%; font: var(--type-section); }
   .tk-sheet { --tk-tab-top: 16px; }
   .pa-outcome.tk-outcome { padding: 16px 16px 24px; }
 }
 
 @media (min-width: 768px) and (min-height: 501px), (min-width: 768px) and (pointer: fine) {
-  @media (max-width: 1199px) { .tk-head h1.tk-name.tk-name--long { font-size: var(--fs-heading); line-height: 1.25; } } /* не больше двух строк */
-  @media (max-width: 1023px) { .tk-tabs .lt-strip { gap: 0; } .tk-tabs .lt-tab { padding: 0 12px; font-size: var(--fs-small); } } /* на планшете влезают все пять */
+  @media (max-width: 1023px) { .tk-tabs .lt-strip { gap: 0; } .tk-tabs .lt-tab { padding: 0 12px; } } /* на планшете влезают все пять */
 }

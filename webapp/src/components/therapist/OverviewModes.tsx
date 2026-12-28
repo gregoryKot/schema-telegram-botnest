@@ -1,4 +1,4 @@
-import { hueStyle } from '../../lib/tone';
+import { sheetVars } from '../../../../shared/src/theme/paperSheet';
 import { SignArt } from '../art/SignArt';
 import type { RecallMode } from './overviewRecallModel';
 
@@ -12,7 +12,7 @@ export function OverviewModes({ modes, onMode }: { modes: readonly RecallMode[];
         {modes.map((m) => (
           <li key={m.id}>
             <button type="button" className="ov-mode" onClick={onMode}>
-              <span className="pp-paper ov-mode-sign" style={hueStyle(m.hue)}><SignArt sign={m.sign} size="row" /></span>
+              <span className="pp-paper ov-mode-sign" style={sheetVars(m.hue) as React.CSSProperties}><SignArt sign={m.sign} size="row" /></span>
               <span className="ov-mode-name">{m.name}</span>
             </button>
           </li>
