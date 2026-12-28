@@ -31,7 +31,7 @@ const BASELINE_PATH = join(ROOT, 'scripts', 'doc-refs-baseline.json');
 const ROOT_FILES = new Set(['package.json', 'Dockerfile', 'amvera.yml', 'CLAUDE.md', 'HEALTHY_ADULT.md', 'README.md', 'tsconfig.json', 'tsconfig.build.json', '.gitattributes', '.gitignore', '.dockerignore', 'eslint.config.mjs', 'playwright.config.ts', 'nest-cli.json']);
 
 export function docFiles() {
-  const files = ['CLAUDE.md', 'docs/SECURITY.md', 'docs/README.md', 'docs/ARCHITECTURE.md'];
+  const files = ['CLAUDE.md', 'docs/SECURITY.md', 'docs/README.md', 'docs/ARCHITECTURE.md', 'docs/STYLE.md'];
   for (const dir of ['.claude/rules', 'docs/architecture', 'docs/open']) {
     if (!existsSync(join(ROOT, dir))) continue;
     for (const n of readdirSync(join(ROOT, dir)).sort()) if (n.endsWith('.md')) files.push(`${dir}/${n}`);
