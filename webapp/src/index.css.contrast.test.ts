@@ -65,8 +65,7 @@ describe('a11y: текст на залитом --accent-red держит ≥4.5:
 
 // Опасные действия (ds-link--danger, ds-list-row--danger, ds-menu-item.is-danger)
 // красятся --accent-red: у него есть тёмный вариант. Страницы вне AppShell
-// (/account) бывают в тёмной теме, а --err определён только в светлой: на тёмных
-// --bg/--surface он давал 3.11:1 и 2.84:1.
+// (/account) бывают в тёмной теме. --err — статус, а не цвет действия.
 describe('a11y: красный текст опасных действий на --bg и --surface ≥4.5:1 в обеих темах', () => {
   it.each([
     ['light', LIGHT],
@@ -78,10 +77,47 @@ describe('a11y: красный текст опасных действий на -
       expect(contrastRatio(fg.rgb, bg.rgb), bgToken).toBeGreaterThanOrEqual(4.5);
     }
   });
-  it('опасные правила cabinet.css не берут --err (нет тёмного варианта)', () => {
+  it('опасные правила cabinet.css не берут --err (это статус, не действие)', () => {
     const cabinet = readFileSync(join(__dirname, 'styles', 'cabinet.css'), 'utf8');
     const bad = [...cabinet.matchAll(/([^{}]*danger[^{}]*)\{([^{}]*)\}/g)].filter((m) => /var\(--err\)/.test(m[2])).map((m) => m[1].trim());
     expect(bad).toEqual([]);
+  });
+});
+
+// Без тёмного значения токен берёт светлое: тот же --err на тёмном --bg даёт 3.11:1.
+describe('тёмная тема: статусы, «Мне плохо», краски рисунков и тени', () => {
+  const rgb = (block: string, name: string) => {
+    const value = resolveToken(block, name);
+    const ok = value.match(/^oklch\(([\d.]+) ([\d.]+) ([\d.]+)\)/);
+    return ok ? oklchRgb(+ok[1], +ok[2], +ok[3]) : parseColor(value).rgb;
+  };
+
+  it.each([
+    '--sos-bg', '--sos-bg-hover', '--sos-text', '--ok', '--ok-bg', '--ok-ink', '--warn', '--warn-bg', '--warn-ink',
+    '--err', '--accent-hot', '--art-coral', '--shadow-side', '--shadow-nav',
+  ])('%s объявлен в тёмной теме своим значением', (name) => {
+    const own = (block: string) => block.match(new RegExp(`(?<![\\w-])${name}:\\s*([^;]+);`))?.[1];
+    expect(own(DARK)).toBeDefined();
+    expect(own(DARK)).not.toBe(own(LIGHT));
+  });
+
+  it.each([['light', LIGHT], ['dark', DARK]] as const)('текст статусов и «Мне плохо» ≥4.5:1 — %s', (_label, block) => {
+    for (const [fg, bg] of [
+      ['--sos-text', '--sos-bg'], ['--sos-text', '--sos-bg-hover'],
+      ['--ok-ink', '--ok-bg'], ['--warn-ink', '--warn-bg'],
+      ['--ok-ink', '--surface'], ['--warn-ink', '--surface'],
+      ['--ok', '--surface'], ['--warn', '--surface'], ['--err', '--surface'], ['--err', '--bg'],
+    ]) {
+      expect(contrastRatio(rgb(block, fg), rgb(block, bg)), `${fg} на ${bg}`).toBeGreaterThanOrEqual(4.5);
+    }
+  });
+
+  it('краски рисунков на тёмном ≥3:1', () => {
+    for (const fg of ['--accent-hot', '--art-coral']) {
+      for (const bg of ['--bg', '--surface']) {
+        expect(contrastRatio(rgb(DARK, fg), rgb(DARK, bg)), `${fg} на ${bg}`).toBeGreaterThanOrEqual(3);
+      }
+    }
   });
 });
 

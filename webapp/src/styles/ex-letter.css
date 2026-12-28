@@ -2,8 +2,8 @@
    ExDonePage (ex-done.css). Подключается из sheet-exercises.css. Мелкий текст на цветной бумаге — --text-sub (APP_2026-11.md, принцип 6). */
 
 /* ── Письмо: тихое поле без линеек ── */
-.ex2-letter { box-sizing: border-box; margin: 0 0 8px; padding: 22px 24px 20px; border-radius: var(--r-28); background: var(--paper-tint); }
-.ex2-letter:focus-within { box-shadow: inset 0 0 0 2px var(--accent); }
+.ex2-letter { box-sizing: border-box; margin: 0 0 8px; padding: 22px 24px 20px; border-radius: var(--r-24); background: var(--paper-tint); }
+.ex2-letter:focus-within { box-shadow: inset 0 0 0 1px var(--accent); }
 .ex2-letter-hi { margin-bottom: 4px; font-family: var(--serif); font-size: 1.0625rem; line-height: 2rem; color: var(--text-sub); }
 .ex2-letter textarea, .ex2-letter-text { display: block; width: 100%; box-sizing: border-box; font-family: var(--serif); font-size: 1.1875rem; line-height: 2rem; color: var(--text); }
 .ex2-letter textarea { min-height: 288px; border: none; outline: none; resize: none; padding: 0; field-sizing: content; background: transparent; }
