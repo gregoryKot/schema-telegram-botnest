@@ -43,8 +43,8 @@
    опасный текст на цветной бумаге — --on-panel-danger: --accent-red на бумаге 0.915 давал 4.35:1
    (index.css.contrast.test.ts сверяет все оттенки). */
 .ds-link.cd-draft-del { justify-self: end; min-height: 44px; padding: 0 12px; }
-.cd-draft .ds-link--danger { color: var(--accent-red); }
-@media (hover: hover) and (pointer: fine) { .cd-draft .ds-link--danger:hover { color: var(--accent-red); } }
+.cd-draft .ds-link--danger { color: var(--on-panel-danger); }
+@media (hover: hover) and (pointer: fine) { .cd-draft .ds-link--danger:hover { color: var(--on-panel-danger); } }
 /* «Продолжить →» — на базовой линии последней строки превью (last baseline): по нижнему краю (flex-end) текст
    кнопки стоял по центру её зоны 44, на 10–12px выше однострочного превью (ревью g3 r6). Зона 44 — сама кнопка,
    текст в ней прижат книзу: строка подвала не растёт, зона не заходит на «×» над ней. */
