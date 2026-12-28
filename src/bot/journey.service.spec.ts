@@ -49,7 +49,7 @@ function makePrisma(overrides: Partial<Record<string, unknown>> = {}) {
     userSchemaNote: { findMany: empty },
     userModeNote: { findMany: empty, count: zero },
     userPhraseCheck: { count: zero },
-    userSelfAnswer: { count: zero },
+    userSelfAnswer: { findMany: empty, count: zero },
     userHardDayPlan: { count: zero },
     practiceSession: { findMany: empty, groupBy: groupByFromFindMany },
   };

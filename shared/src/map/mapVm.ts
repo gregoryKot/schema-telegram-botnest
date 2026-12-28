@@ -185,8 +185,8 @@ export const mapIsEmpty = (input: MapInput): boolean =>
 export function modeItemSub(item: MapModeItem): string {
   if (item.dormant) return `Не появлялся в записях ${item.daysSince} дней`;
   if (item.count > 0)
-    return `${item.count} ${pluralRu(item.count, 'разбор', 'разбора', 'разборов')}`;
+    return `${item.count} ${pluralRu(item.count, 'раз', 'раза', 'раз')}`;
   return item.hasCard
-    ? 'Приметы собраны, разборов пока нет'
-    : 'Разборов пока нет';
+    ? 'Приметы собраны, в записях пока нет'
+    : 'В записях пока нет';
 }

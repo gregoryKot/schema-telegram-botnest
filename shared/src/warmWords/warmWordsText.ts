@@ -1,6 +1,7 @@
 // Подписи и тексты «Тёплых слов» — одни на всех экранах (правило №3): источник
 // `phrase` без общей подписи вставал как «Режим · карточка режима».
 import type { WarmWordsItem } from './collectWarmWords';
+import { PUNITIVE_MODE_ID } from '../mode/modePlainWords';
 
 type Tr = (ty: string, vy: string) => string;
 
@@ -14,10 +15,13 @@ export const WARM_SOURCE_LABEL: Record<WarmWordsItem['source'], string> = {
 
 /** Заголовок строки: у переписанной фразы режима нет, режим вне реестра — «Режим». */
 export function warmWordTitle(
-  item: Pick<WarmWordsItem, 'source'>,
+  item: Pick<WarmWordsItem, 'source'> & { modeId?: string },
   modeName: string | undefined,
 ): string {
   if (item.source === 'phrase') return 'Переписанная фраза';
+  // Ответ Критику под его именем читался бы как слова самого Критика.
+  if (item.source === 'answer' && item.modeId === PUNITIVE_MODE_ID)
+    return 'Ответ себе';
   return modeName ?? (item.source === 'answer' ? 'Ответ себе' : 'Режим');
 }
 

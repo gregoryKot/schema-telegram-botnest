@@ -21,6 +21,7 @@ describe('formatSelfMapMetrics', () => {
       new_case: 6,
       critic: 5,
       critic_diary: 4,
+      critic_say: 8,
       critic_person: 3,
       critic_breathe: 2,
       critic_help: 1,
@@ -31,7 +32,7 @@ describe('formatSelfMapMetrics', () => {
     );
     expect(t).toContain('с карты 5 · после дневника 4');
     expect(t).toContain(
-      'позвали человека 3 · подышали 2 · «Мне очень плохо» 1',
+      'сказали фразу себе 8 · позвали человека 3 · подышали 2 · «Мне очень плохо» 1',
     );
   });
 

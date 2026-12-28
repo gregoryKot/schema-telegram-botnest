@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { PathHeader } from './PathHeader';
 import { NeedPersonLink } from './NeedPersonLink';
 import { QuickPracticeSheet } from '../practice/QuickPracticeSheet';
@@ -8,6 +8,8 @@ import { FocusTrap } from '../FocusTrap';
 import { sheetEnter } from '../../hooks/openSheets';
 import { useTr } from '../../utils/addressForm';
 import { api } from '../../api';
+import { CrisisCard } from '../CrisisCard';
+import { CriticPhrase } from './CriticPhrase';
 import { haptic } from '../../haptic';
 import { buildPunitiveSupport } from '../../../../shared/src/mode/modePlainWords';
 import { modeClinicalName } from '../../../../shared/src/mode/modeDisplayName';
@@ -18,7 +20,9 @@ const track = (to: SelfMapLinkTarget) => { void api.trackEvent(SELF_MAP_LINK_EVE
 
 /** Экран про Карающего Критика: с ним не спорят, фраза говорится себе, рядом — человек.
  *  С карты открывается листом (CriticSheet), после дневника встаёт вместо «Запись сохранена». */
-export function CriticContent({ from, onBack, onMap }: { from: 'map' | 'diary'; onBack: () => void; onMap?: () => void }) {
+export function CriticContent({ from, onBack, onMap, onSaid, crisis }: {
+  from: 'map' | 'diary'; onBack: () => void; onMap?: () => void; onSaid?: () => void; crisis?: boolean;
+}) {
   const tr = useTr();
   const text = buildPunitiveSupport(tr);
   const [open, setOpen] = useState<'breath' | 'help' | null>(null);
@@ -36,10 +40,8 @@ export function CriticContent({ from, onBack, onMap }: { from: 'map' | 'diary'; 
       <h1 className="pt-title">Вышел {modeClinicalName('punitive_critic')}</h1>
       {from === 'diary' && <p className="pt-lead">Запись сохранена.</p>}
       <p className="pt-lead">{text.about}</p>
-      <div className="pt-field">
-        <h2 className="pt-field-title">{text.title}</h2>
-        <p>{text.phrase}</p>
-      </div>
+      {crisis && <CrisisCard surface="schema" />}
+      <CriticPhrase title={text.title} phrase={text.phrase} onSaid={() => { track('critic_say'); onSaid?.(); }} />
       <div className="pt-end">
         <NeedPersonLink main onShow={() => track('critic_person')} />
         <button type="button" className="ds-link pt-link" onClick={() => act('breath')}>Подышать одну минуту</button>
@@ -51,12 +53,13 @@ export function CriticContent({ from, onBack, onMap }: { from: 'map' | 'diary'; 
   );
 }
 
-export function CriticSheet({ onClose }: { onClose: () => void }) {
-  const goBack = useHistorySheet(onClose);
+export function CriticSheet({ onClose, onSaved }: { onClose: () => void; onSaved?: () => void }) {
+  const saved = useRef(false);
+  const goBack = useHistorySheet(() => { onClose(); if (saved.current) onSaved?.(); });
   return (
     <FocusTrap label="Карающий Критик">
       <div ref={sheetEnter} className="ex2-screen">
-        <CriticContent from="map" onBack={() => goBack()} />
+        <CriticContent from="map" onBack={() => goBack()} onSaid={() => { saved.current = true; }} />
       </div>
     </FocusTrap>
   );

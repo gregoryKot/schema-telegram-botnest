@@ -63,6 +63,10 @@
     "reason": "Шаг сценария «Что случилось» на рамке ExScreen: useHistorySheet вызван один раз на весь поток в CaseFlowScreen.tsx (exitFlow), шаги получают «Назад» пропом; хук в шаге дал бы запись истории на каждый шаг.",
     "since": "гейт рамок ExScreen/BottomSheetShell, 2026-11"
   },
+  "webapp/src/components/diary/CriticDiaryDone.tsx": {
+    "reason": "Рамка экрана поддержки (ex2-screen) вместо итога записи дневника: хук у вызывающего листа (ModeEntrySheet, QuickEntrySheet), «Назад» приходит пропом goBack.",
+    "since": "сквозной проход пути, 2026-12"
+  },
   "webapp/src/components/diary/ModeEntryDone.tsx": {
     "reason": "Экран «Готово» записи дневника режимов на рамке экрана упражнения (ex2-screen + ExBar, лист DoneSheet): шаг потока ModeEntrySheet.tsx, где useHistorySheet вызван один раз; «Назад» приходит пропом goBack.",
     "since": "гейт рамок ExScreen/BottomSheetShell, 2026-11"
