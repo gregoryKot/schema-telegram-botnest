@@ -12,6 +12,7 @@ import { render, screen, fireEvent, cleanup, act } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom';
 import { AddressFormContext } from '../utils/addressForm';
 import { HistoryView } from './HistoryView';
+import { fillHistoryGaps } from './appShell/navigation';
 import type { Need, DayHistory } from '../types';
 
 vi.mock('../api', () => ({
@@ -125,6 +126,14 @@ describe('HistoryView — день с реальными данными', () => 
     });
     expect(screen.getByText('3,0')).toBeTruthy();
     expect(screen.queryByText('7,5')).toBeNull();
+  });
+
+  it('день 100 дней назад открывается: пропуски заполняются на всю глубину окна', async () => {
+    const rows = [day('2020-04-11', { attachment: 8, autonomy: 7 }), day('2020-01-02', { attachment: 3, autonomy: 3 })];
+    await act(async () => {
+      renderView({ history: fillHistoryGaps(rows, '2020-04-11'), initialDate: '2020-01-02' });
+    });
+    expect(screen.getByText('3,0')).toBeTruthy();
   });
 
   it('клик по потребности в списке открывает NeedHistorySheet', async () => {

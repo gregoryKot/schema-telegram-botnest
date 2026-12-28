@@ -57,7 +57,7 @@ describe('computeQuizResultId — паритет с бэкендом', () => {
 });
 
 describe('useQuizRunner', () => {
-  beforeEach(() => sessionStorage.clear()); // ответы переживают размонтирование (quizPicks)
+  beforeEach(() => sessionStorage.clear()); // ответы переживают размонтирование (sessionStorage)
   it('идёт по вопросам, в конце отдаёт результат', () => {
     const { result } = renderHook(() => useQuizRunner(TINY));
     expect(result.current.total).toBe(3);

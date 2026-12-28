@@ -27,7 +27,8 @@ interface Props {
   pendingPlans: PracticePlan[];
   streak?: StreakData;
   todayDate: string;
-  historyDays: number; initialDate?: string;
+  historyDays: number;
+  initialDate?: string;
   onClose: () => void;
   onOpenTracker: () => void;
   onOpenSchemas: () => void;

@@ -43,7 +43,7 @@ describe('пустые вкладки карточки клиента: знак 
     expect(emptySign(container)).toBe('Pebbles');
     expect(screen.getByRole('heading', { name: 'Записей пока нет' })).toBeTruthy();
     // Пустой ответ сервера бывает и при закрытом доступе — не утверждать, что клиент не писал.
-    expect(screen.getByText(/не писал в дневниках или закрыл их от терапевта/)).toBeTruthy();
+    expect(screen.getByText(/В дневниках пока пусто или доступ к ним закрыт/)).toBeTruthy();
   });
 });
 

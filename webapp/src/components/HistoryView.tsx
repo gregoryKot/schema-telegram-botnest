@@ -29,7 +29,8 @@ interface Props {
   onOpenSchemas?: () => void;
   onOpenChildhoodWheel?: () => void;
   onGoToToday?: () => void;
-  onBackfill?: (date: string) => void; initialDate?: string;
+  onBackfill?: (date: string) => void;
+  initialDate?: string;
 }
 
 const HISTORY_HINT_KEY = 'history_hint_dismissed';
