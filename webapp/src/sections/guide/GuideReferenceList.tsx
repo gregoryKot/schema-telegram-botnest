@@ -10,7 +10,7 @@ import { Hit } from '../../components/commandPalette/Hit'; import '../../styles/
 type Open = (item: ReferenceItem) => void;
 const paper = (hue: PaperHue) => sheetVars(hue) as CSSProperties;
 /** Листы вкладки и выдача поиска: с оттенком — бумажная карточка (знак, название, суть), без оттенка — строка со знаком. */
-const rows = (g: Pick<ReferenceGroup, 'items'>, onOpen: Open, client: GuideClientContextValue | null, hl = '') => g.items.map((item) => (
+export const referenceRows = (g: Pick<ReferenceGroup, 'items'>, onOpen: Open, client: GuideClientContextValue | null, hl = '') => g.items.map((item) => (
   <button
     key={`${item.kind}:${item.id}`} type="button" data-id={`${item.kind}:${item.id}`}
     className={`ds-list-row ds-list-row--hover gr-row${item.hue === undefined ? '' : ' pp-paper gr-row--paper'}`}
@@ -42,7 +42,7 @@ export function GuideReferenceList({ groups, layout, openKey, onToggle, onOpen, 
           </div>
         ) : groups.map((g) => (
           <SignGroup key={g.key} look={{ hue: g.look.hue }} title={g.title} hint={g.hint} label={g.title} headAs="h2" plain rowsClassName="gr-rows">
-            {rows(g, onOpen, client, highlight)}
+            {referenceRows(g, onOpen, client, highlight)}
           </SignGroup>
         ))}
       </div>
