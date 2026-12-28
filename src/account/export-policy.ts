@@ -73,6 +73,10 @@ export const EXPORT_POLICY: Record<string, ExportDecision> = {
     status: 'export',
     schema: { strings: ['phrase', 'rewrite'] },
   },
+  UserSelfAnswer: {
+    status: 'export',
+    schema: { strings: ['modeId', 'text'] },
+  },
   UserLetter: { status: 'export', schema: { strings: ['text'] } },
   TherapistPathTemplate: {
     status: 'export',
