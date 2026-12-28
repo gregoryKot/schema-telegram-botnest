@@ -102,9 +102,10 @@
   .ct-home--path .ct-tile.pp-paper.ct-tile--next { position: relative; overflow: visible; }
   .ct-home--path .ct-next-chip { position: absolute; top: -8px; left: var(--space-12); padding: 0 var(--space-8); }
   .ct-home.ct-home--path:not(.ct-home--task) .ct-main.pp-block { padding-top: 12px; padding-bottom: 14px; gap: 8px; }
-}
-@media (max-width: 767px) and (max-height: 700px) {
-  .ct-home--path .pt-card-goal { display: none; }
+  /* Низкий телефон: цель в карточке пути уступает место. Вложено в каноническое условие телефона. */
+  @media (max-height: 700px) {
+    .ct-home--path .pt-card-goal { display: none; }
+  }
 }
 @media (max-width: 374px) {
   .ct-home .pp-square { padding-left: 16px; padding-right: 14px; }
