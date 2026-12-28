@@ -1,6 +1,6 @@
 import { TaskName } from '../../taskRun/TaskName';
 import { useEffect, useRef } from 'react';
-import { CrisisCard } from '../../CrisisCard';
+import { CrisisCard } from '../../CrisisCard'; import { GlyphArrowLeft } from '../../exercises/ExGlyphs';
 import { detectCrisisAny } from '../../../utils/crisisMarkers';
 import { LimitedTextarea } from '../../../../../shared/src/components/LimitedTextarea';
 import { DIARY_FIELD_MAX } from '../../../../../shared/src/limits/textLimits';
@@ -36,7 +36,7 @@ export function QuickWriteStep({ text, tag, saving, error, onText, onTag, onSubm
   return (
     <>
       <div className="tq-bar">
-        <button type="button" className="tq-bar-btn" onClick={onClose}>Закрыть</button>
+        <button type="button" className="ds-back tq-bar-btn" onClick={onClose}><GlyphArrowLeft /> Закрыть</button>
         <span />
         <span />
       </div>
@@ -78,11 +78,11 @@ export function QuickWriteStep({ text, tag, saving, error, onText, onTag, onSubm
               )}
             </div>
             <div className="qe-acts qe-acts--row">
-              <button type="button" className="ds-btn qe-cta" disabled={!text.trim() || saving}
+              <button type="button" className="ds-btn ds-btn--lg qe-cta" disabled={!text.trim() || saving}
                 aria-busy={saving || undefined} onClick={onSubmit}>
                 {saving ? 'Сохраняю…' : hasSecondStep(tag) ? 'Дальше' : 'Сохранить'}
               </button>
-              <button type="button" className="ds-link tq-more qe-more" onClick={onDetailed}>Заполнить подробно →</button>
+              <button type="button" className="ds-link qe-more" onClick={onDetailed}>Заполнить подробно →</button>
             </div>
           </div>
         </div>

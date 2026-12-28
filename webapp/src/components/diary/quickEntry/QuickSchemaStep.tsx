@@ -1,7 +1,7 @@
 import { TaskName } from '../../taskRun/TaskName';
 import { useState } from 'react';
 import { haptic } from '../../../haptic';
-import { CrisisCard } from '../../CrisisCard';
+import { CrisisCard } from '../../CrisisCard'; import { GlyphArrowLeft } from '../../exercises/ExGlyphs';
 import { EntitySheet } from '../../paper/EntitySheet';
 import { SchemaChipsStep } from '../SchemaChipsStep';
 
@@ -23,7 +23,7 @@ export function QuickSchemaStep({ activeSchemaIds, saving, crisis, onBack, onSav
   return (
     <>
       <div className="tq-bar">
-        <button type="button" className="tq-bar-btn" onClick={onBack}>Назад</button>
+        <button type="button" className="ds-back tq-bar-btn" onClick={onBack}><GlyphArrowLeft /> Назад</button>
         <span />
         <span />
       </div>
@@ -43,11 +43,11 @@ export function QuickSchemaStep({ activeSchemaIds, saving, crisis, onBack, onSav
             />
           </div>
           <div className="qe-acts qe-acts--row">
-            <button type="button" className="ds-btn qe-cta" disabled={ids.length === 0 || saving}
+            <button type="button" className="ds-btn ds-btn--lg qe-cta" disabled={ids.length === 0 || saving}
               aria-busy={saving || undefined} onClick={() => onSave(ids)}>
               {saving ? 'Сохраняю…' : 'Сохранить'}
             </button>
-            <button type="button" className="ds-link tq-more qe-more" disabled={saving} onClick={() => onSave([])}>Пропустить</button>
+            <button type="button" className="ds-link qe-more" disabled={saving} onClick={() => onSave([])}>Пропустить</button>
           </div>
         </div>
       </div>

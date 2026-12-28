@@ -19,16 +19,16 @@
 .pa-sheet {
   container: pa-sheet / inline-size;
   display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 24px; row-gap: 0;
-  box-sizing: border-box; width: 100%; padding: 28px 28px 28px 32px; border-radius: var(--r-16);
+  box-sizing: border-box; width: 100%; padding: 32px 32px 32px 32px; border-radius: var(--r-16);
 }
-.pa-sheet-body { display: flex; flex-direction: column; gap: 10px; min-width: 0; overflow-wrap: anywhere; }
+.pa-sheet-body { display: flex; flex-direction: column; gap: 12px; min-width: 0; overflow-wrap: anywhere; }
 .pa-sheet-label.ds-label { font: 600 0.8125rem/1.3 var(--sans); letter-spacing: 0; color: var(--text-muted); }
 .pa-sheet-title {
   margin: 0; font-family: var(--serif); font-weight: 600; font-size: 1.75rem; line-height: 1.15;
   letter-spacing: -0.02em; color: var(--text); text-wrap: balance;
 }
 h1.pa-sheet-title { font-size: 2rem; }
-.pa-sheet-sub { margin: 0; max-width: 46ch; font-size: 0.9375rem; line-height: 1.5; color: var(--text-sub); text-wrap: pretty; }
+.pa-sheet-sub { margin: 0; max-width: var(--measure); font-size: 0.9375rem; line-height: 1.5; color: var(--text-sub); text-wrap: pretty; }
 .pa-sheet-meta { font-size: 0.8125rem; font-weight: 600; letter-spacing: .02em; color: var(--text-sub); }
 .pa-sheet-art { display: flex; align-items: center; justify-content: center; width: 160px; }
 .pa-sheet-art .scn-sign { width: 100%; }
@@ -36,13 +36,13 @@ h1.pa-sheet-title { font-size: 2rem; }
 /* Белый лист героя с тенью-слоем своего оттенка: сразу под ним лист близкой бумаги (hueTooNear — первая группа
    «Моих схем / режимов», группа потребности в результате YSQ), два листа одной бумаги подряд читались одним (ревью
    g5 r3). Колонкой разворота ≥1024 рядом с содержимым, а не над ним, — снова бумага (правило в блоке разворота). */
-.pp-paper.pa-sheet--white { background: var(--surface); --strokes-edge: var(--surface); box-shadow: 0 0 0 1px var(--panel-line); }
+.pp-paper.pa-sheet--white { background: var(--surface); --strokes-edge: var(--surface); box-shadow: 0 0 0 1px var(--line); }
 /* compact (со второго шага) и лист разворота уже 1024 — полоса: тесные поля, знак 64, Literata 24.
    Подпись — целиком, без обрезки: на первом шаге разворота это ответ «откуда и зачем»
    (frontend-visual.md), а со второго шага экран сам решает, передавать ли подпись. Разворот
    ≥1024 возвращает колонку своим блоком ниже. */
-.pa-sheet--compact, .pa-spread-side .pa-sheet { column-gap: 16px; padding: 14px 18px 14px 22px; border-radius: var(--r-16); }
-.pa-sheet--compact .pa-sheet-body, .pa-spread-side .pa-sheet-body { gap: 6px; }
+.pa-sheet--compact, .pa-spread-side .pa-sheet { column-gap: 16px; padding: 16px 20px 16px 24px; border-radius: var(--r-16); }
+.pa-sheet--compact .pa-sheet-body, .pa-spread-side .pa-sheet-body { gap: 8px; }
 .pa-sheet--compact .pa-sheet-title, .pa-spread-side .pa-sheet-title { font-size: 1.5rem; }
 .pa-sheet--compact .pa-sheet-sub, .pa-spread-side .pa-sheet-sub { font-size: 0.875rem; line-height: 1.45; }
 .pa-sheet--compact .pa-sheet-art, .pa-spread-side .pa-sheet-art { width: 64px; }
@@ -53,7 +53,7 @@ h1.pa-sheet-title { font-size: 2rem; }
    pa-spread-sheet) эти правила не трогают. */
 @container pa-sheet (min-width: 720px) {
   .pa-sheet-art { width: 210px; }
-  .pa-sheet-sub { max-width: 52ch; }
+  .pa-sheet-sub { max-width: var(--measure); }
   .pa-sheet--compact .pa-sheet-art, .pa-spread-side .pa-sheet-art { width: 104px; }
 }
 /* Полоса на планшете (лист 561–719px: подробности потребности, динамика, заметка, шаг разбора на 768):
@@ -61,7 +61,7 @@ h1.pa-sheet-title { font-size: 2rem; }
    и переход «вопрос → подробнее» скакал по масштабу шапки. */
 @container pa-sheet (min-width: 561px) {
   .pa-sheet--compact .pa-sheet-art, .pa-spread-side .pa-sheet-art { width: 104px; }
-  .pa-sheet--compact .pa-sheet-sub, .pa-spread-side .pa-sheet-sub { max-width: 60ch; }
+  .pa-sheet--compact .pa-sheet-sub, .pa-spread-side .pa-sheet-sub { max-width: var(--measure); }
 }
 @container pa-sheet (max-width: 560px) {
   .pa-sheet-title { font-size: 1.5rem; }
@@ -75,13 +75,13 @@ h1.pa-sheet-title { font-size: 2rem; }
   .pa-sheet:not(.pa-sheet--plain) > .pa-sheet-body { display: contents; }
   .pa-sheet:not(.pa-sheet--plain) .pa-sheet-label { grid-column: 1; grid-row: 1; align-self: center; }
   .pa-sheet:not(.pa-sheet--plain) > .pa-sheet-art { grid-column: 2; grid-row: 1; align-self: start; }
-  .pa-sheet:not(.pa-sheet--plain) > .pa-sheet-body > :not(.pa-sheet-label) { grid-column: 1 / -1; margin-top: 10px; }
+  .pa-sheet:not(.pa-sheet--plain) > .pa-sheet-body > :not(.pa-sheet-label) { grid-column: 1 / -1; margin-top: 12px; }
   .pa-sheet[data-sign] > .pa-sheet-art { width: 72px; }
   .pa-sheet--compact[data-sign] > .pa-sheet-art, .pa-spread-side .pa-sheet[data-sign] > .pa-sheet-art { width: 56px; }
   .pa-sheet.pa-sheet--scene > .pa-sheet-art { width: 96px; }
   .pa-sheet--compact.pa-sheet--scene > .pa-sheet-art, .pa-spread-side .pa-sheet--scene > .pa-sheet-art { width: 72px; }
   .pa-sheet--compact:not(.pa-sheet--plain) > .pa-sheet-body > :not(.pa-sheet-label),
-  .pa-spread-side .pa-sheet:not(.pa-sheet--plain) > .pa-sheet-body > :not(.pa-sheet-label) { margin-top: 6px; }
+  .pa-spread-side .pa-sheet:not(.pa-sheet--plain) > .pa-sheet-body > :not(.pa-sheet-label) { margin-top: 8px; }
   /* Знак потребности (NeedArt: холст 120×64, рисунок — две-три узкие полоски, «Привязанность» —
      треть холста) меряется высотой, как бейдж теста: ~55px, а не 30×38 в слоте 72. Знак стоит в полях
      листа (широкая «волна» Выражения чувств с тенью уходила в верхнее и правое поле), а под ним — зазор
@@ -108,7 +108,7 @@ h1.pa-sheet-title { font-size: 2rem; }
 @media (min-width: 1024px) and (min-height: 501px), (min-width: 1024px) and (pointer: fine) {
   .pa-spread {
     display: grid; grid-template-columns: minmax(360px, 440px) minmax(0, 600px); gap: 48px;
-    align-items: start; justify-content: center; max-width: 1088px; margin: 0 auto;
+    align-items: start; justify-content: center; max-width: var(--page-max); margin: 0 auto;
   }
   /* Колонка липнет; выше окна — прокручивается сама, а не прячет низ под край экрана. */
   .pa-spread-side { position: sticky; top: var(--pa-sticky-top); max-height: calc(100vh - var(--pa-sticky-top) - 16px); overflow-y: auto; }
@@ -117,9 +117,9 @@ h1.pa-sheet-title { font-size: 2rem; }
      Знак встаёт по левому краю текста: поле холста знака (~11% ширины слева) сдвигом назад, иначе
      знак стоял на 20–27px правее надписи и заголовка. Своя сцена — по краю своего листа, без сдвига. */
   .pa-spread-side .pa-sheet {
-    container-name: pa-spread-sheet; grid-template-columns: minmax(0, 1fr); gap: 18px; padding: 32px 32px 36px; border-radius: var(--r-16);
+    container-name: pa-spread-sheet; grid-template-columns: minmax(0, 1fr); gap: 20px; padding: 32px 32px 32px; border-radius: var(--r-16);
   }
-  .pa-spread-side .pa-sheet-body { gap: 10px; }
+  .pa-spread-side .pa-sheet-body { gap: 12px; }
   .pa-spread-side .pa-sheet-sub { font-size: 0.9375rem; line-height: 1.5; }
   .pa-spread-side .pa-sheet-art { order: -1; justify-self: start; justify-content: flex-start; width: 180px; }
   .pa-spread-side .pa-sheet[data-sign] > .pa-sheet-art { margin-left: -20px; }
@@ -127,18 +127,18 @@ h1.pa-sheet-title { font-size: 2rem; }
   .pa-spread-side .pa-sheet--compact .pa-sheet-title { font-size: 1.75rem; }
   .pa-spread-side .pa-sheet--compact .pa-sheet-art { width: 120px; }
   .pa-spread-side .pa-sheet--compact[data-sign] > .pa-sheet-art { margin-left: -13px; }
-  .pa-spread-side .pp-paper.pa-sheet--white { background: var(--paper-tint); --strokes-edge: var(--paper-tint); box-shadow: none; }
+  .pa-spread-side .pp-paper.pa-sheet--white { background: var(--field-bg); --strokes-edge: var(--paper-tint); box-shadow: none; }
 }
 
 /* ── Лист «готово» (DoneSheet) ───────────────────────────────────────────── */
 .pa-done { display: flex; flex-direction: column; gap: 16px; box-sizing: border-box; width: 100%; max-width: 540px; margin: 0 auto; }
-.pa-done-sheet { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; box-sizing: border-box; padding: 24px 32px 28px; border-radius: var(--r-16); }
-.pa-done-scene { align-self: stretch; display: flex; justify-content: center; margin-bottom: 6px; }
+.pa-done-sheet { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; box-sizing: border-box; padding: 24px 32px 32px; border-radius: var(--r-16); }
+.pa-done-scene { align-self: stretch; display: flex; justify-content: center; margin-bottom: 8px; }
 .pa-done-scene > .scn { width: min(100%, 300px); }
-.pa-done-label { color: var(--text-sub); }
-.pa-done-title { margin: 0; font-family: var(--serif); font-weight: 400; font-size: 2rem; line-height: 1.12; letter-spacing: -0.01em; color: var(--text); text-wrap: balance; }
+.ds-label.pa-done-label { font: var(--type-caption); letter-spacing: 0; color: var(--text-muted); }
+.pa-done-title { margin: 0; font: var(--type-page); letter-spacing: -0.04em; color: var(--text); text-wrap: balance; }
 .pa-done-sub { margin: 0; font-size: 0.9375rem; line-height: 1.55; color: var(--text-sub); text-wrap: pretty; }
-.pa-done-actions { align-self: stretch; display: flex; flex-direction: column; align-items: center; gap: 2px; margin-top: 16px; }
+.pa-done-actions { align-self: stretch; display: flex; flex-direction: column; align-items: center; gap: 4px; margin-top: 16px; }
 .ds-btn.pa-done-primary { width: 100%; }
 
 /* ── Тихая ссылка под главной кнопкой («Ещё круг», «Закрыть», «История», «Достаточно») ── одна на все
@@ -151,11 +151,11 @@ h1.pa-sheet-title { font-size: 2rem; }
 /* ── Сбой строкой (PaperAlert) ───────────────────────────────────────────── */
 /* Знак и фразы — неразрывным рядом (основа тела ~140px влезает рядом со знаком и на 320);
    на новую строку переносится только «Повторить». */
-.pa-alert { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 14px; box-sizing: border-box; padding: 14px 16px 14px 18px; border-radius: var(--r-16); }
+.pa-alert { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; box-sizing: border-box; padding: 16px 16px 16px 20px; border-radius: var(--r-16); }
 .pa-alert-sign { display: inline-flex; flex-shrink: 0; opacity: .55; }
 .pa-alert-sign.is-solid { opacity: 1; }
 .pa-alert-sign.is-solid > svg { width: 28px; } /* холст чашки 56×48 в строке 24 — ровно 28: текст не съезжает */
-.pa-alert-body { flex: 1 1 140px; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.pa-alert-body { flex: 1 1 140px; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
 /* pretty: фраза сбоя не кончается висячим словом — вторая («…попробуй ещё / раз.» на 360, ревью g3 r6) и первая
    («…изменение / задания.» на 390, ревью g4 r6). */
 .pa-alert-title { margin: 0; font-size: 0.9375rem; font-weight: 600; line-height: 1.4; color: var(--text); text-wrap: pretty; }
@@ -163,7 +163,7 @@ h1.pa-sheet-title { font-size: 2rem; }
 .ds-btn.pa-alert-retry { flex: none; padding-inline: 16px; }
 .ds-btn.pa-alert-retry:not(:disabled) { background: var(--surface); }
 /* Ошибка у поля (FieldError): тот же лист, компактнее — строкой под полем кода, почты, формы. */
-.pa-alert.pa-alert--field { width: 100%; padding: 10px 14px; border-radius: var(--r-12); }
+.pa-alert.pa-alert--field { width: 100%; padding: 12px 16px; border-radius: var(--r-16); }
 .pa-alert--field .pa-alert-title { font-size: 0.875rem; font-weight: 500; overflow-wrap: anywhere; }
 
 /* ── Полноэкранный исход (PaperOutcome) ──────────────────────────────────── */
@@ -172,11 +172,11 @@ h1.pa-sheet-title { font-size: 2rem; }
    свободное место делится поровну, переполнение идёт только вниз и прокручивается с самого верха. */
 .pa-outcome {
   flex: 1 1 auto; align-self: flex-start; display: flex; align-items: safe center; justify-content: center; box-sizing: border-box; width: 100%;
-  min-height: 100vh; padding: 40px 24px; background: var(--bg); color: var(--text);
+  min-height: 100vh; padding: 32px 24px; background: var(--bg); color: var(--text);
 }
 @supports (min-height: 100dvh) { .pa-outcome { min-height: 100dvh; } }
 /* Итог без коробки и тени: знак, надпись, serif-заголовок, текст и действие строкой на линии — как лист Справочника. */
-.pa-outcome-card { margin-block: auto; width: 100%; max-width: 440px; }
+.pa-outcome-card { margin-block: auto; width: 100%; max-width: var(--dialog-max); }
 .pa-outcome-band {
   --strokes-edge: var(--bg); position: relative; display: flex; align-items: center; justify-content: flex-start;
   height: 120px; padding-left: 4px; overflow: hidden; background: transparent; border-radius: 0;
@@ -188,7 +188,7 @@ h1.pa-sheet-title { font-size: 2rem; }
 .pa-outcome-lead { margin: 0; font-size: 0.9375rem; line-height: 1.55; color: var(--text-sub); text-wrap: pretty; }
 /* Действие — строка на линии (--paper-sunk), не кнопка-заливка. */
 .ds-btn.pa-outcome-action {
-  width: 100%; min-height: 52px; margin-top: 14px; padding: 0 2px; justify-content: space-between; box-sizing: border-box;
+  width: 100%; min-height: 52px; margin-top: 16px; padding: 0 4px; justify-content: space-between; box-sizing: border-box;
   border: 0; border-top: 1px solid var(--paper-sunk); border-radius: 0; background: transparent; box-shadow: none;
   color: var(--accent); font-weight: 600; text-align: left; text-decoration: none;
 }
@@ -210,14 +210,14 @@ h1.pa-sheet-title { font-size: 2rem; }
 .pa-outcome-rows { display: flex; flex-direction: column; width: 100%; margin-top: 8px; }
 .pa-outcome-rows .pa-outcome-eyebrow { margin-bottom: 8px; }
 .pa-outcome-row {
-  display: flex; align-items: center; justify-content: space-between; min-height: 48px; padding: 0 2px; box-sizing: border-box; width: 100%;
+  display: flex; align-items: center; justify-content: space-between; min-height: 48px; padding: 0 4px; box-sizing: border-box; width: 100%;
   border: 0; border-top: 1px solid var(--paper-sunk); background: none; font: inherit; font-size: 0.9375rem; color: var(--text);
   text-align: left; text-decoration: none; cursor: pointer;
 }
-.pa-outcome-row::after { content: '→'; color: var(--text-faint); }
-.pa-outcome-when { width: 100%; margin: 4px 0; padding: 12px 2px; border-block: 1px solid var(--paper-sunk); }
-.pa-outcome-when-kind { font-size: 0.8125rem; color: var(--text-faint); }
-.pa-outcome-when-at { margin-top: 2px; font-family: var(--serif); font-size: 1.25rem; color: var(--text); }
+.pa-outcome-row::after { content: '→'; color: var(--text-muted); }
+.pa-outcome-when { width: 100%; margin: 4px 0; padding: 12px 4px; border-block: 1px solid var(--paper-sunk); }
+.pa-outcome-when-kind { font-size: 0.8125rem; color: var(--text-muted); }
+.pa-outcome-when-at { margin-top: 4px; font-family: var(--serif); font-size: 1.25rem; color: var(--text); }
 
 .pa-outcome-code { margin: 4px 0 0; font: 0.75rem/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--text-muted); word-break: break-all; }
 
@@ -225,35 +225,35 @@ h1.pa-sheet-title { font-size: 2rem; }
 /* Слот знака 24px — только у чипа со знаком или галочкой (pa-chip--mark): пустой слот у невыбранного
    чипа без знака давал поле 36px слева против 10 справа, ряд таких чипов выглядел сломанным. Чип
    без знака при выборе растёт на ширину галочки — один сдвиг лучше постоянной кривизны. */
-.ds-chip.pa-chip--mark { gap: 6px; padding-left: 6px; }
+.ds-chip.pa-chip--mark { gap: 8px; padding-left: 8px; }
 .pa-chip-sign { display: inline-flex; align-items: center; justify-content: center; width: 24px; flex-shrink: 0; }
 
 /* Чип на линии — выбор строкой без капсулы: ряд стоит на тонкой линии, у чипа нет ни заливки, ни рамки;
    выбранный — акцентный текст и подчёркивание 2px по линии. Теги дневника, суммы доната, выбор на визитке. */
 .pa-chips-line { display: flex; flex-wrap: wrap; gap: 0 var(--space-16); border-bottom: 1px solid var(--line); }
 .ds-chip.pa-chip.pa-chip--line {
-  min-height: 44px; padding: 0 2px; margin-bottom: -1px; font-size: 0.9375rem; font-weight: 500; border-radius: 0;
+  min-height: 44px; padding: 0 4px; margin-bottom: -1px; font-size: 0.9375rem; font-weight: 500; border-radius: 0;
   background: none; border: 0; border-bottom: 2px solid transparent; color: var(--text); cursor: pointer; white-space: nowrap;
 }
 .ds-chip.pa-chip.pa-chip--line.is-on { background: none; border-bottom-color: var(--accent); color: var(--accent); font-weight: 600; }
 .ds-chip.pa-chip.pa-chip--line.pa-chip--mark { padding-left: 0; }
 .pa-chip--line:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 /* Чип с подписью (формат встречи на визитке): название и тихая строка под ним, выбор — тем же подчёркиванием. */
-.ds-chip.pa-chip.pa-chip--line.pa-chip--note { flex-direction: column; align-items: flex-start; justify-content: center; gap: 2px; padding: 8px 2px; text-align: left; }
-.pa-chip--note .pa-chip-note { font-size: 0.8125rem; font-weight: 400; color: var(--text-faint); }
+.ds-chip.pa-chip.pa-chip--line.pa-chip--note { flex-direction: column; align-items: flex-start; justify-content: center; gap: 4px; padding: 8px 4px; text-align: left; }
+.pa-chip--note .pa-chip-note { font-size: 0.8125rem; font-weight: 400; color: var(--text-muted); }
 /* Времена записи (SlotTimeGrid): части дня с тихой подписью, внутри — ровная сетка, чип растянут на ячейку.
    Одна ширина у всех времён, выбранное — тем же видом чипа; 4 колонки на 375. */
 .slot-parts { display: flex; flex-direction: column; gap: var(--space-12); }
-.slot-part-label { margin: 0 0 6px; font-size: 0.75rem; color: var(--text-faint); }
+.slot-part-label { margin: 0 0 8px; font-size: 0.75rem; color: var(--text-muted); }
 .slot-grid.slot-grid--paper, .pa-chips-line.slot-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(72px, 1fr)); gap: 8px; border-bottom: 0; }
 .slot-grid > .ds-chip.pa-chip { width: 100%; min-width: 0; justify-content: center; margin: 0; padding-left: 4px; padding-right: 4px; }
 
 /* ── Голос Здорового Взрослого (HealthyVoice) ────────────────────────────── */
 /* Вставка мха со знаком группы «здоровые» колонкой слева: ответ в раскрытой записи ленты и пример на
    последнем шаге дневника режимов — одно правило. Пример — курсивом (pa-voice--example). */
-.pa-voice { display: grid; grid-template-columns: 44px minmax(0, 1fr); column-gap: 12px; align-items: start; box-sizing: border-box; padding: 14px 16px 16px 14px; border-radius: var(--r-16); }
-.pa-voice-sign { display: flex; padding-top: 2px; }
-.pa-voice-body { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.pa-voice { display: grid; grid-template-columns: 44px minmax(0, 1fr); column-gap: 12px; align-items: start; box-sizing: border-box; padding: 16px 16px 16px 16px; border-radius: var(--r-16); }
+.pa-voice-sign { display: flex; padding-top: 4px; }
+.pa-voice-body { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
 .pa-voice-label { color: var(--text-sub); }
 .pa-voice-text { font: 400 1rem/1.5 var(--serif); color: var(--text); overflow-wrap: anywhere; }
 
@@ -267,11 +267,10 @@ h1.pa-sheet-title { font-size: 2rem; }
 
 /* ── Телефон ─────────────────────────────────────────────────────────────── */
 @media (max-width: 767px), (pointer: coarse) and (max-height: 500px) {
-  .pa-sheet { column-gap: 14px; padding: 20px 18px 20px 20px; border-radius: var(--r-16); }
-  .pa-sheet--compact, .pa-spread-side .pa-sheet { padding: 12px 14px 12px 16px; border-radius: var(--r-16); }
-  .pa-done-sheet { padding: 20px 20px 22px; border-radius: var(--r-16); }
+  .pa-sheet { column-gap: 16px; padding: 20px 20px 20px 20px; border-radius: var(--r-16); }
+  .pa-sheet--compact, .pa-spread-side .pa-sheet { padding: 12px 16px 12px 16px; border-radius: var(--r-16); }
+  .pa-done-sheet { padding: 20px 20px 24px; border-radius: var(--r-16); }
   .pa-done-scene > .scn { width: min(100%, 250px); }
-  .pa-done-title { font-size: 1.75rem; }
   .ds-btn.pa-alert-retry { width: 100%; }
   /* Полноэкранный исход и на телефоне — по центру (как на компьютере и в main): прижатый к верху лист
      с пустыми двумя третями ниже читался недогруженным экраном (ревью g1). У верха — только сбой
@@ -281,13 +280,13 @@ h1.pa-sheet-title { font-size: 2rem; }
 }
 
 /* ── Стрелки навигации рисунком (NavGlyphs): «Назад», «На главную», «→» в шагах ── */
-.nav-glyph { display: inline-flex; flex-shrink: 0; vertical-align: -2px; margin-inline-end: 6px; }
+.nav-glyph { display: inline-flex; flex-shrink: 0; vertical-align: -2px; margin-inline-end: 8px; }
 .ds-back > .nav-glyph { margin-inline-end: 0; } /* у ds-back свой gap */
 .nav-glyph--step { margin-inline: 4px; }
 
 /* ── Знак продукта ссылкой на главную (ProductBrand): вход, 2FA, /link, /merge, /install ── */
-.pb-brand { display: flex; align-items: center; gap: 10px; width: fit-content; min-height: 44px; color: inherit; text-decoration: none; }
+.pb-brand { display: flex; align-items: center; gap: 12px; width: fit-content; min-height: 44px; color: inherit; text-decoration: none; }
 .pb-mark { display: inline-flex; flex-shrink: 0; }
 /* На фоне страницы — плитка бумаги экрана под знаком: тот же вид, что знак на листе героя входа (36 = 30 + 3·2). */
-.pb-mark--plate { padding: 3px; border-radius: 11px; background: oklch(0.915 0.03 var(--h)); }
+.pb-mark--plate { padding: 4px; border-radius: var(--r-8); background: oklch(0.915 0.03 var(--h)); }
 .pb-name { font-family: var(--serif); font-size: 1.0625rem; }

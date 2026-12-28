@@ -5,16 +5,16 @@
    лента: свой контейнер cd-page у силуэта раздела, у силуэта внутри ленты — сама .cd-page. Пороги
    совпадают с .cd-day и .cd-feed--week (diarySkeleton.test.ts): иначе на 768 с меню силуэт рисовал
    колонку даты, а лента приходила столбиком. */
-.cdk-page { max-width: 1100px; container: cd-page / inline-size; }
+.cdk-page { max-width: var(--page-max); container: cd-page / inline-size; }
 .cdk-top { display: flex; flex-direction: column; gap: 16px; }
 .cdk-seg { max-width: 360px; }
 .cdk-col { display: flex; flex-direction: column; gap: 8px; min-width: 0; flex: 1; }
 .cdk-feed { display: grid; grid-template-columns: minmax(0, 1fr); gap: 32px; align-items: start; }
-.cdk-timeline { display: flex; flex-direction: column; gap: 28px; min-width: 0; }
-.cdk-day { display: flex; flex-direction: column; gap: 10px; }
+.cdk-timeline { display: flex; flex-direction: column; gap: 32px; min-width: 0; }
+.cdk-day { display: flex; flex-direction: column; gap: 12px; }
 .cdk-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; }
-.cdk-items { display: flex; flex-direction: column; gap: 10px; }
-.cdk-card { display: flex; align-items: flex-start; gap: 14px; padding: 16px 18px 18px 20px; border-radius: var(--r-16); background: var(--surface); }
+.cdk-items { display: flex; flex-direction: column; gap: 12px; }
+.cdk-card { display: flex; align-items: flex-start; gap: 16px; padding: 16px 20px 20px 20px; border-radius: var(--r-16); background: var(--surface); }
 .cdk-week { display: none; }
 
 @media (min-width: 768px) and (min-height: 501px), (min-width: 768px) and (pointer: fine) {
@@ -22,9 +22,9 @@
   .cdk-write { width: 132px; }
 }
 @container cd-page (min-width: 600px) {
-  .cdk-day { display: grid; grid-template-columns: 156px minmax(0, 1fr); column-gap: 24px; row-gap: 10px; }
+  .cdk-day { display: grid; grid-template-columns: 156px minmax(0, 1fr); column-gap: 24px; row-gap: 12px; }
   .cdk-head { display: contents; }
-  .cdk-head > .cdk-col { grid-column: 1; grid-row: 1 / span 2; align-self: start; padding-top: 6px; }
+  .cdk-head > .cdk-col { grid-column: 1; grid-row: 1 / span 2; align-self: start; padding-top: 8px; }
   .cdk-head > .skel { grid-column: 2; }
   .cdk-items { grid-column: 2; }
 }
