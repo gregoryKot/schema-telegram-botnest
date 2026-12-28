@@ -9,10 +9,8 @@ import { ModeEntryShare } from './ModeEntryShare';
 import { ModeChainSuggestion } from './ModeChainSuggestion';
 import type { ModeEntryFullSource } from '../../../../shared/src/share/cards/modeEntryFullCard';
 import { sheetEnter } from '../../hooks/openSheets';
-import { useNavigate } from 'react-router-dom';
-import { requestSelfMapOpen } from '../../sections/selfMapLaunch';
-import { trackDoneNextStep } from '../../sections/today/trackHomeTile';
-import { CriticContent } from '../path/CriticScreen';
+import { CriticDiaryDone } from './CriticDiaryDone';
+import { useDiaryToMap } from './useDiaryToMap';
 import { PUNITIVE_MODE_ID } from '../../../../shared/src/mode/modePlainWords';
 
 /**
@@ -28,36 +26,35 @@ export function ModeEntryDone({
   entry,
   goBack,
   onPickChain,
+  afterDone,
 }: {
   modeId: string;
   healthyResponse: string;
   entry?: ModeEntryFullSource;
   goBack: (then?: () => void) => void;
   onPickChain: (toModeId: string | null) => void;
+  /** «Готово»/«Закрыть» закрывают и то, откуда открыт дневник («Дневник одной страницей»). */
+  afterDone?: () => void;
 }) {
   const mode = getModeById(modeId);
   const look = modeLookById(modeId);
-  const navigate = useNavigate();
-  const toMap = () => {
-    trackDoneNextStep({ from: 'mode_diary', to: 'map' });
-    goBack(() => { requestSelfMapOpen(); navigate('/more'); });
-  };
+  const toMap = useDiaryToMap(goBack);
+  const close = () => goBack(afterDone);
+  if (modeId === PUNITIVE_MODE_ID) return <CriticDiaryDone goBack={goBack} afterDone={afterDone} />;
   return (
     <div ref={sheetEnter} className="ex2-screen">
-      {modeId === PUNITIVE_MODE_ID ? <CriticContent from="diary" onBack={() => goBack()} onMap={toMap} /> : <>
-      <ExBar onBack={() => goBack()} label="Закрыть" sticky />
+      <ExBar onBack={close} label="Закрыть" sticky />
       <div className="sd-done-page">
         <DoneSheet entity="diary_mode" hue={look.hue} scene={<Sprout sign={look.sign} hue={look.hue} />} titleAs="h1"
           label="Дневник режимов" title={<>Запись <span>сохранена</span></>}
           sub="Она в «Дневнике режимов» и в «Моём пути» — можно открыть и перечитать в любой момент."
-          primary={{ label: <>Готово <GlyphCheck /></>, onClick: () => goBack() }}
+          primary={{ label: <>Готово <GlyphCheck /></>, onClick: close }}
           secondary={{ label: 'Показать на карте', onClick: toMap }} />
         <ModeChainSuggestion modeId={modeId} onPick={onPickChain} />
         <div className="sd-done-share">
           <ModeEntryShare mode={mode} healthyResponse={healthyResponse} entry={entry} />
         </div>
       </div>
-      </>}
     </div>
   );
 }

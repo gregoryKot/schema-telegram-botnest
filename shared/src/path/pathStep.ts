@@ -25,6 +25,8 @@ export interface PathFacts {
   /** День самой первой записи (YYYY-MM-DD); null — записей нет. */
   firstDay: string | null;
   today: string;
+  /** Сегодняшняя отметка трекера уже есть. */
+  trackedToday?: boolean;
 }
 
 const THREE_WEEKS_MS = 21 * 86_400_000;
@@ -61,5 +63,6 @@ export function pathFacts(src: {
     selfAnswers: journey.counts.selfAnswers ?? 0,
     firstDay: days[0] ?? null,
     today,
+    trackedToday: counted || (src.todayMarked ?? false),
   };
 }

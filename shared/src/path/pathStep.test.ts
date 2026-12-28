@@ -72,6 +72,10 @@ describe('pathFacts — факты из «Моего пути»', () => {
       items: [{ type: 'tracker_day', at: '2026-12-28' }],
     };
     expect(pathFacts({ ...base, journey: counted }).trackerDays).toBe(2);
+    expect(pathFacts({ ...base, journey: counted }).trackedToday).toBe(true);
+    expect(pathFacts({ journey, today: '2026-12-28' }).trackedToday).toBe(
+      false,
+    );
   });
 });
 

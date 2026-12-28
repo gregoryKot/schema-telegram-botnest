@@ -44,6 +44,14 @@ describe('pathNeed — что нужно на шаге и куда ведёт к
     expect(pathNeed(3, NONE).action).toBe('map');
   });
 
+  it('сегодня уже отмечено — кнопка не зовёт отмечать второй раз', () => {
+    const f = { ...NONE, trackerDays: 1 };
+    expect(pathNeed(1, f).button).toBe('Отметить трекер');
+    const again = pathNeed(1, { ...f, trackedToday: true });
+    expect(again.button).toBe('Посмотреть сегодня');
+    expect(again.hint).toContain('следующая — завтра');
+  });
+
   it('на четвёртом кнопка ведёт туда, где не хватает', () => {
     const f = { ...NONE, cases: 5, selfAnswers: 1, firstDay: '2026-12-21' };
     expect(pathNeed(4, f).action).toBe('map');

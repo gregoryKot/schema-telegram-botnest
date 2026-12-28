@@ -4,7 +4,10 @@ import { describe, it, expect, vi, afterEach, beforeEach } from 'vitest';
 import { render, screen, cleanup, fireEvent } from '@testing-library/react';
 import { CriticContent } from './CriticScreen';
 
-vi.mock('../../api', () => ({ api: { trackEvent: vi.fn().mockResolvedValue(undefined) } }));
+vi.mock('../../api', () => ({
+  api: { trackEvent: vi.fn().mockResolvedValue(undefined), createSelfAnswer: vi.fn() },
+  reportClientError: vi.fn(),
+}));
 vi.mock('./NeedPersonLink', () => ({
   NeedPersonLink: ({ main, onShow }: { main?: boolean; onShow?: () => void }) =>
     <button type="button" data-main={String(main)} onClick={onShow}>Мне нужен человек</button>,
@@ -21,6 +24,26 @@ beforeEach(() => vi.clearAllMocks());
 afterEach(cleanup);
 
 describe('CriticContent', () => {
+  it('«Сказать это себе» сохраняет готовую фразу ответом себе — шаг пути закрывается и с Критиком', async () => {
+    vi.mocked(api.createSelfAnswer).mockResolvedValue(undefined as never);
+    const onSaid = vi.fn();
+    render(<CriticContent from="map" onBack={vi.fn()} onSaid={onSaid} />);
+    tap('Сказать это себе');
+    expect(await screen.findByText('Фраза сохранена на «Моей карте».')).toBeTruthy();
+    expect(api.createSelfAnswer).toHaveBeenCalledWith({ text: 'Сейчас тяжело. Ошибка не делает меня плохим человеком.', modeId: 'punitive_critic' });
+    expect(onSaid).toHaveBeenCalled();
+    expect(sent()).toContain('reply_ready');
+  });
+
+  it('не сохранилось — кнопка остаётся, «сохранено» не пишется', async () => {
+    vi.mocked(api.createSelfAnswer).mockRejectedValue(new Error('offline'));
+    render(<CriticContent from="map" onBack={vi.fn()} />);
+    tap('Сказать это себе');
+    expect(await screen.findByRole('alert')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Сказать это себе' })).toBeTruthy();
+    expect(screen.queryByText('Фраза сохранена на «Моей карте».')).toBeNull();
+  });
+
   it('фраза говорится себе, «Ответить» нет, «Мне нужен человек» — главная', () => {
     render(<CriticContent from="map" onBack={vi.fn()} />);
     expect(screen.getByRole('heading', { name: 'Вышел Карающий Критик' })).toBeTruthy();

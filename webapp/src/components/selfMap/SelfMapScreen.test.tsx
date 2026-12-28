@@ -142,7 +142,7 @@ describe('SelfMapScreen — «Подробнее о карте»', () => {
   it('карточка примет без единого разбора — «Приметы собраны, разборов пока нет»', () => {
     renderMap({ ...emptyMap, notes: [{ modeId: 'detached_protector', alias: 'Стена', hasCard: true }] });
     details();
-    expect(screen.getByText('Приметы собраны, разборов пока нет')).toBeTruthy();
+    expect(screen.getByText('Приметы собраны, в записях пока нет')).toBeTruthy();
   });
 
   it('лишний шаг «что дальше» — тихой ссылкой; повторяющий главную кнопку не показан', () => {

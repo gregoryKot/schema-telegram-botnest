@@ -15,6 +15,7 @@ import { buildModeDiarySteps } from '../../../../shared/src/mode/modeDiarySteps'
 import { buildModeDiaryExplainer } from '../../../../shared/src/mode/modeFlowExplainers';
 import { modeLookById } from './modeLookById';
 import { glue } from '../../../../shared/src/utils/typo';
+import { PUNITIVE_MODE_ID } from '../../../../shared/src/mode/modePlainWords';
 
 // Шаг 2 дневника режимов: визард-разбор режима — один вопрос на экран (низкий порог для СДВГ).
 // Обязательна только ситуация; шаги/тексты — shared/mode/modeDiarySteps (правило №3). Состояние —
@@ -104,7 +105,10 @@ export function ModeEntryForm({ selectedMode, modeId, values, set, healthyRespon
       <DiaryStepCard hue={hue} stepIdx={stepIdx} total={totalSteps} required={curRequired} filled={curFilled} filledCount={tickFilled.filter(Boolean).length}>
         {isHealthyStep ? (
           <DiaryStepQ id="mode-entry-question" title={tr('Что бы сказал твой Здоровый Взрослый?', 'Что бы сказал ваш Здоровый Взрослый?')}
-            hint={tr('Не готовый ответ — а твои слова этому режиму. Пример рядом только как ориентир.', 'Не готовый ответ — а ваши слова этому режиму. Пример рядом только как ориентир.')} />
+            hint={modeId === PUNITIVE_MODE_ID
+              // С Карающим Критиком не спорят: тот же совет, что на экране поддержки после записи.
+              ? tr('Твои слова себе, а не Критику: спорить с ним не нужно. Пример рядом только как ориентир.', 'Ваши слова себе, а не Критику: спорить с ним не нужно. Пример рядом только как ориентир.')
+              : tr('Не готовый ответ — а твои слова этому режиму. Пример рядом только как ориентир.', 'Не готовый ответ — а ваши слова этому режиму. Пример рядом только как ориентир.')} />
         ) : (
           <DiaryStepQ id="mode-entry-question" title={cur!.title} hint={cur!.hint} />
         )}
