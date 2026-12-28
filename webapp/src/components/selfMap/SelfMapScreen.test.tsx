@@ -77,7 +77,8 @@ describe('SelfMapScreen — три блока', () => {
     expect(document.body.textContent!.replace(/\u00a0/g, ' ')).toContain('Самоутешителю нужна поддержка.');
     fireEvent.click(btn('Ответить этой части')!);
     expect(props.onReply).toHaveBeenCalledTimes(1);
-    expect(btn('Разобрать новый момент')).toBeNull();
+    fireEvent.click(btn('Разобрать новый момент')!);
+    expect(props.onNewCase).toHaveBeenCalledTimes(1);
     expect(btn('Мне нужен человек')).toBeTruthy();
   });
 
@@ -92,7 +93,7 @@ describe('SelfMapScreen — три блока', () => {
     expect(screen.getByRole('heading', { name: 'Одинокий Ребёнок' })).toBeTruthy();
     expect(screen.getByText('2 раза · с этим лучше не в одиночку')).toBeTruthy();
     expect(btn('Ответить этой части')).toBeTruthy();
-    expect(btn('Разобрать новый момент')).toBeNull();
+    expect(btn('Разобрать новый момент')).toBeTruthy();
   });
 
   it('вышел детский режим — без ответа ему: новый разбор и человек', () => {

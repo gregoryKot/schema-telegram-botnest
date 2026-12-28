@@ -146,6 +146,8 @@ const BASE_RULES: Rule[] = [
   simple('POST', /^\/api\/phrase-checks$/, '/api/phrase-checks'),
   simple('DELETE', /^\/api\/phrase-checks\/\d+$/, '/api/phrase-checks'),
   simple('PATCH', /^\/api\/phrase-checks\/\d+$/, '/api/phrase-checks'),
+  simple('POST', /^\/api\/self-answers$/, '/api/self-answers'),
+  simple('DELETE', /^\/api\/self-answers\/\d+$/, '/api/self-answers'),
   // Запись на слот и её отмена меняют свободное время (booking.controller.ts):
   // слоты — префиксом (в адресе пояс посетителя), свои брони клиента
   // терапевта — обзор /api/client-booking (client-booking.controller.ts).

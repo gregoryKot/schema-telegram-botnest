@@ -3,6 +3,7 @@ import { useHistorySheet } from '../../hooks/useHistorySheet';
 import { Skeleton } from '../Skeleton';
 import { SelfMapScreen } from './SelfMapScreen';
 import { CriticSheet } from '../path/CriticScreen';
+import { ReplySheet } from '../path/ReplyScreen';
 import { PathHeader } from '../path/PathHeader';
 import { useSelfMapData } from '../../hooks/useSelfMapData';
 import { useLocation, useNavigate } from 'react-router-dom';
@@ -30,10 +31,13 @@ export function SelfMapOverlay({
   onOpenSchema: (opts?: { startTest?: boolean }) => void;
 }) {
   const goBack = useHistorySheet(onClose);
-  const { map, next, origins, focus, failed, retry } = useSelfMapData();
+  const [version, setVersion] = useState(0);
+  const { map, next, origins, focus, lastAnswerId, failed, retry } = useSelfMapData(version);
   // Режим и схема открываются тем же экраном паттерна, что в «Моих паттернах» (PatternSheet поверх карты).
   const pat = usePatternLayer();
   const [critic, setCritic] = useState(false);
+  const [reply, setReply] = useState(false);
+  const reread = () => setVersion((v) => v + 1);
   const navigate = useNavigate();
   const { pathname } = useLocation();
   const track = (to: SelfMapLinkTarget) => { void api.trackEvent(SELF_MAP_LINK_EVENT, { to }); };
@@ -60,8 +64,10 @@ export function SelfMapOverlay({
         origins={origins}
         focus={focus}
         onBack={() => goBack()}
-        // Экран ответа появится следующей частью пути: меняется только эта цель.
-        onReply={() => { track('reply'); goBack(onStartCase); }}
+        refreshKey={version}
+        onReply={() => { track('reply'); setReply(true); }}
+        lastAnswerId={lastAnswerId}
+        onAnswerRemoved={reread}
         onOpenCritic={() => setCritic(true)}
         onNewCase={() => { track('new_case'); goBack(onStartCase); }}
         onPickMode={(id) => { track('mode'); pat.openPattern('mode', id); }}
@@ -79,6 +85,7 @@ export function SelfMapOverlay({
         })}
       />
       {critic && <CriticSheet onClose={() => setCritic(false)} />}
+      {reply && focus.forward && <ReplySheet modeId={focus.forward.modeId} needId={focus.needId} onClose={() => setReply(false)} onSaved={reread} />}
       {pat.layer}
     </></FocusTrap>
   );

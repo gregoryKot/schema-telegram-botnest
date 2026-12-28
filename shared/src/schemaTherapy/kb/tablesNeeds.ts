@@ -8,6 +8,7 @@ import { DOMAIN_ORDER, getYsqSchemas } from '../../hooks/ysqSchemas';
 import { buildAnchorPools } from '../../needs/anchorPools';
 import { NEED_COLOR_ORDER } from '../../needs/needColors';
 import { NEED_NAMES } from '../../needs/needNames';
+import { SELF_ANSWER_PHRASES } from '../../path/selfAnswerPhrases';
 import { buildNeedData } from '../../needs/needData';
 import { needGuides } from '../guide/needs';
 import { CURATED } from '../../practices/curated';
@@ -50,6 +51,9 @@ export const NEED_TABLES: readonly KbTable[] = [
   keyed('shared/src/needs/needData.ts', () => Object.keys(buildNeedData(tr))),
   keyed('shared/src/schemaTherapy/guide/needs.ts', () =>
     needGuides().map((n) => n.id),
+  ),
+  keyed('shared/src/path/selfAnswerPhrases.ts', () =>
+    Object.keys(SELF_ANSWER_PHRASES),
   ),
   keyed('shared/src/practices/curated.ts', () => Object.keys(CURATED)),
   keyed('shared/src/share/kit/ink.ts', () => NEED_INK_ORDER),

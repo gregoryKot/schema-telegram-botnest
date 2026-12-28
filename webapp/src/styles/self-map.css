@@ -9,6 +9,7 @@
 .sm-block > p.sm-cap { margin: 0; font: var(--type-caption); }
 .sm-block > h2 + p.sm-cap, .sm-block > p.sm-phrase + p.sm-cap { margin-top: var(--space-8); }
 .sm-block--quiet > p.sm-cap, .sm-block--empty > p.sm-cap { color: var(--text-muted); }
+.ds-link.sm-remove { min-height: 44px; padding: 0 var(--space-4) 0 0; font: var(--type-caption); color: var(--on-accent); }
 .sm-block > p.sm-phrase { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; overflow: hidden; }
 .sm-line { margin: 0 0 var(--space-12); text-align: center; font: var(--type-text); }
 

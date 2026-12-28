@@ -52,6 +52,7 @@ export const TARGETS: RotationTarget[] = [
     fields: ['belief', 'evidenceFor', 'evidenceAgainst', 'reframe'],
   },
   { name: 'userPhraseCheck', fields: ['phrase', 'rewrite'] },
+  { name: 'userSelfAnswer', fields: ['modeId', 'text'] },
   { name: 'therapistPathTemplate', fields: ['name', 'body'] },
   { name: 'userLetter', fields: ['text'] },
   { name: 'userSafePlace', fields: ['description'], pk: 'userId' },

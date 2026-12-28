@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import type { MapFocus } from '../../../../shared/src/map/mapFocus';
 import { pluralRu } from '../../../../shared/src/utils/pluralRu';
 import { glue } from '../../../../shared/src/utils/typo';
@@ -7,7 +8,7 @@ const times = (n: number) => `${n} ${pluralRu(n, 'раз', 'раза', 'раз')
 const NOT_ALONE = 'с этим лучше не в одиночку';
 
 /** Три блока карты. Фиолетовое поле одно: у того, кто поддерживает, а пока он молчит — у вышедшей части. */
-export function MapFocusBlocks({ focus }: { focus: MapFocus }) {
+export function MapFocusBlocks({ focus, remove }: { focus: MapFocus; remove?: ReactNode }) {
   const tr = useTr();
   const { supporter, forward, covered, hasEntries } = focus;
   const child = forward?.kind === 'child';
@@ -19,6 +20,7 @@ export function MapFocusBlocks({ focus }: { focus: MapFocus }) {
           <h2 className="pt-field-title">Здоровый Взрослый</h2>
           <p className="sm-phrase">{supporter.phrase}</p>
           <p className="sm-cap">{supporter.count} {pluralRu(supporter.count, tr('твой ответ', 'ваш ответ'), tr('твоих ответа', 'ваших ответа'), tr('твоих ответов', 'ваших ответов'))}</p>
+          {remove}
         </section>
       ) : (
         <section className="sm-block sm-block--empty">

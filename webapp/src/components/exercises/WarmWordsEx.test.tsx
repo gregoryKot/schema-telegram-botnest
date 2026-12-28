@@ -2,7 +2,7 @@
 // «Тёплые слова»: загрузка обоих источников → список; пустой ответ →
 // честное пустое состояние (правило «никаких заглушек»); событие открытия.
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { render, screen, act, cleanup } from '@testing-library/react';
+import { render, screen, act, cleanup, fireEvent } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { WarmWordsEx } from './WarmWordsEx';
 
@@ -11,6 +11,8 @@ vi.mock('../../api', () => ({
     getModeNotes: vi.fn(),
     getModeDiary: vi.fn(),
     getPhraseChecks: vi.fn(),
+    getSelfAnswers: vi.fn().mockResolvedValue([]),
+    deleteSelfAnswer: vi.fn().mockResolvedValue({}),
     trackEvent: vi.fn(),
   },
 }));
@@ -112,5 +114,19 @@ describe('WarmWordsEx', () => {
     expect(screen.getByText(/· разбор фразы$/)).toBeTruthy();
     expect(screen.queryByText(/карточка режима$/)).toBeNull();
     expect(screen.queryByText('Режим')).toBeNull();
+  });
+
+  it('ответ себе подписан и убирается с подтверждением: добавил → убрал → нет', async () => {
+    for (const k of ['getModeNotes', 'getModeDiary', 'getPhraseChecks']) mockApi[k].mockResolvedValue([]);
+    mockApi.getSelfAnswers.mockResolvedValueOnce([
+      { id: 4, modeId: 'detached_protector', text: 'Это можно чувствовать', createdAt: '2026-01-20T00:00:00.000Z' },
+    ]);
+    renderSheet();
+    await act(async () => {});
+    expect(screen.getByText(/· ответ себе$/)).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Убрать эту фразу' }));
+    await act(async () => { fireEvent.click(await screen.findByRole('button', { name: 'Убрать' })); });
+    expect(mockApi.deleteSelfAnswer).toHaveBeenCalledWith(4);
+    expect(screen.queryByText('Это можно чувствовать')).toBeNull();
   });
 });

@@ -41,16 +41,15 @@ export function pathStep(f: PathFacts): PathStep {
   return 1;
 }
 
-/** Факты из «Моего пути» (/api/journey) и дневника режимов (/api/diary/mode). */
+/** Факты из «Моего пути» (/api/journey). */
 export function pathFacts(src: {
   journey: Pick<JourneyData, 'counts' | 'items'>;
-  modeEntries: ReadonlyArray<{ healthyResponse?: string | null }>;
   today: string;
   /** Сегодня отмечено на экране, а сервер мог ещё не получить оценку. */
   todayMarked?: boolean;
   planSaved?: boolean;
 }): PathFacts {
-  const { journey, modeEntries, today } = src;
+  const { journey, today } = src;
   const days = journey.items.map((i) => i.at.slice(0, 10)).sort();
   const counted = journey.items.some(
     (i) => i.type === 'tracker_day' && i.at === today,
@@ -60,7 +59,7 @@ export function pathFacts(src: {
     trackerDays:
       journey.counts.trackerDays + (src.todayMarked && !counted ? 1 : 0),
     cases: journey.counts.cases,
-    selfAnswers: modeEntries.filter((e) => e.healthyResponse?.trim()).length,
+    selfAnswers: journey.counts.selfAnswers ?? 0,
     firstDay: days[0] ?? null,
     today,
   };
