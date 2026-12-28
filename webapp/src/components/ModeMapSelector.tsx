@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react';
 import { api, type ModeMapMeta, type ModeMapFull, type ModeMapKind, type UserId } from '../api';
 import { ModeMapEditor } from './ModeMapEditor';
-import { ModeMapEditorSkeleton } from './modeMap/ModeMapEditorSkeleton';
+import { ModeMapSkeleton } from './modeMap/ModeMapSkeleton';
 import { useCanvasTop } from './modeMap/useCanvasTop';
 import { Dropdown } from './Dropdown';
 import { useTr } from '../utils/addressForm';
@@ -12,7 +12,6 @@ import { RenameDeleteMenu } from './RenameDeleteMenu';
 import { MODE_MAP_TITLE_MAX } from '../../../shared/src/limits/textLimits';
 import { KIND_META } from './modeMap/mapKinds';
 import { MapKindPicker } from './modeMap/MapKindPicker';
-import { ClientEmptyState } from './therapist/ClientEmptyState';
 import { MapSheets, OpenMapHead } from './modeMap/MapSheets';
 import { mapEditedLabel } from './modeMap/mapMeta';
 import { useNewMap } from './modeMap/useNewMap';
@@ -94,12 +93,12 @@ export function ModeMapSelector({ clientId, initialMapId, onPick }: Props) {
           metaOf={id => mapEditedLabel(maps.find(m => m.id === id)?.updatedAt ?? '')}
           tail={(
             <button ref={newBtnRef} type="button" onClick={() => setPickKind(o => !o)} disabled={creating} aria-busy={creating || undefined}
-              className={`mm2-sheet mm2-sheet--new mm2-chip${pickKind ? ' is-active' : ''}`}>
+              className={`mm2-sheet mm2-sheet--new${pickKind ? ' is-active' : ''}`}>
               {creating ? '…' : <><span aria-hidden="true">+</span> Новая карта</>}
             </button>
           )} />
         {activeMeta && (
-          <OpenMapHead title={activeMeta.title}
+          <OpenMapHead kind={activeMeta.kind} title={activeMeta.title}
             field={editingId === activeMeta.id ? (
               <input
                 ref={titleRef} maxLength={MODE_MAP_TITLE_MAX} aria-label="Название карты"
@@ -131,13 +130,17 @@ export function ModeMapSelector({ clientId, initialMapId, onPick }: Props) {
         </p>
       )}
       <div ref={bodyRef} className="mm2-body">
-        {loading && <ModeMapEditorSkeleton />}
+        {loading && <ModeMapSkeleton />}
         {!loading && failed && <PaperAlert title="Карты не загрузились." text={tr('Проверь связь и нажми «Повторить».', 'Проверьте связь и нажмите «Повторить».')} onRetry={retry} />}
         {!loading && !failed && maps.length === 0 && (
           <div className="mm2-center mm2-center--kinds tk-col">{/* без знака у заголовка: Cluster уже стоит в плитке «Карта режимов» */}
-            <ClientEmptyState title="Пока нет графических карт" text={tr('Выбери тип первой карты', 'Выберите тип первой карты')}>
+            <div className="mm2-kinds-tile">
+              <div className="mm2-kinds-head">
+                <h2 className="mm2-kinds-title">Пока нет графических карт</h2>
+                <p className="ds-sub">{tr('Выбери тип первой карты', 'Выберите тип первой карты')}</p>
+              </div>
               <div className="mm2-kinds"><MapKindPicker variant="cards" concept={newMap.concept} disabled={creating} onPick={createMap} /></div>
-            </ClientEmptyState>
+            </div>
           </div>
         )}
         {!loading && activeMap && (

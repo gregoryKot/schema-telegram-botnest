@@ -26,7 +26,7 @@ export function MapSheets({ maps, activeId, onPick, metaOf, tail }: Props) {
       <div className="mm2-strip">
         <div ref={ref} className="mm2-sheets" onScroll={measure} style={{ maskImage: edgeFadeMask(edges), WebkitMaskImage: edgeFadeMask(edges) }}>
           {maps.map(m => (
-            <button key={m.id} type="button" className="pp-paper mm2-sheet mm2-chip" style={hueStyle(KIND_LOOK[m.kind].hue) as CSSProperties}
+            <button key={m.id} type="button" className="pp-paper mm2-sheet" style={hueStyle(KIND_LOOK[m.kind].hue) as CSSProperties}
               title={KIND_META[m.kind].label} aria-current={m.id === activeId ? 'true' : undefined} onClick={() => onPick(m.id)}>
               <span className="mm2-sheet-eye"><SignArt sign={KIND_LOOK[m.kind].sign} size="row" />{KIND_META[m.kind].label}</span>
               <b>{m.title}</b><small>{metaOf(m.id)}</small>
@@ -39,10 +39,11 @@ export function MapSheets({ maps, activeId, onPick, metaOf, tail }: Props) {
   );
 }
 
-/** Заголовок открытой карты в виде заголовка раздела «бланка»: название (или поле переименования), «открыта», меню. */
-export function OpenMapHead({ title, field, menu }: { title: string; field?: ReactNode; menu?: ReactNode }) {
+/** Заголовок открытой карты в виде заголовка раздела «бланка»: знак типа, название (или поле переименования), «открыта», меню. */
+export function OpenMapHead({ kind, title, field, menu }: { kind: ModeMapMeta['kind']; title: string; field?: ReactNode; menu?: ReactNode }) {
   return (
     <div className="tcp-blank-h mm2-open-h">
+      <SignArt sign={KIND_LOOK[kind].sign} size="row" />
       {field ?? <h3>{title}</h3>}
       <small>открыта</small>
       {menu}

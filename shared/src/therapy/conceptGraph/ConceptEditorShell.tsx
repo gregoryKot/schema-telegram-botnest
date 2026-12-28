@@ -59,7 +59,7 @@ export function ConceptEditorShell({
         </div>
         <button
           type="button"
-          className="ds-btn ds-btn--secondary"
+          className="ds-btn ds-btn--secondary ds-btn--sm"
           onClick={onClose}
         >
           Готово
@@ -74,7 +74,7 @@ export function ConceptEditorShell({
         )}
         <button
           type="button"
-          className="ds-btn ds-btn--secondary cg-remove"
+          className="ds-btn ds-btn--secondary ds-btn--sm cg-remove"
           onClick={() => {
             onRemove();
             onClose();

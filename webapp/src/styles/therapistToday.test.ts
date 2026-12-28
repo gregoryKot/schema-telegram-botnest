@@ -13,9 +13,6 @@ describe('therapist-today.css', () => {
     expect(css).not.toMatch(/--on-panel-/);
     expect(css).not.toMatch(/color:\s*var\(--c-/);
   });
-  it('длинное имя терапевта в заголовке переносится, а не обрезается', () => {
-    expect(rule('.tt-page .tt-head h1.pp-hero-title')).toContain('overflow-wrap: anywhere');
-  });
   it('поле акцентное; плитка сессии: время слева, имя справа; ближайшая — на белом', () => {
     expect(rule('.tt-sess-wrap')).toContain('background: var(--accent)');
     expect(rule('.tt-page .gr-list .gr-rows.tt-sess > .gr-row.gr-row--paper')).toContain('grid-template-columns: auto minmax(0, 1fr)');

@@ -91,10 +91,10 @@ describe('cabinet.css: примитивы листов (#906)', () => {
     expect(decls(phone, '.ds-sheet-head')).toContain('padding: 0 16px');
   });
 
-  it('.ds-back — тихая ссылка роли action, тап-цель 44, без рамки и фона', () => {
+  it('.ds-back — тихая ссылка --fs-small/500, тап-цель 44, без рамки и фона', () => {
     const d = decls(css, '.ds-back');
     expect(d).toContain('min-height: 44px');
-    expect(d).toContain('font: var(--type-action)');
+    expect(d).toContain('font: 500 var(--fs-small) var(--sans)');
     expect(d).toContain('color: var(--text-muted)');
     expect(d).toContain('border: none');
     expect(d).toContain('background: none');
