@@ -1,6 +1,6 @@
 // Попадания check-style-book по одному файлу: [{ category, line, what, text }], одно объявление — одно.
 import { stripComments } from './gate-strip-comments.mjs';
-import { readValue } from './type-roles-rules.mjs';
+import { readValue } from './gate-read-value.mjs';
 import { PALETTE_FILES } from './check-color-drift.mjs';
 import { cssDecls, cssMedia, literalsOf, lineCounter, stringSpans, tsDecls } from './style-book-parse-rules.mjs';
 import { badMedia, sizeRules } from './style-book-size-rules.mjs';
@@ -10,6 +10,9 @@ const MASK = /^(-webkit-)?mask/;
 const SHADOW = /^(-webkit-)?box-shadow$/;
 const FILL = /^background(-color)?$/;
 const COLOR_KEY = /^(color|background(-color|-image)?|border(-\w+)*|outline(-color)?|fill|stroke|(stop|flood|caret|accent)-color|text-shadow|filter|-webkit-text-fill-color)$/;
+// Помощник CSS-маски (`fadeMask`, с маленькой буквы) со строками до конца объявления: `#000` там — прозрачность.
+// `CriticMask` и другие компоненты — рисунки, их цвет считается.
+const MASK_HELPER = /^(?:export\s+)?(?:function|const)\s+[a-z]\w*Mask\b.*(?:\n(?![^\s})\]]).*)*/gm;
 
 export function cssHits(book, src, file, inGuide) {
   const size = sizeRules(book);
@@ -82,11 +85,9 @@ export function tsHits(book, source, inGuide, defined) {
       .map((m) => ({ index: m.index, what: `${m[1]}=${m[2]}` })),
   ];
   const units = new Map();
-  // `#000` в помощнике маски (функция *Mask) — прозрачность, а не краска.
-  const owners = [...src.matchAll(/^(?:export\s+)?(?:function|const)\s+(\w+)/gm)];
-  const inMaskHelper = (index) => /mask/i.test(owners.findLast((m) => m.index <= index)?.[1] ?? '');
+  const masks = [...src.matchAll(MASK_HELPER)].map((m) => ({ start: m.index, end: m.index + m[0].length }));
   for (const c of [...colorLiterals(src), ...retiredUses(book, src, inGuide), ...words]) {
-    if (skipped.some(inside(c.index)) || inMaskHelper(c.index)) continue;
+    if ([...skipped, ...masks].some(inside(c.index))) continue;
     const decl = leaves.filter(inside(c.index)).at(-1);
     if (c.background && !FILL.test(decl?.prop ?? '')) continue;
     const unit = decl?.start ?? spans.find(([a, b]) => c.index >= a && c.index < b)?.[0] ?? c.index;

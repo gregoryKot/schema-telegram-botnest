@@ -129,6 +129,10 @@ describe('check-type-roles.mjs', () => {
     ['переопределение роли', "<p style={{ '--type-row': big }}>x</p>"],
     ['роль через setProperty', "el.style.setProperty('--type-row', big);"],
     ['одна ветка мимо', "<p style={{ font: a ? 'inherit' : big }}>x</p>"],
+    [
+      'перенесённая ветка мимо',
+      "const s = {\n  font: a\n    ? 'inherit'\n    : big,\n};",
+    ],
   ])('tsx: %s — красный с файлом', (_n, tsx) => {
     const res = run('', tsx);
     expect(res.status).toBe(1);
@@ -137,6 +141,10 @@ describe('check-type-roles.mjs', () => {
 
   it.each([
     ['роль', "<p style={{ font: 'var(--type-text)' }}>x</p>"],
+    [
+      'перенесённый тернарник ролей (gate-read-value.mjs)',
+      "const s = {\n  font: a\n    ? 'var(--type-row)'\n    : 'var(--type-text)',\n};",
+    ],
     [
       'две роли по условию',
       "<p style={{ font: a ? 'var(--type-row)' : 'var(--type-text)' }}>x</p>",

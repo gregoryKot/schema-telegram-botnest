@@ -6,7 +6,7 @@ export const EXCLUDED = [
   /^webapp\/src\/pages\/landing\/(Plaque\w*|plaqueRows|BookingForm|BookingEntry)\.tsx?$/, // визитка
   /^webapp\/src\/pages\/links\//, // страница ссылок визитки
   /^webapp\/src\/pages\/(LandingPage|ReviewsPage)\.tsx$/, // главная и отзывы визитки
-  /^shared\/src\/share\//, // картинки «Поделиться»: canvas, своя среда
+  /^shared\/src\/share\/(cards|kit)\//, // картинки «Поделиться»: рисование на canvas; кнопки и хуки рядом — в гейте
   /^webapp\/src\/worksheets\/pdf\//, // PDF рисуется вне CSS
   /(\.(test|spec|test-helpers)\.[jt]sx?|\.d\.ts)$/, // тесты и декларации
   /(^|\/)test-support\//, // код тестов

@@ -2,6 +2,7 @@
 import { stripComments } from './gate-strip-comments.mjs';
 import { parseCssRules } from './css-rules-parse.mjs';
 import { bookRole } from './type-roles-book.mjs';
+import { readValue } from './gate-read-value.mjs';
 
 // Вне гейта. Canvas и PDF рисуют из .ts, где CSS-переменных нет, — .ts не сканируется вовсе.
 // @font-face и объявления чужих токенов не считаются; `--type-*` объявляет только type.css.
@@ -42,24 +43,6 @@ const VALUE = new RegExp(`^(?:[^?]*\\?\\s*)?${LITERAL}(?:\\s*:\\s*${LITERAL})?$`
 
 // Объявление роли из tsx: ключ объекта стиля или аргумент setProperty.
 const DECL = /(['"`])(--type-[\w-]+)\1\s*\]?\s*[:,]/g;
-
-/** Значение свойства с позиции `from`: до `,`, `;`, `}` или конца строки вне скобок и кавычек. */
-export function readValue(src, from) {
-  let depth = 0;
-  let quote = null;
-  let i = from;
-  for (; i < src.length; i++) {
-    const c = src[i];
-    if (quote) {
-      if (c === '\\') i++;
-      else if (c === quote) quote = null;
-    } else if (c === '"' || c === "'" || c === '`') quote = c;
-    else if (c === '(' || c === '{' || c === '[') depth++;
-    else if (depth > 0 && (c === ')' || c === '}' || c === ']')) depth--;
-    else if (depth === 0 && (c === ',' || c === ';' || c === '}' || (c === '\n' && src.slice(from, i).trim()))) break;
-  }
-  return src.slice(from, i).trim();
-}
 
 /** Попадания .tsx: [{ line, what }]. */
 export function findInlineFonts(tsx, file) {

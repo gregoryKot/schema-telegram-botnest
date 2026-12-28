@@ -1,7 +1,7 @@
 // Разбор для check-style-book: объявления CSS и ключи стиля в TS/TSX с местом в файле.
 import { stripComments } from './gate-strip-comments.mjs';
 import { parseCssRules } from './css-rules-parse.mjs';
-import { readValue } from './type-roles-rules.mjs';
+import { readValue } from './gate-read-value.mjs';
 import { isPlaqueRule } from './style-book-scope-rules.mjs';
 
 /** Делит по символам `sep` верхнего уровня: кавычки и скобки целы. */

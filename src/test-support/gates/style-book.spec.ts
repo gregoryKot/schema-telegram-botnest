@@ -152,6 +152,9 @@ const TABLES: Table[] = [
       '<p style={{ padding: 10 }} />',
       "const s = { marginTop: '6px' };",
       '<p style={{ gap: big ? 8 : 14 }} />',
+      'const s = {\n  padding: big\n    ? 10\n    : 16,\n};',
+      'const s = {\n  padding: big ?\n    16 :\n    10,\n};',
+      'const s = {\n  margin: a &&\n    b\n    ? 8\n    : 6,\n};',
     ],
     good: [
       '<p style={{ padding: 16 }} />',
@@ -159,6 +162,8 @@ const TABLES: Table[] = [
       '<p style={{ padding: pad }} />',
       '<p style={{ margin: -4 }} />',
       '<p style={{ gap: `${n}px 8px` }} />',
+      'const s = {\n  padding: big\n    ? 16\n    : 8,\n  color: tone,\n};',
+      'const s = {\n  gap: 8\n};\nconst t = [10];',
     ],
   },
   {
@@ -192,10 +197,12 @@ const TABLES: Table[] = [
     bad: [
       '<p style={{ maxWidth: 420 }} />',
       "<p style={{ maxWidth: '62ch' }} />",
+      'const s = {\n  maxWidth: wide\n    ? 420\n    : 300,\n};',
     ],
     good: [
       "<p style={{ maxWidth: '100%' }} />",
       "<p style={{ maxWidth: 'var(--dialog-max)' }} />",
+      "const s = {\n  maxWidth: wide\n    ? 'var(--page-max)'\n    : '100%',\n};",
     ],
   },
   {
@@ -266,12 +273,17 @@ const TABLES: Table[] = [
       "const s = { background: 'var(--panel-2)' };",
       "const s = { border: '1px solid rgba(255,255,255,0.7)' };",
       "function fade() { return '#000'; }",
+      'function CriticMask() {\n  return <path fill="#fff" />;\n}',
+      "function CoverMask() {\n  return { color: '#fff' };\n}",
+      'function fadeMask() {\n  return \'none\';\n}\nexport default function Page() {\n  return <path fill="#fff" />;\n}',
+      "const fadeMask = 'none';\nlet tone = '#000';",
     ],
     good: [
       "<p style={{ color: 'var(--text)' }} />",
       "<p style={{ boxShadow: '0 0 0 1px #000' }} />",
       "<p style={{ maskImage: 'linear-gradient(#000, transparent)' }} />",
       "function edgeFadeMask() { return '#000'; }",
+      "export function dayStripMask(\n  px = 32,\n): string {\n\n  const to = '#000';\n  return `linear-gradient(${to}, transparent)`;\n}",
       "const t = { title: 'white' };",
       '<a href="#faq">&#160;</a>',
       "const s = { borderColor: 'var(--paper-tint)' };",
@@ -280,7 +292,7 @@ const TABLES: Table[] = [
 ];
 
 describe('check-style-book.mjs', () => {
-  // Разбор — style-book-parse-rules.mjs, попадания по файлу — style-book-hits-rules.mjs,
+  // Разбор — style-book-parse-rules.mjs и gate-read-value.mjs, попадания — style-book-hits-rules.mjs,
   // размеры — style-book-size-rules.mjs, цвет и оттенок — style-book-color-rules.mjs.
   describe.each(TABLES)('$category ($ext)', ({ category, ext, bad, good }) => {
     let counts: number[] = [];
@@ -300,7 +312,7 @@ describe('check-style-book.mjs', () => {
     );
   });
 
-  it('style-book-hits-rules.mjs: одно объявление — одно попадание, два — два', () => {
+  it('style-book-hits-rules.mjs и gate-read-value.mjs: одно объявление — одно попадание', () => {
     expect(
       countCases('color', 'tsx', [
         "const s = { background: 'linear-gradient(#111, #222)' };",
@@ -458,6 +470,9 @@ describe('check-style-book.mjs', () => {
       ['webapp/src/pages/landing/ProductHero.tsx', false],
       ['webapp/src/components/BookingPicker.tsx', false],
       ['webapp/src/worksheets/blank.ts', false],
+      ['shared/src/share/cards/dayCard.ts', true],
+      ['shared/src/share/ShareTwoOptions.tsx', false],
+      ['shared/src/share/useShareCard.ts', false],
       ['shared/src/theme/tokens.css', false],
     ])('EXCLUDED: %s — %s', (file, out) => {
       const list = loadRegexList('style-book-scope-rules.mjs', 'EXCLUDED');
