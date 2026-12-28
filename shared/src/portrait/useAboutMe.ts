@@ -12,9 +12,11 @@ import {
 } from '../pattern/patternsSummary';
 import {
   collectWarmWords,
+  supportiveWords,
   type WarmWordsItem,
   type WarmWordsModeNoteSource,
   type WarmWordsPhraseCheckSource,
+  type WarmWordsAnswerSource,
 } from '../warmWords/collectWarmWords';
 import type { SchemaDiaryEntry, ModeDiaryEntry, UserProfile } from '../types';
 import {
@@ -32,6 +34,7 @@ export interface AboutMeApi {
   getModeDiary: () => Promise<ModeDiaryEntry[]>;
   getModeNotes: () => Promise<WarmWordsModeNoteSource[]>;
   getPhraseChecks: () => Promise<WarmWordsPhraseCheckSource[]>;
+  getSelfAnswers: () => Promise<WarmWordsAnswerSource[]>;
 }
 
 export interface AboutMeOptions {
@@ -57,6 +60,7 @@ export function useAboutMe(api: AboutMeApi, options: AboutMeOptions = {}) {
   const [phraseChecks, setPhraseChecks] = useState<
     WarmWordsPhraseCheckSource[]
   >([]);
+  const [selfAnswers, setSelfAnswers] = useState<WarmWordsAnswerSource[]>([]);
   const [portraitReady, setPortraitReady] = useState(false);
   const [warmWordsReady, setWarmWordsReady] = useState(false);
   const [diaries, setDiaries] = useState<Load>('loading');
@@ -112,6 +116,7 @@ export function useAboutMe(api: AboutMeApi, options: AboutMeOptions = {}) {
       md.catch(fail('getModeDiary')),
       a.getModeNotes().then(setModeNotes).catch(fail('getModeNotes')),
       a.getPhraseChecks().then(setPhraseChecks).catch(fail('getPhraseChecks')),
+      a.getSelfAnswers().then(setSelfAnswers).catch(fail('getSelfAnswers')),
     ]).finally(() => setWarmWordsReady(true));
   }, [refreshKey]);
 
@@ -124,11 +129,12 @@ export function useAboutMe(api: AboutMeApi, options: AboutMeOptions = {}) {
     ysqHistory,
   });
 
-  const warmWordsItems: WarmWordsItem[] = collectWarmWords(
-    modeNotes,
-    modeEntries,
-    phraseChecks,
+  const warmWordsItems: WarmWordsItem[] = supportiveWords(
+    collectWarmWords(modeNotes, modeEntries, phraseChecks, selfAnswers),
   );
+  /** Ответ убран в «Тёплых словах»: плитка и счётчики без перечитывания профиля. */
+  const dropSelfAnswer = (id: number) =>
+    setSelfAnswers((list) => list.filter((a) => a.id !== id));
 
   return {
     portraitReady,
@@ -149,5 +155,6 @@ export function useAboutMe(api: AboutMeApi, options: AboutMeOptions = {}) {
     schemaWeekFreq: weekSchemaFrequency(schemaEntries),
     modeWeekFreq: weekModeFrequency(modeEntries),
     warmWordsItems,
+    dropSelfAnswer,
   };
 }

@@ -26,6 +26,7 @@ export const CRISIS_SURFACES = [
   'flashcard',
   'task',
   'phrase_check',
+  'self_answer',
   'search',
   'booking',
   'bot',

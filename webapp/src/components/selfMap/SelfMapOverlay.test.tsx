@@ -14,6 +14,10 @@ vi.mock('../../api', () => ({
     getModeNotes: vi.fn().mockResolvedValue([]),
     getProfile: vi.fn().mockResolvedValue({ ysq: { completedAt: null } }),
     getPhraseChecks: vi.fn().mockResolvedValue([]),
+    getSelfAnswers: vi.fn().mockResolvedValue([]),
+    getJourney: vi.fn().mockResolvedValue({ counts: { selfAnswers: 0 }, items: [] }),
+    createSelfAnswer: vi.fn().mockResolvedValue({}),
+    deleteSelfAnswer: vi.fn().mockResolvedValue({}),
     trackEvent: vi.fn().mockResolvedValue(undefined),
   },
   reportClientError: vi.fn(),
@@ -94,7 +98,7 @@ const tap = async (name: string | RegExp) => fireEvent.click(await screen.findBy
 describe('SelfMapOverlay — действия карты', () => {
   it.each([
     ['Разобрать момент', [], 'new_case'],
-    ['Ответить этой части', [entry('detached_protector')], 'reply'],
+    ['Разобрать новый момент', [entry('detached_protector')], 'new_case'],
   ])('«%s» закрывает карту, открывает разбор и пишет событие', async (name, rows, to) => {
     mockApi.getModeDiary.mockResolvedValue(rows);
     const onStartCase = vi.fn();
@@ -113,6 +117,32 @@ describe('SelfMapOverlay — действия карты', () => {
     expect(screen.getByRole('heading', { name: 'Вышел Карающий Критик' })).toBeTruthy();
     expect(mockApi.trackEvent).toHaveBeenCalledWith('self_map_link', { to: 'critic' });
     expect(props.onClose).not.toHaveBeenCalled();
+  });
+
+  it('«Ответить этой части» → фраза сказана себе → карта показывает её (сохранил → нашёл)', async () => {
+    const saved: Array<{ id: number; modeId: string; text: string; createdAt: string }> = [];
+    mockApi.getModeDiary.mockResolvedValue([{ ...entry('detached_protector'), actualNeed: 'привязанность' }]);
+    mockApi.getSelfAnswers.mockImplementation(async () => [...saved]);
+    mockApi.getJourney.mockImplementation(async () => ({ counts: { selfAnswers: saved.length }, items: [] }));
+    mockApi.createSelfAnswer.mockImplementation(async (body: { modeId: string; text: string }) => {
+      saved.push({ ...body, id: 9, createdAt: isoDaysAgo(0) });
+    });
+    mockApi.deleteSelfAnswer.mockImplementation(async () => { saved.length = 0; });
+    const onStartCase = vi.fn();
+    renderOverlay({ onStartCase });
+    await tap('Ответить этой части');
+    await tap('Хотеть ответа нормально.');
+    await tap('Сказать это себе');
+    expect(await screen.findByText('«Хотеть ответа нормально.»')).toBeTruthy();
+    expect(screen.getByText('1 твой ответ')).toBeTruthy();
+    expect(mockApi.createSelfAnswer).toHaveBeenCalledWith({ text: 'Хотеть ответа нормально.', modeId: 'detached_protector' });
+    expect(mockApi.trackEvent).toHaveBeenCalledWith('self_map_link', { to: 'reply' });
+    expect(onStartCase).not.toHaveBeenCalled();
+
+    await tap('Убрать эту фразу');
+    await tap('Убрать');
+    await waitFor(() => expect(screen.queryByText('«Хотеть ответа нормально.»')).toBeNull());
+    expect(mockApi.deleteSelfAnswer).toHaveBeenCalledWith(9);
   });
 
   it('свои слова считаются из дневника, карточки режима и «Разбора фразы»', async () => {

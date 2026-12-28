@@ -68,6 +68,8 @@ export interface JourneyCounts {
   safePlace: boolean;
   schemaNotes: number;
   modeNotes: number;
+  /** Ответы себе по всем источникам «Тёплых слов». */
+  selfAnswers: number;
   breathingSessions: number;
   groundingSessions: number;
   stopSessions: number;

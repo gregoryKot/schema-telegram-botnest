@@ -24,6 +24,13 @@ export const JOURNEY_SOURCE_MUTATIONS: ReadonlyArray<
   ),
   ['POST', '/api/schema-notes'],
   ['POST', '/api/mode-notes'],
+  ['DELETE', '/api/mode-notes/x'],
+  // Слова себе — счётчик selfAnswers (journey-self-answers.ts).
+  ['POST', '/api/phrase-checks'],
+  ['PATCH', '/api/phrase-checks/7'],
+  ['DELETE', '/api/phrase-checks/7'],
+  ['POST', '/api/self-answers'],
+  ['DELETE', '/api/self-answers/7'],
   ['POST', '/api/belief-checks'],
   ['DELETE', '/api/belief-checks/7'],
   ['POST', '/api/letters'],

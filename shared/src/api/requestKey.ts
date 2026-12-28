@@ -16,6 +16,7 @@ const CREATE_PATHS = new Set([
   '/api/letters',
   '/api/flashcards',
   '/api/phrase-checks',
+  '/api/self-answers',
 ]);
 
 const pending = new Map<string, { key: string; at: number }>();
