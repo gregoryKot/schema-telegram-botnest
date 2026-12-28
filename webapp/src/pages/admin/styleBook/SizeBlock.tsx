@@ -1,4 +1,4 @@
-import { book, light } from './model';
+import { book, light, sentences } from './model';
 
 export function SizeBlock() {
   return (
@@ -38,7 +38,9 @@ export function SizeBlock() {
           </li>
         ))}
       </ul>
-      <p className="stb-note">{book.rings}</p>
+      <ul className="stb-plain">
+        {sentences(book.rings).map((line) => <li key={line}>{line}</li>)}
+      </ul>
       <h2 className="stb-h">Ширины</h2>
       <ul className="stb-list">
         {book.widths.map((w) => (

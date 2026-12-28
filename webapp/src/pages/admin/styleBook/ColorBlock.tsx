@@ -39,7 +39,7 @@ export function ColorBlock() {
           <p className="stb-meta">{name}</p>
           <div className="stb-hues gr-ref" style={{ '--sheet-day': id === 'light' ? 1 : 0 } as CSSProperties}>
             {Object.entries(PAPER_HUE).map(([hueName, hue]) => (
-              <span key={hueName} className={`pp-paper stb-hue${id === 'dark' ? ' stb-hue--dark' : ''}`} style={sheetVars(hue) as CSSProperties}>{hueName}</span>
+              <span key={hueName} className="pp-paper stb-hue" style={{ ...sheetVars(hue), color: inTheme('--text', id).value } as CSSProperties}>{hueName}</span>
             ))}
           </div>
         </div>

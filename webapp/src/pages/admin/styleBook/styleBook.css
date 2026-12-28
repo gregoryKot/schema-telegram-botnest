@@ -26,7 +26,6 @@
 .stb-chip { flex: none; width: 32px; height: 32px; border-radius: var(--r-8); border: 1px solid var(--line-strong); }
 .stb-hues { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 96px), 1fr)); gap: var(--space-8); margin-top: var(--space-4); }
 .stb-hue { padding: var(--space-12); font: var(--type-caption); }
-.stb-hue--dark { color: var(--bg); }
 .stb-box { flex: none; width: 56px; height: 56px; background: var(--accent-soft); border: 1px solid var(--accent); }
 .stb-box--shadow { border: 0; border-radius: var(--r-16); background: var(--surface); }
 .stb-space { display: flex; align-items: center; gap: var(--space-12); }
