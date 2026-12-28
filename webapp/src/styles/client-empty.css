@@ -26,3 +26,5 @@
   .tk-empty-chips { display: grid; grid-template-columns: 1fr 1fr; width: 100%; }
   .tk-empty-chips > button { padding-inline: 10px; }
 }
+/* Широкий экран: блок во всю колонку без подложки — серая заливка вокруг трёх строк читалась пустым прямоугольником. */
+@media (min-width: 1100px) and (min-height: 501px), (min-width: 1100px) and (pointer: fine) { .tk-empty { background: none; } }
