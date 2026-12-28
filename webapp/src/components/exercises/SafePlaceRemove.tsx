@@ -22,7 +22,7 @@ export function SafePlaceRemove({ onRemoved }: { onRemoved: () => void }) {
   };
   return (
     <>
-      <button type="button" className="ds-btn ds-btn--secondary" onClick={() => setAsking(true)}>
+      <button type="button" className="ds-link ds-link--danger" onClick={() => setAsking(true)}>
         Удалить место
       </button>
       {asking && (

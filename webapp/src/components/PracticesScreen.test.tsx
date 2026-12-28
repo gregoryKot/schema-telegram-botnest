@@ -191,7 +191,7 @@ describe('PracticesScreen — добавление практики', () => {
 });
 
 describe('PracticesScreen — удаление практики', () => {
-  it('клик «удалить» убирает практику из списка сразу (оптимистично) и шлёт запрос', async () => {
+  it('клик «×» убирает практику из списка сразу (оптимистично) и шлёт запрос', async () => {
     getPractices.mockResolvedValue([
       { id: 5, needId: 'attachment', text: 'Медитация' },
     ]);
@@ -199,7 +199,7 @@ describe('PracticesScreen — удаление практики', () => {
     renderScreen();
     await screen.findByText('Медитация');
 
-    fireEvent.click(screen.getByText('удалить'));
+    fireEvent.click(screen.getByRole('button', { name: 'Удалить' }));
     // Первый тап только спрашивает — практика на месте, запроса нет.
     expect(screen.getByText('Медитация')).toBeTruthy();
     expect(deletePractice).not.toHaveBeenCalled();
@@ -216,7 +216,7 @@ describe('PracticesScreen — удаление практики', () => {
     renderScreen();
     await screen.findByText('Медитация');
 
-    const [first, second] = screen.getAllByText('удалить');
+    const [first, second] = screen.getAllByRole('button', { name: 'Удалить' });
     fireEvent.click(first);
     fireEvent.click(second);
     expect(deletePractice).not.toHaveBeenCalled();
@@ -235,7 +235,7 @@ describe('PracticesScreen — удаление практики', () => {
     renderScreen();
     await screen.findByText('Медитация');
 
-    fireEvent.click(screen.getByText('удалить'));
+    fireEvent.click(screen.getByRole('button', { name: 'Удалить' }));
     await act(async () => {
       fireEvent.click(screen.getByText('Точно удалить?'));
     });

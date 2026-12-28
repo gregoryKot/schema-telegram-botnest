@@ -12,7 +12,7 @@ export function DeleteBtn({ onClick }: { onClick: () => void | Promise<void> }) 
   const tr = useTr();
   const [confirm, setConfirm] = useState(false);
   const { busy, failed, run } = useDeleteAction(onClick);
-  if (!confirm) return <button type="button" className="ds-link cd-del" onClick={e => { e.stopPropagation(); setConfirm(true); }}>Удалить</button>;
+  if (!confirm) return <button type="button" className="ds-link ds-link--danger cd-del" onClick={e => { e.stopPropagation(); setConfirm(true); }}>Удалить</button>;
   return (
     <div className="cd-del-row" role="presentation" onClick={e => e.stopPropagation()}>
       <button type="button" className="ds-link ds-link--danger cd-del" disabled={busy} aria-busy={busy || undefined} onClick={() => { void run(); }}>Удалить навсегда</button>

@@ -3,15 +3,15 @@
    шапка до первого поля на 390 — не выше ~230px). Здесь — пустая подпись и тело. Подключается из
    sheet-exercises.css. Мелкий текст — --text-sub (принцип 6). */
 /* Шеврон стоит своей колонкой справа по центру строки: на 320 он переносился один под заголовок (ревью g6 r2). */
-.ex2-hint.ds-fold { border: 0; border-radius: var(--r-20); background: var(--paper-tint); }
+.ex2-hint.ds-fold { border: 0; border-radius: var(--r-20); background: var(--field-bg); }
 .ex2-hint.ds-fold > .ds-fold-btn { position: relative; min-height: 56px; padding: 16px 48px 16px 20px; }
 .ex2-hint.ds-fold > .ds-fold-btn > .ds-fold-chev { position: absolute; right: 20px; top: calc(50% - 9px); margin: 0; }
 .ex2-hint.ds-fold > .ds-fold-body { padding: 0 20px; border-top: 0; }
 .ex2-hint > .ds-fold-btn > .ds-label:empty { display: none; }
-.ex2-hint-body { padding-bottom: 14px; }
+.ex2-hint-body { padding-bottom: 16px; }
 .ex2-hint-body > :last-child { margin-bottom: 0; }
-.ex2-hint-text { margin: 0 0 10px; font-size: 0.875rem; line-height: 1.6; color: var(--text-sub); }
-.ex2-hint-sub { margin: 16px 0 6px; color: var(--text-sub); }
-.ex2-hint-list { margin: 0 0 10px; padding-left: 18px; font-size: 0.875rem; line-height: 1.6; color: var(--text-sub); }
+.ex2-hint-text { margin: 0 0 12px; font-size: 0.875rem; line-height: 1.6; color: var(--text-sub); }
+.ex2-hint-sub { margin: 16px 0 8px; color: var(--text-sub); }
+.ex2-hint-list { margin: 0 0 12px; padding-left: 20px; font-size: 0.875rem; line-height: 1.6; color: var(--text-sub); }
 /* Колонка справа (экран без разворота): подсказка не липнет отдельно от «прошлых» под ней. */
 .ex2-aside > .ex2-hint + * { margin-top: 20px; }
