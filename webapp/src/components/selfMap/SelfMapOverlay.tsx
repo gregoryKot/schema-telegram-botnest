@@ -1,10 +1,11 @@
-import { useState } from 'react';
+import { Suspense, useState } from 'react';
 import { useHistorySheet } from '../../hooks/useHistorySheet';
 import { Skeleton } from '../Skeleton';
 import { SelfMapScreen } from './SelfMapScreen';
 import { CriticSheet } from '../path/CriticScreen';
 import { ReplySheet } from '../path/ReplyScreen';
 import { PathHeader } from '../path/PathHeader';
+import { PlanSheet } from '../path/lazyPath';
 import { useSelfMapData } from '../../hooks/useSelfMapData';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { api } from '../../api';
@@ -37,6 +38,7 @@ export function SelfMapOverlay({
   const pat = usePatternLayer();
   const [critic, setCritic] = useState(false);
   const [reply, setReply] = useState(false);
+  const [plan, setPlan] = useState(false);
   const reread = () => setVersion((v) => v + 1);
   const navigate = useNavigate();
   const { pathname } = useLocation();
@@ -69,6 +71,7 @@ export function SelfMapOverlay({
         lastAnswerId={lastAnswerId}
         onAnswerRemoved={reread}
         onOpenCritic={() => setCritic(true)}
+        onPlan={() => setPlan(true)}
         onNewCase={() => { track('new_case'); goBack(onStartCase); }}
         onPickMode={(id) => { track('mode'); pat.openPattern('mode', id); }}
         onPickSchema={(id) => { track('schema'); pat.openPattern('schema', id); }}
@@ -86,6 +89,7 @@ export function SelfMapOverlay({
       />
       {critic && <CriticSheet onClose={() => setCritic(false)} />}
       {reply && focus.forward && <ReplySheet modeId={focus.forward.modeId} needId={focus.needId} onClose={() => setReply(false)} onSaved={reread} />}
+      {plan && <Suspense fallback={null}><PlanSheet onClose={() => { setPlan(false); reread(); }} /></Suspense>}
       {pat.layer}
     </></FocusTrap>
   );

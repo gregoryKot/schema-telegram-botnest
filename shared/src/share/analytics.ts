@@ -206,4 +206,11 @@ export type SelfMapLinkTarget =
   | 'critic_diary'
   | 'critic_person'
   | 'critic_breathe'
-  | 'critic_help';
+  | 'critic_help'
+  | 'path_screen'
+  | 'path_step'
+  | 'path_feed'
+  | 'plan_open'
+  | 'plan_saved'
+  | 'plan_deleted'
+  | 'plan_reminders_off';

@@ -23,6 +23,8 @@ const mods = loadWithKeys({ key: 'c4'.repeat(32) }, () => ({
     require('../bot/phrase-check.service') as typeof import('../bot/phrase-check.service'),
   selfAnswer:
     require('../bot/self-answer.service') as typeof import('../bot/self-answer.service'),
+  hardDayPlan:
+    require('../bot/hard-day-plan.service') as typeof import('../bot/hard-day-plan.service'),
   therapyNotes:
     require('../therapy/therapy-notes.service') as typeof import('../therapy/therapy-notes.service'),
   modeMaps:
@@ -69,6 +71,7 @@ function makeServices() {
     practicePlan: table({ done: null }),
     userPhraseCheck: table({ inWarmWords: false }),
     userSelfAnswer: table(),
+    userHardDayPlan: table({ actions: [] }),
     therapistNote: table(),
     therapyPlanItem: table({ status: 'planned', taskId: null }),
     therapyPath: table(),
@@ -92,6 +95,7 @@ function makeServices() {
     practices: new mods.practices.PracticesService(db),
     phrase: new mods.phrase.PhraseCheckService(db),
     selfAnswer: new mods.selfAnswer.SelfAnswerService(db),
+    hardDayPlan: new mods.hardDayPlan.HardDayPlanService(db),
     therapyNotes: new mods.therapyNotes.TherapyNotesService(db, relations),
     modeMaps: new mods.modeMaps.ModeMapsService(db, relations),
     saveNeeds: (links: object[]) =>
@@ -298,6 +302,16 @@ const CASES: Case[] = [
         modeId: 'vulnerable_child',
       }),
     read: (s, w) => s.selfAnswer.getSelfAnswers(USER).then(byId(w)),
+  },
+  {
+    model: 'UserHardDayPlan',
+    route: 'POST /api/hard-day-plan',
+    write: (s) =>
+      s.hardDayPlan.savePlan(USER, {
+        phrase: 'сейчас тяжело, и это можно чувствовать',
+        actions: ['walk'],
+      }),
+    read: (s) => s.hardDayPlan.getPlan(USER),
   },
   {
     model: 'TherapistNote',

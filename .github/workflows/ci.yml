@@ -144,7 +144,7 @@ jobs:
           node scripts/jest-exit-guard.mjs --budget 180 --exit-grace 60 --
           npx jest --config ./test/jest-e2e.json
           test/app-auth test/app-ownership test/app-ownership-sweep
-          test/auth-flows test/public-quizzes test/phrase-check-ownership test/subscription-mine-ownership test/self-answer-ownership
+          test/auth-flows test/public-quizzes test/phrase-check-ownership test/subscription-mine-ownership test/self-answer-ownership test/hard-day-plan-ownership
           test/scheduler-teardown test/login-ticket test/refresh-rotation
           test/slot-override test/therapy-remove-client test/therapy-resign test/therapy-invite test/therapy-invite-attach
           test/therapy-relation-end test/notify-from-other test/former-clients test/therapy-card-claim
@@ -550,7 +550,7 @@ jobs:
           test/auth-vk-oauth.e2e-spec.ts test/therapy-routes.e2e-spec.ts
           test/client-booking-ownership.e2e-spec.ts
           test/app-auth.e2e-spec.ts test/public-quizzes.e2e-spec.ts
-          test/phrase-check-ownership.e2e-spec.ts test/subscription-mine-ownership.e2e-spec.ts test/self-answer-ownership.e2e-spec.ts
+          test/phrase-check-ownership.e2e-spec.ts test/subscription-mine-ownership.e2e-spec.ts test/self-answer-ownership.e2e-spec.ts test/hard-day-plan-ownership.e2e-spec.ts
           test/login-ticket.e2e-spec.ts
           test/refresh-rotation.e2e-spec.ts
           test/notify-address.e2e-spec.ts

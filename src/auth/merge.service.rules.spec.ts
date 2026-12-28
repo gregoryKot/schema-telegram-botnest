@@ -634,6 +634,7 @@ const noCombinePairs = () =>
       'childhoodRating',
       'ysqProgress',
       'therapistRequest',
+      'userHardDayPlan',
     ].map((d) => [d, { findMany: jest.fn().mockResolvedValue([]) }]),
   );
 

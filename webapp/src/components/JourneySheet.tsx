@@ -23,7 +23,7 @@ import { useJourneyDelete } from '../../../shared/src/journey/journeyDelete';
 const jp = makeJourneyProps(api, { getModeById, getSchemaById });
 
 /** onOpenTracker — пустой путь зовёт начать с трекера: кнопка героя закрывает лист и открывает трекер. */
-export function JourneySheet({ onClose, onOpenTracker }: { onClose: () => void; onOpenTracker?: () => void }) {
+export function JourneySheet({ onClose, onOpenTracker, zIndex }: { onClose: () => void; onOpenTracker?: () => void; zIndex?: number }) {
   const tr = useTr();
   const goBack = useHistorySheet(onClose);
   const dialogA11y = useDialogA11y(); // диктор узнаёт об открытом листе, фокус — внутрь
@@ -38,7 +38,7 @@ export function JourneySheet({ onClose, onOpenTracker }: { onClose: () => void; 
   });
 
   return (
-    <div {...dialogA11y} aria-label="Мой путь" className="u-sheet sd-journey">
+    <div {...dialogA11y} aria-label="Мой путь" className="u-sheet sd-journey" style={zIndex ? { zIndex } : undefined}>
       {!detail.item && <div className="ds-sheet-head sd-top"><button type="button" className="ds-back" onClick={goBack}>← Назад</button></div>}
       <div className="sd-journey-inner">
         {detail.item ? (

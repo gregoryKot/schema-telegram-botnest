@@ -15,7 +15,7 @@ import '../../styles/self-map.css';
  * «Моя карта»: кто поддерживает, кто выходит вперёд, кого прикрывает — и одна главная кнопка.
  * Карта не рисуется руками, складывается из разборов; дорожки и схемы — под «Подробнее о карте».
  */
-export function SelfMapScreen({ focus, refreshKey, lastAnswerId = null, onBack, onReply, onAnswerRemoved, onOpenCritic, onNewCase, ...details }: MapDetailsProps & {
+export function SelfMapScreen({ focus, refreshKey, lastAnswerId = null, onBack, onReply, onAnswerRemoved, onOpenCritic, onNewCase, onPlan, ...details }: MapDetailsProps & {
   focus: MapFocus;
   refreshKey?: number;
   lastAnswerId?: number | null;
@@ -24,6 +24,7 @@ export function SelfMapScreen({ focus, refreshKey, lastAnswerId = null, onBack, 
   onReply: () => void;
   onOpenCritic: () => void;
   onNewCase: () => void;
+  onPlan: () => void;
 }) {
   const { step } = usePathStep({ refreshKey });
   const pattern = useMemo(() => focus.pattern && glue(focus.pattern), [focus.pattern]);
@@ -42,7 +43,8 @@ export function SelfMapScreen({ focus, refreshKey, lastAnswerId = null, onBack, 
         <PathMore title="Подробнее о карте" body="sm-details">
           <MapDetails {...details} />
         </PathMore>
-        <MapActions focus={focus} onReply={onReply} onOpenCritic={onOpenCritic} onNewCase={onNewCase} />
+        <MapActions focus={focus} onReply={onReply} onOpenCritic={onOpenCritic} onNewCase={onNewCase}
+          onPlan={step === 5 ? onPlan : undefined} />
       </div>
     </div>
   );
