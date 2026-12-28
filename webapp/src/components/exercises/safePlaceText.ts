@@ -1,12 +1,7 @@
 import { SAFE_PLACE_TEXT_MAX } from '../../../../shared/src/limits/textLimits';
 
-// Безопасное место уходит на сервер одной строкой (`SafePlaceDto.description`,
-// предел `SAFE_PLACE_TEXT_MAX`): общее впечатление и органы чувств с
-// подписями через перевод строки. Полей на экране пять, поэтому предел
-// одного — доля общего за вычетом подписей, округлённая вниз до сотни: пять
-// полей, заполненных до края, всё равно проходят `@MaxLength`. Раньше поля
-// были без предела, и длинный текст упирался в 400, а экран писал «проверь
-// соединение» — повтор не помогал.
+// На сервер уходит одна строка (предел SAFE_PLACE_TEXT_MAX): предел поля — доля общего за вычетом
+// подписей, чтобы пять полей до края всё равно проходили `@MaxLength`, а не упирались в 400.
 export const SENSES = [
   {
     k: 'see',
@@ -32,13 +27,11 @@ export const SENSES = [
 
 const senseLine = (label: string, text: string) => `${label}: ${text}`;
 
-// Подписи и переводы строк, которые добавляет сборка описания.
 const OVERHEAD = SENSES.reduce((n, s) => n + senseLine(s.label, '').length + 1, 0);
 
 export const SAFE_PLACE_FIELD_MAX =
   Math.floor((SAFE_PLACE_TEXT_MAX - OVERHEAD) / (SENSES.length + 1) / 100) * 100;
 
-/** Описание для сервера: впечатление и заполненные органы чувств с подписями. */
 export function buildSafePlaceDescription(
   overview: string,
   senses: Record<string, string>,
@@ -53,10 +46,7 @@ export function buildSafePlaceDescription(
 
 /** Почему «Сохранить» ещё серая: чего не хватает; пусто — всё на месте. */
 export function safePlaceMissing(overview: string, senses: Record<string, string>): string {
-  const place = Boolean(overview.trim());
   const sense = Object.values(senses).some((s) => s.trim());
-  if (place && sense) return '';
-  if (place) return 'Чтобы сохранить, не хватает одного чувства: что там видно, слышно, ощущается или пахнет.';
-  if (sense) return 'Чтобы сохранить, не хватает первого ответа — что это за место.';
-  return 'Чтобы сохранить, нужны описание места и хотя бы одно чувство.';
+  if (overview.trim()) return sense ? '' : 'Чтобы сохранить, не хватает одного чувства: что там видно, слышно, ощущается или пахнет.';
+  return sense ? 'Чтобы сохранить, не хватает первого ответа — что это за место.' : 'Чтобы сохранить, нужны описание места и хотя бы одно чувство.';
 }

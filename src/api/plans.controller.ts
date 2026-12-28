@@ -79,8 +79,7 @@ export class PlansController {
     const tz =
       (await this.botService.getUserSettings(uid(req)))?.notifyTimezone ??
       'Europe/Moscow';
-    // Со вчерашнего дня: о вчерашнем шаге приложение спрашивает «Получилось?».
-    const since = shiftCalendarDay(localDate(tz), -1);
+    const since = shiftCalendarDay(localDate(tz), -1); // со вчера: о нём спрашивают «Получилось?»
     return this.practicesService.getPendingPlans(uid(req), since);
   }
 

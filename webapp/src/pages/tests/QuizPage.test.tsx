@@ -182,6 +182,18 @@ describe('QuizPage — ответы не пропадают', () => {
     expect(trackMock).not.toHaveBeenCalled();
   });
 
+  it('вернулись на второй вопрос и нажали «прошлый» — вопрос 1, а не вступление', () => {
+    renderQuiz();
+    fireEvent.click(screen.getByRole('button', { name: /Начать/ }));
+    fireEvent.click(screen.getByText('Спорю'));
+    cleanup();
+    trackMock.mockClear();
+    renderQuiz();
+    fireEvent.click(screen.getByRole('button', { name: '← прошлый вопрос' }));
+    expect(screen.getByText('Вопрос 1')).toBeTruthy();
+    expect(trackMock).not.toHaveBeenCalled();
+  });
+
   it('прошлый ответ можно исправить; посреди вопросов кнопок входа нет', () => {
     renderQuiz();
     fireEvent.click(screen.getByRole('button', { name: /Начать/ }));

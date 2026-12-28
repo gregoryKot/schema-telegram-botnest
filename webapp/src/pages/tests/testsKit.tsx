@@ -38,11 +38,11 @@ export function TestsFrame({ children, quiet = false }: { children: React.ReactN
 }
 
 /** Прогресс прохождения: «Вопрос X из N» + полоска акцентного цвета. */
-export function QuizProgress({ index, total, onBack }: { index: number; total: number; onBack: () => void }) {
+export function QuizProgress({ index, total, onBack }: { index: number; total: number; onBack?: () => void }) {
   return (
     <div className="pl2-quiz-progress">
       <div className="pl2-card-meta pl2-quiz-progress-head">
-        <span>Вопрос {index + 1} из {total}</span>{index > 0 && <button type="button" onClick={onBack} className="ds-link pl2-link--solo">← прошлый вопрос</button>}
+        <span>Вопрос {index + 1} из {total}</span>{onBack && index > 0 && <button type="button" onClick={onBack} className="ds-link pl2-link--solo">← прошлый вопрос</button>}
         <Link to="/tests" className="pl2-link pl2-link--solo">✕ выйти</Link>
       </div>
       <div className="pl2-progress">

@@ -42,7 +42,7 @@ export function QuizPage() {
     api.trackPublicEvent('quiz_started', { quiz: quiz.id });
   };
 
-  const showing = started || runner.index > 0 || runner.finished; // вернулись со входа — не вступление
+  if (!started && (runner.index > 0 || runner.finished)) setStarted(true); // вернулись со входа — не вступление
   const share = async () => {
     if (!quiz || !runner.result) return;
     const text = `${runner.result.emoji} ${runner.result.title} — мой результат в мини-тесте «${quiz.title}». Пройти без регистрации: https://schemehappens.ru/tests/${quiz.id}`;
@@ -57,7 +57,7 @@ export function QuizPage() {
   };
 
   return (
-    <TestsFrame quiet={showing && !runner.finished}>
+    <TestsFrame quiet={started && !runner.finished}>
       {!quiz && !error && (
         <div aria-label="Тест загружается">
           <Skeleton width="40%" height={16} style={{ marginBottom: 18 }} />
@@ -74,9 +74,9 @@ export function QuizPage() {
         </div>
       )}
 
-      {quiz && !showing && <QuizIntro quiz={quiz} hue={hue} onStart={start} />}
+      {quiz && !started && <QuizIntro quiz={quiz} hue={hue} onStart={start} />}
 
-      {quiz && showing && !runner.finished && runner.question && (
+      {quiz && started && !runner.finished && runner.question && (
         <div>
           <QuizProgress index={runner.index} total={runner.total} onBack={runner.back} />
           <h2 className="pl2-h2 pl2-question">{runner.question.text}</h2>

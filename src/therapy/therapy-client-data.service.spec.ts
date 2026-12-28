@@ -327,7 +327,10 @@ describe('TherapyClientDataService — расшифровка на пути чт
 
   it('запись без схем и чувств помечена мыслью — как в ленте клиента', async () => {
     const { svc, schemaDiary } = makeService([relA]);
-    schemaDiary.push({ ...mkDiaryRow(CLIENT_A, [], 'просто мысль'), emotions: encryptJson([]) });
+    schemaDiary.push({
+      ...mkDiaryRow(CLIENT_A, [], 'просто мысль'),
+      emotions: encryptJson([]),
+    });
     const [entry] = await svc.getClientDiaryEntries(T1, CID_A);
     expect(entry.thought).toBe(true);
   });

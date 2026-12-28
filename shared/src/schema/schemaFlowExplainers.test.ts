@@ -1,6 +1,9 @@
 import { describe, it, expect } from 'vitest';
 import { buildSchemaIntroExplainer } from './schemaFlowExplainers';
-import { buildModeIntroExplainer, buildModeDiaryExplainer } from '../mode/modeFlowExplainers';
+import {
+  buildModeIntroExplainer,
+  buildModeDiaryExplainer,
+} from '../mode/modeFlowExplainers';
 import { schemaIntro } from '../pattern/weekPatternText';
 
 const ty = (a: string) => a;

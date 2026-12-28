@@ -1,9 +1,8 @@
 import { NeedArt } from '../../components/art/NeedArt';
 import { NEED_NAMES } from '../../../../shared/src/needs/needNames';
 
-// Мокап приложения на первом экране лендинга; данные декоративные (aria-hidden),
-// не пользовательские. Вид — бумага кабинета (styles/product-landing.css, .pl2-phone):
-// знаки потребностей те же, что в трекере (NeedArt), заметки лежат неподвижно.
+// Мокап приложения на первом экране лендинга; данные декоративные (aria-hidden), не пользовательские.
+// Вид — бумага кабинета (.pl2-phone), знаки потребностей те же, что в трекере (NeedArt).
 const MOCK_NEEDS = [
   { id: 'attachment', name: NEED_NAMES.attachment, v: 7, c: 'var(--need-1)' },
   { id: 'autonomy',   name: NEED_NAMES.autonomy, v: 8, c: 'var(--need-2)' },
