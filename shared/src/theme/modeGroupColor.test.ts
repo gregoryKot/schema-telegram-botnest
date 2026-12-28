@@ -3,32 +3,30 @@ import { describe, it, expect } from 'vitest';
 import { MODE_GROUP_COLOR } from './modeGroupColor';
 import { MODE_GROUP_HUE, oklchHex } from './entityHue';
 
-/** Группа MODE_GROUP_COLOR → группы MODE_GROUP_HUE с её тоном: три копинга делят один. */
-const HUE_GROUPS: Record<keyof typeof MODE_GROUP_COLOR, string[]> = {
-  child: ['child'],
-  coping: ['coping_surrender', 'coping_avoidance', 'coping_overcompensation'],
-  critic: ['critic'],
-  healthy: ['healthy'],
+/** Цвет MODE_GROUP_COLOR → группа MODE_GROUP_HUE с его тоном; у копингов тоны разные, общий — избегания. */
+const HUE_GROUP: Record<keyof typeof MODE_GROUP_COLOR, string> = {
+  child: 'child',
+  coping: 'coping_avoidance',
+  critic: 'critic',
+  healthy: 'healthy',
 };
 
 describe('MODE_GROUP_COLOR ↔ MODE_GROUP_HUE', () => {
-  it.each(Object.entries(HUE_GROUPS))(
-    '%s: hex — тон .tone-fill с hue каждой своей группы',
-    (group, hueGroups) => {
+  it.each(Object.entries(HUE_GROUP))(
+    '%s: hex — тон .tone-fill с hue своей группы',
+    (group, hueGroup) => {
       const { hex } = MODE_GROUP_COLOR[group as keyof typeof MODE_GROUP_COLOR];
       expect(hex).toMatch(/^#[0-9a-f]{6}$/);
-      for (const g of hueGroups) {
-        expect(oklchHex(0.58, 0.12, MODE_GROUP_HUE[g])).toBe(hex);
-      }
+      expect(oklchHex(0.58, 0.12, MODE_GROUP_HUE[hueGroup])).toBe(hex);
     },
   );
 
-  it('каждая группа MODE_GROUP_HUE покрыта ровно одним цветом, лишнего цвета нет', () => {
-    expect(Object.keys(HUE_GROUPS).sort()).toEqual(
-      Object.keys(MODE_GROUP_COLOR).sort(),
-    );
-    expect(Object.values(HUE_GROUPS).flat().sort()).toEqual(
-      Object.keys(MODE_GROUP_HUE).sort(),
-    );
+  it('вне общего цвета остаются только два других копинга', () => {
+    const covered = new Set(Object.values(HUE_GROUP));
+    expect(Object.keys(MODE_GROUP_HUE).filter((g) => !covered.has(g))).toEqual([
+      'coping_surrender',
+      'coping_overcompensation',
+    ]);
+    expect(Object.keys(HUE_GROUP).sort()).toEqual(Object.keys(MODE_GROUP_COLOR).sort());
   });
 });

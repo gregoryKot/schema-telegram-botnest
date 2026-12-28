@@ -28,7 +28,7 @@ describe('.pp-paper: цвет только в «Справочнике»', () =>
 
   it.each([[['ds-page gr-page']], [['gd-page pa-page']], [['cfs-panel', 'cfs-body', 'gr-column gr-ref']]])('в справочнике %j — лист своего оттенка', (ancestors) => {
     expect(fills(...ancestors)).toEqual(['var(--paper-tint)', 'var(--sheet)']);
-    expect(rules.find((r) => r.body.includes('--sheet:'))?.body).toContain('--sheet: oklch(0.915 0.03 var(--h))');
+    expect(rules.find((r) => r.body.includes('--sheet:'))?.body).toContain('var(--h))'); // числа — guideSheetPalette.test.ts
   });
 
   // Панель из карточки клиента не имеет предка .gr-page: цвет держится на классе тела справочника.

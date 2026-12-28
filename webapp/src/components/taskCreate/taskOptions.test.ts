@@ -42,8 +42,8 @@ describe('TASK_OPTIONS — вид из ENTITY_LOOK', () => {
     expect(closeNeighbours(3, TASK_OPTIONS.map(o => o.hue))).toEqual([]);
   });
 
-  it('в сетке 2 в ряд — только известная пара «Дневник» над «Мне плохо»', () => {
-    expect(closeNeighbours(2, TASK_OPTIONS.map(o => o.hue))).toEqual(['diary_streak~flashcard']);
+  it('в сетке 2 в ряд — только известная пара неба и сирени: «Режим» над «Письмом себе»', () => {
+    expect(closeNeighbours(2, TASK_OPTIONS.map(o => o.hue))).toEqual(['mode_intro~letter_to_self']);
   });
 
   it('трекер — первым (выбран по умолчанию), «Своё задание» — последним', () => {

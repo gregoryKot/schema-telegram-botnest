@@ -45,7 +45,7 @@ const asIs = (c: string) => c;
 const hollow = () => PAPER.hollow;
 
 /** Безопасное место: `place` — место названо, `senses` — какие чувства описаны. */
-export function SceneHaven({ place, senses, hue = 135 }: { place: boolean; senses: Partial<Record<HavenSense, boolean>>; hue?: number }) {
+export function SceneHaven({ place, senses, hue = 155 }: { place: boolean; senses: Partial<Record<HavenSense, boolean>>; hue?: number }) {
   return (
     <SceneSvg hue={hue} patch={70} patchAt="tr" sheet="b" className="scn-haven">
       <Lift>

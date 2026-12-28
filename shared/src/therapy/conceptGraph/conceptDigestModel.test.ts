@@ -186,12 +186,12 @@ describe('buildConceptDigest: плашки', () => {
       {
         text: 'Покинутость / Нестабильность',
         ref: { kind: 'schema', id: 'abandonment' },
-        hue: 28,
+        hue: 40,
       },
       {
         text: 'Неуспешность',
         ref: { kind: 'schema', id: 'failure' },
-        hue: 70,
+        hue: 90,
       },
     ]);
     const modes = row(rows, 'modes').items;
@@ -202,7 +202,7 @@ describe('buildConceptDigest: плашки', () => {
       '→',
       'Здоровый Взрослый',
     ]);
-    expect(modes.map((i) => i.hue)).toEqual([28, 310, 240, undefined, 145]);
+    expect(modes.map((i) => i.hue)).toEqual([40, 326, 266, undefined, 163]);
     expect(modes[3].plain).toBe('arrow');
     expect(modes.map((i) => i.ref?.kind)).toEqual([
       'mode',
@@ -217,11 +217,11 @@ describe('buildConceptDigest: плашки', () => {
     const items = row(digest(RICH), 'needs').items;
     expect(items.map((i) => [i.text, i.plain ?? null, i.hue])).toEqual([
       ['✗ блокированы:', 'caption', undefined],
-      ['Привязанность', null, 28],
-      ['Автономия', null, 70],
+      ['Привязанность', null, 40],
+      ['Автономия', null, 90],
       ['✓ есть опора:', 'caption', undefined],
-      ['Привязанность', null, 28],
-      ['Самоконтроль', null, 135],
+      ['Привязанность', null, 40],
+      ['Самоконтроль', null, 155],
     ]);
   });
 

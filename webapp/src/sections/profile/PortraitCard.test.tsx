@@ -48,7 +48,7 @@ describe('PortraitCard — пусто', () => {
     const tile = screen.getByLabelText('Мой портрет');
     expect(tile.classList.contains('pp-block--note')).toBe(true);
     expect(tile.classList.contains('pp-paper')).toBe(false);
-    expect(tile.getAttribute('style')).toContain('--h: 135');
+    expect(tile.getAttribute('style')).toContain('--h: 155');
     expect(screen.getByRole('heading', { level: 2, name: 'Мой портрет' })).toBeTruthy();
     expect(tile.querySelector('.cpf-tile-art svg.pp-art')).not.toBeNull();
   });

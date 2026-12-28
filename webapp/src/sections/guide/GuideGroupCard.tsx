@@ -1,4 +1,4 @@
-import type { CSSProperties } from 'react';
+import type { CSSProperties } from 'react'; import { sheetVars } from '../../../../shared/src/theme/paperSheet';
 import { Disclosure } from '../../../../shared/src/components/Disclosure';
 import { SignGroup } from '../../components/schemaSheets/SignGroup';
 import { hasEntry, useGuideClient } from '../../components/therapist/guide/guideClientContext';
@@ -18,7 +18,7 @@ export function GuideGroupCard({ group: g, open, onToggle, onOpen }: { group: Re
   ));
   return (
     <Disclosure
-      open={open} onToggle={onToggle} style={{ '--h': g.look.hue } as CSSProperties} className={open ? 'is-open' : undefined}
+      open={open} onToggle={onToggle} style={sheetVars(g.look.hue) as CSSProperties} className={open ? 'is-open' : undefined}
       classes={{ root: 'pp-paper gr-fold', btn: 'ds-list-row ds-list-row--hover gr-row gr-row--paper gr-card', label: 'ds-list-body', chev: 'ds-fold-chev', body: 'gr-fold-body' }}
       lead={<PaperMark sign={g.look.sign} />}
       title={<><span className="ds-list-title">{g.title}</span>{g.hint && <span className="ds-list-sub">{g.hint}</span>}</>}

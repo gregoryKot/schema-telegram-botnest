@@ -6,9 +6,9 @@ import { stepStates } from './becomeStepsModel';
 // Линия шагов заявки специалиста: кружок со знаком на бумаге своего оттенка; текущий — кольцо акцента,
 // пройденный — бейдж ✓, отказ — кольцо ошибки и «!». Статус — с сервера (api.getTherapistRequest).
 const STEPS: { label: string; sign: SignKey; hue: number }[] = [
-  { label: 'Заявка', sign: 'chatter', hue: 70 },
-  { label: 'Проверка', sign: 'pause', hue: 240 },
-  { label: 'Доступ к кабинету', sign: 'talk', hue: 145 },
+  { label: 'Заявка', sign: 'chatter', hue: 90 },
+  { label: 'Проверка', sign: 'pause', hue: 266 },
+  { label: 'Доступ к кабинету', sign: 'talk', hue: 163 },
 ];
 
 export function BecomeSteps({ status }: { status: string | null | undefined }) {

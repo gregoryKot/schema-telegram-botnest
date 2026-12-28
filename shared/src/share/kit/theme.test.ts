@@ -76,8 +76,8 @@ describe('бумага листа', () => {
   });
 
   it('оттенок плашки читается обратно, без цвета — небо', () => {
-    expect(hueFromColor(paperHex(195))).toBe(195);
-    expect(hueFromColor(undefined)).toBe(240);
+    expect(hueFromColor(paperHex(200))).toBe(200);
+    expect(hueFromColor(undefined)).toBe(266);
   });
 });
 

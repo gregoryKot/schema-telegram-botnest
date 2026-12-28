@@ -13,7 +13,7 @@ describe('вид тегов быстрой записи', () => {
   });
 
   it('мысль — персик быстрой записи, благодарность — своя бумага, а не та же', () => {
-    expect(ENTITY_LOOK[QUICK_TAG_ENTITY.thought].hue).toBe(45);
+    expect(ENTITY_LOOK[QUICK_TAG_ENTITY.thought].hue).toBe(56);
     expect(ENTITY_LOOK[QUICK_TAG_ENTITY.gratitude].hue).not.toBe(ENTITY_LOOK[QUICK_TAG_ENTITY.thought].hue);
   });
 });
@@ -26,9 +26,9 @@ describe('quickDoneView — лист «Записано» по типу запи
 
   it('режим — бумага и знак его группы; «Сердитый Ребёнок» — свой знак', () => {
     expect(quickDoneView({ tag: 'mode', modeId: 'punitive_critic' })).toEqual({
-      entity: 'diary_mode', hue: 310, sprout: MODE_GROUP_SIGN.critic,
+      entity: 'diary_mode', hue: 326, sprout: MODE_GROUP_SIGN.critic,
     });
-    expect(quickDoneView({ tag: 'mode', modeId: 'angry_child' })).toMatchObject({ hue: 28, sprout: 'flare' });
+    expect(quickDoneView({ tag: 'mode', modeId: 'angry_child' })).toMatchObject({ hue: 40, sprout: 'flare' });
   });
 
   it('режим без id (мастер) — вид дневника режимов по умолчанию', () => {

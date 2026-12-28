@@ -10,7 +10,7 @@ import { PaperOutcome, type OutcomeAction } from './PaperOutcome';
 import '../../styles/thanks-sheet.css';
 
 /** Вид «спасибо»: знак остаётся в data-sign листа, полосу рисует сцена. */
-const THANKS_LOOK: Look = { hue: 70, sign: 'leaf' };
+const THANKS_LOOK: Look = { hue: 90, sign: 'leaf' };
 
 export interface ThanksSheetProps {
   eyebrow?: ReactNode;

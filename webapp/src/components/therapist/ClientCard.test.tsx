@@ -21,14 +21,14 @@ const tile = (c: TherapyClientSummary, onOpen = vi.fn()) => {
 describe('ClientCard — плитка клиента', () => {
   it('в ритме: мох, буква, имя и «Встреча не назначена»; без схем и полосок', () => {
     const b = tile(client({}));
-    expect(b.style.getPropertyValue('--h')).toBe('145');
+    expect(b.style.getPropertyValue('--h')).toBe('163');
     expect(b.querySelector('svg.tc-letter line, svg.tc-letter path')).toBeTruthy();
     expect(b.textContent).toBe('АняВстреча не назначена');
     expect(b.querySelector('.ds-spark, .tc-schemas')).toBeNull();
   });
   it('молчит: роза, «Не заходит N дней» жирным цветом предупреждения', () => {
     const b = tile(client({ lastActiveDate: '2026-11-03', daysSinceActive: 9 }));
-    expect(b.style.getPropertyValue('--h')).toBe('25');
+    expect(b.style.getPropertyValue('--h')).toBe('4');
     expect(b.querySelector('.tc-alert b')?.textContent).toBe('Не заходит 9\u00a0дней');
   });
   it('без приложения: тёплая солома, без слова «офлайн»', () => {

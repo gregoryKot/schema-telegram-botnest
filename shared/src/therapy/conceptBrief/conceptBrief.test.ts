@@ -94,7 +94,7 @@ describe('buildConceptBrief', () => {
     expect(s[0].items).toEqual([
       {
         text: 'Неуспешность',
-        hue: 70,
+        hue: 90,
         ref: { kind: 'schema', id: 'failure' },
       },
     ]);
@@ -102,7 +102,7 @@ describe('buildConceptBrief', () => {
       {
         modeId: 'punitive_critic',
         name: 'Судья (Карающий Критик)',
-        hue: 310,
+        hue: 326,
         lane: 'Критик',
         manifest: 'Ты опять всё испортил',
         schemas: ['Неуспешность'],
@@ -110,7 +110,7 @@ describe('buildConceptBrief', () => {
       {
         modeId: 'detached_protector',
         name: 'Отстранённый Защитник',
-        hue: 240,
+        hue: 266,
         lane: 'Избегание',
         manifest: '',
         schemas: [],
@@ -118,7 +118,7 @@ describe('buildConceptBrief', () => {
       {
         modeId: 'healthy_adult',
         name: 'Здоровый Взрослый',
-        hue: 145,
+        hue: 163,
         lane: 'Здоровый',
         manifest: '',
         schemas: [],

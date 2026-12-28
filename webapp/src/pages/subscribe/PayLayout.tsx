@@ -1,5 +1,5 @@
 // Каркас /subscribe и /donate (docs/archive/APP_2026-11.md, b28; принцип 4 — лист-герой + форма): лист
-// соломы (70 — подписка и донат) со сценой FinalCorners вместо одинокого Leaf, рядом форма. На ≥1024 —
+// соломы (90 — подписка и донат) со сценой FinalCorners вместо одинокого Leaf, рядом форма. На ≥1024 —
 // разворот SpreadLayout (лист слева, липкий), уже — лист сверху, форма под ним. «На главную» (стрелка — BackLabel): на
 // телефоне — шапкой (ds-sheet-head/ds-back, #906), на компьютере — последней строкой колонки формы.
 // Страницы публичные, без useTr: тексты безличные, их передаёт страница.
@@ -20,8 +20,8 @@ export function PayHero({ label, title, lead, short = false }: PayHeroProps & {
   short?: boolean;
 }) {
   return (
-    <EntitySheet look={{ hue: 70 }} label={label} title={title} titleAs="h1" sub={<span className="ap-lead">{lead}</span>} className={short ? 'ap-sheet ap-sheet--short' : 'ap-sheet'}>
-      <FinalCorners hue={70} />
+    <EntitySheet look={{ hue: 90 }} label={label} title={title} titleAs="h1" sub={<span className="ap-lead">{lead}</span>} className={short ? 'ap-sheet ap-sheet--short' : 'ap-sheet'}>
+      <FinalCorners hue={90} />
     </EntitySheet>
   );
 }
@@ -42,7 +42,7 @@ export function PayLayout({ hero, children, home = true }: { hero: ReactNode; ch
  *  (строка списания, кнопка). Подпись «Загружаем…» — для чтения с экрана, глазами виден силуэт. */
 export function PaySkeleton({ shape }: { shape: 'form' | 'manage' }) {
   const hero = (
-    <div className="pp-paper pa-sheet ap-sheet ap-skel-sheet" style={{ '--h': 70 } as CSSProperties}>
+    <div className="pp-paper pa-sheet ap-sheet ap-skel-sheet" style={{ '--h': 90 } as CSSProperties}>
       <Skeleton width={96} height={12} /><Skeleton width="70%" height={30} radius={10} /><Skeleton width="85%" height={14} />
     </div>
   );

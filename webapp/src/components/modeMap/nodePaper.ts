@@ -10,18 +10,18 @@ import { isPlainPaper, PLAIN_HUE, PLAIN_TONES } from './plainPaper';
 // Бумага фигуры холста (docs/archive/APP_2026-11.md, b34): заливка — бумага оттенка сущности,
 // контур — тот же оттенок тоном глубже, тень — сплошной сдвинутый слой. Оттенок и цвета считает
 // этот файл (paperInk), CSS (.mm2-n в styles/modemap-paper.css) берёт их переменными. Режим берёт тон своей группы,
-// схема — домена, потребность — свой; триггер — солома (шалфей 135 сливался со Здоровым Взрослым 145), опыт детства —
+// схема — домена, потребность — свой; триггер — солома (шалфей 155 сливался со Здоровым Взрослым 163), опыт детства —
 // персик «Колеса детства» (небо сливалось с копингами); поведение — нейтральная бумага без оттенка (plainPaper.ts).
 // Знаки типа (палитра, легенда) красит токен той же семьи — TYPE_COLORS в modeMapData.ts.
 export const TYPE_HUE: Record<string, number> = {
-  trigger: 70, child: 28, critic: 310, coping: 240, healthy: 145, custom: 195,
-  behavior: PLAIN_HUE, schema: 28, origin: 45, need: 70, needs: 70,
+  trigger: 90, child: 40, critic: 326, coping: 266, healthy: 163, custom: 200,
+  behavior: PLAIN_HUE, schema: 40, origin: 56, need: 90, needs: 90,
 };
 
 /** Цвета из «Цвет» редактора узла (COLOR_PRESETS) — те же листы бумаги, а не отдельная палитра. */
 const TOKEN_HUE: Record<string, number> = {
-  'var(--c-teal)': 195, 'var(--c-rose)': 25, 'var(--c-clay)': 45, 'var(--c-moss)': 145,
-  'var(--c-plum)': 310, 'var(--c-ochre)': 90, 'var(--c-slate)': 240, 'var(--c-amber)': 70,
+  'var(--c-teal)': 200, 'var(--c-rose)': 4, 'var(--c-clay)': 56, 'var(--c-moss)': 163,
+  'var(--c-plum)': 326, 'var(--c-ochre)': 90, 'var(--c-slate)': 266, 'var(--c-amber)': 90,
 };
 
 type PaperData = Pick<ModeNodeData, 'customColor' | 'schemaId' | 'needId'>;

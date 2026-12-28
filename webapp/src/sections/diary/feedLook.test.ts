@@ -18,18 +18,18 @@ const grat = (items: string[]) => buildEntries([], [], [{ id: 6, date: '2026-10-
 
 describe('entryLook: знак и бумага по типу записи — из ENTITY_LOOK, а не один Pebbles на всех', () => {
   it('схема — Layers на глине, мысль — Pebbles на персике, разбор — Ribbon на шалфее', () => {
-    expect(entryLook(schema)).toEqual({ hue: 28, sign: 'layers' });
-    expect(entryLook(thought)).toEqual({ hue: 45, sign: 'pebbles' });
+    expect(entryLook(schema)).toEqual({ hue: 40, sign: 'layers' });
+    expect(entryLook(thought)).toEqual({ hue: 56, sign: 'pebbles' });
     expect(entryLook(found)).toEqual({ hue: ENTITY_LOOK.case.hue, sign: 'ribbon' });
   });
 
   it('режим — знак и бумага своей группы; режим без группы — общий знак режимов', () => {
     expect(entryLook(critic)).toEqual(modeGroupLook('critic'));
-    expect(entryLook(own)).toEqual({ hue: 240, sign: 'cluster' });
+    expect(entryLook(own)).toEqual({ hue: 266, sign: 'cluster' });
   });
 
   it('благодарность — бирюза и камешков столько, сколько «спасибо» (не больше трёх)', () => {
-    expect(entryLook(grat(['a']))).toEqual({ hue: 195, sign: 'pebbles', filled: 1 });
+    expect(entryLook(grat(['a']))).toEqual({ hue: 200, sign: 'pebbles', filled: 1 });
     expect(entryLook(grat(['a', 'b', 'c', 'd'])).filled).toBe(3);
   });
 
@@ -42,10 +42,10 @@ describe('entryLook: знак и бумага по типу записи — и�
 
 describe('draftLook: черновик — вид своего типа (раньше всегда бумага схем)', () => {
   it('схема, режим без выбора и режим с выбором, благодарность', () => {
-    expect(draftLook('schema', { trigger: 'x' })).toEqual({ hue: 28, sign: 'layers' });
-    expect(draftLook('mode', { situation: 'x' })).toEqual({ hue: 240, sign: 'cluster' });
+    expect(draftLook('schema', { trigger: 'x' })).toEqual({ hue: 40, sign: 'layers' });
+    expect(draftLook('mode', { situation: 'x' })).toEqual({ hue: 266, sign: 'cluster' });
     expect(draftLook('mode', { modeId: 'punitive_critic' })).toEqual(modeGroupLook('critic'));
-    expect(draftLook('gratitude', { items: ['a', ' ', ''] })).toEqual({ hue: 195, sign: 'pebbles', filled: 1 });
+    expect(draftLook('gratitude', { items: ['a', ' ', ''] })).toEqual({ hue: 200, sign: 'pebbles', filled: 1 });
   });
 
   it('битый черновик не роняет экран', () => {
@@ -54,8 +54,8 @@ describe('draftLook: черновик — вид своего типа (рань
   });
 });
 
-// Ревью g3 r3: корешок и ярлык «Режим» красились бумагой группы — у детских режимов 28, ровно как у схемы, у
-// здоровых 145 — почти разбор (135). Бумага карточки — тип записи, группа режима — знаком.
+// Ревью g3 r3: корешок и ярлык «Режим» красились бумагой группы — у детских режимов 40, ровно как у схемы, у
+// здоровых 163 — почти разбор (155). Бумага карточки — тип записи, группа режима — знаком.
 describe('kindHue: бумага карточки — тип записи, группа режима — только знак', () => {
   const [child, healthy] = buildEntries([], [
     { id: 7, createdAt: '2026-10-15T12:00:00Z', modeId: 'vulnerable_child', situation: 's' },

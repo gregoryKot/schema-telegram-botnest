@@ -3,7 +3,7 @@
    или домена; реплика «Как это звучит» — лист той же бумаги; шаги и пункты — с тихими маркерами,
    «Подробнее» — строка-раскрывашка без карточки. Колонка чтения одна у шапки и содержимого (680 —
    GUIDE_COLUMN в GuideSheet.tsx). Оттенок листа --h ставит GuidePage (guideLook.ts); без вида — персик. */
-.gd-page { --h: 45; max-width: 680px; margin: 0 auto; display: flex; flex-direction: column; gap: 28px; padding: var(--space-20) 0 32px; }
+.gd-page { --h: 56; max-width: 680px; margin: 0 auto; display: flex; flex-direction: column; gap: 28px; padding: var(--space-20) 0 32px; }
 /* Герой: заголовок и знак в строку, суть под ними во всю колонку — на телефоне не узкой полосой. */
 .gd-hero { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 16px 20px; align-items: center; padding-top: 4px; }
 .gd-hero > .pp-hero-text { grid-column: 1 / -1; }

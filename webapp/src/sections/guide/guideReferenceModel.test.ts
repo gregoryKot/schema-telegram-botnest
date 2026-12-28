@@ -45,10 +45,10 @@ describe('buildReference', () => {
     const { modes } = buildReference(texts(), tr);
     expect(modes.map((g) => g.title)).toEqual(['Детские режимы', 'Здоровые режимы']);
     expect(modes[0].items.map((i) => i.id)).toEqual(['vulnerable_child', 'angry_child']);
-    expect(modes[0].items[0]).toMatchObject({ kind: 'mode', id: 'vulnerable_child', name: 'Уязвимый Ребёнок', sign: 'child_care', hue: 28 });
+    expect(modes[0].items[0]).toMatchObject({ kind: 'mode', id: 'vulnerable_child', name: 'Уязвимый Ребёнок', sign: 'child_care', hue: 40 });
     expect(modes.every((g) => g.hint)).toBe(true);
     expect(modes[0].items[1].sign).toBe('flare');
-    expect(modes.map((g) => g.look)).toEqual([{ hue: 28, sign: 'child_care' }, { hue: 145, sign: 'together' }]);
+    expect(modes.map((g) => g.look)).toEqual([{ hue: 40, sign: 'child_care' }, { hue: 163, sign: 'together' }]);
   });
 
   it('схемы — по доменам реестра, в его порядке, с названиями из реестра', () => {
@@ -57,7 +57,7 @@ describe('buildReference', () => {
     expect(schemas[0].title).toBe('Нарушение связи и отвержение');
     expect(schemas[0].items.map((i) => i.id)).toEqual(['abandonment', 'mistrust']);
     expect(schemas[0].items[0].name).toBe('Покинутость / Нестабильность');
-    expect(schemas.map((g) => g.look)).toEqual([{ hue: 28, sign: 'domain_rejection' }, { hue: 70, sign: 'domain_autonomy' }]);
+    expect(schemas.map((g) => g.look)).toEqual([{ hue: 40, sign: 'domain_rejection' }, { hue: 90, sign: 'domain_autonomy' }]);
     expect(schemas[1].items[0].sign).toBe('domain_autonomy');
   });
 
@@ -66,13 +66,13 @@ describe('buildReference', () => {
     expect(techniques.map((g) => g.title)).toEqual(['Эмпирические']); // пустые группы отсеяны
     expect(techniques[0].items[0]).toEqual({
       kind: 'technique', id: 'imagery_rescripting', name: 'Рескриптинг образов', sub: FIXTURE_TECHNIQUES[0].summary,
-      sign: 'rescript', hue: 310, // бумага группы «Эмпирические»
+      sign: 'rescript', hue: 326, // бумага группы «Эмпирические»
     });
     expect(practice[0].items).toEqual([
       { kind: 'note', id: 'group_therapy', name: 'Групповой формат', sub: FIXTURE_PRACTICE_NOTE.summary, sign: 'cluster', hue: practice[0].look.hue },
       { kind: 'note', id: 'свой_раздел', name: 'Свой раздел', sub: FIXTURE_PRACTICE_NOTE.summary, sign: undefined, hue: practice[0].look.hue },
     ]);
-        expect(techniques[0].look).toEqual({ hue: 310, sign: 'rescript' });
+        expect(techniques[0].look).toEqual({ hue: 326, sign: 'rescript' });
     expect(practice[0].look.sign).toBeDefined(); // у группы свой знак (карточка), у строк — свои
   });
 
@@ -86,7 +86,7 @@ describe('buildReference', () => {
     expect(concerns.map((g) => g.key)).toEqual(['personality', 'other']); // статья вне ids уходит в последнюю группу
     expect(concerns[0]).toMatchObject({ title: CONCERN_GROUPS[0].title, hint: CONCERN_GROUPS[0].hint, look: CONCERN_GROUPS[0].look });
     expect(concerns[0].items).toEqual([
-      { kind: 'concern', id: 'bpd', name: 'Пограничное расстройство', sub: 'Вырастить Здорового Взрослого', sign: 'ribbon', hue: 195 },
+      { kind: 'concern', id: 'bpd', name: 'Пограничное расстройство', sub: 'Вырастить Здорового Взрослого', sign: 'ribbon', hue: 200 },
     ]);
     expect(concerns[1].items.map((i) => i.id)).toEqual(['свой_запрос']);
   });
@@ -94,11 +94,11 @@ describe('buildReference', () => {
   it('«Путь терапии» — одна раскрытая группа с подписью «что это и зачем»: обзор без номера, фазы — по порядку с номерами', () => {
     const [group, ...rest] = buildReference(texts(), tr).path;
     expect(rest).toEqual([]);
-    expect(group).toMatchObject({ title: PHASES_TITLE, hint: PHASES_HINT, look: { hue: 290 } });
+    expect(group).toMatchObject({ title: PHASES_TITLE, hint: PHASES_HINT, look: { hue: 294 } });
     expect(group.items).toEqual([
-      { kind: 'phase', id: 'overview', name: 'Как устроен путь', sub: 'Карта, а не расписание', step: undefined, sign: 'path_overview', hue: 290 },
-      { kind: 'phase', id: 'bonding', name: 'Связь', sub: 'Карта, а не расписание', step: 1, hue: 290 }, // лист без своего вида — сирень без знака
-      { kind: 'phase', id: 'change', name: 'Изменение', sub: 'Карта, а не расписание', step: 2, hue: 290 },
+      { kind: 'phase', id: 'overview', name: 'Как устроен путь', sub: 'Карта, а не расписание', step: undefined, sign: 'path_overview', hue: 294 },
+      { kind: 'phase', id: 'bonding', name: 'Связь', sub: 'Карта, а не расписание', step: 1, hue: 294 }, // лист без своего вида — сирень без знака
+      { kind: 'phase', id: 'change', name: 'Изменение', sub: 'Карта, а не расписание', step: 2, hue: 294 },
     ]);
     expect(buildReference(texts({ buildPhaseGuides: () => [] }), tr).path).toEqual([]);
   });
@@ -144,7 +144,7 @@ describe('searchReference', () => {
     }), tr);
     const found = searchReference(critics, 'крит');
     expect(found).toHaveLength(1);
-    expect(found[0].look).toEqual({ hue: 310, sign: 'looming' });
+    expect(found[0].look).toEqual({ hue: 326, sign: 'looming' });
     expect(found[0].items.map((i) => i.id)).toEqual(['demanding_critic', 'punitive_critic', 'guilt_critic']);
     expect(found[0].items.every((i) => i.kind === 'mode')).toBe(true);
   });
@@ -153,7 +153,7 @@ describe('searchReference', () => {
     const found = searchReference(ref, 'ый');
     const modes = found.filter((g) => g.key.startsWith('modes:'));
     expect(modes.map((g) => g.key)).toEqual(['modes:child', 'modes:healthy']);
-    expect(modes.map((g) => g.look.hue)).toEqual([28, 145]);
+    expect(modes.map((g) => g.look.hue)).toEqual([40, 163]);
     expect(new Set(found.map((g) => g.key)).size).toBe(found.length);
   });
 
@@ -190,7 +190,7 @@ describe('копинговые режимы — три классические 
 
   it('поиск: найденный копинг остаётся на листе с подписью и знаком своей группы', () => {
     const found = searchReference(coping, 'защитник');
-    expect(found.map((g) => [g.key, g.title, g.look.hue])).toEqual([['modes:coping_avoidance', 'Избегающие', 240]]);
+    expect(found.map((g) => [g.key, g.title, g.look.hue])).toEqual([['modes:coping_avoidance', 'Избегающие', 266]]);
     expect(found[0].items.map((i) => i.id)).toEqual(['detached_protector', 'angry_protector']);
   });
 });

@@ -349,7 +349,7 @@ describe('SubscribePage — шапка и кнопки (#906)', () => {
     await screen.findByText('Подписка скоро');
     const card = container.querySelector('.pa-outcome-card')!;
     expect(card.getAttribute('data-sign')).toBe('cup');
-    expect((container.querySelector('.pa-outcome') as HTMLElement).style.getPropertyValue('--h')).toBe('70');
+    expect((container.querySelector('.pa-outcome') as HTMLElement).style.getPropertyValue('--h')).toBe('90');
     expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Подписка скоро');
     expect(screen.getByRole('link', { name: 'Разовый донат' }).className).toContain('ds-btn ds-btn--lg');
     expect(screen.getByRole('link', { name: 'На главную' }).getAttribute('href')).toBe('/');

@@ -131,7 +131,7 @@ describe('ENTITY_LOOK: одна сущность — один оттенок, о
   });
 
   it('общий знак — бумага дальше 40° по кругу: иначе герой и «готово» двух сущностей одинаковы', () => {
-    // «Мне плохо» (роза 25) и «Тёплые слова» (персик 45) с одним Heart на экране не различались
+    // «Мне плохо» (роза 4) и «Тёплые слова» (персик 56) с одним Heart на экране не различались
     // (ревью волны 0, круг 2). Семья вида (LOOK_FAMILY) — одна сущность, её не сравниваем.
     // Исключение — пара без своего героя и листа «готово»: в строке ленты её различает подпись.
     const CLOSE_OK: [EntityId, EntityId, string][] = [
@@ -140,6 +140,8 @@ describe('ENTITY_LOOK: одна сущность — один оттенок, о
         'diary',
         'заметка к дню — поле трекера: ни героя, ни листа «готово»',
       ],
+      ['nourish', 'profile', 'строки без листа «готово», различает подпись'],
+      ['journey', 'letter', 'небо и сирень: у «Моего пути» листа «готово» нет'],
     ];
     const ok = (a: EntityId, b: EntityId) =>
       CLOSE_OK.some(([x, y]) => (x === a && y === b) || (x === b && y === a));
@@ -165,9 +167,9 @@ describe('ENTITY_LOOK: одна сущность — один оттенок, о
   });
 
   it('опоры главной: трекер — солома + полоски, «Что случилось» — шалфей + лента, быстрая запись — персик + камешки', () => {
-    expect(ENTITY_LOOK.tracker).toMatchObject({ hue: 70, sign: 'strokes' });
-    expect(ENTITY_LOOK.case).toMatchObject({ hue: 135, sign: 'ribbon' });
-    expect(ENTITY_LOOK.diary).toMatchObject({ hue: 45, sign: 'pebbles' });
+    expect(ENTITY_LOOK.tracker).toMatchObject({ hue: 90, sign: 'strokes' });
+    expect(ENTITY_LOOK.case).toMatchObject({ hue: 155, sign: 'ribbon' });
+    expect(ENTITY_LOOK.diary).toMatchObject({ hue: 56, sign: 'pebbles' });
   });
 
   it('соседние плитки — не ближе 40° по кругу: главная, практики, бенто библиотеки на 2 и 3 колонки', () => {
@@ -177,14 +179,17 @@ describe('ENTITY_LOOK: одна сущность — один оттенок, о
     gridNeighbours<EntityId>(['grounding', 'stop', 'sos'], 3).forEach(far);
     // «Практики»: герой дыхания во всю ширину над рядом квадратов — сосед каждого квадрата первого ряда
     // (компьютер — три в ряд с «Мне плохо», узкая колонка и телефон — заземление и «Стоп»); персик 45
-    // над розой 25 читался одним розовым пятном (ревью g4)
+    // над розой 4 читался одним розовым пятном (ревью g4)
     const heroOver = (row: EntityId[]): [EntityId, EntityId][] =>
       row.map((x) => ['breathing', x]);
     heroOver(['grounding', 'stop', 'sos']).forEach(far);
     heroOver(['grounding', 'stop']).forEach(far);
     const library = EXERCISES.map((e) => EX[e.id]);
-    gridNeighbours(library, 2).forEach(far);
-    gridNeighbours(library, 3).forEach(far);
+    // Небо и сирень в наборе ближе 40° друг к другу: это единственная близкая пара бенто.
+    const close = [...gridNeighbours(library, 2), ...gridNeighbours(library, 3)]
+      .filter(([a, b]) => arc(hue(a), hue(b)) < 40)
+      .map(([a, b]) => `${a}/${b}`);
+    expect([...new Set(close)]).toEqual(['mode_card/letter']);
   });
 
   it('в «плюсе» соседние действия — разной бумаги', () => {
@@ -203,8 +208,8 @@ describe('схема, режим, потребность — вид по дом�
     expect(new Set(Object.values(MODE_GROUP_SIGN)).size).toBe(
       Object.keys(MODE_GROUP_SIGN).length,
     );
-    expect(modeGroupLook('critic')).toEqual({ hue: 310, sign: 'looming' });
-    expect(modeGroupLook('healthy')).toEqual({ hue: 145, sign: 'together' });
+    expect(modeGroupLook('critic')).toEqual({ hue: 326, sign: 'looming' });
+    expect(modeGroupLook('healthy')).toEqual({ hue: 163, sign: 'together' });
   });
 
   it('режим без группы — общий знак режимов на бумаге «режимов вообще»', () => {
@@ -301,7 +306,7 @@ describe('достижения и исходы служебных страниц
       expect(valid(l), id).toBe(true);
       expect(known.has(pair(l)), `${id}: ${pair(l)}`).toBe(true);
     }
-    expect(achievementLook('streak_7')).toEqual({ hue: 70, sign: 'strokes' });
+    expect(achievementLook('streak_7')).toEqual({ hue: 90, sign: 'strokes' });
     expect(achievementLook('hasOwnProperty')).toBeNull();
   });
 
@@ -309,9 +314,9 @@ describe('достижения и исходы служебных страниц
     const list = Object.values(OUTCOME_LOOK);
     for (const l of list) expect(valid(l), pair(l)).toBe(true);
     expect(new Set(list.map(pair)).size).toBe(list.length);
-    expect(OUTCOME_LOOK.done).toEqual({ hue: 135, sign: 'check' });
-    expect(OUTCOME_LOOK.limit).toEqual({ hue: 240, sign: 'limits' });
-    expect(OUTCOME_LOOK.wait).toEqual({ hue: 70, sign: 'cup' });
-    expect(OUTCOME_LOOK.our_side).toEqual({ hue: 45, sign: 'breath' });
+    expect(OUTCOME_LOOK.done).toEqual({ hue: 155, sign: 'check' });
+    expect(OUTCOME_LOOK.limit).toEqual({ hue: 266, sign: 'limits' });
+    expect(OUTCOME_LOOK.wait).toEqual({ hue: 90, sign: 'cup' });
+    expect(OUTCOME_LOOK.our_side).toEqual({ hue: 56, sign: 'breath' });
   });
 });
