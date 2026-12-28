@@ -678,10 +678,10 @@ describe('sanitizeMeta', () => {
   it('onboarding_step: лишние поля срезаются', () => {
     expect(
       sanitizeMeta('onboarding_step', {
-        step: 'privacy',
+        step: 'first_form',
         userAgent: 'секретный текст',
       }),
-    ).toEqual({ step: 'privacy' });
+    ).toEqual({ step: 'first_form' });
   });
 
   it('home_screen_offer: action + surface из allow-list проходят', () => {

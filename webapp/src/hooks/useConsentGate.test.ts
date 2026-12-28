@@ -57,6 +57,18 @@ describe('useConsentGate', () => {
     expect(localStorage.getItem('login_consent_given')).toBeNull();
   });
 
+  it.each([
+    [{ accepted: false, version: null }, 'needed'],
+    [{ accepted: true, version: '2020-01-01' }, 'renew'],
+  ])('отметка с входа не записалась (%o) — окно показывается, отчёт ушёл', async (server, state) => {
+    rememberLoginConsent(CONSENT_VERSION);
+    m.getDisclaimer.mockResolvedValue(server);
+    m.acceptDisclaimer.mockRejectedValue(new Error('net'));
+    const { result } = renderHook(() => useConsentGate());
+    await waitFor(() => expect(result.current.state).toBe(state));
+    expect(reportClientError).toHaveBeenCalledTimes(1);
+  });
+
   it('отметка другой редакции не принимается; отметка снимается и тут', async () => {
     rememberLoginConsent('2020-01-01');
     m.getDisclaimer.mockResolvedValue({ accepted: false, version: null });

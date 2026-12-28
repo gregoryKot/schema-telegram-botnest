@@ -1,7 +1,5 @@
 // Строка «Главная: плитки» для /stats (правило №8): нажатия на главной за месяц.
 import type { DiaryQuickCounts, NextStepCount } from './home-tiles.count';
-import type { FirstTourCounts } from './first-tour.count';
-import { formatFirstTour } from './first-tour.format';
 
 export const HOME_TILE_LABELS: Record<string, string> = {
   tracker: 'Трекер',
@@ -89,13 +87,11 @@ export function formatHomeLines(m: {
   trackerSkips: number;
   diaryQuick: DiaryQuickCounts;
   nextSteps: NextStepCount[];
-  firstTour: FirstTourCounts;
 }): string[] {
   return [
     formatHomeTiles(m.homeTiles),
     formatTrackerSkips(m.trackerSkips),
     formatDiaryQuickSaves(m.diaryQuick),
     formatDoneNextSteps(m.nextSteps),
-    formatFirstTour(m.firstTour),
   ].filter((line): line is string => line !== null);
 }

@@ -7,7 +7,6 @@ import type { ComponentProps } from 'react';
 import { render } from '@testing-library/react';
 import { MemoryRouter, Routes, Route } from 'react-router-dom';
 import { AppShell } from './AppShell';
-import { useEntryFlowsDone } from './appShell/entryQueue';
 
 import type { TodaySection as TodaySectionT } from '../sections/TodaySection';
 import type { MoreSection as MoreSectionT } from '../sections/MoreSection';
@@ -48,10 +47,9 @@ function Btns({ testid, map, state }: { testid: string; map: Record<string, () =
 vi.mock('../auth/authContext', () => ({ useAuth: () => ({ logout: mockLogout }) }));
 export const mockLogout = vi.fn();
 
-// state — конец очереди входов (EntryFlows): по нему секция открывает автопоказы.
 vi.mock('../sections/TodaySection', () => ({
   TodaySection: (p: ComponentProps<typeof TodaySectionT>) => (
-    <Btns testid="today-section" state={{ entryDone: useEntryFlowsDone() }} map={{
+    <Btns testid="today-section" map={{
       tracker: () => p.onOpenTracker(), search: () => p.onSearch?.(),
       schema: () => p.onOpenSchema({ startTest: true, tab: 'schemas', highlight: 'abandonment' }),
     }} />
@@ -234,6 +232,7 @@ vi.mock('../api', () => ({
     getProfile: vi.fn().mockResolvedValue({ role: 'CLIENT', name: null, mySchemaIds: [] }),
     getTherapyClients: vi.fn().mockResolvedValue([]),
     getTherapyRelation: vi.fn().mockResolvedValue(null),
+    getJourney: vi.fn().mockResolvedValue({ items: [{}] }), // записи есть: экран первого входа не всплывает
     getUserFlags: vi.fn().mockResolvedValue({}),
     setTherapistView: vi.fn().mockResolvedValue({ ok: true }),
     resignTherapist: vi.fn().mockResolvedValue(undefined),

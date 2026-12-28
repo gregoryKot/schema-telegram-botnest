@@ -1,8 +1,6 @@
-// Шапка окон первого входа (docs/archive/APP_2026-11.md, b06-entry): белый лист во всю ширину окна —
-// надпись, заголовок Literata и знак сущности в углу, на лавандовой плашке (лист рисует EntitySheet, здесь —
-// место в окне). Один каркас на «ты/вы», три шага согласий, приглашения, донат; вид — paper/entryLook.ts.
-//  • scene — сцена во всю ширину над надписью (коллаж приветствия): знак в углу её бы сжал;
-//  • sticker — наклейка на сцене (бета): текст, а не декор — сцена скрыта от чтения, наклейка нет;
+// Шапка окон входа (docs/archive/APP_2026-11.md, b06-entry): белый лист во всю ширину окна —
+// надпись, заголовок и знак сущности в углу, на лавандовой плашке (лист рисует EntitySheet, здесь —
+// место в окне). Один каркас на приглашения и донат; вид — paper/entryLook.ts.
 //  • без надписи заголовок на узком листе встаёт рядом со знаком (ef-bare): иначе слева пустая строка;
 //  • слово длиннее колонки у знака на телефоне (ef-long, hasLongWord) — знак строкой над заголовком, без
 //    переноса; короткое слово не висит в конце строки («Данные и / конфиденциальность») — glue.
@@ -22,35 +20,15 @@ export interface EntryHeadProps {
   sub?: ReactNode;
   /** Своя картинка в углу листа вместо знака сущности (знак продукта). */
   art?: ReactNode;
-  /** Сцена во всю ширину над надписью; лист под ней — без знака. */
-  scene?: { art: ReactNode; sticker?: ReactNode };
 }
 
-export function EntryHead({ look, label, title, sub, art, scene }: EntryHeadProps) {
+export function EntryHead({ look, label, title, sub, art }: EntryHeadProps) {
   const text = typeof title === 'string' ? title : null;
   const cls = `ef-head-sheet ef-art${label ? '' : ' ef-bare'}${text && hasLongWord(text) ? ' ef-long' : ''}`;
   return (
     <div className="ef-head">
-      {scene && (
-        <div className="ef-head-scene">
-          <div className="ef-head-scene-art" aria-hidden="true">{scene.art}</div>
-          {scene.sticker && <span className="ef-sticker">{scene.sticker}</span>}
-        </div>
-      )}
-      <EntitySheet surface="window" look={scene ? {} : look} label={label} title={text ? glue(text) : title} sub={sub} art={art} className={cls} />
+      <EntitySheet surface="window" look={look} label={label} title={text ? glue(text) : title} sub={sub} art={art} className={cls} />
     </div>
-  );
-}
-
-/** Шаги потока метками: пройденные и текущий — акцент, впереди — линия.
- *  Декор при надписи «Шаг 1 из 3» — номер читает она. */
-export function EntrySteps({ count, at }: { count: number; at: number }) {
-  return (
-    <span className="ef-steps" aria-hidden="true">
-      {Array.from({ length: count }, (_, i) => (
-        <i key={i} className={i < at ? 'is-done' : i === at ? 'is-on' : undefined} />
-      ))}
-    </span>
   );
 }
 

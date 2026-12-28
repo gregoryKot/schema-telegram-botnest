@@ -6,10 +6,8 @@ import { ONBOARDING_STEPS } from '../analytics/analytics.constants';
 const FULL: ProductMetrics = {
   onboarding: { cohort30: 118, completed30: 70 },
   onboardingSteps: [
-    { step: 'welcome', count: 100 },
-    { step: 'not_therapy', count: 88 },
-    { step: 'needs_what', count: 80 },
-    { step: 'diaries_why', count: 75 },
+    { step: 'first_screen', count: 100 },
+    { step: 'first_form', count: 88 },
     { step: 'done', count: 70 },
   ],
   adoption: {
@@ -77,17 +75,12 @@ const EMPTY: ProductMetrics = {
 describe('formatProductMetrics', () => {
   it('простыми словами, с процентами и человекочитаемыми подписями', () => {
     const t = formatProductMetrics(FULL);
-    expect(t).toContain('Дошли до конца: 70 из 118 (59%)');
-    // воронка обучения: подписи шагов простыми словами, в порядке показа
-    expect(t).toContain('поздоровались — 100');
-    expect(t).toContain('это не терапия — 88');
-    expect(t).toContain('что за пять потребностей — 80');
-    expect(t).toContain('зачем дневники схем и режимов — 75');
-    expect(t).toContain('дошли до конца — 70');
-    expect(t.indexOf('поздоровались')).toBeLessThan(
-      t.indexOf('что за пять потребностей'),
-    );
-    expect(t).not.toContain('needs_what');
+    expect(t).toContain('Дали согласие: 70 из 118 (59%)');
+    // воронка первого входа: подписи шагов простыми словами, в порядке показа
+    expect(t).toContain('увидели экран с путём — 100');
+    expect(t).toContain('выбрали «ты» или «вы» — 88');
+    expect(t).toContain('нажали «Начать» — 70');
+    expect(t).not.toContain('first_screen');
     expect(t).toContain('Дневники: 320');
     expect(t).toContain('Начали: 260 · дошли до конца: 210 (81%)');
     expect(t).toContain('Читали «как понимать результат»: 44 раз');
@@ -155,9 +148,9 @@ describe('formatProductMetrics', () => {
     expect(t).toContain('Пока тест никто не начинал');
     expect(t).not.toContain('NaN');
     expect(t).not.toContain('%'); // все знаменатели 0 → проценты не печатаются
-    expect(t).toContain('Дошли до конца: 0 из 0');
+    expect(t).toContain('Дали согласие: 0 из 0');
     expect(t).toContain('Пока никто не делился'); // пустой share_card
-    expect(t).toContain('Пока обучение никто не открывал');
+    expect(t).toContain('Пока первый экран никто не открывал');
     expect(t).toContain('Блоки с главного пока не прятали');
     expect(t).toContain('Пока никому не предлагали');
     expect(t).toContain('Свою историю пока никто не открывал');

@@ -7,7 +7,6 @@ import {
   countHomeTiles,
 } from './home-tiles.count';
 import { HOME_TILES } from '../analytics/home-events.constants';
-import { countFirstTour } from './first-tour.count';
 
 const prismaWith = (rows: Array<{ a: string; b: string | null; c: bigint }>) =>
   ({ $queryRaw: jest.fn().mockResolvedValue(rows) }) as never;
@@ -44,17 +43,5 @@ describe('счётчики главной через metaBreakdown', () => {
     );
     expect(res).toContainEqual({ from: 'diary', to: 'mode', count: 4 });
     expect(res).toContainEqual({ from: 'tracker', to: 'mode', count: 0 });
-  });
-
-  it('подсказка первого входа: показы, прохождения, пропуски по числовому шагу', async () => {
-    const res = await countFirstTour(
-      prismaWith([
-        { a: 'shown', b: null, c: 10n },
-        { a: 'done', b: null, c: 6n },
-        { a: 'skip', b: '2', c: 3n },
-      ]),
-      new Date(),
-    );
-    expect(res).toEqual({ shown: 10, done: 6, skipByStep: [0, 3, 0, 0] });
   });
 });

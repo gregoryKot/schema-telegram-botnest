@@ -2,11 +2,9 @@ import { lazy, Suspense, useState } from 'react';
 import type { Need } from '../types';
 import { CaseFlowHost } from '../components/caseFlow/CaseFlowHost';
 import { WhySheet } from '../components/WhySheet';
-import { FirstRunTour } from '../components/tour/FirstRunTour';
 import '../styles/client-today.css';
 import { HomeTiles } from './today/HomeTiles';
 import { useTodayData } from './today/useTodayData';
-import { useWhySheet } from './today/useWhySheet';
 import { trackHomeTile } from './today/trackHomeTile';
 import { TodayHead } from './today/TodayHead';
 import { trackerSummary, trackerTileMeta, caseTileMeta, diaryTileMeta, diaryEntriesToday } from './today/todayFeedModel';
@@ -41,14 +39,11 @@ export function TodaySection({ needs, ratings, onOpenSchema, onOpenTracker, refr
   const pathShown = !todo.card && (path.step !== null || path.pending);
 
   const tracker = trackerSummary(needs.map(n => n.id), ratings);
-  const why = useWhySheet({
-    ready: profile !== null && diariesLoaded && todo.loaded,
-    hasHistory: tracker.filled > 0 || lastAt !== null,
-  });
+  const [whyOpen, setWhyOpen] = useState(false);
 
   return (
     <div className="ds-page ds-page--fit ct-page">
-      <TodayHead firstName={profile?.name?.split(' ')[0] ?? ''} onWhy={why.open} onSearch={onSearch}
+      <TodayHead firstName={profile?.name?.split(' ')[0] ?? ''} onWhy={() => { trackHomeTile('why'); setWhyOpen(true); }} onSearch={onSearch}
         mapNew={hasNewOnMap(modeEntries, mapSeen)}
         onMap={() => { trackHomeTile('selfmap'); seeMap(); setCaseOpen('map'); }} />
 
@@ -69,8 +64,7 @@ export function TodaySection({ needs, ratings, onOpenSchema, onOpenTracker, refr
       {todo.layers}
       {journeyOpen && <Suspense fallback={null}><JourneySheet onClose={() => { setJourneyOpen(false); void path.reload(); }} onOpenTracker={() => onOpenTracker()} /></Suspense>}
       {quickOpen && <QuickEntrySheet onClose={() => setQuickOpen(false)} onSaved={() => { reloadDiaries(); void path.reload(); }} />}
-      {why.mode && <FirstRunTour auto={why.mode === 'auto'} onClose={why.close} />}
-      {why.sheet && <WhySheet onClose={why.closeSheet} />}
+      {whyOpen && <WhySheet onClose={() => setWhyOpen(false)} />}
       {caseOpen && (
         <CaseFlowHost
           start={caseOpen}
