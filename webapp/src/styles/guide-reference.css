@@ -58,7 +58,7 @@
   padding: 4px 0;
 }
 .gst-style-sign { grid-area: sign; padding-top: 2px; }
-.gst-style-name { grid-area: name; font-size: 0.75rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; }
+.gst-style-name { grid-area: name; font-size: 0.75rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--text); }
 .gst-style-gist { grid-area: gist; font-size: 0.875rem; line-height: 1.4; color: var(--text); }
 .gst-about { max-width: 65ch; border-bottom: 1px solid var(--paper-sunk); }
 .gst-about-btn {
@@ -101,8 +101,9 @@
   border: none; border-left: 3px solid var(--gst-c); border-radius: 0 8px 8px 0; background: none;
   font: inherit; font-size: 0.875rem; line-height: 1.45; color: var(--text); text-align: left; cursor: pointer;
 }
-@media (hover: hover) and (pointer: fine) { .gst-cell:hover { background: color-mix(in srgb, var(--gst-c) 6%, transparent); } }
-.gst-cell.is-open { background: color-mix(in srgb, var(--gst-c) 14%, transparent); }
+/* Наведение и раскрытая клетка — свой лист светлее: тон копинга поверх чужого листа давал серое пятно. */
+@media (hover: hover) and (pointer: fine) { .gst-cell:hover { background: var(--sheet-hover); } }
+.gst-cell.is-open { background: var(--sheet-hover); }
 .gst-head { font-weight: 600; }
 .gst-full { color: var(--text); }
 
