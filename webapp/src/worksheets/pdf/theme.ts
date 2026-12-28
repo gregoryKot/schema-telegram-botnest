@@ -1,7 +1,5 @@
 // Размеры (мм, шрифты — пт) и краски печатного листа. Краски — числами: CSS-переменная в PDF
 // не приходит; это светлые токены index.css, совпадение сторожит theme.test.ts.
-import type { NeedId } from '../../../../shared/src/needs/types';
-
 export type Rgb = readonly [number, number, number];
 
 export const INK: Rgb = [23, 22, 28]; // --text
@@ -14,15 +12,6 @@ export const LINE: Rgb = [195, 190, 214]; // --line-hover
 export const ACCENT: Rgb = [91, 61, 245]; // --accent
 export const CORAL: Rgb = [255, 122, 89]; // --art-coral
 export const WHITE: Rgb = [255, 255, 255]; // --bg
-
-/** Пять потребностей на колесе — --need-1…5. */
-export const NEED_INK: Record<NeedId, Rgb> = {
-  attachment: [220, 81, 46],
-  autonomy: [168, 111, 0],
-  expression: [42, 111, 219],
-  play: [180, 61, 180],
-  limits: [15, 138, 109],
-};
 
 export const M = 17;
 export const FOOT = 13;

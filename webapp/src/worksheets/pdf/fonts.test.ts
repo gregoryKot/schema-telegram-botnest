@@ -52,7 +52,7 @@ describe('шрифты печатного листа', () => {
     const allowed = Array.from({ length: 0xffff }, (_, c) => c).filter((c) => c > 0x20 && cleanText(`a${String.fromCharCode(c)}a`).includes(String.fromCharCode(c), 1) && c !== 0x61);
     expect(allowed.length).toBeGreaterThan(250);
     for (const [family, style] of [[FONT.serif, 'normal'], [FONT.text, 'normal'], [FONT.text, 'medium'], [FONT.text, 'bold']]) {
-      const { metadata } = doc.getFont(family, style) as unknown as { metadata: { characterToGlyph(code: number): number } };
+      const { metadata } = doc.setFont(family, style).getFont() as unknown as { metadata: { characterToGlyph(code: number): number } };
       expect([family, style, allowed.filter((c) => !metadata.characterToGlyph(c)).map((c) => c.toString(16))]).toEqual([family, style, []]);
     }
   });

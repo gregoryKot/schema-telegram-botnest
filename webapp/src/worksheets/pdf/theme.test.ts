@@ -1,7 +1,7 @@
 // Краски PDF-листа — числами, поэтому сверяются со светлыми токенами сайта (правило №4).
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { NEED_ORDER } from '../../../../shared/src/needs/types';
+import { buildSheet } from '../sheets/buildSheet';
 import * as theme from './theme';
 
 const css = readFileSync('src/index.css', 'utf8');
@@ -21,7 +21,8 @@ describe('краски печатного листа', () => {
   });
 
   it('потребности на колесе — те же цвета, что на экране', () => {
-    expect(NEED_ORDER.map((id) => theme.NEED_INK[id])).toEqual([1, 2, 3, 4, 5].map((n) => token(`--need-${n}`)));
+    const wheel = buildSheet({ id: 'wheel' }, (ty) => ty).blocks.find((b) => b.kind === 'wheel');
+    expect(wheel?.kind === 'wheel' && wheel.sectors.map((s) => s.color)).toEqual([1, 2, 3, 4, 5].map((n) => token(`--need-${n}`)));
   });
 
   it('шрифты листа — шрифты сайта', () => {
