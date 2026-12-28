@@ -17,7 +17,9 @@ vi.mock('../../api', () => ({
   api: {
     trackEvent: (...args: unknown[]) => trackEvent(...args),
     getModeDiary: () => getModeDiary(),
+    getJourney: () => Promise.resolve({ counts: { trackerDays: 3, cases: 0 }, items: [] }),
   },
+  reportClientError: vi.fn(),
 }));
 vi.mock('../practice/QuickPracticeSheet', () => ({
   QuickPracticeSheet: (p: { id: string; onClose: () => void }) => (
@@ -97,33 +99,36 @@ describe('CaseFlowScreen — четыре шага и итог', () => {
     );
   });
 
-  it('путь целиком: запись с fromCase, карточка режима, «Записано» и выход на карту', async () => {
+  it('путь целиком: часть простыми словами, «Показать на карте» сохраняет и открывает карту', async () => {
     const p = renderFlow();
     expect(trackEvent).toHaveBeenCalledWith('case_started', {});
     driveToResult();
 
-    // итог: предложенный по порыву режим, описание, что собрали, дыхание
-    expect(screen.getByText('Похоже на режим')).toBeTruthy();
-    expect(
-      screen.getByRole('heading', { name: 'Избегающий Защитник' }),
-    ).toBeTruthy();
-    expect(screen.getByText(/Что ему нужно:/)).toBeTruthy();
-    // строка через glue: короткий предлог не висит в конце строки («с тем» — неразрывный пробел)
-    expect(screen.getByText(/Что ему нужно:/).textContent).toContain('с\u00a0тем');
-    expect(screen.getByText(SCENE)).toBeTruthy();
+    // итог: простые слова по предложенному по порыву режиму, имя режима второй строкой
+    expect(screen.getByText('Похоже, включилась')).toBeTruthy();
+    expect(screen.getByRole('heading', { level: 1 }).textContent?.replace(/\u00a0/g, ' ')).toBe(
+      'часть, которая уводит подальше от того, что может ранить',
+    );
+    expect(screen.getByText('в схема-терапии: Избегающий Защитник')).toBeTruthy();
+    expect(document.querySelector('.cq-res-about')?.textContent).toBe('Такие части называют режимами. Это часть, а не ты целиком.');
+    expect(document.querySelector('.cq-res-scene')?.textContent).toBe(SCENE);
+    expect(await screen.findByText('Мой путь · 2 из 5')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Мне нужен человек' })).toBeTruthy();
+    // под «Подробнее»: описание, что нужно части (через glue) и остальные ответы
+    expect(screen.getByText(/Что здесь нужно:/).textContent).toContain('с\u00a0тем');
     expect(screen.getByText('Страшно, тревожно')).toBeTruthy();
     expect(screen.getByText('свернуть разговор')).toBeTruthy();
-    // лента разбора — в сцене-герое итога; у «Момент» второй ленты нет (ревью g2 r3)
-    expect(document.querySelector('.cq-summary--nosign')).not.toBeNull();
-    expect(document.querySelector('.cq-summary .cq-row-sign')).toBeNull();
-    click(/^Минута дыхания 4.4.6$/); // дефисы неразрывные (CaseResultHelp)
-    expect(screen.getByText('practice-breathing')).toBeTruthy();
+    click('Сейчас тяжело — подышать');
+    expect(trackEvent).toHaveBeenCalledWith('done_next_step', { from: 'case_result', to: 'practice' });
     click('practice-breathing');
     expect(screen.queryByText('practice-breathing')).toBeNull();
 
-    click('Сохранить');
-    await screen.findByText('Записано');
-    expect(screen.getByText(/Разбор — самопомощь, не замена терапии\. Если режим возвращается снова и снова/)).toBeTruthy();
+    // до тапа сказано, что он сделает
+    expect(document.querySelector('.pt-end > .cq-res-note')?.textContent?.replace(/\u00a0/g, ' ')).toBe(
+      'Разбор сохранится, и эта часть появится на карте.',
+    );
+    click('Показать на карте');
+    await vi.waitFor(() => expect(p.onOpenMap).toHaveBeenCalledTimes(1));
     expect(p.onSave).toHaveBeenCalledWith(
       expect.objectContaining({
         modeId: 'avoidant_protector',
@@ -143,54 +148,46 @@ describe('CaseFlowScreen — четыре шага и итог', () => {
     expect(trackEvent).toHaveBeenCalledWith('case_finished', {
       modeId: 'avoidant_protector',
     });
-    expect(
-      screen.getByText(
-        byPlainText('Теперь это есть в записях и на карте себя. Встретится второй раз — станет видно, что повторяется.'),
-      ),
-    ).toBeTruthy();
-    // Трудный случай — сцена сущности (лента с петлёй и росток), не полоски ровного дня.
-    expect(document.querySelector('.pa-done-scene svg.scn')).not.toBeNull();
-    expect(document.querySelector('.pa-done-scene .cq-steady-done')).toBeNull();
-
-    click('Посмотреть на карте себя');
-    expect(p.onOpenMap).toHaveBeenCalledTimes(1);
     expect(trackEvent).toHaveBeenCalledWith('case_map_opened', { repeat: false });
   });
 
-  it('режим уже встречался за две недели — «Записано» говорит, какой это раз', async () => {
+  it('режим уже встречался за две недели — это уходит и в событие, и в «Записано»', async () => {
     const today = new Date();
     getModeDiary.mockResolvedValue([
       { id: 1, modeId: 'avoidant_protector', createdAt: today.toISOString(), situation: '—' },
       { id: 2, modeId: 'angry_child', createdAt: today.toISOString(), situation: '—' },
     ]);
-    renderFlow();
-    driveToResult();
-    // Записи режимов уже есть — объяснения «что такое режим» нет.
-    expect(screen.queryByText(/Режим — состояние/)).toBeNull();
-    click('Сохранить');
-    await screen.findByText('Записано');
-    expect(screen.getByText(byPlainText('Избегающий Защитник — уже 2-й раз за две недели. На карте видно, что ещё повторяется рядом.'))).toBeTruthy();
-    click('Посмотреть на карте себя');
-    expect(trackEvent).toHaveBeenCalledWith('case_map_opened', { repeat: true });
-  });
-
-  it('первая встреча с режимами: на итоге строка, что такое режим', async () => {
-    renderFlow();
-    driveToResult();
-    expect(await screen.findByText(/^Режим — состояние, в которое переключаешься в трудный момент/)).toBeTruthy();
-  });
-
-  it('«Не похоже — выбрать другой режим»: выбранный режим возвращается на итог и уходит в запись', async () => {
     const p = renderFlow();
     driveToResult();
-    click('Не похоже — выбрать другой режим');
+    await screen.findByText('Мой путь · 2 из 5');
+    click('Показать на карте');
+    await vi.waitFor(() => expect(p.onOpenMap).toHaveBeenCalled());
+    expect(trackEvent).toHaveBeenCalledWith('case_map_opened', { repeat: true });
+    expect(screen.getByText(byPlainText('Избегающий Защитник — уже 2-й раз за две недели. На карте видно, что ещё повторяется рядом.'))).toBeTruthy();
+  });
+
+  it('Карающему Критику не отвечают: готовая фраза себе и «Мне нужен человек»', () => {
+    renderFlow();
+    driveToResult();
+    click('Не похоже — выбрать другое');
+    click('Знаю режим – выбрать из списка');
+    click('Карающий Критик');
+    expect(screen.getByRole('heading', { level: 1 }).textContent).toContain('ругает');
+    expect(screen.getByText('Скажи это себе, а не ему')).toBeTruthy();
+    expect(screen.getByText(/Сейчас тяжело\. Ошибка не делает меня/)).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Мне нужен человек' })).toBeTruthy();
+    expect(screen.queryByText(/Ответить/)).toBeNull();
+  });
+
+  it('«Не похоже — выбрать другое»: выбранный режим возвращается на итог и уходит в запись', async () => {
+    const p = renderFlow();
+    driveToResult();
+    click('Не похоже — выбрать другое');
     click('Страшно, тревожно');
     click('Одиноко, страшно, грустно');
-    expect(
-      screen.getByRole('heading', { name: 'Уязвимый Ребёнок' }),
-    ).toBeTruthy();
-    click('Сохранить');
-    await screen.findByText('Записано');
+    expect(screen.getByText('в схема-терапии: Уязвимый Ребёнок')).toBeTruthy();
+    click('Показать на карте');
+    await vi.waitFor(() => expect(p.onOpenMap).toHaveBeenCalled());
     expect(p.onSave).toHaveBeenCalledWith(
       expect.objectContaining({ modeId: 'vulnerable_child' }),
     );
@@ -205,14 +202,14 @@ describe('CaseFlowScreen — четыре шага и итог', () => {
       .fn()
       .mockRejectedValueOnce(new Error('net'))
       .mockResolvedValue(undefined);
-    renderFlow({ onSave });
+    const p = renderFlow({ onSave });
     driveToResult();
-    click('Сохранить');
+    click('Показать на карте');
     await screen.findByText(/Не удалось сохранить/);
-    expect(screen.getByText('Похоже на режим')).toBeTruthy();
-    expect(screen.queryByText('Записано')).toBeNull();
-    click('Сохранить');
-    await screen.findByText('Записано');
+    expect(screen.getByText('Похоже, включилась')).toBeTruthy();
+    expect(p.onOpenMap).not.toHaveBeenCalled();
+    click('Показать на карте');
+    await vi.waitFor(() => expect(p.onOpenMap).toHaveBeenCalledTimes(1));
     expect(onSave).toHaveBeenCalledTimes(2);
   });
 
@@ -232,8 +229,8 @@ describe('CaseFlowScreen — четыре шага и итог', () => {
     click('Дальше');
     click('Не пойму — дальше');
     expect(screen.getByText(/сжало горло/)).toBeTruthy();
-    click('Сохранить');
-    await screen.findByText('Записано');
+    click('Показать на карте');
+    await vi.waitFor(() => expect(p.onOpenMap).toHaveBeenCalled());
     expect(p.onSave).toHaveBeenCalledWith(
       expect.objectContaining({
         bodyFeelings: 'сжало горло',
@@ -343,8 +340,9 @@ describe('CaseFlowScreen — «Чего не хватило?» и мост в т
     driveToNeed();
     click('Спонтанность');
     click('Дальше');
-    click('Сохранить');
-    await screen.findByText('Записано');
+    expect(screen.getByText('Спонтанности')).toBeTruthy();
+    click('Показать на карте');
+    await vi.waitFor(() => expect(p.onOpenMap).toHaveBeenCalled());
     expect(p.onSave).toHaveBeenCalledWith(
       expect.objectContaining({ actualNeed: 'Спонтанность' }),
     );
@@ -354,21 +352,23 @@ describe('CaseFlowScreen — «Чего не хватило?» и мост в т
     const p = renderFlow({ onOpenTracker: vi.fn() });
     driveToNeed();
     click('Не пойму — дальше');
-    click('Сохранить');
-    await screen.findByText('Записано');
-    expect(vi.mocked(p.onSave).mock.calls[0][0].actualNeed).toBeUndefined();
+    expect(screen.queryByText('Чего не хватило')).toBeNull();
     expect(screen.queryByText(/в трекере:/)).toBeNull();
+    click('Показать на карте');
+    await vi.waitFor(() => expect(p.onOpenMap).toHaveBeenCalled());
+    expect(vi.mocked(p.onSave).mock.calls[0][0].actualNeed).toBeUndefined();
   });
 
-  it('«Записано»: мост «в трекере» зовёт onOpenTracker с id потребности и шлёт событие', async () => {
+  it('мост «в трекере» на итоге сохраняет разбор, зовёт onOpenTracker и шлёт событие', async () => {
     const p = renderFlow({ onOpenTracker: vi.fn() });
     driveToNeed();
     click('Привязанность');
     click('Дальше');
-    click('Сохранить');
-    await screen.findByText('Записано');
+    expect(screen.getByText('Разбор при этом сохранится.')).toBeTruthy();
     click('Отметь в трекере: Привязанность');
-    expect(p.onOpenTracker).toHaveBeenCalledWith('attachment');
+    await vi.waitFor(() => expect(p.onOpenTracker).toHaveBeenCalledWith('attachment'));
+    expect(p.onSave).toHaveBeenCalledTimes(1);
+    expect(p.onOpenMap).not.toHaveBeenCalled();
     expect(trackEvent).toHaveBeenCalledWith('case_need_tracker', { needId: 'attachment' });
   });
 });
@@ -448,8 +448,24 @@ describe('CaseFlowScreen — кризис и «Тяжело прямо сейч�
 
   // docs/open/frontend-ux.md: флаг crisis получали все шаги, кроме итога —
   // после сохранения кризисной сцены карточки на «Записано» не было вовсе.
-  it('кризисная сцена: карточка с обеими линиями остаётся на экране «Записано»', async () => {
-    renderFlow();
+  it('мост в трекер с кризисным текстом: сохраняет и остаётся на «Записано» с карточкой', async () => {
+    const p = renderFlow({ onOpenTracker: vi.fn() });
+    typeScene('хочу умереть');
+    click('Дальше');
+    click('Страшно, тревожно');
+    click('Дальше');
+    click('Свернуть разговор');
+    click('Дальше');
+    click('Привязанность');
+    click('Дальше');
+    click('Отметь в трекере: Привязанность');
+    await screen.findByText('Записано');
+    expect(p.onOpenTracker).not.toHaveBeenCalled();
+    expect(screen.getByText(CRISIS_HOTLINES[0].display)).toBeTruthy();
+  });
+
+  it('кризисная сцена: карточка на итоге и на «Записано», на карту сами не уводим', async () => {
+    const p = renderFlow();
     typeScene('хочу умереть');
     click('Дальше');
     click('Страшно, тревожно');
@@ -457,24 +473,31 @@ describe('CaseFlowScreen — кризис и «Тяжело прямо сейч�
     click('Свернуть разговор');
     click('Дальше');
     click('Не пойму — дальше');
-    click('Сохранить');
+    expect(screen.getByText(CRISIS_HOTLINES[0].display)).toBeTruthy();
+    expect(screen.queryByText(HARD_NOW)).toBeNull();
+    click('Показать на карте');
     await screen.findByText('Записано');
+    expect(p.onOpenMap).not.toHaveBeenCalled();
     expect(screen.getByText(CRISIS_HOTLINES[0].display)).toBeTruthy();
     expect(screen.getByText(CRISIS_HOTLINES[1].display)).toBeTruthy();
     expect(screen.getByText(HARD_NOW)).toBeTruthy();
+    click('Посмотреть на карте себя');
+    expect(p.onOpenMap).toHaveBeenCalledTimes(1);
   });
 
   it('без кризисного текста на экране «Записано» карточки нет, «Тяжело прямо сейчас» открывает её', async () => {
     renderFlow();
-    driveToResult();
-    click('Сохранить');
+    typeScene('Тихий вечер');
+    click('Дальше');
+    click('Спокойно, хорошо');
+    click('Записать так');
     await screen.findByText('Записано');
     expect(screen.queryByText(CRISIS_HOTLINE_DISPLAY)).toBeNull();
     click(HARD_NOW);
     expect(screen.getByText(CRISIS_HOTLINE_DISPLAY)).toBeTruthy();
   });
 
-  it('строка «Тяжело прямо сейчас» есть на всех шагах, тап открывает поддержку на месте и не закрывает поток', () => {
+  it('строка «Тяжело прямо сейчас» есть на всех шагах вопросов, тап открывает поддержку на месте и не закрывает поток', () => {
     const p = renderFlow();
     const steps = [
       () => {},
@@ -490,7 +513,6 @@ describe('CaseFlowScreen — кризис и «Тяжело прямо сейч�
         click('Свернуть разговор');
         click('Дальше');
       },
-      () => click('Не пойму — дальше'),
     ];
     for (const next of steps) {
       next();
@@ -501,7 +523,10 @@ describe('CaseFlowScreen — кризис и «Тяжело прямо сейч�
     expect(p.onClose).not.toHaveBeenCalled();
     click('Вернуться к разбору');
     expect(screen.queryByText(CRISIS_HOTLINE_DISPLAY)).toBeNull();
-    expect(screen.getByText('Похоже на режим')).toBeTruthy();
+    // на итоге вместо строки — «Мне нужен человек»
+    click('Не пойму — дальше');
+    expect(screen.queryByText(HARD_NOW)).toBeNull();
+    expect(screen.getByRole('button', { name: 'Мне нужен человек' })).toBeTruthy();
   });
 });
 

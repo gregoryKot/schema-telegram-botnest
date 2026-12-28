@@ -11,8 +11,8 @@
 //               boolean } — detailed=true, если запись ушла через «Заполнить
 //               подробно» (старый мастер). Строка в /stats — «Дневник одной
 //               страницей: …».
-//   done_next_step — тап по предложенному «Что дальше» после трекера или быстрой
-//               записи дневника, meta { from: NEXT_STEP_FROM, to: NEXT_STEP_TO }.
+//   done_next_step — тап по предложенному «Что дальше» после трекера, дневника или
+//               разбора, meta { from: NEXT_STEP_FROM, to: NEXT_STEP_TO }.
 //               Строка в /stats — «Что дальше: …».
 //   first_tour — подсказка первого входа; реестр и meta — first-tour.constants.ts.
 //   therapy_nudge — «Мост к терапевту»; реестр, meta и блок в /stats —
@@ -49,5 +49,16 @@ export const HOME_TILES = [
   'path', // карточка «Мой путь · шаг N из 5»
 ] as const;
 
-export const NEXT_STEP_FROM = ['tracker', 'diary'] as const;
-export const NEXT_STEP_TO = ['case', 'practice', 'mode', 'schema'] as const;
+export const NEXT_STEP_FROM = [
+  'tracker',
+  'diary',
+  'case_result', // итог «Что случилось»
+  'mode_diary', // «Запись сохранена» подробного дневника режимов
+] as const;
+export const NEXT_STEP_TO = [
+  'case',
+  'practice',
+  'mode',
+  'schema',
+  'map',
+] as const;

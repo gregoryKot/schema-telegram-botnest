@@ -56,12 +56,15 @@ export function formatDiaryQuickSaves(c: DiaryQuickCounts): string | null {
 const NEXT_FROM_LABELS: Record<string, string> = {
   tracker: 'после трекера',
   diary: 'после дневника',
+  case_result: 'на итоге разбора',
+  mode_diary: 'после дневника режимов',
 };
 const NEXT_TO_LABELS: Record<string, string> = {
   case: 'разобрать случай',
   practice: 'практика',
   mode: 'к режиму',
   schema: 'к схеме',
+  map: 'на карту',
 };
 
 /** Строка «Что дальше: после трекера — …; после дневника — …» или null, пока никто не переходил. */

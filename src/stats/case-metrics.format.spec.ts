@@ -40,10 +40,10 @@ const filled = (over: Partial<CaseMetrics> = {}): CaseMetrics => ({
 });
 
 describe('formatCaseMetrics', () => {
-  it('показывает, сколько после записи открыли карту и сколько — при повторе', () => {
+  it('показывает переходы на карту и долю уже знакомых режимов среди них', () => {
     const out = formatCaseMetrics(filled());
     expect(out).toContain(
-      'После записи открыли карту себя 16 из 31 (52%) · из них когда режим повторился 6',
+      'С разбора перешли на карту 16 · из них режим уже встречался за две недели 6 (38%)',
     );
   });
 
@@ -53,12 +53,12 @@ describe('formatCaseMetrics', () => {
     );
   });
 
-  it('без дошедших до конца не показывает процент перехода на карту', () => {
+  it('без переходов на карту не показывает процент', () => {
     const out = formatCaseMetrics(
-      filled({ finished: 0, mapOpenedRepeat: 0, mapOpenedFirst: 0 }),
+      filled({ mapOpenedRepeat: 0, mapOpenedFirst: 0 }),
     );
     expect(out).toContain(
-      'После записи открыли карту себя 0 из 0 · из них когда режим повторился 0',
+      'С разбора перешли на карту 0 · из них режим уже встречался за две недели 0\n',
     );
   });
 

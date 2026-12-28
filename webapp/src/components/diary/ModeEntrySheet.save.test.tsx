@@ -6,7 +6,7 @@
 // возврат из подсказки «разобрать связанный режим».
 import { describe, it, expect, vi, beforeEach, afterEach, type Mock } from 'vitest';
 import { render, screen, fireEvent, cleanup, act } from '@testing-library/react';
-import { MemoryRouter } from 'react-router-dom';
+import { MemoryRouter, useLocation } from 'react-router-dom';
 import { ModeEntrySheet } from './ModeEntrySheet';
 
 vi.mock('../../api', () => ({
@@ -14,6 +14,10 @@ vi.mock('../../api', () => ({
 }));
 import { api } from '../../api';
 const mockApi = api as unknown as Record<string, ReturnType<typeof vi.fn>>;
+
+function LocationProbe() {
+  return <span data-testid="path">{useLocation().pathname}</span>;
+}
 
 function renderSheetOnFormStep(onSave: Mock, onClose = vi.fn()) {
   const utils = render(
@@ -67,6 +71,29 @@ describe('ModeEntrySheet — успешное сохранение', () => {
       fireEvent.click(screen.getByText('Сохранить'));
     });
     expect(screen.getByText('сохранена')).toBeTruthy();
+  });
+
+  it('«Показать на карте» после записи: событие и переход в «Ещё», где открывается карта', async () => {
+    const onClose = vi.fn();
+    const onSave = vi.fn().mockResolvedValue(undefined);
+    render(
+      <MemoryRouter initialEntries={['/diary']}>
+        <ModeEntrySheet onClose={onClose} onSave={onSave} />
+        <LocationProbe />
+      </MemoryRouter>,
+    );
+    fireEvent.click(screen.getByText('Знаю режим – выбрать из списка'));
+    fireEvent.click(screen.getByText('Уязвимый Ребёнок'));
+    fillSituation('Позвонил папа');
+    await act(async () => {
+      fireEvent.click(screen.getByText('Сохранить'));
+    });
+    await act(async () => {
+      fireEvent.click(screen.getByText('Показать на карте'));
+    });
+    expect(mockApi.trackEvent).toHaveBeenCalledWith('done_next_step', { from: 'mode_diary', to: 'map' });
+    await vi.waitFor(() => expect(screen.getByTestId('path').textContent).toBe('/more'));
+    expect(onClose).toHaveBeenCalled();
   });
 
   it('отправляет событие аналитики сохранения записи', async () => {

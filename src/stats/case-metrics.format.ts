@@ -34,10 +34,10 @@ export interface CaseMetrics {
   /** Разных людей начали разбор и сколько из них вернулись за вторым. */
   people: number;
   peopleReturned: number;
-  /** С «Записано» открыли карту: экран сказал о повторе режима / не сказал. */
+  /** Переходы с разбора на карту: режим уже встречался за две недели / впервые. */
   mapOpenedRepeat: number;
   mapOpenedFirst: number;
-  /** С «Записано» открыли трекер на потребности разбора. */
+  /** Из разбора открыли трекер на выбранной потребности. */
   needTracker: number;
 }
 
@@ -72,11 +72,12 @@ export function formatCaseMetrics(m: CaseMetrics): string {
     `Разных людей ${m.people} · вернулись за вторым разбором ${m.peopleReturned}${share(m.peopleReturned, m.people)}`,
   );
   const opened = m.mapOpenedRepeat + m.mapOpenedFirst;
+  // Доли от дошедших нет: «Показать на карте» и есть сохранение, вышло бы почти 100%.
   lines.push(
-    `После записи открыли карту себя ${opened} из ${m.finished}${share(opened, m.finished)} · из них когда режим повторился ${m.mapOpenedRepeat}`,
+    `С разбора перешли на карту ${opened} · из них режим уже встречался за две недели ${m.mapOpenedRepeat}${share(m.mapOpenedRepeat, opened)}`,
   );
   lines.push(
-    `После записи открыли трекер на выбранной потребности ${m.needTracker}`,
+    `Из разбора открыли трекер на выбранной потребности ${m.needTracker}`,
   );
   return lines.join('\n');
 }

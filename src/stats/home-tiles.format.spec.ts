@@ -95,6 +95,17 @@ describe('formatDoneNextSteps — «Что дальше»', () => {
     expect(line).not.toMatch(/tracker|diary|NaN|undefined/);
   });
 
+  it('итог разбора и дневник режимов — своими группами', () => {
+    expect(
+      formatDoneNextSteps([
+        { from: 'case_result', to: 'practice', count: 2 },
+        { from: 'mode_diary', to: 'map', count: 1 },
+      ]),
+    ).toBe(
+      'Что дальше: на итоге разбора — практика 2; после дневника режимов — на карту 1',
+    );
+  });
+
   it('одна группа без второй', () => {
     expect(formatDoneNextSteps([{ from: 'diary', to: 'mode', count: 4 }])).toBe(
       'Что дальше: после дневника — к режиму 4',

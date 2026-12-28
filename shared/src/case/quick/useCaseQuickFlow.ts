@@ -187,13 +187,13 @@ export function useCaseQuickFlow(
     goStep(prev[step]);
   };
 
-  /** Общий хвост обоих сохранений: запись → (карточка) → «Записано». */
+  /** Общий хвост обоих сохранений: запись → (карточка) → «Записано»; false — не записалось. */
   const persist = async (
     modeId: string,
     write: () => Promise<void>,
     afterWrite?: () => Promise<void>,
-  ) => {
-    if (saving) return;
+  ): Promise<boolean> => {
+    if (saving) return false;
     setSaving(true);
     setSaveFailed(false);
     try {
@@ -202,7 +202,7 @@ export function useCaseQuickFlow(
       haptic.error();
       setSaveFailed(true);
       setSaving(false);
-      return;
+      return false;
     }
     savedRef.current = true;
     clearQuickDraft();
@@ -212,6 +212,7 @@ export function useCaseQuickFlow(
     setSavedModeId(modeId);
     setSaving(false);
     setStep('done');
+    return true;
   };
 
   const save = () => {
