@@ -159,7 +159,7 @@ describe('очередь: канал «уведомление в приложе�
         5n,
         expect.objectContaining({
           body: expect.stringContaining('«Спонтанность» — 2 дня'),
-          url: '/today?startapp=selfmap',
+          url: '/today?startapp=week',
         }),
       );
     });

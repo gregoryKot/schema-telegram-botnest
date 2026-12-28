@@ -15,6 +15,8 @@ const GratitudeEntrySheet = lazy(() => import('../diary/GratitudeEntrySheet').th
 
 interface Props {
   active: OverlayQuickActionId | null;
+  /** Для разбора, позванного трекером. */
+  caseNeedId?: string;
   onClose: () => void;
   onOpenTracker: (needId?: string) => void;
   onOpenSchema: React.ComponentProps<typeof CaseFlowHost>['onOpenSchema'];
@@ -34,12 +36,12 @@ function QuickSchemaEntry({ onClose }: { onClose: () => void }) {
   );
 }
 
-export function QuickActionOverlays({ active, ...rest }: Props) {
+export function QuickActionOverlays({ active, caseNeedId, ...rest }: Props) {
   if (active === null) return null;
   const { onClose } = rest;
   switch (active) {
     case 'case':
-      return <CaseFlowHost start="flow" {...rest} />;
+      return <CaseFlowHost start="flow" initialNeedId={caseNeedId} {...rest} />;
     case 'diary_schema':
       return <Suspense fallback={null}><QuickSchemaEntry onClose={onClose} /></Suspense>;
     case 'diary_mode':

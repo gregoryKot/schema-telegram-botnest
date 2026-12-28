@@ -50,3 +50,22 @@ describe('useOverlays.runQuickAction', () => {
     expect(result.current.schemaAutoStartTest).toBe(false);
   });
 });
+
+describe('useOverlays — вход из трекера и уведомлений', () => {
+  it('openCase несёт потребность; «+» после этого открывает разбор без неё', () => {
+    const { result } = renderHook(() => useOverlays());
+    act(() => result.current.openCase('play'));
+    expect([result.current.quickAction, result.current.caseNeedId]).toEqual(['case', 'play']);
+    act(() => result.current.runQuickAction('case'));
+    expect(result.current.caseNeedId).toBeUndefined();
+  });
+
+  it('openWeek — история на «Неделе»; закрытие возвращает «День»', () => {
+    const { result } = renderHook(() => useOverlays());
+    act(() => { result.current.openWeek(); result.current.setHistoryDate('2026-01-01'); });
+    expect([result.current.showTracker, result.current.trackerTab, result.current.historyView]).toEqual([true, 'history', 'week']);
+    act(() => result.current.closeHistory());
+    expect([result.current.showTracker, result.current.trackerTab, result.current.historyView]).toEqual([false, 'today', 'day']);
+    expect(result.current.historyDate).toBeUndefined();
+  });
+});

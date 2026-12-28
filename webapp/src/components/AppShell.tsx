@@ -243,7 +243,7 @@ export function AppShell() {
               initialNeedId={ov.trackerNeedId} taskRun={ov.trackerRun}
               onOpenNote={() => ov.setShowTodayNote(true)}
               onOpenHistory={() => { ov.setShowTrackerOverlay(false); ov.setTrackerNeedId(null); ov.setTrackerTab('history'); ov.setShowTracker(true); }}
-              onOpenCase={() => { ov.setShowTrackerOverlay(false); ov.setTrackerNeedId(null); ov.setQuickAction('case'); }}
+              onOpenCase={(needId) => { ov.setShowTrackerOverlay(false); ov.setTrackerNeedId(null); ov.openCase(needId); }}
               yesterdayRatings={yesterdayRatings}
             />
           </Suspense>
@@ -262,7 +262,7 @@ export function AppShell() {
               pendingPlans={pendingPlans}
               todayDate={todayDate}
               historyDays={historyDays} initialDate={ov.historyDate}
-              onClose={() => { ov.setShowTracker(false); ov.setTrackerTab('today'); ov.setHistoryDate(undefined); }}
+              onClose={ov.closeHistory} initialView={ov.historyView}
               onOpenTracker={() => { ov.setTrackerTab('today'); ov.setTrackerNeedId(null); ov.setShowTrackerOverlay(true); }}
               onOpenSchemas={() => ov.setShowSchemaInfo(true)}
               onOpenChildhoodWheel={() => ov.setShowChildhoodWheel(true)}

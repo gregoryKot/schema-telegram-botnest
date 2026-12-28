@@ -1,5 +1,5 @@
 // Нажатия на главной «Сегодня» (правило №8): плитки, карточка задания терапевта ('task', 'tasks_all'),
-// «Зачем это?» и знак «Карты себя»; событие home_tile,
+// «Зачем это?», «Мне плохо» ('sos') и знак «Карты себя»; событие home_tile,
 // meta { tile }. 'calm' и 'feed_all' с 2026-11-05 не шлются (ссылок на главной нет),
 // оставлены ради старых записей и /stats. Парный allow-list — HOME_TILES (src/analytics).
 export const HOME_TILE_EVENT = 'home_tile';
@@ -14,7 +14,8 @@ export type HomeTile =
   | 'selfmap'
   | 'task'
   | 'tasks_all'
-  | 'path';
+  | 'path'
+  | 'sos';
 
 // «Пропустить» на вопросе трекера (простой клиент, этап 2). Без meta.
 // Парный реестр — HOME_EVENTS в src/analytics/home-events.constants.ts.
@@ -32,8 +33,9 @@ export type DiaryQuickTag = 'thought' | 'schema' | 'mode' | 'gratitude';
 export const DONE_NEXT_STEP_EVENT = 'done_next_step';
 
 export type DoneNextStepFrom =
-  'tracker' | 'diary' | 'case_result' | 'mode_diary';
-export type DoneNextStepTo = 'case' | 'practice' | 'mode' | 'schema' | 'map';
+  'tracker' | 'diary' | 'case_result' | 'mode_diary' | 'notice' | 'ysq_result';
+export type DoneNextStepTo =
+  'case' | 'practice' | 'mode' | 'schema' | 'map' | 'week';
 
 export interface DoneNextStepMeta {
   from: DoneNextStepFrom;

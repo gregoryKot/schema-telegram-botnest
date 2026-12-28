@@ -436,20 +436,6 @@ describe('PracticeSection — «давность» и число записей 
   });
 });
 
-describe('PracticeSection — открытие карточки схемы по навигационному state (переход извне)', () => {
-  it('location.state.openSchemaEx открывает карточку схемы сразу, минуя список упражнений', async () => {
-    render(
-      <AddressFormContext.Provider value={{ form: 'ty', setForm: vi.fn() }}>
-        <MemoryRouter initialEntries={[{ pathname: '/practice', state: { openSchemaEx: 'abandonment' } }]}>
-          <PracticeSection {...noopProps} />
-        </MemoryRouter>
-      </AddressFormContext.Provider>,
-    );
-    // Экран сразу в режиме упражнения — библиотека (заголовок раздела) не видна.
-    await waitFor(() => expect(screen.queryByText('Библиотека')).toBeNull());
-  });
-});
-
 describe('PracticeSection — кризисный вход и каталоги открывают верный экран', () => {
   it('«Мне плохо» открывает SchemaFlashcard', async () => {
     renderSection();

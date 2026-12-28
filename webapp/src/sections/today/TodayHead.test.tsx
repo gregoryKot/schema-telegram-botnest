@@ -34,6 +34,15 @@ describe('TodayHead', () => {
     rerender(<TodayHead firstName="" onWhy={() => {}} />);
     expect(screen.queryByRole('button', { name: 'Поиск' })).toBeNull();
   });
+  it('«Мне плохо» зовёт onSos; без него кнопки нет', () => {
+    const onSos = vi.fn();
+    const { rerender } = render(<TodayHead firstName="" onWhy={() => {}} onSos={onSos} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Мне плохо' }));
+    expect(onSos).toHaveBeenCalledTimes(1);
+    rerender(<TodayHead firstName="" onWhy={() => {}} />);
+    expect(screen.queryByRole('button', { name: 'Мне плохо' })).toBeNull();
+  });
+
   it('знак «Карта себя» зовёт onMap; точка и подпись «есть новое» — только с mapNew', () => {
     const onMap = vi.fn();
     const { container, rerender } = render(<TodayHead firstName="" onWhy={() => {}} onMap={onMap} />);

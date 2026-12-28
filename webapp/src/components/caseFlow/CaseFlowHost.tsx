@@ -14,17 +14,20 @@ export type CaseFlowStart = 'flow' | 'map';
 
 interface Props {
   start: CaseFlowStart;
+  /** Потребность, с которой позвал трекер. */
+  initialNeedId?: string;
   onClose: () => void;
   onOpenTracker: (needId?: string) => void;
   onOpenSchema: (opts?: { startTest?: boolean; tab?: 'needs' | 'schemas' | 'modes'; highlight?: string }) => void;
 }
 
-export function CaseFlowHost({ start, onClose, onOpenTracker, onOpenSchema }: Props) {
+export function CaseFlowHost({ start, initialNeedId, onClose, onOpenTracker, onOpenSchema }: Props) {
   const [view, setView] = useState<CaseFlowStart>(start);
   return (
     <Suspense fallback={null}>
       {view === 'flow' ? (
         <CaseFlowScreen
+          initialNeedId={initialNeedId}
           onSave={async (data) => { await api.createModeDiary(data); }}
           onSaveCard={async (body) => { await api.saveModeNote(body); }}
           onOpenMap={() => setView('map')}

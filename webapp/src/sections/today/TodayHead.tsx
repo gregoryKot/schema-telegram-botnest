@@ -1,18 +1,20 @@
 import { homeGreeting } from './helpers';
 import { FindButton } from '../../components/FindButton';
+import { SosButton } from '../../components/appShell/ShellTopbar';
 import { SignArt } from '../../components/art/SignArt';
 import { hitboxStyle } from '../../../../shared/src/utils/hitbox';
 
 const MAP_HIT = hitboxStyle(30, 20);
 
-interface Props { firstName: string; onWhy: () => void; onSearch?: () => void; onMap?: () => void; mapNew?: boolean }
+interface Props { firstName: string; onWhy: () => void; onSearch?: () => void; onMap?: () => void; mapNew?: boolean; onSos?: () => void }
 
-// Шапка «Сегодня»: «Зачем это?», знак «Карты себя» (Cluster; точка — на карте
-// новое) и лупа поиска (только телефон) в одной строке, ниже приветствие. На ≥768 — на всю ширину колонки.
-export const TodayHead = ({ firstName, onWhy, onSearch, onMap, mapNew }: Props) => (
+// Шапка «Сегодня»: «Зачем это?», «Мне плохо» (только телефон: на ≥768 оно в верхней строке), знак
+// «Карты себя» (Cluster; точка — на карте новое) и лупа поиска в одной строке, ниже приветствие.
+export const TodayHead = ({ firstName, onWhy, onSearch, onMap, mapNew, onSos }: Props) => (
   <header className="ct-head">
     <div className="ct-head-top">
       <button type="button" className="ct-link ct-head-why" onClick={onWhy}>Зачем это?</button>
+      {onSos && <SosButton onClick={onSos} className="ct-head-sos" />}
       {onMap && (
         <button type="button" className="ct-head-map" style={MAP_HIT.outer} onClick={onMap} title="Карта себя"
           aria-label={mapNew ? 'Карта себя: есть новое' : 'Карта себя'}>

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { useTr } from '../utils/addressForm';
 import { ShareCardSheet } from '../share/ShareCardSheet';
 import { contactCta } from '../utils/therapistContact';
@@ -18,7 +18,8 @@ import { TaskHead } from './taskRun/TaskHead';
 export { YSQ_RESULT_KEY, YSQ_PROGRESS_KEY };
 
 interface Props {
-  onClose: () => void;
+  /** `toSchema` — закрылся ради карточки схемы (onViewSchemas придёт следом). */
+  onClose: (toSchema?: boolean) => void;
   ratings?: Record<string, number>;
   autoResume?: boolean;
   onViewSchemas?: (schemaName: string) => void;
@@ -26,7 +27,8 @@ interface Props {
 
 export function YSQTestSheet({ onClose, ratings, autoResume, onViewSchemas }: Props) {
   const tr = useTr();
-  const goBack = useHistorySheet(onClose);
+  const toSchema = useRef(false);
+  const goBack = useHistorySheet(() => onClose(toSchema.current));
   const cta = contactCta();
   const ysqSchemas = useYsqSchemas(); // tip зависит от addressForm — не TIP_VY-вилкой
   const {
@@ -93,7 +95,8 @@ export function YSQTestSheet({ onClose, ratings, autoResume, onViewSchemas }: Pr
             retakeConfirm={retakeConfirm}
             onRetakeConfirm={setRetakeConfirm}
             onRetake={handleRetake}
-            onOpenSchema={(name) => goBack(onViewSchemas && (() => onViewSchemas(name)))}
+            onOpenSchema={(name) => { toSchema.current = !!onViewSchemas; goBack(onViewSchemas && (() => onViewSchemas(name))); }}
+            noSchemaCard={!onViewSchemas}
             onDone={goBack}
           />
         )}

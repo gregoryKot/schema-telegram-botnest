@@ -13,6 +13,7 @@ export function QuickActions({ ov }: { ov: ReturnType<typeof useOverlays> }) {
       {ov.quickAction !== null && (
         <QuickActionOverlays
           active={ov.quickAction}
+          caseNeedId={ov.caseNeedId}
           onClose={() => ov.setQuickAction(null)}
           onOpenTracker={ov.openTracker}
           onOpenSchema={ov.openSchema}

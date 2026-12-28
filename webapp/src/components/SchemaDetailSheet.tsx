@@ -1,5 +1,7 @@
-import { useCallback, useState, type CSSProperties } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useCallback, useState, Suspense, type CSSProperties } from 'react';
+import { SchemaEx } from '../sections/today/exerciseChunks';
+import { ExScreenSkeleton } from './exercises/ExScreen';
+import { ExBackLabelContext } from './exercises/exBackLabel';
 import { SsSheet, SsHead } from './schemaSheets/SsSheet';
 import { SignChip } from './paper/SignChip';
 import { ShareLink } from '../share/ShareLink';
@@ -26,8 +28,8 @@ interface Props {
  *  через SsHead look), домен — надписью, а не цветным чипом; убеждения — белый лист курсивом; действия —
  *  одна залитая «Познакомиться», «в мои схемы» — чип-переключатель бумаги домена, «Поделиться» — тихо. */
 export function SchemaDetailSheet({ schemaId, onClose }: Props) {
-  const navigate = useNavigate();
-  const goBack = useHistorySheet(onClose); // явный onClose() у navigate() ниже убран — двойной вызов, see useHistorySheet.ts
+  const goBack = useHistorySheet(onClose);
+  const [meeting, setMeeting] = useState(false);
   const domainEntry = SCHEMA_DOMAINS.find(d => d.schemas.some(s => s.id === schemaId));
   const schema = domainEntry?.schemas.find(s => s.id === schemaId);
   const [myIds, setMyIds] = useState<string[]>(() => cachedMyIds(MY_SCHEMA_IDS_KEY));
@@ -67,7 +69,7 @@ export function SchemaDetailSheet({ schemaId, onClose }: Props) {
   const look = domainLook(domainEntry.id) ?? ENTITY_LOOK.schemas;
 
   return (
-    <FocusTrap label="Схема"><SsSheet onBack={goBack}>
+    <FocusTrap label="Схема"><><SsSheet onBack={goBack}>
       <SsHead look={look} eyebrow={domainEntry.domain} title={schema.name} lede={lede} />
 
       {beliefs.length > 0 && (
@@ -85,7 +87,7 @@ export function SchemaDetailSheet({ schemaId, onClose }: Props) {
       )}
 
       <div className="ss-detail-actions">
-        <button onClick={() => navigate('/practice', { state: { openSchemaEx: schemaId } })} className="ds-btn ss-detail-go">
+        <button type="button" onClick={() => setMeeting(true)} className="ds-btn ss-detail-go">
           Познакомиться →
         </button>
         <div className="ss-detail-row">
@@ -105,6 +107,14 @@ export function SchemaDetailSheet({ schemaId, onClose }: Props) {
           onClose={() => setShowShare(false)}
         />
       )}
-    </SsSheet></FocusTrap>
+    </SsSheet>
+      {meeting && (
+        <ExBackLabelContext.Provider value="Назад">
+          <Suspense fallback={<ExScreenSkeleton onBack={() => setMeeting(false)} hue={look.hue} />}>
+            <SchemaEx initialSchemaId={schemaId} onBack={() => setMeeting(false)} />
+          </Suspense>
+        </ExBackLabelContext.Provider>
+      )}
+    </></FocusTrap>
   );
 }

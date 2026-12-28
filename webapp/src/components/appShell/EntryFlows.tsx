@@ -5,8 +5,7 @@ import { api, reportClientError } from '../../api';
 import { useConsentGate } from '../../hooks/useConsentGate';
 import { useStartParam } from '../../hooks/useStartParam';
 import { cacheClientRelation } from '../../utils/therapistContact';
-import { requestTasksOpen } from '../../sections/tasks/tasksLaunch';
-import { requestSelfMapOpen } from '../../sections/selfMapLaunch';
+import { openLaunch } from './openLaunch';
 import { FirstEntryScreen } from '../firstEntry/FirstEntryScreen';
 import { useFirstEntry } from '../firstEntry/useFirstEntry';
 import { JoinConfirmSheet } from '../JoinConfirmSheet';
@@ -35,10 +34,7 @@ export function EntryFlows({ ov, onDone }: { ov: ReturnType<typeof useOverlays>;
 
   useStartParam(first.state === 'done', (a) => {
     if (a.kind === 'join') setJoin({ joinKind: a.joinKind, joinCode: a.code });
-    else if (a.kind === 'tracker') { ov.setTrackerNeedId(null); ov.setShowTrackerOverlay(true); }
-    else if (a.kind === 'ysq') ov.openSchema({ startTest: true });
-    else if (a.kind === 'selfmap') requestSelfMapOpen(); // useStartParam уже увёл на /more
-    else if (a.kind === 'tasks') requestTasksOpen(a.taskId); // useStartParam уже увёл на /more
+    else openLaunch(a, ov);
   }, () => setLinkHandled(true));
 
   useEffect(() => { if (step === 'done') onDone(true); }, [step, onDone]);

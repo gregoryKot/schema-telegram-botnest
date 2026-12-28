@@ -22,6 +22,8 @@ import { todayStr } from '../../../shared/src/utils/format';
 import { LineTabs } from './LineTabs';
 
 interface Props {
+  /** С какой вкладки открыть («Итоги недели» — 'week'). */
+  initialView?: 'day' | 'week';
   needs: Need[];
   history: DayHistory[];
   currentRatings: Record<string, number>;
@@ -36,13 +38,13 @@ interface Props {
 const HISTORY_HINT_KEY = 'history_hint_dismissed';
 const HISTORY_VIEWS = [{ id: 'day', label: 'День' }, { id: 'week', label: 'Неделя' }] as const;
 
-export function HistoryView({ needs, history, currentRatings, childhoodRatings = {}, onOpenSchemas, onOpenChildhoodWheel, onGoToToday, onBackfill, initialDate }: Props) {
+export function HistoryView({ needs, history, currentRatings, childhoodRatings = {}, onOpenSchemas, onOpenChildhoodWheel, onGoToToday, onBackfill, initialView, initialDate }: Props) {
   const tr = useTr();
   const contact = getTherapistContact();
   // Терапевту не предлагаем запись к самому себе, без канала связи — некуда (null); один элемент на оба блока.
   const bookingLink = contact.isTherapist || !contact.bookingUrl ? null : <ExternalLink href={contact.bookingUrl} className="ds-link">{BOOKING_CTA_LABEL}</ExternalLink>;
   const [selectedIdx, setSelectedIdx] = useState(() => Math.max(0, history.findIndex(h => h.date === initialDate)));
-  const [subView, setSubView] = useState<'day' | 'week'>('day');
+  const [subView, setSubView] = useState<'day' | 'week'>(initialView ?? 'day');
   const dateBtnRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const [activeNeed, setActiveNeed] = useState<Need | null>(null);
   const [showIndexInfo, setShowIndexInfo] = useState(false);

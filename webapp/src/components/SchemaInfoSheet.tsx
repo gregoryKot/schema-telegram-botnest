@@ -86,7 +86,8 @@ export function SchemaInfoSheet({ onClose, ratings, autoStartTest, initialTab, h
       {showTest && (
         <Suspense fallback={null}>
           <YSQTestSheet
-            onClose={() => setShowTest(false)}
+            // Тест открывали «сразу» — после него назад, откуда пришли, а не в справочник под ним.
+            onClose={(toSchema) => { setShowTest(false); if (autoStartTest && !toSchema) goBack(); }}
             ratings={ratings}
             autoResume={autoStartTest}
             onViewSchemas={(name) => handleViewSchemas(name)}

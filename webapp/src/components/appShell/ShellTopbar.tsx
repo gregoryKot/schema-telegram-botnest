@@ -5,6 +5,11 @@
 // отдельной пустой полосой над карточкой. Офлайн — плашка (OfflineBanner). На телефоне строка скрыта (index.css).
 import { NavSign } from './NavSign';
 
+/** «Мне плохо» — одна таблетка на строку компьютера и шапку «Сегодня» на телефоне. */
+export function SosButton({ onClick, className = '' }: { onClick: () => void; className?: string }) {
+  return <button type="button" className={`topbar-sos ${className}`.trim()} onClick={onClick}><NavSign sign="heart" />Мне плохо</button>;
+}
+
 export function ShellTopbar({ therapistMode, onSearch, onSos }: {
   therapistMode: boolean;
   onSearch: () => void;
@@ -19,7 +24,7 @@ export function ShellTopbar({ therapistMode, onSearch, onSos }: {
         <span className="sp-spacer" />
         <span className="ds-kbd kbd-hint">⌘K</span>
       </button>
-      <button className="topbar-sos" onClick={onSos}><NavSign sign="heart" />Мне плохо</button>
+      <SosButton onClick={onSos} />
     </div>
   );
 }
