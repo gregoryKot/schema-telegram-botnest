@@ -27,6 +27,8 @@
 import { readFileSync } from 'fs';
 import { join } from 'path';
 import {
+  'webapp/src/pages/admin/styleBook/samples.tsx':
+    'админка: образец поля в Книге стиля, только для чтения, никуда не уходит',
   inputTags,
   isStructuredInput,
   hasFreeTextInput,

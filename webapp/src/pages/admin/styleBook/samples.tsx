@@ -1,26 +1,9 @@
 // Живые образцы элементов — настоящие классы и компоненты. Только те, чей CSS есть в общих стилях.
-import { useState, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import { PaperAlert } from '../../../components/paper/PaperAlert';
 import { Disclosure, DS_FOLD } from '../../../../../shared/src/components/Disclosure';
-import { LineTabs } from '../../../components/LineTabs';
 import { SkeletonLines } from '../../../components/Skeleton';
-
-function Tabs({ look }: { look: 'scroll' | 'quiet' }) {
-  const [value, setValue] = useState<'a' | 'b'>('a');
-  return (
-    <LineTabs look={look} value={value} onPick={setValue} label="Образец вкладок"
-      tabs={[{ id: 'a', label: 'Дневник' }, { id: 'b', label: 'Тесты', count: 2 }]} />
-  );
-}
-
-function Switch() {
-  const [on, setOn] = useState(true);
-  return (
-    <button type="button" role="switch" aria-checked={on} aria-label="Образец галочки" className="ds-switch" onClick={() => setOn(!on)}>
-      <span className="ds-switch-knob" />
-    </button>
-  );
-}
+import { Switch, Tabs } from './sampleControls';
 
 const button = (mod: string, text: string) => <button type="button" className={`ds-btn${mod}`}>{text}</button>;
 const rows = (flush: string) => (
@@ -38,7 +21,7 @@ export const SAMPLES: Record<string, ReactNode> = {
   'btn-lg': button(' ds-btn--lg stb-wide', 'Дальше'),
   'btn-icon': <button type="button" className="ds-btn ds-btn--icon" aria-label="Ещё">⋯</button>,
   link: <button type="button" className="ds-link">Изменить</button>,
-  field: <input className="ds-input stb-wide" aria-label="Образец поля" placeholder="Название" />,
+  field: <input readOnly className="ds-input stb-wide" aria-label="Образец поля" placeholder="Название" />,
   checkbox: <Switch />,
   tabs: <Tabs look="scroll" />,
   subtabs: <Tabs look="quiet" />,
