@@ -95,7 +95,7 @@ export function NoteSheet({ date, onClose }: Props) {
         <NoteTagsPicker selectedTags={selectedTags} onToggle={toggleTag} />
       </div>}
 
-      <button onClick={done ? () => goBack() : handleSave} disabled={!ready || !hasContent || saving} className="ds-btn sd-note-save">
+      <button onClick={done ? () => goBack() : handleSave} disabled={!ready || !hasContent || saving} className="ds-btn ds-btn--lg sd-note-save">
         {done ? 'Готово' : saving ? '…' : 'Сохранить'}
       </button>
       {done && <p role="status" className="sd-why-body">Сохранено. Заметка лежит под этим днём в истории трекера и в «Моём пути».</p>}

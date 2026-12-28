@@ -47,7 +47,7 @@ export function QuickSchemaStep({ activeSchemaIds, saving, crisis, onBack, onSav
               aria-busy={saving || undefined} onClick={() => onSave(ids)}>
               {saving ? 'Сохраняю…' : 'Сохранить'}
             </button>
-            <button type="button" className="tq-more qe-more" disabled={saving} onClick={() => onSave([])}>Пропустить</button>
+            <button type="button" className="ds-link tq-more qe-more" disabled={saving} onClick={() => onSave([])}>Пропустить</button>
           </div>
         </div>
       </div>
