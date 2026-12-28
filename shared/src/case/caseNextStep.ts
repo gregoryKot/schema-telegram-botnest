@@ -187,11 +187,11 @@ export function buildWhereIAm(input: NextStepInput, tr: Tr): string {
   const top = caseCount === 0 ? undefined : pickTop(modeStats);
   if (!top) return '';
   const name = modeName(top);
-  // «Запись», а не «разбор»: в счёт идёт и дневник режимов, а «Мой путь» считает только разборы.
-  const word = pluralRu(caseCount, 'запись', 'записи', 'записей');
+  // Те же слова и число, что в сводке «Моего пути» (pathSummary).
+  const word = pluralRu(caseCount, 'разобранный момент', 'разобранных момента', 'разобранных моментов');
 
   if (caseCount === 1) {
-    return `Одна запись. ${name} — первая метка на карте.`;
+    return `Один разобранный момент. ${name} — первая метка на карте.`;
   }
 
   if (top.count >= 2) {
@@ -201,5 +201,5 @@ export function buildWhereIAm(input: NextStepInput, tr: Tr): string {
     );
   }
 
-  return `${caseCount} ${word}. Пока без повторов — каждая запись на своей метке.`;
+  return `${caseCount} ${word}. Пока без повторов — каждый на своей метке.`;
 }

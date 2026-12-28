@@ -1,4 +1,3 @@
-import { MODE_DIARY_SHEETS } from '../../worksheets/taskSheets';
 import { useState, useRef, useEffect } from 'react';
 import { ExScreen, GlyphArrowLeft } from '../exercises/ExScreen';
 import { useTr } from '../../utils/addressForm';
@@ -78,7 +77,6 @@ export function ModeEntryForm({ selectedMode, modeId, values, set, healthyRespon
     <ExScreen
       onBack={onBack}
       backLabel="Назад к дневнику"
-      sheetPlace="diary" sheets={MODE_DIARY_SHEETS}
       look={modeLookById(modeId)} spread compact={!isFirst}
       eyebrow={selectedMode?.groupName ?? 'Режим'}
       title={selectedMode?.name ?? ''}
@@ -94,8 +92,10 @@ export function ModeEntryForm({ selectedMode, modeId, values, set, healthyRespon
       aside={isFirst && (
         <>
           <p className="sd-explainer">{glue(buildModeDiaryExplainer(tr))}</p>
-          <DiaryAside hue={hue} eyebrow="Подсказка" title={tr('Говори от лица режима', 'Говорите от лица режима')}
-            text="«Этот режим говорит мне…», «Он чувствует…». Так легче увидеть его как часть, а не отождествлять себя с ним целиком." />
+          <DiaryAside hue={hue} eyebrow="Подсказка" {...(modeId === PUNITIVE_MODE_ID
+            // От лица Критика не говорят: его слова записывают как чужие.
+            ? { title: tr('Запиши слова этого голоса', 'Запишите слова этого голоса'), text: '«Критик говорит мне…». Так видно, что это голос, а не вся правда.' }
+            : { title: tr('Говори от лица режима', 'Говорите от лица режима'), text: '«Этот режим говорит мне…», «Он чувствует…». Так легче увидеть его как часть, а не отождествлять себя с ним целиком.' })} />
         </>
       )}
     >

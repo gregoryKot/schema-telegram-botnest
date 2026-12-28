@@ -16,6 +16,7 @@
  * видно», вместо упрёка за пропуск.
  */
 import { findTestGroupByModeId } from '../mode/modeTest';
+import { LANE_TITLES, backstageTitle } from './mapLaneTitles';
 import { modeDisplayName } from '../mode/modeDisplayName';
 import { dateStringMs } from '../utils/calendarDate';
 import { momentDayKey } from '../utils/momentDate';
@@ -79,12 +80,6 @@ const LANE_BY_GROUP: Record<string, MapLaneId> = {
   critic: 'stage',
   hurt: 'backstage',
   anger: 'backstage',
-};
-
-const LANE_TITLES: Record<MapLaneId, string> = {
-  healthy: 'Сверху: кто держит',
-  stage: 'На сцене: кто выходит',
-  backstage: 'За кулисами: кто прячется',
 };
 
 /** Полоса режима; незнакомая семья уходит на сцену — там она хотя бы видна. */
@@ -170,7 +165,7 @@ export function buildMapLanes(input: MapInput): MapLane[] {
     },
     {
       id: 'backstage',
-      title: LANE_TITLES.backstage,
+      title: backstageTitle(stageItems[0]?.modeId),
       items: backstageItems,
       visible: backstageItems.length > 0 || stageItems.length > 0,
     },

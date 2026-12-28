@@ -60,11 +60,7 @@ export function pathNeed(
   if (step === 2)
     return { hint: 'Нужно разобрать один трудный момент.', ...toCase };
   if (step === 3)
-    // У детской части кнопки ответа нет — без второй фразы шаг выглядел тупиком.
-    return {
-      hint: 'Нужно один раз ответить себе с «Моей карты». Нет там кнопки ответа — поможет ещё один разбор.',
-      ...toMap,
-    };
+    return { hint: 'Нужно один раз ответить себе с «Моей карты».', ...toMap };
   const next = f.cases >= 5 && f.selfAnswers < 3 ? toMap : toCase;
   return {
     hint: `Дальше — свой план на трудный день. Разборов: ${Math.min(f.cases, 5)} из 5 · ответов себе: ${Math.min(f.selfAnswers, 3)} из 3 · недель с первой записи: ${Math.min(pathWeeks(f), 3)} из 3.`,
