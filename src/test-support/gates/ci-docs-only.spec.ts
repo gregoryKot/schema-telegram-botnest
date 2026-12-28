@@ -70,6 +70,7 @@ describe('ci-docs-only.mjs', () => {
     ['ci.yml', ['docs/BACKLOG.md', '.github/workflows/ci.yml']],
     ['скрипт гейта', ['scripts/check-owner-waiting.mjs']],
     ['док, который читает тест', ['docs/RUNBOOKS.md']],
+    ['Книга стиля: тест сверяет её с генератором', ['docs/STYLE.md']],
     ['док, который читает vitest сайта', ['docs/design/REDESIGN_2026-10.md']],
     ['.md вне корня и docs', ['webapp/src/notes.md']],
     ['пустой дифф', []],

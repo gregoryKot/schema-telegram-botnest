@@ -41,6 +41,26 @@ describe('check-type-roles.mjs', () => {
     expect(res.stderr).toContain('.x-row');
   });
 
+  // Список ролей закрытый: исключения гейт пускает только те, что записаны в Книге стиля.
+  const book = JSON.parse(
+    readFileSync(
+      join(process.cwd(), 'shared/src/theme/style-book.json'),
+      'utf8',
+    ),
+  ) as { textRoles: { token: string; exception?: string }[] };
+
+  it('css: все роли Книги стиля, включая исключения, разрешены', () => {
+    expect(book.textRoles.filter((r) => r.exception).length).toBeGreaterThan(0);
+    const css = book.textRoles
+      .map((r, i) => `.x${i} { font: var(${r.token}); }`)
+      .join('\n');
+    expect(run(css).stderr).toBe('');
+  });
+
+  it('css: исключение Книги в font-size всё равно красное', () => {
+    expect(run('.x { font-size: var(--type-mini); }').status).toBe(1);
+  });
+
   it('css: правило внутри @media тоже считается', () => {
     const res = run('@media (max-width: 700px) { .x { font-size: 12px; } }');
     expect(res.status).toBe(1);

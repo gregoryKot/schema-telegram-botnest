@@ -32,8 +32,8 @@ describe('роли текста на вкладке «План»', () => {
     expect(roleOf('.ps-goalline')).toBe('text');
   });
 
-  it('Geologica — только у названия страницы и раздела', () => {
-    const serif = [...type.matchAll(/--type-([a-z]+):[^;]*--font-serif/g)].map((m) => m[1]);
-    expect([...new Set(serif)].sort()).toEqual(['page', 'section']);
+  it('Geologica — у названий страницы и раздела; из исключений Книги — крупные числа и приветствие', () => {
+    const serif = [...type.matchAll(/--type-([a-z-]+):[^;]*--font-serif/g)].map((m) => m[1]);
+    expect([...new Set(serif)].sort()).toEqual(['greeting', 'num', 'num-big', 'page', 'section']);
   });
 });
