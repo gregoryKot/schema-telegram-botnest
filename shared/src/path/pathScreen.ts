@@ -46,16 +46,25 @@ export function pathNeed(
 ): { hint: string; action: PathAction; button: string } {
   const toCase = { action: 'case', button: 'Разобрать момент' } as const;
   const toMap = { action: 'map', button: 'Открыть карту' } as const;
-  if (step === 1)
+  if (step === 1) {
+    const count = `Нужно отметить трекер в три разных дня. Отмечено дней: ${Math.min(f.trackerDays, 3)} из 3.`;
+    // Сегодня уже отмечено — кнопка не зовёт отмечать второй раз.
     return {
-      hint: `Нужно отметить трекер в три разных дня. Отмечено дней: ${Math.min(f.trackerDays, 3)} из 3.`,
+      hint: f.trackedToday
+        ? `${count} Сегодня отметка есть, следующая — завтра.`
+        : count,
       action: 'tracker',
-      button: 'Отметить трекер',
+      button: f.trackedToday ? 'Посмотреть сегодня' : 'Отметить трекер',
     };
+  }
   if (step === 2)
     return { hint: 'Нужно разобрать один трудный момент.', ...toCase };
   if (step === 3)
-    return { hint: 'Нужно один раз ответить себе с «Моей карты».', ...toMap };
+    // Кнопка на карте своя у Критика, у детской части её нет — без этого шаг выглядел тупиком.
+    return {
+      hint: 'Нужно один раз ответить себе с «Моей карты»: «Ответить этой части», у Критика — «Поддержать себя». Нет такой кнопки — может помочь ещё один разбор.',
+      ...toMap,
+    };
   const next = f.cases >= 5 && f.selfAnswers < 3 ? toMap : toCase;
   return {
     hint: `Дальше — свой план на трудный день. Разборов: ${Math.min(f.cases, 5)} из 5 · ответов себе: ${Math.min(f.selfAnswers, 3)} из 3 · недель с первой записи: ${Math.min(pathWeeks(f), 3)} из 3.`,

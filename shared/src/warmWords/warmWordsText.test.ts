@@ -23,6 +23,21 @@ describe('warmWordTitle', () => {
     );
     expect(warmWordTitle({ source: 'diary' }, undefined)).toBe('Режим');
   });
+
+  it('ответ себе при Критике не стоит под его именем; другой части — под её', () => {
+    expect(
+      warmWordTitle(
+        { source: 'answer', modeId: 'punitive_critic' },
+        'Карающий Критик',
+      ),
+    ).toBe('Ответ себе');
+    expect(
+      warmWordTitle(
+        { source: 'answer', modeId: 'detached_protector' },
+        'Отстранённый Защитник',
+      ),
+    ).toBe('Отстранённый Защитник');
+  });
 });
 
 describe('WARM_SOURCE_LABEL', () => {

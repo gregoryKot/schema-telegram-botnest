@@ -58,6 +58,7 @@ const LG: Record<string, ['own' | 'stretch' | 'content', string]> = {
   'components/path/ReplyScreen.tsx': ['own', '.ds-btn.pt-main'], // колонка пути
   'components/path/PathScreen.tsx': ['own', '.ds-btn.pt-main'], // та же колонка пути
   'components/path/PlanScreen.tsx': ['own', '.ds-btn.pt-main'],
+  'components/path/CriticPhrase.tsx': ['own', '.ds-btn.pt-main'], // кнопка в поле колонки пути
   'components/path/NeedPersonLink.tsx': ['own', '.ds-btn.pt-person'], // во всю колонку листа «Мне нужен человек»
   'components/selfMap/MapActions.tsx': ['own', '.ds-btn.pt-main'], // колонка «Моей карты»
   'sections/today/TrackerBlock.tsx': ['stretch', '.pp-block'], // блок трекера — колонка pp-block во всю ширину колонки

@@ -80,6 +80,10 @@
   "webapp/src/components/path/PlanScreen.tsx::setState": {
     "status": "reports"
   },
+  "webapp/src/components/path/CriticPhrase.tsx::setSaid": {
+    "status": "reports",
+    "reason": "фраза не сохранилась — reportClientError, на экране строка «не сохранилось»"
+  },
   "webapp/src/components/path/ReplyScreen.tsx::setState": {
     "status": "reports"
   },
