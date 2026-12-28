@@ -8,7 +8,7 @@ import {
 } from '../../../../shared/src/onboarding/consents';
 import { ONBOARDING_STEP_EVENT, type OnboardingStep } from '../../../../shared/src/share/analytics';
 import { PATH_STEP_NAMES } from '../../../../shared/src/path/pathStep';
-import { Disclosure, DS_FOLD } from '../../../../shared/src/components/Disclosure';
+import { Disclosure } from '../../../../shared/src/components/Disclosure';
 import { Dialog } from '../Dialog';
 import { ConsentCheckLabel } from '../ConsentCheckLabel';
 import { ConsentRenewNote } from '../ConsentRenewNote';
@@ -36,6 +36,11 @@ export function FirstEntryScreen({ plan, accept, acceptFailed, onDone }: Props) 
   const [privacy, setPrivacy] = useState(false);
   const [adult, setAdult] = useState(false);
   const [busy, setBusy] = useState(false);
+  // Замок на двойной тап: state второй тап того же кадра ещё не видит.
+  const locked = useRef(false);
+  const lock = (on: boolean) => { locked.current = on; setBusy(on); };
+  // Форму пишем, только если человек её выбрал: нетронутый чип — не выбор.
+  const chosen = useRef(false);
   const accepted = useRef(false);
   const sent = useRef<Set<OnboardingStep>>(new Set());
   const newcomer = plan.path || plan.consent === 'needed';
@@ -48,7 +53,8 @@ export function FirstEntryScreen({ plan, accept, acceptFailed, onDone }: Props) 
   useEffect(() => { track('first_screen'); }, []); // eslint-disable-line react-hooks/exhaustive-deps -- показ считается один раз
 
   const finish = () => { track('done'); onDone(); };
-  const { failed, choose } = useAddressFormChoice(setForm, api.updateSettings, reportClientError, () => {
+  const saveFailed: typeof reportClientError = (payload) => { lock(false); reportClientError(payload); };
+  const { failed, choose } = useAddressFormChoice(setForm, api.updateSettings, saveFailed, () => {
     markAddressFormAsked();
     finish();
   });
@@ -56,13 +62,13 @@ export function FirstEntryScreen({ plan, accept, acceptFailed, onDone }: Props) 
   const ready = !plan.consent || consentsReady(privacy, adult);
 
   async function start() {
-    if (!ready || busy) return;
-    setBusy(true);
+    if (!ready || locked.current) return;
+    lock(true);
     if (plan.consent && !accepted.current) accepted.current = await accept();
-    if (plan.consent && !accepted.current) { setBusy(false); return; }
-    if (!plan.askForm) { finish(); return; }
-    choose(form);
-    setBusy(false);
+    if (plan.consent && !accepted.current) { lock(false); return; }
+    if (plan.askForm && chosen.current) choose(form);
+    else if (plan.askForm) later();
+    else finish();
   }
 
   return (
@@ -92,15 +98,22 @@ export function FirstEntryScreen({ plan, accept, acceptFailed, onDone }: Props) 
               {!plan.path && <span className="fe-forms-label">Как удобнее общаться?</span>}
               {FORMS.map((f) => (
                 <button key={f.id} type="button" className={`ds-chip ds-chip--toggle fe-form${form === f.id ? ' is-on' : ''}`}
-                  aria-pressed={form === f.id} onClick={() => { setForm(f.id); track('first_form'); }}>
+                  aria-pressed={form === f.id} onClick={() => { chosen.current = true; setForm(f.id); track('first_form'); }}>
                   {f.label}
                 </button>
               ))}
+              <span className="fe-forms-label">Поменять можно в любой момент в настройках.</span>
             </div>
           )}
 
           {plan.consent && (
             <>
+              <Disclosure title="Что будет с данными" className="fe-more">
+                <p>{CONSENT_NOT_THERAPY_TEXT}</p>
+                {CONSENT_PRIVACY_PARAGRAPHS.map((p) => <p key={p}>{p}</p>)}
+                <p><a className="ds-link ds-link--inline" href="/consent" target="_blank" rel="noopener noreferrer">Текст согласия →</a></p>
+              </Disclosure>
+              <a className="ds-link fe-privacy" href="/privacy" target="_blank" rel="noopener noreferrer">Политика конфиденциальности →</a>
               <label className="fe-check">
                 <input type="checkbox" checked={privacy} onChange={(e) => setPrivacy(e.target.checked)} />
                 <ConsentCheckLabel />
@@ -109,15 +122,6 @@ export function FirstEntryScreen({ plan, accept, acceptFailed, onDone }: Props) 
                 <input type="checkbox" checked={adult} onChange={(e) => setAdult(e.target.checked)} />
                 <span>{CONSENT_NOT_THERAPY_CHECK}</span>
               </label>
-              <Disclosure title="Что будет с данными" classes={DS_FOLD} className="fe-more">
-                <p>{CONSENT_NOT_THERAPY_TEXT}</p>
-                {CONSENT_PRIVACY_PARAGRAPHS.map((p) => <p key={p}>{p}</p>)}
-                <p>
-                  <a className="ds-link ds-link--inline" href="/consent" target="_blank" rel="noopener noreferrer">Текст согласия →</a>
-                  {' '}
-                  <a className="ds-link ds-link--inline" href="/privacy" target="_blank" rel="noopener noreferrer">Политика конфиденциальности →</a>
-                </p>
-              </Disclosure>
             </>
           )}
 

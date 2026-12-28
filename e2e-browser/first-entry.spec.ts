@@ -19,6 +19,10 @@ test('новичок: один экран, «Начать» на месте, п�
   const start = screen.getByRole('button', { name: 'Начать' });
   await expect(screen).toHaveCount(1);
   await expect(start).toBeDisabled();
+  await expect(screen.getByText('Замечаю, чего не хватает')).toBeVisible();
+  await expect(
+    screen.getByRole('link', { name: /Политика конфиденциальности/ }),
+  ).toBeInViewport();
   await expect(page.getByRole('dialog')).toHaveCount(1); // куки не накрывают
   await expect(start).toBeInViewport({ ratio: 1 });
   const boxes = screen.getByRole('checkbox');

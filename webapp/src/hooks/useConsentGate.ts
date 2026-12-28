@@ -21,11 +21,13 @@ export function useConsentGate() {
       .then(async (d) => {
         const given = takeLoginConsent(); // отметка одноразовая — в любом исходе успешного GET
         if (d.accepted && d.version === CONSENT_VERSION) return finish('done');
-        if (given === CONSENT_VERSION) {
-          await api.acceptDisclaimer(CONSENT_VERSION);
-          return finish('done');
-        }
-        finish(d.accepted ? 'renew' : 'needed');
+        const ask = () => finish(d.accepted ? 'renew' : 'needed');
+        if (given !== CONSENT_VERSION) return ask();
+        // Отметка с входа не записалась — согласия на сервере нет, значит спрашиваем окном.
+        await api.acceptDisclaimer(CONSENT_VERSION).then(() => finish('done'), (e: unknown) => {
+          reportClientError({ message: 'consent gate: согласие с входа не записалось', section: 'appshell.bootstrap', error: e });
+          ask();
+        });
       })
       .catch((e: unknown) => {
         reportClientError({ message: 'consent gate: проверка согласий не удалась', section: 'appshell.bootstrap', error: e });

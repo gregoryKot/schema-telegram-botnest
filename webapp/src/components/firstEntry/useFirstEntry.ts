@@ -15,6 +15,8 @@ export interface FirstEntryPlan {
   path: boolean;
   askForm: boolean;
   consent: 'needed' | 'renew' | null;
+  /** Путь этому человеку уже решён: после «Начать» ставим отметку «видел». */
+  settled: boolean;
 }
 
 export type FirstEntryState = 'checking' | 'show' | 'done';
@@ -25,6 +27,10 @@ const loaded = <T>(request: Promise<T>, what: string): Promise<{ value: T } | nu
     reportClientError({ message: `first entry: ${what} не загрузились`, section: 'appshell.bootstrap', error });
     return null;
   });
+
+// Согласие нужно — окно встаёт сразу: пока грузится остальное (или не загрузилось), кабинет закрыт.
+const consentOnly = (consent: FirstEntryPlan['consent']): FirstEntryPlan | null =>
+  consent ? { name: '', path: false, askForm: false, consent, settled: false } : null;
 
 async function loadPlan(consent: FirstEntryPlan['consent']): Promise<FirstEntryPlan | null> {
   const settings = await loaded(api.getSettings(), 'настройки');
@@ -38,14 +44,16 @@ async function loadPlan(consent: FirstEntryPlan['consent']): Promise<FirstEntryP
     loaded(api.getTherapyRelation(), 'связь с терапевтом'),
   ]);
   const hasRecords = !!journey && journey.value.items.length > 0;
+  // Путь не для него никогда: есть записи, не клиент или клиент терапевта.
+  const never = hasRecords || (!!profile && profile.value.role !== 'CLIENT')
+    || (!!relation && !!ownTherapistRelation(relation.value));
   const invite = parseStartParam(showInvite());
-  const path = consent !== 'renew' && !hasRecords && !!journey && profile?.value.role === 'CLIENT'
-    && !!relation && !ownTherapistRelation(relation.value)
+  const path = consent !== 'renew' && !never && !!journey && !!profile && !!relation
     && !(invite?.kind === 'join' && invite.joinKind === 'therapy');
-  // Старичку без отметки «видел» ставим её, чтобы не спрашивать сервер каждый вход.
-  if (hasRecords && !seen) markWhySeen();
+  // Отметка «видел», чтобы не спрашивать сервер каждый вход. До согласия на сервер ничего не пишем.
+  if (never && !seen && !consent) markWhySeen();
   if (!consent && !askForm && !(path && !seen)) return null;
-  return { name: profile?.value.name?.split(' ')[0] ?? '', path, askForm, consent };
+  return { name: profile?.value.name?.split(' ')[0] ?? '', path, askForm, consent, settled: path || never };
 }
 
 /** Один раз за жизнь страницы решает, нужен ли экран первого входа и что на нём. */
@@ -55,17 +63,24 @@ export function useFirstEntry(consent: ConsentState): { state: FirstEntryState; 
   if (initial === null && consent !== 'checking') setInitial(consent);
   const [finished, setFinished] = useState(false);
 
+  const needed = initial === 'needed' || initial === 'renew' ? initial : null;
+
   const fetcher = useCallback(async (): Promise<{ plan: FirstEntryPlan | null }> => {
     if (initial === null) return idle();
-    return { plan: await loadPlan(initial === 'needed' || initial === 'renew' ? initial : null) };
-  }, [initial]);
+    try {
+      return { plan: await loadPlan(needed) };
+    } catch (error) {
+      reportClientError({ message: 'first entry: экран не собрался', section: 'appshell.bootstrap', error });
+      return { plan: consentOnly(needed) };
+    }
+  }, [initial, needed]);
   const { data } = useAsyncData<{ plan: FirstEntryPlan | null } | null>(fetcher, null);
 
-  const plan = data?.plan ?? null;
+  const plan = data ? data.plan : consentOnly(needed);
   const finish = useCallback(() => {
-    if (plan?.path) markWhySeen();
+    if (data?.plan?.settled) markWhySeen();
     setFinished(true);
-  }, [plan]);
-  const state: FirstEntryState = finished || (data && !plan) ? 'done' : plan ? 'show' : 'checking';
+  }, [data]);
+  const state: FirstEntryState = finished || (data && !data.plan) ? 'done' : plan ? 'show' : 'checking';
   return { state, plan, finish };
 }

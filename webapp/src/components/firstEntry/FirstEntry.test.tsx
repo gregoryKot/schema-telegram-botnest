@@ -18,7 +18,7 @@ vi.mock('../../api', () => ({
   },
   reportClientError: vi.fn(),
 }));
-import { api } from '../../api';
+import { api, reportClientError } from '../../api';
 import { EntryFlows } from '../appShell/EntryFlows';
 
 const m = api as unknown as Record<string, ReturnType<typeof vi.fn>>;
@@ -37,7 +37,12 @@ const setup = () => {
   render(<MemoryRouter initialEntries={['/today']}><Harness onDone={onDone} /></MemoryRouter>);
   return onDone;
 };
-const startButton = async () => (await screen.findByRole('button', { name: 'Начать' })) as HTMLButtonElement;
+// Окно согласий встаёт сразу; путь и «ты/вы» — когда дойдут ответы, поэтому даём им дойти.
+const startButton = async () => {
+  await screen.findByRole('button', { name: 'Начать' });
+  await act(() => new Promise<void>((r) => { setTimeout(r, 0); }));
+  return screen.getByRole('button', { name: 'Начать' }) as HTMLButtonElement;
+};
 const tickBoth = () => screen.getAllByRole('checkbox').forEach((c) => fireEvent.click(c));
 const steps = () => m.trackEvent.mock.calls.filter((c) => c[0] === 'onboarding_step').map((c) => c[1].step);
 const accepted = { accepted: true, version: CONSENT_VERSION };
@@ -128,6 +133,7 @@ describe('первый вход: новичок', () => {
     const onDone = setup();
     const start = await startButton();
     tickBoth();
+    fireEvent.click(screen.getByRole('button', { name: 'на вы' }));
     fireEvent.click(start);
     await screen.findByText('Не удалось сохранить выбор.');
     fireEvent.click(start);
@@ -179,7 +185,9 @@ describe('первый вход: остальные — без пути, но с
     m.getDisclaimer.mockResolvedValue(accepted);
     m.getJourney.mockResolvedValue({ items: [{}] });
     const onDone = setup();
-    fireEvent.click(await startButton());
+    const start = await startButton();
+    fireEvent.click(screen.getByRole('button', { name: 'на ты' }));
+    fireEvent.click(start);
     await waitFor(() => expect(onDone).toHaveBeenCalledWith(true));
     expect(m.updateSettings).toHaveBeenCalledWith({ addressForm: 'ty' });
     expect(steps()).toEqual([]);
@@ -194,5 +202,100 @@ describe('первый вход: остальные — без пути, но с
     expect(screen.queryByRole('dialog')).toBeNull();
     expect(m.getJourney).not.toHaveBeenCalled();
     expect(m.getProfile).not.toHaveBeenCalled();
+  });
+});
+
+describe('первый вход: замок кабинета, форма, повторы', () => {
+  const never = () => new Promise<never>(() => {});
+
+  it('согласие нужно — окно встаёт сразу, не дожидаясь данных пути', async () => {
+    m.getSettings.mockReturnValue(never());
+    m.getProfile.mockReturnValue(never());
+    m.getJourney.mockReturnValue(never());
+    setup();
+    expect((await startButton()).disabled).toBe(true);
+    expect(screen.getAllByRole('checkbox')).toHaveLength(2);
+    expect(screen.queryByText(PATH_STEP_NAMES[0])).toBeNull();
+  });
+
+  it('данные пути дошли позже — отметки галочек на месте', async () => {
+    let arrive: (v: { items: never[] }) => void = () => {};
+    m.getJourney.mockReturnValue(new Promise((r) => { arrive = r; }));
+    setup();
+    await startButton();
+    tickBoth();
+    await act(async () => { arrive({ items: [] }); });
+    expect(await screen.findByText(PATH_STEP_NAMES[0])).toBeTruthy();
+    expect((screen.getAllByRole('checkbox') as HTMLInputElement[]).every((c) => c.checked)).toBe(true);
+  });
+
+  it('ответ неожиданной формы: согласие всё равно спрошено, а без него очередь не виснет', async () => {
+    m.getJourney.mockResolvedValue({});
+    setup();
+    await startButton();
+    expect(screen.getAllByRole('checkbox')).toHaveLength(2);
+    expect(screen.queryByText(PATH_STEP_NAMES[0])).toBeNull();
+    cleanup();
+    m.getDisclaimer.mockResolvedValue(accepted);
+    const onDone = setup();
+    await waitFor(() => expect(onDone).toHaveBeenCalledWith(true));
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(reportClientError).toHaveBeenCalled();
+  });
+
+  it('Политика видна без раскрытия, «Что будет с данными» — над галочками', async () => {
+    setup();
+    await startButton();
+    expect(screen.getByRole('link', { name: 'Политика конфиденциальности →' }).getAttribute('href')).toBe('/privacy');
+    const fold = screen.getByRole('button', { name: /Что будет с данными/ });
+    expect(fold.getAttribute('aria-expanded')).toBe('false');
+    expect(fold.compareDocumentPosition(screen.getAllByRole('checkbox')[0]) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
+  it('чипы не тронуты — форма не записывается, вопрос отложен', async () => {
+    const onDone = setup();
+    const start = await startButton();
+    expect(screen.getByText('Поменять можно в любой момент в настройках.')).toBeTruthy();
+    tickBoth();
+    fireEvent.click(start);
+    await waitFor(() => expect(onDone).toHaveBeenCalledWith(true));
+    expect(m.updateSettings).not.toHaveBeenCalled();
+    expect(localStorage.getItem('addr_form_asked')).toBeTruthy();
+  });
+
+  it('двойной тап «Начать» — одно согласие и одно сохранение', async () => {
+    const onDone = setup();
+    const start = await startButton();
+    tickBoth();
+    fireEvent.click(screen.getByRole('button', { name: 'на вы' }));
+    await act(async () => { start.click(); start.click(); });
+    await waitFor(() => expect(onDone).toHaveBeenCalledWith(true));
+    expect(m.acceptDisclaimer).toHaveBeenCalledTimes(1);
+    expect(m.updateSettings).toHaveBeenCalledTimes(1);
+    expect(steps().filter((s) => s === 'done')).toHaveLength(1);
+  });
+
+  it.each([
+    ['терапевт', () => m.getProfile.mockResolvedValue({ name: 'Анна', role: 'THERAPIST' })],
+    ['клиент терапевта', () => m.getTherapyRelation.mockResolvedValue({ role: 'client', partnerName: 'Т' })],
+  ])('%s без записей: на следующем запуске данные пути не запрашиваются', async (_who, arrange) => {
+    arrange();
+    m.getSettings.mockResolvedValue({ addressForm: 'ty' });
+    const onDone = setup();
+    const start = await startButton();
+    tickBoth();
+    expect(localStorage.getItem('why_seen_v1')).toBeNull(); // до согласия не пишем
+    await waitFor(() => expect(m.getJourney).toHaveBeenCalled());
+    await act(async () => {});
+    fireEvent.click(start);
+    await waitFor(() => expect(onDone).toHaveBeenCalledWith(true));
+    cleanup();
+    vi.clearAllMocks();
+    m.getDisclaimer.mockResolvedValue(accepted);
+    const again = setup();
+    await waitFor(() => expect(again).toHaveBeenCalledWith(true));
+    expect(m.getProfile).not.toHaveBeenCalled();
+    expect(m.getJourney).not.toHaveBeenCalled();
+    expect(m.getTherapyRelation).not.toHaveBeenCalled();
   });
 });
