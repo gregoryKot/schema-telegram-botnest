@@ -7,7 +7,11 @@ import { withFirstEntry } from './firstEntryData';
 import { withChildhood } from './clientDataChildhood';
 import { withPlans } from './clientDataPlans';
 import { withPatterns, withYsq } from './clientDataYsq';
-import { withPhraseCheck, withRatings } from './clientData';
+import {
+  JOURNEY_COUNTS_ZERO,
+  withPhraseCheck,
+  withRatings,
+} from './clientData';
 import { withFormerClient, withTherapistMap } from './liveClientData';
 import { withSubscription } from './subscriptionData';
 import { withTotp } from './totpData';
@@ -109,6 +113,11 @@ export const SCREEN_DATA: Record<
   'tracker-completion': fourToday,
   'celebration-dialog': fourTodaySecondDay,
   'share-card-sheet': fourToday,
+  'hard-day-plan-sheet': (api) =>
+    api.overrides.set('GET /api/journey', {
+      counts: { ...JOURNEY_COUNTS_ZERO, hardDayPlan: true },
+      items: [],
+    }),
   'reply-sheet': (api) =>
     api.overrides.set('GET /api/diary/mode', [
       {

@@ -19,6 +19,7 @@ export const USER_OWNED_TABLES = [
   'UserSelfAnswer',
   'UserLetter',
   'UserSafePlace',
+  'UserHardDayPlan',
   'UserFlashcard',
   'UserPractice',
   'PracticePlan',

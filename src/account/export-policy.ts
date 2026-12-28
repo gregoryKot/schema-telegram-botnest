@@ -83,6 +83,7 @@ export const EXPORT_POLICY: Record<string, ExportDecision> = {
     schema: { strings: ['name', 'body'] },
   },
   UserSafePlace: { status: 'export', schema: { strings: ['description'] } },
+  UserHardDayPlan: { status: 'export', schema: { strings: ['phrase'] } },
   UserFlashcard: {
     status: 'export',
     schema: { strings: ['reflection', 'action'] },

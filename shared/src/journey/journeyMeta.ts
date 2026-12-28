@@ -70,6 +70,8 @@ export interface JourneyCounts {
   modeNotes: number;
   /** Ответы себе по всем источникам «Тёплых слов». */
   selfAnswers: number;
+  /** Сохранён план на трудный день. */
+  hardDayPlan: boolean;
   breathingSessions: number;
   groundingSessions: number;
   stopSessions: number;

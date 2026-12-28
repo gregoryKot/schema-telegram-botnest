@@ -51,6 +51,7 @@ function makePrisma() {
     userModeNote: none,
     userPhraseCheck: none,
     userSelfAnswer: none,
+    userHardDayPlan: none,
     practiceSession: { findMany: async () => [], groupBy: async () => [] },
   };
   return { tables, db: prisma as never };

@@ -7,6 +7,7 @@ import { PracticeIcsController } from './practice-ics.controller';
 import { ExercisesController } from './exercises.controller';
 import { PhraseCheckController } from './phrase-check.controller';
 import { SelfAnswerController } from './self-answer.controller';
+import { HardDayPlanController } from './hard-day-plan.controller';
 import { NotesController } from './notes.controller';
 import { TrackerController } from './tracker.controller';
 import { ChildhoodController } from './childhood.controller';
@@ -49,6 +50,7 @@ import { AnalyticsModule } from '../analytics/analytics.module';
     ExercisesController,
     PhraseCheckController,
     SelfAnswerController,
+    HardDayPlanController,
     NotesController,
     TrackerController,
     ChildhoodController,

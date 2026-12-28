@@ -150,6 +150,7 @@ export const FIXTURES: Record<string, unknown> = {
   'GET /api/diary/count': { count: 0 }, // diary.controller.ts
   'GET /api/diary/mode': [],
   'GET /api/self-answers': [],
+  'GET /api/hard-day-plan': null, // HardDayPlanService.getPlan
   'GET /api/diary/page/gratitude': { items: [], hasMore: false }, // «Записи»
   'GET /api/diary/page/mode': { items: [], hasMore: false },
   'GET /api/diary/page/schema': { items: [], hasMore: false },

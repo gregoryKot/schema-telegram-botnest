@@ -186,8 +186,10 @@ describe('TodaySection — пустой аккаунт: ничего выдум�
     const card = await screen.findByRole('button', { name: /Мой путь · шаг 2 из 5/ });
     expect(screen.getByRole('button', { name: /Что случилось/ }).textContent).toContain('следующий шаг');
     fireEvent.click(card);
-    expect(await screen.findByTestId('journey-sheet')).toBeTruthy();
+    expect(await screen.findByRole('heading', { name: 'Мой путь' })).toBeTruthy();
     expect(mockApi.trackEvent).toHaveBeenCalledWith('home_tile', expect.objectContaining({ tile: 'path' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Лента записей' }));
+    expect(await screen.findByTestId('journey-sheet')).toBeTruthy();
   });
 
   it('приветствие: с именем из профиля — «Привет, Анна», без имени — «Привет»', async () => {
