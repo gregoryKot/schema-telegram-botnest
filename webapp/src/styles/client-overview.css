@@ -32,7 +32,7 @@ button.ov-now { display: block; width: calc(100% + 8px); min-height: 44px; margi
 
 /* Плитки. */
 .ov-seq { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; margin: 0; padding: 0; list-style: none; }
-.ov-seq h2 { margin: 0 0 8px; font: var(--type-section); letter-spacing: -0.02em; color: var(--text); }
+.ov-seq h2 { margin: 0 0 8px; font: var(--type-caption); color: var(--text-muted); } /* надпись над текстом, как «Сегодня» на поле */
 .ov-node { display: flex; flex-direction: column; align-items: flex-start; justify-content: flex-start; width: calc(100% + 4px); text-align: left; }
 .ov-t, .ov-quote, .ov-now-text { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; line-clamp: 4; overflow: hidden; overflow-wrap: anywhere; }
 .ov-t { font: var(--type-row); -webkit-line-clamp: 3; line-clamp: 3; }
@@ -53,7 +53,7 @@ button.ov-now { display: block; width: calc(100% + 8px); min-height: 44px; margi
 .ov-mode-name { display: -webkit-box; min-width: 0; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
 .pp-paper.ov-mode-sign { display: grid; flex: none; place-items: center; width: 32px; height: 32px; border-radius: 50%; }
 .ov-mode-sign .pp-art { width: 24px; height: auto; }
-.tk-ov .pp-paper.ov-mode-sign { background: oklch(0.93 0.05 var(--h)); --strokes-edge: oklch(0.93 0.05 var(--h)); }
+.tk-ov .pp-paper.ov-mode-sign { background: oklch(var(--sheet-l) var(--sheet-c) var(--h)); --strokes-edge: oklch(var(--sheet-l) var(--sheet-c) var(--h)); } /* цвет — из набора paperSheet.ts */
 
 /* Действия, которых нет наверху: составить план, пригласить офлайн-клиента. */
 .ov-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; }

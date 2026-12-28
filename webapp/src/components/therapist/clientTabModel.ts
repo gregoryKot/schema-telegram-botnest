@@ -53,11 +53,11 @@ export function tabCountLabel(n: number | undefined): number | '99+' | null {
   return n > 99 ? '99+' : n;
 }
 
-/** Первый ряд вкладок клиента: без записей и аккаунта «Записей» нет; место за числом держится и при нуле, и при сбое. */
+/** Первый ряд вкладок клиента: без записей и аккаунта «Записей» нет. */
 export function topTabList(d: AccessSource & Parameters<typeof clientTabCounts>[0] & { tabLoading?: boolean }) {
   const access = clientTabAccess(d);
   const counts = clientTabCounts(d);
-  const count = (id: TopTab) => (id !== 'tasks' && id !== 'client_notes' ? null : d.tabLoading ? 'wait' as const : tabCountLabel(counts[id]) ?? '' as const);
+  const count = (id: TopTab) => (d.tabLoading && (id === 'tasks' || id === 'client_notes') ? 'wait' as const : tabCountLabel(counts[id]));
   return TOP_TABS.filter(([id]) => id !== 'client_notes' || access.notes).map(([id, label]) => ({ id, label, count: count(id) }));
 }
 

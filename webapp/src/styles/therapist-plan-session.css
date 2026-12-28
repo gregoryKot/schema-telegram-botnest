@@ -36,6 +36,9 @@
 .ps-start-own { display: flex; flex-direction: column; align-items: center; align-self: stretch; }
 .ps-start-own > .ph-add { align-self: stretch; text-align: left; }
 .ps-start-own > .ph-add-btn { align-self: center; color: var(--accent); }
+/* На серой заливке листа тихая серая «Отмена» формы пункта сливается. */
+.ps-sheet .ph-add .ds-btn.ds-btn--quiet:not(:disabled) { background: var(--surface); }
+@media (hover: hover) and (pointer: fine) { .ps-sheet .ph-add .ds-btn.ds-btn--quiet:hover:not(:disabled) { background: var(--paper-sunk); } }
 
 .ps-rows { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; }
 .ps-row { display: flex; align-items: center; gap: 12px; min-height: 52px; border-top: 1px solid var(--paper-sunk); font: var(--type-row); color: var(--text); }

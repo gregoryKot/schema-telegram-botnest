@@ -49,7 +49,7 @@
     "status": "ready",
     "source": ["shared/src/theme/paperHue.ts", "shared/src/theme/paperSheet.ts"],
     "zones": ["webapp/src/sections/guide/", "webapp/src/components/therapist/guide/", "webapp/src/styles/guide-reference.css", "webapp/src/styles/therapist-guide.css"],
-    "note": "Оттенок листа — смысловая группа; цвет листу дают только PAPER_HUE и sheetVars. Имена --h, .tone-*, --c-* в новые экраны вне «Справочника» не берутся (--c-* вне него — долг; оттенок сущности через --h задаёт shared/src/theme)."
+    "note": "Оттенок листа — смысловая группа; цвет листу дают только PAPER_HUE и sheetVars. Вне «Справочника» цвет из этого набора получают только знак и ярлык сущности (E15). Свои числа --h, .tone-* и --c-* в новые экраны не берутся (--c-* вне «Справочника» — долг; оттенок сущности задаёт shared/src/theme)."
   },
   "retiredColors": [
     { "from": "--bg-elev, --bg-rail, --panel", "to": "--surface или --bg", "names": ["--bg-elev", "--bg-rail", "--panel"] },
@@ -132,6 +132,7 @@
     { "id": "link", "name": "Ссылка-действие", "as": ".ds-link", "status": "есть", "use": "действие без веса", "good": "«Изменить»", "bad": "действие своим классом", "states": "Д" },
     { "id": "field", "name": "Поле ввода", "as": ".ds-input, .ds-textarea, LimitedInput, DateField, select", "status": "есть", "use": "ввод; один вид, радиус 16", "good": "заливка r16", "bad": "поле с нижней линией", "states": "В" },
     { "id": "checkbox", "name": "Галочка (настройка)", "as": ".ds-switch", "status": "есть", "use": "вкл и выкл; один квадрат 22px, радиус 4, на всех экранах", "good": "нажимается вся строка", "bad": "капсула или круг", "states": "В" },
+    { "id": "checkbox-done", "name": "Галочка «сделано»", "as": ".tk-box", "status": "есть", "use": "отметка дела в списке; квадрат 22px, радиус 4", "good": "нажимается вся строка", "bad": "голый input или круг", "states": "В" },
     { "id": "consent", "name": "Галочка согласия", "as": ".ds-check", "status": "завести", "use": "согласие в форме, тот же квадрат", "good": "строка с галочкой", "bad": "голый input", "states": "В" },
     { "id": "tabs", "name": "Вкладки", "as": "LineTabs scroll и fill", "status": "есть", "use": "разделы экрана; fill — ещё смена роли; все вкладки — роль action (14/600), выбранную отличают заливка и цвет, не вес", "good": "таблетки, выбранная --accent-soft", "bad": "черта под вкладкой, .ds-tabs", "states": "Д" },
     { "id": "subtabs", "name": "Подвкладки", "as": "LineTabs quiet", "status": "есть", "use": "вид внутри раздела", "good": "тихий текст", "bad": "второй ряд пилюль", "states": "Д" },
@@ -183,9 +184,9 @@
   "classesNote": "booking/Chip — чип визитки, не трогать. Компоненты записи, общие с визиткой, меняются только под классами приложения. Таблицы — только админка и печать.",
   "rules": [
     "Один главный вид «3 · Яркий»: на экране одно фиолетовое поле и одна главная кнопка.",
-    "Листы и плитки тихие по умолчанию, цвет — только у «Справочника».",
+    "Листы и плитки тихие по умолчанию, цветные листы — только у «Справочника»; вне его цвет из того же набора — у знака и ярлыка сущности (E15).",
     "Кнопки: шесть видов, все таблетки, Onest 600; высота 44 (action) или 52 (action-lg) на всех ширинах. Неактивная — серая, текст --text-muted.",
-    "Заголовки двух размеров: полноэкранный лист и упражнение — page, окно и плитка — section.",
+    "Заголовки двух размеров: полноэкранный лист и упражнение — page, окно и плитка — section. Плитки «Обзора» клиента подписаны caption, как «Сегодня» на поле: главное в плитке — текст.",
     "Имя клиента в шапке карточки — page, до двух строк и многоточие, без отдельного мелкого кегля.",
     "Фаз больше, чем помещается подписей: на любой ширине без подписей и строка «название · фаза 2 из 20»."
   ],
@@ -200,12 +201,12 @@
     { "code": "E8", "category": "цвет", "what": "цвета листов «Справочника»: набор оттенков бумаги", "why": "группы различаются оттенком листа", "places": [{ "file": "shared/src/theme/paperHue.ts", "selector": "PAPER_HUE" }, { "file": "shared/src/theme/paperSheet.ts", "selector": "PAPER_SHEET" }, { "file": "webapp/src/styles/paper.css", "selector": "--sheet" }, { "file": "webapp/src/styles/paper.css", "selector": "--sheet-hover" }] },
     { "code": "E9", "category": "цвет", "what": "цвета чужих брендов на кнопках входа", "why": "бренд площадки", "places": [{ "file": "scripts/check-color-drift.mjs", "selector": "ALLOW_BRAND_COLORS" }] },
     { "code": "E10", "category": "кегль и отступы", "what": "кегль и отступы через calc() на «Сегодня» в один экран", "why": "зависит от высоты телефона", "places": [{ "file": "webapp/src/styles/client-today.css", "selector": "--fit-size" }, { "file": "webapp/src/styles/client-today.css", "selector": "--fit-room" }] },
-    { "code": "E11", "category": "кегль", "what": "--type-action-lg: большая кнопка", "why": "в высоте 52 нужен кегль крупнее action", "places": [{ "file": "shared/src/theme/type.css", "selector": "--type-action-lg" }] },
+    { "code": "E11", "category": "кегль", "what": "--type-action-lg: большая кнопка", "why": "в высоте 52 нужен кегль крупнее action", "places": [{ "file": "shared/src/theme/type.css", "selector": "--type-action-lg" }, { "file": "webapp/src/styles/therapist-sessions-tasks.css", "selector": ".tsd-save" }, { "file": "webapp/src/styles/client-empty.css", "selector": ".tk-empty-btn" }] },
     { "code": "E12", "category": "кегль", "what": "--type-greeting: приветствие «Сегодня»", "why": "крупное приветствие есть в одобренном макете", "places": [{ "file": "shared/src/theme/type.css", "selector": "--type-greeting" }] },
     { "code": "E13", "category": "цвет", "what": "розовая подложка --sos-*, только «Мне плохо»", "why": "помощь должна быть заметна", "places": [{ "file": "webapp/src/index.css", "selector": "--sos-bg" }, { "file": "webapp/src/index.css", "selector": ".topbar-sos" }] },
     { "code": "E14", "category": "своя среда", "what": "PDF-бланки: Geologica 600 и Onest 400, 500, 700; краски и размеры в pt", "why": "PDF рисуется вне CSS; краски и шрифты с сайтом сверяет свой тест", "places": [{ "file": "webapp/src/worksheets/pdf/theme.ts", "selector": "ACCENT" }] },
-    { "code": "E15", "category": "цвет", "what": "знак и ярлык сущности на бумаге в кабинете терапевта", "why": "по оттенку из набора «Справочника» узнают группу режима, статус задания и раздел", "places": [{ "file": "webapp/src/components/therapist/OverviewModes.tsx", "selector": "hueStyle" }, { "file": "webapp/src/components/therapist/ClientCard.tsx", "selector": "hueStyle" }, { "file": "webapp/src/styles/client-overview.css", "selector": "ov-mode-sign" }, { "file": "webapp/src/components/therapist/plan/session/SessionSheet.tsx", "selector": "hueStyle" }, { "file": "webapp/src/components/therapist/InvitesArchive.tsx", "selector": "hueStyle" }, { "file": "webapp/src/components/therapist/cabinetLook.ts", "selector": "hue" }, { "file": "webapp/src/components/therapist/taskModel.ts", "selector": "hue" }] },
+    { "code": "E15", "category": "цвет", "what": "знак и ярлык сущности на бумаге в кабинете терапевта", "why": "по оттенку из набора «Справочника» узнают группу режима, статус задания и раздел", "places": [{ "file": "webapp/src/components/therapist/ClientCard.tsx", "selector": "hueStyle(CLIENT_STATE_HUE[state])" }, { "file": "webapp/src/components/therapist/plan/session/SessionSheet.tsx", "selector": "hueStyle(PAPER_HUE.sky)" }, { "file": "webapp/src/components/therapist/InvitesArchive.tsx", "selector": "hueStyle(INVITES_LOOK.hue)" }] },
     { "code": "E16", "category": "геометрия", "what": "переломы раскладки внутри кабинета: 1100, 1199, 1680", "why": "боковое меню отнимает ширину: колонки складываются по ширине кабинета, а не окна", "places": [{ "file": "webapp/src/styles/client-overview.css", "selector": "1100px" }, { "file": "webapp/src/styles/therapist-plan-session.css", "selector": "1199px" }, { "file": "webapp/src/styles/therapist-sessions-tasks.css", "selector": "1680px" }] },
-    { "code": "E17", "category": "геометрия", "what": "меню «В фазу»: шире обычного меню", "why": "названия фаз в узком меню рвались", "places": [{ "file": "webapp/src/styles/therapist-tabs.css", "selector": ".pl-menu" }] }
+    { "code": "E17", "category": "геометрия", "what": "меню «⋯» строк плана (.pl-menu, одно на все строки — RowMenu.tsx), в том числе «В фазу»: шире обычного меню", "why": "названия фаз в узком меню рвались", "places": [{ "file": "webapp/src/styles/therapist-tabs.css", "selector": ".pl-menu" }] }
   ]
 }

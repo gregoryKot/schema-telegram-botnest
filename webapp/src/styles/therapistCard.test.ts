@@ -83,7 +83,10 @@ describe('therapist-card.css: тихая карточка клиента (#906)'
 describe('therapist-card.css, client-overview.css: имя и заметка (QA 2026-11)', () => {
   // Книга стиля: имя — до двух строк с многоточием; слово без пробелов переносится и не уезжает за край.
   it('имя переносится до двух строк, длинное слово не уходит за край', () => {
-    expect(decls(css, '.tk-name')).toContain('overflow-wrap: anywhere');
+    // Слово шире строки переносится с дефисом; balance рвал и фамилию, которая помещается целиком.
+    expect(decls(css, '.tk-name')).toContain('overflow-wrap: break-word');
+    expect(decls(css, '.tk-name')).toContain('hyphens: auto');
+    expect(decls(css, '.tk-head h1.tk-name')).not.toContain('balance');
     expect(decls(css, '.tk-name')).not.toContain('nowrap');
     expect(decls(css, '.tk-name')).toContain('-webkit-line-clamp: 2');
     // Кнопки шапки не наезжают на имя: своя колонка по ширине кнопок, имя берёт остаток.

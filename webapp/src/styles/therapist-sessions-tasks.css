@@ -46,7 +46,7 @@
 
 .tsd-note-foot { display: flex; align-items: center; gap: 20px; margin-top: 16px; }
 .tsd-note-foot .tsd-link { white-space: nowrap; }
-.ds-btn.tsd-save { flex: 1; height: 52px; border-radius: var(--r-pill); }
+.ds-btn.tsd-save { flex: 1; height: 52px; border-radius: var(--r-pill); font: var(--type-action-lg); }
 @media (min-width: 768px) and (min-height: 501px), (min-width: 768px) and (pointer: fine) {
   .tsd-field { min-height: 190px; padding: 24px; }
   .tsd-note-foot { justify-content: flex-end; }

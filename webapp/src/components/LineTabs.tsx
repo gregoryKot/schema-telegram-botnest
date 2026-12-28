@@ -6,8 +6,8 @@ import '../styles/line-tabs.css';
 
 export interface LineTab<T extends string> {
   id: T; label: ReactNode;
-  /** Тихое число после подписи; null — числа нет, '' — числа нет, но место за ним держится, 'wait' — плашка. */
-  count?: number | '99+' | 'wait' | '' | null;
+  /** Тихое число после подписи; null — числа нет, 'wait' — грузится, на его месте плашка. */
+  count?: number | '99+' | 'wait' | null;
   title?: string;
   /** Поле на месте пункта (переименование карты): рисуется вместо кнопки. */
   field?: ReactNode;
