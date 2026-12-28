@@ -4,7 +4,7 @@ import { notifyChannelOf } from '../../../../shared/src/settings/notifyReach';
 import { useTr } from '../../utils/addressForm';
 import { usePushDevice } from '../../push/usePushDevice';
 import { pushNoticeText } from '../../push/pushNoticeText';
-import { markSheetOpen } from '../../hooks/openSheets';
+import { markSheetOpen, useOtherSheetOpen } from '../../hooks/openSheets';
 import { reminderHintCopy } from './reminderHintCopy';
 import { markReminderHintSeen } from './reminderHintSeen';
 
@@ -16,6 +16,7 @@ export function ReminderHint({ settings, onClose }: { settings: UserSettings; on
   const [asked, setAsked] = useState(false);
   const channel = notifyChannelOf(settings);
   const push = usePushDevice(channel, noop);
+  const covered = useOtherSheetOpen('reminder-hint');
   // Отметка «слой открыт» прячет баннер куки: обе карточки стоят на одном месте внизу.
   useEffect(() => markSheetOpen('reminder-hint'), []);
 
@@ -26,7 +27,7 @@ export function ReminderHint({ settings, onClose }: { settings: UserSettings; on
   }, [asked, push.state, push.notice, onClose]);
 
   // Без канала ждём состояние уведомлений: иначе текст сменится на глазах.
-  if (channel === null && push.state === null) return null;
+  if (covered || (channel === null && push.state === null)) return null;
   const copy = reminderHintCopy(tr, settings.notifyLocalHour, channel, push.state);
   return (
     <div className="cookie-banner-wrap">

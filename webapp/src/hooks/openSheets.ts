@@ -28,6 +28,11 @@ export function useAnySheetOpen(): boolean {
   return useSyncExternalStore(subscribe, () => open.size > 0, () => false);
 }
 
+/** Открыт ли лист, кроме названного: нижняя карточка-подсказка не ложится на чужие кнопки. */
+export function useOtherSheetOpen(id: string): boolean {
+  return useSyncExternalStore(subscribe, () => [...open].some((x) => x !== id), () => false);
+}
+
 let swapped = false;
 
 /** ref корня полноэкранного листа: data-enter включает мягкий вход. Лист, сменивший другой в том же

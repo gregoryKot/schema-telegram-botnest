@@ -168,6 +168,31 @@ describe('QuickEntrySheet — сохранение по тегам', () => {
     expect(screen.queryByText(CRISIS_HOTLINE_DISPLAY)).toBeNull();
   });
 
+  it('«Режим» с Карающим Критиком: вместо «Записано» — экран поддержки, телефон доверия не теряется', async () => {
+    setup();
+    type('не хочу жить');
+    tag('Режим');
+    await press('Дальше');
+    fireEvent.click(screen.getByText('Знаю режим – выбрать из списка'));
+    await act(async () => { fireEvent.click(screen.getByText('Карающий Критик')); });
+    expect(await screen.findByRole('heading', { name: 'Вышел Карающий Критик' })).toBeTruthy();
+    expect(screen.queryByRole('heading', { name: 'Записано' })).toBeNull();
+    expect(screen.getByText(CRISIS_HOTLINE_DISPLAY)).toBeTruthy();
+  });
+
+  it('подробный дневник режимов: после своего «Готово» второго «Записано» нет', async () => {
+    const { onClose } = setup();
+    type('Накричал на ребёнка');
+    tag('Режим');
+    await press('Заполнить подробно →');
+    fireEvent.click(screen.getByText('Знаю режим – выбрать из списка'));
+    fireEvent.click(screen.getByText('Уязвимый Ребёнок'));
+    await press('Сохранить');
+    await act(async () => { fireEvent.click(await screen.findByRole('button', { name: /^Готово/ })); });
+    // Лист дневника закрывает сам себя — хозяин снимает его целиком.
+    await waitFor(() => expect(onClose).toHaveBeenCalled());
+  });
+
   it('«Режим»: выбор режима → ситуация + modeId, остальные поля не уходят', async () => {
     setup();
     type('Накричал на ребёнка');

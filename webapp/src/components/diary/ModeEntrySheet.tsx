@@ -18,6 +18,8 @@ import { type ModeEntrySaveData } from '../../../../shared/src/mode/modeDiarySte
 interface Props {
   initialSituation?: string; // текст из «Дневника одной страницей»
   onClose: () => void;
+  /** Закрытие с финального экрана — чтобы хозяин не показывал своё «Записано» следом. */
+  afterDone?: () => void;
   onSave: (data: ModeEntrySaveData) => Promise<void>;
 }
 
@@ -26,7 +28,7 @@ type DraftData = Record<
   string
 >;
 
-export function ModeEntrySheet({ initialSituation, onClose, onSave }: Props) {
+export function ModeEntrySheet({ initialSituation, onClose, onSave, afterDone }: Props) {
   const goBack = useHistorySheet(onClose);
   const existing = loadDraft<DraftData>('mode');
   const d = existing?.data;
@@ -168,6 +170,7 @@ export function ModeEntrySheet({ initialSituation, onClose, onSave }: Props) {
         healthyResponse={healthyResponse}
         entry={{ ...values, healthyResponse }}
         goBack={goBack}
+        afterDone={afterDone}
         onPickChain={handleChainPick}
       />
       </FocusTrap>
