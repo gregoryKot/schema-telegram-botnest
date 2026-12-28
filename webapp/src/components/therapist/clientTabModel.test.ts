@@ -62,4 +62,10 @@ describe('topTabList', () => {
     const tabs = topTabList({ selectedClient: null, clientData: null, clientDiary: [], clientSchemaNotesData: [], clientModeNotesData: [], clientTasks: [], notes: [], tabLoading: true });
     expect(tabs.map(t => [t.id, t.count])).toEqual([['overview', null], ['sessions', null], ['tasks', 'wait'], ['case', null], ['client_notes', 'wait']]);
   });
+
+  it('карточка не загрузилась: вместо чисел «—», вкладки не съезжают; пришедшее число остаётся', () => {
+    const base = { selectedClient: null, clientData: null, clientDiary: [], clientSchemaNotesData: [], clientModeNotesData: [], clientTasks: [], notes: [] };
+    expect(topTabList({ ...base, loadFailed: true }).map(t => t.count)).toEqual([null, null, '—', null, '—']);
+    expect(topTabList({ ...base, loadFailed: false }).map(t => t.count)).toEqual([null, null, null, null, null]);
+  });
 });

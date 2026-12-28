@@ -29,7 +29,7 @@ afterEach(cleanup);
 describe('OfflineInviteCard', () => {
   it('без приглашения: объяснение и кнопка; клик создаёт и показывает код', async () => {
     renderCard();
-    const btn = await screen.findByText('Пригласить в приложение');
+    const btn = await screen.findByText('Получить код');
     expect(screen.getByText(/записи карточки переедут на его аккаунт/)).toBeTruthy();
     // S8: перенос — только после ответа терапевта, не сразу по коду.
     expect(screen.getByText(/кабинет спросит, тот ли это человек/)).toBeTruthy();
@@ -38,7 +38,7 @@ describe('OfflineInviteCard', () => {
     await waitFor(() => expect(screen.getByText('ABCD1234EF56')).toBeTruthy());
     expect(mockApi.createOfflineClientInvite).toHaveBeenCalledWith('nnnnnnfh');
     expect(mockApi.getTherapyInvites).toHaveBeenCalledTimes(2);
-    expect(screen.queryByText('Пригласить в приложение')).toBeNull();
+    expect(screen.queryByText('Получить код')).toBeNull();
   });
 
   it('живое приглашение этой карточки: статус, ссылка, код, без кнопки', async () => {
@@ -47,26 +47,26 @@ describe('OfflineInviteCard', () => {
     expect(await screen.findByText(/Ждёт подключения/)).toBeTruthy();
     expect(screen.getByText(invite('nnnnnnfh').url)).toBeTruthy();
     expect(screen.getByText('ABCD1234EF56')).toBeTruthy();
-    expect(screen.queryByText('Пригласить в приложение')).toBeNull();
+    expect(screen.queryByText('Получить код')).toBeNull();
     expect(screen.getByText(/До ответа записи карточки ему не видны/)).toBeTruthy();
   });
 
   it('чужое и обычное приглашение не считаются', async () => {
     mockApi.getTherapyInvites.mockResolvedValue([invite('otherxyz'), invite(null)]);
     renderCard();
-    expect(await screen.findByText('Пригласить в приложение')).toBeTruthy();
+    expect(await screen.findByText('Получить код')).toBeTruthy();
   });
 
   it('ошибка создания — role=alert', async () => {
     mockApi.createOfflineClientInvite.mockRejectedValue({ status: 409, reason: 'too_many_invites' });
     renderCard();
-    fireEvent.click(await screen.findByText('Пригласить в приложение'));
+    fireEvent.click(await screen.findByText('Получить код'));
     expect((await screen.findByRole('alert')).textContent).toMatch(/слишком много/);
   });
 
   it('два быстрых клика — один запрос', async () => {
     renderCard();
-    const btn = await screen.findByText('Пригласить в приложение');
+    const btn = await screen.findByText('Получить код');
     fireEvent.click(btn);
     fireEvent.click(btn);
     await waitFor(() => expect(mockApi.createOfflineClientInvite).toHaveBeenCalledTimes(1));

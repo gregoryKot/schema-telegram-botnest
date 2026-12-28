@@ -100,9 +100,9 @@
 /* 16 = два поля от краёв из dropdownPlace.ts: длинный список (20 фаз) прокручивается, а не уезжает за экран. */
 .ds-menu.pl-menu { z-index: 51; width: max-content; min-width: 180px; max-width: min(360px, calc(100vw - 16px)); max-height: calc(100dvh - 16px); overflow-y: auto; overscroll-behavior: contain; overflow-wrap: anywhere; }
 .ds-menu-item.pl-menu-item { min-height: 44px; }
-.ds-label.pl-menu-label { padding: 12px 12px 4px; }
+/* Метка группы меню — роль действия приглушённым, не заголовок. */
+.ds-label.pl-menu-label { padding: 12px 12px 4px; font: var(--type-action); letter-spacing: 0; color: var(--text-muted); }
 .pl-menu-mark { flex: none; width: 16px; color: var(--accent); }
-.pl-more { font-weight: 700; letter-spacing: .08em; }
 .ps-row.is-focus, .tb-task--focus { background: var(--field-bg); } /* пункт плана и задание из адреса (?item=, ?task=) */
 .ds-link.pl-source { color: var(--text-sub); font-weight: 400; min-height: 44px; text-align: left; white-space: normal; overflow-wrap: anywhere; }
 /* Стрелка без соседа — бледная иконка, без кольца простаивающей кнопки. */
@@ -113,7 +113,6 @@
 .pl-rubrics { display: flex; flex-wrap: wrap; gap: 8px; }
 .pl-form-acts { margin-top: 8px; gap: 16px; }
 .pl-add { padding: 16px 0; border-top: 1px solid var(--line); }
-.pl-fail { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
 /* «Справочник советует» — строка раздела «Подсказки»: тело — строки записей одной колонкой. */
 .pl-advice-body { display: flex; flex-direction: column; gap: 4px; padding: 0 0 12px; }
 p.pl-advice { margin: 0; padding: 12px 0; }

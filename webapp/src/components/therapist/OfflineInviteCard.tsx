@@ -18,7 +18,7 @@ interface Props {
   selectedClient: TherapyClientSummary;
 }
 
-// Раскрытое приглашение офлайн-клиента на «Обзоре» (кнопка «Пригласить»): пригласить его в
+// Раскрытое приглашение офлайн-клиента на «Обзоре» («Пригласить в приложение»): пригласить его в
 // приложение; записи карточки переедут на аккаунт после сверки (S8, CardClaimBanner).
 export function OfflineInviteCard({ selectedClient }: Props) {
   const tr = useTr();
@@ -49,7 +49,7 @@ export function OfflineInviteCard({ selectedClient }: Props) {
         <>
           <p className="ds-sub">Клиент подключится по коду — кабинет спросит, тот ли это человек; после «Да» записи карточки переедут на его аккаунт.</p>
           <button className="ds-btn ds-btn--secondary" onClick={create} disabled={submitting} aria-busy={submitting || undefined}>
-            {submitting ? '…' : 'Пригласить в приложение'}
+            {submitting ? '…' : 'Получить код'}
           </button>
           {error && <div role="alert" className="tk-error">{error}</div>}
         </>

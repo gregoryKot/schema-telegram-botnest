@@ -65,7 +65,8 @@ button.ov-now { display: block; width: calc(100% + 8px); min-height: 44px; margi
   .ov-req { -webkit-line-clamp: 2; line-clamp: 2; }
   .ov-memo-line { margin-top: -7px; font: var(--type-caption); color: var(--text-sub); }
   .ov-now.is-mid .ov-now-text { font: var(--type-section); }
-  .ov-modes { flex-direction: column; }
+  .ov-modes { flex-direction: column; gap: var(--space-8); }
+  .ov-mode { margin-block: 0; }
   .ov-spark { width: 96px; height: 24px; margin-bottom: 4px; }
   .ov-actions > .ds-btn { width: 100%; }
 }

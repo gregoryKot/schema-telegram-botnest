@@ -130,7 +130,7 @@ export function ModeMapSelector({ clientId, initialMapId, onPick }: Props) {
         </p>
       )}
       <div ref={bodyRef} className="mm2-body">
-        {loading && <ModeMapSkeleton />}
+        {loading && <ModeMapSkeleton chrome />}
         {!loading && failed && <PaperAlert title="Карты не загрузились." text={tr('Проверь связь и нажми «Повторить».', 'Проверьте связь и нажмите «Повторить».')} onRetry={retry} />}
         {!loading && !failed && maps.length === 0 && (
           <div className="mm2-center mm2-center--kinds tk-col">{/* без знака у заголовка: Cluster уже стоит в плитке «Карта режимов» */}

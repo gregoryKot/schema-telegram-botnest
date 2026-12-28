@@ -4,6 +4,7 @@ import { render as rtlRender, screen, cleanup, fireEvent } from '@testing-librar
 import { MemoryRouter } from 'react-router-dom';
 import { ClientTasksTab } from './ClientTasksTab';
 import { ClientNotesTab } from './ClientNotesTab';
+import { GuideTermContext } from './guide/guideTermContext';
 import { ClientYSQTab } from './ClientYSQTab';
 import type { ClientData, TherapyClientSummary, UserTask } from '../../api';
 import { codeOf, makeClientDetail } from './clientDetail.test-helpers';
@@ -214,6 +215,17 @@ describe('вкладки без заголовков, пустые состоя�
     expect(container.querySelectorAll('.ty-card')).toHaveLength(1);
     expect(container.querySelector('section[aria-label="Не выражены"] .ty-off')).not.toBeNull();
     expect(container.querySelector('.ty-card')!.textContent).toContain('«5–6»: 70%');
+  });
+
+  it('строка «Не выражены» целиком открывает запись схемы в справочнике', () => {
+    const open = vi.fn();
+    const data: ClientData = { ...ysqData, ysqHistory: [{ ...YSQ_RUN, scores: [{ id: 'mistrust', pct5plus: 10, avg: 2 }] }] };
+    const { container } = render(<GuideTermContext.Provider value={open}><ClientYSQTab
+      clientData={data} selectedClient={client(7)} selfSchemaIds={[]} ysqSchemaIds={[]}
+      ysqRequested={false} ysqError="" exportCopied={false} handleRequestYsq={vi.fn()} handleExport={vi.fn()}
+    /></GuideTermContext.Provider>);
+    fireEvent.click(container.querySelector('button.ty-off')!);
+    expect(open).toHaveBeenCalledWith({ kind: 'schema', id: 'mistrust' });
   });
 
   it('YSQ с прохождениями, пустой концепт: «Экспорт» недоступен, причина строкой', () => {

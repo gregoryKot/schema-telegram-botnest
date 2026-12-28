@@ -157,8 +157,8 @@ describe('клиент без приложения', () => {
     const invite = screen.getByRole('button', { name: 'Пригласить в приложение' });
     fireEvent.click(invite);
     expect(invite.getAttribute('aria-expanded')).toBe('true');
-    expect(invite.textContent).toBe('Приглашение');
-    expect(await screen.findByRole('button', { name: 'Пригласить в приложение' })).toBeTruthy();
+    expect(invite.textContent).toBe('Пригласить в приложение'); // одно название и раскрытой
+    expect(await screen.findByRole('button', { name: 'Получить код' })).toBeTruthy();
   });
 });
 

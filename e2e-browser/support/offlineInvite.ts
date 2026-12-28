@@ -5,16 +5,13 @@ import { expect, type Locator, type Page } from '@playwright/test';
 
 /** «Обзор» карточки офлайн-клиента → раскрыть приглашение → создать; возвращает код на экране. */
 export async function inviteOfflineClient(page: Page): Promise<Locator> {
-  await page
-    .getByRole('button', { name: 'Пригласить в приложение', exact: true })
-    .click();
-  // Раскрытая ссылка называется «Приглашение»: дальше одноимённая кнопка одна, внутри блока.
-  await expect(
-    page.getByRole('button', { name: 'Приглашение', exact: true }),
-  ).toHaveAttribute('aria-expanded', 'true');
-  await page
-    .getByRole('button', { name: 'Пригласить в приложение', exact: true })
-    .click();
+  const link = page.getByRole('button', {
+    name: 'Пригласить в приложение',
+    exact: true,
+  });
+  await link.click();
+  await expect(link).toHaveAttribute('aria-expanded', 'true');
+  await page.getByRole('button', { name: 'Получить код', exact: true }).click();
   const code = page
     .locator('code')
     .filter({ hasText: /^[0-9A-F]{12}$/ })

@@ -48,7 +48,7 @@
 /* ── Телефон: список карт ── */
 .mmd-phone { padding: 4px 16px 24px; }
 .mmd-phone-note { margin: 0; padding: 16px; font-size: var(--fs-small); line-height: 1.45; color: var(--text-sub); }
-.mmd-phone > .mmd-phone-note { padding: 12px 0 8px; }
+.mmd-phone > .mmd-phone-note { padding: 12px 0 16px; }
 .mmd-phone-note.is-err { color: var(--err); }
 .mmd-phone-head { display: flex; flex-direction: column; align-items: stretch; padding: 0 16px; }
 .mmd-phone-head > .tcp-blank-h { margin-bottom: 12px; }

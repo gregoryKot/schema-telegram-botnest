@@ -1,11 +1,18 @@
 /* Вкладка «Схемы» карточки клиента в языке «бланка» (YSQTable): выраженные — плитки бумагой домена, невыраженные — строки. */
-.ty { display: flex; flex-direction: column; gap: 32px; margin-top: 16px; }
+.ty { display: flex; flex-direction: column; gap: 32px; }
 .ty + section { margin-top: 32px; }
 .ty-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px; }
 .pp-paper.ty-card { display: flex; flex-direction: column; gap: 12px; min-width: 0; padding: 20px; border-radius: var(--r-24); }
 .ty-eye { display: flex; align-items: center; gap: 12px; min-height: 28px; font: var(--type-action); color: var(--text-muted); }
 .ty-eye .pp-art { width: 40px; height: auto; flex: none; }
 .ty-card-t { margin: 0; font: var(--type-section); color: var(--text); overflow-wrap: break-word; }
+/* Вся плитка открывает запись схемы (зона ссылки растянута на неё): подчёркивать название незачем. */
+.pp-paper.ty-card { position: relative; }
+.ty-card-t .cg-link { position: static; text-decoration: none; }
+.ty-card-t .cg-link::before { inset: 0; height: auto; min-height: 0; border-radius: var(--r-24); transform: none; }
+.ty-card-t .cg-link:focus-visible { outline: 0; }
+.ty-card-t .cg-link:focus-visible::before { outline: 2px solid var(--accent); outline-offset: 2px; }
+.ty-foot [title] { position: relative; }
 .ty-num { font: var(--type-num); color: var(--text); }
 .ty-num small { margin-left: 8px; font: var(--type-caption); color: color-mix(in srgb, var(--text) 62%, transparent); }
 .ty-bar { position: relative; display: block; height: 3px; border-radius: var(--r-4); background: color-mix(in srgb, var(--text) 12%, transparent); }
@@ -21,6 +28,7 @@
   .ty-cards { grid-template-columns: minmax(0, 1fr); }
   .tcp-status-line.ty-status { flex-wrap: wrap; }
   .ty-status > .tcp-status-info { flex: 1 1 100%; }
+  .ty-status > .tcp-head-actions { margin-left: 0; } /* действия второй строкой — от края колонки */
   /* Подпись раздела («первый и последний замер») — под заголовком, а не за краем. */
   .tk-tab:has(.ty) .tcp-blank-h { flex-wrap: wrap; }
   .tk-tab:has(.ty) .tcp-blank-h small { white-space: normal; }

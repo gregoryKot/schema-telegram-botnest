@@ -20,6 +20,12 @@
 /* Свой ряд отбора («Записи») стоит там же, где второй ряд «Схем и плана» в шапке, и на --tk-tab-top от содержимого. */
 .tk-tabs-body > .tk-tab:has(> .tk-subtabs:first-child) { padding-top: 12px; gap: var(--tk-tab-top); }
 .tk-tabs-body { padding: 0; }
+/* Плашка сбоя — на высоте первого блока вкладки; «Повторить» 44, заголовок — ролью строки. */
+.tk-tabs-body .mmd-phone > .pa-alert { margin-top: 0; }
+.tk-sheet .ds-btn.pa-alert-retry { height: 44px; }
+.tk-sheet .pa-alert-title { font: var(--type-row); }
+/* Меню карточки, концептуализации и пунктов плана — одной высоты строки на любой ширине. */
+.tk-sheet .ds-menu .ds-menu-item { min-height: 44px; }
 /* Клиента нет или список не загрузился — исход на бумаге у верха колонки (ClientCardFallback.tsx), а не по
    центру окна высотой 100vh: карточка живёт в прокрутке кабинета. Два класса — сильнее .pa-outcome. */
 .pa-outcome.tk-outcome { min-height: 0; align-items: flex-start; padding: 48px var(--tk-gutter); background: transparent; }
@@ -37,6 +43,8 @@
   .tk-canvas .mm2-strip > .mm2-sheets { min-width: 0; }
   .tk-canvas .mm2-strip > .mm2-sheet { flex: none; white-space: nowrap; }
   .tk-canvas .mm2-skel-bar { left: var(--tk-edge); }
+  .tk-canvas :is(.mm2-skel-maps, .mm2-skel-pal) { padding-left: var(--tk-edge); }
+  .tk-canvas .mm2-skel-row .mm2-skel-bar { left: 15px; }
   .tk-canvas .mm2-canvas:last-child .react-flow__panel.right, .tk-canvas .ds-card.mm2-panel { margin-right: var(--tk-edge); }
 }
 
@@ -78,6 +86,7 @@
 /* Число и плашка загрузки — одной ширины и кегля: ряд не сдвигается, когда число приходит. Нуля нет — места тоже нет. */
 .tk-tabs .ds-count.lt-count, .tk-tabs .lt-count-wait { margin-left: 8px; min-width: 2ch; font: var(--type-action); font-variant-numeric: tabular-nums; }
 .tk-tabs .ds-count.lt-count { display: inline-block; color: var(--accent); }
+.tk-tabs .ds-count.lt-count--none { color: var(--text-muted); }
 .tk-head .lt-strip--scroll { --lt-fade: 56px; } /* затухание у края видно: за ним ещё вкладки */
 .tk-subrow { display: flex; align-items: center; gap: 8px; }
 .tk-subrow > .tk-subtabs { flex: 1; min-width: 0; }
@@ -87,6 +96,7 @@
 .tk-subtabs .lt-tab:not([aria-selected="true"]) { color: var(--text-muted); }
 .tk-subtabs .lt-tab[aria-selected="true"] { background: none; }
 .tk-subtabs .lt-tab[aria-selected="true"], .tk-subtabs .lt-tab[aria-selected="true"] .ds-count.lt-count { color: var(--text); }
+.tk-subtabs .lt-tab:disabled, .tk-subtabs .lt-tab:disabled[aria-selected="true"] { color: var(--text-muted); cursor: default; }
 /* Шапка одна на все вкладки и не меняет поле: иначе при переходе она прыгает вбок. */
 
 /* ── Обзор ───────────────────────────────────────────────────────────────── */
@@ -137,6 +147,7 @@
     border-radius: 50%; background: var(--accent); color: transparent;
     direction: rtl; /* скрытое число выезжает внутрь пилюли, а не за кольцо фокуса */
   }
+  .tk-tabs .ds-count.lt-count--none { display: none; } /* точка значит «есть новое», а число не пришло */
   /* Поля уже десктопных: все четыре отбора «Записей» влезают в 390. */
   .tk-subtabs { margin: 0 -8px; }
   .tk-subtabs .lt-tab { padding: 0 8px; }

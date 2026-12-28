@@ -6,7 +6,12 @@
 .ph-field--weeks { max-width: var(--menu-w); }
 .ph-add-btn { align-self: flex-start; min-height: 44px; font: var(--type-action); color: var(--text-sub); }
 .ph-add { padding: 0; }
-.ph-create { display: flex; flex-direction: column; gap: 20px; padding: 8px 20px 32px; }
+.ph-create { display: flex; flex-direction: column; gap: 20px; padding: 4px 0 32px; }
+/* Окна пути: содержимое по краю шапки — боковые поля даёт лист, место под полосу прокрутки слева не резервируется. */
+.cfs-panel .cfs-body:has(> .ph-create) { scrollbar-gutter: auto !important; }
+.ph-create :is(.ds-input, .ds-textarea) { border-radius: var(--r-16); }
+.ph-create .ds-date { min-height: 48px; padding: 0 16px; border: 1px solid transparent; border-radius: var(--r-16); background: var(--field-bg); font: var(--type-text); }
+.ph-create .ds-date:focus-within { border-color: var(--accent); }
 .ph-tpls { gap: 12px; }
 .ph-tpls > legend { margin-bottom: 12px; }
 .ph-tpl { display: flex; align-items: flex-start; gap: 12px; padding: 16px; border: 1px solid var(--line-strong); border-radius: var(--r-16); cursor: pointer; }
@@ -21,6 +26,8 @@
 .ph-date { display: flex; flex-direction: column; gap: 8px; max-width: var(--menu-w); }
 
 .ph-overdue { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 12px; margin-bottom: 8px; font: var(--type-caption); color: var(--text-sub); }
-.ph-start { display: flex; align-items: flex-end; flex-wrap: wrap; gap: 8px 12px; padding: 8px 0; }
+.ph-start { display: flex; align-items: flex-end; flex-wrap: wrap; gap: 16px 12px; padding: 8px 0; }
+/* Дата — своей строкой, «Сохранить» и «Отмена» одним рядом под ней. */
+.ph-start > .ph-date { flex-basis: 100%; max-width: none; }
 .ph-ask { margin: 8px 0 0; padding-left: 20px; }
 .ph-saved { font: var(--type-caption); color: var(--text-sub); }

@@ -242,3 +242,25 @@ describe('лист и списки после замечаний дизайне�
     await waitFor(() => expect((screen.getByRole('checkbox', { name: 'Сделано: стул' }) as HTMLInputElement).disabled).toBe(true));
   });
 });
+
+describe('сбой пути и плана', () => {
+  const alerts = () => screen.getAllByRole('alert');
+  it('оба не пришли — одна плашка с одной «Повторить», она перечитывает оба', async () => {
+    h.getTherapyPath.mockRejectedValue(new Error('net'));
+    h.getTherapyPlan.mockRejectedValue(new Error('net'));
+    show();
+    await screen.findByText(/Не удалось загрузить путь и план/);
+    expect(alerts()).toHaveLength(1);
+    fireEvent.click(screen.getByRole('button', { name: 'Повторить' }));
+    await waitFor(() => expect(h.getTherapyPath).toHaveBeenCalledTimes(2));
+    expect(h.getTherapyPlan).toHaveBeenCalledTimes(2);
+  });
+  it('не пришёл только план — плашка про план, путь не перечитывается', async () => {
+    h.getTherapyPlan.mockRejectedValue(new Error('net'));
+    show();
+    await screen.findByText(/Не удалось загрузить план\./);
+    fireEvent.click(screen.getByRole('button', { name: 'Повторить' }));
+    await waitFor(() => expect(h.getTherapyPlan).toHaveBeenCalledTimes(2));
+    expect(h.getTherapyPath).toHaveBeenCalledTimes(1);
+  });
+});

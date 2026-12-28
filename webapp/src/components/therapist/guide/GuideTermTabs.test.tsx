@@ -52,19 +52,24 @@ describe('имена во вкладках карточки клиента — �
     expect(open).toHaveBeenCalledWith({ kind: 'schema', id: 'failure' });
   });
 
-  it('«Заметки»: заголовок записи — ссылка, строка при этом не раскрывается; благодарность и неизвестный id — текст', () => {
+  it('«Записи»: заголовок строки — текст (тап раскрывает), в справочник ведут чипы раскрытой записи; неизвестный id — текст', () => {
     const items = buildNoteItems(
       [{ type: 'mode', date: '2026-11-01', modeId: 'vulnerable_child', excerpt: '' }, { type: 'gratitude', date: '2026-11-01', excerpt: '' }],
       [{ schemaId: 'failure' } as never, { schemaId: 'нет_такой' } as never], [],
     );
     const onToggle = vi.fn();
-    inCard(<>{items.map((item) => <NoteCard key={item.key} item={item} expanded={false} onToggle={onToggle} />)}</>);
+    const show = (expanded: boolean) => inCard(<>{items.map((item) => <NoteCard key={item.key} item={item} expanded={expanded} onToggle={onToggle} />)}</>);
+    show(false);
+    expect(screen.queryByRole('button', { name: 'Неуспешность' })).toBeNull();
+    fireEvent.click(screen.getByText('Неуспешность'));
+    expect(onToggle).toHaveBeenCalledTimes(1);
+    expect(open).not.toHaveBeenCalled();
+    cleanup();
+    show(true);
     click('Уязвимый Ребёнок');
     click('Неуспешность');
     expect(open.mock.calls).toEqual([[{ kind: 'mode', id: 'vulnerable_child' }], [{ kind: 'schema', id: 'failure' }]]);
-    expect(onToggle).not.toHaveBeenCalled();
-    expect(screen.getByText('Благодарность').closest('button')).toBeNull();
-    expect(screen.getByText('нет_такой').closest('button')).toBeNull();
+    expect(screen.queryByRole('button', { name: 'нет_такой' })).toBeNull();
   });
 
   it('«Задания»: в «Карточка схемы/режима: …» имя — ссылка (и у старого формата); своё задание — текст', () => {

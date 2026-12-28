@@ -9,6 +9,7 @@ import type { PlanItem } from '../../../../../shared/src/therapy/plan/planItem';
 import { sheetClock } from './session/sheetClock';
 import { useTr } from '../../../utils/addressForm';
 import { HistoryConfirmDialog } from '../../HistoryConfirmDialog';
+import { PaperAlert } from '../../paper/PaperAlert';
 import { TaskCreateSheet } from '../../TaskCreateSheet';
 import type { ClientDetail } from '../clientSheetTypes';
 import type { ReferenceItem } from '../../../sections/guide/guideReferenceModel';
@@ -60,6 +61,9 @@ export function ClientPlanTab({ selectedClient, detail, onOpenSession }: Props) 
   const ready = items !== null && !plan.failed;
   const loading = items === null || (path.path === undefined && !path.failed);
   const openConcept = () => detail.setClientTab('concept');
+  // Сбой пути и пунктов — одна плашка; «Повторить» перечитывает только то, что не пришло.
+  const failedWhat = path.failed && plan.failed ? 'путь и план' : path.failed ? 'путь' : 'план';
+  const retryLoad = () => { if (path.failed) path.reload(); if (plan.failed) plan.reload(); };
   const buildButton = (
     <button type="button" className="ds-btn ps-build" disabled={path.busy} aria-busy={path.busy || undefined} onClick={() => void build()}>Собрать путь</button>
   );
@@ -68,18 +72,13 @@ export function ClientPlanTab({ selectedClient, detail, onOpenSession }: Props) 
     <DetailGuideScope detail={detail}>
     <div className="ds-page tk-tab tk-col">
       <div className="tcp-blank-col pl-stack">
-        {path.failed && (
-          <div className="pl-fail" role="alert">
-            <span className="tb-error">Путь не загрузился.</span>
-            <button type="button" className="ds-btn ds-btn--secondary" onClick={path.reload}>Повторить</button>
-          </div>
+        {(path.failed || plan.failed) && (
+          <PaperAlert
+            sign="cluster" onRetry={retryLoad}
+            title={tr(`Не удалось загрузить ${failedWhat}. Проверь соединение и повтори`, `Не удалось загрузить ${failedWhat}. Проверьте соединение и повторите`)}
+          />
         )}
-        {plan.failed ? (
-          <div className="pl-fail" role="alert">
-            <span className="tb-error">План не загрузился.</span>
-            <button type="button" className="ds-btn ds-btn--secondary" onClick={plan.reload}>Повторить</button>
-          </div>
-        ) : loading ? <PlanSkeleton /> : path.path === null && items.length === 0 ? (
+        {plan.failed ? null : loading ? <PlanSkeleton /> : path.path === null && items.length === 0 ? (
           <>
             <PlanStart busy={path.busy || plan.busyId !== null} onBuild={() => void build()} onAdd={(text) => plan.addToPhase(null, 'custom', text, 'active')} />
             {path.error && <div className="tb-error" role="alert">{path.error}</div>}

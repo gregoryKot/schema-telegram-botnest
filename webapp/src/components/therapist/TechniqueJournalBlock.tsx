@@ -59,7 +59,7 @@ export function TechniqueJournalBlock({ detail, takeFocus, onOpenSession }: Prop
   const empty = days.length === 0 && !load?.failed && !work.failed;
 
   return (
-    <>{!empty && <div ref={ref} className="tb-journal"><BlankSection sign="talk" title="На сессиях">
+    <>{!empty && <div ref={ref} className="tb-journal"><BlankSection title="На сессиях">
       <div className="tb-meta">Что делали на сессиях: пункты «Что делали» из итогов сессий и техники с отметкой «Делали сегодня» из подсказок к режимам и схемам. Клиенту журнал не виден.</div>
       {load?.failed && (
         <div className="tb-journal-empty">

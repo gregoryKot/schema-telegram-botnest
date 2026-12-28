@@ -15,7 +15,7 @@ export function NoteCard({ item, expanded, onToggle }: { item: NoteItem; expande
     <div className="tn-note">
       <BlankRow className="tn-tap" rowProps={{ 'aria-expanded': expanded, ...pressable(onToggle) }}
         lead={<>{item.date && <span className="tcp-row-date">{fmtDate(item.date)}</span>}<SignArt sign={look.sign} size="nav" count={look.filled ? 3 : undefined} /></>}
-        title={item.term ? <GuideTerm {...item.term} stop>{item.title}</GuideTerm> : item.title}
+        title={item.title}
         sub={!expanded && item.excerpt ? item.excerpt : undefined} right={right} />
       {expanded && (item.excerpt || item.fields.length > 0 || item.terms.length > 0) && (
         <div className="tn-body">

@@ -1,6 +1,5 @@
 import { getModeById } from '../../schemaTherapyData';
 import { diaryTitle } from './diaryTitle';
-import type { GuideTermRef } from './guide/guideTermContext';
 import { noteTerms, schemaName, type NoteTerm } from './noteTerms';
 
 export type NoteKind = 'schema' | 'mode' | 'gratitude';
@@ -36,8 +35,6 @@ export interface NoteItem {
   kind: NoteKind;
   typeLabel: string;
   title: string;
-  /** Запись справочника за заголовком: схема или режим записи. */
-  term?: GuideTermRef;
   date: string | null;
   /** Карточка схемы или режима: когда клиент её обновлял (ISO), у записей дневника нет. */
   updatedAt?: string;
@@ -63,7 +60,7 @@ export function buildNoteItems(diary: DiaryEntry[], schemaNotes: SchemaNoteData[
   }));
   for (const n of schemaNotes) {
     items.push({
-      key: `s${n.schemaId}`, kind: 'schema', typeLabel: 'Схема-карточка', title: schemaName(n.schemaId) ?? n.schemaId, term: { kind: 'schema', id: n.schemaId },
+      key: `s${n.schemaId}`, kind: 'schema', typeLabel: 'Схема-карточка', title: schemaName(n.schemaId) ?? n.schemaId,
       date: null, updatedAt: n.updatedAt, excerpt: '', terms: noteTerms([n.schemaId]),
       fields: nonEmpty([
         { label: 'Триггеры', val: n.triggers }, { label: 'Чувства', val: n.feelings }, { label: 'Мысли', val: n.thoughts },
@@ -74,7 +71,7 @@ export function buildNoteItems(diary: DiaryEntry[], schemaNotes: SchemaNoteData[
   }
   for (const n of modeNotes) {
     items.push({
-      key: `m${n.modeId}`, kind: 'mode', typeLabel: 'Режим-карточка', title: getModeById(n.modeId)?.name ?? n.modeId, term: { kind: 'mode', id: n.modeId },
+      key: `m${n.modeId}`, kind: 'mode', typeLabel: 'Режим-карточка', title: getModeById(n.modeId)?.name ?? n.modeId,
       date: null, updatedAt: n.updatedAt, excerpt: '', terms: noteTerms([], n.modeId),
       fields: nonEmpty([
         { label: 'Триггеры', val: n.triggers }, { label: 'Чувства', val: n.feelings }, { label: 'Мысли', val: n.thoughts },
