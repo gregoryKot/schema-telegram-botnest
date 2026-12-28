@@ -93,10 +93,6 @@
 .st-code { font-family: monospace; letter-spacing: 3px; }
 .st-code--center { text-align: center; letter-spacing: 4px; font-size: 0.9375rem; }
 .st-input-err { border-color: var(--accent-red); }
-.st-btn-danger { color: var(--accent-red); border-color: color-mix(in srgb, var(--accent-red) 35%, transparent); }
-@media (hover: hover) and (pointer: fine) { .st-btn-danger:hover { border-color: var(--accent-red); } }
-.st-btn-danger.is-solid { background: var(--accent-red); color: var(--on-accent-red); border-color: var(--accent-red); }
-@media (hover: hover) and (pointer: fine) { .st-btn-danger.is-solid:hover { background: var(--accent-red); opacity: .9; } }
 .st-fine { font-size: 0.75rem; color: var(--text-sub); line-height: 1.5; }
 
 /* Строка: заголовок/подпись | контрол — общий ds-list-row (cabinet.css); здесь — мера листа:

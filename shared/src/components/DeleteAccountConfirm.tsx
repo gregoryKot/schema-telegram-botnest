@@ -114,7 +114,7 @@ export function DeleteAccountConfirm({
       <button
         disabled={deleting || (needCode && code.trim().length < 6)}
         onClick={() => void submit()}
-        className="ds-btn sk-btn-danger u-w100"
+        className="ds-btn ds-btn--danger u-w100"
       >
         {deleting ? 'Удаляем…' : 'Да, удалить всё навсегда'}
       </button>
