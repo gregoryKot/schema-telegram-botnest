@@ -114,9 +114,9 @@
 |---|---|---|---|
 | Главная кнопка: `.ds-btn` | одно главное действие экрана; высота 44 | одна «Сохранить» / две залитые рядом | Д |
 | Вторая сиреневая: `.ds-btn--secondary` | действие рядом с главным | мягкая заливка / обводка | Д |
-| Тихая серая: `.ds-btn--quiet` — **завести** | действие без веса, но кнопкой | серая таблетка / белая с кольцом | Д |
+| Тихая серая: `.ds-btn--quiet` | действие без веса, но кнопкой | серая таблетка / белая с кольцом | Д |
 | Опасная красная: `.ds-btn--danger` — **завести** | удаление и необратимое | одна на все окна / своя красная в экране | Д |
-| Чёрная: `.ds-btn--dark` — **завести** | только шапка карточки в кабинете | «+ Заметка» в шапке / чёрная в форме | Д |
+| Чёрная: `.ds-btn--dark` | только шапка карточки в кабинете | «+ Заметка» в шапке / чёрная в форме | Д |
 | Белая: `.ds-btn--on-accent` — **завести** | на фиолетовом поле и «Повторить» в плашке PaperAlert | белая на фиолетовом / акцент на акценте | Д |
 | Большая кнопка: `.ds-btn--lg` | единственная на всю ширину; высота 52 | внизу шага / в строке списка | Д |
 | Знаковая кнопка: `.ds-btn--icon` | «⋯», закрыть; круг 40, нажатие 44 | с подписью для чтения с экрана / без aria-label | Д |
@@ -172,7 +172,7 @@ booking/Chip — чип визитки, не трогать. Компонент�
 | Код | Категория | Что | Почему | Где |
 |---|---|---|---|---|
 | E1 | кегль | --type-mini: нижнее меню, бейдж, счётчик, буква в аватаре | 0.875rem не помещается на 390 | `shared/src/theme/type.css` `--type-mini` |
-| E2 | кегль | --type-num и --type-num-big: крупное число | рисунок из цифр | `shared/src/theme/type.css` `--type-num`; `shared/src/theme/type.css` `--type-num-big` |
+| E2 | кегль | --type-num и --type-num-big: крупное число | рисунок из цифр | `shared/src/theme/type.css` `--type-num`; `shared/src/theme/type.css` `--type-num-big`; `webapp/src/styles/therapist-ysq.css` `.ty-num` |
 | E3 | кегль | кегль под длину слова и крупный заголовок посадочной | зависит от ширины | `webapp/src/styles/client-schemas.css` `.cs-hero--long .pa-sheet-title`; `webapp/src/styles/product-landing.css` `.pl2-h1` |
 | E4 | геометрия | холст: карта режимов, схема случая | посчитанная геометрия | `webapp/src/styles/sheet-modemap.css` `.mm2-canvas`; `shared/src/therapy/conceptGraph/diagram/DiagramShape.tsx` `DiagramShape` |
 | E5 | своя среда | печать (pt) и картинки «Поделиться» | своя среда | `webapp/src/styles/path-print.css` `.prt-sheet`; `shared/src/share/kit/ink.ts` `INK` |
@@ -185,6 +185,9 @@ booking/Chip — чип визитки, не трогать. Компонент�
 | E12 | кегль | --type-greeting: приветствие «Сегодня» | крупное приветствие есть в одобренном макете | `shared/src/theme/type.css` `--type-greeting` |
 | E13 | цвет | розовая подложка --sos-*, только «Мне плохо» | помощь должна быть заметна | `webapp/src/index.css` `--sos-bg`; `webapp/src/index.css` `.topbar-sos` |
 | E14 | своя среда | PDF-бланки: Geologica 600 и Onest 400, 500, 700; краски и размеры в pt | PDF рисуется вне CSS; краски и шрифты с сайтом сверяет свой тест | `webapp/src/worksheets/pdf/theme.ts` `ACCENT` |
+| E15 | цвет | знак и ярлык сущности на бумаге в кабинете терапевта | по оттенку из набора «Справочника» узнают группу режима, статус задания и раздел | `webapp/src/components/therapist/OverviewModes.tsx` `hueStyle`; `webapp/src/components/therapist/ClientCard.tsx` `hueStyle`; `webapp/src/styles/client-overview.css` `ov-mode-sign`; `webapp/src/components/therapist/plan/session/SessionSheet.tsx` `hueStyle`; `webapp/src/components/therapist/InvitesArchive.tsx` `hueStyle`; `webapp/src/components/therapist/cabinetLook.ts` `hue`; `webapp/src/components/therapist/taskModel.ts` `hue` |
+| E16 | геометрия | переломы раскладки внутри кабинета: 1100, 1199, 1680 | боковое меню отнимает ширину: колонки складываются по ширине кабинета, а не окна | `webapp/src/styles/client-overview.css` `1100px`; `webapp/src/styles/therapist-plan-session.css` `1199px`; `webapp/src/styles/therapist-sessions-tasks.css` `1680px` |
+| E17 | геометрия | меню «В фазу»: шире обычного меню | названия фаз в узком меню рвались | `webapp/src/styles/therapist-tabs.css` `.pl-menu` |
 
 ## 10. Гейты и как убавить долг
 

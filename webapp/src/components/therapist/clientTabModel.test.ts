@@ -62,4 +62,9 @@ describe('topTabList', () => {
     const tabs = topTabList({ selectedClient: null, clientData: null, clientDiary: [], clientSchemaNotesData: [], clientModeNotesData: [], clientTasks: [], notes: [], tabLoading: true });
     expect(tabs.map(t => [t.id, t.count])).toEqual([['overview', null], ['sessions', null], ['tasks', 'wait'], ['case', null], ['client_notes', 'wait']]);
   });
+
+  it('после загрузки без чисел (ноль или сбой) место за подписью остаётся', () => {
+    const tabs = topTabList({ selectedClient: null, clientData: null, clientDiary: [], clientSchemaNotesData: [], clientModeNotesData: [], clientTasks: [], notes: [] });
+    expect(tabs.map(t => [t.id, t.count])).toEqual([['overview', null], ['sessions', null], ['tasks', ''], ['case', null], ['client_notes', '']]);
+  });
 });

@@ -179,6 +179,13 @@ button.ds-list-row, a.ds-list-row { width: 100%; box-sizing: border-box; border:
 @media (hover: hover) and (pointer: fine) { .ds-btn--secondary:hover { background: color-mix(in srgb, var(--accent) 16%, var(--bg)); } }
 .ds-btn--accent { background: var(--accent); color: var(--on-accent); }
 @media (hover: hover) and (pointer: fine) { .ds-btn--accent:hover { background: var(--accent-hi); } }
+/* Тихая серая — действие без веса, но кнопкой; чёрная — только «+ Заметка» в шапке карточки клиента. */
+.ds-btn.ds-btn--quiet:not(:disabled) { background: var(--field-bg); color: var(--text); }
+.ds-btn.ds-btn--dark:not(:disabled) { background: var(--text); color: var(--bg); }
+@media (hover: hover) and (pointer: fine) {
+  .ds-btn.ds-btn--quiet:hover:not(:disabled) { background: var(--paper-sunk); }
+  .ds-btn.ds-btn--dark:hover:not(:disabled) { background: var(--text-sub); }
+}
 /* Знак на тихой круглой подложке («3 · Яркий»), без рамки; наведение — подложка гуще. */
 .ds-btn--icon { width: 40px; height: 40px; padding: 0; background: var(--surface-3); color: var(--text-sub); }
 @media (hover: hover) and (pointer: fine) { .ds-btn--icon:hover { background: color-mix(in srgb, var(--text) 10%, transparent); color: var(--text); } }

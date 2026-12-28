@@ -67,8 +67,11 @@ describe('ClientMemoCard', () => {
     expect(line().getAttribute('aria-expanded')).toBe('false');
     cleanup();
     render(<ClientMemoCard client={clientWith(null)} detail={detail} open />);
-    expect(screen.getByRole('textbox')).toBeTruthy();
-    expect(screen.queryByRole('button', { name: 'Отмена' })).toBeNull();
+    fireEvent.change(screen.getByRole('textbox'), { target: { value: 'передумали' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Отмена' })); // у пустой «Отмена» сворачивает и стирает набранное
+    expect(screen.queryByRole('textbox')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'О клиенте' }));
+    expect((screen.getByRole('textbox') as HTMLTextAreaElement).value).toBe('');
   });
 
   it('memoStartsOpen: раскрыта с порога при сохранённом тексте или черновике, иначе свёрнута', () => {
@@ -80,14 +83,15 @@ describe('ClientMemoCard', () => {
     expect(memoStartsOpen(clientWith(null))).toBe(true);
   });
 
-  it('показывает сохранённый текст; «Сохранить» появляется только при правке и пропадает, если вернули прежний', () => {
+  it('пара «Сохранить» и «Отмена»: «Сохранить» активна только при правке, прежний текст её гасит', () => {
     const { field } = setup('любит рисовать');
     expect(field.value).toBe('любит рисовать');
-    expect(screen.queryByRole('button', { name: 'Сохранить' })).toBeNull();
+    expect(screen.getByRole('button', { name: 'Отмена' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Сохранить' })).toHaveProperty('disabled', true);
     fireEvent.change(field, { target: { value: 'любит рисовать и бегать' } });
     expect(screen.getByRole('button', { name: 'Сохранить' })).toHaveProperty('disabled', false);
     fireEvent.change(field, { target: { value: 'любит рисовать' } });
-    expect(screen.queryByRole('button', { name: 'Сохранить' })).toBeNull();
+    expect(screen.getByRole('button', { name: 'Сохранить' })).toHaveProperty('disabled', true);
   });
 
   it('подпись «видишь только ты» у раскрытой заметки (форма «ты» по умолчанию; вилка — useTr)', () => {

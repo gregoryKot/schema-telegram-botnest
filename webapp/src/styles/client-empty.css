@@ -1,7 +1,7 @@
 /* Пустой раздел карточки клиента (ClientEmptyState.tsx): крупный блок с одним действием. */
 .tk-empty {
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; box-sizing: border-box;
-  min-height: 320px; padding: 56px 32px; text-align: center; background: var(--paper-tint); border-radius: var(--r-28);
+  min-height: 320px; padding: 56px 32px; text-align: center; background: var(--field-bg); border-radius: var(--r-24);
 }
 .tk-empty-art { display: block; margin-bottom: 10px; }
 .tk-empty-art svg { width: 96px; height: auto; }

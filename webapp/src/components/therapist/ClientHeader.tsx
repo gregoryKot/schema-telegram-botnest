@@ -7,7 +7,6 @@ import type { ClientDetail } from './clientSheetTypes';
 import { HistoryConfirmDialog } from '../HistoryConfirmDialog';
 import { CLIENT_NAME_MAX } from '../../../../shared/src/limits/textLimits';
 import { removeClientConfirmCopy } from '../../../../shared/src/therapy/removeClientConfirm';
-import { clientNameClass } from './clientNameFit';
 import { ClientHeaderMeeting, ClientMeetingEditor } from './ClientHeaderMeeting';
 import { clientMenuItems } from './clientHeaderMenu';
 import { useScreenShare } from '../appShell/screenShareMode';
@@ -45,17 +44,17 @@ export function ClientHeader({ selectedClient, detail, switchView }: Props) {
               <input ref={aliasInputRef} className="tk-alias-input" value={aliasInput} onChange={e => setAliasInput(e.target.value)}
                 maxLength={CLIENT_NAME_MAX}
                 onKeyDown={e => { if (e.key === 'Enter') void saveAlias(); /* сбой ловит сам: aliasError у поля */ if (e.key === 'Escape') setRenamingAlias(false); }} />
-              <button className="ds-btn ds-btn--sm" onClick={saveAlias} disabled={aliasSaving}>{aliasSaving ? '…' : 'OK'}</button>
+              <button className="ds-btn" onClick={saveAlias} disabled={aliasSaving}>{aliasSaving ? '…' : 'OK'}</button>
               <button className="ds-btn ds-btn--icon" onClick={() => setRenamingAlias(false)} aria-label="Отменить">✕</button>
               {aliasError && <span className="tk-error">{aliasError}</span>}
             </div>
           ) : (
-            <h1 className={clientNameClass(displayName)}>{displayName}</h1>
+            <h1 className="tk-name">{displayName}</h1>
           )}
           <ClientHeaderMeeting client={selectedClient} detail={detail} editing={editing} onEdit={() => setEditorFor(selectedClient.urlCode)} />
         </div>
         <div className="tk-actions">
-          <button type="button" className="ds-btn tk-note" onClick={() => detail.setClientTab('sessions')}>+ Заметка</button>
+          <button type="button" className="ds-btn ds-btn--dark tk-note" onClick={() => detail.setClientTab('sessions')}>+ Заметка</button>
           <div className="tk-more">
             <RenameDeleteMenu label="Действия с карточкой" deleteLabel="Удалить клиента" onRename={startRename} onDelete={requestDeleteClient} deleteBusy={deleteLoading}
               extraItems={clientMenuItems(selectedClient, detail, { open: memoOpen || sharing, openMemo }, invite.openInvite)} />

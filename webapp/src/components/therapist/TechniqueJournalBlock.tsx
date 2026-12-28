@@ -92,7 +92,7 @@ function JournalDays({ days, modeLinks, customModes, onOpenMark, onOpenSession }
   const tr = useTr();
   const texts = useGuide();
   const count = days.reduce((n, d) => n + d.rows.length, 0);
-  if (texts === undefined) return <SkeletonList rows={Math.min(count, 4)} height={20} radius={6} gap={24} />;
+  if (texts === undefined) return <SkeletonList rows={Math.min(count, 4)} height={20} radius="var(--r-8)" gap={24} />;
   // Чанк не загрузился — строки отметок без названий не рисуются, пункты итогов остаются.
   const names = new Map((texts?.buildTechniqueGuides(tr) ?? []).map((t) => [t.id as string, t.name]));
   const line = (name: string, from: string) => (

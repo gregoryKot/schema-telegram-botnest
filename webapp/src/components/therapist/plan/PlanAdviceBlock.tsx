@@ -26,7 +26,7 @@ export function PlanAdviceBlock({ items, openSource, onOpenConcept }: {
   const initial = useRef<boolean | null>(null);
   if (!ctx) return null;
   if (items === null || texts === undefined) {
-    return <div className="pl-advice" aria-hidden><Skeleton width="100%" height={44} radius={12} /></div>;
+    return <div className="pl-advice" aria-hidden><Skeleton width="100%" height={44} radius="var(--r-16)" /></div>;
   }
   const total = ctx.modeIds.length + ctx.schemaIds.length + ctx.concernIds.length;
   if (total === 0) {
@@ -34,7 +34,7 @@ export function PlanAdviceBlock({ items, openSource, onOpenConcept }: {
     return (
       <p className="ds-sub pl-advice">
         {tr('Отметь', 'Отметьте')} схемы, режимы и запрос в концептуализации — здесь появятся советы справочника.{' '}
-        <button type="button" className="ds-btn ds-btn--sm ds-btn--secondary" onClick={onOpenConcept}>К концептуализации</button>
+        <button type="button" className="ds-btn ds-btn--secondary" onClick={onOpenConcept}>К концептуализации</button>
       </p>
     );
   }
