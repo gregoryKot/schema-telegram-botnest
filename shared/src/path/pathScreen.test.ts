@@ -42,6 +42,8 @@ describe('pathNeed — что нужно на шаге и куда ведёт к
     });
     expect(pathNeed(2, NONE).action).toBe('case');
     expect(pathNeed(3, NONE).action).toBe('map');
+    // У Критика на карте своя кнопка — подсказка называет обе.
+    expect(pathNeed(3, NONE).hint).toContain('у Критика — «Поддержать себя»');
   });
 
   it('сегодня уже отмечено — кнопка не зовёт отмечать второй раз', () => {

@@ -111,6 +111,18 @@ describe('ModeEntrySheet — успешное сохранение', () => {
     expect(mockApi.trackEvent).toHaveBeenCalledWith('self_map_link', { to: 'critic_diary' });
   });
 
+  it('тяжёлые слова в записи с Критиком: карточка помощи остаётся и после сохранения', async () => {
+    render(<MemoryRouter><ModeEntrySheet onClose={vi.fn()} onSave={vi.fn().mockResolvedValue(undefined)} /></MemoryRouter>);
+    fireEvent.click(screen.getByText('Знаю режим – выбрать из списка'));
+    fireEvent.click(screen.getByText('Карающий Критик'));
+    fireEvent.change(document.querySelector('textarea')!, { target: { value: 'Не хочу жить' } });
+    await act(async () => {
+      fireEvent.click(screen.getByText('Сохранить'));
+    });
+    expect(screen.getByRole('heading', { name: 'Вышел Карающий Критик' })).toBeTruthy();
+    expect(document.body.textContent).toContain('8-800-100-49-94');
+  });
+
   it('отправляет событие аналитики сохранения записи', async () => {
     const onSave = vi.fn().mockResolvedValue(undefined);
     renderSheetOnFormStep(onSave);

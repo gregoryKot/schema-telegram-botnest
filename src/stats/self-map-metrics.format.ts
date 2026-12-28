@@ -17,6 +17,7 @@ export const EMPTY_SELF_MAP_METRICS: SelfMapMetrics = {
   new_case: 0,
   critic: 0,
   critic_diary: 0,
+  critic_say: 0,
   critic_person: 0,
   critic_breathe: 0,
   critic_help: 0,
@@ -42,7 +43,7 @@ export function formatSelfMapMetrics(m: SelfMapMetrics): string {
     `С карты: «Ответить этой части» ${m.reply} · разобрать момент ${m.new_case}`,
     `Ответ себе: открыли ${m.reply_shown} · сказали готовой фразой ${m.reply_ready} · своими словами ${m.reply_own} · пропустили ${m.reply_skip}`,
     `Экран про Карающего Критика открыли с карты ${m.critic} · после дневника ${m.critic_diary}`,
-    `На нём: позвали человека ${m.critic_person} · подышали ${m.critic_breathe} · «Мне очень плохо» ${m.critic_help}`,
+    `На нём: сказали фразу себе ${m.critic_say} · позвали человека ${m.critic_person} · подышали ${m.critic_breathe} · «Мне очень плохо» ${m.critic_help}`,
     `«Мой путь»: открыли из шапки ${m.path_screen} · нажали кнопку шага ${m.path_step} · открыли ленту ${m.path_feed}`,
     `План на трудный день: открыли ${m.plan_open} · сохранили ${m.plan_saved} · удалили ${m.plan_deleted} · выключили напоминания ${m.plan_reminders_off}`,
   );

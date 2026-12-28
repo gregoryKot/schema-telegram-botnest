@@ -32,7 +32,8 @@ describe('CriticContent', () => {
     expect(await screen.findByText('Фраза сохранена на «Моей карте».')).toBeTruthy();
     expect(api.createSelfAnswer).toHaveBeenCalledWith({ text: 'Сейчас тяжело. Ошибка не делает меня плохим человеком.', modeId: 'punitive_critic' });
     expect(onSaid).toHaveBeenCalled();
-    expect(sent()).toContain('reply_ready');
+    // Своё событие: «Ответить себе» (reply_*) здесь не открывали.
+    expect(sent()).toEqual(['critic', 'critic_say']);
   });
 
   it('не сохранилось — кнопка остаётся, «сохранено» не пишется', async () => {
