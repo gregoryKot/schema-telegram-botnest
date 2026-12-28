@@ -5,6 +5,7 @@ import { render, screen, cleanup, fireEvent, waitFor } from '@testing-library/re
 import { MemoryRouter } from 'react-router-dom';
 import { ReplySheet } from './ReplyScreen';
 import { api } from '../../api';
+import { describeCrisisField } from '../../test-support/crisisCardHarness';
 
 vi.mock('../../api', () => ({
   api: { createSelfAnswer: vi.fn(), trackEvent: vi.fn().mockResolvedValue(undefined) },
@@ -115,4 +116,9 @@ describe('ReplySheet', () => {
     expect(btn('Пропустить').disabled).toBe(true);
     expect(onClose).not.toHaveBeenCalled();
   });
+});
+
+describeCrisisField('webapp/src/components/path/ReplyScreen.tsx', {
+  open: () => open(),
+  enter: (text) => fireEvent.change(field(), { target: { value: text } }),
 });

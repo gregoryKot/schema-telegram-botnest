@@ -36,6 +36,7 @@ function zeroCounts(): JourneyCounts {
     breathingSessions: 0,
     groundingSessions: 0,
     stopSessions: 0,
+    selfAnswers: 0,
   };
 }
 

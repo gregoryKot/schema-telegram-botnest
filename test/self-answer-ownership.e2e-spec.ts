@@ -34,7 +34,7 @@ describe('e2e smoke: ownership «Ответить себе»', () => {
     const http = () => request(app.getHttpServer());
     return {
       get: (url: string) => http().get(url).set('Authorization', auth),
-      del: (url: string) => http().delete(url).set('Authorization', auth),
+      delete: (url: string) => http().delete(url).set('Authorization', auth),
       post: (url: string, body: object) =>
         http().post(url).set('Authorization', auth).send(body),
     };
@@ -58,9 +58,12 @@ describe('e2e smoke: ownership «Ответить себе»', () => {
     expect(await counted(USER_A)).toBe(1);
     expect(await counted(USER_B)).toBe(0);
 
-    const url = `/api/self-answers/${created.body.id}`;
-    expect((await as(USER_B).del(url)).status).toBe(404);
-    expect((await as(USER_A).del(url)).status).toBeLessThan(300);
+    expect(
+      (await as(USER_B).delete(`/api/self-answers/${created.body.id}`)).status,
+    ).toBe(404);
+    expect(
+      (await as(USER_A).delete(`/api/self-answers/${created.body.id}`)).status,
+    ).toBeLessThan(300);
     expect((await as(USER_A).get('/api/self-answers')).body).toEqual([]);
     expect(await counted(USER_A)).toBe(0);
   });
