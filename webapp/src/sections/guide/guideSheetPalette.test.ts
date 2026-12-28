@@ -63,6 +63,9 @@ describe('набор, CSS и таблицы совпадают', () => {
     const paper = css('styles/paper.css');
     expect(paper).toContain('--sheet: oklch(calc(var(--sheet-l) * var(--sheet-day) + 0.3 * (1 - var(--sheet-day))) var(--sheet-c) var(--h));');
     expect(paper).toContain(`{ --sheet-l: ${L}; --sheet-c: ${C}; }`);
+    // Без тёмной строки листы остались бы светлыми под светлым текстом.
+    expect(paper).toContain(':root, .light-lock { --sheet-day: 1; }');
+    expect(paper).toContain('html[data-theme="dark"] { --sheet-day: 0; }');
     expect(css('styles/therapist-guide.css')).toContain(`.gd-page { ${PAGE_DEFAULT}`);
   });
 
