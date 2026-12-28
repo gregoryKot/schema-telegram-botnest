@@ -66,7 +66,7 @@ export function pathNeed(
     };
   const next = f.cases >= 5 && f.selfAnswers < 3 ? toMap : toCase;
   return {
-    hint: `Дальше — свой план на трудный день. Разборов: ${Math.min(f.cases, 5)} из 5 · ответов себе: ${Math.min(f.selfAnswers, 3)} из 3 · недель с первой записи: ${Math.min(pathWeeks(f), 3)} из 3.`,
+    hint: `Дальше — свой план на трудный день. Разобранных моментов: ${Math.min(f.cases, 5)} из 5 · ответов себе: ${Math.min(f.selfAnswers, 3)} из 3 · недель с первой записи: ${Math.min(pathWeeks(f), 3)} из 3.`,
     ...next,
   };
 }

@@ -58,6 +58,8 @@ describe('pathNeed — что нужно на шаге и куда ведёт к
     const f = { ...NONE, cases: 5, selfAnswers: 1, firstDay: '2026-12-21' };
     expect(pathNeed(4, f).action).toBe('map');
     expect(pathNeed(4, f).hint).toContain('ответов себе: 1 из 3');
+    // «Разборы» в ленте считают только разборы — у счётчика пути другое слово.
+    expect(pathNeed(4, f).hint).toContain('Разобранных моментов: 5 из 5');
     expect(pathNeed(4, { ...f, cases: 2 }).action).toBe('case');
     expect(pathNeed(4, { ...f, selfAnswers: 9 }).action).toBe('case');
   });
