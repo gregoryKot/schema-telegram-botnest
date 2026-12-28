@@ -1,9 +1,8 @@
 // @vitest-environment jsdom
-// Сцены разбора (b09): итог «Похоже на режим» и «Карта себя» — контракт сцены и «только реальные данные».
+// Сцена «Карты себя» (b09): контракт сцены и «только реальные данные».
 import { describe, it, expect } from 'vitest';
 import { render } from '@testing-library/react';
 import { expectEmptyScene, expectSceneContract } from './sceneContract.test-helpers';
-import { SceneCaseFound } from './SceneCaseFound';
 import { SceneStage } from './SceneStage';
 import type { StageModel, StagePart } from '../selfMap/selfMapStage';
 
@@ -14,18 +13,6 @@ const FULL: StageModel = {
   stage: [part('punitive_critic', { ink: 'plum', r: 28 }), part('detached_protector'), part('compliant_surrenderer', { dormant: true })],
   backstage: [part('vulnerable_child', { ink: 'clay' })],
 };
-
-describe('SceneCaseFound', () => {
-  it('держит контракт сцены: декор, тень слоем, цвета токенами', () => {
-    expectSceneContract(<SceneCaseFound sign="shelter" hue={240} />);
-  });
-  it('знак группы режима — тот же мотив по ключу внутри сцены, лента — рядом', () => {
-    const { container } = render(<SceneCaseFound sign="looming" hue={310} />);
-    expect(container.querySelector('svg.scn')?.getAttribute('style')).toContain('--h: 310');
-    expect(container.querySelectorAll('[data-ribbon]').length).toBeGreaterThan(0);
-    expect(container.querySelectorAll('svg.scn svg.pp-art').length).toBeGreaterThan(0);
-  });
-});
 
 describe('SceneStage', () => {
   it('держит контракт сцены', () => {

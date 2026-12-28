@@ -1,76 +1,99 @@
-import { CaseStepScreen } from './CaseStepScreen';
-import { CaseFlowFoot } from './caseFlowUi';
+import { useState } from 'react';
+import { CaseSupportBlock } from './CaseSupportFoot';
 import { CaseSummaryAside } from './CaseSummaryAside';
-import { CaseResultHelp } from './CaseResultHelp';
+import { CaseNeedBridge } from './CaseNeedBridge';
 import { CaseSaveError } from './CaseSaveError';
-import { SceneCaseFound } from '../art/SceneCaseFound';
-import { getModeById } from '../../schemaTherapyData';
-import { modeLook } from '../../../../shared/src/theme/entityLook';
+import { PathHeader } from '../path/PathHeader';
+import { NeedPersonLink } from '../path/NeedPersonLink';
+import { usePathStep } from '../path/usePathStep';
+import { QuickPracticeSheet } from '../practice/QuickPracticeSheet';
+import { GlyphChevron } from '../exercises/ExGlyphs';
+import { Disclosure } from '../../../../shared/src/components/Disclosure';
 import type { QuickResultView } from '../../../../shared/src/case/quick/caseQuick';
+import { PUNITIVE_MODE_ID, buildPunitiveSupport, modePlainPart } from '../../../../shared/src/mode/modePlainWords';
+import { NEED_NAMES_GEN } from '../../../../shared/src/needs/needNames';
 import { glue } from '../../../../shared/src/utils/typo';
 import { useTr } from '../../utils/addressForm';
+import { trackDoneNextStep } from '../../sections/today/trackHomeTile';
+import { sheetEnter } from '../../hooks/openSheets';
 import { haptic } from '../../haptic';
+import '../../styles/case-quick.css';
+
+const MORE = { root: 'cq-res-more', btn: 'cq-res-more-btn', label: '', chev: 'cq-res-more-chev', body: 'cq-res-more-body' };
 
 /**
- * Итог разбора: предложенный режим, что собрали, что поможет сейчас. «Сохранить»
- * — это и согласие с режимом; сомнение уходит в «Не похоже — другие режимы».
- * При первой встрече (записей режимов ещё нет) — строка, что такое режим.
- * Лист — бумага группы режима со сценой SceneCaseFound (лента и знак группы), а не шалфей
- * шагов: главное — кто взял управление. На телефоне сцена углом (cq-scene--found).
+ * Итог разбора на пути: сначала часть простыми словами, имя режима второй строкой; «Показать на карте»
+ * — это и согласие с режимом (запись сохраняется). Описание режима, остальные ответы и мост в трекер —
+ * под «Подробнее»; Карающему Критику не отвечают — готовая фраза говорится себе.
  */
-export function CaseResultStep({ view, saving, failed, onBack, onSave, onDoubt, crisis, onHardNow, firstMode }: {
+export function CaseResultStep({ view, needId, impulseIds, saving, failed, onBack, onShowMap, onDoubt, onOpenTracker, crisis, onHardNow }: {
   view: QuickResultView;
+  needId: string;
+  impulseIds: string[];
   saving: boolean;
   failed: boolean;
   onBack: () => void;
-  onSave: () => void;
+  onShowMap: () => void;
   onDoubt: () => void;
+  onOpenTracker?: (needId: string) => void;
   crisis: boolean;
   onHardNow: () => void;
-  /** Записей режимов ещё нет: слово «режим» встречается впервые. */
-  firstMode?: boolean;
 }) {
   const tr = useTr();
-  const look = modeLook(view.modeId, getModeById(view.modeId)?.groupId);
-  return (
-    <CaseStepScreen
-      onBack={onBack}
-      look={look}
-      heroArt={<SceneCaseFound sign={look.sign} hue={look.hue} className="cq-scene cq-scene--found" />}
-      eyebrow="Похоже на режим"
-      title={view.name}
-      lede={view.desc || undefined}
-    >
-      {firstMode && (
-        <p className="cq-mode-intro">
-          {tr(
-            'Режим — состояние, в которое переключаешься в трудный момент. У каждого их несколько, и они сменяют друг друга.',
-            'Режим — состояние, в которое переключаетесь в трудный момент. У каждого их несколько, и они сменяют друг друга.',
-          )}
-        </p>
-      )}
-      {view.need && <p className="cq-need">{glue(`Что ему нужно: ${view.need}`)}</p>}
-      <CaseSummaryAside rows={view.rows} signs={false} />
-      <CaseResultHelp />
-      {failed && <CaseSaveError />}
-      <p className="cq-agree-note">
-        {tr(
-          'Узнаёшь себя — сохрани, и режим ляжет на карту себя. Не узнаёшь — выбери другой: на карту попадёт он.',
-          'Узнаёте себя — сохраните, и режим ляжет на карту себя. Не узнаёте — выберите другой: на карту попадёт он.',
-        )}
-      </p>
+  const { step } = usePathStep();
+  const [breathing, setBreathing] = useState(false);
+  const scene = view.rows.find((r) => r.label === 'Момент')?.text;
+  const lacked = NEED_NAMES_GEN[needId];
+  const punitive = view.modeId === PUNITIVE_MODE_ID ? buildPunitiveSupport(tr) : null;
+  const breathe = () => {
+    haptic.tap();
+    trackDoneNextStep({ from: 'case_result', to: 'practice' });
+    setBreathing(true);
+  };
 
-      <CaseFlowFoot
-        primaryLabel={saving ? 'Сохраняю…' : 'Сохранить'}
-        primaryDisabled={saving}
-        onPrimary={onSave}
-        crisis={crisis}
-        onHardNow={onHardNow}
-      >
-        <button type="button" className="ds-btn ds-btn--secondary cq-doubt" onClick={() => { haptic.tap(); onDoubt(); }}>
-          Не похоже — выбрать другой режим
-        </button>
-      </CaseFlowFoot>
-    </CaseStepScreen>
+  return (
+    <div ref={sheetEnter} className="ex2-screen">
+      <div className="pt-page">
+        <PathHeader onBack={onBack} step={step} />
+        <CaseSupportBlock crisis={crisis} onHardNow={onHardNow} opener={false} />
+        <div className="pt-field">
+          <p>Похоже, включилась</p>
+          <h1 className="cq-res-part">{glue(modePlainPart(view.modeId, impulseIds) || view.name)}</h1>
+          <p className="cq-res-name">в схема-терапии: {view.name}</p>
+        </div>
+        <p className="cq-res-about">
+          Такие части называют <b>режимами</b>. {tr('Это часть, а не ты целиком.', 'Это часть, а не вы целиком.')}
+          {punitive && ` ${punitive.note}`}
+        </p>
+        {punitive && (
+          <div className="cq-res-self">
+            <h2>{punitive.title}</h2>
+            <p>{punitive.phrase}</p>
+          </div>
+        )}
+        <dl className="cq-res-list">
+          {scene && <div><dt>Что было</dt><dd className="cq-res-scene">{scene}</dd></div>}
+          {lacked && <div><dt>Чего не хватило</dt><dd>{lacked[0].toUpperCase() + lacked.slice(1)}</dd></div>}
+        </dl>
+        <Disclosure title="Подробнее об этой части" classes={MORE} chev={<GlyphChevron />} keepMounted>
+          {view.desc && <p>{glue(view.desc)}</p>}
+          {view.need && <p>{glue(`Что нужно этой части: ${view.need}`)}</p>}
+          <CaseSummaryAside rows={view.rows} signs={false} />
+          <CaseNeedBridge needId={needId} onOpenTracker={onOpenTracker} />
+        </Disclosure>
+        {failed && <CaseSaveError />}
+        <div className="pt-end">
+          <button type="button" className="ds-btn ds-btn--lg pt-main" disabled={saving} onClick={() => { haptic.tap(); onShowMap(); }}>
+            {saving ? 'Сохраняю…' : 'Показать на карте'}
+          </button>
+          <NeedPersonLink />
+          <div className="pt-tail cq-res-tail">
+            <button type="button" className="pt-tail-btn" onClick={() => { haptic.tap(); onDoubt(); }}>{glue('Не похоже — выбрать другое')}</button>
+            <button type="button" className="pt-tail-btn" onClick={breathe}>{glue('Сейчас тяжело — подышать')}</button>
+          </div>
+        </div>
+      </div>
+      {breathing && <QuickPracticeSheet id="breathing" caution={false} onClose={() => setBreathing(false)} />}
+    </div>
   );
 }
