@@ -41,7 +41,7 @@ export function CriticContent({ from, onBack, onMap, onSaid, crisis }: {
       {from === 'diary' && <p className="pt-lead">Запись сохранена.</p>}
       <p className="pt-lead">{text.about}</p>
       {crisis && <CrisisCard surface="schema" />}
-      <CriticPhrase title={text.title} phrase={text.phrase} onSaid={() => { track('reply_ready'); onSaid?.(); }} />
+      <CriticPhrase title={text.title} phrase={text.phrase} onSaid={() => { track('critic_say'); onSaid?.(); }} />
       <div className="pt-end">
         <NeedPersonLink main onShow={() => track('critic_person')} />
         <button type="button" className="ds-link pt-link" onClick={() => act('breath')}>Подышать одну минуту</button>

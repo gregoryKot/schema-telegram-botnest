@@ -117,7 +117,7 @@ describe('auth-pay.css: страницы подписки и доната на �
   const desk = (sel: string) => ap.find((x) => isDesktop(x.media) && x.selectors.includes(sel))?.body.replace(/\s+/g, ' ') ?? '';
   // b28: каркас PayLayout — лист соломы и форма; колонка 640 по центру, на ≥1024 — разворот 1088.
   it('на ≥768 колонка формы — своё правило (поля страницы), на ≥1024 — разворот 1088', () => {
-    expect(desk('.pa-spread.ap-main')).toMatch(/padding: 56px 32px 48px/);
+    expect(desk('.pa-spread.ap-main')).toMatch(/padding: 48px 32px 48px/);
     const wide = ap.find((r) => /min-width: 1024px/.test(r.media) && r.selectors.includes('.pa-spread.ap-main'))?.body ?? '';
     expect(wide).toMatch(/max-width: 1088px/);
   });

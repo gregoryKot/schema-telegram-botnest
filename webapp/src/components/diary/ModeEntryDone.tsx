@@ -11,6 +11,7 @@ import type { ModeEntryFullSource } from '../../../../shared/src/share/cards/mod
 import { sheetEnter } from '../../hooks/openSheets';
 import { CriticDiaryDone } from './CriticDiaryDone';
 import { useDiaryToMap } from './useDiaryToMap';
+import { detectCrisisAny } from '../../utils/crisisMarkers';
 import { PUNITIVE_MODE_ID } from '../../../../shared/src/mode/modePlainWords';
 
 /**
@@ -40,7 +41,11 @@ export function ModeEntryDone({
   const look = modeLookById(modeId);
   const toMap = useDiaryToMap(goBack);
   const close = () => goBack(afterDone);
-  if (modeId === PUNITIVE_MODE_ID) return <CriticDiaryDone goBack={goBack} afterDone={afterDone} />;
+  if (modeId === PUNITIVE_MODE_ID) {
+    // Правило №7: карточка помощи не пропадает вместе с формой записи.
+    const crisis = detectCrisisAny(healthyResponse, ...Object.values(entry ?? {}));
+    return <CriticDiaryDone goBack={goBack} afterDone={afterDone} crisis={crisis} />;
+  }
   return (
     <div ref={sheetEnter} className="ex2-screen">
       <ExBar onBack={close} label="Закрыть" sticky />

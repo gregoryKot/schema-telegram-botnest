@@ -27,7 +27,7 @@ export function SettingsSkeleton({ navRows, lead }: { navRows: number; lead?: bo
       </div>
       <div className="st-scroll">
         <div className="settings-content-inner st-inner" aria-hidden>
-          <div className="ds-h2 st-h st-skel-line"><Skeleton width={150} height={26} /></div>
+          <div className="ds-h1 st-h st-skel-line"><Skeleton width={150} height={26} /></div>
           {lead && <div className="st-section st-section--lead st-skel-sheet"><Skeleton width="100%" height={150} radius={16} /></div>}
           {GROUPS.map((sheet, i) => (
             <div key={i} className="st-section st-skel-sheet">

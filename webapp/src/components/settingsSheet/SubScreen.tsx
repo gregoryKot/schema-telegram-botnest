@@ -30,7 +30,7 @@ export function SettingsSubScreen({ title, badge, onClose, children }: {
         <div className="settings-sidenav" aria-hidden="true" />
         <div className="st-scroll">
           <div className="settings-content-inner st-inner st-inner--sub">
-            <h2 id={titleId} className="ds-h2 st-h">{title}</h2>
+            <h2 id={titleId} className="ds-h1 st-h">{title}</h2>
             {children(done)}
           </div>
         </div>
