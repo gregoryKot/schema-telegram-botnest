@@ -34,6 +34,7 @@ export function CriticContent({ from, onBack, onMap }: { from: 'map' | 'diary'; 
         ? <button type="button" className="ds-link pt-link" onClick={onMap}>Моя карта</button>
         : <span className="pt-head-step">Моя карта</span>} />
       <h1 className="pt-title">Вышел {modeClinicalName('punitive_critic')}</h1>
+      {from === 'diary' && <p className="pt-lead">Запись сохранена.</p>}
       <p className="pt-lead">{text.about}</p>
       <div className="pt-field">
         <h2 className="pt-field-title">{text.title}</h2>

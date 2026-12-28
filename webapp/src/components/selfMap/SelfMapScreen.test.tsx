@@ -62,6 +62,7 @@ describe('SelfMapScreen — три блока', () => {
     const props = renderMap(emptyMap);
     expect(screen.getByText('Мой путь · 3 из 5')).toBeTruthy();
     expect(document.body.textContent).toContain('Пока молчит.');
+    expect(document.body.textContent).toContain('Здоровый Взрослый.');
     expect(screen.getByText('Станет видно после первого разбора.')).toBeTruthy();
     expect(screen.getByText('Станет видно позже.')).toBeTruthy();
     expect(document.body.textContent).not.toMatch(/\b0 раз|NaN|undefined/);
@@ -80,8 +81,8 @@ describe('SelfMapScreen — три блока', () => {
     expect(btn('Мне нужен человек')).toBeTruthy();
   });
 
-  it('заполненная: своя фраза, число ответов, кого прикрывает и новый разбор ссылкой', () => {
-    const props = renderMap({
+  it('заполненная: своя фраза, число ответов и кого прикрывает; разбор один — «Ответить»', () => {
+    renderMap({
       ...caseOf('detached_self_soother', 'detached_self_soother', 'lonely_child', 'lonely_child'),
       warmWords: ['Сейчас одиноко. Это можно чувствовать.', 'Я рядом'],
     });
@@ -90,8 +91,8 @@ describe('SelfMapScreen — три блока', () => {
     expect(screen.getByText('2 твоих ответа')).toBeTruthy();
     expect(screen.getByRole('heading', { name: 'Одинокий Ребёнок' })).toBeTruthy();
     expect(screen.getByText('2 раза · с этим лучше не в одиночку')).toBeTruthy();
-    fireEvent.click(btn('Разобрать новый момент')!);
-    expect(props.onNewCase).toHaveBeenCalledTimes(1);
+    expect(btn('Ответить этой части')).toBeTruthy();
+    expect(btn('Разобрать новый момент')).toBeNull();
   });
 
   it('вышел детский режим — без ответа ему: новый разбор и человек', () => {
@@ -102,6 +103,20 @@ describe('SelfMapScreen — три блока', () => {
     expect(btn('Мне нужен человек')).toBeTruthy();
     fireEvent.click(btn('Разобрать новый момент')!);
     expect(props.onNewCase).toHaveBeenCalledTimes(1);
+  });
+  it('вышел Карающий Критик: поддержать себя, и новый разбор остаётся доступен', () => {
+    const props = renderMap(caseOf('punitive_critic', 'lonely_child'));
+    expect(screen.queryByText('Кого прикрывает')).toBeNull();
+    fireEvent.click(btn('Поддержать себя')!);
+    expect(props.onOpenCritic).toHaveBeenCalledTimes(1);
+    fireEvent.click(btn('Разобрать новый момент')!);
+    expect(props.onNewCase).toHaveBeenCalledTimes(1);
+  });
+
+  it('записи только со здоровыми частями — «после первого разбора» не пишется', () => {
+    renderMap(caseOf('happy_child'));
+    expect(screen.getByText('В записях пока только здоровые части.')).toBeTruthy();
+    expect(screen.queryByText('Станет видно после первого разбора.')).toBeNull();
   });
 });
 
@@ -140,6 +155,12 @@ describe('SelfMapScreen — «Подробнее о карте»', () => {
     renderMap(caseOf('detached_protector'), { ...emptyNext, caseCount: 1, modeStats: [{ ...stat, count: 1 }] });
     details();
     expect(btn(/Разобрать ещё один/)).toBeNull();
+  });
+
+  it('повторяющийся триггер без теста — подсказка, зачем тест схем', () => {
+    renderMap(caseOf('detached_protector'), { ...emptyNext, caseCount: 5, repeatedTrigger: true, modeStats: [{ modeId: 'detached_protector', count: 5, hasCard: true, lastAt: daysAgo(1) }] });
+    details();
+    expect(document.body.textContent!.replace(/\u00a0/g, ' ')).toContain('Пройди — узнаешь, какие схемы стоят за этим');
   });
 
   it('схема в «Откуда тянется» открывается тапом', () => {

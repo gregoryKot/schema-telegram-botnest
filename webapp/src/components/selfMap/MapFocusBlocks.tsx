@@ -9,7 +9,7 @@ const NOT_ALONE = 'с этим лучше не в одиночку';
 /** Три блока карты. Фиолетовое поле одно: у того, кто поддерживает, а пока он молчит — у вышедшей части. */
 export function MapFocusBlocks({ focus }: { focus: MapFocus }) {
   const tr = useTr();
-  const { supporter, forward, covered } = focus;
+  const { supporter, forward, covered, hasEntries } = focus;
   const child = forward?.kind === 'child';
   return (
     <>
@@ -24,6 +24,7 @@ export function MapFocusBlocks({ focus }: { focus: MapFocus }) {
         <section className="sm-block sm-block--empty">
           <p className="sm-cap">Кто поддерживает</p>
           <p>{glue(tr('Пока молчит. Здесь появятся твои слова себе.', 'Пока молчит. Здесь появятся ваши слова себе.'))}</p>
+          <p>{glue(tr('Это твой спокойный взрослый голос — Здоровый Взрослый.', 'Это ваш спокойный взрослый голос — Здоровый Взрослый.'))}</p>
         </section>
       )}
       <section className={supporter || !forward ? 'sm-block sm-block--quiet' : 'pt-field sm-block'}>
@@ -33,9 +34,9 @@ export function MapFocusBlocks({ focus }: { focus: MapFocus }) {
             <h2 className="pt-field-title">{forward.name}</h2>
             <p className="sm-cap">{child ? `${times(forward.count)} · ${NOT_ALONE}` : times(forward.count)}</p>
           </>
-        ) : <p>Станет видно после первого разбора.</p>}
+        ) : <p>{hasEntries ? 'В записях пока только здоровые части.' : 'Станет видно после первого разбора.'}</p>}
       </section>
-      {!child && (
+      {(!forward || forward.kind === 'part') && (
         <section className="sm-block sm-block--quiet">
           <p className="sm-cap">Кого прикрывает</p>
           {covered ? (

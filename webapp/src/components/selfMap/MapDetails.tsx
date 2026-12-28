@@ -51,6 +51,7 @@ export function MapDetails({ map, next, origins, onPickMode, onPickSchema, onOpe
       {showOrigins && (
         <SelfMapOrigins view={originsView} onPickSchema={onPickSchema} onStartTest={onStartTest} onOpenPatterns={onOpenPatterns} />
       )}
+      {step.id === 'ysq_test' && step.hint && <p className="sm-note">{glue(step.hint)}</p>}
       {!empty && <p className="sm-note">{tr('Это части, а не ты целиком.', 'Это части, а не вы целиком.')}</p>}
       {whereIAm && <p className="sm-note">{whereIAm}</p>}
       {extra && (

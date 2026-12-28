@@ -10,19 +10,23 @@ import {
   PUNITIVE_MODE_ID,
 } from '../mode/modePlainWords';
 import { findTestGroupByModeId } from '../mode/modeTest';
+import { OVERCOMPENSATION_MODE_ITEMS } from '../schemaTherapy/content/modeGroupsOvercompensation';
+import { detectCrisisAny } from '../utils/crisisMarkers';
 import { NEED_NAMES, NEED_NAMES_GEN } from '../needs/needNames';
 
 /** punitive — не отвечают; child — без входа в работу в одиночку. */
 export type ForwardKind = 'part' | 'critic' | 'punitive' | 'child';
 
 export interface MapFocus {
-  /** Последняя своя фраза и сколько их; null — пока молчит. */
+  /** Последняя своя фраза и сколько их (без кризисных); null — пока молчит. */
   supporter: { phrase: string; count: number } | null;
   forward: (MapModeItem & { kind: ForwardKind }) | null;
-  /** Детский режим за вышедшей частью. */
+  /** Детский режим за копингом; у Критика и детского режима связи нет. */
   covered: MapModeItem | null;
   /** «<Часть> выходит чаще всего, когда не хватает …»; null — повтора нет. */
   pattern: string | null;
+  /** Разборы уже есть, даже если вперёд никто не вышел. */
+  hasEntries: boolean;
 }
 
 function kindOf(modeId: string): ForwardKind {
@@ -56,8 +60,7 @@ export function buildMapFocus(
     seen.find((i) => laneForMode(i.modeId) === lane);
   const lead = top('stage') ?? top('backstage');
   const forward = lead ? { ...lead, kind: kindOf(lead.modeId) } : null;
-  const covered =
-    forward && forward.kind !== 'child' ? (top('backstage') ?? null) : null;
+  const covered = forward?.kind === 'part' ? (top('backstage') ?? null) : null;
 
   const needId =
     forward &&
@@ -73,22 +76,25 @@ export function buildMapFocus(
       : null;
 
   // warmWords приходят от свежих к старым (collectWarmWords).
-  const [phrase] = map.warmWords;
+  // Кризисный текст — не слова поддержки: крупно и в счёте ответов его нет.
+  const words = map.warmWords.filter((w) => !detectCrisisAny(w));
+  const [phrase] = words;
   const supporter = phrase
-    ? {
-        phrase: `«${phrase.replace(/^«|»$/g, '')}»`,
-        count: map.warmWords.length,
-      }
+    ? { phrase: `«${phrase.replace(/^«|»$/g, '')}»`, count: words.length }
     : null;
 
-  return { supporter, forward, covered, pattern };
+  const hasEntries = map.cases.length > 0;
+  return { supporter, forward, covered, pattern, hasEntries };
 }
 
-/** Строка над кнопкой; детскому режиму её нет. Критику поддержку не предлагают. */
+// Гиперкомпенсацию в схема-терапии не поддерживают, а ограничивают: поддержка — человеку.
+const OVERCOMPENSATORS = new Set(OVERCOMPENSATION_MODE_ITEMS.map((m) => m.id));
+
+/** Строка над кнопкой; детскому режиму её нет. */
 export function mapSupportLine(focus: MapFocus, tr: Tr): string | null {
   const f = focus.forward;
   if (!f || f.kind === 'child') return null;
-  if (f.kind !== 'part')
+  if (f.kind !== 'part' || OVERCOMPENSATORS.has(f.modeId))
     return tr('Сейчас поддержка нужна тебе.', 'Сейчас поддержка нужна вам.');
   const whom = unnamed(f) ? MODE_DATIVE[f.modeId] : undefined;
   return `${whom ?? 'Этой части'} нужна поддержка.`;

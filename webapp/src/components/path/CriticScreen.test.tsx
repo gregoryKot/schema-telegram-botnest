@@ -29,10 +29,12 @@ describe('CriticContent', () => {
     expect(screen.getByRole('button', { name: 'Мне нужен человек' }).getAttribute('data-main')).toBe('true');
     expect(screen.queryByRole('button', { name: 'Моя карта' })).toBeNull();
     expect(sent()).toEqual(['critic']);
+    expect(screen.queryByText('Запись сохранена.')).toBeNull();
   });
 
   it('дыхание и «Мне очень плохо» открывают существующие экраны; события различаются', () => {
     render(<CriticContent from="diary" onBack={vi.fn()} />);
+    expect(screen.getByText('Запись сохранена.')).toBeTruthy();
     tap('Мне нужен человек');
     tap('Подышать одну минуту');
     expect(screen.getByText('практика breathing')).toBeTruthy();

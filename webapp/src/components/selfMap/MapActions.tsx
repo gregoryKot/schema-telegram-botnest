@@ -12,13 +12,14 @@ export function MapActions({ focus, onReply, onOpenCritic, onNewCase }: {
   onNewCase: () => void;
 }) {
   const tr = useTr();
-  const { forward, supporter } = focus;
+  const { forward } = focus;
   const line = mapSupportLine(focus, tr);
   const main = !forward ? { label: 'Разобрать момент', onTap: onNewCase }
     : forward.kind === 'child' ? { label: 'Разобрать новый момент', onTap: onNewCase }
       : forward.kind === 'punitive' ? { label: 'Поддержать себя', onTap: onOpenCritic }
         : { label: 'Ответить этой части', onTap: onReply };
-  const second = !!supporter && !!forward && forward.kind !== 'child';
+  // Критику не отвечают, поэтому разбор остаётся вторым входом; «Ответить» сама ведёт в разбор.
+  const second = forward?.kind === 'punitive';
   return (
     <div className="pt-end">
       {line && <p className="sm-line">{glue(line)}</p>}

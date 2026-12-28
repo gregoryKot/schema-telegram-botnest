@@ -40,6 +40,37 @@ describe('buildMapFocus', () => {
     }
   });
 
+  it('«прикрывает» только у копинга: у Критика связи с ребёнком нет', () => {
+    for (const critic of ['punitive_critic', 'demanding_critic']) {
+      const f = buildMapFocus(map([critic, 'lonely_child']), []);
+      expect(f.covered).toBeNull();
+    }
+  });
+
+  it('гиперкомпенсацию не поддерживают, но ребёнка за ней показывают', () => {
+    for (const id of ['predator', 'bully_attack', 'manipulative']) {
+      const f = buildMapFocus(map([id, 'lonely_child']), []);
+      expect(mapSupportLine(f, ty)).toBe('Сейчас поддержка нужна тебе.');
+      expect(f.covered?.modeId).toBe('lonely_child');
+    }
+  });
+
+  it('кризисная фраза не встаёт поддержкой и не считается ответом', () => {
+    const supporter = (...warmWords: string[]) =>
+      buildMapFocus(map([], { warmWords }), []).supporter;
+    expect(supporter('Я хочу умереть', 'Дышу')).toEqual({
+      phrase: '«Дышу»',
+      count: 1,
+    });
+    expect(supporter('Я хочу умереть')).toBeNull();
+  });
+
+  it('разборы только со здоровыми частями — вперёд никто, но записи есть', () => {
+    const f = buildMapFocus(map(['happy_child']), []);
+    expect(f.forward).toBeNull();
+    expect(f.hasEntries).toBe(true);
+  });
+
   it('своё имя части не склоняется и не подменяется коротким', () => {
     const f = buildMapFocus(
       map([SOOTHER, SOOTHER], {
