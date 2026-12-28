@@ -102,7 +102,6 @@ export const CLIENT_ANALYTICS_EVENTS = [
   'diary_quick_save',
   'done_next_step',
   'therapy_nudge',
-  'first_tour',
   'client_booking_opened',
   'push_denied',
 ] as const satisfies readonly (typeof ANALYTICS_EVENTS)[number][];

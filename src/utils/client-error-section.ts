@@ -61,7 +61,7 @@ const KNOWN: Readonly<Record<string, ClientErrorSection>> = {
   'therapy.signal': 'today',
   'childhoodWheel.saved': 'practice',
   settings: 'profile',
-  addressForm: 'profile', // shared/src/settings/useAddressFormChoice.ts, оба AddressFormPicker.tsx
+  addressForm: 'profile', // shared/src/settings/useAddressFormChoice.ts, экран первого входа
   tracker: 'today', // webapp/src/components/TrackerOverlay.tsx — сбой сохранения оценки (не-сетевой)
   // Сбой отправки заявки на запись (инцидент 2026-09-13): сервер видит только
   // те заявки, что до него дошли; сетевой отказ виден лишь отсюда.

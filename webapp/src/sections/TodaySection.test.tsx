@@ -4,7 +4,7 @@
 // мост к терапевту — MoreSection.test.tsx. Только реальные данные: на чистом
 // аккаунте — «Ещё не заполнен», а не выдуманные цифры.
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { render, screen, fireEvent, cleanup, waitFor, act } from '@testing-library/react';
+import { render, screen, fireEvent, cleanup, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { AddressFormContext } from '../utils/addressForm';
 import { TodaySection } from './TodaySection';
@@ -304,75 +304,15 @@ describe('TodaySection — «Что случилось»', () => {
   // QA 2026-11, М1: «Просто мысль» на главной была «Схема», в «Записях» — «Мысль».
 });
 
-describe('TodaySection — «Зачем это?» и первый вход', () => {
-  // В jsdom у элементов нет размера — подсказка выкинула бы все шаги; даём плиткам рамку.
-  beforeEach(() => {
-    vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockReturnValue(
-      { top: 100, left: 16, width: 300, height: 120, right: 316, bottom: 220, x: 16, y: 100, toJSON: () => ({}) } as DOMRect);
-  });
-  afterEach(() => { vi.mocked(HTMLElement.prototype.getBoundingClientRect).mockRestore(); });
-
-  const tick = () => act(async () => { await Promise.resolve(); }); // запись истории успевает лечь до клика
-
-  it('новичку подсказка открывается сама один раз; пройдена — флаг, событие и больше не появляется', async () => {
+describe('TodaySection — «Зачем это?»', () => {
+  it('сразу открывает лист «Зачем это всё», само ничего не всплывает', async () => {
     localStorage.removeItem(WHY_SEEN_KEY);
     renderSection();
-    expect(await screen.findByRole('dialog', { name: 'Трекер' })).toBeTruthy();
-    expect(screen.getByText('Шаг 1 из 3')).toBeTruthy();
-    expect(mockApi.trackEvent).toHaveBeenCalledWith('first_tour', { action: 'shown', step: 1, auto: true });
-    await tick();
-    fireEvent.click(screen.getByText('Дальше'));
-    expect(screen.getByRole('dialog', { name: 'Что случилось' })).toBeTruthy();
-    fireEvent.click(screen.getByText('Дальше'));
-    fireEvent.click(screen.getByText('Начать'));
-    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
-    expect(localStorage.getItem(WHY_SEEN_KEY)).toBe('1');
-    expect(mockApi.trackEvent).toHaveBeenCalledWith('first_tour', { action: 'done', step: 3, auto: true });
-    cleanup();
-    renderSection();
-    await waitFor(() => expect(document.querySelector('.pp-meta--skeleton')).toBeNull()); // дневники пришли: пустая подпись
+    await waitFor(() => expect(document.querySelector('.pp-meta--skeleton')).toBeNull());
     expect(screen.queryByRole('dialog')).toBeNull();
-  });
-
-  it('Esc — пропуск на текущем шаге; лист «Зачем это всё» следом не всплывает', async () => {
-    localStorage.removeItem(WHY_SEEN_KEY);
-    renderSection();
-    await screen.findByRole('dialog', { name: 'Трекер' });
-    await tick();
-    fireEvent.click(screen.getByText('Дальше'));
-    fireEvent.keyDown(document.activeElement!, { key: 'Escape' });
-    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
-    expect(mockApi.trackEvent).toHaveBeenCalledWith('first_tour', { action: 'skip', step: 2, auto: true });
-    expect(screen.queryByText('Три вещи, которые здесь можно делать')).toBeNull();
-  });
-
-  it('пока профиль не загрузился, подсказка не показывается (не мигает поверх скелетона)', () => {
-    localStorage.removeItem(WHY_SEEN_KEY);
-    mockApi.getProfile.mockReturnValue(new Promise(() => {}));
-    renderSection();
-    expect(screen.queryByRole('dialog')).toBeNull();
-  });
-
-  it('у кого уже есть оценки или записи, подсказка сама не открывается', async () => {
-    localStorage.removeItem(WHY_SEEN_KEY);
-    mockApi.getSchemaDiary.mockResolvedValue([{ id: 1, trigger: 'давно', schemaIds: ['abandonment'], emotions: [], createdAt: daysAgoIso(30) }]);
-    renderSection();
-    await screen.findByText(/Последняя запись/);
-    expect(screen.queryByRole('dialog')).toBeNull();
-  });
-
-  it('«Зачем это?» запускает подсказку снова; «Подробнее» на последнем шаге открывает «Зачем это всё»', async () => {
-    renderSection();
     fireEvent.click(screen.getByText('Зачем это?'));
-    expect(await screen.findByRole('dialog', { name: 'Трекер' })).toBeTruthy();
-    expect(mockApi.trackEvent).toHaveBeenCalledWith('home_tile', { tile: 'why' });
-    expect(mockApi.trackEvent).toHaveBeenCalledWith('first_tour', { action: 'shown', step: 1, auto: false });
-    await tick();
-    fireEvent.click(screen.getByText('Дальше'));
-    fireEvent.click(screen.getByText('Дальше'));
-    fireEvent.click(screen.getByText('Подробнее'));
     expect(await screen.findByText('Три вещи, которые здесь можно делать')).toBeTruthy();
-    expect(screen.getByText('Зачем это всё', { selector: '.ds-eyebrow' })).toBeTruthy();
+    expect(mockApi.trackEvent).toHaveBeenCalledWith('home_tile', { tile: 'why' });
   });
 });
 

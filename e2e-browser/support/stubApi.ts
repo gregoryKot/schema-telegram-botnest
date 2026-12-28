@@ -55,13 +55,13 @@ export async function stubApi(
   page: Page,
   { session = 'client' }: { session?: StubSession } = {},
 ): Promise<StubApiHandle> {
-  // CookieBanner и подсказка о напоминании (шаг очереди входов до автопоказов) перекрывают
-  // смок, который проверяет кризисный путь/трекер — заранее отвечаем «необходимые куки» и гасим
-  // подсказку. addInitScript выполняется до кода страницы на КАЖДОЙ навигации, включая reload().
+  // CookieBanner, подсказка о напоминании и экран первого входа перекрывают смок кризисного пути и трекера —
+  // отвечаем заранее. addInitScript выполняется до кода страницы на КАЖДОЙ навигации, включая reload().
   await page.addInitScript(() => {
     try {
       localStorage.setItem('cookie_consent', 'necessary');
       localStorage.setItem('reminder_hint_seen', '1');
+      localStorage.setItem('why_seen_v1', '1'); // первый вход пройден: его сценарий — first-entry.spec.ts
     } catch {
       // about:blank до первой навигации: у документа нет хранилища.
     }

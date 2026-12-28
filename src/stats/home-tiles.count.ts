@@ -5,7 +5,6 @@ import {
   NEXT_STEP_TO,
 } from '../analytics/home-events.constants';
 import type { PrismaService } from '../prisma/prisma.service';
-import { countFirstTour } from './first-tour.count';
 import { metaBreakdown } from './meta-breakdown';
 
 /** Нажатия плиток главной за период, по плиткам. */
@@ -78,13 +77,11 @@ export async function countDoneNextSteps(
 
 /** Все счётчики главной простого клиента для /stats за период. */
 export async function countHomeMetrics(prisma: PrismaService, since: Date) {
-  const [homeTiles, trackerSkips, diaryQuick, nextSteps, firstTour] =
-    await Promise.all([
-      countHomeTiles(prisma, since),
-      countTrackerSkips(prisma, since),
-      countDiaryQuickSaves(prisma, since),
-      countDoneNextSteps(prisma, since),
-      countFirstTour(prisma, since),
-    ]);
-  return { homeTiles, trackerSkips, diaryQuick, nextSteps, firstTour };
+  const [homeTiles, trackerSkips, diaryQuick, nextSteps] = await Promise.all([
+    countHomeTiles(prisma, since),
+    countTrackerSkips(prisma, since),
+    countDiaryQuickSaves(prisma, since),
+    countDoneNextSteps(prisma, since),
+  ]);
+  return { homeTiles, trackerSkips, diaryQuick, nextSteps };
 }

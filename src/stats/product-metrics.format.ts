@@ -81,32 +81,24 @@ const TODAY_BLOCK_LABELS: Record<string, string> = {
   streak: '🔥 счётчик дней подряд',
 };
 
-// Подписи шагов обучения — тем же простым языком, каким шаг звучит для юзера.
+// Подписи шагов первого входа — тем же простым языком, каким шаг звучит для юзера.
 const ONBOARDING_STEP_LABELS: Record<string, string> = {
-  welcome: 'поздоровались',
-  privacy: 'что будет с записями',
-  not_therapy: 'это не терапия',
-  needs_what: 'что за пять потребностей',
-  needs_why: 'зачем отмечать',
-  needs_result: 'что увидят через 3–5 дней',
-  diaries_why: 'зачем дневники схем и режимов',
-  today_screen: 'главный экран под себя',
-  author: 'об авторе',
-  home_screen: 'значок на телефон',
-  done: 'дошли до конца',
+  first_screen: 'увидели экран с путём',
+  first_form: 'выбрали «ты» или «вы»',
+  done: 'нажали «Начать»',
 };
 
 /** Собирает все продуктовые блоки /stats простыми словами. Чистая функция. */
 export function formatProductMetrics(m: ProductMetrics): string {
   return [
-    `🎓 <b>Новички проходят обучение</b> (за месяц)`,
-    `Дошли до конца: ${m.onboarding.completed30} из ${m.onboarding.cohort30}${pct(
+    `🎓 <b>Новички на первом экране</b> (за месяц)`,
+    `Дали согласие: ${m.onboarding.completed30} из ${m.onboarding.cohort30}${pct(
       m.onboarding.completed30,
       m.onboarding.cohort30,
     )}`,
     m.onboardingSteps.length === 0
-      ? 'Пока обучение никто не открывал'
-      : 'Сколько человек увидело каждый экран: ' +
+      ? 'Пока первый экран никто не открывал'
+      : 'Что делали на первом экране: ' +
         m.onboardingSteps
           .map(
             (s) => `${ONBOARDING_STEP_LABELS[s.step] ?? s.step} — ${s.count}`,

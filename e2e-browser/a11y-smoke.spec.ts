@@ -184,9 +184,7 @@ const THERAPIST_TASK = {
 /** Открывает раздел кабинета вошедшим клиентом с одним заданием терапевта
  *  и дожидается отрисовки. Фикстура стаба для чистого клиента — `[]` (её
  *  сверяет с живым сервером test/browser-stub-contract.e2e-spec.ts), задание
- *  кладётся поверх через `api.overrides`. На чистом аккаунте «Сегодня» сам
- *  открывает лист «Зачем это всё» поверх плиток — закрываем: инцидент был
- *  про текст кабинета под ним, а оверлей на весь экран прячет его от axe. */
+ *  кладётся поверх через `api.overrides`. */
 async function openCabinet(
   page: Page,
   api: StubApiHandle,
@@ -195,11 +193,6 @@ async function openCabinet(
   api.overrides.set('GET /api/therapy/tasks', [THERAPIST_TASK]);
   await page.goto(path);
   await settled(page);
-  const whyDone = page.getByRole('button', { name: 'Пропустить' });
-  if ((await whyDone.count()) > 0) {
-    await whyDone.click();
-    await expect(whyDone).toHaveCount(0);
-  }
   if (path === '/practice')
     await expect(
       page.getByText('Задания и цели', { exact: true }),

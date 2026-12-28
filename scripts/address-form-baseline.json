@@ -1,5 +1,5 @@
 {
-  "webapp/src/components/AddressFormPicker.tsx": 3,
+  "webapp/src/components/firstEntry/FirstEntryScreen.tsx": 1,
   "webapp/src/components/modeMapTips.ts": 2,
   "webapp/src/components/settingsSheet/NameAddressSections.tsx": 1,
   "webapp/src/components/settingsSheet/settingsNav.ts": 1,

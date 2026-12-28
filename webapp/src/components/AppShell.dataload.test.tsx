@@ -32,33 +32,16 @@ describe('AppShell — согласия: молча не принимаем, н�
   it('accepted: false — показан экран согласий, acceptDisclaimer не зван до двух галочек', async () => {
     mockApi.getDisclaimer.mockResolvedValueOnce({ accepted: false });
     renderAppShell('/today');
-    // Сначала приветствие (как первый шаг визарда мини-аппа), согласия за ним.
-    await screen.findByText('БЕТА-ВЕРСИЯ');
-    fireEvent.click(screen.getByText('Далее'));
-    await screen.findByText('Данные и конфиденциальность');
+    const start = await screen.findByRole('button', { name: 'Начать' });
+    expect((start as HTMLButtonElement).disabled).toBe(true);
+    const [first, second] = screen.getAllByRole('checkbox');
+    fireEvent.click(first);
+    expect((start as HTMLButtonElement).disabled).toBe(true);
     expect(mockApi.acceptDisclaimer).not.toHaveBeenCalled();
-    fireEvent.click(screen.getByRole('checkbox'));
-    fireEvent.click(screen.getByText('Далее'));
-    expect(mockApi.acceptDisclaimer).not.toHaveBeenCalled();
-    fireEvent.click(screen.getByRole('checkbox'));
-    fireEvent.click(screen.getByText('Начать'));
+    fireEvent.click(second);
+    fireEvent.click(start);
     await waitFor(() => expect(mockApi.acceptDisclaimer).toHaveBeenCalledTimes(1));
-    await waitFor(() => expect(screen.queryByText('Важно знать')).toBeNull());
-  });
-
-  // QA 2026-11 (A-З7): автопоказ «Первый раз здесь» открывался под согласиями.
-  // Шов AppShell ↔ секция: конец очереди входов секция узнаёт только после «Начать».
-  it('секция «Сегодня» узнаёт конец очереди только после согласий', async () => {
-    mockApi.getDisclaimer.mockResolvedValueOnce({ accepted: false });
-    renderAppShell('/today');
-    await screen.findByText('БЕТА-ВЕРСИЯ');
-    expect(screen.getByTestId('today-section-state').textContent).toContain('"entryDone":false');
-    fireEvent.click(screen.getByText('Далее'));
-    fireEvent.click(screen.getByRole('checkbox'));
-    fireEvent.click(screen.getByText('Далее'));
-    fireEvent.click(screen.getByRole('checkbox'));
-    fireEvent.click(screen.getByText('Начать'));
-    await waitFor(() => expect(screen.getByTestId('today-section-state').textContent).toContain('"entryDone":true'));
+    await waitFor(() => expect(screen.queryByRole('button', { name: 'Начать' })).toBeNull());
   });
 
   it('accepted: false, но на входе сайта отмечена галочка согласия — принимается без экрана', async () => {
@@ -66,14 +49,14 @@ describe('AppShell — согласия: молча не принимаем, н�
     mockApi.getDisclaimer.mockResolvedValueOnce({ accepted: false, version: null });
     renderAppShell('/today');
     await waitFor(() => expect(mockApi.acceptDisclaimer).toHaveBeenCalledTimes(1));
-    expect(screen.queryByText('Данные и конфиденциальность')).toBeNull();
+    expect(screen.queryByRole('checkbox')).toBeNull();
   });
 
   it('accepted: true — экрана нет и вызова нет', async () => {
     mockApi.getDisclaimer.mockResolvedValueOnce({ accepted: true, version: CONSENT_VERSION });
     renderAppShell('/today');
     await waitFor(() => expect(screen.getByTestId('today-section')).toBeTruthy());
-    expect(screen.queryByText('Данные и конфиденциальность')).toBeNull();
+    expect(screen.queryByRole('checkbox')).toBeNull();
     expect(mockApi.acceptDisclaimer).not.toHaveBeenCalled();
   });
 });

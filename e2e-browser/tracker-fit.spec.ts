@@ -28,8 +28,6 @@ async function openTracker(page: Page, { seen = true } = {}) {
     });
   }
   await page.goto('/today');
-  // На чистом аккаунте сама открывается подсказка первого входа — пропускаем её.
-  await page.getByRole('button', { name: 'Пропустить' }).click();
   await page.getByRole('button', { name: /^Трекер/ }).click();
   await page.evaluate(() => document.fonts.ready);
 }
