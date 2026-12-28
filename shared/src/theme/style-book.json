@@ -198,6 +198,6 @@
     { "code": "E11", "category": "кегль", "what": "--type-action-lg: большая кнопка", "why": "в высоте 52 нужен кегль крупнее action", "places": [{ "file": "shared/src/theme/type.css", "selector": "--type-action-lg" }] },
     { "code": "E12", "category": "кегль", "what": "--type-greeting: приветствие «Сегодня»", "why": "крупное приветствие есть в одобренном макете", "places": [{ "file": "shared/src/theme/type.css", "selector": "--type-greeting" }] },
     { "code": "E13", "category": "цвет", "what": "розовая подложка --sos-*, только «Мне плохо»", "why": "помощь должна быть заметна", "places": [{ "file": "webapp/src/index.css", "selector": "--sos-bg" }, { "file": "webapp/src/index.css", "selector": ".topbar-sos" }] },
-    { "code": "E14", "category": "своя среда", "what": "PDF-бланки и их шрифты: готовится", "why": "ведутся отдельно", "later": "адрес появится с гейтом" }
+    { "code": "E14", "category": "своя среда", "what": "PDF-бланки: Geologica 600 и Onest 400, 500, 700; краски и размеры в pt", "why": "PDF рисуется вне CSS; краски и шрифты с сайтом сверяет свой тест", "places": [{ "file": "webapp/src/worksheets/pdf/theme.ts", "selector": "краски, шрифты, размеры" }] }
   ]
 }
