@@ -61,6 +61,8 @@ describe('openOverlays', () => {
     expect(result.current.isOpen(TODAY_REFRESH)).toBe(false);
     act(() => result.current.setShowSosCard(false));
     expect(result.current.showPlans).toBe(true);
+    // Разбор из итога трекера — быстрое действие: после него «Сегодня» перечитывается.
+    expect(TODAY_REFRESH).toContain('quickAction');
   });
 
   it('сеттеры стабильны между рендерами', () => {

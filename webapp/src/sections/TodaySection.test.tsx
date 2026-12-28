@@ -173,6 +173,13 @@ describe('TodaySection — пустой аккаунт: ничего выдум�
     expect(document.body.textContent).not.toMatch(/NaN|undefined/);
   });
 
+  it('путь не загрузился — не выдаём давнего за новичка: нейтральная строка, видимая', async () => {
+    renderSection();
+    await waitFor(() => expect(document.querySelector('.pp-hero-text.is-pending')).toBeNull());
+    expect(screen.getByText(/Отметка на сегодня, одна минута/)).toBeTruthy();
+    expect(screen.queryByText(/За 3–5 дней/)).toBeNull();
+  });
+
   it('самостоятельный клиент на шаге 2: полоска пути над трекером, метка на «Что случилось», тап открывает «Мой путь»', async () => {
     mockApi.getJourney.mockResolvedValue({ counts: { trackerDays: 3, cases: 0 }, items: [] });
     renderSection();

@@ -9,7 +9,7 @@ import type { ModeDiaryEntry } from '../../../../shared/src/types';
 
 interface Sources { journey: JourneyData; modeEntries: ModeDiaryEntry[] }
 
-/** `step: null` — не показывать: есть терапевт, грузится (`pending`) или сбой; `trackerDays: null` — неизвестно. */
+/** `step: null` — не показывать: есть терапевт, грузится (`pending`) или сбой; `firstEver: null` — ещё грузится; сбой новичком не считаем. */
 export function usePathStep({ todayMarked, refreshKey }: { todayMarked?: boolean; refreshKey?: number } = {}) {
   const own = !hasConnectedTherapist();
   const fetcher = useCallback(async (): Promise<Sources> => {
@@ -28,7 +28,7 @@ export function usePathStep({ todayMarked, refreshKey }: { todayMarked?: boolean
   return {
     step,
     pending: own && !data && !failed,
-    trackerDays: data ? data.journey.counts.trackerDays : failed ? 0 : null,
+    firstEver: data ? data.journey.counts.trackerDays === 0 : failed ? false : null,
     reload,
   };
 }

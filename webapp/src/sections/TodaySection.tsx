@@ -61,7 +61,7 @@ export function TodaySection({ needs, ratings, onOpenSchema, onOpenTracker, refr
         task={todo.card}
         path={pathShown ? <PathCard step={path.step} pending={path.pending} onOpen={() => { trackHomeTile('path'); setJourneyOpen(true); }} /> : undefined}
         nextCase={pathShown && path.step === 2}
-        firstEver={path.trackerDays === null ? null : path.trackerDays === 0}
+        firstEver={path.firstEver}
         onTracker={() => { trackHomeTile('tracker'); onOpenTracker(); }}
         onCase={() => { trackHomeTile('case'); setCaseOpen('flow'); }}
         onDiary={() => { trackHomeTile('diary'); setQuickOpen(true); }}
