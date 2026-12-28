@@ -14,7 +14,7 @@
 /* ── Поле и подсказка шага 1 ─────────────────────────────────────────────── */
 /* Вид — общее поле .ds-textarea--prose (paper-app.css), как у заметки. */
 .ds-textarea.cq-field { min-height: 140px; }
-.cq-faint { margin: 10px 2px 0; font-size: 0.8125rem; line-height: 1.5; color: var(--text-sub); }
+.cq-faint { margin: var(--space-12) var(--space-4) 0; font: var(--type-caption); color: var(--text-sub); }
 
 /* ── Чипы: вид — общий SignChip (paper-app.css: белые, выбранный — бумага с галочкой); здесь размер ── */
 .ex2-chips.cq-chips { gap: 8px; margin-bottom: 0; }

@@ -1,12 +1,9 @@
 import type { Need } from '../../types';
-import { hueStyle, NEED_HUE } from '../../lib/tone';
-import type { NeedId } from '../../../../shared/src/needs/types';
 import { isRated } from '../../../../shared/src/needs/ratingRecord';
-import { needDataStyle } from '../needDataColor';
 import { TrackerBarFrame } from './TrackerBarFrame';
 import { TaskName } from '../taskRun/TaskName';
 
-/** Верх вопроса трекера: «Закрыть», точки прогресса цветом данных потребности (тап — к ней), «Пропустить». */
+/** Верх вопроса трекера: «Закрыть», полоса прогресса из пяти отрезков (тап — к ней), «Пропустить». */
 export function TrackerTopbar({ needs, idx, ratings, nameOf, onClose, onPick, onSkip }: {
   needs: Need[];
   idx: number;
@@ -18,7 +15,7 @@ export function TrackerTopbar({ needs, idx, ratings, nameOf, onClose, onPick, on
 }) {
   return (
     <><TrackerBarFrame onClose={onClose} label="Потребности"
-      end={<button type="button" className="tq-bar-btn tq-skip" onClick={onSkip}>Пропустить</button>}>
+      end={<button type="button" className="ds-link tq-bar-btn tq-skip" onClick={onSkip}>Пропустить</button>}>
       {needs.map((n, i) => {
         const state = i === idx ? ' is-current' : isRated(ratings, n.id) ? ' is-done' : '';
         return (
@@ -30,7 +27,7 @@ export function TrackerTopbar({ needs, idx, ratings, nameOf, onClose, onPick, on
             aria-current={i === idx ? 'step' : undefined}
             onClick={() => onPick(i)}
           >
-            <span className={'tq-dot' + state} style={{ ...hueStyle(NEED_HUE[n.id as NeedId]), ...needDataStyle(n.id) }} />
+            <span className={'tq-dot' + state} />
           </button>
         );
       })}

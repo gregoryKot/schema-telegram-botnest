@@ -2,10 +2,10 @@
    шеврон/ссылка, круглая кнопка-галочка «Готово» или залитая галочка «сделано сегодня». Общий ряд .cp-task — в
    client-practice.css, откуда этот файл и подключается. Красной полосы и капители «от терапевта» больше нет:
    «от терапевта» — в мете со знаком Talk (docs/archive/APP_2026-11.md, b20). */
-.cp-task-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 10px; margin-top: var(--space-4); font-size: 0.8125rem; line-height: 1.4; color: var(--text-sub); }
-.cp-task-from { display: inline-flex; align-items: center; gap: 6px; }
+.cp-task-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin-top: var(--space-4); font-size: 0.8125rem; line-height: 1.4; color: var(--text-sub); }
+.cp-task-from { display: inline-flex; align-items: center; gap: 8px; }
 .cp-task-note { margin-top: var(--space-4); font-size: 0.8125rem; color: var(--ok-ink); }
-.ds-badge.cp-task-status { padding: 1px 8px; }
+.ds-badge.cp-task-status { padding: 4px 8px; }
 /* Сделано сегодня: знак бледнее, текст прежний — серая полупрозрачная строка читалась выключенной (аудит b20). */
 .cp-task--done > .pp-row-art { opacity: .5; }
 
@@ -18,12 +18,12 @@
 .cp-task-done svg { width: 16px; height: 16px; }
 /* Слово «Готово» — имя кнопки для чтения с экрана, глазу хватает круга с галочкой. */
 .cp-task-done-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-.cp-task-done:focus-visible { border-color: var(--progress); color: var(--progress-strong); }
-@media (hover: hover) and (pointer: fine) { .cp-task-done:hover { border-color: var(--progress); color: var(--progress-strong); } }
+.cp-task-done:focus-visible { border-color: var(--accent); color: var(--accent); }
+@media (hover: hover) and (pointer: fine) { .cp-task-done:hover { border-color: var(--accent); color: var(--accent); } }
 .cp-task-done:disabled { opacity: .55; cursor: default; }
 .cp-task-check {
   flex: none; display: inline-flex; align-items: center; justify-content: center;
-  width: 32px; height: 32px; margin: 0 6px; border-radius: 50%; background: var(--progress); color: var(--on-accent);
+  width: 32px; height: 32px; margin: 0 8px; border-radius: 50%; background: var(--accent); color: var(--on-accent);
 }
 .cp-task-check svg { width: 14px; height: 14px; }
 
@@ -37,4 +37,4 @@
 
 /* Задание из справочника: под названием «что делать» и «зачем» обычным текстом (TaskRowTitle). */
 .cp-task-part { margin: var(--space-4) 0 0; font-size: 0.875rem; line-height: 1.5; color: var(--text); overflow-wrap: anywhere; white-space: pre-line; }
-.cp-task-part-label { margin-right: 6px; font-weight: 700; color: var(--text-sub); }
+.cp-task-part-label { margin-right: 8px; font-weight: 700; color: var(--text-sub); }

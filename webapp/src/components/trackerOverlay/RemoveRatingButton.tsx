@@ -7,7 +7,7 @@ import { isRated } from '../../../../shared/src/needs/ratingRecord';
 export function RemoveRatingButton({ value, onRemove }: { value: number; onRemove?: () => void }) {
   if (!onRemove || !isRated({ v: value }, 'v')) return null;
   return (
-    <button type="button" className="tq-more" onClick={onRemove}>
+    <button type="button" className="ds-link tq-more" onClick={onRemove}>
       Убрать оценку
     </button>
   );
