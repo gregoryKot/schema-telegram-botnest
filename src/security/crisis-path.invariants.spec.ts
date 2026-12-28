@@ -27,8 +27,6 @@
 import { readFileSync } from 'fs';
 import { join } from 'path';
 import {
-  'webapp/src/pages/admin/styleBook/samples.tsx':
-    'админка: образец поля в Книге стиля, только для чтения, никуда не уходит',
   inputTags,
   isStructuredInput,
   hasFreeTextInput,
@@ -51,6 +49,8 @@ import { WRAPPER_CONSUMERS } from '../test-support/field-wrapper-consumers';
 // добавлять — только с ревью (это терапевтический продукт, правило №7).
 const NON_THERAPEUTIC_ALLOWLIST: Record<string, string> = {
   // Админка — текст пишет владелец проекта, не клиент терапии.
+  'webapp/src/pages/admin/styleBook/samples.tsx':
+    'админка: образец поля в Книге стиля, только для чтения, никуда не уходит',
   'webapp/src/pages/admin/HealthyAdultImport.tsx': 'админский импорт контента',
   'webapp/src/pages/admin/HealthyAdultCheck.tsx':
     'админская проверка текста фразы перед сохранением',
