@@ -19,6 +19,7 @@ const listFiles = () =>
   SCAN_DIRS.filter((dir) => existsSync(join(ROOT, dir)))
     .flatMap((dir) => readdirSync(join(ROOT, dir), { recursive: true }).map((f) => `${dir}/${f.replace(/\\/g, '/')}`))
     .filter((f) => /\.(css|tsx?)$/.test(f) && !f.includes('node_modules/'))
+    .filter((f) => !f.split('/').some((part) => part.startsWith('.'))) // скрытые каталоги — не исходники
     .sort();
 
 /** { категория: { файл: [попадания] } } по всему дереву, за вычетом исключений Книги. */
