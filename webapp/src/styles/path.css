@@ -34,7 +34,7 @@
 .ds-chip.ds-chip--toggle.pt-choice.is-on { font-weight: 400; }
 .ds-textarea.pt-own.is-on { border-color: var(--accent); }
 .pt-note { margin: 0; font: var(--type-caption); color: var(--text-muted); }
-.pt-lead { margin: 0; font: var(--type-text); }
+.pt-lead { margin: 0; font: var(--type-text); overflow-wrap: anywhere; }
 .pt-field-title { margin: var(--space-4) 0 0; font: var(--type-section); overflow-wrap: anywhere; }
 .pt-more-btn { display: flex; align-items: center; gap: var(--space-8); min-height: 44px; padding: 0; border: 0; background: none; cursor: pointer; text-align: left; font: var(--type-caption); color: var(--text-muted); }
 .pt-more-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: var(--r-8); }
