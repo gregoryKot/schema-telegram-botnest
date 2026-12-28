@@ -18,7 +18,7 @@ export const SAMPLES: Record<string, ReactNode> = {
   'btn-secondary': button(' ds-btn--secondary', 'Отмена'),
   'btn-quiet': button(' ds-btn--quiet', 'Позже'),
   'btn-dark': button(' ds-btn--dark', '+ Заметка'),
-  'btn-lg': button(' ds-btn--lg stb-wide', 'Дальше'),
+  'btn-lg': button(' ds-btn--lg', 'Дальше'),
   'btn-icon': <button type="button" className="ds-btn ds-btn--icon" aria-label="Ещё">⋯</button>,
   link: <button type="button" className="ds-link">Изменить</button>,
   field: <input readOnly className="ds-input stb-wide" aria-label="Образец поля" placeholder="Название" />,

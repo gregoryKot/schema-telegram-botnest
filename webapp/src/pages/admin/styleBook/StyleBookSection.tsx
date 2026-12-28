@@ -5,7 +5,7 @@ import { TypeBlock } from './TypeBlock';
 import { ColorBlock } from './ColorBlock';
 import { SizeBlock } from './SizeBlock';
 import { ElementsBlock } from './ElementsBlock';
-import './styleBook.css';
+import '../../../styles/admin-style-book.css';
 
 type Part = 'type' | 'color' | 'size' | 'elements';
 const PARTS: { id: Part; label: string }[] = [

@@ -19,7 +19,7 @@
 .stb code { font: inherit; }
 .stb-value { min-width: 0; font: var(--type-caption); overflow-wrap: break-word; }
 .stb-theme { display: block; }
-@media (max-width: 767px) {
+@media (max-width: 767px), (pointer: coarse) and (max-height: 500px) {
   .stb-color-row { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
   .stb-color-row code { grid-column: 1 / -1; }
 }
@@ -31,3 +31,5 @@
 .stb-space { display: flex; align-items: center; gap: var(--space-12); }
 .stb-space code { min-width: 96px; }
 .stb-bar { height: var(--space-12); background: var(--accent); }
+/* Большая кнопка на компьютере — по тексту, как в приложении. */
+@media (min-width: 768px) and (min-height: 501px), (min-width: 768px) and (pointer: fine) { .stb-demo .ds-btn--lg { width: auto; } }

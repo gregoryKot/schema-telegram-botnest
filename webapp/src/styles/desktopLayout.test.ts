@@ -54,6 +54,7 @@ const LG: Record<string, ['own' | 'stretch' | 'content', string]> = {
   'sections/today/TrackerBlock.tsx': ['stretch', '.pp-block'], // блок трекера — колонка pp-block во всю ширину колонки
   'pages/subscribe/SubscribeForm.tsx': ['own', '.ap-main .ds-btn--lg'], // во всю колонку формы (PayLayout)
   'pages/subscribe/CancelControl.tsx': ['own', '.ap-main .ds-btn--lg'],
+  'pages/admin/styleBook/samples.tsx': ['content', '.stb-demo .ds-btn--lg'], // образец в Книге стиля
   'pages/DonatePage.tsx': ['own', '.ap-main .ds-btn--lg'],
   'pages/InstallPage.tsx': ['own', '.ds-btn.ip-cta'], // во всю колонку шагов /install
   'sections/today/TaskCard.tsx': ['own', '.tk-card .tk-go'], // «Начать» во всю ширину карточки задания и на компьютере
