@@ -13,8 +13,8 @@ export function inTheme(token: string, theme: 'light' | 'dark') {
   const own = theme === 'dark' ? (values[token]?.dark ?? null) : null;
   return { value: own ?? light(token), own: theme === 'light' || own !== null };
 }
-/** Длинную смесь color-mix подписью не показать: сам цвет виден квадратом. */
-export const colorText = (value: string) => (value.length > 40 ? 'смесь' : value);
+/** Длинную смесь подписью не показать (цвет виден квадратом); пробел после запятой — чтобы число не рвалось. */
+export const colorText = (value: string) => (value.length > 40 ? 'смесь' : value.replace(/,\s*/g, ', '));
 
 /** Первое имя из стека шрифтов: 'Geologica', 'Onest', … → Geologica. */
 export const familyName = (stack: string) => stack.split(',')[0].replace(/['"]/g, '');

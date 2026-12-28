@@ -16,6 +16,7 @@ describe('Вкладка «Стиль»', () => {
     expect(inTheme('--bg', 'dark').value).not.toBe(light('--bg'));
     expect(inTheme('--ok', 'dark')).toEqual({ value: light('--ok'), own: false });
     expect(colorText('x'.repeat(41))).toBe('смесь');
+    expect(colorText('rgba(255,255,255,0.08)')).toBe('rgba(255, 255, 255, 0.08)');
   });
 
   it('состояния делятся по фразам', () => {

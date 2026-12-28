@@ -16,7 +16,8 @@
 .stb-wide { flex: 1 1 100%; min-width: 0; }
 .stb-color-row { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, 1fr); gap: var(--space-8); align-items: center; }
 .stb-swatch { display: flex; align-items: center; gap: var(--space-8); min-width: 0; padding: var(--space-8); border-radius: var(--r-8); }
-.stb-value { min-width: 0; font: var(--type-caption); }
+.stb code { font: inherit; }
+.stb-value { min-width: 0; font: var(--type-caption); overflow-wrap: break-word; }
 .stb-theme { display: block; }
 @media (max-width: 767px) {
   .stb-color-row { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
