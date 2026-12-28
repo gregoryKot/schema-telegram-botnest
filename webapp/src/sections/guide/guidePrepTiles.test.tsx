@@ -27,7 +27,7 @@ describe('«Перед сессией»', () => {
     expect((await tab('Перед сессией')).getAttribute('aria-selected')).toBe('true');
     expect(screen.getByRole('searchbox').getAttribute('placeholder')).toBe('Другая ситуация: опаздывает, болтает…');
     expect(PREP_TILES.map((t) => t.title)).toEqual(['Первая встреча', 'Клиент молчит', 'Клиент злится', 'Клиент просит совета', 'Работа со стульями', 'Что дальше в терапии']);
-    expect(PREP_TILES.filter((t) => t.sub.length > 60 || /[\[…]/.test(t.sub))).toEqual([]); // суть — одна короткая фраза, не обрезок листа
+    expect(PREP_TILES.filter((t) => t.sub.length > 60 || /[[…]/.test(t.sub))).toEqual([]); // суть — одна короткая фраза, не обрезок листа
     for (const tile of PREP_TILES) {
       const button = screen.getByRole('button', { name: new RegExp(`^${tile.title}`) }); // листа нет в текстах — плитки нет
       expect(button.querySelector('svg'), tile.title).not.toBeNull();

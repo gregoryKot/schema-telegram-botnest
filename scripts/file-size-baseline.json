@@ -4203,7 +4203,7 @@
   "webapp/src/sections/guide/GuideGroupCard.tsx": 33,
   "webapp/src/sections/guide/guideGroupSigns.ts": 10,
   "webapp/src/sections/guide/GuidePaperMark.tsx": 12,
-  "webapp/src/sections/guide/GuidePrepTiles.tsx": 36,
+  "webapp/src/sections/guide/GuidePrepTiles.tsx": 34,
   "webapp/src/sections/guide/GuideReference.tsx": 91,
   "webapp/src/sections/guide/guideReferenceAnswer.ts": 121,
   "webapp/src/sections/guide/guideReferenceBody.ts": 34,
