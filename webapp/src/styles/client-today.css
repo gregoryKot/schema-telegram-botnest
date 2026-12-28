@@ -28,17 +28,17 @@
    два квадрата цветной бумаги, картинки — примитивы pp-* из styles/paper.css и
    components/art/PaperArt.tsx. Здесь только то, что своё у главной. */
 .ct-home { display: flex; flex-direction: column; gap: 20px; }
-.ct-tile.pp-paper { border-radius: var(--r-28); }
+.ct-tile.pp-paper { border-radius: var(--r-24); }
 .ct-home .pp-title, .ct-home .pp-hero-title { font-weight: 700; letter-spacing: -0.035em; }
 /* Задания нет — фиолетовое поле у главного действия, трекера. Полоски данных — на подложке цвета
    страницы: цвета потребностей на поле не читаются. */
 .ct-main.pp-block { border-radius: var(--r-24); background: var(--field-bg); }
 .ct-home:not(.ct-home--task) .ct-main.pp-block {
-  padding: 22px; border: 0; border-radius: var(--r-28);
+  padding: 22px; border: 0; border-radius: var(--r-24);
   background: var(--accent); color: var(--on-accent); --strokes-edge: var(--bg);
 }
 .ct-home:not(.ct-home--task) .ct-main :is(.ds-label, .pp-hero-title, .pp-hero-text, .pp-meta) { color: var(--on-accent); }
-.ct-home:not(.ct-home--task) .ct-main .ct-strokes { box-sizing: border-box; padding: 5px 6px; border-radius: var(--r-24); background: var(--bg); }
+.ct-home:not(.ct-home--task) .ct-main .ct-strokes { box-sizing: border-box; padding: 5px 6px; border-radius: var(--r-16); background: var(--bg); }
 .ct-home:not(.ct-home--task) .ct-main .pp-cta { min-height: 56px; background: var(--on-accent); color: var(--accent); font-size: 1.0625rem; text-decoration: none; }
 .ct-home:not(.ct-home--task) .ct-main:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 /* Полоски дня (TrackerBlock: SignScene со Strokes values). Телефон и планшет — эталон владельца: знак
