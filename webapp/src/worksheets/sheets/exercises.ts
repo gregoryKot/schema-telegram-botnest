@@ -74,9 +74,10 @@ export function warmSheet({ answers: a }: Of<'warm'>, tr: SheetTr): Sheet {
   return {
     file: 'tyoplye-slova', eyebrow: card.eyebrow, title: card.title, date: day(a),
     lede: tr('Слова, которые поддерживают. Собери их здесь и перечитывай, когда трудно.', 'Слова, которые поддерживают. Соберите их здесь и перечитывайте, когда трудно.'),
-    blocks: [a?.length
-      ? { kind: 'rows', rows: a.map((w) => ({ title: w.source, answer: w.text })) }
-      : { kind: 'grid', rows: 8, columns: [{ title: 'Когда это нужно', hint: 'Ситуация или чувство', w: 0.36 }, { title: 'Что сказать себе', hint: 'Голосом Здорового Взрослого', w: 0.64 }] }],
+    blocks: [{
+      kind: 'grid', rows: a?.length ? undefined : 8, cells: a?.length ? a.map((w) => [{ text: w.source }, { text: w.text }]) : undefined,
+      columns: [{ title: 'Когда это нужно', hint: 'Ситуация или чувство', w: 0.36 }, { title: 'Что сказать себе', hint: 'Голосом Здорового Взрослого', w: 0.64 }],
+    }],
   };
 }
 
