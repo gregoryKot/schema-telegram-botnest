@@ -1,7 +1,6 @@
 import { useEffect, useState, type RefObject } from 'react';
 import type { SettingsNavItem } from './settingsNav';
 import { activeSectionId } from './activeSection';
-import { hueStyle } from '../../lib/tone';
 
 /** Линия чтения от верха прокрутки: пункт оглавления кладёт заголовок раздела на 16px (scroll-margin-top). */
 const READ_LINE = 48;
@@ -35,7 +34,7 @@ export function SettingsSideNav({ items, onPick, scrollRef }: {
     <nav className="settings-sidenav" aria-label="Разделы настроек">
       {items.map((n) => (
         <button key={n.id} type="button" data-target={n.id} onClick={() => onPick(n.id)}
-          aria-current={n.id === active ? 'location' : undefined} className="settings-sidenav-item st-navitem" style={hueStyle(n.hue)}>
+          aria-current={n.id === active ? 'location' : undefined} className="settings-sidenav-item st-navitem">
           <i className="st-nav-mark" aria-hidden="true" />{n.label}
         </button>
       ))}

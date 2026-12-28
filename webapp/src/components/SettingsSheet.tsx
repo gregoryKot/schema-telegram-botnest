@@ -104,7 +104,7 @@ export function SettingsSheet({ onClose, userRole, displayName, onNameChanged, o
               <div className="st-scroll" ref={scrollRef}>
                 <div className="settings-content-inner st-inner">
                   {displayName && <div className="ds-eyebrow st-eyebrow">{displayName}</div>}
-                  <h2 className="ds-h2 st-h">{SUB_TITLES.main}</h2>
+                  <h2 className="ds-h1 st-h">{SUB_TITLES.main}</h2>
                   {loadFailed && <SettingsLoadFailed onRetry={() => void retry()} />}
                   {isTherapist && <CabinetSection rel={therapy} onOpenTherapistCabinet={onOpenTherapistCabinet} />}
                   <SSection id="s-profile" label="Профиль">
