@@ -43,7 +43,7 @@ export function PathPhaseForm({ initial, busy, onSave, onClose }: Props) {
       </label>
       <div className="tb-actions">
         <button type="button" className="ds-btn" disabled={!cleanName || !parsed.valid || busy} aria-busy={busy || undefined} onClick={save}>Сохранить</button>
-        <button type="button" className="ds-btn ds-btn--quiet" onClick={onClose}>Отмена</button>
+        <button type="button" className="ds-btn ds-btn--secondary" onClick={onClose}>Отмена</button>
       </div>
     </div>
   );

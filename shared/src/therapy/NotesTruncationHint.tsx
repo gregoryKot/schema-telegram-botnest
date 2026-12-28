@@ -8,8 +8,8 @@ export function NotesTruncationHint({ page }: { page: TherapistNotesPage }) {
     <div
       role="note"
       style={{
-        color: 'var(--text-faint)',
-        fontSize: '0.75rem',
+        color: 'var(--text-muted)',
+        font: 'var(--type-caption)',
         margin: '0 0 10px',
       }}
     >

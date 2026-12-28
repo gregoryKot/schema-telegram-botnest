@@ -63,3 +63,15 @@ describe('topTabList', () => {
     expect(tabs.map(t => [t.id, t.count])).toEqual([['overview', null], ['sessions', null], ['tasks', 'wait'], ['case', null], ['client_notes', 'wait']]);
   });
 });
+
+describe('topTabList при сбое карточки', () => {
+  const base = { clientTasks: [], clientDiary: [], notes: [] };
+  const counts = (extra: object) => Object.fromEntries(topTabList({ ...base, ...extra }).map((t) => [t.id, t.count]));
+
+  it('место числа не пропадает: «—» у заданий и записей', () => {
+    expect(counts({ loadFailed: true })).toMatchObject({ tasks: '—', client_notes: '—', overview: null });
+  });
+  it('без сбоя ноль не показывается', () => {
+    expect(counts({})).toMatchObject({ tasks: null, client_notes: null });
+  });
+});
