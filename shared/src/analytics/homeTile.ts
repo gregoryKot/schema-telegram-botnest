@@ -13,7 +13,8 @@ export type HomeTile =
   | 'feed_all'
   | 'selfmap'
   | 'task'
-  | 'tasks_all';
+  | 'tasks_all'
+  | 'path';
 
 // «Пропустить» на вопросе трекера (простой клиент, этап 2). Без meta.
 // Парный реестр — HOME_EVENTS в src/analytics/home-events.constants.ts.

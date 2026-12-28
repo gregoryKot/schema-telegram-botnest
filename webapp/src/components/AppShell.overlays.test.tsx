@@ -41,6 +41,9 @@ describe('AppShell — трекер: сохранение со стриком з
     await waitFor(() =>
       expect(JSON.parse(screen.getByTestId('tracker-overlay-state').textContent ?? '{}')).toEqual({ attachmentRating: 5 }));
     fireEvent.click(screen.getByTestId('tracker-overlay-saveWithStreak'));
+    // Пока человек на экране итога, поздравление ждёт.
+    expect(screen.queryByTestId('celebration-streak-3')).toBeNull();
+    fireEvent.click(screen.getByTestId('tracker-overlay-close'));
     // Стрик = 3 (см. AppShell.test-helpers.tsx) — testid содержит реальное
     // значение, а не захардкоженное «вчерашнее».
     await waitFor(() => expect(screen.getByTestId('celebration-streak-3')).toBeTruthy());
@@ -48,13 +51,19 @@ describe('AppShell — трекер: сохранение со стриком з
     // сцену пустой. Шов AppShell → Celebration несёт то, что трекер только что сохранил.
     expect(JSON.parse(screen.getByTestId('celebration-streak-3-state').textContent ?? '{}')).toEqual({ ratings: { attachment: 5 } });
 
-    // «Закрыть» закрывает — заметка дня сама не открывается (2026-11-06,
-    // владелец: «само закрылось, там заметки открылись»). Заметка — ссылка
-    // «Заметка» на экране «Готово» трекера, он остаётся под поздравлением.
     fireEvent.click(screen.getByTestId('celebration-streak-3-done'));
     await waitFor(() => expect(screen.queryByTestId('celebration-streak-3')).toBeNull());
-    expect(screen.queryByTestId('note-sheet')).toBeNull();
-    expect(screen.getByTestId('tracker-overlay')).toBeTruthy();
+  });
+
+  it('первый день отметок — без поздравления ни на итоге, ни после', async () => {
+    renderAppShell('/today');
+    await waitFor(() => expect(screen.getByTestId('today-section')).toBeTruthy());
+    fireEvent.click(screen.getByTestId('today-section-tracker'));
+    await waitFor(() => expect(screen.getByTestId('tracker-overlay')).toBeTruthy());
+    fireEvent.click(screen.getByTestId('tracker-overlay-saveFirstDay'));
+    fireEvent.click(screen.getByTestId('tracker-overlay-close'));
+    await waitFor(() => expect(screen.queryByTestId('tracker-overlay')).toBeNull());
+    expect(screen.queryByTestId(/celebration-streak/)).toBeNull();
   });
 
   it('onSaved(needId, streak=0) → ни Celebration, ни заметки дня', async () => {
@@ -76,6 +85,19 @@ describe('AppShell — трекер: сохранение со стриком з
     fireEvent.click(screen.getByTestId('tracker-overlay-close'));
     await waitFor(() => expect(screen.queryByTestId('tracker-overlay')).toBeNull());
     expect(screen.queryByTestId('note-sheet')).toBeNull();
+  });
+});
+
+describe('AppShell — заметка дня и цель трекера закрываются собственной кнопкой «Закрыть»', () => {
+  it('NoteSheet close реально скрывает лист', async () => {
+    renderAppShell('/today');
+    await waitFor(() => expect(screen.getByTestId('today-section')).toBeTruthy());
+    fireEvent.click(screen.getByTestId('today-section-tracker'));
+    await waitFor(() => expect(screen.getByTestId('tracker-overlay')).toBeTruthy());
+    fireEvent.click(screen.getByTestId('tracker-overlay-note'));
+    await waitFor(() => expect(screen.getByTestId('note-sheet')).toBeTruthy());
+    fireEvent.click(screen.getByTestId('note-sheet-close'));
+    await waitFor(() => expect(screen.queryByTestId('note-sheet')).toBeNull());
   });
 });
 
@@ -575,19 +597,6 @@ describe('AppShell — Практика: кнопка «тест на схемы
   });
 });
 
-describe('AppShell — заметка дня и цель трекера закрываются собственной кнопкой «Закрыть»', () => {
-  it('NoteSheet close реально скрывает лист', async () => {
-    renderAppShell('/today');
-    await waitFor(() => expect(screen.getByTestId('today-section')).toBeTruthy());
-    fireEvent.click(screen.getByTestId('today-section-tracker'));
-    await waitFor(() => expect(screen.getByTestId('tracker-overlay')).toBeTruthy());
-    fireEvent.click(screen.getByTestId('tracker-overlay-note'));
-    await waitFor(() => expect(screen.getByTestId('note-sheet')).toBeTruthy());
-    fireEvent.click(screen.getByTestId('note-sheet-close'));
-    await waitFor(() => expect(screen.queryByTestId('note-sheet')).toBeNull());
-  });
-});
-
 describe('AppShell — командная палитра: закрытие и переключение режима', () => {
   it('navigateDiary из палитры переключает секцию на «Дневник»', async () => {
     renderAppShell('/today');
@@ -666,6 +675,7 @@ describe('AppShell — стрик 5+ дней ставит колесо детс
     await waitFor(() => expect(screen.getByTestId('tracker-overlay')).toBeTruthy());
     // saveWithStreak: totalDays=6 (>=5) — из test-helpers.tsx.
     fireEvent.click(screen.getByTestId('tracker-overlay-saveWithStreak'));
+    fireEvent.click(screen.getByTestId('tracker-overlay-close'));
     await waitFor(() => expect(screen.getByTestId('celebration-streak-3')).toBeTruthy());
     fireEvent.click(screen.getByTestId('celebration-streak-3-done'));
     await waitFor(() => expect(screen.getByTestId('childhood-wheel')).toBeTruthy());

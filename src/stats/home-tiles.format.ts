@@ -13,6 +13,7 @@ export const HOME_TILE_LABELS: Record<string, string> = {
   selfmap: 'Карта себя',
   task: 'Задание терапевта',
   tasks_all: 'Все задания',
+  path: 'Мой путь',
 };
 
 /** Строка «Главная: плитки — …» или null, пока на плитки не нажимали. */
