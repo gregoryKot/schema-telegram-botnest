@@ -48,6 +48,7 @@ const LG: Record<string, ['own' | 'stretch' | 'content', string]> = {
   'sections/profile/ProfileStart.tsx': ['content', '.cpf-start-cta'], // пустой профиль: кнопка по тексту, на телефоне — во всю ширину
   'components/trackerOverlay/CompletionScreen.tsx': ['own', '.ds-btn.pt-main'], // колонка итога дня до 480
   'components/caseFlow/CaseResultStep.tsx': ['own', '.ds-btn.pt-main'], // та же колонка пути
+  'components/firstEntry/FirstEntryScreen.tsx': ['own', '.fe-start.ds-btn'], // колонка первого входа --dialog-max
   'components/path/NeedPersonLink.tsx': ['own', '.ds-btn.pt-person'], // во всю колонку листа «Мне нужен человек»
   'components/selfMap/MapActions.tsx': ['own', '.ds-btn.pt-main'], // колонка «Моей карты»
   'sections/today/TrackerBlock.tsx': ['stretch', '.pp-block'], // блок трекера — колонка pp-block во всю ширину колонки

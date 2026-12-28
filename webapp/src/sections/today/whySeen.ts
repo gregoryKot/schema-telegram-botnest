@@ -1,10 +1,8 @@
 import { readLocal, writeLocal } from '../../../../shared/src/utils/safeLocalStorage';
 import { notifyPrefsChanged } from '../../utils/uiPrefsSync';
 
-// Флаг «объяснение „Зачем это всё“ показано». Живёт в prefs пользователя
-// (SYNCED_PREF_KEYS в shared/src/prefs/uiPrefsSync.ts, белый список на бэке —
-// src/api/ui-prefs.sanitize.ts), а не только в localStorage: данные общие между
-// устройствами, новичок не должен видеть «Первый раз здесь» на втором телефоне.
+// Флаг «экран первого входа с путём пройден»: в prefs пользователя (SYNCED_PREF_KEYS, белый список —
+// src/api/ui-prefs.sanitize.ts), чтобы новичок не увидел его второй раз на другом устройстве.
 export const WHY_SEEN_KEY = 'why_seen_v1';
 
 export function isWhySeen(): boolean {

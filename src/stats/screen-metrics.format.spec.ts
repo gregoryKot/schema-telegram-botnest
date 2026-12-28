@@ -28,7 +28,6 @@ const FULL: ScreenMetrics = {
   trackerSkips: 0,
   diaryQuick: { byTag: [], detailed: 0 },
   nextSteps: [],
-  firstTour: { shown: 0, done: 0, skipByStep: [0, 0, 0, 0] },
 };
 
 const EMPTY: ScreenMetrics = {
@@ -40,7 +39,6 @@ const EMPTY: ScreenMetrics = {
   trackerSkips: 0,
   diaryQuick: { byTag: [], detailed: 0 },
   nextSteps: [],
-  firstTour: { shown: 0, done: 0, skipByStep: [0, 0, 0, 0] },
 };
 
 describe('formatScreenMetrics', () => {

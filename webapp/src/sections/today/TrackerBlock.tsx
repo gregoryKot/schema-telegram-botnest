@@ -37,7 +37,7 @@ export function TrackerBlock({ ratings, tracker, meta, onClick, compact, firstEv
     : firstEver ? 'Пять потребностей. За 3–5 дней станет видно, какой не хватает.'
     : 'Пять потребностей. Отметка на сегодня, одна минута.';
   return (
-    <button type="button" className="pp-block pp-block--btn ct-main" style={hueStyle(ENTITY_LOOK.tracker.hue)} onClick={onClick} data-tour="tracker">
+    <button type="button" className="pp-block pp-block--btn ct-main" style={hueStyle(ENTITY_LOOK.tracker.hue)} onClick={onClick}>
       <span className="pp-hero">
         <span className="pp-hero-body">
           {!compact && <span className="ds-label">Трекер</span>}

@@ -90,8 +90,8 @@ async function setup(page: Page, s: ScreenEntry, api: StubApiHandle) {
   const seen = s.who !== 'new' && s.who !== 'therapist-new';
   await page.addInitScript((tourSeen) => {
     try {
-      if (tourSeen) localStorage.setItem('why_seen_v1', '1');
-      else localStorage.removeItem('therapist_privacy_disclaimer_seen');
+      localStorage.setItem('why_seen_v1', tourSeen ? '1' : '');
+      if (!tourSeen) localStorage.removeItem('therapist_privacy_disclaimer_seen'); // prettier-ignore
     } catch {
       // about:blank до первой навигации: у документа нет хранилища.
     }

@@ -618,7 +618,7 @@ describe('useHistorySheet — слой в стеке диалогов', () => {
       );
     });
 
-  // Несворачиваемое окно (Dialog без closeOnEscape — согласия ConsentScreen) над листом:
+  // Несворачиваемое окно (Dialog без closeOnEscape — экран первого входа) над листом:
   // Escape закрывал лист под таким окном.
   it('несворачиваемый Dialog над листом: Escape лист не закрывает', () => {
     const wrapper = makeWrapper(makeSnapshot(), ['/hub', '/sheet'], 1);

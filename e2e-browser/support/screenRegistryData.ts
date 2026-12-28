@@ -3,7 +3,7 @@
 import type { Page } from '@playwright/test';
 import type { StubApiHandle } from './stubApi';
 import { stubNow } from './stubClock';
-import { withNoAddressForm, withNoConsent } from './firstEntryData';
+import { withFirstEntry } from './firstEntryData';
 import { withChildhood } from './clientDataChildhood';
 import { withPlans } from './clientDataPlans';
 import { withPatterns, withYsq } from './clientDataYsq';
@@ -77,8 +77,7 @@ export const SCREEN_DATA: Record<
     withPlans(api);
   },
   'history-confirm-dialog': withPlans,
-  'address-form-picker': withNoAddressForm,
-  'consent-screen': withNoConsent,
+  'first-entry-screen': withFirstEntry,
   'childhood-result': withChildhood,
   'childhood-delete-dialog': withChildhood,
   'therapist-sections': (api) => {
