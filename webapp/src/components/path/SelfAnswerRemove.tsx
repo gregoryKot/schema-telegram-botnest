@@ -22,7 +22,7 @@ export function SelfAnswerRemove({ id, onRemoved, className = '' }: { id: number
   };
   return (
     <>
-      <button type="button" className={`ds-link ${className}`.trim()} onClick={() => setAsking(true)}>Убрать эту фразу</button>
+      <button type="button" className={`ds-link ds-link--danger ${className}`.trim()} onClick={() => setAsking(true)}>Убрать эту фразу</button>
       {asking && (
         <HistoryConfirmDialog
           danger
