@@ -1,7 +1,7 @@
 /* Экран «Готово» трекера (CompletionScreen): заголовок о самой низкой потребности, пять
    горизонтальных полос, одна акцентная карточка и внизу один следующий шаг. Колонка, поле и низ —
    общие с другими экранами пути (path.css, pt-*). */
-.tq-fin-title { margin: 0; font: var(--type-page); letter-spacing: -0.035em; color: var(--text); text-wrap: balance; }
+.tq-fin-title { margin: 0; font: var(--type-page); color: var(--text); text-wrap: balance; }
 .tq-fin-about { margin: 0; font: var(--type-text); color: var(--text-sub); }
 .tq-fin-note { margin: 0; font: var(--type-caption); color: var(--text-sub); }
 

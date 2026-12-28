@@ -1,31 +1,29 @@
 /* «Моя карта» (components/selfMap/*): три блока и «Подробнее о карте» на колонке пути (path.css).
    Префикс sm-. Строки дорожек — ds-list-row со знаком группы режима (.pp-row-art). */
 
-.sm-block { border-radius: var(--r-28); }
+.sm-block { border-radius: var(--r-24); }
 .sm-block > p { margin: var(--space-4) 0 0; font: var(--type-text); overflow-wrap: anywhere; }
 .sm-block--quiet, .sm-block--empty { padding: var(--space-12) var(--space-20); }
-.sm-block--quiet { background: var(--field-bg); }
-.sm-block--empty { border: 2px dashed color-mix(in srgb, var(--text) 24%, transparent); }
+.sm-block--quiet, .sm-block--empty { background: var(--field-bg); }
+.sm-block--empty > p { color: var(--text-muted); }
 .sm-block > p.sm-cap { margin: 0; font: var(--type-caption); }
 .sm-block > h2 + p.sm-cap, .sm-block > p.sm-phrase + p.sm-cap { margin-top: var(--space-8); }
 .sm-block--quiet > p.sm-cap, .sm-block--empty > p.sm-cap { color: var(--text-muted); }
 .ds-link.sm-remove { min-height: 44px; padding: 0 var(--space-4) 0 0; font: var(--type-caption); color: var(--on-accent); }
 .sm-block > p.sm-phrase { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; overflow: hidden; }
-.sm-line { margin: 0 0 var(--space-12); text-align: center; font: var(--type-text); }
+.sm-line { margin: 0 0 var(--space-12); text-align: center; font: var(--type-text); overflow-wrap: anywhere; }
 
 .sm-details { padding-top: var(--space-8); }
-.sm-lane { margin: 0 0 24px; }
-.ds-label.sm-lane-title { margin: 0 0 10px; color: var(--text-sub); }
-.sm-lane-empty { margin: 0; font-size: 0.875rem; line-height: 1.55; color: var(--text-sub); text-wrap: pretty; }
+.sm-lane { margin: 0 0 var(--space-24); }
+.ds-label.sm-lane-title { margin: 0 0 var(--space-12); color: var(--text-sub); }
+.sm-lane-empty { margin: 0; font: var(--type-caption); color: var(--text-sub); text-wrap: pretty; }
 .sm-list .ds-list-row { min-height: 60px; }
+.sm-list .ds-list-title { overflow-wrap: anywhere; }
 .sm-list .ds-list-row.is-dormant .pp-row-art { opacity: .45; }
 .sm-list .ds-list-row.is-dormant .ds-list-title { color: var(--text-sub); }
-.sm-card-mark {
-  display: inline-flex; align-items: center; gap: 6px; white-space: nowrap;
-  font-size: 0.75rem; font-weight: 600; color: var(--text-sub);
-}
+.sm-card-mark { display: inline-flex; align-items: center; gap: var(--space-8); white-space: nowrap; }
 
-.sm-note { margin: -4px 0 24px; font: var(--type-caption); color: var(--text-sub); }
+.sm-note { margin: calc(-1 * var(--space-4)) 0 var(--space-24); font: var(--type-caption); color: var(--text-sub); }
 
 .sm-details .ds-link.sm-link { display: block; min-height: 44px; text-align: left; white-space: normal; overflow-wrap: anywhere; }
 .sm-skel { display: flex; flex-direction: column; gap: var(--space-12); }

@@ -43,7 +43,7 @@ export function CriticContent({ from, onBack, onMap }: { from: 'map' | 'diary'; 
       <div className="pt-end">
         <NeedPersonLink main onShow={() => track('critic_person')} />
         <button type="button" className="ds-link pt-link" onClick={() => act('breath')}>Подышать одну минуту</button>
-        <button type="button" className="ds-link pt-link pt-link--alarm" onClick={() => act('help')}>Мне очень плохо</button>
+        <button type="button" className="ds-link ds-link--danger pt-link" onClick={() => act('help')}>Мне очень плохо</button>
       </div>
       {open === 'breath' && <QuickPracticeSheet id="breathing" caution={false} onClose={() => setOpen(null)} />}
       {open === 'help' && <CrisisContactsSheet onClose={() => setOpen(null)} />}

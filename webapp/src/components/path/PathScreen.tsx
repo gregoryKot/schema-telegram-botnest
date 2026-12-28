@@ -38,7 +38,7 @@ export function PathScreen({ onClose, actions, fromPlan }: {
           <PathHeader onBack={() => goBack()} step={null} />
           <h1 className="pt-title">Мой путь</h1>
           {failed && !facts && <PaperAlert title="Не удалось загрузить путь" sign="cup" onRetry={() => void retry()} />}
-          {!failed && !facts && <Skeleton height={260} radius="var(--r-28)" />}
+          {!failed && !facts && <Skeleton height={260} radius="var(--r-24)" />}
           {step !== null && <PathStops step={step} hint={need?.hint} />}
           {summary && <p className="pt-note">{summary}</p>}
           {open5 && (

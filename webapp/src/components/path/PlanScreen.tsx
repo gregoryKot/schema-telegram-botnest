@@ -76,7 +76,7 @@ export function PlanSheet({ onClose, fromPath }: { onClose: () => void; fromPath
             right={fromPath ? <span className="pt-head-step">Мой путь · 5 из 5</span> : undefined} />
           <h1 className="pt-title">Мой план на трудный день</h1>
           {plan.failed && <PaperAlert title="Не удалось загрузить план" sign="cup" onRetry={() => void plan.retry()} />}
-          {!plan.failed && !ready && <Skeleton height={280} radius="var(--r-28)" />}
+          {!plan.failed && !ready && <Skeleton height={280} radius="var(--r-24)" />}
           {!plan.failed && ready && (
             <>
               {writing ? (
@@ -118,7 +118,7 @@ export function PlanSheet({ onClose, fromPath }: { onClose: () => void; fromPath
               <button type="button" className="ds-btn ds-btn--lg pt-main" onClick={() => goBack()}>Готово</button>
             ) : ready && !plan.failed && (
               <>
-                <button type="button" className="ds-btn ds-btn--lg pt-main" disabled={!phrase.trim() || busy}
+                <button type="button" className="ds-btn ds-btn--lg pt-main pt-save" disabled={!phrase.trim() || busy}
                   onClick={() => { void save(); }}>{busy ? 'Сохраняю…' : 'Сохранить план'}</button>
                 <PlanReminders />
                 {plan.data && <PlanRemove onRemoved={removed} />}
