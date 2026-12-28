@@ -110,3 +110,23 @@ describe('ModeEntrySheet — лист сравнения вне колонки �
     expect(screen.getByLabelText('Что произошло?')).toBeTruthy();
   });
 });
+
+describe('ModeEntrySheet — шаг Здорового Взрослого', () => {
+  it('с Карающим Критиком зовёт говорить себе, а не ему; с другими — этому режиму', () => {
+    const last = () => {
+      const ticks = screen.getAllByRole('button', { name: /^Шаг \d+$/ });
+      fireEvent.click(ticks[ticks.length - 1]);
+    };
+    renderSheetOnFormStep();
+    last();
+    expect(screen.getByText(/твои слова этому режиму/)).toBeTruthy();
+    cleanup();
+    localStorage.clear();
+    render(<MemoryRouter><ModeEntrySheet onClose={vi.fn()} onSave={vi.fn()} /></MemoryRouter>);
+    fireEvent.click(screen.getByText('Знаю режим – выбрать из списка'));
+    fireEvent.click(screen.getByText('Карающий Критик'));
+    last();
+    expect(screen.getByText(/слова себе, а не Критику/)).toBeTruthy();
+    expect(screen.queryByText(/этому режиму/)).toBeNull();
+  });
+});

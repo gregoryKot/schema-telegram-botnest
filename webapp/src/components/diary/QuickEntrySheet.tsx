@@ -4,6 +4,7 @@ import { useHistorySheet } from '../../hooks/useHistorySheet';
 import { todayStr } from '../../utils/format';
 import { SchemaEntrySheet } from './SchemaEntrySheet';
 import { ModeEntrySheet } from './ModeEntrySheet';
+import { CriticDiaryDone } from './CriticDiaryDone';
 import { GratitudeEntrySheet } from './GratitudeEntrySheet';
 import { ModeSelectScreen } from './ModeSelectScreen';
 import { QuickWriteStep } from './quickEntry/QuickWriteStep';
@@ -18,6 +19,7 @@ import '../../styles/sheet-tracker.css';
 import '../../styles/tracker-question.css';
 import '../../styles/quick-entry.css';
 import { sheetEnter } from '../../hooks/openSheets';
+import { PUNITIVE_MODE_ID } from '../../../../shared/src/mode/modePlainWords';
 
 interface Props {
   onClose: () => void;
@@ -58,6 +60,8 @@ export function QuickEntrySheet({ onClose, onSaved, initialTag }: Props) {
     <ModeEntrySheet
       initialSituation={q.text}
       onClose={closeWizard}
+      // Свой финал у мастера есть: второе «Записано» поверх не нужно (кризисный текст — карточка остаётся).
+      afterDone={crisis ? undefined : () => goBack()}
       onSave={async (data) => { await api.createModeDiary(data); onWizardSaved(); }}
     />
   );
@@ -70,6 +74,10 @@ export function QuickEntrySheet({ onClose, onSaved, initialTag }: Props) {
     />
   );
   if (q.stage === 'mode') return <FocusTrap label="Дневник режимов"><ModeSelectScreen modeId="" crisis={crisis} onPick={q.saveMode} onBack={() => q.setStage('write')} /></FocusTrap>;
+
+  if (q.stage === 'done' && q.saved.modeId === PUNITIVE_MODE_ID) {
+    return <FocusTrap label="Карающий Критик"><CriticDiaryDone goBack={goBack} crisis={q.crisis} /></FocusTrap>;
+  }
 
   return (
     <div ref={sheetEnter} className="tk2-overlay qe-sheet" role="dialog" aria-modal="true" aria-label="Дневник">

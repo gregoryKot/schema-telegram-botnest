@@ -215,15 +215,15 @@ describe('modeItemSub', () => {
 
   it('«приметы собраны» — только когда карточка заполнена', () => {
     expect(modeItemSub(item({ count: 0, hasCard: true }))).toBe(
-      'Приметы собраны, разборов пока нет',
+      'Приметы собраны, в записях пока нет',
     );
     expect(modeItemSub(item({ count: 0, hasCard: false }))).toBe(
-      'Разборов пока нет',
+      'В записях пока нет',
     );
   });
 
-  it('есть разборы — считает со склонением', () => {
-    expect(modeItemSub(item({ count: 3, dormant: false }))).toBe('3 разбора');
+  it('есть записи — считает «раз», а не «разборы»: в счёт идёт и дневник режимов', () => {
+    expect(modeItemSub(item({ count: 3, dormant: false }))).toBe('3 раза');
   });
 
   it('затихший — с давностью', () => {

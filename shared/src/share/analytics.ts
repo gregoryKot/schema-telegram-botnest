@@ -188,6 +188,7 @@ export type SelfMapLinkTarget =
   | 'new_case'
   | 'critic'
   | 'critic_diary'
+  | 'critic_say'
   | 'critic_person'
   | 'critic_breathe'
   | 'critic_help'

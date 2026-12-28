@@ -145,6 +145,23 @@ describe('SelfMapOverlay — действия карты', () => {
     expect(mockApi.deleteSelfAnswer).toHaveBeenCalledWith(9);
   });
 
+  it('Критик: фраза сказана себе → после закрытия карта показывает её (сохранил → нашёл)', async () => {
+    const saved: Array<{ id: number; modeId: string; text: string; createdAt: string }> = [];
+    mockApi.getModeDiary.mockResolvedValue([entry('punitive_critic')]);
+    mockApi.getSelfAnswers.mockImplementation(async () => [...saved]);
+    mockApi.createSelfAnswer.mockImplementation(async (body: { modeId: string; text: string }) => {
+      saved.push({ ...body, id: 3, createdAt: isoDaysAgo(0) });
+    });
+    renderOverlay();
+    await tap('Поддержать себя');
+    await tap('Сказать это себе');
+    await screen.findByText('Фраза сохранена на «Моей карте».');
+    expect(screen.queryByText('1 твой ответ')).toBeNull();
+    fireEvent.click(screen.getAllByRole('button', { name: 'Закрыть' }).at(-1)!);
+    await waitFor(() => expect(screen.getByText('1 твой ответ')).toBeTruthy());
+    saved.length = 0; // мок переживает clearAllMocks — соседним тестам ответы не нужны
+  });
+
   it('свои слова считаются из дневника, карточки режима и «Разбора фразы»', async () => {
     const at = isoDaysAgo(1);
     mockApi.getModeDiary.mockResolvedValue([{ ...entry('detached_protector'), id: 1, healthyResponse: 'Из дневника' }]);

@@ -57,7 +57,7 @@
 | `--line-strong` | #dddae8 | rgba(255,255,255,0.16) | кольцо, граница поля выбора |
 | `--line-control` | #8f8aa3 | rgba(255,255,255,0.42) | чекбокс, переключатель |
 | `--accent-line` | rgba(91, 61, 245, 0.24) | rgba(165, 148, 255, 0.3) | тихая акцентная кромка |
-| `--accent-red` | var(--accent-red) | — | удалить, ошибка |
+| `--accent-red` | #bd1f55 | #d68585 | удалить, ошибка |
 | `--on-accent-red` | #ffffff | #16120f | текст на залитом красном |
 | `--sos-bg`, `--sos-bg-hover`, `--sos-text` | #ffe7ee, #ffd8e4, #8c1240 | #3b1d29, #4a2433, #ffb8cd | только «Мне плохо» |
 | `--ok`, `--ok-bg`, `--ok-ink`, `--warn`, `--warn-bg`, `--warn-ink`, `--err` | в CSS | в CSS | только статус |
