@@ -7,7 +7,7 @@
 // useHistorySheet.test.tsx (MemoryRouter обязателен для useNavigate/useLocation).
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, screen, fireEvent, cleanup, waitFor } from '@testing-library/react';
-import { MemoryRouter, useLocation } from 'react-router-dom';
+import { MemoryRouter } from 'react-router-dom';
 import { SchemaDetailSheet } from './SchemaDetailSheet';
 import { MY_SCHEMA_IDS_KEY } from '../utils/storageKeys';
 
@@ -18,8 +18,12 @@ vi.mock('../api', () => ({
   reportClientError: vi.fn(),
 }));
 import { api } from '../api';
+vi.mock('./exercises/FlashcardEx', () => ({
+  SchemaEx: ({ initialSchemaId, onBack }: { initialSchemaId?: string; onBack: () => void }) => (
+    <div data-testid="schema-ex">{initialSchemaId}<button type="button" onClick={onBack}>Назад из упражнения</button></div>
+  ),
+}));
 import { plainText } from '../test-support/plainText';
-import { practiceTargetOf } from '../sections/practice/practiceRoute';
 const mockApi = api as unknown as Record<string, ReturnType<typeof vi.fn>>;
 
 function renderSheet(schemaId = 'emotional_deprivation', onClose = vi.fn()) {
@@ -154,33 +158,17 @@ describe('SchemaDetailSheet — отказ записи «в мои схемы»
   });
 });
 
-// Регрессия: onClick звал onClose() ЯВНО и одновременно navigate() — а
-// navigate() меняет location, что заставляет useHistorySheet саму поймать
-// несовпадение __sheetId и позвать onClose() ЕЩЁ раз. Итог — onClose
-// срабатывал дважды на один клик (двойной вызов родительского закрытия
-// листа). Тест ловит именно кратность вызова, а не факт вызова вообще.
-describe('SchemaDetailSheet — «Познакомиться →» закрывает лист ровно один раз', () => {
-  it('onClose вызывается один раз (не дважды) на клик', () => {
+// Раньше кнопка уводила в «Практики», и «Назад» из упражнения оставлял человека на незнакомом экране.
+describe('SchemaDetailSheet — «Познакомиться →»', () => {
+  it('открывает карточку схемы поверх, «Назад» возвращает на этот же лист', async () => {
     const onClose = vi.fn();
-    renderSheet('emotional_deprivation', onClose);
-    const [goButton] = screen.getAllByText('Познакомиться →');
-    fireEvent.click(goButton);
-    expect(onClose).toHaveBeenCalledTimes(1);
-  });
-
-  // Регрессия: переход шёл на /exercises, а редирект оттуда терял состояние — упражнение не открывалось.
-  it('ведёт в «Практики» с карточкой этой схемы в состоянии маршрута', () => {
-    const seen: { pathname: string; state: unknown }[] = [];
-    const Probe = () => { const { pathname, state } = useLocation(); seen.push({ pathname, state }); return null; };
-    render(
-      <MemoryRouter>
-        <Probe />
-        <SchemaDetailSheet schemaId="abandonment" onClose={vi.fn()} />
-      </MemoryRouter>,
-    );
-    fireEvent.click(screen.getAllByText('Познакомиться →')[0]);
-    expect(seen.at(-1)).toEqual({ pathname: '/practice', state: { openSchemaEx: 'abandonment' } });
-    expect(practiceTargetOf(seen.at(-1)?.state)).toEqual({ kind: 'schemaCard', id: 'abandonment' });
+    renderSheet('abandonment', onClose);
+    fireEvent.click(screen.getByRole('button', { name: 'Познакомиться →' }));
+    expect((await screen.findByTestId('schema-ex')).textContent).toContain('abandonment');
+    fireEvent.click(screen.getByRole('button', { name: 'Назад из упражнения' }));
+    expect(screen.queryByTestId('schema-ex')).toBeNull();
+    expect(screen.getByRole('button', { name: 'Познакомиться →' })).toBeTruthy();
+    expect(onClose).not.toHaveBeenCalled();
   });
 });
 

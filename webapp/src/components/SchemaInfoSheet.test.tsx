@@ -6,17 +6,18 @@
 // чек-ин режима, и три состояния CTA теста (нет/есть прогресс/есть результат)
 // — денормализованное состояние в localStorage, должно совпадать с текстом кнопки.
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { render, screen, fireEvent, cleanup } from '@testing-library/react';
+import { render, screen, fireEvent, cleanup, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { SchemaInfoSheet } from './SchemaInfoSheet';
 import { YSQ_RESULT_KEY, YSQ_PROGRESS_KEY } from '../utils/storageKeys';
 import { api } from '../api';
 
 vi.mock('./YSQTestSheet', () => ({
-  YSQTestSheet: ({ onClose }: { onClose: () => void }) => (
+  YSQTestSheet: ({ onClose }: { onClose: (toSchema?: boolean) => void }) => (
     <div>
       Мок теста YSQ
-      <button onClick={onClose}>Закрыть тест</button>
+      <button onClick={() => onClose()}>Закрыть тест</button>
+      <button onClick={() => onClose(true)}>К карточке схемы</button>
     </div>
   ),
 }));
@@ -152,6 +153,24 @@ describe('SchemaInfoSheet — CTA теста YSQ (состояние из localS
     fireEvent.click(screen.getByText('Закрыть тест'));
     expect(screen.queryByText('Мок теста YSQ')).toBeNull();
     expect(screen.getByText('Пройти тест на схемы')).toBeTruthy();
+  });
+});
+
+// Тест «сразу» (из «Паттернов», «Ещё», уведомления) после себя не оставляет человека в справочнике.
+describe('SchemaInfoSheet — выход из теста, открытого сразу', () => {
+  it('закрыл тест — закрылся и справочник', async () => {
+    const onClose = vi.fn();
+    renderSheet({ onClose, autoStartTest: true });
+    fireEvent.click(await screen.findByText('Закрыть тест'));
+    await waitFor(() => expect(onClose).toHaveBeenCalledTimes(1));
+  });
+
+  it('закрыл ради карточки схемы — справочник остаётся', async () => {
+    const onClose = vi.fn();
+    renderSheet({ onClose, autoStartTest: true });
+    fireEvent.click(await screen.findByText('К карточке схемы'));
+    expect(screen.queryByText('Мок теста YSQ')).toBeNull();
+    expect(onClose).not.toHaveBeenCalled();
   });
 });
 

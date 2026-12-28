@@ -60,8 +60,8 @@ export function PracticeSection({ onOpenChildhoodWheel, onOpenPractices, onOpenP
   const onSos = tools.isShown('flashcard') ? openFlashcard : undefined;
 
   const openLibrary = (id: ExId) => { if (id === 'wheel') { onOpenChildhoodWheel(); return; } launcher.openExercise({ ex: id }); };
-  // Состояние маршрута: упражнение или «Мои планы» из общего поиска, карточка схемы из «О схеме».
-  useRoutePractice({ exercise: openLibrary, plans: onOpenPlans, schemaCard: id => launcher.openExercise({ ex: 'schema', id }) });
+  // Состояние маршрута: упражнение или «Мои планы» из общего поиска.
+  useRoutePractice({ exercise: openLibrary, plans: onOpenPlans });
 
   const fetchRelation = useCallback(() => api.getTherapyRelation(),
     // eslint-disable-next-line react-hooks/exhaustive-deps -- refreshKey: перечитать после изменения

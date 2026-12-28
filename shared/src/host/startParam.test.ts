@@ -23,6 +23,11 @@ describe('parseStartParam', () => {
     expect(parseStartParam('diaries')).toEqual({ kind: 'diaries' });
     expect(parseStartParam('tracker')).toEqual({ kind: 'tracker' });
   });
+  it('week и case — кнопки «Итоги недели» и «Разобрать момент»', () => {
+    expect(parseStartParam('week')).toEqual({ kind: 'week' });
+    expect(parseStartParam('case')).toEqual({ kind: 'case' });
+    expect(parseStartParam('weekX')).toBeNull();
+  });
   // Аудит 2026-11, U2: уведомления о задании и тесте открывали «Сегодня».
   it('tasks — «Задания», tasks_<id> — задание по id, ysq — тест на схемы', () => {
     expect(parseStartParam('tasks')).toEqual({ kind: 'tasks' });

@@ -12,6 +12,7 @@ import {
 } from './notification.template-data';
 import {
   openDiaryButton,
+  weekButton,
   donateButton,
   snoozeButton,
   skipTodayButton,
@@ -126,7 +127,7 @@ export function renderTemplate(
     case 'weekly':
       return {
         text: '📊 Итоги недели готовы — они ждут в приложении.',
-        keyboard: Markup.inlineKeyboard([[openDiaryButton]]),
+        keyboard: Markup.inlineKeyboard([[weekButton]]),
       };
 
     case 'weekly_repeat':

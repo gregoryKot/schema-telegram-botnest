@@ -12,8 +12,8 @@ import { SchemaInfoSheet } from '../SchemaInfoSheet';
 import { useHistorySheet } from '../../hooks/useHistorySheet';
 
 vi.mock('../YSQTestSheet', () => ({
-  YSQTestSheet: ({ onClose, onViewSchemas }: { onClose: () => void; onViewSchemas?: (n: string) => void }) => {
-    const goBack = useHistorySheet(onClose);
+  YSQTestSheet: ({ onClose, onViewSchemas }: { onClose: (toSchema?: boolean) => void; onViewSchemas?: (n: string) => void }) => {
+    const goBack = useHistorySheet(() => onClose(true));
     return <button onClick={() => goBack(() => onViewSchemas?.('Покинутость / Нестабильность'))}>Читать карточку схемы</button>;
   },
 }));

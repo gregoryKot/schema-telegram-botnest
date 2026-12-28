@@ -27,10 +27,17 @@ describe('NeedPersonLink', () => {
     expect(await screen.findByTestId('talk-sheet')).toBeTruthy();
   });
 
+  it('без терапевта — честно: что можно самостоятельно и когда нужен специалист', () => {
+    open();
+    fireEvent.click(screen.getByRole('button', { name: 'Что можно самостоятельно, а когда нужен специалист' }));
+    expect(screen.getByText('Приложение не заменяет терапию.')).toBeTruthy();
+  });
+
   it('со своим терапевтом и каналом — ссылка на него', () => {
     localStorage.setItem('therapy_contact_url', 'https://t.me/x');
     localStorage.setItem('therapy_contact_name', 'терапевту');
     open();
     expect(screen.getByRole('link', { name: 'Написать терапевту' }).getAttribute('href')).toBe('https://t.me/x');
+    expect(screen.queryByRole('button', { name: /когда нужен специалист/ })).toBeNull();
   });
 });

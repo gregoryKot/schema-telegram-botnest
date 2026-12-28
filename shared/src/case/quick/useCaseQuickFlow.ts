@@ -41,11 +41,15 @@ export interface CaseQuickDeps {
 }
 
 /** Куда вернуться в черновике: «modes», «done» и «steady» — не состояния. */
-function initialState(): { step: CaseQuickStep; fields: CaseQuickFields } {
+function initialState(needId = ''): {
+  step: CaseQuickStep;
+  fields: CaseQuickFields;
+} {
   const draft = loadQuickDraft();
-  if (!draft) return { step: 'scene', fields: INITIAL_QUICK_FIELDS };
+  const base = { ...INITIAL_QUICK_FIELDS, needId };
+  if (!draft) return { step: 'scene', fields: base };
   const { step, ...rest } = draft;
-  const fields = { ...INITIAL_QUICK_FIELDS, ...rest };
+  const fields = { ...base, ...rest };
   if (step === 'steady' || fields.gateId === STEADY_GATE_ID) {
     return { step: 'feel', fields: { ...fields, gateId: null } };
   }
@@ -69,12 +73,15 @@ function initialState(): { step: CaseQuickStep; fields: CaseQuickFields } {
  * экран — иначе набранное «своё» молча пропало бы из итога.
  */
 export function useCaseQuickFlow(
-  props: Pick<CaseQuickProps, 'onSave' | 'onSaveCard' | 'onClose'>,
+  props: Pick<
+    CaseQuickProps,
+    'onSave' | 'onSaveCard' | 'onClose' | 'initialNeedId'
+  >,
   deps: CaseQuickDeps,
 ) {
   const tr = useTr();
   const support = useHardNowSupport();
-  const init = useState(initialState)[0];
+  const init = useState(() => initialState(props.initialNeedId))[0];
   const [step, setStep] = useState<CaseQuickStep>(init.step);
   const [fields, setFields] = useState<CaseQuickFields>(init.fields);
   const [saving, setSaving] = useState(false);
@@ -266,6 +273,10 @@ export function useCaseQuickFlow(
     impulseNext: () => goStep('need'),
     pickNeed,
     needNext: () => goStep('result'),
+    needSkip: () => {
+      patch({ needId: '' });
+      goStep('result');
+    },
     openModes: () => goStep('modes'),
     pickMode,
     back,

@@ -59,7 +59,7 @@ function CaseFlowSteps(props: CaseQuickProps) {
     switch (f.step) {
       case 'scene':
         return (
-          <CaseSceneStep {...common} value={f.fields.scene} onChange={(v) => f.patch({ scene: v })} onNext={f.sceneNext} />
+          <CaseSceneStep {...common} lackedNeed={props.initialNeedId} value={f.fields.scene} onChange={(v) => f.patch({ scene: v })} onNext={f.sceneNext} />
         );
       case 'feel':
         return (
@@ -91,7 +91,7 @@ function CaseFlowSteps(props: CaseQuickProps) {
           />
         );
       case 'need':
-        return <CaseNeedStep {...common} needId={f.fields.needId} onPick={f.pickNeed} onNext={f.needNext} />;
+        return <CaseNeedStep {...common} needId={f.fields.needId} fromTracker={!!props.initialNeedId && f.fields.needId === props.initialNeedId} onPick={f.pickNeed} onNext={f.needNext} onSkip={f.needSkip} />;
       case 'result': {
         const view = f.result;
         return view ? (

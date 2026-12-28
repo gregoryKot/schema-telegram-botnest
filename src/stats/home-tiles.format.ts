@@ -12,6 +12,7 @@ export const HOME_TILE_LABELS: Record<string, string> = {
   task: 'Задание терапевта',
   tasks_all: 'Все задания',
   path: 'Мой путь',
+  sos: '«Мне плохо»',
 };
 
 /** Строка «Главная: плитки — …» или null, пока на плитки не нажимали. */
@@ -56,6 +57,8 @@ const NEXT_FROM_LABELS: Record<string, string> = {
   diary: 'после дневника',
   case_result: 'на итоге разбора',
   mode_diary: 'после дневника режимов',
+  notice: 'из уведомления',
+  ysq_result: 'после теста',
 };
 const NEXT_TO_LABELS: Record<string, string> = {
   case: 'разобрать случай',
@@ -63,6 +66,7 @@ const NEXT_TO_LABELS: Record<string, string> = {
   mode: 'к режиму',
   schema: 'к схеме',
   map: 'на карту',
+  week: 'итоги недели',
 };
 
 /** Строка «Что дальше: после трекера — …; после дневника — …» или null, пока никто не переходил. */

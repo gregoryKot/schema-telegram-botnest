@@ -11,6 +11,7 @@ import type { ResultView, SchemaInfo, SchemaScore, YsqHistoryEntry } from '../..
 import { inkVars } from '../history/needInk';
 import { SignHero } from '../paper/SignHero';
 import { YsqNeedHead } from './YsqNeedHead';
+import { YsqStartHere } from './YsqStartHere';
 import { YsqSchemaCard } from './YsqSchemaCard';
 import { YsqInactiveList, YsqHistory } from './YsqExtras';
 import { PRACTICE_LINK_CLICK_EVENT } from '../../../../shared/src/share/analytics';
@@ -43,6 +44,8 @@ export function YsqResult(p: Props) {
   return (
     <>
       {p.resultSaveError && p.retrySaveResult && <YsqSyncNote variant="result-save" onRetry={p.retrySaveResult} />}
+
+      <YsqStartHere schemas={p.view.activeSchemas} tr={p.tr} onOpen={p.onOpenSchema} />
 
       {/* Без оценки «хорошо/плохо»: при избегании баллы занижены (Young 2003, гл. 2), об этом — «Как понимать». */}
       {activeCount === 0 && <p className="ss-body">По ответам ни одна схема не выражена. Баллы бывают ниже, когда на вопросы отвечает внутренний защитник: об этом в «Как понимать».</p>}
