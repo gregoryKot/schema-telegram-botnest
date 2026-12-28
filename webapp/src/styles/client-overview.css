@@ -23,8 +23,8 @@
 .ds-card.ov-next { border-radius: var(--r-24); padding: 24px; }
 .ov-next h2 { margin: 0 0 8px; font: var(--type-caption); color: var(--on-accent); }
 /* Поля внутрь и наружу: рамка фокуса не касается букв. */
-button.ov-now { display: block; width: calc(100% + 8px); min-height: 44px; margin: -4px; padding: 4px; background: none; color: inherit; text-align: left; }
-/* Высота строки 1.2+: при меньшей обрезка по строкам срезает хвосты «у», «р». */
+button.ov-now { display: block; width: calc(100% + 8px); min-height: 44px; margin: -8px -4px; padding: 8px 4px; background: none; color: inherit; text-align: left; }
+/* Поле снизу у текста: обрезка по строкам не срезает хвосты «у», «р». Вокруг кнопки 8px: крупный текст выше своей строки. */
 .ov-now-text { max-width: min(100%, 72rem); margin: 0; padding-bottom: .08em; font: var(--type-page); letter-spacing: -0.03em; }
 .ov-now.is-long .ov-now-text { font: var(--type-section); }
 .ov-now:focus-visible { outline: 2px solid var(--on-accent); outline-offset: 4px; }
