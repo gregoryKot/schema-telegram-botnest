@@ -55,7 +55,7 @@ export function ConfirmDialog({
           {cancelLabel}
         </button>
         <button
-          className={danger ? 'ds-btn sk-btn-danger' : 'ds-btn'}
+          className={danger ? 'ds-btn ds-btn--danger' : 'ds-btn'}
           onClick={onConfirm}
           disabled={busy}
         >

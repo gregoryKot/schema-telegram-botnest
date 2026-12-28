@@ -78,8 +78,8 @@ describe('разделы листа без iOS-примет', () => {
     const src = readFileSync(join(dir, f), 'utf8');
     expect(src).not.toMatch(/ds-chev\b/);
     // Вторая сиреневая (Книга стиля) — у «Позвать в пару» и заявки специалиста: главная на листе одна.
-    if (!['PartnerSection.tsx', 'TherapistRequestFlow.tsx'].includes(f)) expect(src).not.toMatch(/ds-btn--secondary(?! st-btn-danger is-solid)/); // исключение — залитая «опасная»
-    expect(src).not.toMatch(/st-btn-danger(?! is-solid)|\bst-block\b/);
+    if (!['PartnerSection.tsx', 'TherapistRequestFlow.tsx'].includes(f)) expect(src).not.toMatch(/ds-btn--secondary/);
+    expect(src).not.toMatch(/st-btn-danger|\bst-block\b/);
     if (f !== 'SubViews.tsx') expect(src).not.toMatch(/<SignChip\b|ds-chip/); // часы — .ds-chip--toggle по Книге стиля
   });
   it('контроль: список включает разделы с кнопками, окна и подэкраны выбора', () => {
@@ -87,7 +87,7 @@ describe('разделы листа без iOS-примет', () => {
       'SubViews.tsx', 'ExportSummaryModal.tsx', 'YsqDataDeleteButton.tsx', 'DataSection.tsx']));
   });
   it('контроль: шаблон ловит прежнюю коробку окна и чип часа', () => {
-    expect('ds-btn ds-btn--secondary st-block st-modal-close').toMatch(/ds-btn--secondary(?! st-btn-danger is-solid)/);
+    expect('ds-btn ds-btn--secondary st-block st-modal-close').toMatch(/ds-btn--secondary/);
     expect('ds-chip ds-chip--toggle pa-chip').toMatch(/<SignChip\b|ds-chip/);
   });
 });
