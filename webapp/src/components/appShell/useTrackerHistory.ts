@@ -7,9 +7,8 @@ import { dateStringMs } from '../../../../shared/src/utils/calendarDate';
 import { todayStr } from '../../../../shared/src/utils/format';
 
 const NO_DAYS: DayHistory[] = [];
-
-/** Окно истории: 30 дней, шире — ради старого дня из «Записей»; потолок сверяет history-query.dto.spec. */
-const TRACKER_DAYS = 365;
+const TRACKER_DAYS = 365; // потолок сверяет history-query.dto.spec
+/** Окно истории: 30 дней, шире — ради старого дня из «Записей». */
 export const historyWindow = (date?: string): number =>
   Math.min(TRACKER_DAYS, Math.max(30, date ? Math.round((dateStringMs(todayStr()) - dateStringMs(date)) / 86_400_000) + 1 : 0));
 
