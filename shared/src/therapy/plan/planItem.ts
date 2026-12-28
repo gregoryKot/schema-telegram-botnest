@@ -51,6 +51,10 @@ export const PLAN_STATUSES = [
 ] as const;
 export type PlanStatus = (typeof PLAN_STATUSES)[number];
 
+/** «Безопасность» всегда выше остального — порядок листа сессии и «Обзора». */
+export const safetyFirst = (a: { rubric: PlanRubric }, b: { rubric: PlanRubric }) =>
+  Number(b.rubric === 'safety') - Number(a.rubric === 'safety');
+
 /** Источник пункта до адресов (#1484): вид, id статьи и поле рубрики — переводит planAddress.ts. */
 export interface PlanSource {
   kind: 'schema' | 'mode' | 'technique';

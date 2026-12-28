@@ -1,7 +1,7 @@
 // Чистые вычисления «Обзора»: прошлая сессия, пункт плана, новый клиент.
 import type { TherapistNote } from '../../../../shared/src/apiTypes';
 import { compareNotesAsc } from '../../../../shared/src/therapy/notesPage';
-import type { PlanItem } from '../../../../shared/src/therapy/plan/planItem';
+import { safetyFirst, type PlanItem } from '../../../../shared/src/therapy/plan/planItem';
 
 /** Самая поздняя заметка сессии (дата, затем время создания): порядок массива не обещан. */
 export function latestNote(notes: readonly TherapistNote[]): TherapistNote | null {
@@ -12,17 +12,17 @@ export type PlanBlock =
   | { kind: 'pending' }
   | { kind: 'failed' }
   | { kind: 'empty' }
-  | { kind: 'idle' }
+  | { kind: 'idle'; next: PlanItem | null }
   | { kind: 'active'; item: PlanItem };
 
-/** Что рисовать из плана: первый пункт в работе; «снятые» не живые. */
+/** Что рисовать из плана: пункт в работе, без него — первый запланированный («Безопасность» вперёд); «снятые» не живые. */
 export function planBlock(items: readonly PlanItem[] | null, failed: boolean): PlanBlock {
   if (failed) return { kind: 'failed' };
   if (items === null) return { kind: 'pending' };
   const live = items.filter((i) => i.status !== 'dropped');
   if (live.length === 0) return { kind: 'empty' };
   const item = live.find((i) => i.status === 'active');
-  return item ? { kind: 'active', item } : { kind: 'idle' };
+  return item ? { kind: 'active', item } : { kind: 'idle', next: live.filter((i) => i.status === 'planned').sort(safetyFirst)[0] ?? null };
 }
 
 interface Filled {
