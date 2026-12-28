@@ -1233,14 +1233,14 @@ describe('SettingsSheet — удаление аккаунта: закрытие 
 // #906: шапка — общая ds-sheet-head/ds-back, своих .st-head/.st-title нет. b25: заголовок вида (ds-h2) —
 // первым в теле, а не в шапке: «Время уведомления» рядом с «← Назад» на 320–390 резалось.
 describe('SettingsSheet — шапка листа (#906)', () => {
-  it('«← Закрыть» — ds-back в ds-sheet-head; заголовок ds-h2 — первым в теле листа', async () => {
+  it('«← Закрыть» — ds-back в ds-sheet-head; заголовок ds-h1 (page) — первым в теле листа', async () => {
     await renderSheet();
     const back = screen.getByRole('button', { name: '← Закрыть' });
     expect(back.className).toBe('ds-back');
     const head = back.parentElement!;
     expect(head.className).toBe('ds-sheet-head');
     expect(head.querySelector('h2')).toBeNull();
-    expect(document.querySelector('.st-inner > h2.ds-h2:first-child')?.textContent).toBe('Настройки');
+    expect(document.querySelector('.st-inner > h2.ds-h1:first-child')?.textContent).toBe('Настройки');
     expect(document.querySelector('.st-head, .st-title')).toBeNull();
   });
 });

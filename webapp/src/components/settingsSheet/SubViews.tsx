@@ -14,7 +14,7 @@ interface Props {
 
 // Подэкраны выбора (время, частота, тихие часы, пояс): тап по варианту
 // сохраняет его и возвращает на главный экран настроек. Вид журнальный: часы — сетка
-// подписей между линиями, без коробок, у выбранного — жирный и галочка; списки — плоские строки через линию. Заголовок подэкрана рисует SettingsSheet в начале тела.
+// чипов, у выбранного — мягкий акцент и галочка; списки — плоские строки через линию. Заголовок подэкрана рисует SettingsSheet в начале тела.
 export function SettingsSubView({ subView, settings, patch, onDone }: Props) {
   const choose = (update: Partial<UserSettings>) => async () => { await patch(update); onDone(); };
   const option = (key: string | number, label: string, active: boolean, update: Partial<UserSettings>) => (
@@ -30,7 +30,7 @@ export function SettingsSubView({ subView, settings, patch, onDone }: Props) {
           const on = h === settings.notifyLocalHour;
           return (
             <button key={h} type="button" aria-pressed={on} onClick={choose({ notifyLocalHour: h })}
-              className="st-hours-cell">
+              className={`ds-chip ds-chip--toggle st-hours-cell${on ? ' is-on' : ''}`}>
               {on && <span className="st-hours-tick"><Tick /></span>}{pad(h)}:00
             </button>
           );

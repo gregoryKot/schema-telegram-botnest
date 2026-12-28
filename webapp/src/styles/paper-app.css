@@ -177,7 +177,7 @@
 }
 .pa-outcome-band .scn-sign { position: relative; width: 96px; }
 .pa-outcome-body { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; padding: 8px 4px 0; }
-.pa-outcome-eyebrow { color: var(--accent); }
+.pa-outcome-eyebrow { color: var(--text-muted); font: var(--type-caption); }
 .pa-outcome-title { margin: 0; font-family: var(--serif); font-weight: 400; font-size: 1.875rem; line-height: 1.15; letter-spacing: -0.01em; color: var(--text); text-wrap: balance; }
 .pa-outcome-lead { margin: 0; font-size: 0.9375rem; line-height: 1.55; color: var(--text-sub); text-wrap: pretty; }
 /* Действие — строка на линии (--paper-sunk), не кнопка-заливка. */
