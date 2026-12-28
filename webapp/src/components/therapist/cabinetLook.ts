@@ -20,5 +20,5 @@ export const CLAIM_SIGN: SignKey = 'join';
 
 /** «Приглашения и архив» «Клиентов»: ждут подключения — знак Chatter, бывшие клиенты — Horizon. Плитки тихие:
  *  оттенок здесь не красит лист. Оттенок плитки клиента — clientStateLook.ts. */
-export const INVITES_LOOK = { hue: 70, sign: 'chatter' } as const satisfies Look;
-export const FORMER_LOOK = { hue: 310, sign: 'horizon' } as const satisfies Look;
+export const INVITES_LOOK = { hue: 90, sign: 'chatter' } as const satisfies Look;
+export const FORMER_LOOK = { hue: 326, sign: 'horizon' } as const satisfies Look;
