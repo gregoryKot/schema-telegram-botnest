@@ -91,7 +91,7 @@
 
 .ps-phase { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; min-height: 52px; border-top: 1px solid var(--paper-sunk); font: var(--type-row); }
 .ps-phase > .ph-form { flex: 1; min-width: 0; }
-.ps-phase > .ps-row-main { flex-basis: 12rem; } /* на телефоне кнопки уходят строкой ниже, а не сжимают название в столбик */
+.ps-phase > .ps-row-main { flex-basis: 12rem; } /* кнопки уходят строкой ниже, а не сжимают название в столбик */
 .ps-sep { height: 1px; margin: 8px; background: var(--line); }
 .ps-danger { color: var(--accent-red); }
 
@@ -139,4 +139,5 @@
   .ps-col .ps-row--list.is-done > .ps-menu-slot { order: 1; }
   .ps-col .ps-row--list.is-done > :is(.ps-word, .ps-link) { order: 2; }
   .ps-cols { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+  .ps-phase > .ps-row-main { flex-basis: 100%; } /* название строкой, четыре кнопки одним рядом под ним */
 }

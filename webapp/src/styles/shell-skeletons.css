@@ -120,6 +120,10 @@
   .sks-brief-now { grid-column: span 2; min-height: 172px; }
   .sks-brief-card { min-height: 168px; }
 }
+/* «Сессии» в широком окне — две колонки, как готовый экран (.tsd-split). */
+@media (min-width: 1680px) {
+  .sks-ov--sessions { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: var(--space-48); align-items: start; }
+}
 /* «Концептуализация» (ConceptTabSkeleton): форма «Бланка случая» — строка статуса и колонки разделов (сетка — .tcp-blank--case). */
 .sks-tcp-line { display: flex; align-items: center; gap: 16px; min-height: 52px; }
 .sks-tcp-part { display: flex; flex-direction: column; gap: 12px; }

@@ -32,6 +32,7 @@
 .pa-outcome.tk-outcome > .pa-outcome-card { margin-block: 0; } /* у верха колонки: .pa-outcome-card центрирует margin-block: auto */
 @media (min-width: 768px) and (min-height: 501px), (min-width: 768px) and (pointer: fine) {
   .therapist-scroll--list > .ds-page { margin-left: var(--tk-center); max-width: var(--tk-max); padding-inline: var(--tk-gutter); }
+  .tk-subtabs .ds-count.lt-count { display: inline-block; min-width: 2ch; } /* место на две цифры, как в первом ряду */
   /* «Карты»: холст во всю ширину; поле поиска палитры, чипы справа и панель свойств — по краям колонки. */
   .tk-canvas { --tk-edge: calc(var(--tk-center) + var(--tk-gutter)); }
   .tk-canvas .mm2-pal-col { padding-left: var(--tk-edge); }
@@ -96,7 +97,9 @@
 .tk-subtabs .lt-tab:not([aria-selected="true"]) { color: var(--text-muted); }
 .tk-subtabs .lt-tab[aria-selected="true"] { background: none; }
 .tk-subtabs .lt-tab[aria-selected="true"], .tk-subtabs .lt-tab[aria-selected="true"] .ds-count.lt-count { color: var(--text); }
-.tk-subtabs .lt-tab:disabled, .tk-subtabs .lt-tab:disabled[aria-selected="true"] { color: var(--text-muted); cursor: default; }
+.tk-subtabs .lt-tab:disabled { cursor: default; } /* отбор не загрузился: выбранный остаётся выбранным */
+/* «—» шириной с цифру: ряд не сдвигается после «Повторить» и на телефоне помещается целиком. */
+.tk-subtabs .ds-count.lt-count--none { display: inline-block; width: 1ch; }
 /* Шапка одна на все вкладки и не меняет поле: иначе при переходе она прыгает вбок. */
 
 /* ── Обзор ───────────────────────────────────────────────────────────────── */

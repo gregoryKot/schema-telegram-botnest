@@ -11,7 +11,9 @@ describe('ClientLoadFailed', () => {
     const retry = vi.fn();
     render(<ClientLoadFailed tab="client_notes" onRetry={retry} />);
     const tabs = screen.getAllByRole('tab') as HTMLButtonElement[];
-    expect(tabs.map((t) => t.textContent)).toEqual(['Все', 'Схемы', 'Режимы', 'Благодарность']);
+    // Чисел нет — их место держит «—», и подписи не разъезжаются после «Повторить».
+    expect(tabs.map((t) => t.textContent)).toEqual(['Все—', 'Схемы—', 'Режимы—', 'Благодарность—']);
+    expect(tabs.map((t) => t.getAttribute('aria-selected'))).toEqual(['true', 'false', 'false', 'false']);
     expect(tabs.every((t) => t.disabled)).toBe(true);
     fireEvent.click(screen.getByRole('button', { name: 'Повторить' }));
     expect(retry).toHaveBeenCalledOnce();
