@@ -41,7 +41,7 @@ export function ProfileShelf({ aboutMe, blocks, onOpenJourney, onTakeTest, allow
       );
     }
     if (id === 'portrait') return <PortraitCard portrait={aboutMe.portrait} ysqCompletedAt={aboutMe.ysqCompletedAt} onOpenSheet={() => setSheet(true)} onTakeTest={onTakeTest} />;
-    return <WarmWordsCard items={aboutMe.warmWordsItems} />;
+    return <WarmWordsCard items={aboutMe.warmWordsItems} onRemoved={aboutMe.dropSelfAnswer} />;
   };
   return (
     <>

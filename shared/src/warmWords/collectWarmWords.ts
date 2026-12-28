@@ -8,6 +8,8 @@
 //
 // Структурные типы, а не импорт из api-клиента: этот модуль не должен
 // зависеть от конкретного фронтенда.
+import { detectCrisisAny } from '../utils/crisisMarkers';
+
 export interface WarmWordsModeNoteSource {
   modeId: string;
   healthyView?: string | null;
@@ -27,6 +29,10 @@ export interface WarmWordsPhraseCheckSource {
   inWarmWords?: boolean | null;
   createdAt: string;
 }
+
+/** Что можно показывать как поддержку: кризисные фразы — нет (как на карте). */
+export const supportiveWords = (items: WarmWordsItem[]): WarmWordsItem[] =>
+  items.filter((i) => !detectCrisisAny(i.text));
 
 /** «Ответить себе» на пути клиента (UserSelfAnswer). */
 export interface WarmWordsAnswerSource {

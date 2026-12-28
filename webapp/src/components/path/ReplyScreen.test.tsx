@@ -78,4 +78,41 @@ describe('ReplySheet', () => {
     expect(onSaved).not.toHaveBeenCalled();
     expect(btn('Сказать это себе').disabled).toBe(false);
   });
+
+  it('кризисный свой текст: лист не закрывается, помощь остаётся до «Вернуться на карту»', async () => {
+    open();
+    fireEvent.change(field(), { target: { value: 'Я не хочу жить' } });
+    fireEvent.click(btn('Сказать это себе'));
+    await waitFor(() => expect(btn('Вернуться на карту')).toBeTruthy());
+    expect(screen.getByText('8-800-100-49-94')).toBeTruthy();
+    expect(screen.queryByRole('textbox')).toBeNull();
+    expect(onSaved).not.toHaveBeenCalled();
+    fireEvent.click(btn('Вернуться на карту'));
+    await waitFor(() => expect(onSaved).toHaveBeenCalledTimes(1));
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it('фраза поверх своего текста: видно, что сохранится; поле возвращает выбор, текст цел', async () => {
+    open();
+    fireEvent.change(field(), { target: { value: 'Мне можно устать' } });
+    expect(field().className).toContain('is-on');
+    fireEvent.click(btn('Хотеть ответа нормально.'));
+    expect(field().className).not.toContain('is-on');
+    expect(screen.getByRole('status').textContent).toMatch(/Сохранится выбранная фраза/);
+    fireEvent.click(field());
+    expect(btn('Хотеть ответа нормально.').getAttribute('aria-pressed')).toBe('false');
+    expect((field() as HTMLTextAreaElement).value).toBe('Мне можно устать');
+    fireEvent.click(btn('Сказать это себе'));
+    await waitFor(() => expect(create).toHaveBeenCalledWith({ text: 'Мне можно устать', modeId: 'detached_protector' }));
+  });
+
+  it('пока сохраняется, «Назад» и «Пропустить» заблокированы', () => {
+    create.mockReturnValue(new Promise(() => {}) as never);
+    open();
+    fireEvent.click(btn('Хотеть ответа нормально.'));
+    fireEvent.click(btn('Сказать это себе'));
+    expect((screen.getByRole('button', { name: /Назад/ }) as HTMLButtonElement).disabled).toBe(true);
+    expect(btn('Пропустить').disabled).toBe(true);
+    expect(onClose).not.toHaveBeenCalled();
+  });
 });

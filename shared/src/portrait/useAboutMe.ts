@@ -12,6 +12,7 @@ import {
 } from '../pattern/patternsSummary';
 import {
   collectWarmWords,
+  supportiveWords,
   type WarmWordsItem,
   type WarmWordsModeNoteSource,
   type WarmWordsPhraseCheckSource,
@@ -128,12 +129,12 @@ export function useAboutMe(api: AboutMeApi, options: AboutMeOptions = {}) {
     ysqHistory,
   });
 
-  const warmWordsItems: WarmWordsItem[] = collectWarmWords(
-    modeNotes,
-    modeEntries,
-    phraseChecks,
-    selfAnswers,
+  const warmWordsItems: WarmWordsItem[] = supportiveWords(
+    collectWarmWords(modeNotes, modeEntries, phraseChecks, selfAnswers),
   );
+  /** Ответ убран в «Тёплых словах»: плитка и счётчики без перечитывания профиля. */
+  const dropSelfAnswer = (id: number) =>
+    setSelfAnswers((list) => list.filter((a) => a.id !== id));
 
   return {
     portraitReady,
@@ -154,5 +155,6 @@ export function useAboutMe(api: AboutMeApi, options: AboutMeOptions = {}) {
     schemaWeekFreq: weekSchemaFrequency(schemaEntries),
     modeWeekFreq: weekModeFrequency(modeEntries),
     warmWordsItems,
+    dropSelfAnswer,
   };
 }

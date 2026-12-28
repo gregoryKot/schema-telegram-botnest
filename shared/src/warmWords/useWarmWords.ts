@@ -4,7 +4,11 @@
 // DI-стиль по образцу shared/src/journey/useJourney.ts — фронтенд передаёт
 // свои api-функции параметрами, хук не знает про конкретный api-клиент.
 import { useEffect, useState } from 'react';
-import { collectWarmWords, type WarmWordsItem } from './collectWarmWords';
+import {
+  collectWarmWords,
+  supportiveWords,
+  type WarmWordsItem,
+} from './collectWarmWords';
 import type {
   WarmWordsAnswerSource,
   WarmWordsModeEntrySource,
@@ -46,7 +50,9 @@ export function useWarmWords(deps: WarmWordsDeps): WarmWordsState {
     ])
       .then(([notes, entries, phrases, answers]) => {
         if (ignore) return;
-        const collected = collectWarmWords(notes, entries, phrases, answers);
+        const collected = supportiveWords(
+          collectWarmWords(notes, entries, phrases, answers),
+        );
         setItems(collected);
         deps.trackEvent(WARM_WORDS_OPEN_EVENT, {
           count: Math.min(collected.length, 1000),
