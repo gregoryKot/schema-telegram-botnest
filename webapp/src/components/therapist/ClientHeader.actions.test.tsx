@@ -177,10 +177,10 @@ describe('подтверждение удаления и «Назад» брау
 });
 
 describe('шапка: имя и встреча', () => {
-  it('имя — заголовок ds-h2, без аватара; встреча — после имени; корень без модификаторов панели', () => {
+  it('имя — заголовок страницы, без аватара; встреча — после имени; корень без модификаторов панели', () => {
     const { container } = renderHeader(detailOf());
     const name = screen.getByRole('heading', { name: 'Анна' });
-    expect(name.className).toContain('ds-h2');
+    expect(name.tagName).toBe('H1');
     expect(container.querySelector('.ds-avatar')).toBeNull();
     expect(container.querySelector('.tk-head')!.className).toBe('tk-head tk-col');
     expect(name.compareDocumentPosition(screen.getByRole('button', { name: 'Указать встречу' })) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();

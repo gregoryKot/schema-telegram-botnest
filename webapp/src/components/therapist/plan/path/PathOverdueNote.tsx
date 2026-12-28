@@ -14,7 +14,7 @@ export function PathOverdueNote({ overdue, busy, onShift }: Props) {
     <div className="ph-overdue">
       <span>По плану эта фаза закончилась {weeks} {pluralRu(weeks, 'неделю', 'недели', 'недель')} назад{shiftTo != null ? ' — сдвинуть сроки?' : '.'}</span>
       {shiftTo != null && (
-        <button type="button" className="ds-btn ds-btn--sm ds-btn--secondary ph-quiet" disabled={busy} onClick={() => onShift(shiftTo)}>
+        <button type="button" className="ds-btn ds-btn--secondary" disabled={busy} onClick={() => onShift(shiftTo)}>
           Сдвинуть сроки
         </button>
       )}

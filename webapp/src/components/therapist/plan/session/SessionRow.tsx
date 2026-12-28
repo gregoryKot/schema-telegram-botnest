@@ -17,7 +17,7 @@ export function SessionRow({ item, deps, onRemove }: Props) {
   return (
     <li className={`ps-row${done ? ' is-done' : ''}${item.id === deps.focusId ? ' is-focus' : ''}`}>
       <label className="ps-check">
-        <input type="checkbox" checked={done} disabled={busy} aria-label={`Сделано: ${item.text}`} onChange={() => void plan.setStatus(item, done ? 'active' : 'done')} />
+        <input type="checkbox" className="tk-box" checked={done} disabled={busy} aria-label={`Сделано: ${item.text}`} onChange={() => void plan.setStatus(item, done ? 'active' : 'done')} />
       </label>
       <span className="ps-row-main">
         {open

@@ -71,13 +71,13 @@ export function ClientPlanTab({ selectedClient, detail, onOpenSession }: Props) 
         {path.failed && (
           <div className="pl-fail" role="alert">
             <span className="tb-error">Путь не загрузился.</span>
-            <button type="button" className="ds-btn ds-btn--sm ds-btn--secondary" onClick={path.reload}>Повторить</button>
+            <button type="button" className="ds-btn ds-btn--secondary" onClick={path.reload}>Повторить</button>
           </div>
         )}
         {plan.failed ? (
           <div className="pl-fail" role="alert">
             <span className="tb-error">План не загрузился.</span>
-            <button type="button" className="ds-btn ds-btn--sm ds-btn--secondary" onClick={plan.reload}>Повторить</button>
+            <button type="button" className="ds-btn ds-btn--secondary" onClick={plan.reload}>Повторить</button>
           </div>
         ) : loading ? <PlanSkeleton /> : path.path === null && items.length === 0 ? (
           <>

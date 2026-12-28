@@ -17,8 +17,8 @@ interface Props {
 }
 
 /** «О клиенте»: свободная заметка терапевта, клиент её не видит. Свёрнута — одна обрезанная строка; раскрыта —
- *  текстом с «Изменить», пустая и с черновиком — сразу полем. «Сохранить» видна только при правке, пустой текст
- *  стирает заметку. Без open не рисуется: пустую показывает «Добавить о клиенте» в «⋯» шапки (useMemoOpen). */
+ *  текстом с «Изменить», пустая и с черновиком — сразу полем. При правке — пара «Сохранить» и «Отмена»
+ *  («Отмена» у пустой сворачивает), пустой текст стирает заметку. Без open не рисуется: пустую показывает «Добавить о клиенте» в «⋯» шапки (useMemoOpen). */
 export function ClientMemoCard({ client, detail, open }: Props) {
   const tr = useTr();
   const sharing = useScreenShare(); // на экран смотрит сам клиент; компонент остаётся, и набранное не теряется
@@ -52,7 +52,7 @@ export function ClientMemoCard({ client, detail, open }: Props) {
 
   function cancel() {
     clearDraft();
-    setText(stored); setFailed(false); setEditing(false);
+    setText(stored); setFailed(false); setEditing(stored === ''); if (stored === '') setExpanded(false);
   }
 
   if (!open || sharing) return null;
@@ -68,15 +68,15 @@ export function ClientMemoCard({ client, detail, open }: Props) {
         <div className="ov-memo-body">
           {!editing ? <p className="ov-memo-text">{stored}</p> : (
             <>
-              <LimitedTextarea max={CLIENT_MEMO_MAX} className="ds-textarea tsd-area" rows={4} value={text}
+              <LimitedTextarea max={CLIENT_MEMO_MAX} className="ds-textarea ov-memo-area" rows={3} value={text}
                 aria-label="О клиенте" ref={field} onChange={(e) => { setText(e.target.value); setDone(false); }} />
               {detectCrisisAny(text) && <CrisisCard surface="note" compact />}
             </>
           )}
           <div className="gd-acts">
             {!editing && <button type="button" className="ds-link ov-link" onClick={() => { setDone(false); setEditing(true); }}>Изменить</button>}
-            {editing && (dirty || busy) && <button type="button" className="ds-btn ds-btn--secondary" disabled={busy} aria-busy={busy || undefined} onClick={() => void save()}>Сохранить</button>}
-            {editing && stored !== '' && !busy && <button type="button" className="ds-link ov-link" onClick={cancel}>Отмена</button>}
+            {editing && <button type="button" className="ds-btn ds-btn--secondary" disabled={busy || !dirty} aria-busy={busy || undefined} onClick={() => void save()}>Сохранить</button>}
+            {editing && <button type="button" className="ds-btn ds-btn--quiet" disabled={busy} onClick={cancel}>Отмена</button>}
             {done && !dirty && <span className="ds-sub" role="status">Сохранено</span>}
             {failed && <span className="tb-error" role="alert">{tr('Не удалось сохранить. Текст остался в поле, попробуй ещё раз.', 'Не удалось сохранить. Текст остался в поле, попробуйте ещё раз.')}</span>}
           </div>

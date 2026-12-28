@@ -46,7 +46,7 @@ export function InviteCodeBox({
         <code style={inviteCodeStyle}>{code}</code>
         <button
           type="button"
-          className="ds-btn ds-btn--sm ds-btn--secondary"
+          className="ds-btn ds-btn--secondary"
           onClick={() => void copy(code)}
         >
           {copied ? 'Код скопирован' : 'Скопировать код'}

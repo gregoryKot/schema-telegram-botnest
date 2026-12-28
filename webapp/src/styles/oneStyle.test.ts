@@ -56,15 +56,7 @@ function classLists(src: string): string[][] {
 const lists = walk(SRC).flatMap((f) => classLists(readFileSync(f, 'utf8')).map((l) => ({ f: f.slice(SRC.length + 1), l })));
 const allRules = [...cssFiles.flatMap((f) => rules(cssText(f)).map((r) => ({ ...r, f }))), ...rules(indexCss).map((r) => ({ ...r, f: 'index.css' }))];
 
-/** --line в border-top/bottom — только у контуров: край полосы или рамка самостоятельного блока. */
-const LINE_OUTLINES: Record<string, string> = {
-  '.ds-sheet-head': 'нижний край шапки листа',
-  '.pl2-header': 'нижний край закреплённой шапки лендинга и мини-тестов',
-  '.tq-bar': 'нижний край верхней полосы вопроса',
-  '.mm2-bar': 'нижний край полосы выбора карт',
-  '.pa-chips-line': 'нижний край полосы чипов на линии: выбранный чип подчёркнут по ней',
-};
-/** --line-strong — только там, где бледный --paper-sunk не виден: внутри серой плитки или на цветном листе. */
+/** --line-strong — только там, где бледная линия не видна: внутри серой плитки или на цветном листе. */
 const STRONG_LINES: Record<string, string> = {
   '.cd-entry-more': 'раскрытие записи внутри плитки дневника клиента',
   '.chw-example + .chw-example': 'примеры колеса детства в плитке',
@@ -75,15 +67,14 @@ const STRONG_LINES: Record<string, string> = {
 };
 const selectorsOf = (css: string, re: RegExp) => [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)]
   .filter((m) => re.test(m[2])).map((m) => m[1].trim());
-const LINE_BORDER = /border-(?:top|bottom):\s*1px\s+solid\s+var\(--line\)/;
 
 /** Все css сверки разделителя: styles/*.css и index.css (до 2026-11-08 index.css в неё не входил). */
 const dividerFiles = [...cssFiles, 'index.css'];
 const dividerText = (f: string) => (f === 'index.css' ? indexCss : cssText(f));
 
 describe('один токен разделителя', () => {
-  // Разделитель строк, разделов и футеров — --paper-sunk; --line — контуры из списка выше; на песочной панели — --panel-line;
-  // на цветном листе группы Справочника — --gr-rule(-head), на листе SignGroup и трекера — --sg-rule, на листе раздела «Настроек» — --st-rule, внутри серой плитки — --line-strong: светлая --paper-sunk на оттенке листа не видна (guideLeafRows.test.ts).
+  // Разделитель строк, разделов и футеров — --line (Книга стиля); --paper-sunk — прежний токен в непереведённых экранах; на песочной панели — --panel-line;
+  // на цветном листе группы Справочника — --gr-rule(-head), на листе SignGroup и трекера — --sg-rule, на листе раздела «Настроек» — --st-rule, внутри серой плитки — --line-strong: бледная линия на оттенке листа не видна (guideLeafRows.test.ts).
   const badLines = (css: string) => [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].flatMap(([, sel, body]) =>
     [...body.matchAll(/border-(?:top|bottom):\s*1px\s+(\w+)\s+(var\([^)]*\)|[^;}\s]+)/g)]
       .filter((m) => m[1] !== 'solid' || !(/^var\(--(line|paper-sunk|panel-line|gr-rule|gr-rule-head|sg-rule|st-rule)\)$/.test(m[2])
@@ -95,20 +86,6 @@ describe('один токен разделителя', () => {
     expect(badLines('.x-row + .x-row { border-top: 1px solid var(--line-strong); }')).toHaveLength(1);
     const used = new Set(dividerFiles.flatMap((f) => selectorsOf(dividerText(f), /border-(?:top|bottom):\s*1px\s+solid\s+var\(--line-strong\)/)));
     expect([...used].sort()).toEqual(Object.keys(STRONG_LINES).sort());
-  });
-  it.each(dividerFiles)('%s: --line в border-top/bottom только у контуров из списка', (f) => {
-    const bad = selectorsOf(dividerText(f), LINE_BORDER).filter((sel) => !(sel in LINE_OUTLINES));
-    expect(bad).toEqual([]);
-  });
-  // Запись списка живёт, пока у селектора есть такая линия: устаревшая запись — готовое разрешение для чужого правила.
-  it('список контуров без устаревших записей: у каждого селектора линия --line есть в css', () => {
-    const used = new Set(dividerFiles.flatMap((f) => selectorsOf(dividerText(f), LINE_BORDER)));
-    expect(Object.keys(LINE_OUTLINES).filter((sel) => !used.has(sel))).toEqual([]);
-  });
-  it('гейт ловит разделитель на --line и пропускает контур', () => {
-    expect(selectorsOf('.x-row + .x-row { border-top: 1px solid var(--line); }', LINE_BORDER)).toEqual(['.x-row + .x-row']);
-    expect(selectorsOf('.ds-sheet-head { border-bottom: 1px solid var(--line); }', LINE_BORDER).every((s) => s in LINE_OUTLINES)).toBe(true);
-    expect(selectorsOf('.x-row { border-top: 1px solid var(--paper-sunk); }', LINE_BORDER)).toEqual([]);
   });
 });
 

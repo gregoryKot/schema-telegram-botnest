@@ -99,7 +99,7 @@
 .tcp-blank-col { display: flex; flex-direction: column; gap: 28px; min-width: 0; }
 .tcp-blank-h { display: flex; align-items: center; gap: 10px; padding-bottom: 12px; border-bottom: 1px solid var(--paper-sunk); margin-bottom: 14px; }
 .tcp-blank-h .pp-art { width: 28px; height: auto; flex: none; }
-.tcp-blank-h h3 { font: 400 var(--fs-heading)/1.2 var(--serif); margin: 0; color: var(--text); }
+.tcp-blank-h h3 { font: var(--type-section); margin: 0; color: var(--text); }
 .tcp-blank-tap { display: flex; flex-direction: column; width: 100%; min-height: 44px; padding: 0; border: 0; background: none; font: inherit; color: inherit; text-align: left; cursor: pointer; }
 .tcp-blank-big { font: 400 var(--fs-heading)/1.4 var(--serif); max-width: 44ch; white-space: pre-line; overflow-wrap: anywhere; }
 .tcp-blank-line { display: block; font-size: var(--fs-body); line-height: 1.4; padding: 10px 0; border-top: 1px solid var(--paper-sunk); overflow-wrap: anywhere; }
@@ -140,7 +140,6 @@ button.tcp-blank-need { width: 100%; min-height: 44px; border-left: 0; border-ri
 .tcp-blank-sch, .tcp-kg-m { overflow-wrap: anywhere; } /* слово длиннее колонки (ссылка, слитный текст) переносится */
 @media (max-width: 767px), (pointer: coarse) and (max-height: 500px) {
   .tcp-blank-big { font-size: var(--fs-heading); }
-  .tcp-blank-h h3 { font-size: var(--fs-heading); }
 }
 
 /* ── Пустое — ряд кнопок, заполненное — колонками ── */

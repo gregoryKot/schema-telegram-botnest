@@ -40,7 +40,7 @@ export function ClientOverviewTab({ selectedClient, detail }: Props) {
       <OverviewWho request={sharing ? '' : request} concernIds={sharing ? [] : activeConcernIds} memoShown={memoOpen && !sharing}>
         <ClientMemoCard key={String(selectedClient.urlCode)} client={selectedClient} detail={detail} open={memoOpen} />
       </OverviewWho>
-      {state === 'wait' && <Skeleton width="100%" height={152} radius={24} />}
+      {state === 'wait' && <Skeleton width="100%" height={152} radius="var(--r-24)" />}
       {state === 'new' && <OverviewFirstSession selectedClient={selectedClient} onRequest={() => setClientTab('concept')} />}
       {state === 'filled' && (
         <OverviewFilled selectedClient={selectedClient} detail={detail} plan={plan} sharing={sharing}
