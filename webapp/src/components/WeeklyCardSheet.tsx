@@ -108,7 +108,7 @@ export function WeeklyCardSheet({ needs, history, onClose }: Props) {
             <button
               onClick={handleShare}
               disabled={sharing}
-              className={'ds-btn' + (copied ? ' sd-btn-ok' : '')}
+              className={'ds-btn ds-btn--lg' + (copied ? ' sd-btn-ok' : '')}
             >
               {copied && <CheckIcon size={17} />}
               {copied

@@ -82,7 +82,7 @@ export function QuickWriteStep({ text, tag, saving, error, onText, onTag, onSubm
                 aria-busy={saving || undefined} onClick={onSubmit}>
                 {saving ? 'Сохраняю…' : hasSecondStep(tag) ? 'Дальше' : 'Сохранить'}
               </button>
-              <button type="button" className="tq-more qe-more" onClick={onDetailed}>Заполнить подробно →</button>
+              <button type="button" className="ds-link tq-more qe-more" onClick={onDetailed}>Заполнить подробно →</button>
             </div>
           </div>
         </div>

@@ -4,14 +4,11 @@
 .sk-celebr-band { position: relative; }
 .sk-celebr-leaf { position: absolute; top: -8px; right: -18px; transform: rotate(10deg); }
 .sk-celebr-leaf .pp-art--square { width: 56px; height: 30px; }
-.sk-celebr-num { font-size: 4rem; line-height: 1.05; letter-spacing: -.02em; color: var(--text); }
-.sk-celebr-insight { padding-top: 12px; border-top: 1px solid var(--paper-sunk); font-size: 0.8125rem; }
+.sk-celebr-num { font: var(--type-num-big); color: var(--text); }
+.sk-celebr-title { font: var(--type-section); }
+.sk-celebr-insight { padding-top: 12px; border-top: 1px solid var(--paper-sunk); font: var(--type-caption); }
 .sk-celebr-canvas { position: absolute; inset: 0; pointer-events: none; }
 .sk-celebr-tight { margin-bottom: 12px; }
 .sk-celebr-check { display: inline-flex; margin-right: 2px; }
-.ds-btn.sk-celebr-main { height: auto; min-height: 52px; border-radius: var(--r-pill); font-size: 0.9375rem; }
-@media (max-width: 767px), (pointer: coarse) and (max-height: 500px) {
-  .sk-celebr-num { font-size: 3.5rem; }
-}
 /* «Закрыть» по центру и на телефоне: там .ds-link — inline-flex (cabinet.css), и ссылка во всю ширину жалась влево. */
 .sk-celebr-top ~ .ds-link.sk-dialog-link { justify-content: center; }

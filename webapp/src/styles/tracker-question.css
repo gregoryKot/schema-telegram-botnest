@@ -15,31 +15,28 @@
    «Закрыть» у самого края, ревью g3 r6). Точки и подписи кнопок ниже — только трекера: у быстрой записи точек нет. */
 .tk2-overlay .tq-bar { padding-inline: 20px; }
 @media (max-width: 767px), (pointer: coarse) and (max-height: 500px) { .tk2-overlay .tq-bar { padding-inline: 12px; } }
-/* Узкий телефон: полоса — «Закрыть» 66 + точки 200 + «Пропустить» 86 = 352, в 360 с полем 12 не помещалась
-   («Пропустить» за краем окна, ревью g2 r4). Уже 375 — подписи 13px без полей кнопки (ширину ≥44 держит
-   min-width) и поле полосы 8: 8 + 54 + 200 + 76 + 8 = 346 в 360 (с полем 4 и подписью 15px на 360 «Пропустить»
-   кончался в 5px от края и выходил из своей кнопки, ревью g2 r6; с полем 0 подписи стояли в 4px от края —
-   под скруглением WebView, ревью g2 r5). Уже 360 — ещё и точки 34: 8 + 54 + 170 + 76 + 8 = 316, текст на
-   8–312, как в main на 360. Сверка — e2e-browser/tracker-fit.spec.ts (360×640 и 320×568, все пять вопросов). */
+/* Узкий телефон: «Закрыть», пять отрезков и «Пропустить» обязаны встать в 360 и 320: стрелки у «Закрыть»
+   уже 375 нет, цель отрезка сужается ступенями. Сверка — e2e-browser/tracker-fit.spec.ts. */
 @media (max-width: 374px) {
   .tk2-overlay .tq-bar { padding-inline: 8px; }
-  .tk2-overlay:not(.qe-sheet) .tq-bar-btn { padding-inline: 0; font-size: 0.8125rem; }
+  .tk2-overlay:not(.qe-sheet) .tq-bar-btn { padding-inline: 0; }
+  .tk2-overlay:not(.qe-sheet) .tq-bar-btn > svg { display: none; } /* стрелке уже 375 места нет */
 }
-@media (max-width: 359px) { .tk2-overlay:not(.qe-sheet) .tq-dot-hit { width: 34px; } }
+@media (max-width: 767px), (pointer: coarse) and (max-height: 500px) { .tk2-overlay:not(.qe-sheet) .tq-dot-hit { width: 36px; } }
+@media (max-width: 359px) { .tk2-overlay:not(.qe-sheet) .tq-dot-hit { width: 32px; } }
 .tq-dots { display: flex; justify-content: center; }
-/* 40 по ширине, а не 44: пять точек (200px) + «Закрыть» и «Пропустить» должны поместиться в 360px (уже 360 — 34, выше);
-   высота 44 держит палец, как у NeedRatingBar мини-аппа (46 по высоте при ~30 по ширине, пять целей в строке). */
+/* 40 по ширине, а не 44: отрезки с «Закрыть» и «Пропустить» должны поместиться в узкое окно; высота 44 держит палец. */
 .tq-dot-hit {
   width: 40px; height: 44px; padding: 0; background: none; border: none; cursor: pointer;
   display: flex; align-items: center; justify-content: center;
 }
-/* Точка — цвет данных своей потребности; текущая вытянута полоской (как полоска Strokes), а не красный кружок. */
-.tq-dot { width: 10px; height: 10px; border-radius: 5px; background: var(--line); transition: background .2s; }
-.tq-dot.is-done { background: var(--nd); }
-.tq-dot.is-current { width: 24px; background: var(--nd); }
+/* Прогресс — одна полоса акцентом из пяти отрезков; цвет потребности остаётся у знака в плитке. */
+.tq-dot { width: calc(100% - var(--space-4)); height: 4px; border-radius: var(--r-4); background: var(--paper-sunk); transition: background .2s; }
+.tq-dot.is-done { background: color-mix(in srgb, var(--accent) 45%, var(--paper-sunk)); }
+.tq-dot.is-current { background: var(--accent); }
 
 /* ── Вопрос: лист потребности + ответы ─────────────────────────────────── */
-.tq-ask { box-sizing: border-box; width: 100%; max-width: 640px; margin: 0 auto; padding: var(--space-16) var(--space-16) var(--space-32); }
+.tq-ask { box-sizing: border-box; width: 100%; max-width: var(--sheet-col); margin: 0 auto; padding: var(--space-16) var(--space-16) var(--space-32); }
 /* «Откуда это» над листом — тихая строка на бумаге страницы, не серая коробка. */
 .tq-note { padding: 0 var(--space-4); font-size: 0.875rem; line-height: 1.5; color: var(--text-sub); }
 /* «Понятно» — в строке за текстом, а не отдельной строкой в 44px: на 360×640 эти 48px решали, виден ли первый
@@ -52,7 +49,7 @@
 .tq-note-x:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: var(--r-8); }
 /* Что это за потребность и примеры (NeedExplainer) — на листе, под названием. */
 .tq-desc { margin: 0; font-size: 0.9375rem; line-height: 1.5; color: var(--text-sub); text-wrap: pretty; }
-.tq-examples { margin: 0; border-top: 1px solid var(--panel-line); }
+.tq-examples { margin: 0; border-top: 1px solid var(--line); }
 .tq-examples-sum {
   min-height: 44px; display: flex; align-items: center; cursor: pointer; list-style: none;
   font: 600 0.875rem var(--sans); color: var(--text);
@@ -63,16 +60,16 @@
 .tq-examples-sum:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: var(--r-8); }
 .tq-examples-list { margin: 0; padding: 0 0 var(--space-4) var(--space-16); font-size: 0.875rem; line-height: 1.5; color: var(--text-sub); }
 .tq-examples-list li + li { margin-top: var(--space-4); }
-.tq-question { margin: 0; font-size: 1.0625rem; line-height: 1.5; color: var(--text); text-wrap: pretty; }
+.tq-question { margin: 0; font: var(--type-section); color: var(--text); text-wrap: pretty; }
 /* Лист вопроса уже 1024 — не полоса разворота (знак 56, Literata 22), а герой: знак потребности
    высотой ~60 (слот 112, поле холста уходит в отступы — paper-app.css), Literata 30; описание короткое,
    примеры свёрнуты. Телефон ≤560 — полосой, правила ниже. */
 @media (max-width: 1023px) {
-  .tq-ask .pa-spread-side .pa-sheet.tq-sheet { column-gap: 16px; padding: 20px 20px 16px 22px; border-radius: var(--r-16); }
+  .tq-ask .pa-spread-side .pa-sheet.tq-sheet { column-gap: 16px; padding: 20px 20px 16px 20px; border-radius: var(--r-16); }
   .tq-ask .pa-spread-side .tq-sheet .pa-sheet-title { font-size: 1.875rem; }
   .tq-ask .pa-spread-side .tq-sheet[data-sign] > .pa-sheet-art { width: 112px; }
-  .tq-ask .pa-spread-side .tq-sheet:not(.pa-sheet--plain) > .pa-sheet-body > :not(.pa-sheet-label) { margin-top: 10px; }
-  .tq-ask .pa-spread-side .tq-sheet .pa-sheet-body > .tq-examples { margin-top: 6px; }
+  .tq-ask .pa-spread-side .tq-sheet:not(.pa-sheet--plain) > .pa-sheet-body > :not(.pa-sheet-label) { margin-top: 12px; }
+  .tq-ask .pa-spread-side .tq-sheet .pa-sheet-body > .tq-examples { margin-top: 8px; }
 }
 @container pa-sheet (min-width: 560px) {
   .tq-ask .pa-spread-side .tq-sheet[data-sign] > .pa-sheet-art { width: 132px; }
@@ -84,7 +81,7 @@
 @media (max-width: 560px), (max-height: 700px) and (max-width: 1023px) {
   .tq-ask { padding-top: var(--space-12); }
   .tq-ask .pa-spread { gap: var(--space-16); }
-  .tq-ask .tq-question { font-size: 1rem; line-height: 1.45; }
+  .tq-ask .tq-question { font: var(--type-row); }
 }
 /* Телефон (≤560): лист вопроса — полоса ~175px, а не герой ~243 (ревью g2 r3, принцип 5: шапка до первого ответа
    на 390 ≤ ~230). Знак (~55 по высоте) не держит свой ряд над названием, а стоит справа на два ряда — надпись
@@ -95,7 +92,7 @@
   .tq-ask .pa-spread-side .tq-sheet:not(.pa-sheet--plain) > .pa-sheet-body { display: contents; }
   .tq-ask .pa-spread-side .tq-sheet:not(.pa-sheet--plain) .pa-sheet-label { grid-column: 1; grid-row: 1; align-self: end; }
   .tq-ask .pa-spread-side .tq-sheet:not(.pa-sheet--plain) > .pa-sheet-body > .pa-sheet-title {
-    grid-column: 1; grid-row: 2; align-self: start; margin-top: 2px; font-size: 1.625rem;
+    grid-column: 1; grid-row: 2; align-self: start; margin-top: 4px; font-size: 1.625rem;
   }
   .tq-ask .pa-spread-side .tq-sheet[data-sign] > .pa-sheet-art {
     grid-column: 2; grid-row: 1 / span 2; align-self: center; width: 104px; margin: 0 -10px 0 0;
@@ -103,7 +100,7 @@
   .tq-ask .pa-spread-side .tq-sheet:not(.pa-sheet--plain) > .pa-sheet-body > .tq-desc {
     grid-column: 1 / -1; margin-top: 8px; font-size: 0.875rem; line-height: 1.45;
   }
-  .tq-ask .pa-spread-side .tq-sheet:not(.pa-sheet--plain) > .pa-sheet-body > .tq-examples { grid-column: 1 / -1; margin-top: 2px; }
+  .tq-ask .pa-spread-side .tq-sheet:not(.pa-sheet--plain) > .pa-sheet-body > .tq-examples { grid-column: 1 / -1; margin-top: 4px; }
   /* Первый показ: «откуда это» плотнее и ближе к листу — низ «Полностью» на 390×844 855 → ~841, в окне
      (в main 928); до 830 — только короче сам текст (раздел b07, «Не сделано»). */
   .tq-note, .tq-note-x { font-size: 0.8125rem; line-height: 1.4; }
@@ -118,18 +115,18 @@
 @media (max-width: 560px) and (max-height: 700px) {
   .tk2-overlay:not(.qe-sheet) .tq-bar { min-height: 44px; }
   .tq-ask { padding-top: var(--space-4); }
-  .tq-ask .pa-spread, .tq-ask .pa-spread-main { gap: 10px; }
+  .tq-ask .pa-spread, .tq-ask .pa-spread-main { gap: 8px; }
   .tq-ask .pa-spread-side .pa-sheet.tq-sheet { padding: 8px 16px 0; }
   .tq-ask .pa-spread-side .tq-sheet:not(.pa-sheet--plain) > .pa-sheet-body > .pa-sheet-title { margin-top: 0; font-size: 1.375rem; }
   .tq-ask .pa-spread-side .tq-sheet[data-sign] > .pa-sheet-art { width: 76px; margin-right: -6px; }
   .tq-ask .pa-spread-side .tq-sheet:not(.pa-sheet--plain) > .pa-sheet-body > .tq-examples { margin-top: 4px; }
   .tq-examples .tq-desc { padding-bottom: var(--space-8); font-size: 0.875rem; line-height: 1.45; }
-  .tq-ask .tq-question { font-size: 0.9375rem; line-height: 1.4; }
+  .tq-ask .tq-question { font: var(--type-row); }
   /* Маркер 16 и промежутки 10: подпись получает ширину старой коробки с полем 14 (tracker-fit.spec.ts, 360×640). */
-  .tq-ask .ns-word { min-height: 48px; gap: 10px; padding-right: 0; }
+  .tq-ask .ns-word { min-height: 48px; gap: 8px; padding-right: 0; }
   .tq-ask .ns-word::before { width: 16px; height: 16px; }
   .tq-ask .ns-word.is-selected::before { border-width: 5px; }
-  .tq-ask .ns-word-main { gap: 2px; padding: 4px 0; }
+  .tq-ask .ns-word-main { gap: 4px; padding: 4px 0; }
 }
 /* Узкий телефон (поле листа ≤300 — окно ≤372): название 22, знак 88; ≤260 (окно 320) — название 20:
    «Привязанность» встаёт рядом со знаком, а не вылезает за край. */
@@ -142,8 +139,7 @@
 }
 /* Разворот: лист слева, вопрос ступенью Literata над ответами справа. */
 @media (min-width: 1024px) and (min-height: 501px), (min-width: 1024px) and (pointer: fine) {
-  .tq-ask { max-width: none; padding: var(--space-40) var(--space-32) 56px; }
-  .tq-question { font: 400 1.375rem/1.35 var(--serif); letter-spacing: -0.005em; }
+  .tq-ask { max-width: none; padding: var(--space-32) var(--space-32) 48px; }
   .tq-ask .pa-spread-main { padding-top: var(--space-8); }
 }
 .tq-more:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }

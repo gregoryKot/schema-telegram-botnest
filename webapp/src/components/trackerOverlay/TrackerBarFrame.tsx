@@ -1,9 +1,9 @@
 import type { ReactNode } from 'react';
+import { GlyphArrowLeft } from '../exercises/ExGlyphs';
 
 /**
- * Каркас верхней полосы трекера: «Закрыть» слева, слот точек, слот справа. Один на вопрос
- * (TrackerTopbar) и его силуэт загрузки (QuestionSkeleton): полоса меняется в одном месте, и
- * силуэт не прыгает, когда приходят данные. С `label` точки — группа кнопок, без — декор силуэта.
+ * Каркас верхней полосы трекера: «Закрыть», отрезки прогресса, слот справа — общий у вопроса
+ * (TrackerTopbar) и силуэта (QuestionSkeleton). С `label` отрезки — группа кнопок, без — декор.
  */
 export function TrackerBarFrame({ onClose, label, children, end }: {
   onClose: () => void;
@@ -14,7 +14,7 @@ export function TrackerBarFrame({ onClose, label, children, end }: {
   const dots = label ? { role: 'group', 'aria-label': label } : { 'aria-hidden': true };
   return (
     <div className="tq-bar">
-      <button type="button" className="tq-bar-btn" onClick={onClose}>Закрыть</button>
+      <button type="button" className="ds-back tq-bar-btn" onClick={onClose}><GlyphArrowLeft /> Закрыть</button>
       <div className="tq-dots" {...dots}>{children}</div>
       {end ?? <span />}
     </div>

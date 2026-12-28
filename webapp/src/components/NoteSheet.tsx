@@ -98,7 +98,7 @@ export function NoteSheet({ date, onClose }: Props) {
         <NoteTagsPicker selectedTags={selectedTags} onToggle={toggleTag} />
       </div>}
 
-      <button onClick={handleSave} disabled={!ready || !hasContent || saving} className="ds-btn sd-note-save">
+      <button onClick={handleSave} disabled={!ready || !hasContent || saving} className="ds-btn ds-btn--lg sd-note-save">
         {saving ? '…' : 'Сохранить'}
       </button>
 
