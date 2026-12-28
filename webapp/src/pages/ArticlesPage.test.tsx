@@ -169,6 +169,9 @@ describe('ArticlePage', () => {
     expect((cta[0] as HTMLAnchorElement).getAttribute('href')).toMatch(/^https?:\/\//);
     expect(screen.getByText('Читать ещё').getAttribute('href')).toBe('/articles');
     expect(container.querySelector('.ac-skel-hero')).toBeNull();
+    // Из статьи есть путь в мини-тесты и в приложение, а не только на консультацию.
+    expect(screen.getByText('Мини-тесты →').getAttribute('href')).toBe('/tests');
+    expect(screen.getByText('Начать в приложении →').getAttribute('href')).toBeTruthy();
   });
 });
 

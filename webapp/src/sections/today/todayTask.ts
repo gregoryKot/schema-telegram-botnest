@@ -23,7 +23,7 @@ const WEEKDAY_GENITIVE = ['воскресенья', 'понедельника', 
 
 /** Подпись под названием: у серии — прогресс, иначе срок; прошедший назван прямо. */
 export function todayTaskMeta(task: UserTask, today: string): string {
-  if (taskRoute(task).kind === 'self') return [dueText(task, today), 'Отметить, когда сделано'].filter(Boolean).join('\n');
+  if (taskRoute(task).kind === 'self') return [dueText(task, today), /запи(ши|шите|сать|сывать|сывай|сывайте)(?![а-яё])/i.test(task.text) ? 'Писать — в «Дневнике» или на бумаге; здесь только отметка «Готово»' : 'Отметить, когда сделано'].filter(Boolean).join('\n');
   const progress = taskProgressLabel(task);
   return progress ?? dueText(task, today);
 }

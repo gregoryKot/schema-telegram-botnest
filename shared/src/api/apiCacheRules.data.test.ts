@@ -266,3 +266,14 @@ describe('«Мой путь»: мутация источника сбрасыв�
     },
   );
 });
+
+describe('RULES: сохранённый план виден в «Планах» сразу', () => {
+  it('POST /api/plan сбрасывает историю планов, а не только ожидающие', () => {
+    const rule = RULES.find(
+      (r) => r.method === 'POST' && r.pattern.test('/api/plan'),
+    )!;
+    expect(rule.targets?.(FAKE_MATCH, FULL_BODY)).toContainEqual({
+      prefix: '/api/plans/history',
+    });
+  });
+});

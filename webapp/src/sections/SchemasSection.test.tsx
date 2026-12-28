@@ -81,6 +81,14 @@ describe('SchemasSection — пустой аккаунт (без хардкод-
     expect(screen.queryByText('Начать →')).toBeNull();
   });
 
+  it('тест пройден, выраженных схем нет — «Начать тест» не зовёт, следующий шаг — режимы', async () => {
+    mockApi.getProfile.mockResolvedValue(profile({ completedAt: '2026-07-15T00:00:00Z' }));
+    renderSection();
+    await screen.findByText('Начать знакомство →');
+    expect(screen.queryByText('Начать тест →')).toBeNull();
+    expect(screen.queryByText('Пройди тест на схемы или добавь вручную')).toBeNull();
+  });
+
   it('ошибка getProfile не роняет экран — остаётся пустое состояние вместо краха', async () => {
     mockApi.getProfile.mockRejectedValue(new Error('network down'));
     renderSection();

@@ -23,7 +23,7 @@ function TrackerChip({ day, onOpen }: { day: TrackerDay; onOpen?: () => void }) 
     : <span className="cd-tracker" style={paper} role="img" aria-label={trackerDayLabel(day)}>{body}</span>;
 }
 
-export function DayHead({ dateKey, tracker, onOpenTracker }: { dateKey: string; tracker: TrackerDay | null; onOpenTracker?: () => void }) {
+export function DayHead({ dateKey, tracker, onOpenTracker }: { dateKey: string; tracker: TrackerDay | null; onOpenTracker?: (date: string) => void }) {
   const rel = dateRelLabel(dateKey);
   return (
     <div className="cd-day-head">
@@ -31,7 +31,7 @@ export function DayHead({ dateKey, tracker, onOpenTracker }: { dateKey: string; 
         <div className="cd-day-date">{fmtDayMonth(dateKey)}</div>
         <div className="cd-day-rel">{rel ? `${rel} · ` : ''}{fmtWeekday(dateKey)}</div>
       </div>
-      {tracker && <TrackerChip day={tracker} onOpen={onOpenTracker} />}
+      {tracker && <TrackerChip day={tracker} onOpen={onOpenTracker && (() => onOpenTracker(dateKey))} />}
     </div>
   );
 }

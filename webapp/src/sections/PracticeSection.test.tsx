@@ -153,7 +153,7 @@ describe('PracticeSection — счётчики в «Каталогах»', () =>
     mockApi.getPlanHistory.mockResolvedValue([{ id: 1 }]);
     renderSection();
     await screen.findByText('10 действий · Маленькие действия для пяти потребностей');
-    expect(screen.getByText('1 план · Планы поддержки и кризисов')).toBeTruthy();
+    expect(screen.getByText('1 план · Планы поддержки: шаг на завтра')).toBeTruthy();
   });
 });
 

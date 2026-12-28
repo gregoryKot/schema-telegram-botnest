@@ -1,8 +1,9 @@
 import type { ReactNode } from 'react';
 import { useParams } from 'react-router-dom';
-import { ARTICLE_BOOK, ARTICLE_FAILED, LIST_BOOK, LIST_FAILED, LIST_LEDE, useArticle, useArticleList } from './articleData';
+import { ARTICLE_FAILED, LIST_BOOK, LIST_FAILED, LIST_LEDE, useArticle, useArticleList } from './articleData';
 import { ArticleBody } from './ArticleBody';
 import { ArticleByline, BookCta } from './ArticleParts';
+import { ArticleEnd } from './ArticleEnd';
 import { Btn } from '../components/landing-kit';
 import { ArticleCover } from '../components/art/ArticleCover';
 import { ArticleCard } from './landing/ArticleCard';
@@ -11,7 +12,6 @@ import { backLink } from '../legal/legalStyles';
 import { formatDateString, utcCalendarDay } from '../../../shared/src/utils/calendarDate';
 import '../styles/article-card.css';
 import '../styles/article-body.css';
-// Шапки и лист записи — бумажные примитивы (pp-block, ds-eyebrow, ds-h1), раскладка — styles/article-card.css.
 
 // ─── Article list page ────────────────────────────────────────────────────────
 export function ArticlesListPage() {
@@ -102,7 +102,7 @@ export function ArticlePage() {
 
       <ArticleBody article={article} className="article-content" />
 
-      <BookCta {...ARTICLE_BOOK} more />
+      <ArticleEnd />
     </ReadFrame>
   );
 }

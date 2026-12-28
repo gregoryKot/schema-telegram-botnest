@@ -22,14 +22,13 @@ export function QuizPage() {
   const [started, setStarted] = useState(false);
   const [copied, flashCopied] = useTimedFlag(FLASH_OK_MS);
   const completedSent = useRef(false);
+  const answeredHere = useRef(false); // восстановленный результат событием не считается
 
-  useEffect(() => {
-    if (quiz) document.title = `${quiz.title} — мини-тест`;
-  }, [quiz]);
+  useEffect(() => { if (quiz) document.title = `${quiz.title} — мини-тест`; }, [quiz]);
 
   // Связка «дошёл до результата → событие» (правило №8), ровно один раз.
   useEffect(() => {
-    if (quiz && runner.result && !completedSent.current) {
+    if (quiz && runner.result && answeredHere.current && !completedSent.current) {
       completedSent.current = true;
       api.trackPublicEvent('quiz_completed', { quiz: quiz.id, result: runner.result.id });
     }
@@ -43,6 +42,7 @@ export function QuizPage() {
     api.trackPublicEvent('quiz_started', { quiz: quiz.id });
   };
 
+  if (!started && (runner.index > 0 || runner.finished)) setStarted(true); // вернулись со входа — не вступление
   const share = async () => {
     if (!quiz || !runner.result) return;
     const text = `${runner.result.emoji} ${runner.result.title} — мой результат в мини-тесте «${quiz.title}». Пройти без регистрации: https://schemehappens.ru/tests/${quiz.id}`;
@@ -57,7 +57,7 @@ export function QuizPage() {
   };
 
   return (
-    <TestsFrame>
+    <TestsFrame quiet={started && !runner.finished}>
       {!quiz && !error && (
         <div aria-label="Тест загружается">
           <Skeleton width="40%" height={16} style={{ marginBottom: 18 }} />
@@ -78,11 +78,11 @@ export function QuizPage() {
 
       {quiz && started && !runner.finished && runner.question && (
         <div>
-          <QuizProgress index={runner.index} total={runner.total} />
+          <QuizProgress index={runner.index} total={runner.total} onBack={runner.back} />
           <h2 className="pl2-h2 pl2-question">{runner.question.text}</h2>
           <div className="pl2-options">
             {runner.question.options.map((o, idx) => (
-              <button key={o.label} onClick={() => runner.answer(idx)} className="pl2-option">
+              <button key={o.label} onClick={() => { answeredHere.current = true; runner.answer(idx); }} className="pl2-option">
                 {o.label}
               </button>
             ))}

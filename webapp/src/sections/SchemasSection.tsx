@@ -53,7 +53,7 @@ export function SchemasSection({ onOpenSchema, childhoodRatings = {}, onOpenChil
   const show = visibleBlocks(tab, mobile);
   const startTest = () => onOpenSchema({ startTest: true });
   const allSchemaIds = [...new Set([...d.ysqSchemaIds, ...d.manualSchemaIds])];
-  const hero = pat.entriesFailed ? { kind: 'none' as const } : patternsHero({ ready: !d.loading && pat.entriesReady, top: pat.top, hasSchemas: allSchemaIds.length > 0, hasModes: d.myModeIds.length > 0, hasEntries: pat.hasEntries });
+  const hero = pat.entriesFailed ? { kind: 'none' as const } : patternsHero({ ready: !d.loading && pat.entriesReady, top: pat.top, hasSchemas: allSchemaIds.length > 0 || d.ysqCompletedAt !== null, hasModes: d.myModeIds.length > 0, hasEntries: pat.hasEntries });
   const ysqEntry = ysqEntryLook(hero, blocks.isHidden('heroes'), d.ysqCompletedAt !== null && d.ysqProgressAnswered === null);
   const top = patternsTop({ mobile, hero, ysqEntry, blocks, d, schemaIds: allSchemaIds, modeTop: pat.modeTop });
   // Сбой сохранения — у блока, где сделан выбор (схемы или режимы), а не над героем.
