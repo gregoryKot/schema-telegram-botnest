@@ -5,7 +5,7 @@
 /* ── «Держи под рукой» — лист неба со сценой «значок на экране» в углу ── */
 .pa-sheet.hso-card { margin-bottom: 32px; }
 .hso-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 20px; margin-top: 8px; }
-.hso-quiet { display: inline-flex; gap: 18px; }
+.hso-quiet { display: inline-flex; gap: 20px; }
 .hso-quiet > .ds-link { min-height: 44px; font-size: 0.875rem; font-weight: 500; color: var(--text-sub); }
 @media (hover: hover) and (pointer: fine) { .hso-quiet > .ds-link:hover { color: var(--text); } }
 /* В углу — сам значок приложения (знак продукта плиткой на втором листе, ef-art в entry-flows.css).
