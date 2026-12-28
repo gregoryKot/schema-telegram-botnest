@@ -48,4 +48,21 @@ describe('formatSelfMapMetrics', () => {
       'В карточку режима 5 · в схему 4 · в «Мои паттерны» 3 · в тест 2 · из «Моих паттернов» на карту 1',
     );
   });
+
+  it('«Мой путь» и план на трудный день — своими строками', () => {
+    const t = formatSelfMapMetrics({
+      ...EMPTY_SELF_MAP_METRICS,
+      path_screen: 4,
+      path_step: 3,
+      path_feed: 2,
+      plan_open: 8,
+      plan_saved: 5,
+      plan_deleted: 1,
+      plan_reminders_off: 2,
+    });
+    expect(t).toContain('из шапки 4 · нажали кнопку шага 3 · открыли ленту 2');
+    expect(t).toContain(
+      'открыли 8 · сохранили 5 · удалили 1 · выключили напоминания 2',
+    );
+  });
 });

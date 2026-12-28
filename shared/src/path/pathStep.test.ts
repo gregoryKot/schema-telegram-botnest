@@ -57,6 +57,13 @@ describe('pathFacts — факты из «Моего пути»', () => {
     });
   });
 
+  it('сохранённый план берётся из серверного счётчика', () => {
+    const saved = { ...journey, counts: { hardDayPlan: true } as never };
+    expect(pathFacts({ journey: saved, today: '2026-12-28' }).planSaved).toBe(
+      true,
+    );
+  });
+
   it('сегодняшняя отметка добавляется, только если сервер её ещё не считал', () => {
     const base = { today: '2026-12-28', todayMarked: true };
     expect(pathFacts({ ...base, journey }).trackerDays).toBe(3);

@@ -136,4 +136,10 @@ export const UNIQUE_FIXTURES: UniqueFixture[] = [
     }),
     markOf: (r) => r.fullName,
   },
+  {
+    table: 'UserHardDayPlan',
+    delegate: 'userHardDayPlan',
+    data: (userId, _key, mark) => ({ userId, phrase: mark }),
+    markOf: (r) => r.phrase,
+  },
 ];

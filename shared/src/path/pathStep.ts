@@ -47,7 +47,6 @@ export function pathFacts(src: {
   today: string;
   /** Сегодня отмечено на экране, а сервер мог ещё не получить оценку. */
   todayMarked?: boolean;
-  planSaved?: boolean;
 }): PathFacts {
   const { journey, today } = src;
   const days = journey.items.map((i) => i.at.slice(0, 10)).sort();
@@ -55,7 +54,7 @@ export function pathFacts(src: {
     (i) => i.type === 'tracker_day' && i.at === today,
   );
   return {
-    planSaved: src.planSaved ?? false,
+    planSaved: journey.counts.hardDayPlan ?? false,
     trackerDays:
       journey.counts.trackerDays + (src.todayMarked && !counted ? 1 : 0),
     cases: journey.counts.cases,
