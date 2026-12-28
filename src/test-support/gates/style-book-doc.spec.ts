@@ -49,7 +49,6 @@ describe('style-book-doc.mjs', () => {
     expect(exceptions.filter((e) => !e.category)).toEqual([]);
     expect(exceptions.filter((e) => !e.places).map((e) => e.code)).toEqual([
       'E8',
-      'E14',
     ]);
     const dead = exceptions
       .flatMap((e) => e.places ?? [])

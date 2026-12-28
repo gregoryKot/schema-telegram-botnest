@@ -27,6 +27,8 @@ describe('MODE_GROUP_COLOR ↔ MODE_GROUP_HUE', () => {
       'coping_surrender',
       'coping_overcompensation',
     ]);
-    expect(Object.keys(HUE_GROUP).sort()).toEqual(Object.keys(MODE_GROUP_COLOR).sort());
+    expect(Object.keys(HUE_GROUP).sort()).toEqual(
+      Object.keys(MODE_GROUP_COLOR).sort(),
+    );
   });
 });

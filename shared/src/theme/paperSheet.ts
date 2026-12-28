@@ -4,7 +4,10 @@
 import { PAPER_HUE, type PaperHue } from './paperHue';
 
 /** Имя оттенка → [светлота, насыщенность] листа oklch (насыщенность — в пределах sRGB). */
-export const PAPER_SHEET: Record<keyof typeof PAPER_HUE, readonly [l: number, c: number]> = {
+export const PAPER_SHEET: Record<
+  keyof typeof PAPER_HUE,
+  readonly [l: number, c: number]
+> = {
   rose: [0.912, 0.047],
   clay: [0.94, 0.031],
   peach: [0.93, 0.04],
@@ -26,11 +29,16 @@ export const PAPER_SHEET: Record<keyof typeof PAPER_HUE, readonly [l: number, c:
 };
 
 const BY_HUE = new Map<number, readonly [number, number]>(
-  (Object.keys(PAPER_HUE) as (keyof typeof PAPER_HUE)[]).map((name) => [PAPER_HUE[name], PAPER_SHEET[name]]),
+  (Object.keys(PAPER_HUE) as (keyof typeof PAPER_HUE)[]).map((name) => [
+    PAPER_HUE[name],
+    PAPER_SHEET[name],
+  ]),
 );
 
 /** Переменные листа для style: оттенок и его числа из набора. Единственный способ дать листу «Справочника» цвет. */
-export function sheetVars(hue: PaperHue): Record<'--h' | '--sheet-l' | '--sheet-c', number> {
+export function sheetVars(
+  hue: PaperHue,
+): Record<'--h' | '--sheet-l' | '--sheet-c', number> {
   const [l, c] = BY_HUE.get(hue) as readonly [number, number];
   return { '--h': hue, '--sheet-l': l, '--sheet-c': c };
 }
