@@ -5,11 +5,7 @@
 .ds-btn.pt-person { width: 100%; margin-top: var(--space-16); text-decoration: none; }
 .pt-person + .ds-btn.sh-close { margin-top: var(--space-8); }
 
-.pt-card {
-  display: flex; flex-direction: column; gap: var(--space-8); width: 100%; box-sizing: border-box;
-  padding: var(--space-16); border: 0; border-radius: var(--r-24); background: var(--field-bg);
-  text-align: left; cursor: pointer; font: inherit; color: var(--text);
-}
+.pt-card { display: flex; flex-direction: column; gap: var(--space-8); width: 100%; box-sizing: border-box; padding: var(--space-16); border: 0; border-radius: var(--r-24); background: var(--field-bg); text-align: left; cursor: pointer; font: inherit; color: var(--text); }
 .pt-card:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 .pt-card-eyebrow, .pt-card-goal { font: var(--type-caption); color: var(--text-muted); }
 .pt-card-name { font: var(--type-row); font-weight: 600; }
