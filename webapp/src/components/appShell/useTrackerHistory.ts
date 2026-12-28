@@ -8,9 +8,10 @@ import { todayStr } from '../../../../shared/src/utils/format';
 
 const NO_DAYS: DayHistory[] = [];
 
-/** Окно истории: 30 дней, шире — ради старого дня из «Записей». */
+/** Окно истории: 30 дней, шире — ради старого дня из «Записей»; потолок сверяет history-query.dto.spec. */
+const TRACKER_DAYS = 365;
 export const historyWindow = (date?: string): number =>
-  Math.min(365, Math.max(30, date ? Math.round((dateStringMs(todayStr()) - dateStringMs(date)) / 86_400_000) + 1 : 0));
+  Math.min(TRACKER_DAYS, Math.max(30, date ? Math.round((dateStringMs(todayStr()) - dateStringMs(date)) / 86_400_000) + 1 : 0));
 
 // История для вкладки «История»: грузится, когда вкладку открыли. Сбой ≠ пусто: отказ ставит
 // `historyFailed` и уходит отчётом (№14), а не рисует пустую историю.
