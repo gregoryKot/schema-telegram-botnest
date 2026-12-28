@@ -23,7 +23,7 @@ function addFonts(doc: jsPDF, f: SheetFonts) {
 }
 
 /** Место под «Дата» и линию рядом с названием; у недели полей два. */
-const DATE_W = { day: 48, week: 106 } as const;
+const DATE_W = { day: 55, week: 110 } as const;
 const META = { size: 11, color: SOFT } as const;
 
 /** Поля справа: линия под дату от руки либо дата записи. */

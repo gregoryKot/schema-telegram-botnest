@@ -1,10 +1,10 @@
 import type { SheetBlock, WheelSector } from '../types';
-import { FAINT, HINT_INK, INK, M, WHITE, lineH, type Rgb } from './theme';
+import { ACCENT, FAINT, HINT_INK, INK, M, WHITE, lineH, type Rgb } from './theme';
 import type { Pen } from './pen';
 
 const RINGS = 10;
 const R = 37;
-const NUM = { size: 15, face: 'serif' } as const;
+const NUM = { size: 13, face: 'serif', color: ACCENT } as const;
 const TITLE = { size: 11, face: 'medium' } as const;
 const HINT = { size: 9, color: HINT_INK } as const;
 
@@ -50,7 +50,7 @@ function drawDisc(pen: Pen, sectors: WheelSector[], cx: number, cy: number) {
 
 /** Колесо и под ним таблица: цветная метка, номер, потребность с вопросом, поле для балла. */
 export function drawWheel(pen: Pen, { sectors }: Extract<SheetBlock, { kind: 'wheel' }>) {
-  pen.line(M, pen.y, pen.right, pen.y);
+  pen.rule(pen.y);
   const cy = pen.y + R + 14;
   drawDisc(pen, sectors, pen.w / 2, cy);
   pen.y = cy + R + 13;
@@ -74,5 +74,5 @@ export function drawWheel(pen: Pen, { sectors }: Extract<SheetBlock, { kind: 'wh
     if (s.value !== undefined) pen.text(String(s.value), pen.right - boxW / 2, mid + 1.6, { size: 12, face: 'bold' }, 'center');
     pen.y += h;
   });
-  pen.line(M, pen.y, pen.right, pen.y);
+  pen.rule(pen.y);
 }
