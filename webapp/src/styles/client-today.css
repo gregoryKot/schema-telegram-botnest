@@ -63,10 +63,7 @@
 
 /* Следующий шаг пути: обводка внутрь (плитка не растёт) и метка над названием. */
 .ct-home .ct-tile.pp-paper.ct-tile--next { outline: 2px solid var(--accent); outline-offset: -2px; }
-.ct-next-chip {
-  align-self: flex-start; padding: var(--space-4) var(--space-12); border-radius: var(--r-pill);
-  background: var(--accent); color: var(--on-accent); font: var(--type-action);
-}
+.ct-next-chip { align-self: flex-start; padding: var(--space-4) var(--space-12); border-radius: var(--r-pill); background: var(--accent); color: var(--on-accent); font: var(--type-action); }
 .ct-main .pp-hero-text.is-pending { visibility: hidden; }
 
 /* Телефон: «Сегодня» — один экран без прокрутки (владелец 2026-11-06). Страница уезжала на ~70px
