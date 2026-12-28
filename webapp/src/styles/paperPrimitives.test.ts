@@ -210,11 +210,10 @@ describe('paper-app.css — стили заготовок', () => {
     expect(decls(paperRules, '.pa-sheet--compact .pa-sheet-sub')).toBe(strip);
   });
 
-  it('compact и лист разворота уже 1024 — полоса: Literata ≤24; колонка ≥1024 — своим контейнером', () => {
-    const compactTitle = decls(paperRules, '.pa-sheet--compact .pa-sheet-title');
-    expect(Number(compactTitle.match(/font-size: (\d+)px/)?.[1])).toBeLessThanOrEqual(24);
-    expect(decls(paperRules, '.pa-spread-side .pa-sheet-title')).toBe(compactTitle);
-    // на ≥1024 колонка разворота уходит из-под узких правил pa-sheet (знак сверху, Literata 32)
+  it('заголовок листа один — page (без ступеней compact и разворота), в окне — section; колонка ≥1024 — своим контейнером', () => {
+    expect(src).toMatch(/\.pa-sheet-title \{[^}]*font: var\(--type-page\);/);
+    expect(src).not.toMatch(/(--compact|pa-spread-side)[^{}]*\.pa-sheet-title/);
+    expect(src).toMatch(/\.pa-sheet--window \.pa-sheet-title[^{]*\{ font: var\(--type-section\); \}/);
     expect(src).toMatch(/\.pa-spread-side \.pa-sheet \{\s*container-name: pa-spread-sheet;/);
   });
 
