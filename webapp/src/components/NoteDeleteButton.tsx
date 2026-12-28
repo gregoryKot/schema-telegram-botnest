@@ -24,7 +24,7 @@ export function NoteDeleteButton({ date, onDeleted }: { date: string; onDeleted:
 
   return (
     <>
-      <button onClick={() => setOpen(true)} className="ds-btn ds-btn--secondary sd-note-delete">
+      <button onClick={() => setOpen(true)} className="ds-link ds-link--danger sd-note-delete">
         Удалить заметку
       </button>
       {open && (

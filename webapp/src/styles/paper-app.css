@@ -258,11 +258,11 @@ h1.pa-sheet-title { font-size: 2rem; }
 .pa-voice-text { font: 400 1rem/1.5 var(--serif); color: var(--text); overflow-wrap: anywhere; }
 
 /* ── Поле свободного текста пользователя ─────────────────────────────────── */
-/* Заметка к дню, «Что случилось?», быстрая запись, разбор фразы, карточки: плитка общего .ds-textarea крупным
-   шрифтом; растёт с текстом (field-sizing). Высоту задаёт экран. */
+/* Заметка к дню, «Что случилось?», быстрая запись, разбор фразы, карточки: плитка общего .ds-textarea ролью
+   --type-text; растёт с текстом (field-sizing). Высоту задаёт экран. */
 .ds-textarea.ds-textarea--prose {
   display: block; field-sizing: content; -webkit-appearance: none; appearance: none;
-  font: 400 1.1875rem/1.5 var(--serif);
+  font: var(--type-text);
 }
 
 /* ── Телефон ─────────────────────────────────────────────────────────────── */

@@ -35,7 +35,7 @@
 .qe-acts { display: flex; flex-direction: column; align-items: stretch; gap: 4px; }
 .ds-btn.qe-cta { width: 100%; height: auto; min-height: 52px; border-radius: var(--r-pill); font-size: 1rem; }
 .qe-cta:disabled { cursor: default; }
-.tq-more.qe-more { align-self: center; color: var(--accent); text-decoration: none; }
+.tq-more.qe-more { align-self: center; }
 .tq-more.qe-more:disabled { cursor: default; opacity: .6; }
 
 /* Второй шаг (схема): группы доменов — колонками на широком экране. */

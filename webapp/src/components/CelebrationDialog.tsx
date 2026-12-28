@@ -45,10 +45,10 @@ export function CelebrationDialog({ streak, onDone, insight, ratings, tr, botSho
         </div>
         <div data-milestone={isMilestone ? 'yes' : 'no'} className="ds-num sk-celebr-num">{streak}</div>
       </div>
-      <h2 className="ds-h2 sk-dialog-title">{pluralDays(streak)} подряд</h2>
+      <h2 className="sk-dialog-title sk-celebr-title">{pluralDays(streak)} подряд</h2>
       <p className={'sk-dialog-text' + (insight ? ' sk-celebr-tight' : '')}>{getMilestoneText(streak)}</p>
       {insight && <p className="sk-dialog-text sk-celebr-insight">{glue(insight)}</p>}
-      <button className="ds-btn sk-wide sk-celebr-main" onClick={goBack}>Закрыть</button>
+      <button className="ds-btn ds-btn--lg sk-wide" onClick={goBack}>Закрыть</button>
       <button className="ds-link sk-dialog-link" onClick={share}>
         {copied && <span className="sk-celebr-check" aria-hidden="true"><SignArt sign="check" size="nav" /></span>}
         {copied ? 'Скопировано!' : 'Поделиться'}

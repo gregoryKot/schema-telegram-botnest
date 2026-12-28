@@ -37,9 +37,9 @@ export function NeedAdviceModal({ onClose, needId }: { onClose: () => void; need
       </div>
       {/* Терапевту не предлагаем ссылку на самого себя; без канала — некуда (З6). */}
       {!contact.isTherapist && contact.url && (
-        <ExternalLink href={contact.url} className="tk2-adv-link">
+        <ExternalLink href={contact.url} className="ds-link tk2-adv-link">
           <span className="pp-row-art"><SignArt sign={ENTITY_LOOK.therapist.sign} size="row" /></span>
-          → Записаться на консультацию</ExternalLink>
+          Записаться на консультацию →</ExternalLink>
       )}
       <button type="button" onClick={goBack} className="ds-btn ds-btn--secondary tk2-adv-ok">
         Понятно

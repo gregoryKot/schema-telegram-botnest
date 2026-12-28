@@ -6,16 +6,16 @@
 
 /* Продолжение карточки на той же бумаге: 112 ссылкой tel: и разговор с близким. */
 .cr-more {
-  display: flex; flex-direction: column; gap: 4px; margin-top: 16px; padding-top: 10px;
-  border-top: 1px solid var(--panel-line);
+  display: flex; flex-direction: column; gap: 4px; margin-top: 16px; padding-top: 12px;
+  border-top: 1px solid var(--line);
 }
 .cr-line { margin: 0; font-size: 0.875rem; line-height: 2.75rem; color: var(--text); }
 .cr-112 {
   display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px;
-  box-sizing: border-box; padding: 0 4px; margin-left: 2px; vertical-align: middle;
+  box-sizing: border-box; padding: 0 4px; margin-left: 4px; vertical-align: middle;
   color: var(--accent); font: 700 1.0625rem/1 var(--sans); text-decoration: underline; text-underline-offset: 3px;
 }
-.cr-text { margin: 0; max-width: 60ch; font-size: 0.875rem; line-height: 1.55; color: var(--text-sub); }
+.cr-text { margin: 0; max-width: var(--measure); font-size: 0.875rem; line-height: 1.55; color: var(--text-sub); }
 
 /* Лист контактов: «Закрыть» — второстепенной во всю ширину, сразу под карточкой. Поверх «Важного о
    самопомощи» (cr-sheet--fill) на телефоне лист не ниже родителя (~78% высоты), иначе его край торчал
@@ -39,14 +39,14 @@
 /* Лист контактов белый в любой теме (внутри — light-lock); роза — только у шапки, тоном строки «Мне очень плохо». */
 .sheet-modal-box:has(> .cr-sheet) { background: white; }
 .cr-sheet [data-crisis-card] > :first-child { padding: var(--space-16); border-radius: var(--r-24); background: var(--sos-bg); }
-.cr-sheet > .ds-btn.sh-close { background: var(--paper-tint); }
+.cr-sheet > .ds-btn.sh-close { background: var(--field-bg); }
 
 /* ── Кризисные строки «Практики» на телефоне: один лист розы, знак Heart — колонкой слева на высоту
    обеих строк (пустой слот у второй строки читался незагрузившейся иконкой), но на уровне первой строки:
    по центру колонки он висел на разделителе и не принадлежал ни одной строке (ревью g4 r2). Разделители
    начинаются после колонки знака и кончаются в поле листа (16px справа), как у раскрытия. ── */
 .cr-rows { display: grid; grid-template-columns: auto minmax(0, 1fr); overflow: hidden; }
-.cr-rows-art { grid-column: 1; grid-row: 1 / span 2; align-self: start; height: 64px; padding-left: 14px; } /* высота первой строки */
+.cr-rows-art { grid-column: 1; grid-row: 1 / span 2; align-self: start; height: 64px; padding-left: 16px; } /* высота первой строки */
 .cr-rows--one > .cr-rows-art { grid-row: 1; }
 .cr-rows > .cr-row { grid-column: 2; }
 .cr-rows > .cr-open { grid-column: 1 / -1; }
@@ -54,16 +54,16 @@
   position: relative; display: flex; align-items: center; gap: 12px; min-height: 64px; box-sizing: border-box;
   padding: 12px 16px 12px 12px; cursor: pointer; transition: background .12s;
 }
-.cr-row + .cr-row::before { content: ''; position: absolute; top: 0; left: 0; right: 16px; border-top: 1px solid var(--panel-line); }
+.cr-row + .cr-row::before { content: ''; position: absolute; top: 0; left: 0; right: 16px; border-top: 1px solid var(--line); }
 @media (hover: hover) and (pointer: fine) { .cr-row:hover { background: var(--paper-sunk); } }
 .cr-row:focus-visible { outline: 2px solid var(--accent); outline-offset: -4px; border-radius: var(--r-16); }
-.cr-row-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.cr-row-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
 .cr-row .ds-list-title { font-size: 0.9375rem; font-weight: 700; color: var(--text); }
 .cr-row .ds-sub { color: var(--text-sub); }
 .cr-row .ds-chev { color: var(--text-sub); }
 /* Раскрыто: шеврон вниз, контакты — на том же листе под строкой. */
 .cr-rows.is-open .cr-chev { transform: rotate(90deg); }
-.cr-open { margin: 0 16px; padding: 14px 0 18px; border-top: 1px solid var(--panel-line); }
+.cr-open { margin: 0 16px; padding: 16px 0 20px; border-top: 1px solid var(--line); }
 @media (prefers-reduced-motion: reduce) {
   .cr-row .ds-chev { transition: none; }
 }

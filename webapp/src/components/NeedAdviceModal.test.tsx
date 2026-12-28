@@ -38,7 +38,7 @@ describe('NeedAdviceModal', () => {
 
   it('обычный клиент видит CTA «Записаться на консультацию»', () => {
     render(<NeedAdviceModal onClose={vi.fn()} />);
-    expect(screen.getByText('→ Записаться на консультацию')).toBeTruthy();
+    expect(screen.getByText('Записаться на консультацию →')).toBeTruthy();
   });
 
   it('сам терапевт не видит CTA на самого себя', () => {
@@ -46,7 +46,7 @@ describe('NeedAdviceModal', () => {
     localStorage.setItem('therapy_contact_name', 'вам');
     localStorage.setItem('therapy_is_therapist', '1');
     render(<NeedAdviceModal onClose={vi.fn()} />);
-    expect(screen.queryByText('→ Записаться на консультацию')).toBeNull();
+    expect(screen.queryByText('Записаться на консультацию →')).toBeNull();
   });
 
   it('клик по фону закрывает оверлей', async () => {
