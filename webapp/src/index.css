@@ -802,7 +802,7 @@ input.sb-search {
 .reminder-hint .cookie-text.reminder-hint-warn { color: var(--warn-ink); }
 .reminder-hint-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; margin-top: 8px; }
 @media (min-width: 768px) and (min-height: 501px), (min-width: 768px) and (pointer: fine) {
-  .reminder-hint { width: min(400px, calc(100% - 48px)); margin: 0 24px 24px auto; padding: 18px 20px; border-radius: var(--r-28); box-shadow: var(--shadow-2); }
+  .reminder-hint { width: min(400px, calc(100% - 48px)); margin: 0 24px 24px auto; padding: 18px 20px; border-radius: var(--r-24); box-shadow: var(--shadow-2); }
 }
 /* Лендинг: низ страницы не уходит под полосу. */
 body:has(.cookie-banner-wrap) .pl2-root { padding-bottom: calc(190px + var(--safe-bottom)); }

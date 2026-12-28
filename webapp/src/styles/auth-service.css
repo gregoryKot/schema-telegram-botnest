@@ -12,7 +12,7 @@
    и снизу остаются (ревью b26: верх прилипал к y=0, тень снизу срезалась). */
 .as-root > .as-card { margin-block: auto; }
 .as-card {
-  width: 100%; max-width: 460px; min-width: 0; overflow: hidden; border-radius: var(--r-28); background: var(--paper-tint);
+  width: 100%; max-width: 460px; min-width: 0; overflow: hidden; border-radius: var(--r-24); background: var(--paper-tint);
 }
 .as-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 22px 30px 0; }
 .as-head--paper { border-radius: 0; padding: 14px 24px 14px 30px; min-height: 104px; box-sizing: border-box; }
