@@ -56,11 +56,19 @@ describe('openOverlays', () => {
 
   it('два оверлея разом: закрытие верхнего не закрывает нижний; подмножества различаются', () => {
     const { result } = renderHook(() => useOverlays());
-    act(() => { result.current.setShowPlans(true); result.current.setShowTodayNote(true); });
+    act(() => { result.current.setShowPlans(true); result.current.setShowSosCard(true); });
     expect(result.current.isOpen(PROFILE_REFRESH)).toBe(true);
     expect(result.current.isOpen(TODAY_REFRESH)).toBe(false);
-    act(() => result.current.setShowTodayNote(false));
+    act(() => result.current.setShowSosCard(false));
     expect(result.current.showPlans).toBe(true);
+  });
+
+  it('праздник виден только когда поверх раздела больше ничего нет', () => {
+    const { result } = renderHook(() => useOverlays());
+    act(() => { result.current.setShowPlans(true); result.current.setCelebrationStreak(3); });
+    expect(result.current.celebrationVisible).toBe(false);
+    act(() => result.current.setShowPlans(false));
+    expect(result.current.celebrationVisible).toBe(true);
   });
 
   it('сеттеры стабильны между рендерами', () => {

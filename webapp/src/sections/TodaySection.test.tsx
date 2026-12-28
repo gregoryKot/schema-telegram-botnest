@@ -35,6 +35,7 @@ vi.mock('../components/caseFlow/CaseFlowHost', () => ({
   ),
 }));
 vi.mock('../components/HomeScreenOfferCard', () => ({ HomeScreenOfferCard: () => null }));
+vi.mock('../components/JourneySheet', () => ({ JourneySheet: () => <div data-testid="journey-sheet" /> }));
 
 // Упражнения, которые открывают задания (TaskExerciseHost): заглушка с
 // «Назад» и «Сохранить», чтобы видеть, ЧТО открылось и закрылось ли задание.
@@ -61,6 +62,7 @@ vi.mock('../api', () => ({
     completeTask: vi.fn(),
     createTask: vi.fn(),
     trackEvent: vi.fn(),
+    getJourney: vi.fn(),
     updateSettings: vi.fn().mockResolvedValue(undefined),
   },
   reportClientError: vi.fn(),
@@ -138,6 +140,8 @@ beforeEach(() => {
   mockApi.getModeDiary.mockResolvedValue([]);
   mockApi.getGratitudeDiary.mockResolvedValue([]);
   mockApi.history.mockResolvedValue([]);
+  // По умолчанию путь не загрузился: карточки нет, экран прежний.
+  mockApi.getJourney.mockRejectedValue(new Error('no path'));
   mockApi.getTasks.mockResolvedValue([]);
   mockApi.getTaskHistory.mockResolvedValue([]);
   mockApi.completeTask.mockResolvedValue(undefined);
@@ -155,8 +159,8 @@ describe('TodaySection — пустой аккаунт: ничего выдум�
     expect(screen.getByRole('button', { name: /Трекер/ })).toBeTruthy();
     expect(screen.getByRole('button', { name: /Что случилось/ })).toBeTruthy();
     expect(screen.getByRole('button', { name: /Дневник/ })).toBeTruthy();
-    expect(screen.getByText('Ещё не заполнен · ≈1 мин')).toBeTruthy();
-    expect(screen.queryByText(/Одна минута/)).toBeNull(); // минута одна — в подписи
+    await waitFor(() => expect(screen.getByText(/Отметка на сегодня, одна минута/)).toBeTruthy());
+    expect(screen.queryByText('следующий шаг')).toBeNull();
     expect(screen.getByText('≈4 мин')).toBeTruthy();
     await waitFor(() => expect(document.querySelector('.pp-meta--skeleton')).toBeNull()); // дневники пришли: пустая подпись
     expect(screen.getAllByRole('button')).toHaveLength(5); // три плитки, «Зачем это?» и знак «Карты себя»
@@ -167,6 +171,16 @@ describe('TodaySection — пустой аккаунт: ничего выдум�
     expect(screen.queryByText(/самопомощь, не замена терапии/)).toBeNull();
     expect(document.querySelector('.ct-home--task, .tk-card, .ds-h2.ct-h1')).toBeNull();
     expect(document.body.textContent).not.toMatch(/NaN|undefined/);
+  });
+
+  it('самостоятельный клиент на шаге 2: полоска пути над трекером, метка на «Что случилось», тап открывает «Мой путь»', async () => {
+    mockApi.getJourney.mockResolvedValue({ counts: { trackerDays: 3, cases: 0 }, items: [] });
+    renderSection();
+    const card = await screen.findByRole('button', { name: /Мой путь · шаг 2 из 5/ });
+    expect(screen.getByRole('button', { name: /Что случилось/ }).textContent).toContain('следующий шаг');
+    fireEvent.click(card);
+    expect(await screen.findByTestId('journey-sheet')).toBeTruthy();
+    expect(mockApi.trackEvent).toHaveBeenCalledWith('home_tile', expect.objectContaining({ tile: 'path' }));
   });
 
   it('приветствие: с именем из профиля — «Привет, Анна», без имени — «Привет»', async () => {

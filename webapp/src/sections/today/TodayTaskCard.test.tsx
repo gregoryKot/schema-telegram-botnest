@@ -140,7 +140,7 @@ describe('«Сегодня» с заданием терапевта', () => {
     renderToday();
     await act(async () => {});
     expect(screen.queryByRole('region', { name: 'Задание от терапевта' })).toBeNull();
-    expect(screen.getByText('Отметить состояние →')).toBeTruthy();
+    expect(screen.getByText('Отметить · 1 минута')).toBeTruthy();
   });
 
   it('повторный показ: пока грузится — силуэт на месте карточки, без выдуманного', async () => {

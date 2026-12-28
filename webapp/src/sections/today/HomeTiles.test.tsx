@@ -23,25 +23,44 @@ const base = {
 };
 
 describe('trackerCta', () => {
-  it('пусто → «Отметить состояние», частично → «Продолжить», всё → «Посмотреть сегодня»', () => {
-    expect(trackerCta({ filled: 0, total: 5, index: null })).toBe('Отметить состояние');
+  it('пусто → «Отметить · 1 минута», частично → «Продолжить», всё → «Посмотреть сегодня»', () => {
+    expect(trackerCta({ filled: 0, total: 5, index: null })).toBe('Отметить · 1 минута');
     expect(trackerCta({ filled: 2, total: 5, index: null })).toBe('Продолжить');
     expect(trackerCta({ filled: 5, total: 5, index: 6 })).toBe('Посмотреть сегодня');
   });
   it('потребностей нет (ещё не загрузились) — не «Посмотреть», а «Отметить»', () => {
-    expect(trackerCta({ filled: 0, total: 0, index: null })).toBe('Отметить состояние');
+    expect(trackerCta({ filled: 0, total: 0, index: null })).toBe('Отметить · 1 минута');
   });
 });
 
 describe('HomeTiles', () => {
-  it('блок трекера — кнопка с именем «Трекер … Отметить состояние», внутри одна залитая «кнопка»-подпись; заполненный трекер — вторичная', () => {
+  it('блок трекера — кнопка с именем «Трекер … Отметить · 1 минута», внутри одна залитая «кнопка»-подпись; заполненный трекер — вторичная', () => {
     const { rerender } = render(<HomeTiles {...base} />);
-    const main = screen.getByRole('button', { name: /Трекер.*Отметить состояние/ });
-    expect(main.querySelector('.pp-cta')?.textContent).toBe('Отметить состояние →');
+    const main = screen.getByRole('button', { name: /Трекер.*Отметить · 1 минута/ });
+    expect(main.querySelector('.pp-cta')?.textContent).toBe('Отметить · 1 минута');
     expect(main.querySelector('.pp-cta')?.className).not.toContain('ds-btn--secondary');
     rerender(<HomeTiles {...base} tracker={{ filled: 5, total: 5, index: 6 }} />);
     expect(main.querySelector('.pp-cta')?.className).toContain('ds-btn--secondary');
     expect(document.querySelectorAll('.ds-btn').length).toBe(1);
+  });
+
+  it('без отметки сегодня: самая первая и очередная звучат по-разному; пока неизвестно — текст скрыт', () => {
+    const { rerender, container } = render(<HomeTiles {...base} firstEver />);
+    const text = () => container.querySelector('.pp-hero-text') as HTMLElement;
+    expect(text().textContent?.replace(/\u2060/g, '').replace(/\u00a0/g, ' ')).toContain('За 3–5 дней станет видно');
+    rerender(<HomeTiles {...base} firstEver={false} />);
+    expect(text().textContent?.replace(/\u2060/g, '').replace(/\u00a0/g, ' ')).toContain('Отметка на сегодня, одна минута');
+    rerender(<HomeTiles {...base} firstEver={null} />);
+    expect(text().className).toContain('is-pending');
+  });
+
+  it('шаг 2 пути: метка и текст на плитке «Что случилось»', () => {
+    const { rerender } = render(<HomeTiles {...base} nextCase />);
+    const tile = screen.getByRole('button', { name: /Что случилось/ });
+    expect(tile.textContent).toContain('следующий шаг');
+    expect(tile.textContent).toContain('Разобрать трудный момент.');
+    rerender(<HomeTiles {...base} />);
+    expect(screen.queryByText('следующий шаг')).toBeNull();
   });
 
   it('вопрос трекера звучит в форме обращения: «ты» и «вы»', () => {

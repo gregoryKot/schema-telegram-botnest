@@ -3,41 +3,27 @@ import type { Need } from '../../types';
 import { useNeedData } from '../../needData';
 import { wordForValue } from '../../../../shared/src/needs/ratingWords';
 import { needDataColor } from '../needDataColor';
-import { NEED_NAMES } from '../../../../shared/src/needs/needNames';
 import { ratingShare } from '../../../../shared/src/needs/ratingShare';
 
-// Полное название с мягкими переносами: на 360–390px подпись переходит на вторую строку, а не режется многоточием.
-const SHY = '\u00ad';
-const HYPHENATED: Record<string, string> = {
-  attachment: `При${SHY}вя${SHY}зан${SHY}ность`,
-  autonomy: `Авто${SHY}но${SHY}мия`,
-  expression: `Выра${SHY}же${SHY}ние чувств`,
-  play: `Спон${SHY}тан${SHY}ность`,
-  limits: `Само${SHY}кон${SHY}троль`,
-};
-const capOf = (id: string, fallback: string) => HYPHENATED[id] ?? NEED_NAMES[id] ?? fallback;
-
 /**
- * Пять столбиков дня (экран «Готово»): у каждого — паз во всю высоту тоном глубже бумаги
- * (видно, куда расти, и пустой день не оставляет дыры), в нём столбик по оценке цветом данных
- * своей потребности (needDataColor, решение 7 — тот же цвет, что точки шкалы и «История»),
- * подпись — полное название потребности. Без оценки — только паз и короткая метка внизу. Высоту паза задаёт CSS
- * (--bar-max: на компьютере 140), долю — `--v`.
+ * Пять горизонтальных полос дня (экран «Готово»): цветом своей потребности — только те, о которых
+ * говорит заголовок (`focus`), остальные тихие. Без оценки — пустой паз. Длину задаёт `--v`.
  */
-export function DayBars({ needs, ratings }: { needs: Need[]; ratings: Record<string, number> }) {
+export function DayBars({ needs, ratings, focus }: { needs: Need[]; ratings: Record<string, number>; focus: string[] }) {
   const NEED_DATA = useNeedData();
   return (
     <ul className="tq-bars" aria-label="Оценки по потребностям">
       {needs.map((n) => {
         const v = ratings[n.id] ?? 0;
-        const color = needDataColor(n.id);
-        const style = { '--v': ratingShare(v), ...(v > 0 && color && { '--bar': color }) } as CSSProperties;
+        const color = focus.includes(n.id) ? needDataColor(n.id) : undefined;
+        const style = { '--v': ratingShare(v), ...(color && { '--bar': color }) } as CSSProperties;
+        const name = NEED_DATA[n.id]?.name ?? n.chartLabel;
         return (
-          <li key={n.id} aria-label={`${NEED_DATA[n.id]?.name ?? n.chartLabel}: ${wordForValue(v)?.label ?? 'нет оценки'}`}>
+          <li key={n.id} aria-label={`${name}: ${wordForValue(v)?.label ?? 'нет оценки'}`}>
+            <span className="tq-bar-cap" aria-hidden="true">{name}</span>
             <span className="tq-bar-slot" aria-hidden="true">
               <span className={'tq-bar-col' + (v > 0 ? ' is-rated' : '')} style={style} />
             </span>
-            <span className="tq-bar-cap" aria-hidden="true">{capOf(n.id, n.chartLabel)}</span>
           </li>
         );
       })}

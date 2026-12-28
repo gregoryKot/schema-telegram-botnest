@@ -46,6 +46,7 @@ export const HOME_TILES = [
   'selfmap', // знак «Карты себя» в шапке
   'task', // «Начать» / «Готово» на карточке задания терапевта
   'tasks_all', // «Ещё N заданий» на той же карточке
+  'path', // карточка «Мой путь · шаг N из 5»
 ] as const;
 
 export const NEXT_STEP_FROM = ['tracker', 'diary'] as const;

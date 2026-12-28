@@ -9,7 +9,7 @@
 .sk-celebr-canvas { position: absolute; inset: 0; pointer-events: none; }
 .sk-celebr-tight { margin-bottom: 12px; }
 .sk-celebr-check { display: inline-flex; margin-right: 2px; }
-.ds-btn.sk-celebr-share { height: auto; min-height: 52px; border-radius: var(--r-pill); font-size: 0.9375rem; }
+.ds-btn.sk-celebr-main { height: auto; min-height: 52px; border-radius: var(--r-pill); font-size: 0.9375rem; }
 @media (max-width: 767px), (pointer: coarse) and (max-height: 500px) {
   .sk-celebr-num { font-size: 3.5rem; }
 }

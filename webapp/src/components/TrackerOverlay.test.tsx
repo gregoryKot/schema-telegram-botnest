@@ -18,7 +18,7 @@ import { todayStr } from '../../../shared/src/utils/format';
 // useHistorySheet (внутри TrackerOverlay) требует react-router-контекст.
 vi.mock('../api', () => ({
   // getSettings — лист потребности узнаёт, дойдёт ли напоминание (U5); getNote — заметка дня в истории.
-  api: { history: vi.fn().mockResolvedValue([]), ratings: vi.fn(), saveRating: vi.fn(), trackEvent: vi.fn(), getSettings: vi.fn().mockResolvedValue({}), getNote: vi.fn().mockResolvedValue({ text: null, tags: [] }) },
+  api: { history: vi.fn().mockResolvedValue([]), ratings: vi.fn(), saveRating: vi.fn(), trackEvent: vi.fn(), getSettings: vi.fn().mockResolvedValue({}), getNote: vi.fn().mockResolvedValue({ text: null, tags: [] }), getJourney: vi.fn().mockRejectedValue(new Error('no path')), getModeDiary: vi.fn().mockResolvedValue([]) },
   reportClientError: vi.fn(),
 }));
 import { api, reportClientError } from '../api';
@@ -61,6 +61,8 @@ function renderOverlay(props: Over = {}) {
 const answer = (label: RegExp | string) => fireEvent.click(screen.getByRole('button', { name: label }));
 const advance = (ms: number) => act(async () => { await vi.advanceTimersByTimeAsync(ms); });
 const heading = (name: string) => screen.getByRole('heading', { level: 1, name });
+// Заголовок «Готово»: при низкой оценке ждёт историю прошлых дней.
+const doneTitle = () => plainText(screen.getByRole('heading', { level: 1 }));
 
 beforeEach(() => {
   vi.clearAllMocks();
@@ -148,16 +150,15 @@ describe('TrackerOverlay — ответ и автопереход', () => {
     expect(heading('Автономия')).toBeTruthy();
   });
 
-  it('последний ответ ведёт на «Готово» с индексом и наблюдением про самое низкое', async () => {
+  it('последний ответ ведёт на «Готово»: заголовок про самую низкую, «Готово» и «Поправить»', async () => {
     renderOverlay();
     answer(/В основном да/);
     await advance(AUTO_ADVANCE_MS);
     answer(/Мало/);
     await advance(AUTO_ADVANCE_MS);
-    expect(screen.getByText('Трекер · сегодня')).toBeTruthy();
-    expect(screen.getByText('6,0')).toBeTruthy();
-    expect(screen.getByText('Ниже всего — автономия. Не вывод, а точка: посмотрим, повторится ли.')).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'Поправить ответы' })).toBeTruthy();
+    expect(doneTitle()).toBe('Меньше всего сегодня автономии');
+    expect(screen.getByRole('button', { name: 'Готово' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Поправить' })).toBeTruthy();
   });
 
   // QA B-З9: на 5xx оценка ложится в очередь (ratingApi отвечает queued) — «Готово» говорит об этом.
@@ -169,7 +170,7 @@ describe('TrackerOverlay — ответ и автопереход', () => {
     await advance(AUTO_ADVANCE_MS);
     answer(/Мало/);
     await advance(AUTO_ADVANCE_MS);
-    expect(screen.getByText('Трекер · сегодня')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Мне нужен человек' })).toBeTruthy();
     expect(screen.queryByText(/не дошли до сервера/)).toBeNull(); // вторая ещё в debounce
     await advance(500);
     // строка через glue (CompletionScreen): слова те же, пробелы после коротких слов неразрывные
@@ -216,17 +217,13 @@ describe('TrackerOverlay — «Пропустить»', () => {
     expect(mockApi.saveRating).not.toHaveBeenCalled();
   });
 
-  it('на последней ведёт на «Готово» с «Заполнено N из 5» и «Дооценить»', () => {
+  it('на последней ведёт на «Готово» с «Отмечено N из M» и «Дооценить»', () => {
     renderOverlay({ initial: { attachment: 6 } });
     fireEvent.click(screen.getByRole('button', { name: 'Пропустить' }));
-    expect(screen.getByText(/Остальное можно дооценить позже/)).toBeTruthy();
-    expect(screen.queryByText(/Ниже всего/)).toBeNull();
+    expect(doneTitle()).toBe('Отмечено 1 из 2');
+    expect(plainText(screen.getByText(/можно дооценить позже/))).toBe('Остальное можно дооценить позже');
     expect(screen.getByRole('button', { name: 'Дооценить' })).toBeTruthy();
-    expect(screen.queryByRole('button', { name: 'Поправить ответы' })).toBeNull();
-    expect(screen.getByText('1 из 2')).toBeTruthy();
-    expect(screen.getByText('заполнено')).toBeTruthy();
-    expect(screen.queryByText('индекс дня из 10')).toBeNull();
-    expect(screen.queryByText('—')).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Поправить' })).toBeNull();
   });
 
   it('«Дооценить» открывает первую пустую потребность', () => {
@@ -238,11 +235,11 @@ describe('TrackerOverlay — «Пропустить»', () => {
 });
 
 describe('TrackerOverlay — экран «Готово»', () => {
-  it('всё оценено при открытии — сразу «Готово»; «Поправить ответы» ведёт к первому вопросу', () => {
+  it('всё оценено при открытии — сразу «Готово»; «Поправить» ведёт к первому вопросу', async () => {
     renderOverlay({ initial: { attachment: 4, autonomy: 8 } });
-    expect(screen.getByText('Трекер · сегодня')).toBeTruthy();
-    expect(screen.getByText('Ниже всего — привязанность. Не вывод, а точка: посмотрим, повторится ли.')).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', { name: 'Поправить ответы' }));
+    await advance(0);
+    expect(doneTitle()).toBe('Меньше всего сегодня привязанности');
+    fireEvent.click(screen.getByRole('button', { name: 'Поправить' }));
     expect(heading('Привязанность')).toBeTruthy();
   });
 
@@ -257,31 +254,33 @@ describe('TrackerOverlay — экран «Готово»', () => {
     expect(screen.getByLabelText('Автономия: В основном да')).toBeTruthy();
   });
 
-  it('«На главную» закрывает трекер', () => {
+  it('«Готово» закрывает трекер', async () => {
     const onClose = vi.fn();
     renderOverlay({ initial: { attachment: 4, autonomy: 8 }, onClose });
-    fireEvent.click(screen.getByRole('button', { name: 'На главную' }));
+    await advance(0);
+    fireEvent.click(screen.getByRole('button', { name: 'Готово' }));
     expect(onClose).toHaveBeenCalledTimes(1);
-  });
-
-  it('«История →» открывает историю и закрывает трекер; без onOpenHistory ссылки нет', () => {
-    const onOpenHistory = vi.fn();
-    const onClose = vi.fn();
-    renderOverlay({ initial: { attachment: 4, autonomy: 8 }, onOpenHistory, onClose });
-    fireEvent.click(screen.getByRole('button', { name: 'История →' }));
-    expect(onOpenHistory).toHaveBeenCalledTimes(1);
-    expect(onClose).toHaveBeenCalledTimes(1);
-    cleanup();
-    renderOverlay({ initial: { attachment: 4, autonomy: 8 } });
-    expect(screen.queryByRole('button', { name: 'История →' })).toBeNull();
   });
 
   it('«Заметка» зовёт onOpenNote; рядом кнопка «Поделиться днём»', () => {
     const onOpenNote = vi.fn();
-    renderOverlay({ initial: { attachment: 4, autonomy: 8 }, onOpenNote });
+    renderOverlay({ initial: { attachment: 6, autonomy: 8 }, onOpenNote });
     fireEvent.click(screen.getByRole('button', { name: 'Заметка' }));
     expect(onOpenNote).toHaveBeenCalledTimes(1);
     expect(screen.getByText('Поделиться днём')).toBeTruthy();
+  });
+
+  it('«История» открывает историю и закрывает трекер; без onOpenHistory ссылки нет', () => {
+    const onOpenHistory = vi.fn();
+    const onClose = vi.fn();
+    renderOverlay({ initial: { attachment: 6, autonomy: 8 }, onOpenHistory, onClose });
+    fireEvent.click(screen.getByRole('button', { name: 'История' }));
+    expect(onOpenHistory).toHaveBeenCalledTimes(1);
+    expect(onClose).toHaveBeenCalledTimes(1);
+    cleanup();
+    renderOverlay({ initial: { attachment: 6, autonomy: 8 } });
+    expect(screen.queryByRole('button', { name: 'История' })).toBeNull();
+    expect(screen.getByRole('button', { name: 'Поделиться днём' })).toBeTruthy();
   });
 });
 
@@ -335,12 +334,11 @@ describe('TrackerOverlay — сохранение оценки', () => {
     expect(onSaved).toHaveBeenCalledWith('attachment', { count: 3 });
   });
 
-  it('оценка последнего вопроса не теряется, если «На главную» нажали раньше debounce', async () => {
+  it('оценка последнего вопроса не теряется, если «Готово» нажали раньше debounce', async () => {
     renderOverlay({ initial: { attachment: 6 } });
     answer(/Полностью/);
     await advance(AUTO_ADVANCE_MS);
-    expect(screen.getByText('Трекер · сегодня')).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', { name: 'На главную' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Готово' }));
     cleanup();
     await advance(10);
     expect(mockApi.saveRating).toHaveBeenCalledWith('autonomy', 10, todayStr());
@@ -394,7 +392,7 @@ describe('TrackerOverlay — сохранение оценки', () => {
     await advance(AUTO_ADVANCE_MS);
     answer(/Мало/);
     await advance(AUTO_ADVANCE_MS);
-    expect(screen.getByText('Трекер · сегодня')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Мне нужен человек' })).toBeTruthy();
     await advance(500);
     expect(heading('Автономия')).toBeTruthy();
     const pressed = screen.getAllByRole('button').filter((b) => b.getAttribute('aria-pressed') === 'true');
@@ -488,8 +486,7 @@ describe('TrackerOverlay — бэкафилл прошлой даты', () => {
     answer(/Полностью/);
     await advance(AUTO_ADVANCE_MS);
     expect(mockApi.saveRating).toHaveBeenCalledWith('attachment', 6, '2026-07-10');
-    expect(screen.getByText('Трекер · 10 июля')).toBeTruthy();
-    expect(screen.getByText('8,0')).toBeTruthy();
+    expect(doneTitle()).toBe('10 июля ничего сильно не проседало');
     fireEvent.click(screen.getByRole('button', { name: 'Готово' }));
     expect(onDone).toHaveBeenCalledTimes(1);
   });
@@ -510,9 +507,9 @@ describe('TrackerOverlay — бэкафилл прошлой даты', () => {
   });
 });
 
-// Порядок переходов «История →» → «Динамика»: роутер — как в приложении (createBrowserRouter), в jsdom, как в
+// Порядок переходов «История» → «Динамика»: роутер — как в приложении (createBrowserRouter), в jsdom, как в
 // браузере, history.go приходит позже отдельной задачей; хост — как AppShell: трекер закрывается, история открывается.
-describe('TrackerOverlay — «Готово» → «История →» → «Динамика»', () => {
+describe('TrackerOverlay — «Готово» → «История» → «Динамика»', () => {
   const RATED = { attachment: 4, autonomy: 8 };
   function Shell() {
     const [tracker, setTracker] = useState(true);
@@ -544,8 +541,8 @@ describe('TrackerOverlay — «Готово» → «История →» → «�
     try {
       render(<RouterProvider router={router} />);
       await waitFor(() => expect(depth()).toBe(1)); // запись трекера
-      fireEvent.click(screen.getByRole('button', { name: 'История →' }));
-      fireEvent.click(await needRow()); // без паузы после «История →»
+      fireEvent.click(screen.getByRole('button', { name: 'История' }));
+      fireEvent.click(await needRow()); // без паузы после «История»
       await act(() => new Promise((r) => setTimeout(r, 50))); // пришли все отложенные переходы
       expect(dynamics()).toBeTruthy();
       expect(depth()).toBe(2); // запись истории и запись листа потребности
