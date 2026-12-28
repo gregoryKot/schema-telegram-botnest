@@ -79,8 +79,8 @@ describe('экраны клиента: действия и кнопки — ds-*
     expect(phoneBlock(css)).not.toContain('.cd-write');
   });
 
-  it('плитки «Сегодня» — радиус по шкале (28)', () => {
-    expect(declsOf(read('client-today.css'), '.ct-tile.pp-paper')).toContain('border-radius: var(--r-28)');
+  it('плитки «Сегодня» — радиус по шкале (24)', () => {
+    expect(declsOf(read('client-today.css'), '.ct-tile.pp-paper')).toContain('border-radius: var(--r-24)');
   });
 });
 

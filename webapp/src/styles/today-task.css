@@ -4,7 +4,7 @@
 .tk-card { display: flex; flex-direction: column; align-items: stretch; }
 /* Фиолетовое поле — главное на экране. Задание показано целиком, без обрезки. */
 .ct-page .tk-card.pp-paper {
-  position: relative; padding: 22px 22px 22px; border-radius: var(--r-28);
+  position: relative; padding: 22px 22px 22px; border-radius: var(--r-24);
   background: var(--accent); color: var(--on-accent); --strokes-edge: var(--accent);
 }
 .ct-page .tk-card.pp-paper:has(.tk-all) { padding-bottom: 8px; }
@@ -38,7 +38,7 @@
 /* Трекер — светлая строка со стрелкой: поле на экране одно. */
 .ct-home--task .ct-main.pp-block {
   justify-content: center; gap: 0; min-height: 76px; padding: 8px 18px 8px 20px; border: 0;
-  border-radius: var(--r-28); background: var(--paper-tint); --strokes-edge: var(--paper-tint);
+  border-radius: var(--r-24); background: var(--paper-tint); --strokes-edge: var(--paper-tint);
 }
 .ct-home--task .ct-main .pp-hero { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 14px; }
 .ct-home--task .ct-main .pp-hero-body { gap: 3px; }
