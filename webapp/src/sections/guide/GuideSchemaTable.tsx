@@ -21,7 +21,7 @@ interface Props {
 
 function StyleLabel({ style, className }: { style: CopingStyle; className: string }) {
   return (
-    <span className={className}>
+    <span className={`${className} gst-tag pp-paper`} style={styleVars(style)}>
       <span className="gst-sign"><SignArt sign={style.sign} size="nav" /></span>{style.label}
     </span>
   );
@@ -72,7 +72,7 @@ export function GuideSchemaTable({ groups, guides, onOpen, onMark }: Props) {
                 <tr>
                   <th scope="col">Схема</th>
                   {styles.map((s) => (
-                    <th key={s.id} scope="col" style={styleVars(s)}><StyleLabel style={s} className="gst-col" /></th>
+                    <th key={s.id} scope="col"><StyleLabel style={s} className="gst-col" /></th>
                   ))}
                 </tr>
               </thead>

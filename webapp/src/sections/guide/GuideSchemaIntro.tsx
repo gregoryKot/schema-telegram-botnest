@@ -18,9 +18,9 @@ export function GuideSchemaIntro() {
       <p className="gst-lede">Одна схема — три способа с ней жить. Один и тот же человек переходит между ними в разных ситуациях.</p>
       <ul className="gst-styles" aria-label="Три стиля копинга">
         {COPING_STYLES.map((s) => (
-          <li key={s.id} className="gst-style" style={styleVars(s)}>
+          <li key={s.id} className="gst-style">
             <span className="gst-style-sign" aria-hidden="true"><SignArt sign={s.sign} size="nav" /></span>
-            <span className="gst-style-name">{s.label}</span>
+            <span className="gst-style-name gst-tag pp-paper" style={styleVars(s)}>{s.label}</span>
             <span className="gst-style-gist">Человек {s.gist}</span>
           </li>
         ))}

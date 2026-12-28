@@ -54,11 +54,11 @@
 .gst-lede { margin: 0; max-width: 65ch; font-size: 0.9375rem; line-height: 1.45; color: var(--text-sub); }
 .gst-styles { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
 .gst-style {
-  display: grid; grid-template-columns: 44px minmax(0, 1fr); grid-template-areas: 'sign name' 'sign gist'; gap: 2px 12px;
+  display: grid; grid-template-columns: 44px minmax(0, 1fr); grid-template-areas: 'sign name' 'sign gist'; align-content: start; gap: 2px 12px;
   padding: 4px 0;
 }
 .gst-style-sign { grid-area: sign; padding-top: 2px; }
-.gst-style-name { grid-area: name; font-size: 0.75rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--gst-ink); }
+.gst-style-name { grid-area: name; font-size: 0.75rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; }
 .gst-style-gist { grid-area: gist; font-size: 0.875rem; line-height: 1.4; color: var(--text); }
 .gst-about { max-width: 65ch; border-bottom: 1px solid var(--paper-sunk); }
 .gst-about-btn {
@@ -88,10 +88,12 @@
 .gst-desc { font-size: 0.8125rem; line-height: 1.4; color: var(--text-muted); }
 /* Липкая шапка: стиль копинга и глубина (LineTabs). Фон — сплошной цвет страницы: строки уходят под неё. */
 .gst-bar { position: sticky; top: 0; z-index: 2; padding-top: 4px; background: var(--bg); }
-/* Знак стиля — сквозной: в переключателе, в шапке колонки, у подписи клетки; цвет стиля — --gst-c/--gst-ink
-   (COPING_STYLES, токены --coping-*). */
+/* Знак стиля — сквозной: в переключателе, в шапке колонки, у подписи клетки. Цвет стиля — лист его группы
+   режимов (styleVars): подпись — ярлык того же листа, что карточка группы, --gst-c — полоска и подсветка клетки. */
 .gst-seg-sign, .gst-sign { display: inline-flex; vertical-align: middle; margin-right: 6px; }
-.gst-label, .gst-col { display: flex; align-items: center; color: var(--gst-ink); }
+.gst-label, .gst-col { display: flex; align-items: center; }
+.gst-tag { width: fit-content; justify-self: start; align-self: start; padding: 4px 10px; color: var(--text); }
+.gst-table td { --gst-c: oklch(0.7 0.12 var(--h)); }
 .gst-cell {
   display: flex; flex-direction: column; gap: 4px; width: 100%; min-height: 44px; margin-top: 4px; padding: 8px 10px;
   border: none; border-left: 3px solid var(--gst-c); border-radius: 0 8px 8px 0; background: none;

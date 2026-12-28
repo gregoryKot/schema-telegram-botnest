@@ -36,13 +36,13 @@ describe('SCHEMA_COPING_HEADLINES', () => {
 });
 
 describe('COPING_STYLES', () => {
-  it('три стиля в порядке листа схемы, у каждого свой знак и свой цвет', () => {
+  it('три стиля в порядке листа схемы, у каждого свой знак и свой оттенок', () => {
     expect(COPING_STYLES.map((s) => s.id)).toEqual([
       'surrender',
       'avoidance',
       'overcompensation',
     ]);
     expect(new Set(COPING_STYLES.map((s) => s.sign)).size).toBe(3);
-    expect(new Set(COPING_STYLES.map((s) => s.color)).size).toBe(3);
+    expect(new Set(COPING_STYLES.map((s) => s.hue)).size).toBe(3);
   });
 });

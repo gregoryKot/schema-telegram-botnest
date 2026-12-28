@@ -1,4 +1,4 @@
-import type { CSSProperties } from 'react';
+import type { CSSProperties } from 'react'; import { sheetVars } from '../../../../../shared/src/theme/paperSheet';
 import { getModeById } from '../../../../../shared/src/schemaTherapy/schemaTherapyData';
 import { getProposedModeById } from '../../../../../shared/src/schemaTherapy/content/modeProposed';
 import { COPING_STYLES, type CopingStyleId } from '../../../../../shared/src/schemaTherapy/guide/copingStyles';
@@ -43,7 +43,7 @@ export function SchemaGuideSheet({ schemaName, label = 'Схема', view, copin
       {coping.map((s) => {
         const on = !!marks?.clientName && !!marks.marked?.(s.id);
         return (
-          <div key={s.id} className={on ? 'gd-coping-on' : undefined} style={{ '--gst-c': s.color } as CSSProperties}>
+          <div key={s.id} className={on ? 'gd-coping-on' : undefined} style={on ? sheetVars(s.hue) as CSSProperties : undefined}>
             <dt className="gd-text gd-text--strong">
               {s.label}
               {on && <span className="gd-coping-who"> · отмечено у {marks?.clientName}</span>}
