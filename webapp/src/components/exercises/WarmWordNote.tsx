@@ -2,6 +2,7 @@
 // (warmNoteLook), фраза Literata, внизу тихая строка: знак группы режима, кому отвечали, дата и откуда.
 // Раньше — белая карточка-лог с цветной точкой режима в шапке и текстом 15px.
 import { SignArt } from '../art/SignArt';
+import { SelfAnswerRemove } from '../path/SelfAnswerRemove';
 import { hueStyle } from '../../lib/tone';
 import { getModeById } from '../../schemaTherapyData';
 import { warmNoteLook } from './warmWordsLook';
@@ -15,7 +16,7 @@ function fmtDate(d: Date): string {
   return formatMoment(d, { day: 'numeric', month: 'long', year: 'numeric' });
 }
 
-export function WarmWordNote({ item, index }: { item: WarmWordsItem; index: number }) {
+export function WarmWordNote({ item, index, onRemoved }: { item: WarmWordsItem; index: number; onRemoved?: () => void }) {
   const look = warmNoteLook(item, index);
   return (
     <article className="pp-paper ex2-warm-note" style={hueStyle(look.hue)}>
@@ -27,6 +28,7 @@ export function WarmWordNote({ item, index }: { item: WarmWordsItem; index: numb
           <span className="ex2-warm-when">{fmtDate(item.at)} · {WARM_SOURCE_LABEL[item.source]}</span>
         </div>
       </div>
+      {item.source === 'answer' && onRemoved && <SelfAnswerRemove id={Number(item.key.slice('answer-'.length))} onRemoved={onRemoved} />}
     </article>
   );
 }

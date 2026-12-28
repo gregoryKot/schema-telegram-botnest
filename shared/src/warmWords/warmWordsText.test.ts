@@ -31,6 +31,7 @@ describe('WARM_SOURCE_LABEL', () => {
       diary: 'дневник',
       card: 'карточка режима',
       phrase: 'разбор фразы',
+      answer: 'ответ себе',
     });
   });
 });

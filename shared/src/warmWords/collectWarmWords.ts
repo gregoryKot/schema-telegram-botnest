@@ -28,20 +28,29 @@ export interface WarmWordsPhraseCheckSource {
   createdAt: string;
 }
 
+/** «Ответить себе» на пути клиента (UserSelfAnswer). */
+export interface WarmWordsAnswerSource {
+  id: number;
+  modeId: string;
+  text: string;
+  createdAt: string;
+}
+
 export interface WarmWordsItem {
   key: string;
-  source: 'diary' | 'card' | 'phrase';
+  source: 'diary' | 'card' | 'phrase' | 'answer';
   /** Пусто у слов из разбора фразы — режима там нет. */
   modeId: string;
   text: string;
   at: Date;
 }
 
-/** Собирает и сортирует «тёплые слова» из всех трёх источников. */
+/** Собирает и сортирует «тёплые слова» из всех четырёх источников. */
 export function collectWarmWords(
   modeNotes: WarmWordsModeNoteSource[],
   modeEntries: WarmWordsModeEntrySource[],
   phraseChecks: WarmWordsPhraseCheckSource[] = [],
+  answers: WarmWordsAnswerSource[] = [],
 ): WarmWordsItem[] {
   const fromCards: WarmWordsItem[] = modeNotes
     .filter((n) => (n.healthyView ?? '').trim().length > 0)
@@ -73,7 +82,15 @@ export function collectWarmWords(
       at: new Date(p.createdAt),
     }));
 
-  return [...fromCards, ...fromDiary, ...fromPhrases].sort(
+  const fromAnswers: WarmWordsItem[] = answers.map((a) => ({
+    key: `answer-${a.id}`,
+    source: 'answer' as const,
+    modeId: a.modeId,
+    text: a.text,
+    at: new Date(a.createdAt),
+  }));
+
+  return [...fromCards, ...fromDiary, ...fromPhrases, ...fromAnswers].sort(
     (a, b) => b.at.getTime() - a.at.getTime(),
   );
 }

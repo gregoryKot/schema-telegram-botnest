@@ -6,6 +6,7 @@
 import { useEffect, useState } from 'react';
 import { collectWarmWords, type WarmWordsItem } from './collectWarmWords';
 import type {
+  WarmWordsAnswerSource,
   WarmWordsModeEntrySource,
   WarmWordsModeNoteSource,
   WarmWordsPhraseCheckSource,
@@ -17,6 +18,7 @@ export interface WarmWordsDeps {
   getModeDiary(): Promise<WarmWordsModeEntrySource[]>;
   /** Разборы фразы: в коллекцию идут только помеченные inWarmWords. */
   getPhraseChecks(): Promise<WarmWordsPhraseCheckSource[]>;
+  getSelfAnswers(): Promise<WarmWordsAnswerSource[]>;
   trackEvent(name: string, meta?: Record<string, unknown>): void;
 }
 
@@ -40,10 +42,11 @@ export function useWarmWords(deps: WarmWordsDeps): WarmWordsState {
       deps.getModeNotes(),
       deps.getModeDiary(),
       deps.getPhraseChecks(),
+      deps.getSelfAnswers(),
     ])
-      .then(([notes, entries, phrases]) => {
+      .then(([notes, entries, phrases, answers]) => {
         if (ignore) return;
-        const collected = collectWarmWords(notes, entries, phrases);
+        const collected = collectWarmWords(notes, entries, phrases, answers);
         setItems(collected);
         deps.trackEvent(WARM_WORDS_OPEN_EVENT, {
           count: Math.min(collected.length, 1000),

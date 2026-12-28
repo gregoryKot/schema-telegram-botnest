@@ -37,28 +37,20 @@ describe('pathStep — шаг из реальных данных', () => {
   });
 });
 
-describe('pathFacts — факты из «Моего пути» и дневника режимов', () => {
+describe('pathFacts — факты из «Моего пути»', () => {
   const journey = {
-    counts: { trackerDays: 2, cases: 1 } as never,
+    counts: { trackerDays: 2, cases: 1, selfAnswers: 4 } as never,
     items: [
       { type: 'case', at: '2026-12-20T10:00:00.000Z' },
       { type: 'tracker_day', at: '2026-12-01' },
     ],
   };
 
-  it('первый день — самый ранний, ответы себе — только непустые', () => {
-    const f = pathFacts({
-      journey,
-      today: '2026-12-28',
-      modeEntries: [
-        { healthyResponse: 'я рядом' },
-        { healthyResponse: '  ' },
-        {},
-      ],
-    });
+  it('первый день — самый ранний, ответы себе — серверный счётчик', () => {
+    const f = pathFacts({ journey, today: '2026-12-28' });
     expect(f).toMatchObject({
       firstDay: '2026-12-01',
-      selfAnswers: 1,
+      selfAnswers: 4,
       cases: 1,
       trackerDays: 2,
       planSaved: false,
@@ -66,7 +58,7 @@ describe('pathFacts — факты из «Моего пути» и дневни�
   });
 
   it('сегодняшняя отметка добавляется, только если сервер её ещё не считал', () => {
-    const base = { modeEntries: [], today: '2026-12-28', todayMarked: true };
+    const base = { today: '2026-12-28', todayMarked: true };
     expect(pathFacts({ ...base, journey }).trackerDays).toBe(3);
     const counted = {
       ...journey,
