@@ -18,7 +18,7 @@ describe('STATUS_TAG', () => {
     expect(STATUS_TAG.active.strong).toBe(false);
   });
   it('закрытые — как колонки доски: «Выполнено» шалфей, «Не вышло» персик', () => {
-    expect(STATUS_TAG.done.hue).toBe(135);
-    expect(STATUS_TAG.failed.hue).toBe(45);
+    expect(STATUS_TAG.done.hue).toBe(155);
+    expect(STATUS_TAG.failed.hue).toBe(56);
   });
 });

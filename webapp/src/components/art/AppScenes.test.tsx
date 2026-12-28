@@ -283,6 +283,6 @@ describe('DoneScene: сцена «готово» по ENTITY_LOOK', () => {
     expect(tracker.querySelectorAll('.scn-shade > rect')).toHaveLength(0);
     expect(tracker.querySelectorAll('.scn-shade g rect[rx="10"]')).toHaveLength(5);
     expect(scene(<DoneScene entity="journey" />).innerHTML).toBe('');
-    expect(scene(<DoneScene entity="sos" />).querySelector('svg.scn')?.getAttribute('style')).toContain('--h: 25');
+    expect(scene(<DoneScene entity="sos" />).querySelector('svg.scn')?.getAttribute('style')).toContain('--h: 4');
   });
 });

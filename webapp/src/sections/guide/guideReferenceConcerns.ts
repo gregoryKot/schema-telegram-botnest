@@ -70,7 +70,7 @@ export const CONCERN_GROUPS: readonly { id: string; title: string; hint: string;
   { id: 'habits', title: 'Еда и зависимости', hint: 'расстройства пищевого поведения, зависимости',
     look: { hue: PAPER_HUE.clay, sign: 'wheel' }, ids: ['eating_disorders', 'addictions'] },
   { id: 'relations', title: 'Пары и отношения', hint: 'работа с парой, повторяющийся выбор партнёра',
-    look: { hue: PAPER_HUE.peach, sign: 'together' }, ids: ['couples', 'relationship_patterns'] },
+    look: { hue: PAPER_HUE.plum, sign: 'together' }, ids: ['couples', 'relationship_patterns'] },
   { id: 'age', title: 'Возраст и особенности', hint: 'младенцы, дети и подростки, пожилые, нейроотличные клиенты',
     look: { hue: PAPER_HUE.straw, sign: 'grown' }, ids: ['infant_regulation', 'adolescents', 'older_adults', 'neurodivergence'] },
   { id: 'other', title: 'Другие запросы', hint: 'с чем ещё приходят клиенты', look: { hue: CONCERNS_HUE, sign: 'beads' }, ids: [] },

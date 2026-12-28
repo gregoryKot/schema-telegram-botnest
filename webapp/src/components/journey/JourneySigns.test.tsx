@@ -42,8 +42,8 @@ describe('знак строки ленты', () => {
       cleanup();
       return out;
     };
-    expect(sign({ type: 'mode_diary', at: AT, modeId: 'punitive_critic' })).toEqual(['looming', '240']);
-    expect(sign({ type: 'practice', at: AT, needId: 'play' })).toEqual(['need_play', '310']);
+    expect(sign({ type: 'mode_diary', at: AT, modeId: 'punitive_critic' })).toEqual(['looming', '266']);
+    expect(sign({ type: 'practice', at: AT, needId: 'play' })).toEqual(['need_play', '326']);
   });
 
   it('благодарность — Pebbles filled (два гнезда), «Заметка дня» — три камешка; на плитке счётчика так же', () => {
@@ -97,7 +97,7 @@ describe('деталь шага', () => {
     );
     const head = container.querySelector('.pa-sheet') as HTMLElement;
     expect(head.dataset.sign).toBe('looming');
-    expect(head.style.getPropertyValue('--h')).toBe('240');
+    expect(head.style.getPropertyValue('--h')).toBe('266');
     expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Дневник режимов');
     expect(container.querySelector('.pa-voice')?.textContent).toContain('Пять минут');
   });

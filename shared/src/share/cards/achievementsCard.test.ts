@@ -41,7 +41,7 @@ describe('drawAchievementsCard', () => {
     const missing = canvasWithMockCtx();
     const b = fills(missing.ctx);
     drawAchievementsCard(missing.canvas, [{ id: 'first_day', earned: false }]);
-    const tone = silhouetteHex(135);
+    const tone = silhouetteHex(155);
     expect(a).not.toContain(tone);
     expect(b.filter((c) => c === tone)).toHaveLength(3); // три камешка Pebbles
   });
@@ -57,7 +57,7 @@ describe('drawAchievementsCard', () => {
         0.0722 * lin(n & 255)
       );
     };
-    for (const h of [25, 45, 70, 135, 195, 240, 310]) {
+    for (const h of [4, 56, 90, 155, 200, 266, 326]) {
       const [a, b] = [lum(silhouetteHex(h)), lum(sunkHex(h))];
       expect(
         (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05),

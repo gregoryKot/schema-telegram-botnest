@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-// Герой «Моего пути» сайта (b22-journey): лист неба 240 со сценой SceneJourney и числом шагов из данных,
+// Герой «Моего пути» сайта (b22-journey): лист неба 266 со сценой SceneJourney и числом шагов из данных,
 // пусто — ScenePathStart; связка WEB_JOURNEY_KIT (пропс `kit` в JourneyView), знаки строк и плиток —
 // по ENTITY_LOOK, деталь — шапка EntitySheet сущности и голос Здорового Взрослого мхом; эмодзи нигде.
 import { describe, it, expect, vi, afterEach } from 'vitest';
@@ -21,7 +21,7 @@ describe('WebJourneyHero', () => {
     );
     expect(screen.getByText('12').className).toBe('jr-hero-num');
     const sheet = container.querySelector('.jr-hero') as HTMLElement;
-    expect(sheet.style.getPropertyValue('--h')).toBe('240');
+    expect(sheet.style.getPropertyValue('--h')).toBe('266');
     // сцена стопки листов: листов столько, сколько даёт число шагов (не пусто)
     expect(container.querySelectorAll('.jr-hero-scene [data-sheet]').length).toBeGreaterThan(1);
     expect(screen.getByText('Собирается здесь.')).toBeTruthy();

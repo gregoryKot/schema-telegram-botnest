@@ -67,11 +67,11 @@ export function achievementCardLook(
 
 /**
  * Приглашения (ENTITY_LOOK, «Кабинет терапевта»: приглашения — Talk, в пару — `pair`): в
- * приложение — персик 45 (бриф b23b) со знаком продукта и пятью полосками потребностей,
- * в пару — глина привязанности, от терапевта — небо встреч 240.
+ * приложение — персик 56 (бриф b23b) со знаком продукта и пятью полосками потребностей,
+ * в пару — глина привязанности, от терапевта — небо встреч 266.
  */
 export const INVITE_LOOK = {
-  app: { hue: 45, sign: 'strokes' },
+  app: { hue: 56, sign: 'strokes' },
   pair: ENTITY_LOOK.pair,
   therapist: ENTITY_LOOK.therapist,
 } as const satisfies Record<string, CardLook>;

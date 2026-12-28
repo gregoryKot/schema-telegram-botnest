@@ -9,7 +9,7 @@ import { HEART_PATH } from './PaperArtSigns';
 import { INK } from './scenePaper';
 import { Lift, SceneSvg } from './sceneKit';
 
-export function SceneSos({ hue = 25 }: { hue?: number }) {
+export function SceneSos({ hue = 4 }: { hue?: number }) {
   const arc = { fill: 'none', strokeWidth: 22, strokeLinecap: 'round' } as const;
   return (
     <SceneSvg hue={hue} patch={135} patchAt="tr" sheet="a" className="scn-sos">

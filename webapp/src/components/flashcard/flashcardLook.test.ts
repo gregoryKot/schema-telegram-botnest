@@ -48,7 +48,7 @@ describe('flashcardSummary и flashcardTitle', () => {
 
 describe('flashcardNeedLook', () => {
   it('потребность — её бумага и знак, неизвестная — без вида', () => {
-    expect(flashcardNeedLook('attachment')).toEqual({ hue: 28, sign: 'need_attachment' });
+    expect(flashcardNeedLook('attachment')).toEqual({ hue: 40, sign: 'need_attachment' });
     expect(flashcardNeedLook('nope')).toBeNull();
   });
 });

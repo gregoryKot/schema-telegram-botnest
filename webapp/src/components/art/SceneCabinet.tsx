@@ -17,7 +17,7 @@ const FAN = [
 /** Центр поворота веера — нижний край карточек (как карты в руке). */
 const PIVOT = '118 196';
 
-export function SceneCabinet({ hue = 240 }: { hue?: number }) {
+export function SceneCabinet({ hue = 266 }: { hue?: number }) {
   return (
     <SceneSvg hue={hue} patch={70} patchAt="tr" sheet="b" className="scn-cabinet">
       <Lift>

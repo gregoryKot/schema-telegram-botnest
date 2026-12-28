@@ -49,8 +49,8 @@ export function SubscribePage() {
   if (token) {
     // Управление. Отменена — лист Cup; сбой — исход на весь экран (404 — ссылка устарела, «подожди»;
     // остальное — сбой на нашей стороне). Безлично, без useTr (check-second-person.mjs).
-    // Отменена — не «спасибо за оформление»: лист Cup на соломе 70 (как «скоро»), без сцены благодарности (ревью b28).
-    if (cancelled || sub?.status === 'cancelled') return <PaperOutcome outcome={{ hue: 70, sign: 'cup' }} eyebrow="Подписка" title="Подписка отменена" lead="Спасибо, что были с проектом. Оформить снова можно в любой момент." action={{ label: 'Оформить снова', href: '/subscribe' }} link={home} />;
+    // Отменена — не «спасибо за оформление»: лист Cup на соломе 90 (как «скоро»), без сцены благодарности (ревью b28).
+    if (cancelled || sub?.status === 'cancelled') return <PaperOutcome outcome={{ hue: 90, sign: 'cup' }} eyebrow="Подписка" title="Подписка отменена" lead="Спасибо, что были с проектом. Оформить снова можно в любой момент." action={{ label: 'Оформить снова', href: '/subscribe' }} link={home} />;
     if (subFailed) return failed(subFailed, 'Возможно, истекла ссылка или нет соединения.');
     if (!sub) return <PaySkeleton shape="manage" />;
     const state = sub.status === 'active' ? 'активна' : sub.status === 'past_due' ? 'проблема с оплатой' : sub.status;

@@ -52,19 +52,19 @@ describe('journeyItemLook', () => {
 
   it('вид строки — вид сущности: дыхание Breath, шаг плана Check, кризисная карточка Heart', () => {
     expect(journeyItemLook({ type: 'breathing' })).toEqual({
-      hue: 195,
+      hue: 200,
       sign: 'breath',
     });
     expect(journeyItemLook({ type: 'plan_done' })).toEqual({
-      hue: 135,
+      hue: 155,
       sign: 'check',
     });
     expect(journeyItemLook({ type: 'flashcard' })).toEqual({
-      hue: 25,
+      hue: 4,
       sign: 'heart',
     });
     expect(journeyItemLook({ type: 'practice' })).toEqual({
-      hue: 145,
+      hue: 163,
       sign: 'leaf',
     });
   });
@@ -77,12 +77,12 @@ describe('journeyItemLook', () => {
       needLook('limits'),
     );
     expect(journeyItemLook({ type: 'practice', needId: 'xxx' })).toEqual({
-      hue: 145,
+      hue: 163,
       sign: 'leaf',
     });
     // потребность у трекера — подпись строки, а не вид
     expect(journeyItemLook({ type: 'tracker_day', needId: 'play' })).toEqual({
-      hue: 70,
+      hue: 90,
       sign: 'strokes',
     });
   });
@@ -91,18 +91,18 @@ describe('journeyItemLook', () => {
     const sign = () => 'looming' as const;
     expect(
       journeyItemLook({ type: 'mode_diary', modeId: 'punitive_critic' }, sign),
-    ).toEqual({ hue: 240, sign: 'looming' });
+    ).toEqual({ hue: 266, sign: 'looming' });
     expect(journeyItemLook({ type: 'mode_note', modeId: 'x' }, sign)).toEqual({
-      hue: 240,
+      hue: 266,
       sign: 'looming',
     });
     expect(journeyItemLook({ type: 'mode_diary', modeId: 'x' })).toEqual({
-      hue: 240,
+      hue: 266,
       sign: 'cluster',
     });
     // режим у не-режимного шага не меняет вид
     expect(journeyItemLook({ type: 'note', modeId: 'x' }, sign)).toEqual({
-      hue: 70,
+      hue: 90,
       sign: 'pebbles',
     });
   });

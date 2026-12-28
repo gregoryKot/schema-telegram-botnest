@@ -59,10 +59,10 @@ describe('drawPracticeCard', () => {
 describe('practiceLook — лист своей практики', () => {
   it('дыхание — бирюза и Breath, заземление и «Стоп» — свои, незнакомая — дыхание', async () => {
     const { practiceLook: look } = await import('./practiceCard');
-    expect(look('breathing')).toMatchObject({ hue: 195, sign: 'breath' });
-    expect(look('grounding')).toMatchObject({ hue: 135, sign: 'grounded' });
-    expect(look('stop')).toMatchObject({ hue: 70, sign: 'pause' });
-    expect(look(undefined)).toMatchObject({ hue: 195, sign: 'breath' });
+    expect(look('breathing')).toMatchObject({ hue: 200, sign: 'breath' });
+    expect(look('grounding')).toMatchObject({ hue: 155, sign: 'grounded' });
+    expect(look('stop')).toMatchObject({ hue: 90, sign: 'pause' });
+    expect(look(undefined)).toMatchObject({ hue: 200, sign: 'breath' });
   });
 
   it('лид переносится целиком: все слова лида на карточке', async () => {

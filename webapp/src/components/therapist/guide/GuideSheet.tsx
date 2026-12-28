@@ -1,4 +1,4 @@
-import { useContext, useRef, type CSSProperties, type ReactNode } from 'react';
+import { useContext, useRef, type CSSProperties, type ReactNode } from 'react'; import { sheetVars } from '../../../../../shared/src/theme/paperSheet';
 import type { BetweenSessionsItem, TechniqueId } from '../../../../../shared/src/schemaTherapy/guide';
 import type { GuideNotes } from '../../../../../shared/src/therapy/conceptGraph/guideHistory';
 import type { SheetLook } from '../../../../../shared/src/theme/entityLook';
@@ -63,7 +63,7 @@ export function GuidePage({ label, title, lede, look, onClose, more = [], morePa
   return (
     <ConceptFullscreenSheet title={title} label={label} column={GUIDE_COLUMN} closeLabel={nested ? 'Назад' : 'Закрыть'} onClose={onClose} backRef={back} panel>
       <GuideSelectionBar pageRef={pageRef} />
-      <div className="gd-page" ref={pageRef} style={look ? { '--h': look.hue } as CSSProperties : undefined}>
+      <div className="gd-page" ref={pageRef} style={look ? sheetVars(look.hue) as CSSProperties : undefined}>
         <div className="gd-hero">
           <h2 className="pp-hero-title">{title}</h2>
           {look?.sign && <span className="pp-paper gd-hero-art"><SignHero sign={look.sign} /></span>}

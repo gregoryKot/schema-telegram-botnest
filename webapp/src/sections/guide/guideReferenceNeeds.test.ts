@@ -88,10 +88,10 @@ describe('раздел «Потребности» в справочнике', ()
     expect(referenceLayout('needs', false)).toBe('tiles');
     expect(ref.needs).toEqual(needGroups(buildNeedGuides(texts(), tr)));
     expect(ref.needs).toHaveLength(1);
-    expect(ref.needs[0].look).toEqual({ hue: 45 });
+    expect(ref.needs[0].look).toEqual({ hue: 56 });
     expect(ref.needs[0].items).toEqual([
-      { kind: 'need', id: 'attachment', name: 'Привязанность', sub: 'Безопасность и связь', sign: 'need_attachment', hue: 28 },
-      { kind: 'need', id: 'play', name: 'Спонтанность', sub: 'Игра и радость', sign: 'need_play', hue: 310 },
+      { kind: 'need', id: 'attachment', name: 'Привязанность', sub: 'Безопасность и связь', sign: 'need_attachment', hue: 40 },
+      { kind: 'need', id: 'play', name: 'Спонтанность', sub: 'Игра и радость', sign: 'need_play', hue: 326 },
     ]);
   });
 
