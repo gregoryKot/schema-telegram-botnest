@@ -67,7 +67,7 @@
 .sk-fc-choice-title { align-self: end; font: var(--type-section); }
 .sk-fc-choice-desc { align-self: start; font-size: 0.875rem; line-height: 1.45; color: var(--text-sub); }
 .sk-fc-need { min-height: 72px; padding: 12px 20px 12px 12px; }
-.pp-paper.sk-fc-need, .pp-paper.sk-fc-need-card { border-radius: var(--r-16); }
+body .pp-paper.sk-fc-need, body .pp-paper.sk-fc-need-card { border-radius: var(--r-16); }
 .sk-fc-need-sign { display: flex; justify-content: center; }
 .sk-fc-need-sign .pp-art { width: 64px; height: auto; }
 .sk-fc-need-title { font: var(--type-section); color: var(--text); }

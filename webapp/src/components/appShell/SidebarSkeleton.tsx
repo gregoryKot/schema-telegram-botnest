@@ -11,8 +11,8 @@ import { useSidebarCollapsed } from './sidebarCollapse';
 function ItemBar({ width }: { width: number }) {
   return (
     <div className="sb-skel-item">
-      <span className="skel sb-skel" style={{ width: 24, height: 14, borderRadius: 4 }} />
-      <span className="skel sb-skel" style={{ width, height: 12, borderRadius: 6 }} />
+      <span className="skel sb-skel" style={{ width: 24, height: 14, borderRadius: 'var(--r-4)' }} />
+      <span className="skel sb-skel" style={{ width, height: 12, borderRadius: 'var(--r-8)' }} />
     </div>
   );
 }
@@ -37,16 +37,16 @@ export function SidebarSkeleton({ therapist = false, today = false }: { therapis
   return (
     <aside className="sidebar" aria-hidden="true">
       <SidebarBrand />
-      {therapist && <Skeleton height={34} radius={10} style={{ background: 'var(--panel-2)', flexShrink: 0 }} />}
+      {therapist && <Skeleton height={34} radius="var(--r-8)" style={{ background: 'var(--panel-2)', flexShrink: 0 }} />}
       <div className="sb-nav">
         {items.map((w, i) => <ItemBar key={i} width={w} />)}
         {therapist && (
           <div className="sb-skel-clients">
-            <span className="skel sb-skel" style={{ width: 64, height: 10, borderRadius: 6 }} />
+            <span className="skel sb-skel" style={{ width: 64, height: 10, borderRadius: 'var(--r-8)' }} />
             {CLIENT_ROWS.map((w, i) => (
               <div key={i} className="sb-skel-item">
                 <span className="skel sb-skel" style={{ width: 24, height: 24, borderRadius: '50%' }} />
-                <span className="skel sb-skel" style={{ width: w, height: 11, borderRadius: 6 }} />
+                <span className="skel sb-skel" style={{ width: w, height: 11, borderRadius: 'var(--r-8)' }} />
               </div>
             ))}
           </div>
@@ -56,7 +56,7 @@ export function SidebarSkeleton({ therapist = false, today = false }: { therapis
         {!therapist && !today && <div className="pp-block pp-block--note sb-today sb-skel-today"><Skeleton width={72} height={11} /><Skeleton width={88} height={30} /></div>}
         <div className="sb-skel-item sb-skel-account">
           <span className="skel sb-skel sb-skel-avatar" />
-          <span className="skel sb-skel" style={{ width: 96, height: 12, borderRadius: 6 }} />
+          <span className="skel sb-skel" style={{ width: 96, height: 12, borderRadius: 'var(--r-8)' }} />
         </div>
       </div>
     </aside>

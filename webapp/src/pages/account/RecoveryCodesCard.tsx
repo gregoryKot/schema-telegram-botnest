@@ -12,7 +12,7 @@ export function RecoveryCodesCard({ codes, onDone }: { codes: string[]; onDone: 
   const copy = useCopyToClipboard({ resetMs: 2500 });
   return (
     <section className="aa-group aa-tfa">
-      <div className="aa-group-head"><h2 className="ds-h3">Резервные коды</h2></div>
+      <div className="aa-group-head"><h2 className="aa-h">Резервные коды</h2></div>
       <div className="aa-small">
         {tr(
           'Сохрани эти коды в надёжном месте, например в менеджере паролей. Каждый подходит один раз вместо кода из приложения, если потеряешь телефон.',
