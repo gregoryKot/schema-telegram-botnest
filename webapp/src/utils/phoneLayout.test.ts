@@ -116,9 +116,10 @@ describe('узкие экраны ≤340: свой коллаж первого �
     expect(shown(hero.filter((r) => !r.media.includes('340px')), 320)).toEqual(['narrow']);
   });
 
-  it('вопрос теста: 20px на 320–340, 22px до 767, 26px на компьютере', () => {
+  it('вопрос теста: роль section на всех ширинах, своего кегля нет', () => {
     const ysq = read('schema-library.css');
-    expect([320, 340, 341, 767, 1280].map((w) => pick(ysq, '.ss-q-text', 'font-size', at(w)))).toEqual(['20px', '20px', '22px', '22px', '26px']);
+    expect([320, 767, 1280].map((w) => pick(ysq, '.ss-q-text', 'font', at(w)))).toEqual(Array(3).fill('var(--type-section)'));
+    expect([320, 767, 1280].map((w) => pick(ysq, '.ss-q-text', 'font-size', at(w)))).toEqual(Array(3).fill(undefined));
   });
 });
 
