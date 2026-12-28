@@ -28,6 +28,6 @@ describe('YsqQuestion — имена контролов', () => {
 
   it('крестик назван «Закрыть»', () => {
     renderQuestion(0);
-    expect(screen.getByRole('button', { name: 'Закрыть' }).textContent).toBe('✕');
+    expect(screen.getByRole('button', { name: 'Закрыть' }).textContent).toBe('×');
   });
 });

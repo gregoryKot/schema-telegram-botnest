@@ -20,7 +20,7 @@ export function MySchemasBlock({ loading, ids, onAdd, onOpenSchema, statusFor, f
   return (
     <section className="cs-block">
       <div className="ds-head-row">
-        <h3 className="ds-h3">Мои схемы</h3><button onClick={onAdd} className="ds-link">+ Добавить</button>
+        <h3 className="cs-title">Мои схемы</h3><button onClick={onAdd} className="ds-link">+ Добавить</button>
       </div>
       {note}
       {loading ? <MineGroupsSkeleton /> : ids.length === 0 ? (

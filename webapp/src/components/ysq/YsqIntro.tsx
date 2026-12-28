@@ -39,7 +39,7 @@ export function YsqIntro({ tr, hasProgress, progressAnswered, resumeCheckFailed,
       <div className="ss-card-stack ss-legend-card">
         <div className="ds-label">Шкала ответов</div>
         <div className="ss-legend">
-          {[1, 2, 3, 4, 5, 6].map(n => <div key={n} className={`ss-legend-n${n >= 4 ? ' is-high' : ''}`}>{n}</div>)}
+          {[1, 2, 3, 4, 5, 6].map(n => <div key={n} className="ss-legend-n">{n}</div>)}
           <div className="ss-legend-t">{ANSWER_LABELS[0]}</div><div className="ss-legend-t">{ANSWER_LABELS[5]}</div>
         </div>
       </div>
