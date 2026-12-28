@@ -56,6 +56,7 @@ export const TARGETS: RotationTarget[] = [
   { name: 'therapistPathTemplate', fields: ['name', 'body'] },
   { name: 'userLetter', fields: ['text'] },
   { name: 'userSafePlace', fields: ['description'], pk: 'userId' },
+  { name: 'userHardDayPlan', fields: ['phrase'], pk: 'userId' },
   { name: 'userFlashcard', fields: ['reflection', 'action'] },
   { name: 'userPractice', fields: ['text'] },
   { name: 'practicePlan', fields: ['practiceText'] },

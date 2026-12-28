@@ -40,6 +40,7 @@ const USER_ID_TABLES = [
   'userSelfAnswer',
   'userLetter',
   'userSafePlace',
+  'userHardDayPlan',
   'therapistPathTemplate',
   'userFlashcard',
   'ysqProgress',

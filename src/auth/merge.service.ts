@@ -24,10 +24,9 @@ import { dedupNotifications } from './merge-notifications';
 import type { MergeSummary } from './merge-summary.types';
 
 // Tables we DELETE rather than move during merge — moving them would carry
-// over security-sensitive state (refresh tokens of the old account become
-// valid for the new one). Source's rows are simply destroyed. EmailToken:
-// verification-токены старого аккаунта не должны подтверждать e-mail нового,
-// поэтому удаляются явно, не дожидаясь каскада. LoginTicket живёт минуты.
+// over security-sensitive state (old refresh tokens would open the new one).
+// EmailToken: verification-токены старого аккаунта не должны подтверждать e-mail
+// нового — удаляются явно, не дожидаясь каскада. LoginTicket живёт минуты.
 export const SECURITY_SENSITIVE_TABLES = [
   'WebSession',
   'EmailToken',
@@ -47,6 +46,7 @@ export const UNIQUE_RULES: Array<{ table: string; cols: string[] }> = [
   { table: 'UserSchemaNote', cols: ['schemaId'] },
   { table: 'UserModeNote', cols: ['modeId'] },
   { table: 'UserSafePlace', cols: [] },
+  { table: 'UserHardDayPlan', cols: [] },
   { table: 'ChildhoodRating', cols: ['needId'] },
   { table: 'DiaryDraft', cols: ['type'] },
   { table: 'TherapistRequest', cols: [] }, // userId is @unique

@@ -19,6 +19,7 @@ export const USER_DATA_TABLES = [
   'userSelfAnswer',
   'userLetter',
   'userSafePlace',
+  'userHardDayPlan',
   'userFlashcard',
   'userPractice',
   'practicePlan',

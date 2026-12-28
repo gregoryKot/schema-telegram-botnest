@@ -17,6 +17,7 @@ export const TABLE_LABELS: Record<string, string> = {
   PracticePlan: 'планы на завтра',
   PracticeSession: 'занятия практиками',
   ChildhoodRating: 'колесо детства',
+  UserHardDayPlan: 'план на трудный день',
   ScheduledNotification: 'уведомления',
   SchemaDiaryEntry: 'дневник схем',
   ModeDiaryEntry: 'дневник режимов',

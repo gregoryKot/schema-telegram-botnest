@@ -28,6 +28,13 @@ export const SELF_MAP_LINK_TARGETS = [
   'critic_person', // на нём «Мне нужен человек»
   'critic_breathe', // на нём «Подышать одну минуту»
   'critic_help', // на нём «Мне очень плохо»
+  'path_screen', // «Мой путь» открыт из шапки «Мой путь · N из 5»
+  'path_step', // главная кнопка шага на «Моём пути»
+  'path_feed', // с «Моего пути» в ленту записей
+  'plan_open', // открыли «Мой план на трудный день»
+  'plan_saved', // «Сохранить план»
+  'plan_deleted', // «Удалить план»
+  'plan_reminders_off', // «Дальше самостоятельно · выключить напоминания»
 ] as const;
 
 export type SelfMapLinkTarget = (typeof SELF_MAP_LINK_TARGETS)[number];

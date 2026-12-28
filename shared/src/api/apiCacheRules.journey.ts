@@ -31,6 +31,9 @@ export const JOURNEY_SOURCE_MUTATIONS: ReadonlyArray<
   ['DELETE', '/api/phrase-checks/7'],
   ['POST', '/api/self-answers'],
   ['DELETE', '/api/self-answers/7'],
+  // Факт «план сохранён» — шаг пути (journey-path-facts.ts).
+  ['POST', '/api/hard-day-plan'],
+  ['DELETE', '/api/hard-day-plan'],
   ['POST', '/api/belief-checks'],
   ['DELETE', '/api/belief-checks/7'],
   ['POST', '/api/letters'],

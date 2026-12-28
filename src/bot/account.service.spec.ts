@@ -24,6 +24,7 @@ function makePrisma() {
     'userSelfAnswer',
     'userLetter',
     'userSafePlace',
+    'userHardDayPlan',
     'therapistPathTemplate',
     'userFlashcard',
     'userPractice',

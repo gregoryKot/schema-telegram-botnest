@@ -37,6 +37,7 @@ function zeroCounts(): JourneyCounts {
     groundingSessions: 0,
     stopSessions: 0,
     selfAnswers: 0,
+    hardDayPlan: false,
   };
 }
 

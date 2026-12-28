@@ -42,6 +42,7 @@ function renderMap(map: MapInput, next: NextStepInput = emptyNext, over = {}) {
     onReply: vi.fn(),
     onOpenCritic: vi.fn(),
     onNewCase: vi.fn(),
+    onPlan: vi.fn(),
     onPickMode: vi.fn(),
     onPickSchema: vi.fn(),
     onOpenPatterns: vi.fn(),

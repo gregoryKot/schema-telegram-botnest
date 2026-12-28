@@ -116,6 +116,7 @@ export const DATA_KIND_ENTITY: Record<string, EntityId> = {
   UserModeNote: 'modes',
   UserPractice: 'nourish',
   UserSafePlace: 'safe_place',
+  UserHardDayPlan: 'plan',
   UserSchemaNote: 'schemas',
   UserTask: 'task',
   YsqProgress: 'schemas',

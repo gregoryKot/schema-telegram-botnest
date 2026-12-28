@@ -71,6 +71,15 @@
     "status": "exempt",
     "reason": "ошибка действия: текст рядом с кнопкой, экран рабочий, повтор в один тап; ответ 5xx сервер алертит сам (AlertLogger); карта из концептуализации шлёт отчёт сама (createConceptMap)"
   },
+  "webapp/src/components/path/PlanExtras.tsx::setChanged": {
+    "status": "reports"
+  },
+  "webapp/src/components/path/PlanExtras.tsx::setFailed": {
+    "status": "reports"
+  },
+  "webapp/src/components/path/PlanScreen.tsx::setState": {
+    "status": "reports"
+  },
   "webapp/src/components/path/ReplyScreen.tsx::setState": {
     "status": "reports"
   },

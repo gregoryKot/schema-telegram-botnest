@@ -85,6 +85,7 @@ export function makeFakePrisma() {
     userSelfAnswer: withCreatedAt(makeTable()),
     userLetter: makeTable(),
     userSafePlace: makeTable(),
+    userHardDayPlan: makeTable(),
     therapistPathTemplate: withUpdatedAt(withCreatedAt(makeTable())),
     userFlashcard: makeTable(),
     ysqProgress: makeTable(),

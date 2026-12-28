@@ -1,4 +1,4 @@
-import { lazy, Suspense, useState } from 'react';
+import { useState } from 'react';
 import type { Need } from '../types';
 import { CaseFlowHost } from '../components/caseFlow/CaseFlowHost';
 import { WhySheet } from '../components/WhySheet';
@@ -11,10 +11,7 @@ import { trackerSummary, trackerTileMeta, caseTileMeta, diaryTileMeta, diaryEntr
 import { QuickEntrySheet } from '../components/diary/QuickEntrySheet';
 import { hasNewOnMap, markMapSeen, readMapSeen } from './today/mapSeen';
 import { useTodayTaskLayer, type TaskScreens } from './today/useTodayTaskLayer';
-import { PathCard } from '../components/path/PathCard';
-import { usePathStep } from '../components/path/usePathStep';
-
-const JourneySheet = lazy(() => import('../components/JourneySheet').then(m => ({ default: m.JourneySheet })));
+import { useTodayPath } from './today/useTodayPath';
 
 interface Props extends TaskScreens {
   needs: Need[];
@@ -33,10 +30,10 @@ export function TodaySection({ needs, ratings, onOpenSchema, onOpenTracker, refr
   const seeMap = () => { markMapSeen(); setMapSeen(readMapSeen()); };
   const [quickOpen, setQuickOpen] = useState(false);
   const todo = useTodayTaskLayer(screens, { refreshKey, onOpenTracker, reloadDiaries });
-  const path = usePathStep({ refreshKey });
-  const [journeyOpen, setJourneyOpen] = useState(false);
-  // Задание терапевта на экране — значит, путь ведёт терапевт: карточки пути нет.
-  const pathShown = !todo.card && (path.step !== null || path.pending);
+  const path = useTodayPath({
+    refreshKey, hidden: !!todo.card,
+    onTracker: () => onOpenTracker(), onCase: () => setCaseOpen('flow'), onMap: () => setCaseOpen('map'),
+  });
 
   const tracker = trackerSummary(needs.map(n => n.id), ratings);
   const [whyOpen, setWhyOpen] = useState(false);
@@ -54,15 +51,15 @@ export function TodaySection({ needs, ratings, onOpenSchema, onOpenTracker, refr
         caseMeta={caseTileMeta(casesToday)}
         diaryMeta={diaryTileMeta(diariesLoaded, diaryEntriesToday(feed), lastAt, todo.shortMeta)}
         task={todo.card}
-        path={pathShown ? <PathCard step={path.step} pending={path.pending} onOpen={() => { trackHomeTile('path'); setJourneyOpen(true); }} /> : undefined}
-        nextCase={pathShown && path.step === 2}
+        path={path.card}
+        nextCase={path.shown && path.step === 2}
         firstEver={path.firstEver}
         onTracker={() => { trackHomeTile('tracker'); onOpenTracker(); }}
         onCase={() => { trackHomeTile('case'); setCaseOpen('flow'); }}
         onDiary={() => { trackHomeTile('diary'); setQuickOpen(true); }}
       />
       {todo.layers}
-      {journeyOpen && <Suspense fallback={null}><JourneySheet onClose={() => { setJourneyOpen(false); void path.reload(); }} onOpenTracker={() => onOpenTracker()} /></Suspense>}
+      {path.layer}
       {quickOpen && <QuickEntrySheet onClose={() => setQuickOpen(false)} onSaved={() => { reloadDiaries(); void path.reload(); }} />}
       {whyOpen && <WhySheet onClose={() => setWhyOpen(false)} />}
       {caseOpen && (
