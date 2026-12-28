@@ -93,6 +93,8 @@
 .gst-seg-sign, .gst-sign { display: inline-flex; vertical-align: middle; margin-right: 6px; }
 .gst-label, .gst-col { display: flex; align-items: center; }
 .gst-tag { width: fit-content; justify-self: start; align-self: start; padding: 4px 10px; color: var(--text); }
+/* В таблице ярлык белый: на листе домена того же цвета цветной сливается («Капитуляция» на «Автономии»). */
+.gst-col.gst-tag, .gst-label.gst-tag { background: var(--bg); }
 .gst-table td { --gst-c: oklch(0.7 0.12 var(--h)); }
 .gst-cell {
   display: flex; flex-direction: column; gap: 4px; width: 100%; min-height: 44px; margin-top: 4px; padding: 8px 10px;
