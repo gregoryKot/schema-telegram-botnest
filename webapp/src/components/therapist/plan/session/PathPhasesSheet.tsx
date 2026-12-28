@@ -15,7 +15,7 @@ export function PathPhasesSheet({ path, rows, onClose }: { path: PathState; rows
   return (
     <ConceptFullscreenSheet title="Изменить фазы" label="Путь клиента" column={680} closeLabel="Закрыть" onClose={onClose} panel>
       <div className="ph-create">
-        <h2 className="pp-hero-title">Фазы пути</h2>
+        <h2 className="ps-title">Фазы пути</h2>
         {rows.length === 0 && <p className="ds-sub">В пути пока нет фаз.</p>}
         <ul className="ps-rows">
           {rows.map((r) => (

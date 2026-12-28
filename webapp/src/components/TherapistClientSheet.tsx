@@ -3,7 +3,7 @@ import { api, reportClientError } from '../api';
 import type { TherapyClientSummary } from '../api';
 import { TaskCreateSheet } from './TaskCreateSheet';
 import { ClientLoadFailed } from './therapist/ClientLoadFailed';
-import { OverviewSkeleton } from './therapist/CardSkeleton';
+import { ClientTabSkeleton } from './therapist/ClientTabSkeleton';
 import { ClientNotesTab } from './therapist/ClientNotesTab';
 import { ClientYSQTab } from './therapist/ClientYSQTab';
 import { latestNote } from './therapist/overviewWorkModel';
@@ -139,7 +139,7 @@ export function TherapistClientSheet({ view, openClientRef, onViewChange, onOpen
 
           <div className="therapist-scroll therapist-scroll--tabs tk-tabs-body" key={clientTab}>
             {tabLoading ? (
-              <div aria-hidden><OverviewSkeleton tab={clientTab} /></div>
+              <div aria-hidden><ClientTabSkeleton tab={clientTab} /></div>
             ) : detail.loadFailed ? <ClientLoadFailed onRetry={detail.retryLoad} /> : <GuideTermScope detail={detail} onAssign={openAssign} onOpenJournal={openJournal}>
 
             {/* ── OVERVIEW ─────────────────────────────────────────────────────── */}

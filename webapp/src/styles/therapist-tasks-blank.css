@@ -1,13 +1,16 @@
 /* Вкладки «Задания» и «Сессии» карточки клиента в языке «бланка» (строки — therapist-blank.css): подпись под названием,
    плитки «Выдать новое», лист новой заметки, архив сессий строками. */
-/* «Задания»: без линии под заголовком, знаки акцентом на бледной подложке */
-.tk-tab--tasks .tcp-blank-h { padding-bottom: 0; border-bottom: 0; margin-bottom: var(--space-24); }
-.tk-tab--tasks :is(.tcp-blank-h, .pp-empty) .pp-art rect { fill: var(--accent-soft); }
+/* «Задания»: знаки акцентом на бледной подложке */
+.tk-tab--tasks .pp-empty .pp-art rect { fill: var(--accent-soft); }
 .tk-tab--tasks .pp-paper:is(.tcp-chip, .tb-tpl) { background: var(--accent-soft); }
 .tk-tab--tasks .pp-paper.tb-tpl { background: var(--paper-tint); }
 @media (max-width: 767px), (pointer: coarse) and (max-height: 500px) {
-  /* срок — строкой под названием, кнопки — своим рядом ниже */
-  .tk-tab--tasks .tcp-row--acts > .tcp-row-acts { grid-column: 2 / -1; justify-content: flex-start; margin-block: var(--space-8) 0; }
+  /* «⋯» справа от названия, срок под ним; «Отметить выполненным» — своим рядом */
+  .tk-tab--tasks .tcp-row--acts:has(.pl-menu-anchor) > :nth-child(2) { grid-column: 2; }
+  .tk-tab--tasks .tcp-row--acts > .tcp-row-acts:has(> .pl-menu-anchor) { display: contents; }
+  /* margin-left: колонка «⋯» уже кнопки — названию на 320 остаётся не меньше 60% строки */
+  .tk-tab--tasks .tcp-row-acts > .pl-menu-anchor { grid-area: 1 / 3; align-self: start; margin-block: -10px; margin-left: calc(-1 * var(--space-8)); }
+  .tk-tab--tasks .tcp-row-acts > .ds-btn--secondary { grid-column: 2 / -1; justify-self: start; margin-top: var(--space-8); }
 }
 /* Узкая колонка и кнопка «Отметить выполненным»: действия — своим рядом, иначе названию остаётся одна буква. */
 .tk-tab--tasks .tcp-rows { container-type: inline-size; }
@@ -18,11 +21,12 @@
 .tb-task-sub .tpb { flex-basis: 100%; }
 .tb-task-sub .tpb-num { display: none; } /* число дней — словами в правой подписи (taskMeta) */
 .tb-tpls { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-.pp-paper.tb-tpl { display: flex; align-items: center; gap: 12px; min-height: 64px; padding: 14px 16px; border: 0; border-radius: var(--r-16); font: inherit; color: inherit; text-align: left; cursor: pointer; }
+.pp-paper.tb-tpl { display: flex; align-items: center; gap: 12px; min-height: 64px; padding: 14px 16px; border: 0; border-radius: var(--r-20); font: inherit; color: inherit; text-align: left; cursor: pointer; }
+@media (hover: hover) and (pointer: fine) { .tk-tab--tasks .pp-paper.tb-tpl:hover { background: var(--paper-sunk); } }
 .tb-tpl:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .tb-tpl-art { flex: none; }
 .tb-tpl-art .pp-art { width: 34px; height: auto; }
-.tb-tpl-title { font: 400 var(--fs-body)/1.25 var(--serif); color: var(--text); overflow-wrap: break-word; }
+.tb-tpl-title { font: var(--type-row); color: var(--text); overflow-wrap: break-word; }
 @media (max-width: 767px), (pointer: coarse) and (max-height: 500px) {
   .tb-tpls { grid-template-columns: minmax(0, 1fr); }
 }
@@ -39,14 +43,17 @@
 .tb-sn:first-child { border-top: 0; }
 .ds-list-row.tb-sn-head { display: grid; grid-template-columns: 56px minmax(0, 1fr) auto 44px; column-gap: 14px; align-items: center; width: 100%; min-height: 52px; padding: 11px 0; border: 0; background: none; font: inherit; color: inherit; text-align: left; }
 .ds-list-row.tb-sn-head[aria-expanded='true'] { align-items: start; }
-@media (hover: hover) and (pointer: fine) { .ds-list-row--hover.tb-sn-head:hover .tb-sn-prev { text-decoration: underline; text-underline-offset: 3px; } }
+@media (hover: hover) and (pointer: fine) { .tb-sn .ds-list-row--hover.tb-sn-head:hover :is(.tb-sn-date, .tb-sn-prev) { color: var(--accent); } }
 .tb-sn-date { font: 400 var(--fs-body)/1.3 var(--serif); color: var(--text-faint); white-space: nowrap; }
 .tb-sn-prev { grid-column: 2; font: 400 var(--fs-body)/1.3 var(--serif); color: var(--text); overflow-wrap: anywhere; }
 .tb-sn-num { grid-column: 3; font-size: var(--fs-small); color: var(--text-faint); white-space: nowrap; }
 .ds-fold-chev.tb-sn-chev { grid-column: 4; width: 44px; height: 44px; color: var(--text-sub); }
 .tb-sn-prev.tsd-text { max-width: 65ch; padding: 0; font: 400 var(--fs-body)/1.55 var(--serif); white-space: pre-wrap; }
 .tb-sn-body { padding: 0 0 6px 70px; }
-.tb-sn-body .tsd-row-acts { margin-top: -6px; }
+/* Корзина раскрытой сессии — в строке с шевроном, а не на отдельной пустой строке. */
+.tb-sn { position: relative; }
+.tb-sn-body .tsd-row-acts { position: absolute; top: 11px; right: 44px; }
+.tb-sn:has(.tsd-row-acts) .tb-sn-num { margin-right: var(--space-48); }
 .tb-sn.tsd-fold--focus { background: var(--paper-tint); }
 @media (max-width: 767px), (pointer: coarse) and (max-height: 500px) {
   .ds-list-row.tb-sn-head { grid-template-columns: auto minmax(0, 1fr) 44px; row-gap: 2px; }
@@ -58,4 +65,5 @@
   .tb-sn-head:has(.tsd-text) .tb-sn-num { grid-row: 1; justify-self: end; }
   .tb-sn-prev.tsd-text { grid-column: 1 / -1; grid-row: 2; }
   .tb-sn-body { padding-left: 0; }
+  .tb-sn-body .tsd-row-acts { top: 0; }
 }

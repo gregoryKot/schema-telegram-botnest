@@ -55,7 +55,7 @@ export function PathSaveTemplate({ clientId, path, onClose }: Props) {
         <LimitedInput id={`${id}-name`} max={OWN_TEMPLATE_NAME_MAX} className="ds-input" value={name} onChange={(e) => setName(e.target.value)} />
       </div>
       <button type="button" className="ds-btn" disabled={!name.trim() || busy} aria-busy={busy || undefined} onClick={() => void save()}>Сохранить</button>
-      <button type="button" className="ds-btn ds-btn--quiet" disabled={busy} onClick={onClose}>Отмена</button>
+      <button type="button" className="ds-btn ds-btn--secondary" disabled={busy} onClick={onClose}>Отмена</button>
       {error && <span className="tb-error" role="alert">{error}</span>}
     </div>
   );
