@@ -29,8 +29,7 @@
   max-width: var(--sheet-col); margin: 0 auto; box-sizing: border-box; padding: 12px clamp(16px, 4vw, 56px) calc(12px + var(--safe-bottom));
 }
 .sk-submit > .sk-alert { flex-basis: 100%; }
-.sk-submit .ds-btn { min-width: 240px; }
-@media (min-width: 768px) and (min-height: 501px), (min-width: 768px) and (pointer: fine) { .sk-submit .ds-btn { width: auto; } }
+.sk-submit .ds-btn { width: 100%; }
 
 @media (max-width: 640px) {
   .sk-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }

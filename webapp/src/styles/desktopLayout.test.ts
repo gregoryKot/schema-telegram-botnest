@@ -25,6 +25,7 @@ const PHONE_SAME: [string, RegExp | null, RegExp | null][] = [
 /** Каждый потребитель ds-btn--lg решает ширину на ≥768: own — своё width: 100%, stretch — колонка растягивает, content — по содержимому. */
 const LG: Record<string, ['own' | 'stretch' | 'content', string]> = {
   'components/customize/CustomizeSheetFrame.tsx': ['own', '.cz-done'],
+  'components/settingsSheet/TherapistRequestFlow.tsx': ['own', '.th-spec-block .ds-btn.st-become-go'], // в листе «Специалистам» по колонке; в настройках — по тексту
   'components/WhySheet.tsx': ['own', '.cw-inner .ds-btn--lg'],
   'components/flashcard/FlashcardGrounding.tsx': ['own', '.ds-btn.sk-fc-wide'],
   'components/flashcard/FlashcardSteps.tsx': ['own', '.ds-btn.sk-fc-wide'],
@@ -68,7 +69,7 @@ const LG: Record<string, ['own' | 'stretch' | 'content', string]> = {
   'sections/today/TaskCard.tsx': ['own', '.tk-card .tk-go'], // «Начать» во всю ширину карточки задания и на компьютере
   'sections/today/AllTasksOverlay.tsx': ['own', '.sk-wide-btn'], // «+ Поставить цель» во всю колонку листа «задания» (b20)
   'components/plans/PlanConfirm.tsx': ['own', '.sk-ics'], // «Сохранить план» и календарь — во всю колонку разворота (b20)
-  'components/TaskCreateSheet.tsx': ['content', '.sk-submit .ds-btn'], // полоса внизу листа: справа по содержимому (b20)
+  'components/TaskCreateSheet.tsx': ['own', '.sk-submit .ds-btn'], // полоса внизу листа: по ширине колонки
   'components/CelebrationDialog.tsx': ['own', '.sk-dialog-box .ds-btn.sk-wide'], // «Закрыть» во всю ширину окна
   'components/NoteSheet.tsx': ['own', '.ds-btn.sd-note-save'], // «Сохранить» во всю колонку листа
   'components/WeeklyCardSheet.tsx': ['own', '.sd-foot.sd-foot--card > .ds-btn:last-child'], // единственная кнопка под карточкой
