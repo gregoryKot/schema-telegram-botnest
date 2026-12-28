@@ -310,6 +310,19 @@ html[data-theme="dark"] {
      --on-accent тёмной темы в shared/src/theme/tokens.css) — 6.70:1. */
   --on-accent-red: #16120f;
 
+  /* Статусы светлее, подложки темнее: пары — index.css.contrast.test.ts. */
+  --ok:       oklch(0.78 0.11 145);
+  --ok-bg:    oklch(0.3 0.045 145);
+  --ok-ink:   oklch(0.85 0.09 145);
+  --warn:     oklch(0.8 0.11 75);
+  --warn-bg:  oklch(0.31 0.045 75);
+  --warn-ink: oklch(0.86 0.08 75);
+  --err:      oklch(0.74 0.12 28);
+  --accent-hot: #7c66ee; /* вторая краска рисунков: темнее акцента, ≥3:1 к --surface */
+  --art-coral:  #f58a6c;
+  --sos-bg: #3b1d29; --sos-bg-hover: #4a2433; --sos-text: #ffb8cd;
+  --shadow-side: 8px 0 32px rgb(0 0 0 / .4); --shadow-nav: 0 -8px 24px rgb(0 0 0 / .45);
+
   --border-color:  var(--line);
   --sheet-bg:      var(--bg-elev);
   --sheet-bg-2:    var(--bg-rail);
