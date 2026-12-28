@@ -11,7 +11,10 @@ export const EXCLUDED = [
 export const isExcluded = (file) => EXCLUDED.some((re) => re.test(file));
 
 const RESET = /^(inherit|unset|revert)$/;
-const ROLE = /^var\(\s*--type-(page|section|row|text|caption|action)\s*\)$/;
+// Шесть ролей и исключения Книги стиля (shared/src/theme/style-book.json); где исключение уместно, гейт не проверяет.
+const ROLES = ['page', 'section', 'row', 'text', 'caption', 'action'];
+const BOOK_EXCEPTIONS = ['mini', 'action-lg', 'num', 'num-big', 'greeting'];
+const ROLE = new RegExp(`^var\\(\\s*--type-(${[...ROLES, ...BOOK_EXCEPTIONS].join('|')})\\s*\\)$`);
 /** Роль задаётся только шортхендом: в font-size и font-family она невалидна. */
 const isAllowed = (prop, value) => RESET.test(value) || (prop === 'font' && ROLE.test(value));
 
