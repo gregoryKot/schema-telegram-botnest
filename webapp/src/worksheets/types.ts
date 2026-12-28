@@ -33,7 +33,5 @@ export interface Sheet {
   /** lede — само задание, а не пояснение: крупно и чёрным. */
   task?: boolean;
   landscape?: boolean;
-  /** Бежевый лист — для листов с картинкой; бланки под ручку белые. */
-  cream?: boolean;
   blocks: SheetBlock[];
 }
