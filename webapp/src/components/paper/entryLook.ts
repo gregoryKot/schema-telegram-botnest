@@ -1,23 +1,13 @@
-// Смысл окон первого входа (EntryHead): знак шагов согласий и исходы приглашения. Цвета здесь нет —
+// Смысл окон входа (EntryHead): исходы приглашения. Цвета здесь нет —
 // шапка окна белая, знак на лавандовой плашке (entry-flows.css).
 import { OUTCOME_LOOK, type EntityId, type SignKey } from '../../../../shared/src/theme/entityLook';
 import type { InvitePreview } from '../../../../shared/src/therapy/useInvitePreview';
-
-export type ConsentStep = 'welcome' | 'privacy' | 'not_therapy';
-
-export const CONSENT_STEPS: readonly ConsentStep[] = ['welcome', 'privacy', 'not_therapy'];
 
 /** Вид окна — только знак: оттенок бумаги окну не передаётся. */
 export interface WindowLook {
   sign?: SignKey;
   hue?: never;
 }
-
-export const CONSENT_LOOK: Record<ConsentStep, WindowLook> = {
-  welcome: {},
-  privacy: { sign: 'limits' },
-  not_therapy: { sign: 'check' },
-};
 
 /** Исходы «готово» и «устарело» — знаки OUTCOME_LOOK (done, wait). */
 export const JOIN_DONE_LOOK: WindowLook = { sign: OUTCOME_LOOK.done.sign };

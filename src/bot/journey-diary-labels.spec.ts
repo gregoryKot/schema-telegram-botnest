@@ -49,6 +49,9 @@ function makePrisma() {
     userSafePlace: { findUnique: async () => null },
     userSchemaNote: none,
     userModeNote: none,
+    userPhraseCheck: none,
+    userSelfAnswer: none,
+    userHardDayPlan: none,
     practiceSession: { findMany: async () => [], groupBy: async () => [] },
   };
   return { tables, db: prisma as never };

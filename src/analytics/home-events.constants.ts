@@ -11,14 +11,12 @@
 //               boolean } — detailed=true, если запись ушла через «Заполнить
 //               подробно» (старый мастер). Строка в /stats — «Дневник одной
 //               страницей: …».
-//   done_next_step — тап по предложенному «Что дальше» после трекера или быстрой
-//               записи дневника, meta { from: NEXT_STEP_FROM, to: NEXT_STEP_TO }.
+//   done_next_step — тап по предложенному «Что дальше» после трекера, дневника или
+//               разбора, meta { from: NEXT_STEP_FROM, to: NEXT_STEP_TO }.
 //               Строка в /stats — «Что дальше: …».
-//   first_tour — подсказка первого входа; реестр и meta — first-tour.constants.ts.
 //   therapy_nudge — «Мост к терапевту»; реестр, meta и блок в /stats —
 //               therapy-nudge.constants.ts.
 import { THERAPY_NUDGE_EVENT } from './therapy-nudge.constants';
-import { FIRST_TOUR_EVENT } from './first-tour.constants';
 
 export const HOME_EVENTS = [
   'home_tile',
@@ -26,7 +24,6 @@ export const HOME_EVENTS = [
   'diary_quick_save',
   'done_next_step',
   THERAPY_NUDGE_EVENT,
-  FIRST_TOUR_EVENT,
 ] as const;
 
 export const DIARY_QUICK_TAGS = [
@@ -47,7 +44,22 @@ export const HOME_TILES = [
   'task', // «Начать» / «Готово» на карточке задания терапевта
   'tasks_all', // «Ещё N заданий» на той же карточке
   'path', // карточка «Мой путь · шаг N из 5»
+  'sos', // «Мне плохо» в шапке на телефоне
 ] as const;
 
-export const NEXT_STEP_FROM = ['tracker', 'diary'] as const;
-export const NEXT_STEP_TO = ['case', 'practice', 'mode', 'schema'] as const;
+export const NEXT_STEP_FROM = [
+  'tracker',
+  'diary',
+  'case_result', // итог «Что случилось»
+  'mode_diary', // «Запись сохранена» подробного дневника режимов
+  'notice', // кнопка уведомления («Итоги недели», «Разобрать момент»)
+  'ysq_result', // «С чего начать» на результате теста
+] as const;
+export const NEXT_STEP_TO = [
+  'case',
+  'practice',
+  'mode',
+  'schema',
+  'map',
+  'week', // итоги недели в истории трекера
+] as const;

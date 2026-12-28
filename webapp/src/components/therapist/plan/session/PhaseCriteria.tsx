@@ -25,7 +25,7 @@ export function PhaseCriteria({ criteria, checked, mistakes, busy, onToggle, ste
           <div role="group" aria-label="Критерии перехода" className="ps-rows">
             {criteria.map((text, n) => (
               <label key={text} className={`ps-row ps-crit${checked.includes(n) ? ' is-done' : ''}`}>
-                <span className="ps-check"><input type="checkbox" checked={checked.includes(n)} disabled={busy} onChange={() => onToggle(n)} /></span>
+                <span className="ps-check"><input type="checkbox" className="tk-box" checked={checked.includes(n)} disabled={busy} onChange={() => onToggle(n)} /></span>
                 <span className="ps-row-main ps-text">{text}</span>
               </label>
             ))}

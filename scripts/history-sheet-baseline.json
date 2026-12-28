@@ -27,6 +27,10 @@
       "ExScreenSkeleton"
     ]
   },
+  "webapp/src/components/firstEntry/FirstEntryScreen.tsx": {
+    "reason": "Первый вход и согласия (Dialog): закрыть без «Начать» нельзя, onClose нет, поэтому нет и записи истории — «Назад» браузера не должен обходить согласия.",
+    "since": "put-6-vhod, 2026-12"
+  },
   "webapp/src/components/flashcard/FlashcardFrame.tsx": {
     "reason": "Рамка экранов «Мне плохо» (класс u-sheet-grid; заменила отдельный экран FlashcardDoneScreen из прежней записи): goBack приходит пропом из SchemaFlashcard.tsx, где хук вызван один раз на весь поток шагов.",
     "since": "#746"
@@ -50,6 +54,10 @@
   "webapp/src/sections/schemas/ModeExOverlay.tsx": {
     "reason": "Класс u-sheet здесь — обёртка вокруг ModeEx, который сам вызывает useHistorySheet (FlashcardEx.tsx:71); обёртка только позиционирует.",
     "since": "docs/AUDIT_2026-10_FINDINGS.md"
+  },
+  "webapp/src/components/caseFlow/CaseResultStep.tsx": {
+    "reason": "Итог сценария «Что случилось» на рамке пути (ex2-screen): useHistorySheet вызван один раз на весь поток в CaseFlowScreen.tsx (exitFlow), «Назад» приходит пропом.",
+    "since": "путь клиента 2/6"
   },
   "webapp/src/components/caseFlow/CaseDoneScreen.tsx": {
     "reason": "Шаг сценария «Что случилось» на рамке ExScreen: useHistorySheet вызван один раз на весь поток в CaseFlowScreen.tsx (exitFlow), шаги получают «Назад» пропом; хук в шаге дал бы запись истории на каждый шаг.",
@@ -94,13 +102,6 @@
   "webapp/src/components/ConfirmDialog.tsx": {
     "reason": "Рамка подтверждения на Dialog: запись истории — у потребителя. HistoryConfirmDialog вызывает useHistorySheet и пускает «Отмена», Escape и фон через goBack; прямой <ConfirmDialog гейт видит по тегу (FRAME_TAGS в history-sheet-detect.mjs) — потребитель без хука стоит в бейслайне сам, с причиной.",
     "since": "p23-overlay-gates, 2026-11"
-  },
-  "webapp/src/components/ConsentScreen.tsx": {
-    "reason": "Согласия при первом входе из Telegram и MAX (Dialog в двух ветках — приветствие и согласия): закрыть без согласия нельзя, onClose нет, поэтому нет и записи истории — «Назад» браузера не должен обходить согласия.",
-    "since": "p23-overlay-gates, 2026-11",
-    "overlays": {
-      "ConsentScreen": 2
-    }
   },
   "webapp/src/components/settingsSheet/TherapistSections.tsx": {
     "reason": "Подтверждение «Отключиться от терапевта?» (ConfirmDialog) поверх листа настроек: у SettingsSheet своя запись истории, окно закрывается «Отмена», фоном и Escape, а «Назад» браузера закрывает лист вместе с ним — исключение для подтверждений поверх листа (.claude/rules/frontend.md).",

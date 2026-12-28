@@ -44,7 +44,7 @@ const PAGES: Spec[] = [
     ready: (p) => p.getByRole('heading', { name: 'Вход и защита' }),
   },
   {
-    // Лист «Зачем это всё» сам не открывается (новичку — подсказка первого входа); вход — строка на «Ещё».
+    // Лист «Зачем это всё» сам не открывается (новичку — экран первого входа); вход — строка на «Ещё».
     name: 'Зачем это всё',
     path: '/more',
     open: (p) => p.getByRole('button', { name: /^Зачем это всё/ }).click(),
@@ -176,8 +176,11 @@ async function overflow(page: Page, sel: string) {
       const name = `${e.tagName.toLowerCase()}.${String(e.className).slice(0, 40)}`;
       if (!clipped && r.right > right + 1)
         cut.push(`${name} +${Math.round(r.right - right)}`);
-      // Ребёнок выпирает из своего блока (слово подписи шире плитки группы режимов).
-      const pr = e.parentElement?.getBoundingClientRect();
+      // Ребёнок выпирает из своего блока (слово подписи шире плитки группы режимов); у display: contents блока нет — берём выше.
+      let box = e.parentElement;
+      while (box && getComputedStyle(box).display === 'contents')
+        box = box.parentElement;
+      const pr = box?.getBoundingClientRect();
       if (
         !clipped &&
         pr &&
@@ -185,7 +188,7 @@ async function overflow(page: Page, sel: string) {
         st.overflowX === 'visible' &&
         !(e instanceof SVGElement) &&
         r.right > pr.right + 1 &&
-        e.parentElement !== col
+        box !== col
       )
         cut.push(`${name} из родителя +${Math.round(r.right - pr.right)}`);
       // Текст шире своего блока (подпись группы режимов шире плитки): scrollWidth больше clientWidth; полоса вкладок

@@ -7,22 +7,22 @@
 .sd-grat-sheet { display: flex; flex-direction: column; gap: 8px; }
 .sd-grat-row {
   display: grid; grid-template-columns: 40px minmax(0, 1fr); align-items: start; column-gap: 12px;
-  padding: 12px 16px 10px; border-radius: var(--r-20); background: var(--field-bg);
+  padding: 12px 16px 12px; border-radius: var(--r-20); background: var(--field-bg);
 }
-/* Строка в фокусе — одно кольцо акцента вокруг плитки (поле без своего). */
-.sd-grat-row:focus-within { box-shadow: 0 0 0 2px var(--accent); }
+/* Строка в фокусе — кромка акцентом вокруг плитки (поле без своей). */
+.sd-grat-row:focus-within { box-shadow: 0 0 0 1px var(--accent); }
 .sd-grat-row--skel { align-items: center; min-height: 52px; padding: 0 16px; }
 .sd-grat-num {
-  padding-top: 5px; font: 400 1.625rem/1.1 var(--serif); font-variant-numeric: tabular-nums;
-  color: var(--accent);
+  padding-top: 8px; font: var(--type-row); font-variant-numeric: tabular-nums;
+  color: var(--text-muted);
 }
 .sd-grat-field { min-width: 0; }
 .sd-grat-sheet .sd-grat-field .ds-textarea {
-  min-height: 2.9em; padding: 8px 0 6px; border: none; border-radius: 0; background: transparent; box-shadow: none;
-  font: 1.0625rem/1.5 var(--serif); color: var(--text);
+  min-height: 2.9em; padding: 8px 0 8px; border: none; border-radius: 0; background: transparent; box-shadow: none;
+  font: var(--type-text); color: var(--text);
 }
 .sd-grat-sheet .sd-grat-field .ds-textarea:focus { outline: none; box-shadow: none; }
-.sd-grat-sheet .sd-grat-field .ds-textarea::placeholder { color: var(--text-faint); }
+.sd-grat-sheet .sd-grat-field .ds-textarea::placeholder { color: var(--text-muted); }
 /* «Добавить ещё пункт» — строкой тетради: «+» в колонке номеров, тихая подпись. */
 .sd-grat-add {
   display: grid; grid-template-columns: 40px minmax(0, 1fr); align-items: center; column-gap: 12px;
@@ -41,9 +41,7 @@
    и первым полем (на 390 шапка до поля — не выше ~230px, принцип 5). Порядок держит общее правило
    разворота ExScreen в sheet-exercises.css, своего тут нет. */
 @media (max-width: 767px), (pointer: coarse) and (max-height: 500px) {
-  .sd-grat-row, .sd-grat-add { grid-template-columns: 34px minmax(0, 1fr); column-gap: 10px; }
-  .sd-grat-num { font-size: 1.4375rem; }
-  .sd-grat-sheet .sd-grat-field .ds-textarea { font-size: 1rem; }
+  .sd-grat-row, .sd-grat-add { grid-template-columns: 34px minmax(0, 1fr); column-gap: 12px; }
 }
 /* У Geologica нет курсива — наклон был бы синтетическим. */
 .pa-sheet-title i { font-style: normal; }

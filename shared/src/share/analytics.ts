@@ -96,25 +96,9 @@ export function modeEntrySavedMeta(
   };
 }
 
-// 2026-08-31: needs_what/needs_why/needs_result/diaries_why/today_screen/author
-// сняты с визарда — визард
-// дублировал онбординг трекера и пустые состояния фичей, контент переехал
-// туда же. Тип НЕ сокращён — старые события с этими шагами лежат в БД, и
-// воронка /stats за прошлый период должна по-прежнему читаться (парный список
-// на бэке — src/analytics/onboarding-steps.constants.ts, синхронь оба). Новые
-// события с этими шагами больше не приходят.
-export type OnboardingStep =
-  | 'welcome'
-  | 'privacy'
-  | 'not_therapy'
-  | 'needs_what'
-  | 'needs_why'
-  | 'needs_result'
-  | 'diaries_why'
-  | 'today_screen'
-  | 'author'
-  | 'home_screen'
-  | 'done';
+// Первый вход: увидел экран, выбрал «ты/вы», нажал «Начать» (парный список на бэке —
+// src/analytics/onboarding-steps.constants.ts, синхронь оба).
+export type OnboardingStep = 'first_screen' | 'first_form' | 'done';
 
 // Вход и перенос аккаунта (account_link_*, login_method_offer) — shared/src/analytics/accountLogin.ts.
 
@@ -185,10 +169,32 @@ export const CLIENT_BOOKING_OPENED_EVENT = 'client_booking_opened';
 // Свободного текста в мете нет по построению: сцена, имя режима и «своё…»
 // остаются на клиенте и в зашифрованных полях карточки (правило №7).
 
-/** С «Записано» открыли трекер на потребности разбора: meta.needId — id из NEED_ORDER. */
+/** Из разбора открыли трекер на выбранной потребности: meta.needId — id из NEED_ORDER. */
 export const CASE_NEED_TRACKER_EVENT = 'case_need_tracker';
 
 /** Переход-мост «Карты себя»: meta.to. */
 export const SELF_MAP_LINK_EVENT = 'self_map_link';
 export type SelfMapLinkTarget =
-  'mode' | 'schema' | 'patterns' | 'ysq_test' | 'map';
+  | 'mode'
+  | 'schema'
+  | 'patterns'
+  | 'ysq_test'
+  | 'map'
+  | 'reply'
+  | 'reply_shown'
+  | 'reply_ready'
+  | 'reply_own'
+  | 'reply_skip'
+  | 'new_case'
+  | 'critic'
+  | 'critic_diary'
+  | 'critic_person'
+  | 'critic_breathe'
+  | 'critic_help'
+  | 'path_screen'
+  | 'path_step'
+  | 'path_feed'
+  | 'plan_open'
+  | 'plan_saved'
+  | 'plan_deleted'
+  | 'plan_reminders_off';

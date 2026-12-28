@@ -60,7 +60,6 @@ describe('ScreenMetricsService.getMetrics', () => {
       trackerSkips: 0,
       diaryQuick: EMPTY_QUICK,
       nextSteps: expect.any(Array),
-      firstTour: expect.any(Object),
     });
   });
 
@@ -75,7 +74,6 @@ describe('ScreenMetricsService.getMetrics', () => {
       trackerSkips: 0,
       diaryQuick: EMPTY_QUICK,
       nextSteps: expect.any(Array),
-      firstTour: expect.any(Object),
     });
   });
 
@@ -96,7 +94,6 @@ describe('ScreenMetricsService.getMetrics', () => {
       trackerSkips: 0,
       diaryQuick: EMPTY_QUICK,
       nextSteps: expect.any(Array),
-      firstTour: expect.any(Object),
     });
   });
 

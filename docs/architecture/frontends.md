@@ -47,8 +47,8 @@
   - Инфраструктура одна, в `shared/src/utils/addressForm.ts`: `AddressFormContext`, `useAddressForm`, `useSetAddressForm`, `useTr()` (`tr('текст на ты','текст на вы')`), `pickForm`.
   - `webapp/src/utils/addressForm.ts` — реэкспорт.
   - `webapp/src/utils/AddressFormProvider.tsx` грузит `api.getSettings().addressForm` через `shared/src/utils/addressFormCache.ts` (`useAddressFormValue`). Старт идёт из localStorage `address_form`, чтобы не было вспышки «ты».
-  - Провайдер смонтирован внутри `RequireAuth`, `webapp/src/components/AddressFormPicker.tsx` — первый шаг очереди `webapp/src/components/appShell/EntryFlows.tsx` (порядок — `appShell/entryQueue.ts`): вопрос «ты/вы» → согласия → ссылка-приглашение, один слой за раз. Конец очереди — контекст `EntryFlowsDoneContext`, его ждёт автопоказ «Первый раз здесь» (`sections/today/useWhySheet.ts`); баннер куки ждёт закрытия диалогов и листов (`useAnyDialogOpen` из `shared/src/utils/dialogStack.ts` + `useAnySheetOpen`). Закрытие чужим `navigate` (push/replace) ответом не считается — вопрос переоткрывается. Публичные страницы получают дефолт `'ты'` из контекста.
-  - Логика пикера — `shared/src/settings/useAddressFormChoice.ts` и `shared/src/settings/addressFormPrompt.ts`.
+  - Провайдер смонтирован внутри `RequireAuth`. «Ты/вы», согласия и путь новичка — один экран первого входа `webapp/src/components/firstEntry/FirstEntryScreen.tsx`; кому и что на нём показать, решает `useFirstEntry.ts` (путь — только самостоятельному клиенту без записей, «видел» — флаг `why_seen_v1`). Очередь `webapp/src/components/appShell/EntryFlows.tsx` (порядок — `appShell/entryQueue.ts`): первый экран → ссылка-приглашение → напоминание (не раньше первой записи), один слой за раз; баннер куки ждёт закрытия диалогов и листов (`useAnyDialogOpen` из `shared/src/utils/dialogStack.ts` + `useAnySheetOpen`). Публичные страницы получают дефолт `'ты'` из контекста.
+  - Сохранение выбора — `shared/src/settings/useAddressFormChoice.ts` и `shared/src/settings/addressFormPrompt.ts`.
 - **`useHistorySheet`:** `webapp/src/hooks/useHistorySheet.ts`, стек листов в `webapp/src/hooks/historySheetStack.ts`, реестр открытых — `webapp/src/hooks/openSheets.ts`.
   - Хук делает `navigate()` через react-router и кладёт стек id в `location.state.__sheetStack`. Прямой `history.pushState` запрещён.
   - Лист закрывается, когда его id пропал из стека. Escape закрывает верхний лист. Возвращаемый `goBack` используется для всех закрытий листа.
@@ -100,7 +100,7 @@
 | `shared/src/host/` | абстракция хоста: telegram, max, web (`getHost`, safezone) |
 | `shared/src/journey/` | «Мой путь»: лента активности, периоды, детали; вид шага (знак и бумага ENTITY_LOOK) — `journeyLook.ts`, порядок плиток счётчиков по оттенку — `journeyStatOrder.ts`, рисунки знаков приходят от сайта инъекцией (`kit` в `JourneyView`, `art` в `JourneyItemDetail` — `webapp/src/components/journey/webJourneyKit.ts`) |
 | `shared/src/limits/` | `textLimits`: зеркало лимитов длины текста бэка |
-| `shared/src/map/` | «Карта себя»: вью-модель и входы |
+| `shared/src/map/` | «Карта себя» («Моя карта»): три блока (`mapFocus.ts`), дорожки и входы |
 | `shared/src/mode/` | режимы: карточки, тест, подсказки, пояснения потоков |
 | `shared/src/modeMap/` | контуры фигур карты режимов |
 | `shared/src/needs/` | тексты и цвета пяти потребностей (`needData`), индекс дня (`dayIndex.ts` — одна формула для главной, трекера и сигнала моста; `fmtIndex` — показ любого среднего с десятичной запятой: «6,4»), `indexDelta.ts` (`fmtIndexDelta`, `deltaSign` — разница индекса текстом и знаком цвета), `ratingShare` — доля оценки для длины столбика и штриха |

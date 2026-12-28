@@ -21,7 +21,7 @@ export function YsqQuestion({ page, answer, onSelect, onBack, onClose }: Props) 
       <div className="ss-test-head">
         <div className="ss-test-row">
           <span className="ds-label ss-test-count">Вопрос {page + 1} из {TOTAL_PAGES}</span>
-          <button onClick={onClose} aria-label="Закрыть" className="ds-btn ds-btn--icon">✕</button>
+          <button onClick={onClose} aria-label="Закрыть" className="ds-btn ds-btn--icon">×</button>
         </div>
         <TaskName />
         <div className="ss-progress" role="progressbar" aria-label="Вопрос теста" aria-valuemin={1} aria-valuemax={TOTAL_PAGES} aria-valuenow={page + 1}>
@@ -54,7 +54,7 @@ export function YsqQuestion({ page, answer, onSelect, onBack, onClose }: Props) 
       </div>
 
       <div className="ss-test-nav">
-        <button onClick={onBack} disabled={page === 0} aria-label="Назад" className="ds-btn ds-btn--secondary">← Назад</button>
+        <button onClick={onBack} disabled={page === 0} aria-label="Назад" className="ds-btn ds-btn--quiet">← Назад</button>
       </div>
     </div>
   );

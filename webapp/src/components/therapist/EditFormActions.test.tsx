@@ -15,7 +15,7 @@ describe('EditFormActions', () => {
     const onCancel = vi.fn();
     render(<EditFormActions saving={false} error="Не удалось сохранить дату" onSave={onSave} onCancel={onCancel} />);
     const save = screen.getByRole('button', { name: 'Сохранить' });
-    expect(save.className).toBe('ds-btn ds-btn--sm');
+    expect(save.className).toBe('ds-btn');
     fireEvent.click(save);
     expect(onSave).toHaveBeenCalledTimes(1);
     fireEvent.click(screen.getByRole('button', { name: 'Отмена' }));

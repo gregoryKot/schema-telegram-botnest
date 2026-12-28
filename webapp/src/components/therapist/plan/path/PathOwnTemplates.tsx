@@ -21,7 +21,7 @@ export function PathOwnTemplates({ own, picked, onPick, onDeleted }: Props) {
   const [asking, setAsking] = useState<number | null>(null);
   if (own.failed) return <div className="tb-error" role="alert">Свои шаблоны не загрузились</div>;
   if (own.list === undefined) {
-    return <div className="ph-set ph-tpls" aria-busy="true"><Skeleton height={72} radius={14} /></div>;
+    return <div className="ph-set ph-tpls" aria-busy="true"><Skeleton height={72} radius="var(--r-16)" /></div>;
   }
   if (!own.list.length) return <p className="ds-sub">Свои шаблоны появятся после «Сохранить как шаблон» на вкладке плана.</p>;
   const options = ownOptions(own.list);

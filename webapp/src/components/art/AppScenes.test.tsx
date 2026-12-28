@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 // Сцены приложения (AppScenes*.tsx) и варианты сцен лендинга для кабинета (SceneChildhood
-// values, SceneCheckIn days, SceneQuizMini, HeroCollage compact): контракт сцены
+// values, SceneCheckIn days, SceneQuizMini): контракт сцены
 // (sceneContract.test-helpers.ts), данные — только реальные, пусто — без выдуманных фигур,
 // значения по умолчанию — вид лендинга.
 import type { ReactElement } from 'react';
@@ -13,7 +13,6 @@ import { Sprout, SceneBreath, ScenePebbleLaid, SignInScene, type BreathScenePhas
 import { SceneJourney, ScenePathStart, SceneConceptStart, DoneScene } from './AppScenesMore';
 import { SceneChildhood } from './LandingScenes';
 import { SceneCheckIn, SceneQuiz, SceneQuizMini } from './LandingScenesMore';
-import { HeroCollage } from './HeroCollage';
 import { INK } from './scenePaper';
 import { NEED_DATA_PAPER, PAPER } from './paper';
 import { SignArt } from './SignArt';
@@ -29,7 +28,6 @@ describe('контракт сцены: декор, тень слоем, без �
     ['ScenePathStart', <ScenePathStart />],
     ['SceneConceptStart', <SceneConceptStart />],
     ['SceneQuizMini', <SceneQuizMini hue={240} />],
-    ['HeroCollage compact', <HeroCollage compact />],
     ['SceneCheckIn days', <SceneCheckIn days={4} />],
     ['SceneChildhood values', <SceneChildhood values={[8, 3, null, 6, 10]} />],
   ])('%s', (_, ui) => expectSceneContract(ui));
@@ -264,13 +262,6 @@ describe('варианты сцен лендинга для кабинета', (
     expect(mini.querySelector('svg')!.getAttribute('viewBox')).not.toBe('0 0 320 260');
   });
 
-  it('HeroCollage compact — один холст 320×140 без лендинговых классов', () => {
-    const { container } = render(<HeroCollage compact />);
-    const svgs = container.querySelectorAll('svg.scn');
-    expect(svgs).toHaveLength(1);
-    expect(svgs[0].getAttribute('viewBox')).toBe('0 0 320 140');
-    expect(svgs[0].getAttribute('class')).not.toMatch(/pl2-hero-collage/);
-  });
 });
 
 describe('DoneScene: сцена «готово» по ENTITY_LOOK', () => {

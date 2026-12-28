@@ -8,8 +8,6 @@
 // контента (мокап на листе, по углам квадратики бумаги, петля внизу), и xs — 320–340: там лист
 // мельчает, а мокап по высоте нет, и квадратики с петлёй стоят в полосе под ним (1 ед. = 1px).
 // Какой виден — решает CSS (.pl2-hero-collage--*, product-landing-hero.css).
-// `compact` — холст 320×140 без телефона для кабинета (шапка приветствия первого
-// входа): тот же образ, лендинговых классов у него нет.
 import type { CSSProperties, ReactNode } from 'react';
 import { INK } from './scenePaper';
 import { Lift } from './sceneKit';
@@ -42,37 +40,8 @@ function Canvas({ cls, box, children }: { cls: string; box: string; children: Re
   );
 }
 
-/** Полоски компактного коллажа на земле (низ на y = 110). */
-const COMPACT_STROKES = [
-  { x: 186, h: 40, fill: INK.moss, deg: -6 },
-  { x: 202, h: 54, fill: INK.amber, deg: 3 },
-  { x: 218, h: 32, fill: INK.clay, deg: -3 },
-  { x: 234, h: 46, fill: INK.slate, deg: 5 },
-];
-
-/** Компактный коллаж 320×140 без телефона — шапка-лист первого входа (приветствие):
- *  тот же образ первого экрана лендинга — петля, полоски на земле, лист. */
-function HeroCollageCompact() {
-  return (
-    <Canvas cls="hc-compact" box="0 0 320 140">
-      <Cut cls="hc-sky" x={236} y={2} w={74} h={54} deg={8} rx={14} />
-      <Cut cls="hc-sage" x={6} y={84} w={72} h={48} deg={-8} rx={14} />
-      <Cut cls="hc-peach" x={18} y={12} w={276} h={112} deg={-2} rx={22} />
-      <Lift by={4}>
-        <path d="M40 92 C58 62 92 58 100 80 C107 100 82 110 74 96 C66 82 90 58 132 56" {...ribbon} strokeWidth={11} />
-        <path d="M168 112 H282" stroke={INK.sage} strokeWidth="5" strokeLinecap="round" />
-        {COMPACT_STROKES.map((s) => (
-          <rect key={s.x} x={s.x} y={110 - s.h} width="12" height={s.h} rx="6" fill={s.fill} transform={`rotate(${s.deg} ${s.x + 6} 110)`} />
-        ))}
-        <path d="M258 110 C252 88 264 68 286 64 C290 86 280 104 258 110 Z" fill={INK.moss} />
-      </Lift>
-    </Canvas>
-  );
-}
-
-/** Коллаж первого экрана: широкий, узкий и xs (какой виден — решает CSS); `compact` — 320×140 без телефона. */
-export function HeroCollage({ compact = false }: { compact?: boolean }) {
-  if (compact) return <HeroCollageCompact />;
+/** Коллаж первого экрана: широкий, узкий и xs (какой виден — решает CSS). */
+export function HeroCollage() {
   return (
     <>
       <Canvas cls="pl2-hero-collage pl2-hero-collage--wide" box="0 0 580 520">

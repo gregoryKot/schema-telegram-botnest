@@ -383,6 +383,18 @@ describe('merge-json-ratchet sum: счётчик, сдвинутый обеим�
     expect(merged).toEqual({ total: 5, byRule: { r1: 2, r2: 3 } });
   });
 
+  it('Книга стиля: {категория: {файл: число}} сводится по обоим уровням', () => {
+    const { status, merged } = mergeJson(
+      'sum',
+      { color: { 'a.css': 5, 'gone.css': 1 }, ds: {} },
+      { color: { 'a.css': 3, 'gone.css': 1 }, ds: {} },
+      { color: { 'a.css': 4 }, ds: { 'c.tsx': 1 } },
+      'scripts/style-book-baseline.json',
+    );
+    expect(status).toBe(0);
+    expect(merged).toEqual({ color: { 'a.css': 2 }, ds: { 'c.tsx': 1 } });
+  });
+
   // Самый тяжёлый чанк складывается как total-js: два PR справочника растят
   // один чанк `guide-*.js`, слитое дерево весит базу плюс оба прироста.
   const BUNDLE = 'scripts/bundle-size-baseline.json';

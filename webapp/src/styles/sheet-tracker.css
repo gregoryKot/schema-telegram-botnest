@@ -32,29 +32,28 @@
 }
 
 /* ── «Подробнее о потребности» (NeedTodaySheet) ──────────────────────────── */
-.tk2-sheet { display: flex; flex-direction: column; gap: 28px; }
+.tk2-sheet { display: flex; flex-direction: column; gap: 32px; }
 .tk2-today { display: flex; flex-direction: column; gap: 12px; }
 .tk2-today-head { display: flex; align-items: baseline; gap: 12px; }
 .tk2-today-word { font: 400 1.5rem/1.2 var(--serif); color: var(--text); }
-.tk2-good { margin: 0; padding: 12px 16px; border-radius: var(--r-14); font-size: 0.875rem; font-weight: 600; line-height: 1.45; }
+.tk2-good { margin: 0; padding: 12px 16px; border-radius: var(--r-16); font-size: 0.875rem; font-weight: 600; line-height: 1.45; }
 .tk2-tags { display: flex; flex-wrap: wrap; gap: var(--space-8); }
-.ds-chip.tk2-tag { min-height: 28px; height: 28px; padding: 0 var(--space-12); border: 0; border-radius: var(--r-pill); background: var(--paper-tint); color: var(--text); font-size: 0.8125rem; font-weight: 500; }
+.ds-chip.tk2-tag { min-height: 28px; height: 28px; padding: 0 var(--space-12); border: 0; border-radius: var(--r-pill); background: var(--field-bg); color: var(--text); font: var(--type-action); }
 /* Складки — строки 52px с шевроном между тонкими линиями, раскрываются на бумаге страницы. */
-.tk2-folds { display: flex; flex-direction: column; gap: 8px; }
-.tk2-folds .ds-fold { background: var(--field-bg); border: 0; border-radius: var(--r-20); padding: 0 16px; }
-.tk2-folds .ds-fold-btn { min-height: 72px; }
-.tk2-folds .ds-fold-btn .ds-label { font-size: 0.9375rem; letter-spacing: 0; text-transform: none; color: var(--text); }
-.tk2-folds .ds-fold-body { padding: 12px 0 18px; border-top-color: var(--line-strong); }
-.tk2-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.tk2-folds { display: flex; flex-direction: column; }
+.tk2-folds .ds-fold-btn { min-height: 48px; }
+.tk2-folds .ds-fold-btn .ds-label { font: var(--type-row); letter-spacing: 0; text-transform: none; color: var(--text); }
+.tk2-folds .ds-fold-body { border-top-color: var(--line-strong); }
+.tk2-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
 /* Метка строки — короткая полоска цвета данных потребности (как полоска Strokes), а не глиф «›»/«?». */
 .tk2-li { position: relative; padding-left: 20px; font-size: 0.875rem; line-height: 1.55; color: var(--text-sub); }
 .tk2-li::before {
-  content: ''; position: absolute; left: 3px; top: .3em; width: 6px; height: 14px; border-radius: 3px;
+  content: ''; position: absolute; left: 3px; top: .3em; width: 6px; height: 14px; border-radius: var(--r-4);
   background: var(--nd);
 }
 .tk2-list--q .tk2-li::before { height: 6px; top: .55em; }
 .tk2-opt {
-  padding: 12px 16px 14px; border-radius: var(--r-20); border: 1px solid transparent; background: var(--field-bg);
+  padding: 12px 16px 16px; border-radius: var(--r-20); border: 1px solid transparent; background: var(--field-bg);
   text-align: left; cursor: pointer; font-family: inherit;
 }
 .tk2-opt .ds-sub { margin-top: 4px; color: var(--text-sub); }
@@ -65,23 +64,23 @@
 .tk2-act-label { margin: 0; }
 .tk2-act-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
 .tk2-act-tile {
-  display: flex; flex-direction: column; align-items: flex-start; gap: 6px; min-height: 132px; box-sizing: border-box;
-  padding: 18px 18px 14px 20px; border: 0; border-radius: var(--r-16); text-align: left; cursor: pointer; font-family: var(--sans);
+  display: flex; flex-direction: column; align-items: flex-start; gap: 8px; min-height: 132px; box-sizing: border-box;
+  padding: 20px 20px 16px 20px; border: 0; border-radius: var(--r-16); text-align: left; cursor: pointer; font-family: var(--sans);
   transition: background .12s;
 }
 @media (hover: hover) and (pointer: fine) { .tk2-act-tile:hover { background: var(--paper-sunk); } }
 .tk2-act-tile:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-.tk2-act-title { font: 400 1.375rem/1.15 var(--serif); color: var(--text); }
+.tk2-act-title { font: var(--type-section); color: var(--text); }
 .tk2-act-sub { font-size: 0.875rem; line-height: 1.45; color: var(--text-sub); }
-.tk2-act-foot { margin-top: auto; width: 100%; display: flex; align-items: flex-end; justify-content: space-between; padding-top: 10px; }
+.tk2-act-foot { margin-top: auto; width: 100%; display: flex; align-items: flex-end; justify-content: space-between; padding-top: 12px; }
 .tk2-act-foot .pp-art--square { width: 84px; height: 45px; }
 
 /* ── «Динамика потребности» (NeedHistorySheet, NeedDynamics) ─────────────── */
 .tk2-dyn { display: flex; flex-direction: column; gap: 4px; }
 .tk2-dyn > .ds-label { color: var(--text-sub); }
-.tk2-trend { margin-top: 2px; font: 400 2.5rem/1.1 var(--serif); letter-spacing: -0.01em; color: var(--text); }
-.tk2-trend-sub { margin-bottom: 14px; font-size: 0.875rem; color: var(--text-sub); }
-.tk2-chart-box { position: relative; margin: 6px 4px 16px 0; }
+.tk2-trend { margin-top: var(--space-4); font: var(--type-num); color: var(--text); }
+.tk2-trend-sub { margin-bottom: 16px; font-size: 0.875rem; color: var(--text-sub); }
+.tk2-chart-box { position: relative; margin: 8px 4px 16px 0; }
 /* Холст — общий SPARK_W×SPARK_H (sparkline.ts), растянут по колонке; толщину держит vector-effect. */
 .tk2-chart { display: block; width: 100%; height: 56px; overflow: visible; }
 /* Площадь под линией — бледный тон потребности на цвете страницы; линия — сам цвет данных. */
@@ -92,22 +91,22 @@
 .tk2-pt { position: absolute; width: 7px; height: 7px; border-radius: 50%; transform: translate(-50%, -50%); background: var(--nd); }
 .tk2-gap { fill: none; stroke: color-mix(in srgb, var(--nd) 45%, transparent); stroke-width: 2.5; stroke-dasharray: 0 6; stroke-linecap: round; vector-effect: non-scaling-stroke; }
 .tk2-ref { stroke: var(--text-sub); stroke-opacity: .5; stroke-dasharray: 4 3; vector-effect: non-scaling-stroke; }
-.tk2-ref-t { display: inline-flex; align-items: center; gap: 8px; margin: -8px 0 14px; font-size: 0.75rem; color: var(--text-sub); }
+.tk2-ref-t { display: inline-flex; align-items: center; gap: 8px; margin: -8px 0 16px; font-size: 0.75rem; color: var(--text-sub); }
 .tk2-ref-t::before { content: ''; width: 18px; border-top: 1.5px dashed var(--text-sub); }
 .tk2-dot-pt {
   position: absolute; width: 10px; height: 10px; border-radius: 50%; transform: translate(-50%, -50%);
   background: var(--nd); box-shadow: 0 0 0 3px var(--bg);
 }
-.tk2-child { display: grid; grid-template-columns: 44px minmax(0, 1fr); column-gap: 14px; align-items: start; padding-top: 16px; border-top: 1px solid var(--paper-sunk); }
-.tk2-child .pp-row-art { margin-top: 2px; }
+.tk2-child { display: grid; grid-template-columns: 44px minmax(0, 1fr); column-gap: 16px; align-items: start; padding-top: 16px; border-top: 1px solid var(--paper-sunk); }
+.tk2-child .pp-row-art { margin-top: 4px; }
 .tk2-child-body { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
 .tk2-child-body > .ds-label { color: var(--text-sub); }
-.tk2-child-nums { display: flex; align-items: baseline; flex-wrap: wrap; gap: 6px; }
-.tk2-child-num { font: 400 2.25rem/1 var(--serif); color: var(--text); }
+.tk2-child-nums { display: flex; align-items: baseline; flex-wrap: wrap; gap: 8px; }
+.tk2-child-num { font: var(--type-num); color: var(--text); }
 .tk2-child-of, .tk2-child-now { font-size: 0.8125rem; color: var(--text-sub); }
 .tk2-child-note { margin: 4px 0 0; font-size: 0.8125rem; line-height: 1.55; color: var(--text-sub); }
 /* Совет — лист бумаги потребности со знаком, «?» с зоной 44 (hitboxStyle). */
-.tk2-tip-card { display: flex; flex-direction: column; gap: 10px; padding: 20px 20px 22px 22px; border-radius: var(--r-16); }
+.tk2-tip-card { display: flex; flex-direction: column; gap: 12px; padding: 20px 20px 24px 24px; border-radius: var(--r-16); }
 .tk2-tip-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 28px; }
 .tk2-tip-card .ds-label { color: var(--text-sub); }
 .tk2-tip-text { margin: 0; font: 400 1.3125rem/1.35 var(--serif); color: var(--text); text-wrap: pretty; }
@@ -120,17 +119,12 @@
 
 /* ── «Об индексе дня» (IndexInfoSheet) ───────────────────────────────────── */
 .tk2-info { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--paper-sunk); }
-.tk2-info-li { display: grid; grid-template-columns: 40px minmax(0, 1fr); column-gap: 12px; padding: 18px 0; border-bottom: 1px solid var(--paper-sunk); }
-.tk2-info-n { font: 400 1.875rem/1 var(--serif); color: var(--c-amber-strong); }
+.tk2-info-li { display: grid; grid-template-columns: 40px minmax(0, 1fr); column-gap: 12px; padding: 20px 0; border-bottom: 1px solid var(--paper-sunk); }
+.tk2-info-n { font: var(--type-section); color: var(--text-muted); }
 .tk2-info .tk2-para { font-size: 1rem; line-height: 1.65; color: var(--text); }
 
 /* ── «О советах» (NeedAdviceModal) ───────────────────────────────────────── */
-.tk2-adv-head { margin-bottom: 18px; }
+.tk2-adv-head { margin-bottom: 20px; }
 .tk2-adv-p { margin: 0 0 12px; font-size: 0.9375rem; line-height: 1.65; color: var(--text-sub); text-wrap: pretty; }
-.tk2-adv-link {
-  display: flex; align-items: center; gap: 14px; min-height: 52px; margin-top: 6px;
-  border-top: 1px solid var(--paper-sunk); border-bottom: 1px solid var(--paper-sunk);
-  font: 600 0.9375rem var(--sans); color: var(--text); text-decoration: none;
-}
-@media (hover: hover) and (pointer: fine) { .tk2-adv-link:hover { color: var(--accent); } }
-.ds-btn.tk2-adv-ok { width: 100%; height: auto; min-height: 48px; margin-top: 18px; font-size: 0.9375rem; }
+.ds-link.tk2-adv-link { display: inline-flex; align-items: center; min-height: 44px; margin-top: var(--space-8); text-decoration: none; }
+.ds-btn.tk2-adv-ok { width: 100%; height: auto; min-height: 48px; margin-top: 20px; font-size: 0.9375rem; }

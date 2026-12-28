@@ -43,6 +43,7 @@ vi.mock('../api', () => ({
     leavePair: vi.fn(),
     leaveTherapy: vi.fn(),
     joinTherapy: vi.fn(),
+    previewTherapyInvite: vi.fn(() => Promise.resolve({ therapistName: null })),
     createTherapyInvite: vi.fn(),
     updateName: vi.fn(),
     deleteYsqData: vi.fn(),

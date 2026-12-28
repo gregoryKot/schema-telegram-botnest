@@ -34,7 +34,7 @@ export function GuideReference({ onRetry, client, openAddress, home = false }: {
 }) {
   const texts = useGuide();
   const place = useGuideView(home ? 'prep' : 'modes', home);
-  if (texts === undefined) return <GuideReferenceSkeleton prep={place.tab === 'prep'} />;
+  if (texts === undefined) return <GuideReferenceSkeleton />;
   if (texts === null) {
     return <PaperAlert sign="layers" title="Справочник не загрузился. Обычно помогает ещё одна попытка" onRetry={onRetry} />;
   }

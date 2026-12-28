@@ -59,7 +59,7 @@ export interface PatternIntro {
 export function schemaIntro(tr: Tr): PatternIntro {
   return {
     label: 'Первый шаг',
-    chip: '≈10 мин',
+    chip: '15–20 мин',
     title: 'Узнать свои схемы',
     sub: tr(
       'По 116 утверждениям увидишь, какие из 20 схем звучат громче всего.',

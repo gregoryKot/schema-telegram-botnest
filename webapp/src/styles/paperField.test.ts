@@ -1,6 +1,6 @@
 // @vitest-environment node
 // Поле свободного текста — общее .ds-textarea с модификатором .ds-textarea--prose (paper-app.css): тихая плитка
-// с линией снизу, Literata 19 (правило №3). Белого листа .pa-field больше нет: экран задаёт только высоту и раскладку.
+// ролью --type-text (правило №3, docs/STYLE.md). Белого листа .pa-field больше нет: экран задаёт только высоту и раскладку.
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -31,9 +31,9 @@ describe('поле свободного текста — общее .ds-textarea
     expect(own.map((r) => `${r.f} ${r.selectors.join(', ')} { ${r.body.trim()} }`)).toEqual([]);
   });
 
-  it('вид: плитка и кольцо фокуса — от общего .ds-textarea; свои только шрифт Literata и рост с текстом', () => {
+  it('вид: плитка и кольцо фокуса — от общего .ds-textarea; свои только роль текста и рост с текстом', () => {
     const base = readCss('paper-app.css').find((r) => r.selectors.includes('.ds-textarea.ds-textarea--prose'));
-    expect(base?.body).toMatch(/var\(--serif\)/);
+    expect(base?.body).toMatch(/var\(--type-text\)/);
     expect(base?.body).toMatch(/field-sizing:\s*content/);
     expect(base?.body).not.toMatch(/background|box-shadow|border/);
   });
@@ -44,7 +44,7 @@ describe('поле свободного текста — общее .ds-textarea
 
   it('тетрадь благодарности — строки-плитки: фокус показывает строка одним кольцом', () => {
     const row = readCss('diary-gratitude.css').find((r) => r.selectors.includes('.sd-grat-row:focus-within'));
-    expect(row?.body).toContain('box-shadow: 0 0 0 2px var(--accent)');
+    expect(row?.body).toContain('box-shadow: 0 0 0 1px var(--accent)');
     const sheet = readCss('diary-gratitude.css').find((r) => r.selectors.includes('.sd-grat-sheet'));
     expect(sheet?.body).not.toMatch(/background|box-shadow|border/);
   });

@@ -18,6 +18,7 @@ const mockApi = {
   getModeDiary: vi.fn(),
   getModeNotes: vi.fn(),
   getPhraseChecks: vi.fn(),
+  getSelfAnswers: vi.fn().mockResolvedValue([]),
 };
 const api = mockApi as unknown as AboutMeApi;
 const reportError = vi.fn();

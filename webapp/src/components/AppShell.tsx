@@ -14,12 +14,11 @@ import { useOverlays } from './appShell/useOverlays';
 import { TODAY_REFRESH, PROFILE_REFRESH } from './appShell/openOverlays';
 import { AppOverlays } from './appShell/AppOverlays';
 import { EntryFlows } from './appShell/EntryFlows';
-import { EntryFlowsDoneContext } from './appShell/entryQueue';
 import { AppSections } from './appShell/AppSections';
 import { AppShellSkeleton } from './appShell/AppShellSkeleton';
 import { Sidebar } from './appShell/Sidebar';
 import { type Section, sectionFromPath } from './appShell/navigation';
-import { useTrackerHistory } from './appShell/useTrackerHistory';
+import { historyWindow, useTrackerHistory } from './appShell/useTrackerHistory';
 import { MOBILE_NAV_ITEMS, DESKTOP_NAV_ITEMS } from './appShell/navItems';
 import '../styles/client-frame.css'; // рамка клиентских страниц на ≥768 (#925)
 import { MobileNav } from './appShell/MobileNav';
@@ -84,7 +83,6 @@ export function AppShell() {
     }
   }, [navigate]);
 
-  const historyDays = 30;
   // Bootstrap data — needs/ratings/profile/role/therapist clients/… fetched
   // on mount; see useBootstrapLoad for the fetch + silent-failure reporting.
   const {
@@ -108,6 +106,7 @@ export function AppShell() {
 
   // Overlay state (флаги видимости и их сеттеры — appShell/useOverlays.ts)
   const ov = useOverlays();
+  const historyDays = historyWindow(ov.historyDate);
 
   // First entry into the cabinet as a therapist → one-time privacy disclaimer
   useEffect(() => {
@@ -209,8 +208,6 @@ export function AppShell() {
           сквозь открытый оверлей — AppSections получает inert=ov.anyOpen
           (любой оверлей, палитра тоже).
         */}
-        {/* Автопоказы секций (WhySheet «Сегодня») ждут конца очереди входов — EntryFlows ниже. */}
-        <EntryFlowsDoneContext.Provider value={entryDone}>
         <AppSections
           inert={ov.anyOpen}
           therapistMode={therapistMode}
@@ -233,7 +230,6 @@ export function AppShell() {
           helpTasksKey={helpTasksKey}
           setHelpTasksKey={setHelpTasksKey}
         />
-        </EntryFlowsDoneContext.Provider>
 
         {/* ── TrackerOverlay ── */}
         {ov.showTrackerOverlay && (
@@ -247,7 +243,7 @@ export function AppShell() {
               initialNeedId={ov.trackerNeedId} taskRun={ov.trackerRun}
               onOpenNote={() => ov.setShowTodayNote(true)}
               onOpenHistory={() => { ov.setShowTrackerOverlay(false); ov.setTrackerNeedId(null); ov.setTrackerTab('history'); ov.setShowTracker(true); }}
-              onOpenCase={() => { ov.setShowTrackerOverlay(false); ov.setTrackerNeedId(null); ov.setQuickAction('case'); }}
+              onOpenCase={(needId) => { ov.setShowTrackerOverlay(false); ov.setTrackerNeedId(null); ov.openCase(needId); }}
               yesterdayRatings={yesterdayRatings}
             />
           </Suspense>
@@ -265,8 +261,8 @@ export function AppShell() {
               childhoodRatings={childhoodRatings}
               pendingPlans={pendingPlans}
               todayDate={todayDate}
-              historyDays={historyDays}
-              onClose={() => { ov.setShowTracker(false); ov.setTrackerTab('today'); }}
+              historyDays={historyDays} initialDate={ov.historyDate}
+              onClose={ov.closeHistory} initialView={ov.historyView}
               onOpenTracker={() => { ov.setTrackerTab('today'); ov.setTrackerNeedId(null); ov.setShowTrackerOverlay(true); }}
               onOpenSchemas={() => ov.setShowSchemaInfo(true)}
               onOpenChildhoodWheel={() => ov.setShowChildhoodWheel(true)}

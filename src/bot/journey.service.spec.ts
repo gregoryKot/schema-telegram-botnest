@@ -47,7 +47,10 @@ function makePrisma(overrides: Partial<Record<string, unknown>> = {}) {
     userFlashcard: { findMany: empty, count: countFromFindMany },
     userSafePlace: { findUnique: none },
     userSchemaNote: { findMany: empty },
-    userModeNote: { findMany: empty },
+    userModeNote: { findMany: empty, count: zero },
+    userPhraseCheck: { count: zero },
+    userSelfAnswer: { count: zero },
+    userHardDayPlan: { count: zero },
     practiceSession: { findMany: empty, groupBy: groupByFromFindMany },
   };
   for (const [model, methods] of Object.entries(overrides)) {

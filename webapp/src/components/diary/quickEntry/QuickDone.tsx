@@ -47,7 +47,7 @@ export function QuickDone({ saved, crisis, onHome, onAgain }: {
           titleAs="h1"
         />
         {next && (
-          <button type="button" className="tq-more qe-more" onClick={goNext}>
+          <button type="button" className="ds-link qe-more" onClick={goNext}>
             {glue(`Открыть карточку: ${next.name} →`)}
           </button>
         )}

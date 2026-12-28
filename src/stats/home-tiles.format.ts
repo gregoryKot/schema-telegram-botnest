@@ -1,7 +1,5 @@
 // Строка «Главная: плитки» для /stats (правило №8): нажатия на главной за месяц.
 import type { DiaryQuickCounts, NextStepCount } from './home-tiles.count';
-import type { FirstTourCounts } from './first-tour.count';
-import { formatFirstTour } from './first-tour.format';
 
 export const HOME_TILE_LABELS: Record<string, string> = {
   tracker: 'Трекер',
@@ -14,6 +12,7 @@ export const HOME_TILE_LABELS: Record<string, string> = {
   task: 'Задание терапевта',
   tasks_all: 'Все задания',
   path: 'Мой путь',
+  sos: '«Мне плохо»',
 };
 
 /** Строка «Главная: плитки — …» или null, пока на плитки не нажимали. */
@@ -56,12 +55,18 @@ export function formatDiaryQuickSaves(c: DiaryQuickCounts): string | null {
 const NEXT_FROM_LABELS: Record<string, string> = {
   tracker: 'после трекера',
   diary: 'после дневника',
+  case_result: 'на итоге разбора',
+  mode_diary: 'после дневника режимов',
+  notice: 'из уведомления',
+  ysq_result: 'после теста',
 };
 const NEXT_TO_LABELS: Record<string, string> = {
   case: 'разобрать случай',
   practice: 'практика',
   mode: 'к режиму',
   schema: 'к схеме',
+  map: 'на карту',
+  week: 'итоги недели',
 };
 
 /** Строка «Что дальше: после трекера — …; после дневника — …» или null, пока никто не переходил. */
@@ -86,13 +91,11 @@ export function formatHomeLines(m: {
   trackerSkips: number;
   diaryQuick: DiaryQuickCounts;
   nextSteps: NextStepCount[];
-  firstTour: FirstTourCounts;
 }): string[] {
   return [
     formatHomeTiles(m.homeTiles),
     formatTrackerSkips(m.trackerSkips),
     formatDiaryQuickSaves(m.diaryQuick),
     formatDoneNextSteps(m.nextSteps),
-    formatFirstTour(m.firstTour),
   ].filter((line): line is string => line !== null);
 }

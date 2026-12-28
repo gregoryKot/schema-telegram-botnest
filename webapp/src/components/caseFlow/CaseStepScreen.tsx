@@ -2,11 +2,10 @@
 // с лентой на всех шагах — тот же, что квадрат «Что случилось» на главной, со второго шага компактнее
 // (compact). На компьютере — разворот: лист слева колонкой, под ним «Что собрали» из ответов до этого
 // шага (CaseCollectedProvider кладёт строки, экраны шагов их не пробрасывают); форма — справа. Итог
-// подменяет вид листа (бумага группы режима и своя сцена — look, heroArt). «Самопомощь» у героя —
-// строкой под кнопками (ExScreen). Запись истории — одна на поток (useHistorySheet в CaseFlowScreen).
+// разбора — своя рамка пути (CaseResultStep). «Самопомощь» у героя — строкой под
+// кнопками (ExScreen). Запись истории — одна на поток (useHistorySheet в CaseFlowScreen).
 // Неразрывные пробелы надписи, заголовка и подписи ставит сам лист (EntitySheet → glue).
 import { createContext, useContext, type ReactNode } from 'react';
-import type { EntityId, SheetLook } from '../../../../shared/src/theme/entityLook';
 import type { QuickResultRow } from '../../../../shared/src/case/quick/caseQuick';
 import { ExScreen } from '../exercises/ExScreen';
 import { CaseSummaryAside } from './CaseSummaryAside';
@@ -29,19 +28,17 @@ interface Props {
   compact?: boolean;
   /** «Самопомощь, не замена терапии» — только на входе в поток. */
   caution?: boolean;
-  /** Вид листа: по умолчанию «Что случилось» (шалфей, лента); итог — бумага группы режима. */
-  look?: EntityId | SheetLook;
   heroArt?: ReactNode;
   /** Разворот на компьютере; экран-развилка без формы стоит одной колонкой. */
   spread?: boolean;
   children: ReactNode;
 }
 
-export function CaseStepScreen({ look = 'case', spread = true, backLabel = 'Назад', children, eyebrow, title, lede, ...head }: Props) {
+export function CaseStepScreen({ spread = true, backLabel = 'Назад', children, eyebrow, title, lede, ...head }: Props) {
   const rows = useContext(Collected);
   const aside = rows.length > 0 ? <CaseSummaryAside rows={rows} className="cq-summary--aside" /> : undefined;
   return (
-    <ExScreen {...head} eyebrow={eyebrow} title={title} lede={lede} look={look} spread={spread} backLabel={backLabel} aside={spread ? aside : undefined}>
+    <ExScreen {...head} eyebrow={eyebrow} title={title} lede={lede} look="case" spread={spread} backLabel={backLabel} aside={spread ? aside : undefined}>
       <div className="cq-step">{children}</div>
     </ExScreen>
   );

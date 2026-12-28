@@ -5,6 +5,7 @@ import { NEED_NAMES } from '../bot/need-names';
 import { pluralDays } from './notification.templates.soft';
 import type { NotificationTemplate } from './notification.templates';
 import { plural } from '../bot/plural';
+import { caseButton, weekButton } from './notification.buttons';
 
 // «Повторы недели». Payload — только {kind, key, count}: ключи, не текст.
 // В Telegram названия режимов и потребностей не уходят (РКН, #1135) — только факт
@@ -23,7 +24,7 @@ function pushText(p: Record<string, unknown>): string | null {
     return `За неделю чаще всего возвращался режим «${MODE_NAMES[p.key]}» — ${count} ${pluralTimes(count)}. Подробнее в «Карте себя».`;
   }
   if (p.kind === 'need' && typeof p.key === 'string' && NEED_NAMES[p.key]) {
-    return `Чаще всего проседала потребность «${NEED_NAMES[p.key]}» — ${count} ${pluralDays(count)}. Подробнее в «Карте себя».`;
+    return `Чаще всего проседала потребность «${NEED_NAMES[p.key]}» — ${count} ${pluralDays(count)}. Подробнее в итогах недели.`;
   }
   return null;
 }
@@ -33,10 +34,14 @@ export function renderWeeklyRepeat(
   channel: 'push' | 'telegram',
 ): NotificationTemplate {
   const named = channel === 'push' && payload ? pushText(payload) : null;
+  // Потребности живут в итогах недели, режимы — на «Карте себя»; названий в Telegram нет.
+  const need = payload?.kind === 'need';
+  const where = need ? 'в итогах недели' : 'в «Карте себя»';
   return {
     text:
-      named ??
-      'За неделю в записях что-то повторилось — это видно в «Карте себя».',
-    keyboard: Markup.inlineKeyboard([[selfMapButton]]),
+      named ?? `За неделю в записях что-то повторилось — это видно ${where}.`,
+    keyboard: Markup.inlineKeyboard(
+      need ? [[weekButton], [caseButton]] : [[selfMapButton]],
+    ),
   };
 }

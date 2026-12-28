@@ -80,6 +80,8 @@ import type {
   LetterEntry,
   FlashcardEntry,
   PhraseCheckEntry,
+  SelfAnswerEntry,
+  HardDayPlan,
 } from './api.types';
 export type {
   UserId,
@@ -125,6 +127,8 @@ export type {
   LetterEntry,
   FlashcardEntry,
   PhraseCheckEntry,
+  SelfAnswerEntry,
+  HardDayPlan,
   Insights,
 } from './api.types';
 
@@ -158,6 +162,12 @@ export const api = {
   createPhraseCheck:    (body: { phrase: string; marks: PhraseMarkId[]; rewrite?: string; inWarmWords?: boolean }) => post('/api/phrase-checks', body),
   updatePhraseCheck:    (id: number, rewrite: string) => patchJson<{ id: number; rewrite: string | null }>(`/api/phrase-checks/${id}`, { rewrite }),
   deletePhraseCheck:    (id: number) => del(`/api/phrase-checks/${id}`),
+  getSelfAnswers:       () => get<SelfAnswerEntry[]>('/api/self-answers'),
+  createSelfAnswer:     (body: { text: string; modeId?: string }) => post('/api/self-answers', body),
+  deleteSelfAnswer:     (id: number) => del(`/api/self-answers/${id}`),
+  getHardDayPlan:       () => get<HardDayPlan | null>('/api/hard-day-plan'),
+  saveHardDayPlan:      (body: { phrase: string; actions: string[] }) => post('/api/hard-day-plan', body),
+  deleteHardDayPlan:    () => del('/api/hard-day-plan'),
   getBeliefChecks:      () => get<BeliefCheckEntry[]>('/api/belief-checks'),
   getBeliefCheck:       (id: number) => get<BeliefCheckEntry>(`/api/belief-checks/${id}`), // «Мой путь»: запись по id
   createBeliefCheck:    (body: { belief: string; evidenceFor: string[]; evidenceAgainst: string[]; reframe?: string }) => post('/api/belief-checks', body),

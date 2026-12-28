@@ -11,6 +11,16 @@ export const openDiaryButton = Markup.button.webApp(
   '📱 Открыть «Всё по схеме»',
   CABINET_URL,
 );
+/** «Итоги недели»: сайт открывает историю трекера на вкладке «Неделя». */
+export const weekButton = Markup.button.webApp(
+  '📊 Открыть итоги недели',
+  `${CABINET_URL}?startapp=week`,
+);
+/** «Разобрать момент»: сразу «Что случилось», без трекера. */
+export const caseButton = Markup.button.webApp(
+  '🧩 Разобрать момент',
+  `${CABINET_URL}?startapp=case`,
+);
 export const bookingButton = Markup.button.url(
   '📝 Записаться на сессию',
   BOOKING_URL,

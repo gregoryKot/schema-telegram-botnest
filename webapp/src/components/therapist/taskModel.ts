@@ -1,4 +1,5 @@
 import type { TaskStatus } from '../../../../shared/src/tasks/taskStatus';
+import { PAPER_HUE } from '../../../../shared/src/theme/paperHue';
 
 // Модель статусов задания — общая с мини-аппом (shared/src/tasks/taskStatus.ts);
 // здесь только то, что есть у сайта: классы бейджей и ярлыки статусов.
@@ -15,15 +16,13 @@ export const STATUS_BADGE: Record<TaskStatus, string> = {
 };
 
 /**
- * Тихий ярлык статуса во вкладке «Задания» карточки клиента (b31, принцип 6): бумага, а не цветная таблетка.
- * Оттенки — как колонки доски терапевта (ENTITY_LOOK, «Кабинет терапевта»): ждёт клиента — солома 90,
- * «Выполнено» — шалфей 155, «Не вышло» — персик 56; «Просрочено» — роза 4 и жирнее: заметно без красной заливки,
- * «Скоро срок» — солома, но жирнее «В работе».
+ * Тихий ярлык статуса во вкладке «Задания» карточки клиента: бумага, а не цветная таблетка; оттенки —
+ * как колонки доски терапевта (ENTITY_LOOK). «Просрочено» и «Скоро срок» жирнее: заметно без красной заливки.
  */
 export const STATUS_TAG: Record<TaskStatus, { hue: number; strong: boolean }> = {
-  active: { hue: 90, strong: false },
-  soon: { hue: 90, strong: true },
-  overdue: { hue: 4, strong: true },
-  done: { hue: 155, strong: false },
-  failed: { hue: 56, strong: false },
+  active: { hue: PAPER_HUE.straw, strong: false },
+  soon: { hue: PAPER_HUE.straw, strong: true },
+  overdue: { hue: PAPER_HUE.rose, strong: true },
+  done: { hue: PAPER_HUE.sage, strong: false },
+  failed: { hue: PAPER_HUE.peach, strong: false },
 };

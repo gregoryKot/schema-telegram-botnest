@@ -41,8 +41,8 @@ export function CompletionScreen({
   onReview: (idx: number) => void;
   onOpenNote?: () => void;
   onOpenHistory?: () => void;
-  /** «Разобрать»: «Готово» закрывается, открывается «Что случилось». */
-  onOpenCase?: () => void;
+  /** «Разобрать»: «Готово» закрывается, открывается «Что случилось» (с потребностью, если зовём из-за неё). */
+  onOpenCase?: (needId?: string) => void;
   /** «Сначала сделать что-то для себя» — шаг по потребности (лист плана поверх «Готово»). */
   onOpenPractice?: (needId: string) => void;
   /** Хотя бы одна оценка не дошла до сервера и ждёт в очереди (shared/src/api/ratingApi.ts). */
@@ -68,7 +68,8 @@ export function CompletionScreen({
   const close = isBackfill ? (onDone ?? goBack) : goBack;
   const toCase = () => {
     trackDoneNextStep({ from: 'tracker', to: 'case' });
-    goBack(onOpenCase);
+    const needId = invite && focus.length === 1 ? focus[0] : undefined;
+    goBack(() => onOpenCase?.(needId));
   };
   const practiceId = invite && onOpenPractice && (CURATED[focus[0]]?.length ?? 0) > 0 ? focus[0] : null;
   const toPractice = (id: string) => {
@@ -79,7 +80,7 @@ export function CompletionScreen({
   return (
     <div ref={sheetEnter} className="tk2-overlay">
       <div className="tq-body">
-        <div className="tq-fin">
+        <div className="pt-page">
           <PathHeader onBack={close} step={isBackfill ? null : step} />
           <TaskName />
           {verdict
@@ -90,14 +91,14 @@ export function CompletionScreen({
           {queued && <p className="tq-fin-note" role="status">{QUEUED_TEXT}</p>}
           <TaskOutcomeLine />
           {card ? (
-            <div className="tq-fin-card">
+            <div className="pt-field">
               <h2 className="tq-fin-card-title">{glue(card.title)}</h2>
               <p>{glue(card.text)}</p>
               {invite && <button type="button" className="ds-btn ds-btn--lg tq-fin-card-btn" onClick={toCase}>Разобрать момент</button>}
             </div>
           ) : <Skeleton height={140} radius={28} />}
-          <div className="tq-fin-end">
-            {card && !invite && <button type="button" className="ds-btn ds-btn--lg tq-fin-btn" onClick={close}>Готово</button>}
+          <div className="pt-end">
+            {card && !invite && <button type="button" className="ds-btn ds-btn--lg pt-main" onClick={close}>Готово</button>}
             {card && !invite && !isBackfill && onOpenCase && (
               <button type="button" className="ds-link pt-link" onClick={toCase}>Что-то задело сейчас? Разобрать →</button>
             )}

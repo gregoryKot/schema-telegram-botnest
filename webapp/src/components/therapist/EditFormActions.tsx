@@ -16,10 +16,10 @@ export function EditFormActions({ saving, error, onSave, onCancel, hint = null }
   return (
     <>
       <div className="tk-edit-actions">
-        <button className="ds-btn ds-btn--sm" disabled={saving || hint !== null} aria-busy={saving || undefined} onClick={() => void onSave()}>
+        <button className="ds-btn" disabled={saving || hint !== null} aria-busy={saving || undefined} onClick={() => void onSave()}>
           {saving ? '...' : 'Сохранить'}
         </button>
-        <button className="ds-btn ds-btn--secondary ds-btn--sm" onClick={onCancel}>Отмена</button>
+        <button className="ds-btn ds-btn--quiet" onClick={onCancel}>Отмена</button>
       </div>
       {message && <div role="alert" className={hint !== null ? 'ds-sub' : 'tk-error'}>{message}</div>}
     </>

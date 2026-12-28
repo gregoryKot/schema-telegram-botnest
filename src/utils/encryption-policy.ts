@@ -265,8 +265,13 @@ export const FIELD_POLICY: Record<string, Record<string, Policy>> = {
     ),
     rewrite: enc(`${BOT}/phrase-check.service.ts`),
   },
+  UserSelfAnswer: {
+    modeId: enc(`${BOT}/self-answer.service.ts`),
+    text: enc(`${BOT}/self-answer.service.ts`),
+  },
   UserLetter: { text: enc(`${BOT}/exercises.service.ts`) },
   UserSafePlace: { description: enc(`${BOT}/exercises.service.ts`) },
+  UserHardDayPlan: { phrase: enc(`${BOT}/hard-day-plan.service.ts`) },
   UserFlashcard: {
     modeId: ID,
     needId: ID,

@@ -7,10 +7,12 @@
 }
 @media (hover: hover) and (pointer: fine) { .ds-btn.share-pill:hover:not(:disabled) { background: color-mix(in srgb, var(--accent) 18%, transparent); } }
 
+.share-pick-title { margin: 0 0 var(--space-12); font: var(--type-section); letter-spacing: -0.02em; color: var(--text); }
+
 /* Шторка «Чем поделиться?»: варианты — одинаковые плитки, без линий. */
-.ds-list-row.share-pick-row { min-height: 72px; padding-inline: var(--space-16); border: 0; border-radius: var(--r-20); background: var(--paper-tint); }
+.ds-list-row.share-pick-row { min-height: 72px; padding-inline: var(--space-16); border: 0; border-radius: var(--r-20); background: var(--field-bg); }
 .share-pick-row + .share-pick-row { margin-top: var(--space-8); }
-.share-pick-row .ds-list-title { font: 600 1rem/1.3 var(--sans); color: var(--text); }
+.share-pick-row .ds-list-title { font: var(--type-row); color: var(--text); }
 @media (hover: hover) and (pointer: fine) {
   .ds-list-row.share-pick-row.ds-list-row--hover:hover { background: var(--paper-sunk); }
   .ds-list-row.share-pick-row.ds-list-row--hover:hover .ds-list-title { color: var(--text); }

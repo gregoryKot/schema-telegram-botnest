@@ -26,7 +26,6 @@ export type NextStepId =
   | 'another_case'
   | 'build_card'
   | 'coping_child'
-  | 'healthy_response'
   | 'ysq_test'
   | 'needs_week'
   | 'reread_map';
@@ -48,8 +47,6 @@ export interface NextStepInput {
   hasChildMode: boolean;
   /** на карте есть копинг. */
   hasCopingMode: boolean;
-  /** разборов с ответом Здорового Взрослого. */
-  healthyResponseCount: number;
   /** триггер повторился. */
   repeatedTrigger: boolean;
   /** потребность повторилась в трёх разборах. */
@@ -67,6 +64,8 @@ export interface NextStepView {
 }
 
 const COPING_FAMILIES = new Set(['avoid', 'surrender', 'control', 'grandiose']);
+/** Детские семьи: в работу с ними в одиночку карта не зовёт. */
+const CHILD_FAMILIES = new Set(['hurt', 'anger']);
 
 const FIRST_CASE_VIEW: NextStepView = {
   id: 'first_case',
@@ -80,6 +79,13 @@ const modeName = (m: Pick<ModeStat, 'modeId' | 'alias'>): string =>
 const familyOf = (modeId: string) => findTestGroupByModeId(modeId)?.id ?? '';
 const isCoping = (modeId: string): boolean =>
   COPING_FAMILIES.has(familyOf(modeId));
+const isChild = (modeId: string): boolean =>
+  CHILD_FAMILIES.has(familyOf(modeId));
+
+const ANOTHER_CASE_VIEW: NextStepView = {
+  id: 'another_case',
+  label: 'Разобрать ещё один случай',
+};
 
 /** Самый заметный режим из подмножества — больше случаев, при равенстве
  *  более свежий. undefined, если под predicate ничего не подошло. */
@@ -101,7 +107,6 @@ export function caseNextStep(input: NextStepInput, tr: Tr): NextStepView {
     modeStats,
     hasChildMode,
     hasCopingMode,
-    healthyResponseCount,
     repeatedTrigger,
     repeatedNeed,
     ysqDone,
@@ -112,11 +117,14 @@ export function caseNextStep(input: NextStepInput, tr: Tr): NextStepView {
 
   // 2. один режим, один случай — ещё рано предлагать что-то, кроме второго.
   if (modeStats.length === 1 && caseCount === 1) {
-    return { id: 'another_case', label: 'Разобрать ещё один случай' };
+    return ANOTHER_CASE_VIEW;
   }
 
   // 3. режим повторился, а карточка ещё не собрана.
-  const needsCard = pickTop(modeStats, (m) => m.count >= 2 && !m.hasCard);
+  const needsCard = pickTop(
+    modeStats,
+    (m) => m.count >= 2 && !m.hasCard && !isChild(m.modeId),
+  );
   if (needsCard) {
     return {
       id: 'build_card',
@@ -137,16 +145,7 @@ export function caseNextStep(input: NextStepInput, tr: Tr): NextStepView {
     }
   }
 
-  // 5. достаточно разборов, но ни разу не пробовали ответ Здорового Взрослого.
-  // Отвечают проблемному режиму: здоровый (семья ok) сам и есть ответ.
-  if (caseCount >= 3 && healthyResponseCount === 0) {
-    const top = pickTop(modeStats, (m) => familyOf(m.modeId) !== 'ok');
-    if (top) {
-      return { id: 'healthy_response', label: `Ответить: ${modeName(top)}` };
-    }
-  }
-
-  // 6. триггер повторяется достаточно долго, а тест на схемы ещё не пройден.
+  // 5. триггер повторяется достаточно долго, а тест на схемы ещё не пройден.
   if (caseCount >= 5 && repeatedTrigger && !ysqDone) {
     return {
       id: 'ysq_test',
@@ -158,13 +157,13 @@ export function caseNextStep(input: NextStepInput, tr: Tr): NextStepView {
     };
   }
 
-  // 7. одна и та же потребность видна в нескольких разборах подряд.
+  // 6. одна и та же потребность видна в нескольких разборах подряд.
   if (repeatedNeed) {
     return { id: 'needs_week', label: 'Посмотреть потребности за неделю' };
   }
 
-  // 8. накопилась история, и все точечные поводы выше уже закрыты — предлагаем
-  // оглянуться на карту целиком (тот же порог caseCount, что и в ветке 6:
+  // 7. накопилась история, и все точечные поводы выше уже закрыты — предлагаем
+  // оглянуться на карту целиком (тот же порог caseCount, что и в ветке 5:
   // за пять+ разборов накапливается на что оглядываться).
   if (caseCount >= 5) {
     return {
@@ -173,8 +172,8 @@ export function caseNextStep(input: NextStepInput, tr: Tr): NextStepView {
     };
   }
 
-  // 9. фолбэк — то же самое, что при пустой карте.
-  return FIRST_CASE_VIEW;
+  // 8. фолбэк: разборы уже есть, поэтому не «Карта пустая».
+  return ANOTHER_CASE_VIEW;
 }
 
 /**

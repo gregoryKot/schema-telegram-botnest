@@ -19,7 +19,7 @@ interface Props {
 export function HomeSquare({ entity, title, text, meta, onClick, next }: Props) {
   const { hue, sign } = ENTITY_LOOK[entity];
   return (
-    <button type="button" className={'ct-tile pp-paper pp-square' + (next ? ' ct-tile--next' : '')} style={hueStyle(hue)} onClick={onClick} data-tour={entity}>
+    <button type="button" className={'ct-tile pp-paper pp-square' + (next ? ' ct-tile--next' : '')} style={hueStyle(hue)} onClick={onClick}>
       {next && <span className="ct-next-chip">следующий шаг</span>}
       <span className="pp-title">{title}</span>
       {text && <span className="pp-text">{glue(text)}</span>}

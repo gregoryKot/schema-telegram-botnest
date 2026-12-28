@@ -49,9 +49,12 @@ export function CaseSupportProvider({
 export function CaseSupportBlock({
   crisis,
   onHardNow,
+  opener = true,
 }: {
   crisis: boolean;
   onHardNow: () => void;
+  /** false — только карточка: на итоге вместо строки-открывашки стоит «Мне нужен человек». */
+  opener?: boolean;
 }) {
   const { hardNow, closeSupport } = useContext(CaseSupportContext);
   const revealRef = useSupportCardReveal(hardNow);
@@ -65,7 +68,7 @@ export function CaseSupportBlock({
           <CrisisCard surface="case" />
         </div>
       )}
-      {!hardNow && (
+      {opener && !hardNow && (
         <TertiaryLink label="Тяжело прямо сейчас →" lead={crisis ? undefined : <SignArt sign="heart" size="nav" />} onClick={onHardNow} />
       )}
     </>

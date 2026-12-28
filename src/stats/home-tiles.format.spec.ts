@@ -9,7 +9,6 @@ import {
   formatTrackerSkips,
   HOME_TILE_LABELS,
 } from './home-tiles.format';
-import { formatFirstTour } from './first-tour.format';
 
 describe('formatHomeTiles — нажатия плиток главной', () => {
   it('пустая БД: строки нет, в блоке нет «0», NaN и голых id', () => {
@@ -95,31 +94,20 @@ describe('formatDoneNextSteps — «Что дальше»', () => {
     expect(line).not.toMatch(/tracker|diary|NaN|undefined/);
   });
 
+  it('итог разбора и дневник режимов — своими группами', () => {
+    expect(
+      formatDoneNextSteps([
+        { from: 'case_result', to: 'practice', count: 2 },
+        { from: 'mode_diary', to: 'map', count: 1 },
+      ]),
+    ).toBe(
+      'Что дальше: на итоге разбора — практика 2; после дневника режимов — на карту 1',
+    );
+  });
+
   it('одна группа без второй', () => {
     expect(formatDoneNextSteps([{ from: 'diary', to: 'mode', count: 4 }])).toBe(
       'Что дальше: после дневника — к режиму 4',
     );
-  });
-});
-
-describe('formatFirstTour — подсказка первого входа', () => {
-  it('пустая БД: строки нет', () => {
-    expect(
-      formatFirstTour({ shown: 0, done: 0, skipByStep: [0, 0, 0, 0] }),
-    ).toBeNull();
-  });
-
-  it('пропуски по шагам, нулевые шаги не печатаются', () => {
-    expect(
-      formatFirstTour({ shown: 5, done: 2, skipByStep: [2, 0, 1, 0] }),
-    ).toBe(
-      'Подсказка первого входа: показали 5, прошли 2, пропустили 3 (на шаге 1 — 2, на шаге 3 — 1)',
-    );
-  });
-
-  it('без пропусков — без скобок', () => {
-    expect(
-      formatFirstTour({ shown: 1, done: 1, skipByStep: [0, 0, 0, 0] }),
-    ).toBe('Подсказка первого входа: показали 1, прошли 1, пропустили 0');
   });
 });

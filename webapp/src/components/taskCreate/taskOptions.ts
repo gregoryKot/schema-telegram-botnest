@@ -13,12 +13,12 @@ export const TASK_EXERCISE = {
 const libTime = (t: keyof typeof TASK_EXERCISE) => exerciseCard(TASK_EXERCISE[t]).time;
 // Порядок — плитки 3 и 2 в ряд: соседи по бумаге не ближе 40° (одна пара на телефоне — почему, в taskOptions.test.ts).
 const RAW_OPTIONS: Omit<TaskOption, 'hue' | 'sign'>[] = [
-  { type: 'tracker_streak', label: 'Трекер потребностей',  sub: 'Отмечать потребности N дней подряд',        hasStreak: true, time: '2–3 мин/день' },
+  { type: 'tracker_streak', label: 'Трекер потребностей',  sub: 'Отмечать потребности несколько дней подряд', hasStreak: true, time: '2–3 мин/день' },
   { type: 'schema_intro',   label: 'Карточка схемы',       sub: 'Познакомиться со схемой – 7 вопросов',      time: libTime('schema_intro') },
   { type: 'mode_intro',     label: 'Карточка режима',      sub: 'Познакомиться со своим режимом',            time: libTime('mode_intro') },
   { type: 'letter_to_self', label: exerciseCard('letter').title, sub: 'Что тогда важно было услышать', time: libTime('letter_to_self') },
   { type: 'safe_place',     label: 'Безопасное место',     sub: 'Описать и перечитывать',                   time: libTime('safe_place') },
-  { type: 'diary_streak',   label: 'Дневник',              sub: 'Заполнять N дней подряд',                  hasStreak: true, time: '5–10 мин/день' },
+  { type: 'diary_streak',   label: 'Дневник',              sub: 'Заполнять несколько дней подряд',        hasStreak: true, time: '5–10 мин/день' },
   { type: 'belief_check',   label: 'Проверить убеждение',  sub: 'Собрать доказательства за и против',        time: libTime('belief_check') },
   { type: 'flashcard',      label: 'Мне плохо',            sub: 'Три вдоха и четыре шага',                  time: '10 мин' },
   { type: 'custom',         label: 'Своё задание',         sub: 'Любой текст в свободной форме',   time: '–' },

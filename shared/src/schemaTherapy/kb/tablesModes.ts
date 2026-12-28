@@ -7,6 +7,7 @@ import { SEARCH_ALIASES } from '../searchAliases';
 import { MODE_CARDS } from '../../mode/modeCards';
 import { MODE_DOUBT_PAIRS } from '../../mode/modeDoubts';
 import { MODE_DESC, POPULAR_MODE_IDS } from '../../mode/modePickerDesc';
+import { MODE_PLAIN_WORDS } from '../../mode/modePlainWords';
 import { ALL_TEST_MODE_IDS } from '../../mode/modeTest';
 import { FEEL_GATES } from '../../mode/modeFeelGates';
 import { MODE_UNKNOWN_GROUP, SECOND_DOORS } from '../../mode/modeBodyCues';
@@ -61,6 +62,12 @@ export const MODE_TABLES: readonly KbTable[] = [
     coverage: 'subset',
     why: 'POPULAR_MODE_IDS — несколько частых режимов для быстрого выбора',
     keys: () => POPULAR_MODE_IDS,
+  },
+  {
+    file: 'shared/src/mode/modePlainWords.ts',
+    kind: 'mode',
+    coverage: 'all',
+    keys: () => Object.keys(MODE_PLAIN_WORDS),
   },
   {
     file: 'shared/src/mode/modeTest.ts',

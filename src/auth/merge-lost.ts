@@ -8,7 +8,11 @@ import { pairs } from './merge-combine';
 
 export type LostDb = Pick<
   Prisma.TransactionClient,
-  'rating' | 'childhoodRating' | 'ysqProgress' | 'therapistRequest'
+  | 'rating'
+  | 'childhoodRating'
+  | 'ysqProgress'
+  | 'therapistRequest'
+  | 'userHardDayPlan'
 >;
 
 type Counter = (db: LostDb, src: bigint, tgt: bigint) => Promise<number>;
@@ -47,12 +51,21 @@ const therapistRequest: Counter = async (db, src, tgt) => {
   return pairs(rows, src, () => '').length;
 };
 
+const hardDayPlan: Counter = async (db, src, tgt) => {
+  const rows = await db.userHardDayPlan.findMany({
+    where: both(src, tgt),
+    select: { userId: true },
+  });
+  return pairs(rows, src, () => '').length;
+};
+
 /** Таблицы UNIQUE_RULES, где строка источника при совпадении ключа теряется. */
 export const LOST_ON_CONFLICT = {
   Rating: rating,
   ChildhoodRating: childhoodRating,
   YsqProgress: ysqProgress,
   TherapistRequest: therapistRequest,
+  UserHardDayPlan: hardDayPlan,
 } satisfies Record<string, Counter>;
 
 /** Тоже удаляются без объединения, но на экран не выносятся — почему. */

@@ -3,7 +3,7 @@
 // зеркален src/quiz/quiz-logic.spec.ts (схема ysq.ts ↔ useYsqTest.ts):
 // меняешь там — меняй и здесь.
 import { renderHook, act } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, beforeEach } from 'vitest';
 import { useQuizRunner } from './useQuizRunner';
 import {
   computeQuizResultId,
@@ -57,6 +57,7 @@ describe('computeQuizResultId — паритет с бэкендом', () => {
 });
 
 describe('useQuizRunner', () => {
+  beforeEach(() => sessionStorage.clear()); // ответы переживают размонтирование (sessionStorage)
   it('идёт по вопросам, в конце отдаёт результат', () => {
     const { result } = renderHook(() => useQuizRunner(TINY));
     expect(result.current.total).toBe(3);

@@ -297,3 +297,45 @@ describe('useCaseQuickFlow — черновик', () => {
     expect(h.props.onClose).toHaveBeenCalledTimes(1);
   });
 });
+
+describe('useCaseQuickFlow — разбор из трекера', () => {
+  const flow = (initialNeedId: string) =>
+    renderHook(() =>
+      useCaseQuickFlow(
+        {
+          onSave: vi.fn(),
+          onSaveCard: vi.fn(),
+          onClose: vi.fn(),
+          initialNeedId,
+        },
+        { trackEvent: vi.fn() },
+      ),
+    );
+
+  it('потребность стоит выбранной; «Не пойму» снимает её', () => {
+    const h = flow('play');
+    expect(h.result.current.fields.needId).toBe('play');
+    act(() => h.result.current.needSkip());
+    expect(h.result.current.fields.needId).toBe('');
+    expect(h.result.current.step).toBe('result');
+  });
+
+  it('черновик с выбранной потребностью важнее той, с которой позвали', () => {
+    saveQuickDraft({
+      ...INITIAL_QUICK_FIELDS,
+      step: 'feel',
+      scene: 'было',
+      needId: 'limits',
+    });
+    expect(flow('play').result.current.fields.needId).toBe('limits');
+  });
+
+  it('черновик без потребности не затирает ту, с которой позвали', () => {
+    saveQuickDraft({
+      ...INITIAL_QUICK_FIELDS,
+      step: 'feel',
+      scene: 'было',
+    });
+    expect(flow('play').result.current.fields.needId).toBe('play');
+  });
+});

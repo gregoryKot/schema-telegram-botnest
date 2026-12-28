@@ -124,6 +124,7 @@ const VOLATILE: Record<string, Record<string, string>> = {
 // Валидные тела POST по DTO. Ручки без записи здесь — красное, не пропуск.
 const BODIES: Record<string, unknown> = {
   'POST /api/activity': {},
+  'POST /api/disclaimer': { version: CONSENT_VERSION },
   'POST /api/event': { name: ANALYTICS_EVENTS[0] },
   'POST /api/public-event': {
     name: 'asset_recovered',

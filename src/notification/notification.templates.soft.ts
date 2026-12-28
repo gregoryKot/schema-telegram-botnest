@@ -3,6 +3,7 @@ import { CABINET_URL } from '../telegram/telegram.constants';
 import type { NotificationTemplate } from './notification.templates';
 import { AddressForm, t } from './address-form';
 import { plural } from '../bot/plural';
+import { caseButton } from './notification.buttons';
 
 const openDiaryButton = Markup.button.webApp(
   '📱 Открыть «Всё по схеме»',
@@ -95,19 +96,20 @@ export function renderSoftTemplate(
     case 'lapsing_4':
     case 'lapsing_3':
       return {
-        text: 'Пара дней без трекера ничего не портит. Записи никуда не делись — продолжить можно с любого дня.',
-        keyboard: Markup.inlineKeyboard([[openDiaryButton]]),
+        text: 'Пара дней без трекера ничего не портит. Записи никуда не делись — продолжить можно с любого дня.\n\nЕсли что-то задело, можно разобрать один момент: четыре вопроса, без оценок.',
+        keyboard: Markup.inlineKeyboard([[openDiaryButton], [caseButton]]),
       };
 
     case 'dormant_7':
       return {
         text: t(
           form,
-          'Неделя без трекера — ничего страшного. Наблюдать за собой — не обязанность.\n\nЕсли захочешь вернуться, всё сохранилось. А если сейчас не до этого — можно поставить паузу, и я не буду писать.',
-          'Неделя без трекера — ничего страшного. Наблюдать за собой — не обязанность.\n\nЕсли захотите вернуться, всё сохранилось. А если сейчас не до этого — можно поставить паузу, и я не буду писать.',
+          'Неделя без трекера — ничего страшного. Наблюдать за собой — не обязанность.\n\nЕсли захочешь вернуться, всё сохранилось. Если было что-то трудное, можно разобрать один момент и без трекера. А если сейчас не до этого — можно поставить паузу, и я не буду писать.',
+          'Неделя без трекера — ничего страшного. Наблюдать за собой — не обязанность.\n\nЕсли захотите вернуться, всё сохранилось. Если было что-то трудное, можно разобрать один момент и без трекера. А если сейчас не до этого — можно поставить паузу, и я не буду писать.',
         ),
         keyboard: Markup.inlineKeyboard([
           [openDiaryButton],
+          [caseButton],
           [Markup.button.callback('⏸ Пауза', 'notify:pause')],
         ]),
       };

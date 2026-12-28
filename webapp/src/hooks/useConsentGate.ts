@@ -9,8 +9,7 @@ export type ConsentState = 'checking' | 'needed' | 'renew' | 'done';
 // Согласие — действие человека. Экран показывается, пока на сервере нет согласия на ТЕКУЩУЮ
 // редакцию (CONSENT_VERSION). Тихо принимаем только то, что человек отметил галочкой на экране
 // входа сайта (`auth/loginConsent`) и притом на эту же редакцию; сам показ текста согласием не считается.
-// Сбой проверки не запирает кабинет (экран не нужен тому, у кого уже есть согласие), но уходит
-// наверх отчётом (правило №14).
+// Сбой проверки не запирает кабинет (у кого согласие есть, экран не нужен), а уходит отчётом (№14).
 export function useConsentGate() {
   const [state, setState] = useState<ConsentState>('checking');
   const [failed, setFailed] = useState(false);
@@ -22,11 +21,13 @@ export function useConsentGate() {
       .then(async (d) => {
         const given = takeLoginConsent(); // отметка одноразовая — в любом исходе успешного GET
         if (d.accepted && d.version === CONSENT_VERSION) return finish('done');
-        if (given === CONSENT_VERSION) {
-          await api.acceptDisclaimer(CONSENT_VERSION);
-          return finish('done');
-        }
-        finish(d.accepted ? 'renew' : 'needed');
+        const ask = () => finish(d.accepted ? 'renew' : 'needed');
+        if (given !== CONSENT_VERSION) return ask();
+        // Отметка с входа не записалась — согласия на сервере нет, значит спрашиваем окном.
+        await api.acceptDisclaimer(CONSENT_VERSION).then(() => finish('done'), (e: unknown) => {
+          reportClientError({ message: 'consent gate: согласие с входа не записалось', section: 'appshell.bootstrap', error: e });
+          ask();
+        });
       })
       .catch((e: unknown) => {
         reportClientError({ message: 'consent gate: проверка согласий не удалась', section: 'appshell.bootstrap', error: e });
@@ -40,8 +41,10 @@ export function useConsentGate() {
     try {
       await api.acceptDisclaimer(CONSENT_VERSION);
       setState('done');
+      return true;
     } catch {
       setFailed(true);
+      return false;
     }
   }, []);
 

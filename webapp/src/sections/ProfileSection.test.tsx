@@ -33,6 +33,7 @@ vi.mock('../api', () => ({
     getModeNotes: vi.fn(),
     getSchemaNotes: vi.fn(),
     getPhraseChecks: vi.fn(),
+    getSelfAnswers: vi.fn(),
     deleteAllUserData: vi.fn(),
     trackEvent: vi.fn(),
   },
@@ -73,6 +74,7 @@ function emptyMocks() {
   mockApi.getModeNotes.mockResolvedValue([]);
   mockApi.getSchemaNotes.mockResolvedValue([]);
   mockApi.getPhraseChecks.mockResolvedValue([]);
+  mockApi.getSelfAnswers.mockResolvedValue([]);
 }
 
 /** Профиль с одной отметкой дня — уже не пустой (isFreshProfile): витрина, ритм дней, достижения. */

@@ -88,7 +88,8 @@
 .sks-brief-mode { display: flex; align-items: center; gap: 8px; }
 .sks-brief-seq { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: -4px; }
 .sks-brief-now { grid-column: 1 / -1; min-height: 180px; }
-.sks-brief-card { min-height: 195px; }
+.sks-brief-card { min-height: 116px; }
+@media (min-width: 1100px) { .sks-brief-seq { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); } .sks-brief-now { grid-column: auto; grid-row: span 2; } }
 .sks-brief-more { display: flex; flex-wrap: wrap; gap: 8px 10px; }
 /* Лист вкладки без обводки (заметки, задания) — белый. */
 .sks-leaf { display: flex; flex-direction: column; gap: 12px; box-sizing: border-box; padding: 20px; border-radius: var(--r-16); background: var(--surface); }

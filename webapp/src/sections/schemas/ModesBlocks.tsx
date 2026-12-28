@@ -25,7 +25,7 @@ export function ModesBlocks({ loading, myModeIds, onAdd, onOpenMode, onOpenPatte
     <>
       <section className="cs-block">
         <div className="ds-head-row">
-          <h3 className="ds-h3">Мои режимы</h3>
+          <h3 className="cs-title">Мои режимы</h3>
           <button onClick={onAdd} className="ds-link">+ Добавить</button>
         </div>
         {note}

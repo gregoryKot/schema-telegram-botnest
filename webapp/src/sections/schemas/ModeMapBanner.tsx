@@ -17,7 +17,7 @@ export function ModeMapBanner({ count, onOpen }: { count: number; onOpen: () => 
   return (
     <button className="pp-paper cs-banner" style={hueStyle(MODES.hue)} onClick={onOpen}>
       <span className="cs-banner-text">
-        <span className="ds-h3">{glue('Графические карты')}</span>
+        <span className="cs-title">{glue('Графические карты')}</span>
         <span className="cs-banner-sub">{glue(count === 1 ? 'Схема того, как режимы развиваются на триггер' : `${count} ${pluralRu(count, 'карта', 'карты', 'карт')} · как режимы развиваются на триггер`)}</span>
         <span className="pp-arrow cs-banner-arrow" aria-hidden="true">→</span>
       </span>

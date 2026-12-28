@@ -1,10 +1,7 @@
 // Явная карта «мутация → какие ключи GET-кеша сбросить» (apiCache.ts).
-// Осознанно НЕ префикс-угадывание по URL мутации: каждая строка — решение
-// про конкретный роут, обоснованное чтением контроллера/сервиса (см.
-// комментарии там, где решение не очевидно из одного взгляда). Новый
-// POST/PATCH/DELETE с собственным кешируемым GET — новая строка здесь, а не
-// забытая инвалидация (иначе пользователь увидит свои старые данные после
-// сохранения — правило CLAUDE.md против недостоверных данных).
+// НЕ префикс-угадывание по URL: каждая строка — решение про конкретный роут
+// по чтению контроллера/сервиса. Новый POST/PATCH/DELETE с кешируемым GET —
+// новая строка здесь, иначе пользователь увидит старые данные после сохранения.
 //
 // `{ prefix }` используется только там, где айдишник мутации (id записи) не
 // содержит родительский ключ (needId/clientId) кешированного GET — тогда
@@ -65,7 +62,9 @@ const BASE_RULES: Rule[] = [
       str(body?.needId) ? [`/api/practices?needId=${str(body?.needId)}`] : [],
   },
   simple('DELETE', /^\/api\/practices\/\d+$/, ...PRACTICE_DELETE_TARGETS),
-  simple('POST', /^\/api\/plan$/, '/api/plan/pending'),
+  simple('POST', /^\/api\/plan$/, '/api/plan/pending', {
+    prefix: '/api/plans/history',
+  }),
   // Чек-ин меняет и сам шаг: «Мой путь» открывает его по id (GET /api/plan/:id).
   {
     method: 'POST',
@@ -146,6 +145,10 @@ const BASE_RULES: Rule[] = [
   simple('POST', /^\/api\/phrase-checks$/, '/api/phrase-checks'),
   simple('DELETE', /^\/api\/phrase-checks\/\d+$/, '/api/phrase-checks'),
   simple('PATCH', /^\/api\/phrase-checks\/\d+$/, '/api/phrase-checks'),
+  simple('POST', /^\/api\/self-answers$/, '/api/self-answers'),
+  simple('DELETE', /^\/api\/self-answers\/\d+$/, '/api/self-answers'),
+  simple('POST', /^\/api\/hard-day-plan$/, '/api/hard-day-plan'),
+  simple('DELETE', /^\/api\/hard-day-plan$/, '/api/hard-day-plan'),
   // Запись на слот и её отмена меняют свободное время (booking.controller.ts):
   // слоты — префиксом (в адресе пояс посетителя), свои брони клиента
   // терапевта — обзор /api/client-booking (client-booking.controller.ts).

@@ -2,27 +2,24 @@
    потребности), здесь — связанные схемы строками со знаком домена, советы с Leaf, балл в детстве — десять
    полосок цветом данных потребности (--need-ink, --need-text из inkVars; бумага — --h потребности).
    Общая боковая колонка .tk2-aside — в sheet-tracker.css. Подключается оттуда же. */
-.nd-main { display: flex; flex-direction: column; gap: 14px; }
-.nd-card { display: flex; flex-direction: column; gap: 10px; }
+.nd-main { display: flex; flex-direction: column; gap: 16px; }
+.nd-card { display: flex; flex-direction: column; gap: 12px; }
 .nd-rows { display: flex; flex-direction: column; }
 .nd-row { display: flex; align-items: flex-start; gap: 12px; padding: 12px 0; }
 .nd-row + .nd-row { border-top: 1px solid var(--line-strong); }
-.nd-row > .pp-row-art { padding-top: 2px; }
-.nd-row-text { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
-.nd-row-name { font: 400 1.125rem/1.25 var(--serif); color: var(--text); }
+.nd-row > .pp-row-art { padding-top: 4px; }
+.nd-row-text { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.nd-row-name { font: var(--type-row); color: var(--text); }
 .nd-row-desc { font-size: 0.875rem; line-height: 1.5; color: var(--text-sub); }
-.nd-tips { list-style: none; margin: 4px 0 0; padding: 0; display: flex; flex-direction: column; gap: 14px; }
-.nd-tips > li { display: flex; gap: 14px; }
-.nd-tip-n {
-  display: grid; place-items: center; flex-shrink: 0; width: 28px; height: 28px; border-radius: 50%;
-  font: 600 0.875rem var(--serif); background: var(--accent-soft); color: var(--accent-hi);
-}
-.nd-tips p { margin: 0; padding-top: 3px; font-size: 0.9375rem; line-height: 1.6; color: var(--text-sub); }
+.nd-tips { list-style: none; margin: 4px 0 0; padding: 0; display: flex; flex-direction: column; gap: 16px; }
+.nd-tips > li { display: flex; gap: 12px; }
+.nd-tip-n { flex-shrink: 0; min-width: 16px; padding-top: 4px; font: var(--type-row); color: var(--text-muted); }
+.nd-tips p { margin: 0; padding-top: 4px; font: var(--type-text); color: var(--text-sub); }
 .nd-score { display: flex; flex-direction: column; gap: 8px; }
-.nd-score-nums { display: flex; align-items: baseline; gap: 6px; }
-.nd-score-n { font: 400 3.5rem/1 var(--serif); color: var(--need-text); }
+.nd-score-nums { display: flex; align-items: baseline; gap: 8px; }
+.nd-score-n { font: var(--type-num-big); color: var(--need-text); }
 .nd-score-unit { font-size: 0.875rem; color: var(--text-sub); }
 .nd-score-desc { margin: 0; font-size: 0.875rem; line-height: 1.6; color: var(--text-sub); }
-.nd-bars { display: flex; gap: 4px; margin-top: 6px; padding-top: 14px; border-top: 1px solid var(--line-strong); }
-.nd-bars > i { flex: 1; height: 18px; border-radius: 5px; background: oklch(0.93 0.025 var(--h)); }
+.nd-bars { display: flex; gap: 4px; margin-top: 8px; padding-top: 16px; border-top: 1px solid var(--line-strong); }
+.nd-bars > i { flex: 1; height: 18px; border-radius: var(--r-4); background: oklch(0.93 0.025 var(--h)); }
 .nd-bars > i.is-on { background: var(--need-ink); }

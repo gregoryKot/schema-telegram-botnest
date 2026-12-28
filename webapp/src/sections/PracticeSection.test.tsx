@@ -153,7 +153,7 @@ describe('PracticeSection — счётчики в «Каталогах»', () =>
     mockApi.getPlanHistory.mockResolvedValue([{ id: 1 }]);
     renderSection();
     await screen.findByText('10 действий · Маленькие действия для пяти потребностей');
-    expect(screen.getByText('1 план · Планы поддержки и кризисов')).toBeTruthy();
+    expect(screen.getByText('1 план · Планы поддержки: шаг на завтра')).toBeTruthy();
   });
 });
 
@@ -433,20 +433,6 @@ describe('PracticeSection — «давность» и число записей 
     mockApi.getBeliefChecks.mockResolvedValue([{ id: 1, createdAt: now }, { id: 2, createdAt: now }, { id: 3, createdAt: now }]);
     renderSection();
     await screen.findByText(/3 записи/);
-  });
-});
-
-describe('PracticeSection — открытие карточки схемы по навигационному state (переход извне)', () => {
-  it('location.state.openSchemaEx открывает карточку схемы сразу, минуя список упражнений', async () => {
-    render(
-      <AddressFormContext.Provider value={{ form: 'ty', setForm: vi.fn() }}>
-        <MemoryRouter initialEntries={[{ pathname: '/practice', state: { openSchemaEx: 'abandonment' } }]}>
-          <PracticeSection {...noopProps} />
-        </MemoryRouter>
-      </AddressFormContext.Provider>,
-    );
-    // Экран сразу в режиме упражнения — библиотека (заголовок раздела) не видна.
-    await waitFor(() => expect(screen.queryByText('Библиотека')).toBeNull());
   });
 });
 

@@ -13,6 +13,7 @@ import { SsSheet } from './schemaSheets/SsSheet';
 import { EntitySheet } from './paper/EntitySheet';
 import { ENTITY_LOOK } from '../../../shared/src/theme/entityLook';
 import { FocusTrap } from './FocusTrap';
+import { LineTabs } from './LineTabs';
 
 const YSQTestSheet = lazy(() => import('./YSQTestSheet').then(m => ({ default: m.YSQTestSheet })));
 
@@ -29,13 +30,7 @@ export function SchemaInfoContent({ initialTab, highlight }: { initialTab?: Tab;
   const bridge = useTherapyBridgeTexts();
   return (
     <div className="ss-pane">
-      <div className="ds-tabs ss-tabs">
-        {SCHEMA_TABS.map((t) => (
-          <button key={t.key} aria-pressed={tab === t.key} onClick={() => setTab(t.key)} className={`ds-tab${tab === t.key ? ' is-active' : ''}`}>
-            {t.label}
-          </button>
-        ))}
-      </div>
+      <LineTabs tabs={SCHEMA_TABS.map((t) => ({ id: t.key, label: t.label }))} value={tab} onPick={setTab} label="Разделы" look="scroll" />
       {tab === 'needs'   && <NeedsTab />}
       {tab === 'schemas' && <SchemasTab highlight={highlight} />}
       {tab === 'modes'   && <ModesTab />}
@@ -91,7 +86,8 @@ export function SchemaInfoSheet({ onClose, ratings, autoStartTest, initialTab, h
       {showTest && (
         <Suspense fallback={null}>
           <YSQTestSheet
-            onClose={() => setShowTest(false)}
+            // Тест открывали «сразу» — после него назад, откуда пришли, а не в справочник под ним.
+            onClose={(toSchema) => { setShowTest(false); if (autoStartTest && !toSchema) goBack(); }}
             ratings={ratings}
             autoResume={autoStartTest}
             onViewSchemas={(name) => handleViewSchemas(name)}

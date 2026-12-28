@@ -4,14 +4,14 @@
 
 ## 1. Правило
 
-Другого нет: шрифты, цвета, размеры и элементы берутся отсюда. Новое — сначала строка в Книге с причиной, исключение — строка в разделе 9. Визитка kotlarewski.gr вне Книги.
+Другого нет: шрифты, цвета, размеры и элементы берутся отсюда. Новое — сначала строка в Книге с причиной, исключение — строка в разделе 9. Визитка kotlarewski.gr вне Книги. Чего на экране не бывает: таблица запретов в `.claude/rules/frontend-visual.md`, раздел «Вид без признаков „нейрослопа“»; в текстах: `docs/VOICE.md`, раздел «Запрещено».
 
 ## 2. Главный вид
 
 - Один главный вид «3 · Яркий»: на экране одно фиолетовое поле и одна главная кнопка.
-- Листы и плитки тихие по умолчанию, цвет — только у «Справочника».
+- Листы и плитки тихие по умолчанию, цветные листы — только у «Справочника»; вне его цвет из того же набора — у знака и ярлыка сущности (E15).
 - Кнопки: шесть видов, все таблетки, Onest 600; высота 44 (action) или 52 (action-lg) на всех ширинах. Неактивная — серая, текст --text-muted.
-- Заголовки двух размеров: полноэкранный лист и упражнение — page, окно и плитка — section.
+- Заголовки двух размеров: полноэкранный лист и упражнение — page, окно и плитка — section. Плитки «Обзора» клиента подписаны caption, как «Сегодня» на поле: главное в плитке — текст.
 - Имя клиента в шапке карточки — page, до двух строк и многоточие, без отдельного мелкого кегля.
 - Фаз больше, чем помещается подписей: на любой ширине без подписей и строка «название · фаза 2 из 20».
 
@@ -59,15 +59,15 @@
 | `--accent-line` | rgba(91, 61, 245, 0.24) | rgba(165, 148, 255, 0.3) | тихая акцентная кромка |
 | `--accent-red` | #bd1f55 | #d68585 | удалить, ошибка |
 | `--on-accent-red` | #ffffff | #16120f | текст на залитом красном |
-| `--sos-bg`, `--sos-bg-hover`, `--sos-text` | #ffe7ee, #ffd8e4, #8c1240 | — | только «Мне плохо» |
-| `--ok`, `--ok-bg`, `--ok-ink`, `--warn`, `--warn-bg`, `--warn-ink`, `--err` | в CSS | — | только статус |
+| `--sos-bg`, `--sos-bg-hover`, `--sos-text` | #ffe7ee, #ffd8e4, #8c1240 | #3b1d29, #4a2433, #ffb8cd | только «Мне плохо» |
+| `--ok`, `--ok-bg`, `--ok-ink`, `--warn`, `--warn-bg`, `--warn-ink`, `--err` | в CSS | в CSS | только статус |
 | `--need-1`, `--need-2`, `--need-3`, `--need-4`, `--need-5`, `--need-1-strong`, `--need-2-strong`, `--need-3-strong`, `--need-4-strong`, `--need-5-strong` | в CSS | в CSS | только пять потребностей |
-| `--art-coral` | #ff7a59 | — | знак «!», рисунки и полосы данных; не текст |
-| `--accent-hot` | #8b73f7 | — | рисунки и полосы данных; не текст |
+| `--art-coral` | #ff7a59 | #f58a6c | знак «!», рисунки и полосы данных; не текст |
+| `--accent-hot` | #8b73f7 | #7c66ee | рисунки и полосы данных; не текст |
 | `--scrim` | смесь | смесь | подложка под окном и листом |
 | `--surface-2`, `--surface-3` | rgba(23,22,28,0.035), rgba(23,22,28,0.06) | rgba(255,255,255,0.04), rgba(255,255,255,0.08) | подложка знаковой кнопки, аватара, силуэта; не заливка плитки |
 
-**Цвета «Справочника» — готовится.** Имена --h, .tone-*, --c-* — цвета «Справочника», в новые экраны не берутся (--c-* вне него — долг; оттенок сущности через --h задаёт shared/src/theme). Решаются отдельно; после слияния той работы страница Книги читает ту же таблицу из кода; чисел здесь нет.
+**Цвета «Справочника».** Оттенок листа — смысловая группа; цвет листу дают только PAPER_HUE и sheetVars. Вне «Справочника» цвет из этого набора получают только знак и ярлык сущности (E15). Свои числа --h, .tone-* и --c-* в новые экраны не берутся (--c-* вне «Справочника» — долг; оттенок сущности задаёт shared/src/theme). Имя h · L · C: rose 4 · 0.912 · 0.047; clay 40 · 0.94 · 0.031; peach 56 · 0.93 · 0.04; sand 70 · 0.935 · 0.045; straw 90 · 0.953 · 0.059; olive 108 · 0.95 · 0.05; fern 128 · 0.945 · 0.047; sage 155 · 0.94 · 0.04; moss 163 · 0.94 · 0.04; mint 178 · 0.937 · 0.037; teal 200 · 0.932 · 0.036; lagoon 224 · 0.928 · 0.036; sky 266 · 0.905 · 0.045; iris 278 · 0.915 · 0.04; lilac 294 · 0.93 · 0.036; plum 326 · 0.92 · 0.04; mauve 342 · 0.92 · 0.038; berry 357 · 0.92 · 0.038.
 
 Вычеркнуто → замена: `--bg-elev, --bg-rail, --panel` → --surface или --bg; --paper-tint, --panel-2 как заливка плитки → `--field-bg`; `--panel-3` → `--accent-soft`; `--text-faint, --on-panel-faint` → `--text-muted`; `--on-panel, --on-panel-sub` → `--text, --text-sub`; `--panel-line` → `--line`; `--line-input, --line-hover` → `--line-strong`; `--c-rose-strong, --on-panel-danger` → `--accent-red`; `--accent-green, -yellow, -orange, -blue, -indigo` → `--ok, --warn, --err, --text-muted, --accent`; `--progress*` → `--accent`; оттенок числом (--h) в экране → нейтральный фон; оттенок сущности только из shared/src/theme.
 
@@ -114,15 +114,16 @@
 |---|---|---|---|
 | Главная кнопка: `.ds-btn` | одно главное действие экрана; высота 44 | одна «Сохранить» / две залитые рядом | Д |
 | Вторая сиреневая: `.ds-btn--secondary` | действие рядом с главным | мягкая заливка / обводка | Д |
-| Тихая серая: `.ds-btn--quiet` — **завести** | действие без веса, но кнопкой | серая таблетка / белая с кольцом | Д |
+| Тихая серая: `.ds-btn--quiet` | действие без веса, но кнопкой | серая таблетка / белая с кольцом | Д |
 | Опасная красная: `.ds-btn--danger` — **завести** | удаление и необратимое | одна на все окна / своя красная в экране | Д |
-| Чёрная: `.ds-btn--dark` — **завести** | только шапка карточки в кабинете | «+ Заметка» в шапке / чёрная в форме | Д |
+| Чёрная: `.ds-btn--dark` | только шапка карточки в кабинете | «+ Заметка» в шапке / чёрная в форме | Д |
 | Белая: `.ds-btn--on-accent` — **завести** | на фиолетовом поле и «Повторить» в плашке PaperAlert | белая на фиолетовом / акцент на акценте | Д |
 | Большая кнопка: `.ds-btn--lg` | единственная на всю ширину; высота 52 | внизу шага / в строке списка | Д |
 | Знаковая кнопка: `.ds-btn--icon` | «⋯», закрыть; круг 40, нажатие 44 | с подписью для чтения с экрана / без aria-label | Д |
 | Ссылка-действие: `.ds-link` | действие без веса | «Изменить» / действие своим классом | Д |
 | Поле ввода: `.ds-input, .ds-textarea, LimitedInput, DateField, select` | ввод; один вид, радиус 16 | заливка r16 / поле с нижней линией | В |
 | Галочка (настройка): `.ds-switch` | вкл и выкл; один квадрат 22px, радиус 4, на всех экранах | нажимается вся строка / капсула или круг | В |
+| Галочка «сделано»: `.tk-box` | отметка дела в списке; квадрат 22px, радиус 4 | нажимается вся строка / голый input или круг | В |
 | Галочка согласия: `.ds-check` — **завести** | согласие в форме, тот же квадрат | строка с галочкой / голый input | В |
 | Вкладки: LineTabs scroll и fill | разделы экрана; fill — ещё смена роли; все вкладки — роль action (14/600), выбранную отличают заливка и цвет, не вес | таблетки, выбранная --accent-soft / черта под вкладкой, .ds-tabs | Д |
 | Подвкладки: `LineTabs quiet` | вид внутри раздела | тихий текст / второй ряд пилюль | Д |
@@ -172,23 +173,26 @@ booking/Chip — чип визитки, не трогать. Компонент�
 | Код | Категория | Что | Почему | Где |
 |---|---|---|---|---|
 | E1 | кегль | --type-mini: нижнее меню, бейдж, счётчик, буква в аватаре | 0.875rem не помещается на 390 | `shared/src/theme/type.css` `--type-mini` |
-| E2 | кегль | --type-num и --type-num-big: крупное число | рисунок из цифр | `shared/src/theme/type.css` `--type-num`; `shared/src/theme/type.css` `--type-num-big` |
+| E2 | кегль | --type-num и --type-num-big: крупное число | рисунок из цифр | `shared/src/theme/type.css` `--type-num`; `shared/src/theme/type.css` `--type-num-big`; `webapp/src/styles/therapist-ysq.css` `.ty-num` |
 | E3 | кегль | кегль под длину слова и крупный заголовок посадочной | зависит от ширины | `webapp/src/styles/client-schemas.css` `.cs-hero--long .pa-sheet-title`; `webapp/src/styles/product-landing.css` `.pl2-h1` |
 | E4 | геометрия | холст: карта режимов, схема случая | посчитанная геометрия | `webapp/src/styles/sheet-modemap.css` `.mm2-canvas`; `shared/src/therapy/conceptGraph/diagram/DiagramShape.tsx` `DiagramShape` |
 | E5 | своя среда | печать (pt) и картинки «Поделиться» | своя среда | `webapp/src/styles/path-print.css` `.prt-sheet`; `shared/src/share/kit/ink.ts` `INK` |
 | E6 | кегль | абзац статьи 1.0625rem | длинное чтение | `webapp/src/styles/article-body.css` `.article-content p` |
 | E7 | радиус | радиусы фигур рисунков | не блок интерфейса | `webapp/src/styles/modemap-paper.css` `.mm2-n--origin > .mm2-n-face` |
-| E8 | цвет | цвета «Справочника»: готовится | решаются отдельно | адрес появится с гейтом |
+| E8 | цвет | цвета листов «Справочника»: набор оттенков бумаги | группы различаются оттенком листа | `shared/src/theme/paperHue.ts` `PAPER_HUE`; `shared/src/theme/paperSheet.ts` `PAPER_SHEET`; `webapp/src/styles/paper.css` `--sheet`; `webapp/src/styles/paper.css` `--sheet-hover` |
 | E9 | цвет | цвета чужих брендов на кнопках входа | бренд площадки | `scripts/check-color-drift.mjs` `ALLOW_BRAND_COLORS` |
 | E10 | кегль и отступы | кегль и отступы через calc() на «Сегодня» в один экран | зависит от высоты телефона | `webapp/src/styles/client-today.css` `--fit-size`; `webapp/src/styles/client-today.css` `--fit-room` |
-| E11 | кегль | --type-action-lg: большая кнопка | в высоте 52 нужен кегль крупнее action | `shared/src/theme/type.css` `--type-action-lg` |
+| E11 | кегль | --type-action-lg: большая кнопка | в высоте 52 нужен кегль крупнее action | `shared/src/theme/type.css` `--type-action-lg`; `webapp/src/styles/therapist-sessions-tasks.css` `.tsd-save`; `webapp/src/styles/client-empty.css` `.tk-empty-btn` |
 | E12 | кегль | --type-greeting: приветствие «Сегодня» | крупное приветствие есть в одобренном макете | `shared/src/theme/type.css` `--type-greeting` |
 | E13 | цвет | розовая подложка --sos-*, только «Мне плохо» | помощь должна быть заметна | `webapp/src/index.css` `--sos-bg`; `webapp/src/index.css` `.topbar-sos` |
 | E14 | своя среда | PDF-бланки: Geologica 600 и Onest 400, 500, 700; краски и размеры в pt | PDF рисуется вне CSS; краски и шрифты с сайтом сверяет свой тест | `webapp/src/worksheets/pdf/theme.ts` `ACCENT` |
+| E15 | цвет | знак и ярлык сущности на бумаге в кабинете терапевта | по оттенку из набора «Справочника» узнают группу режима, статус задания и раздел | `webapp/src/components/therapist/ClientCard.tsx` `hueStyle(CLIENT_STATE_HUE[state])`; `webapp/src/components/therapist/plan/session/SessionSheet.tsx` `hueStyle(PAPER_HUE.sky)`; `webapp/src/components/therapist/InvitesArchive.tsx` `hueStyle(INVITES_LOOK.hue)` |
+| E16 | геометрия | переломы раскладки внутри кабинета: 1100, 1199, 1680 | боковое меню отнимает ширину: колонки складываются по ширине кабинета, а не окна | `webapp/src/styles/client-overview.css` `1100px`; `webapp/src/styles/therapist-plan-session.css` `1199px`; `webapp/src/styles/therapist-sessions-tasks.css` `1680px` |
+| E17 | геометрия | меню «⋯» строк плана (.pl-menu, одно на все строки — RowMenu.tsx), в том числе «В фазу»: шире обычного меню | названия фаз в узком меню рвались | `webapp/src/styles/therapist-tabs.css` `.pl-menu` |
+| E18 | геометрия | образцы на вкладке «Стиль» в /admin: тень берётся по имени токена из Книги | страница показывает каждую тень, а не выбирает свою | `webapp/src/pages/admin/styleBook/SizeBlock.tsx` `s.token` |
 
 ## 10. Гейты и как убавить долг
 
-Часть Книги уже проверяется в CI: `scripts/check-type-roles.mjs` (роли текста), `scripts/check-radius-scale.mjs`,
-`scripts/check-scale-drift.mjs` (радиусы и отступы), `scripts/check-color-drift.mjs`, `scripts/check-token-contract.mjs`,
-`scripts/check-tiny-fonts.mjs`, `scripts/check-own-button.mjs`, `scripts/check-tap-targets.mjs`. Остальное смотрит ревью.
+Значения вне Книги (цвета, радиусы, тени, отступы, ширины, оттенки, ds-классы) краснит `scripts/check-style-book.mjs`; кроме него — `scripts/check-type-roles.mjs`, `scripts/check-radius-scale.mjs`, `scripts/check-scale-drift.mjs`,
+`scripts/check-color-drift.mjs`, `scripts/check-token-contract.mjs`, `scripts/check-tiny-fonts.mjs`, `scripts/check-own-button.mjs`, `scripts/check-tap-targets.mjs`. Остальное смотрит ревью.
 Долг только убывает: исправить файл, затем тот же гейт с `--update`, где у него есть счётчик.

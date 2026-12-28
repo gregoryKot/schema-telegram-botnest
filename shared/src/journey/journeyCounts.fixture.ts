@@ -21,6 +21,8 @@ export const EMPTY_JOURNEY_COUNTS: JourneyCounts = {
   safePlace: false,
   schemaNotes: 0,
   modeNotes: 0,
+  selfAnswers: 0,
+  hardDayPlan: false,
   breathingSessions: 0,
   groundingSessions: 0,
   stopSessions: 0,

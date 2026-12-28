@@ -33,8 +33,8 @@ describe('ProductMetricsService.getMetrics', () => {
       // воронка обучения приходит из БД в произвольном порядке
       .mockResolvedValueOnce([
         { step: 'done', c: 70n },
-        { step: 'welcome', c: 100n },
-        { step: 'needs_what', c: 80n },
+        { step: 'first_screen', c: 100n },
+        { step: 'first_form', c: 80n },
       ])
       .mockResolvedValueOnce([
         { action: 'shown', c: 200n },
@@ -79,8 +79,8 @@ describe('ProductMetricsService.getMetrics', () => {
     expect(m.today.blocksHidden).toEqual([{ block: 'streak', count: 7 }]);
     // шаги пересортированы в порядок показа, счётчики bigint→number
     expect(m.onboardingSteps).toEqual([
-      { step: 'welcome', count: 100 },
-      { step: 'needs_what', count: 80 },
+      { step: 'first_screen', count: 100 },
+      { step: 'first_form', count: 80 },
       { step: 'done', count: 70 },
     ]);
     expect(m.adoption).toEqual({
@@ -280,7 +280,7 @@ describe('ProductMetricsService.getMetrics', () => {
     expect(text).toContain('Переходили на сайт практики: 3');
     expect(text).toContain('Страница ссылок');
     // Продуктовый блок тоже на месте (склейка ничего не потеряла).
-    expect(text).toContain('Новички проходят обучение');
+    expect(text).toContain('Новички на первом экране');
     // Блок быстрых практик тоже подклеен.
     expect(text).toContain('Быстрые практики «Здесь и сейчас»');
     // И блок разбора случая — на пустой БД он говорит честное «пока никто

@@ -10,4 +10,5 @@ export const HIDDEN_REQUEST_KEY = {
   userLetter: { requestKey: true },
   userFlashcard: { requestKey: true },
   userPhraseCheck: { requestKey: true },
+  userSelfAnswer: { requestKey: true },
 } satisfies Prisma.GlobalOmitConfig;

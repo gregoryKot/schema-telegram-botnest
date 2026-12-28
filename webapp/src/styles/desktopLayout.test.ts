@@ -24,6 +24,7 @@ const PHONE_SAME: [string, RegExp | null, RegExp | null][] = [
 
 /** Каждый потребитель ds-btn--lg решает ширину на ≥768: own — своё width: 100%, stretch — колонка растягивает, content — по содержимому. */
 const LG: Record<string, ['own' | 'stretch' | 'content', string]> = {
+  'components/customize/CustomizeSheetFrame.tsx': ['own', '.cz-done'],
   'components/WhySheet.tsx': ['own', '.cw-inner .ds-btn--lg'],
   'components/exercises/childhoodWheel/ChildhoodIntro.tsx': ['content', '.chw-actions > .ds-btn--lg'], // вступление колеса: в строку с «Пропустить»
   'components/booking/ClientBookingSheet.tsx': ['own', '.cbk-actions .ds-btn'], // колонка листа до 560 (client-booking.css)
@@ -39,6 +40,8 @@ const LG: Record<string, ['own' | 'stretch' | 'content', string]> = {
   'pages/login/MaxLoginStep.tsx': ['own', '.ds-btn.al-btn-main'],
   'pages/TwoFactorChallengePage.tsx': ['own', '.ds-btn.al-submit'],
   'pages/login/TelegramRetry.tsx': ['own', '.ds-btn.pa-outcome-action'],
+  'components/diary/quickEntry/QuickWriteStep.tsx': ['own', '.ds-btn.qe-cta'], // во всю колонку действий быстрой записи
+  'components/diary/quickEntry/QuickSchemaStep.tsx': ['own', '.ds-btn.qe-cta'],
   'pages/SheetPage.tsx': ['content', '.shp > .ds-btn'], // бланк по ссылке: кнопка по тексту на ≥768
   'pages/service/TicketNotFound.tsx': ['own', '.ds-btn.pa-outcome-action'],
   'components/practice/BreathActions.tsx': ['stretch', '.qb-actions'], // лист дыхания: колонка, на широком листе — строкой
@@ -46,17 +49,27 @@ const LG: Record<string, ['own' | 'stretch' | 'content', string]> = {
   'components/therapy/TalkSheet.tsx': ['stretch', '.th-sheet-acts'],
   'sections/schemas/MineGroupsList.tsx': ['stretch', '.cs-block'],
   'sections/profile/ProfileStart.tsx': ['content', '.cpf-start-cta'], // пустой профиль: кнопка по тексту, на телефоне — во всю ширину
-  'components/trackerOverlay/CompletionScreen.tsx': ['own', '.ds-btn.tq-fin-btn'], // колонка итога дня до 480
+  'components/trackerOverlay/CompletionScreen.tsx': ['own', '.ds-btn.pt-main'], // колонка итога дня до 480
+  'components/caseFlow/CaseResultStep.tsx': ['own', '.ds-btn.pt-main'], // та же колонка пути
+  'components/firstEntry/FirstEntryScreen.tsx': ['own', '.fe-start.ds-btn'], // колонка первого входа --dialog-max
+  'components/path/ReplyScreen.tsx': ['own', '.ds-btn.pt-main'], // колонка пути
+  'components/path/PathScreen.tsx': ['own', '.ds-btn.pt-main'], // та же колонка пути
+  'components/path/PlanScreen.tsx': ['own', '.ds-btn.pt-main'],
   'components/path/NeedPersonLink.tsx': ['own', '.ds-btn.pt-person'], // во всю колонку листа «Мне нужен человек»
+  'components/selfMap/MapActions.tsx': ['own', '.ds-btn.pt-main'], // колонка «Моей карты»
   'sections/today/TrackerBlock.tsx': ['stretch', '.pp-block'], // блок трекера — колонка pp-block во всю ширину колонки
   'pages/subscribe/SubscribeForm.tsx': ['own', '.ap-main .ds-btn--lg'], // во всю колонку формы (PayLayout)
   'pages/subscribe/CancelControl.tsx': ['own', '.ap-main .ds-btn--lg'],
+  'pages/admin/styleBook/samples.tsx': ['content', '.stb-demo .ds-btn--lg'], // образец в Книге стиля
   'pages/DonatePage.tsx': ['own', '.ap-main .ds-btn--lg'],
   'pages/InstallPage.tsx': ['own', '.ds-btn.ip-cta'], // во всю колонку шагов /install
   'sections/today/TaskCard.tsx': ['own', '.tk-card .tk-go'], // «Начать» во всю ширину карточки задания и на компьютере
   'sections/today/AllTasksOverlay.tsx': ['own', '.sk-wide-btn'], // «+ Поставить цель» во всю колонку листа «задания» (b20)
   'components/plans/PlanConfirm.tsx': ['own', '.sk-ics'], // «Сохранить план» и календарь — во всю колонку разворота (b20)
   'components/TaskCreateSheet.tsx': ['content', '.sk-submit .ds-btn'], // полоса внизу листа: справа по содержимому (b20)
+  'components/CelebrationDialog.tsx': ['own', '.sk-dialog-box .ds-btn.sk-wide'], // «Закрыть» во всю ширину окна
+  'components/NoteSheet.tsx': ['own', '.ds-btn.sd-note-save'], // «Сохранить» во всю колонку листа
+  'components/WeeklyCardSheet.tsx': ['own', '.sd-foot.sd-foot--card > .ds-btn:last-child'], // единственная кнопка под карточкой
   'components/journey/WebJourneyHero.tsx': ['content', '.ds-btn.jr-hero-cta'], // пустой «Мой путь»: «Оценить день» по тексту на ≥768
   'journey/JourneyItemDetail.tsx': ['content', '.ds-btn.jr-share'], // shared: «Поделиться карточкой» — на телефоне во всю ширину, на ≥768 по тексту
 };

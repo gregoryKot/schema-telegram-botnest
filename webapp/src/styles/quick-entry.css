@@ -6,21 +6,21 @@
 /* Колонка потока: на телефоне во всю ширину, на компьютере — лист 920 по центру, а не узкая
    телефонная колонка посреди пустого экрана. Шаги одного потока стоят в одной колонке. */
 .qe-flow {
-  box-sizing: border-box; width: 100%; max-width: 920px; margin: 0 auto;
+  box-sizing: border-box; width: 100%; max-width: var(--page-max); margin: 0 auto;
   padding: var(--space-16) var(--space-16) var(--space-32);
   display: flex; flex-direction: column; gap: var(--space-16);
 }
 
 /* Поле — общее .ds-textarea--prose (линия ввода, paper-app.css) прямо на листе дневника,
    без белой коробки. Здесь — только стартовая высота в три строки; дальше поле растёт с текстом. */
-.qe-page { margin-top: 6px; }
+.qe-page { margin-top: 8px; }
 /* Широкий лист: камешки — внизу справа, как на плитке «Дневник» главной, а не в середине поля. */
 @container pa-sheet (min-width: 720px) { .qe-sheet > .pa-sheet-art { align-self: end; margin-bottom: 4px; } }
 .ds-textarea.qe-area { min-height: 104px; }
 
 /* Под листом: теги и подсказка, справа (на телефоне — ниже) «Сохранить» и тихая ссылка. */
 .qe-foot { display: flex; flex-direction: column; gap: var(--space-16); }
-.qe-foot-main { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.qe-foot-main { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
 .pa-chips-line.qe-tags { gap: 8px; border-bottom: 0; }
 .pa-chips-line.qe-tags > .ds-chip.pa-chip.pa-chip--line { min-height: 44px; padding: 0 16px; border: 0; border-radius: var(--r-pill); background: var(--field-bg); color: var(--text); }
 .pa-chips-line.qe-tags > .ds-chip.pa-chip.pa-chip--line.pa-chip--mark { padding-left: 8px; }
@@ -33,10 +33,10 @@
 .ds-chip.qe-tag:not(.is-on) .pa-chip-sign [data-laid="yes"] { fill: oklch(0.62 0.07 var(--h)); }
 .qe-hint { margin: 0; }
 .qe-acts { display: flex; flex-direction: column; align-items: stretch; gap: 4px; }
-.ds-btn.qe-cta { width: 100%; height: auto; min-height: 52px; border-radius: var(--r-pill); font-size: 1rem; }
+.ds-btn.qe-cta { width: 100%; }
 .qe-cta:disabled { cursor: default; }
-.tq-more.qe-more { align-self: center; color: var(--accent); text-decoration: none; }
-.tq-more.qe-more:disabled { cursor: default; opacity: .6; }
+.ds-link.qe-more { align-self: center; min-height: 44px; font: var(--type-action); white-space: normal; }
+.ds-link.qe-more:disabled { cursor: default; color: var(--text-muted); }
 
 /* Второй шаг (схема): группы доменов — колонками на широком экране. */
 .qe-schemas { display: flex; flex-direction: column; }
@@ -44,14 +44,14 @@
 /* «Записано»: лист по центру экрана, строка моста — под листом, тише кнопок. */
 .tq-body.qe-done-body { display: flex; flex-direction: column; }
 .qe-done {
-  box-sizing: border-box; width: 100%; max-width: 572px; margin: auto;
+  box-sizing: border-box; width: 100%; max-width: var(--sheet-col); margin: auto;
   padding: var(--space-16) var(--space-16) var(--space-32);
   display: flex; flex-direction: column;
 }
-.th-line.qe-done-line { margin: 14px 0 0; padding: 0 var(--space-8); }
+.th-line.qe-done-line { margin: 16px 0 0; padding: 0 var(--space-8); }
 
 @media (min-width: 768px) and (min-height: 501px), (min-width: 768px) and (pointer: fine) {
-  .qe-flow { padding-top: 40px; gap: 20px; }
+  .qe-flow { padding-top: 32px; gap: 20px; }
   .ds-textarea.qe-area { min-height: 132px; }
   .qe-acts--row { flex-direction: row; align-items: center; gap: var(--space-16); }
   .qe-acts--row > .ds-btn.qe-cta { width: 260px; }
@@ -64,7 +64,7 @@
    строкой, что у шага схемы (кнопка 260 и ссылка рядом, qe-acts--row), а не полосой во всю ширину поля:
    внутри одного потока кнопки прыгали от 730–870px к 260 (ревью g3 r2). В колонке 260 — снова столбиком. */
 @media (min-width: 1024px) and (min-height: 501px), (min-width: 1024px) and (pointer: fine) {
-  .qe-foot { display: grid; grid-template-columns: minmax(0, 1fr) 260px; column-gap: 28px; align-items: start; }
+  .qe-foot { display: grid; grid-template-columns: minmax(0, 1fr) 260px; column-gap: 32px; align-items: start; }
   .qe-foot > .qe-acts--row { flex-direction: column; align-items: stretch; gap: 4px; }
   .qe-foot > .qe-acts--row > .ds-btn.qe-cta { width: 100%; }
 }

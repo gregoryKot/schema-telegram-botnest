@@ -76,7 +76,7 @@ export function QuestionScreen({
         />
         <RemoveRatingButton value={value} onRemove={onRemove} />
         <p className="tq-hint">Выбор сохраняется сразу и сам открывает следующий вопрос.</p>
-        <button type="button" className="tq-more" onClick={onMore}>Подробнее о потребности</button>
+        <button type="button" className="ds-link tq-more" onClick={onMore}>Подробнее о потребности</button>
       </SpreadLayout>
     </div>
   );

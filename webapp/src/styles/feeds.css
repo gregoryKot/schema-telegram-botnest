@@ -7,19 +7,19 @@
 .sk-feed-head > .ds-sub { flex: none; margin-left: auto; white-space: nowrap; }
 /* На 320 «Привязанность» и «2 действия» в строку не помещаются — счётчик уходит под название (ревью g6 r2). */
 @media (max-width: 340px) {
-  .sk-feed-head { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 2px 12px; }
+  .sk-feed-head { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 12px; }
   .sk-feed-head > .pp-row-art { grid-row: span 2; }
   .sk-feed-head > .ds-sub { grid-column: 2; margin-left: 0; }
 }
 /* «Открой трекер →» в подписи листа: зона нажатия 44 по высоте, вид строки прежний (поля гасит отрицательный margin). */
-.sk-feeds .ds-link--inline { display: inline-block; padding: 13px 0; margin: -13px 0; }
-.sk-feed-hint { margin: 0; max-width: 62ch; font-size: 0.875rem; line-height: 1.55; color: var(--text-sub); }
+.sk-feeds .ds-link--inline { display: inline-block; padding: 16px 0; margin: -13px 0; }
+.sk-feed-hint { margin: 0; max-width: var(--measure); font-size: 0.875rem; line-height: 1.55; color: var(--text-sub); }
 .sk-feed-hint b { color: var(--text); font-weight: 600; }
-.ds-card.sk-practice { display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 10px 12px 10px 16px; }
+.ds-card.sk-practice { display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 12px 12px 12px 16px; }
 .sk-practice-text { flex: 1; min-width: 0; font-size: 0.9375rem; line-height: 1.5; overflow-wrap: anywhere; }
-.ds-link.sk-practice-del { flex: none; min-height: 44px; padding: 0 6px; color: var(--text-sub); font-weight: 500; }
+.ds-link.sk-practice-del { flex: none; min-height: 44px; padding: 0 8px; color: var(--text-sub); font-weight: 500; }
 @media (hover: hover) and (pointer: fine) { .ds-link.sk-practice-del:hover { color: var(--text); } }
 .ds-link.sk-practice-del.is-pending { color: var(--err); font-weight: 600; }
-.sk-feed-add { gap: 10px; }
-.sk-add { display: flex; gap: 8px; max-width: 600px; flex-wrap: wrap; }
+.sk-feed-add { gap: 12px; }
+.sk-add { display: flex; gap: 8px; max-width: var(--sheet-col); flex-wrap: wrap; }
 .sk-add .ds-input { flex: 1; min-width: 200px; }

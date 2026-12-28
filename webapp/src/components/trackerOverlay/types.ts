@@ -14,7 +14,7 @@ export interface Props {
   /** Открыть историю (экран «Готово», «История»). */
   onOpenHistory?: () => void;
   /** «Разобрать» с «Готово»: открыть «Что случилось». */
-  onOpenCase?: () => void;
+  onOpenCase?: (needId?: string) => void;
   yesterdayRatings?: Record<string, number>;
   /** День бэкфилла (YYYY-MM-DD) из HistorySheet; нет — трекер за сегодня. */
   date?: string;

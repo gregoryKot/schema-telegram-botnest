@@ -48,7 +48,7 @@ export function OverviewFilled({ selectedClient, detail, plan, sharing, who }: P
   const empty = plan.kind === 'empty' || plan.kind === 'idle' || plan.kind === 'failed' ? BLANK[plan.kind] : null;
 
   return (
-    <>
+    <div className="ov-main">
       {next && <OverviewNext title={next.title} text={next.text} onTab={setClientTab} />}
       {tiles && (
         <OverviewTrail past={past} since={since} onTab={setClientTab}>
@@ -56,7 +56,7 @@ export function OverviewFilled({ selectedClient, detail, plan, sharing, who }: P
           <OverviewModes modes={modes} onMode={() => setClientTab('concept')} />
         </OverviewTrail>
       )}
-      {blank && !sharing && plan.kind === 'pending' && <Skeleton width="100%" height={152} radius={24} />}
+      {blank && !sharing && plan.kind === 'pending' && <Skeleton width="100%" height={152} radius="var(--r-24)" />}
       {blank && !sharing && empty && (
         <ClientEmptyState art={Ribbon} title={empty[0]} text={empty[1]} action={empty[2]} onAction={() => setClientTab('plan')} />
       )}
@@ -64,6 +64,6 @@ export function OverviewFilled({ selectedClient, detail, plan, sharing, who }: P
         {noPlan && !blank && <button type="button" className="ds-btn ds-btn--secondary" onClick={() => setClientTab('plan')}>Составить план</button>}
         {isVirtualClient(selectedClient) && <OverviewInvite selectedClient={selectedClient} />}
       </div>
-    </>
+    </div>
   );
 }

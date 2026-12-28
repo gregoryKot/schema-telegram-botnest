@@ -50,6 +50,8 @@ export const JOURNEY_COUNTS_ZERO = {
   breathingSessions: 0,
   groundingSessions: 0,
   stopSessions: 0,
+  selfAnswers: 0,
+  hardDayPlan: false,
 };
 
 const PHRASE = {

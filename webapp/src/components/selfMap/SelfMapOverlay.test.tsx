@@ -13,10 +13,17 @@ vi.mock('../../api', () => ({
     getModeDiary: vi.fn().mockReturnValue(new Promise(() => {})),
     getModeNotes: vi.fn().mockResolvedValue([]),
     getProfile: vi.fn().mockResolvedValue({ ysq: { completedAt: null } }),
+    getPhraseChecks: vi.fn().mockResolvedValue([]),
+    getSelfAnswers: vi.fn().mockResolvedValue([]),
+    getJourney: vi.fn().mockResolvedValue({ counts: { selfAnswers: 0 }, items: [] }),
+    createSelfAnswer: vi.fn().mockResolvedValue({}),
+    deleteSelfAnswer: vi.fn().mockResolvedValue({}),
     trackEvent: vi.fn().mockResolvedValue(undefined),
   },
   reportClientError: vi.fn(),
 }));
+vi.mock('../path/usePathStep', () => ({ usePathStep: () => ({ step: null }) }));
+vi.mock('../path/NeedPersonLink', () => ({ NeedPersonLink: () => null }));
 const openPattern = vi.fn();
 vi.mock('../../sections/schemas/usePatternLayer', () => ({
   usePatternLayer: () => ({ openPattern, layer: null }),
@@ -61,21 +68,21 @@ describe('SelfMapOverlay', () => {
 
   it('пока данные не готовы — скелетон, а не пустая карта и не спиннер-текст', () => {
     renderOverlay();
-    expect(screen.getAllByText('Карта себя').length).toBeGreaterThan(0);
-    expect(screen.queryByText(/Черновик/)).toBeNull();
+    expect(screen.getByRole('heading', { name: 'Моя карта' })).toBeTruthy();
+    expect(screen.queryByText('Кто поддерживает')).toBeNull();
   });
 
   it('сбой загрузки — не вечный силуэт: ошибка и «Повторить»', async () => {
     mockApi.getModeDiary.mockRejectedValueOnce(new Error('offline')).mockResolvedValueOnce([]);
     renderOverlay();
     fireEvent.click(await screen.findByRole('button', { name: 'Повторить' }));
-    await waitFor(() => expect(screen.getByText(/Черновик/)).toBeTruthy());
+    await waitFor(() => expect(screen.getByText('Кто поддерживает')).toBeTruthy());
   });
 
   it('когда данные готовы — показывает саму карту', async () => {
     mockApi.getModeDiary.mockResolvedValue([]);
     renderOverlay();
-    await waitFor(() => expect(screen.getByText(/Черновик/)).toBeTruthy());
+    await waitFor(() => expect(screen.getByText('Кто поддерживает')).toBeTruthy());
   });
 });
 
@@ -85,49 +92,77 @@ const isoDaysAgo = (n: number): string => {
   d.setDate(d.getDate() - n);
   return d.toISOString();
 };
+const entry = (modeId: string, n = 1) => ({ modeId, createdAt: isoDaysAgo(n), healthyResponse: null });
+const tap = async (name: string | RegExp) => fireEvent.click(await screen.findByRole('button', { name }));
 
-describe('SelfMapOverlay — маршрутизация «что дальше»', () => {
-  it('на пустой карте кнопка «что дальше» закрывает карту и открывает разбор', async () => {
-    mockApi.getModeDiary.mockResolvedValue([]);
+describe('SelfMapOverlay — действия карты', () => {
+  it.each([
+    ['Разобрать момент', [], 'new_case'],
+    ['Разобрать новый момент', [entry('detached_protector')], 'new_case'],
+  ])('«%s» закрывает карту, открывает разбор и пишет событие', async (name, rows, to) => {
+    mockApi.getModeDiary.mockResolvedValue(rows);
     const onStartCase = vi.fn();
     renderOverlay({ onStartCase });
-    await waitFor(() => expect(screen.getByText(/Разобрать случай/)).toBeTruthy());
-
-    fireEvent.click(screen.getByText(/Разобрать случай/));
+    await tap(name);
     expect(onStartCase).toHaveBeenCalledTimes(1);
+    expect(mockApi.trackEvent).toHaveBeenCalledWith('self_map_link', { to });
   });
 
-  it('накопленный триггер без пройденного теста на схемы ведёт на тест', async () => {
-    // caseCount>=5, один режим виден в пяти разборах (repeatedTrigger),
-    // карточка уже собрана (иначе «собрать приметы» сработало бы раньше),
-    // есть ответ Здорового Взрослого (иначе сработало бы «попробуй ответить»).
-    mockApi.getModeDiary.mockResolvedValue(
-      Array.from({ length: 5 }, (_, i) => ({
-        modeId: 'vulnerable_child',
-        createdAt: isoDaysAgo(5 - i),
-        healthyResponse: i === 0 ? 'спокойно объяснила, что вымотана' : null,
-      })),
-    );
-    mockApi.getModeNotes.mockResolvedValue([
-      { modeId: 'vulnerable_child', alias: 'Ёжик', triggers: 'звонок мамы' },
-    ]);
-    const onOpenSchema = vi.fn();
-    renderOverlay({ onOpenSchema });
-    await waitFor(() => expect(screen.getByRole('button', { name: /Пройти тест на схемы/ })).toBeTruthy());
-
-    fireEvent.click(screen.getByRole('button', { name: /Пройти тест на схемы/ }));
-    expect(onOpenSchema).toHaveBeenCalledWith({ startTest: true });
+  it('Карающий Критик: кнопка открывает экран поддержки поверх карты', async () => {
+    mockApi.getModeDiary.mockResolvedValue([entry('punitive_critic')]);
+    const props = renderOverlay();
+    await screen.findByRole('button', { name: 'Поддержать себя' });
+    expect(screen.queryByRole('button', { name: /Ответить/ })).toBeNull();
+    await tap('Поддержать себя');
+    expect(screen.getByRole('heading', { name: 'Вышел Карающий Критик' })).toBeTruthy();
+    expect(mockApi.trackEvent).toHaveBeenCalledWith('self_map_link', { to: 'critic' });
+    expect(props.onClose).not.toHaveBeenCalled();
   });
+
+  it('«Ответить этой части» → фраза сказана себе → карта показывает её (сохранил → нашёл)', async () => {
+    const saved: Array<{ id: number; modeId: string; text: string; createdAt: string }> = [];
+    mockApi.getModeDiary.mockResolvedValue([{ ...entry('detached_protector'), actualNeed: 'привязанность' }]);
+    mockApi.getSelfAnswers.mockImplementation(async () => [...saved]);
+    mockApi.getJourney.mockImplementation(async () => ({ counts: { selfAnswers: saved.length }, items: [] }));
+    mockApi.createSelfAnswer.mockImplementation(async (body: { modeId: string; text: string }) => {
+      saved.push({ ...body, id: 9, createdAt: isoDaysAgo(0) });
+    });
+    mockApi.deleteSelfAnswer.mockImplementation(async () => { saved.length = 0; });
+    const onStartCase = vi.fn();
+    renderOverlay({ onStartCase });
+    await tap('Ответить этой части');
+    await tap('Хотеть ответа нормально.');
+    await tap('Сказать это себе');
+    expect(await screen.findByText('«Хотеть ответа нормально.»')).toBeTruthy();
+    expect(screen.getByText('1 твой ответ')).toBeTruthy();
+    expect(mockApi.createSelfAnswer).toHaveBeenCalledWith({ text: 'Хотеть ответа нормально.', modeId: 'detached_protector' });
+    expect(mockApi.trackEvent).toHaveBeenCalledWith('self_map_link', { to: 'reply' });
+    expect(onStartCase).not.toHaveBeenCalled();
+
+    await tap('Убрать эту фразу');
+    await tap('Убрать');
+    await waitFor(() => expect(screen.queryByText('«Хотеть ответа нормально.»')).toBeNull());
+    expect(mockApi.deleteSelfAnswer).toHaveBeenCalledWith(9);
+  });
+
+  it('свои слова считаются из дневника, карточки режима и «Разбора фразы»', async () => {
+    const at = isoDaysAgo(1);
+    mockApi.getModeDiary.mockResolvedValue([{ ...entry('detached_protector'), id: 1, healthyResponse: 'Из дневника' }]);
+    mockApi.getModeNotes.mockResolvedValue([{ modeId: 'detached_protector', healthyView: 'Из карточки', updatedAt: at }]);
+    mockApi.getPhraseChecks.mockResolvedValueOnce([{ id: 2, rewrite: 'Из разбора фразы', inWarmWords: true, createdAt: at }]);
+    renderOverlay();
+    await waitFor(() => expect(screen.getByText('3 твоих ответа')).toBeTruthy());
+  });
+
 });
 
 describe('SelfMapOverlay — режим и схема открывают паттерн поверх карты', () => {
   it('тап по режиму открывает слой паттерна, а карту не закрывает', async () => {
-    mockApi.getModeDiary.mockResolvedValue([{ modeId: 'detached_protector', createdAt: isoDaysAgo(1), healthyResponse: null }]);
+    mockApi.getModeDiary.mockResolvedValue([entry('detached_protector')]);
     mockApi.getModeNotes.mockResolvedValue([{ modeId: 'detached_protector', alias: 'Стена', triggers: '' }]);
     const props = renderOverlay();
-    await waitFor(() => expect(screen.getByText('Стена')).toBeTruthy());
-
-    fireEvent.click(screen.getByText('Стена'));
+    await tap('Подробнее о карте');
+    fireEvent.click(document.querySelector('.sm-list .ds-list-title')!);
     expect(openPattern).toHaveBeenCalledWith('mode', 'detached_protector');
     expect(mockApi.trackEvent).toHaveBeenCalledWith('self_map_link', { to: 'mode' });
     expect(props.onClose).not.toHaveBeenCalled();

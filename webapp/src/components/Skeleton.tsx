@@ -80,7 +80,7 @@ export function SkeletonList({
 }: {
   rows?: number;
   height?: number;
-  radius?: number;
+  radius?: number | string;
   gap?: number;
 }) {
   return (

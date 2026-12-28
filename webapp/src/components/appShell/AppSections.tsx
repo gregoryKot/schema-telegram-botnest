@@ -109,13 +109,13 @@ export function AppSections({
             ratings={ratings}
             onOpenSchema={ov.openSchema}
             onOpenTracker={ov.openTracker} onOpenTaskTracker={ov.openTrackerTask} onOpenChildhoodWheel={ov.openChildhoodWheel}
-            refreshKey={todayRefreshKey} onSearch={() => ov.setCmdOpen(true)}
+            refreshKey={todayRefreshKey} onSearch={() => ov.setCmdOpen(true)} onSos={() => ov.setShowSosCard(true)}
           />
           </ErrorBoundary>
         )}
         {section === 'diary' && (
           <ErrorBoundary section="Дневник" key="diary-boundary">
-            <DiarySection onOpenTrackerHistory={() => { ov.setTrackerTab('history'); ov.setShowTracker(true); }} onStart={ov.runQuickAction} />
+            <DiarySection onOpenTrackerHistory={(date) => { ov.setHistoryDate(date); ov.setTrackerTab('history'); ov.setShowTracker(true); }} onStart={ov.runQuickAction} />
           </ErrorBoundary>
         )}
         {section === 'more' && (

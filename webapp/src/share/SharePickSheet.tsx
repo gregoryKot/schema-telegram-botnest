@@ -9,7 +9,7 @@ export function SharePickSheet({ title, options, onPick, onClose, zIndex = 300 }
   const goBack = useHistorySheet(onClose);
   return (
     <BottomSheetShell goBack={goBack} zIndex={zIndex} label={title}>
-      <h2 className="ds-h3">{title}</h2>
+      <h2 className="share-pick-title">{title}</h2>
       {options.map((o) => (
         <button key={o.id} type="button" className="ds-list-row ds-list-row--nav ds-list-row--hover ds-list-row--inset share-pick-row"
           onClick={() => goBack(() => onPick(o.id))}>

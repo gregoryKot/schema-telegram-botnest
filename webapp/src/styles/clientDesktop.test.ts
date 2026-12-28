@@ -55,12 +55,12 @@ describe('«Записи»: шапка в строку и компактная �
     expect(at(F, '.pp-block.cd-head', 768)).toMatch(/justify-content:\s*space-between/);
     expect(phoneSees(F, '.pp-block.cd-head', /flex-direction:\s*row/)).toEqual([]);
   });
-  // b11 (редизайн 2026-11, аудит diary-feed): дата — Literata 22 и на компьютере (была подпись 15px), колонкой
+  // b11 (редизайн 2026-11, аудит diary-feed): дата — ролью section (Книга стиля) и на компьютере, колонкой
   // слева — по ширине самой страницы (container cd-page), а не окна: лист «Дневники» идёт без бокового меню.
-  it('дата группы: Literata 22 везде; узкая колонка — только на широкой странице (container cd-page)', () => {
+  it('дата группы: роль section везде; узкая колонка — только на широкой странице (container cd-page)', () => {
     const date = rulesOf(F, '.cd-day-date');
     expect(date.map((r) => r.media)).toEqual(['']);
-    expect(date[0].body).toMatch(/font-size:\s*22px/);
+    expect(date[0].body).toMatch(/font:\s*var\(--type-section\)/);
     const wide = rulesOf(F, '.cd-day').filter((r) => /^@container cd-page \(min-width: \d+px\)$/.test(media(r)));
     expect(wide.map((r) => r.body).join(' ')).toMatch(/grid-template-columns:\s*\d+px\s+minmax\(0,\s*1fr\)/);
     expect(rulesOf(F, '.cd-day').filter((r) => r.media === '' && /grid-template-columns/.test(r.body))).toEqual([]);
