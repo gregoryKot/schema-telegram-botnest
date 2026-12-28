@@ -23,9 +23,9 @@ export function ResignTherapistBlock({ onResign }: { onResign: () => Promise<voi
         <button type="button" className="ds-link st-act" disabled={busy} onClick={() => setConfirm(false)}>
           Отмена
         </button>
-        <button className="ds-btn ds-btn--sm st-btn-danger is-solid" disabled={busy}
+        <button className="ds-btn ds-btn--danger" disabled={busy} aria-busy={busy || undefined}
           onClick={() => { setBusy(true); void (async () => { try { await onResign(); setConfirm(false); } finally { setBusy(false); } })(); }}>
-          {busy ? '…' : 'Снять роль'}
+          {busy ? 'Снимаю…' : 'Снять роль'}
         </button>
       </div>
     </div>

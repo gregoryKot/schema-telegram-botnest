@@ -114,9 +114,9 @@ describe('ConfirmDialog — busy/error состояния', () => {
 
   it('danger=false — кнопка подтверждения не красная; по умолчанию — красная', () => {
     renderDialog({ danger: false });
-    expect(screen.getByText('Удалить').className).not.toContain('sk-btn-danger');
+    expect(screen.getByText('Удалить').className).not.toContain('ds-btn--danger');
     cleanup();
     renderDialog();
-    expect(screen.getByText('Удалить').className).toContain('sk-btn-danger');
+    expect(screen.getByText('Удалить').className).toContain('ds-btn--danger');
   });
 });

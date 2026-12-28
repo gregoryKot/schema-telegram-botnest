@@ -20,6 +20,8 @@ export const SAMPLES: Record<string, ReactNode> = {
   'btn-dark': button(' ds-btn--dark', '+ Заметка'),
   'btn-lg': button(' ds-btn--lg', 'Дальше'),
   'btn-icon': <button type="button" className="ds-btn ds-btn--icon" aria-label="Ещё">⋯</button>,
+  'btn-danger': <>{button(' ds-btn--danger', 'Удалить')}<button type="button" className="ds-btn ds-btn--danger" disabled>Удаляю…</button></>,
+  'btn-on-accent': <div className="ds-card ds-card--accent stb-wide">{button(' ds-btn--on-accent', 'Начать')}</div>,
   link: <button type="button" className="ds-link">Изменить</button>,
   field: <input readOnly className="ds-input stb-wide" aria-label="Образец поля" placeholder="Название" />,
   checkbox: <Switch />,

@@ -5,6 +5,7 @@
 @import '../../shared/src/theme/type.css';
 /* Примитивы и тона редизайна кабинетов 2026-10 (ds-*, tone-*). */
 @import './styles/cabinet.css';
+@import './styles/ds-buttons.css';
 @import './styles/paper.css';
 @import './styles/notice.css';
 @import './styles/touch-fixes.css';

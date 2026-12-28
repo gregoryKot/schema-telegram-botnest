@@ -77,8 +77,8 @@ describe('разделы листа без iOS-примет', () => {
   it.each(sources)('%s: ни шеврона «›», ни кнопки-коробки во всю ширину, ни чипа выбора', (f) => {
     const src = readFileSync(join(dir, f), 'utf8');
     expect(src).not.toMatch(/ds-chev\b/);
-    expect(src).not.toMatch(/ds-btn--secondary(?! st-btn-danger is-solid)/); // исключение — залитая «опасная»
-    expect(src).not.toMatch(/st-btn-danger(?! is-solid)|\bst-block\b/);
+    expect(src).not.toMatch(/ds-btn--secondary/);
+    expect(src).not.toMatch(/st-btn-danger|\bst-block\b/);
     expect(src).not.toMatch(/<SignChip\b|ds-chip/);
   });
   it('контроль: список включает разделы с кнопками, окна и подэкраны выбора', () => {
@@ -86,7 +86,7 @@ describe('разделы листа без iOS-примет', () => {
       'SubViews.tsx', 'ExportSummaryModal.tsx', 'YsqDataDeleteButton.tsx', 'DataSection.tsx']));
   });
   it('контроль: шаблон ловит прежнюю коробку окна и чип часа', () => {
-    expect('ds-btn ds-btn--secondary st-block st-modal-close').toMatch(/ds-btn--secondary(?! st-btn-danger is-solid)/);
+    expect('ds-btn ds-btn--secondary st-block st-modal-close').toMatch(/ds-btn--secondary/);
     expect('ds-chip ds-chip--toggle pa-chip').toMatch(/<SignChip\b|ds-chip/);
   });
 });
