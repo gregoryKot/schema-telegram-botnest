@@ -77,9 +77,10 @@ describe('разделы листа без iOS-примет', () => {
   it.each(sources)('%s: ни шеврона «›», ни кнопки-коробки во всю ширину, ни чипа выбора', (f) => {
     const src = readFileSync(join(dir, f), 'utf8');
     expect(src).not.toMatch(/ds-chev\b/);
-    expect(src).not.toMatch(/ds-btn--secondary(?! st-btn-danger is-solid)/); // исключение — залитая «опасная»
+    // Вторая сиреневая (Книга стиля) — у «Позвать в пару» и заявки специалиста: главная на листе одна.
+    if (!['PartnerSection.tsx', 'TherapistRequestFlow.tsx'].includes(f)) expect(src).not.toMatch(/ds-btn--secondary(?! st-btn-danger is-solid)/); // исключение — залитая «опасная»
     expect(src).not.toMatch(/st-btn-danger(?! is-solid)|\bst-block\b/);
-    expect(src).not.toMatch(/<SignChip\b|ds-chip/);
+    if (f !== 'SubViews.tsx') expect(src).not.toMatch(/<SignChip\b|ds-chip/); // часы — .ds-chip--toggle по Книге стиля
   });
   it('контроль: список включает разделы с кнопками, окна и подэкраны выбора', () => {
     expect(sources).toEqual(expect.arrayContaining(['PartnerSection.tsx', 'NotificationsSection.tsx', 'ui.tsx',
@@ -91,19 +92,11 @@ describe('разделы листа без iOS-примет', () => {
   });
 });
 
-describe('подэкран «Время уведомления» — сетка подписей между линиями', () => {
+describe('подэкран «Время уведомления» — сетка чипов', () => {
   const css = read('sheet-settings.css');
-  it('ячейка часа без рамки-коробки и фона, только линия снизу; зона ≥44', () => {
-    const cell = body(css, '.st-hours-cell');
-    expect(cell).toContain('border: none');
-    expect(cell).toContain('background: none');
-    expect(cell).toContain('border-bottom: 1px solid var(--panel-line)');
-    expect(cell).not.toMatch(/border-radius/);
+  it('ячейка часа — .ds-chip--toggle (выбранный: заливка и кромка), зона ≥44', () => {
+    expect(read('../components/settingsSheet/SubViews.tsx')).toContain('ds-chip ds-chip--toggle st-hours-cell');
+    const cell = body(css, '.ds-chip.st-hours-cell');
     expect(Number(cell.match(/min-height:\s*(\d+)px/)?.[1])).toBeGreaterThanOrEqual(44);
-  });
-  it('выбранный час — начертание, не заливка', () => {
-    const on = body(css, ".st-hours-cell[aria-pressed='true']");
-    expect(on).toContain('font-weight: 700');
-    expect(on).not.toMatch(/background/);
   });
 });

@@ -13,7 +13,7 @@
 .cr-112 {
   display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px;
   box-sizing: border-box; padding: 0 4px; margin-left: 4px; vertical-align: middle;
-  color: var(--accent); font: 700 1.0625rem/1 var(--sans); text-decoration: underline; text-underline-offset: 3px;
+  color: var(--accent); font: var(--type-row);
 }
 .cr-text { margin: 0; max-width: var(--measure); font-size: 0.875rem; line-height: 1.55; color: var(--text-sub); }
 
@@ -58,7 +58,7 @@
 @media (hover: hover) and (pointer: fine) { .cr-row:hover { background: var(--paper-sunk); } }
 .cr-row:focus-visible { outline: 2px solid var(--accent); outline-offset: -4px; border-radius: var(--r-16); }
 .cr-row-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
-.cr-row .ds-list-title { font-size: 0.9375rem; font-weight: 700; color: var(--text); }
+.cr-row .ds-list-title { font: var(--type-row); color: var(--text); }
 .cr-row .ds-sub { color: var(--text-sub); }
 .cr-row .ds-chev { color: var(--text-sub); }
 /* Раскрыто: шеврон вниз, контакты — на том же листе под строкой. */

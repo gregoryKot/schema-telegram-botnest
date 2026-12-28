@@ -3,7 +3,7 @@
 .nt-tile { background: var(--field-bg); --strokes-edge: var(--field-bg); color: var(--text); border-radius: var(--r-16); }
 
 /* Плашка под крупным знаком праздничных окон; листы прошлых дней на ней — в палитре вида, без слоя тени. */
-.nt-art { box-sizing: border-box; width: 168px; margin: 0 auto 14px; padding: 24px 20px; border-radius: var(--r-24); background: var(--accent-soft); --strokes-edge: var(--accent-soft); }
+.nt-art { box-sizing: border-box; width: 168px; margin: 0 auto 16px; padding: 24px 20px; border-radius: var(--r-24); background: var(--accent-soft); --strokes-edge: var(--accent-soft); }
 .nt-art .scn { --scn-sky: color-mix(in srgb, var(--accent) 28%, var(--surface)); }
 .nt-art .scn-shade { display: none; }
 

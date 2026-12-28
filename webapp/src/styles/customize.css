@@ -26,7 +26,7 @@ label.cz-row { cursor: pointer; }
 .cz-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: var(--space-4); }
 .cz-title { font: var(--type-row); }
 .cz-sub { font: var(--type-caption); color: var(--text-muted); }
-.cz-check { flex-shrink: 0; min-width: var(--space-16); text-align: center; font-size: 0.9375rem; font-weight: 800; color: var(--accent); }
+.cz-check { flex-shrink: 0; min-width: var(--space-16); text-align: center; font: var(--type-row); color: var(--accent); }
 .cz-chev { flex-shrink: 0; margin-left: auto; font-size: 1.125rem; color: var(--text-muted); }
 
 /* Строка блока: подпись + тумблер, справа ручка «≡» (только на телефоне) */
@@ -51,7 +51,7 @@ label.cz-row { cursor: pointer; }
 .cz-sign.is-off { opacity: .4; }
 
 /* Строки между тонкими линиями. Поднятая ручкой строка — на сплошной бумаге, иначе под ней просвечивают соседи. */
-.cz-card.cz-list { overflow: visible; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.cz-card.cz-list { overflow: visible; }
 .cz-list > .cz-block { background: transparent; }
 .cz-list > .cz-block.is-lifted { background: var(--surface); }
 .cz-list > .cz-block.is-hl { background: color-mix(in srgb, var(--accent) 10%, var(--bg)); }

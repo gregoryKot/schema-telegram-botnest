@@ -31,7 +31,7 @@ export function PartnerSection({ pair }: { pair: PairMechanics }) {
   const actions = data && (
     <>
       {canCreateInvite(data) && (
-        <button className={quietInvite ? 'ds-link st-act st-go' : 'ds-btn ds-btn--sm'} onClick={handleCreateInvite} disabled={loading}>
+        <button className={quietInvite ? 'ds-link st-act st-go' : 'ds-btn ds-btn--sm ds-btn--secondary'} onClick={handleCreateInvite} disabled={loading}>
           {inviteButtonLabel({ loading, createError, hasPartners: data.partners.length > 0, hasPending: !!data.pendingCode })}
         </button>
       )}
