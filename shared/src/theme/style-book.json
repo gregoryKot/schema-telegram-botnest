@@ -45,18 +45,23 @@
     { "tokens": ["--scrim"], "use": "подложка под окном и листом", "status": "ready" },
     { "tokens": ["--surface-2", "--surface-3"], "use": "подложка знаковой кнопки, аватара, силуэта; не заливка плитки", "status": "ready" }
   ],
-  "guideColors": { "status": "готовится", "note": "Имена --h, .tone-*, --c-* — цвета «Справочника», в новые экраны не берутся (--c-* вне него — долг; оттенок сущности через --h задаёт shared/src/theme). Решаются отдельно; после слияния той работы страница Книги читает ту же таблицу из кода; чисел здесь нет." },
+  "guideColors": {
+    "status": "ready",
+    "source": ["shared/src/theme/paperHue.ts", "shared/src/theme/paperSheet.ts"],
+    "zones": ["webapp/src/sections/guide/", "webapp/src/components/therapist/guide/", "webapp/src/styles/guide-reference.css", "webapp/src/styles/therapist-guide.css"],
+    "note": "Оттенок листа — смысловая группа; цвет листу дают только PAPER_HUE и sheetVars. Имена --h, .tone-*, --c-* в новые экраны вне «Справочника» не берутся (--c-* вне него — долг; оттенок сущности через --h задаёт shared/src/theme)."
+  },
   "retiredColors": [
-    { "from": "--bg-elev, --bg-rail, --panel", "to": "--surface или --bg" },
-    { "from": "--paper-tint, --panel-2 как заливка плитки", "to": "--field-bg" },
-    { "from": "--panel-3", "to": "--accent-soft" },
-    { "from": "--text-faint, --on-panel-faint", "to": "--text-muted" },
-    { "from": "--on-panel, --on-panel-sub", "to": "--text, --text-sub" },
-    { "from": "--panel-line", "to": "--line" },
-    { "from": "--line-input, --line-hover", "to": "--line-strong" },
-    { "from": "--c-rose-strong, --on-panel-danger", "to": "--accent-red" },
-    { "from": "--accent-green, -yellow, -orange, -blue, -indigo", "to": "--ok, --warn, --err, --text-muted, --accent" },
-    { "from": "--progress*", "to": "--accent" },
+    { "from": "--bg-elev, --bg-rail, --panel", "to": "--surface или --bg", "names": ["--bg-elev", "--bg-rail", "--panel"] },
+    { "from": "--paper-tint, --panel-2 как заливка плитки", "to": "--field-bg", "names": ["--paper-tint", "--panel-2"], "only": "background" },
+    { "from": "--panel-3", "to": "--accent-soft", "names": ["--panel-3"] },
+    { "from": "--text-faint, --on-panel-faint", "to": "--text-muted", "names": ["--text-faint", "--on-panel-faint"] },
+    { "from": "--on-panel, --on-panel-sub", "to": "--text, --text-sub", "names": ["--on-panel", "--on-panel-sub"] },
+    { "from": "--panel-line", "to": "--line", "names": ["--panel-line"] },
+    { "from": "--line-input, --line-hover", "to": "--line-strong", "names": ["--line-input", "--line-hover"] },
+    { "from": "--c-rose-strong, --on-panel-danger", "to": "--accent-red", "names": ["--c-rose-strong", "--on-panel-danger"] },
+    { "from": "--accent-green, -yellow, -orange, -blue, -indigo", "to": "--ok, --warn, --err, --text-muted, --accent", "names": ["--accent-green", "--accent-yellow", "--accent-orange", "--accent-blue", "--accent-indigo"] },
+    { "from": "--progress*", "to": "--accent", "names": ["--progress*"] },
     { "from": "оттенок числом (--h) в экране", "to": "нейтральный фон; оттенок сущности только из shared/src/theme" }
   ],
   "spacing": {
@@ -192,7 +197,7 @@
     { "code": "E5", "category": "своя среда", "what": "печать (pt) и картинки «Поделиться»", "why": "своя среда", "places": [{ "file": "webapp/src/styles/path-print.css", "selector": ".prt-sheet" }, { "file": "shared/src/share/kit/ink.ts", "selector": "INK" }] },
     { "code": "E6", "category": "кегль", "what": "абзац статьи 1.0625rem", "why": "длинное чтение", "places": [{ "file": "webapp/src/styles/article-body.css", "selector": ".article-content p" }] },
     { "code": "E7", "category": "радиус", "what": "радиусы фигур рисунков", "why": "не блок интерфейса", "places": [{ "file": "webapp/src/styles/modemap-paper.css", "selector": ".mm2-n--origin > .mm2-n-face" }] },
-    { "code": "E8", "category": "цвет", "what": "цвета «Справочника»: готовится", "why": "решаются отдельно", "later": "адрес появится с гейтом" },
+    { "code": "E8", "category": "цвет", "what": "цвета листов «Справочника»: набор оттенков бумаги", "why": "группы различаются оттенком листа", "places": [{ "file": "shared/src/theme/paperHue.ts", "selector": "PAPER_HUE" }, { "file": "shared/src/theme/paperSheet.ts", "selector": "PAPER_SHEET" }, { "file": "webapp/src/styles/paper.css", "selector": "--sheet" }, { "file": "webapp/src/styles/paper.css", "selector": "--sheet-hover" }] },
     { "code": "E9", "category": "цвет", "what": "цвета чужих брендов на кнопках входа", "why": "бренд площадки", "places": [{ "file": "scripts/check-color-drift.mjs", "selector": "ALLOW_BRAND_COLORS" }] },
     { "code": "E10", "category": "кегль и отступы", "what": "кегль и отступы через calc() на «Сегодня» в один экран", "why": "зависит от высоты телефона", "places": [{ "file": "webapp/src/styles/client-today.css", "selector": "--fit-size" }, { "file": "webapp/src/styles/client-today.css", "selector": "--fit-room" }] },
     { "code": "E11", "category": "кегль", "what": "--type-action-lg: большая кнопка", "why": "в высоте 52 нужен кегль крупнее action", "places": [{ "file": "shared/src/theme/type.css", "selector": "--type-action-lg" }] },

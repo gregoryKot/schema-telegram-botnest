@@ -9,6 +9,7 @@ const BOOK = 'shared/src/theme/style-book.json';
 const DOC = 'docs/STYLE.md';
 const TYPE = 'shared/src/theme/type.css';
 const INDEX = 'webapp/src/index.css';
+const SHEET = 'shared/src/theme/paperSheet.ts';
 
 const real = (path: string) => readFileSync(join(process.cwd(), path), 'utf8');
 const files = Object.fromEntries(
@@ -20,6 +21,8 @@ const files = Object.fromEntries(
     'shared/src/theme/tokens.css',
     'webapp/src/styles/cabinet.css',
     'webapp/src/styles/paper.css',
+    'shared/src/theme/paperHue.ts',
+    SHEET,
   ].map((path) => [path, real(path)]),
 );
 const check = (patch: Record<string, string> = {}) =>
@@ -37,7 +40,7 @@ describe('style-book-doc.mjs', () => {
     expect(real(DOC)).toContain('нижний таб-бар h52');
   });
 
-  it('у исключения есть категория и живой адрес; без адреса — только «готовится»', () => {
+  it('у каждого исключения есть категория и живой адрес', () => {
     type Exception = {
       code: string;
       category?: string;
@@ -47,14 +50,24 @@ describe('style-book-doc.mjs', () => {
       exceptions: Exception[];
     };
     expect(exceptions.filter((e) => !e.category)).toEqual([]);
-    expect(exceptions.filter((e) => !e.places).map((e) => e.code)).toEqual([
-      'E8',
-    ]);
+    expect(exceptions.filter((e) => !e.places?.length)).toEqual([]);
     const dead = exceptions
       .flatMap((e) => e.places ?? [])
       .filter((p) => !real(p.file).includes(p.selector));
     expect(dead).toEqual([]);
   });
+
+  it.each([
+    ['число листа сменилось', '[0.93, 0.04]', '[0.93, 0.05]', 'разошёлся'],
+    ['у оттенка пропала строка листа', 'peach: [', 'gone: [', 'peach'],
+  ])(
+    'scripts/style-book-guide-colors.mjs: %s — красный',
+    (_n, from, to, expected) => {
+      const res = check({ [SHEET]: files[SHEET].replace(from, to) });
+      expect(res.status).toBe(1);
+      expect(res.stderr).toContain(expected);
+    },
+  );
 
   it('STYLE.md поправлен руками — красный', () => {
     const res = check({ [DOC]: files[DOC] + 'своя строка\n' });

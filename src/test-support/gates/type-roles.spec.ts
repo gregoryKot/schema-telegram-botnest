@@ -41,24 +41,63 @@ describe('check-type-roles.mjs', () => {
     expect(res.stderr).toContain('.x-row');
   });
 
-  // Список ролей закрытый: исключения гейт пускает только те, что записаны в Книге стиля.
+  // Роли-исключения гейт пускает только по адресам из exceptions Книги стиля.
+  const BOOK = 'shared/src/theme/style-book.json';
+  type Book = {
+    textRoles: { token: string; exception?: string }[];
+    exceptions: {
+      code: string;
+      places: { file: string; selector: string }[];
+    }[];
+  };
   const book = JSON.parse(
-    readFileSync(
-      join(process.cwd(), 'shared/src/theme/style-book.json'),
-      'utf8',
-    ),
-  ) as { textRoles: { token: string; exception?: string }[] };
+    readFileSync(join(process.cwd(), BOOK), 'utf8'),
+  ) as Book;
+  const exceptional = book.textRoles.filter((r) => r.exception);
+  /** Книга, где каждое исключение названо в `.badge` из a.css и c.tsx. */
+  const named = JSON.stringify({
+    ...book,
+    exceptions: book.exceptions.map((e) => ({
+      ...e,
+      places: [
+        { file: 'webapp/src/a.css', selector: '.badge' },
+        { file: 'webapp/src/c.tsx', selector: 'badge' },
+      ],
+    })),
+  });
+  const withBook = (css: string, tsx = '', json = named) =>
+    run(css, tsx, {}, { [BOOK]: json });
 
-  it('css: все роли Книги стиля, включая исключения, разрешены', () => {
-    expect(book.textRoles.filter((r) => r.exception).length).toBeGreaterThan(0);
+  it('css: шесть ролей Книги разрешены везде', () => {
     const css = book.textRoles
+      .filter((r) => !r.exception)
       .map((r, i) => `.x${i} { font: var(${r.token}); }`)
       .join('\n');
     expect(run(css).stderr).toBe('');
   });
 
+  it.each(exceptional.map((r) => r.token))(
+    'type-roles-book.mjs: исключение %s в названном месте зелёное, в соседнем красное',
+    (token) => {
+      const font = `font: var(${token})`;
+      expect(withBook(`.badge { ${font}; }`).status).toBe(0);
+      expect(withBook(`.badge-x { ${font}; }`).status).toBe(1);
+      expect(withBook(`.x { ${font}; }`).status).toBe(1);
+      const tsx = `const badge = { font: 'var(${token})' };`;
+      expect(withBook('', tsx).status).toBe(0);
+      expect(withBook('', tsx.replace('badge', 'other')).status).toBe(1);
+    },
+  );
+
+  it('с настоящей Книгой токен-исключение в экране красный', () => {
+    const json = JSON.stringify(book);
+    expect(
+      withBook('.badge { font: var(--type-mini); }', '', json).status,
+    ).toBe(1);
+  });
+
   it('css: исключение Книги в font-size всё равно красное', () => {
-    expect(run('.x { font-size: var(--type-mini); }').status).toBe(1);
+    expect(withBook('.badge { font-size: var(--type-mini); }').status).toBe(1);
   });
 
   it('css: правило внутри @media тоже считается', () => {
@@ -90,6 +129,10 @@ describe('check-type-roles.mjs', () => {
     ['переопределение роли', "<p style={{ '--type-row': big }}>x</p>"],
     ['роль через setProperty', "el.style.setProperty('--type-row', big);"],
     ['одна ветка мимо', "<p style={{ font: a ? 'inherit' : big }}>x</p>"],
+    [
+      'перенесённая ветка мимо',
+      "const s = {\n  font: a\n    ? 'inherit'\n    : big,\n};",
+    ],
   ])('tsx: %s — красный с файлом', (_n, tsx) => {
     const res = run('', tsx);
     expect(res.status).toBe(1);
@@ -98,6 +141,10 @@ describe('check-type-roles.mjs', () => {
 
   it.each([
     ['роль', "<p style={{ font: 'var(--type-text)' }}>x</p>"],
+    [
+      'перенесённый тернарник ролей (gate-read-value.mjs)',
+      "const s = {\n  font: a\n    ? 'var(--type-row)'\n    : 'var(--type-text)',\n};",
+    ],
     [
       'две роли по условию',
       "<p style={{ font: a ? 'var(--type-row)' : 'var(--type-text)' }}>x</p>",
