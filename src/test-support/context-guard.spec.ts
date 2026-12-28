@@ -95,13 +95,12 @@ describe('хук context-guard.mjs', () => {
     expect(res.stdout).toContain('.claude/skills/handoff/SKILL.md');
   });
 
-  it('начатую задачу передать: сама, через родителя, иначе доводить здесь; стоп только для новой', () => {
+  it('начатую задачу передать новой сессии, не дали — доводить здесь; стоп только для новой', () => {
     const out = run(PROMPT, [usageLine(130_000)]).stdout;
     const steps = [
       '1) start_session (user_asked, fresh',
-      '2) отказ, а тебя запустила другая сессия',
-      '«нужно продолжение: записка <путь>»',
-      '3) не вышло и это — доводи здесь до мержа',
+      '2) запуск не дали — обнови записку и продолжай здесь',
+      'ход словами «нужно продолжение» не заканчивай',
     ].map((step) => out.indexOf(step));
     expect(steps.every((at) => at >= 0)).toBe(true);
     expect(steps).toEqual([...steps].sort((a, b) => a - b));

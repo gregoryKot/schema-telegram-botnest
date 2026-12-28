@@ -7,8 +7,16 @@
 // только целое приложение.
 import type { Page } from '@playwright/test';
 import { test, expect } from './support/test';
+import { STUB_INVITE_CODE } from './support/stubTherapy';
 import { activeTask, doneTask, openClientTasks } from './support/clientTasks';
-import { cabinetTask, openTherapistTasks } from './support/therapistCabinet';
+import { inviteOfflineClient } from './support/offlineInvite';
+import {
+  asTherapist,
+  cabinetTask,
+  OFFLINE_CLIENT,
+  openTherapistTasks,
+} from './support/therapistCabinet';
+import type { TherapyInvite } from '../shared/src/therapy/therapyInvites';
 
 const WRITE = 'Написать терапевту';
 const TALK = 'Поговорить с кем-то';
@@ -157,6 +165,35 @@ test.describe('браузерный smoke: связь с терапевтом', 
       ).toBeInViewport();
     });
   }
+
+  // Тот же путь, что у живого offline-invite.spec (тест 12).
+  test('терапевт зовёт офлайн-клиента из его карточки: код виден сразу', async ({
+    page,
+    api,
+  }) => {
+    const ref = OFFLINE_CLIENT.urlCode;
+    const invite: TherapyInvite = {
+      id: 1,
+      code: STUB_INVITE_CODE,
+      url: `https://schemehappens.ru/?join=${STUB_INVITE_CODE}`,
+      tgUrl: null,
+      alias: OFFLINE_CLIENT.name,
+      createdAt: '2026-11-01T09:00:00.000Z',
+      expiresAt: '2099-01-10T09:00:00.000Z',
+      attachToId: 1,
+      attachToCode: ref,
+    };
+    await asTherapist(page, api);
+    const create = `/api/therapy/clients/${ref}/invite`;
+    api.overrides.set(`POST ${create}`, invite);
+    // Приглашение появляется в списке только после создания, как на сервере.
+    page.on('request', (r) => {
+      if (r.method() === 'POST' && new URL(r.url()).pathname === create)
+        api.overrides.set('GET /api/therapy/invites', [invite]);
+    });
+    await page.goto(`/cabinet/${ref}`);
+    await expect(await inviteOfflineClient(page)).toHaveText(STUB_INVITE_CODE);
+  });
 
   test('неверный код: ошибка видна, связи нет', async ({ page }) => {
     await page.goto('/today');

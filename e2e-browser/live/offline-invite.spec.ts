@@ -1,6 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { USERS, login, apiAs, failOnPageError, openSettings } from './helpers';
 import { openCabinetDisclaimerFree } from './disclaimer';
+import { inviteOfflineClient } from '../support/offlineInvite';
 
 // Живой проход «офлайн-клиент → приглашение из карточки → одна карточка»:
 // терапевт завёл карточку без аккаунта, записал в неё заметку,
@@ -77,15 +78,7 @@ test.describe.serial('офлайн-клиент: приглашение из к�
 
     await t.locator('.tc-name', { hasText: NAME }).first().click();
     await expect(t.locator('h1.tk-name')).toHaveText(NAME);
-    await t.getByRole('button', { name: 'Пригласить', exact: true }).click();
-    await t.getByRole('button', { name: 'Пригласить в приложение' }).click();
-    const codeEl = t
-      .locator('code')
-      .filter({ hasText: /^[0-9A-F]{12}$/ })
-      .first();
-    await expect(codeEl).toBeVisible({ timeout: 10_000 });
-    code = (await codeEl.textContent())!.trim();
-    await expect(t.getByText(/Ждёт подключения/)).toBeVisible();
+    code = (await (await inviteOfflineClient(t)).textContent())!.trim();
     // Тот же код — и в блоке «Ждут подключения» с пометкой офлайн-карточки.
     await t.getByRole('button', { name: 'Все клиенты', exact: true }).click();
     await expect(t.getByText('Ждут подключения')).toBeVisible();
