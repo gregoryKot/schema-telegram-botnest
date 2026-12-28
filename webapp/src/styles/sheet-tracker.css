@@ -78,7 +78,7 @@
 /* ── «Динамика потребности» (NeedHistorySheet, NeedDynamics) ─────────────── */
 .tk2-dyn { display: flex; flex-direction: column; gap: 4px; }
 .tk2-dyn > .ds-label { color: var(--text-sub); }
-.tk2-trend { margin-top: 4px; font: var(--type-section); color: var(--text); }
+.tk2-trend { margin-top: var(--space-4); font: var(--type-num); color: var(--text); }
 .tk2-trend-sub { margin-bottom: 16px; font-size: 0.875rem; color: var(--text-sub); }
 .tk2-chart-box { position: relative; margin: 8px 4px 16px 0; }
 /* Холст — общий SPARK_W×SPARK_H (sparkline.ts), растянут по колонке; толщину держит vector-effect. */

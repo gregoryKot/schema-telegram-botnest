@@ -81,7 +81,7 @@
 @media (max-width: 560px), (max-height: 700px) and (max-width: 1023px) {
   .tq-ask { padding-top: var(--space-12); }
   .tq-ask .pa-spread { gap: var(--space-16); }
-  .tq-ask .tq-question { font-size: 1rem; line-height: 1.45; }
+  .tq-ask .tq-question { font: var(--type-row); }
 }
 /* Телефон (≤560): лист вопроса — полоса ~175px, а не герой ~243 (ревью g2 r3, принцип 5: шапка до первого ответа
    на 390 ≤ ~230). Знак (~55 по высоте) не держит свой ряд над названием, а стоит справа на два ряда — надпись
@@ -121,7 +121,7 @@
   .tq-ask .pa-spread-side .tq-sheet[data-sign] > .pa-sheet-art { width: 76px; margin-right: -6px; }
   .tq-ask .pa-spread-side .tq-sheet:not(.pa-sheet--plain) > .pa-sheet-body > .tq-examples { margin-top: 4px; }
   .tq-examples .tq-desc { padding-bottom: var(--space-8); font-size: 0.875rem; line-height: 1.45; }
-  .tq-ask .tq-question { font-size: 0.9375rem; line-height: 1.4; }
+  .tq-ask .tq-question { font: var(--type-row); }
   /* Маркер 16 и промежутки 10: подпись получает ширину старой коробки с полем 14 (tracker-fit.spec.ts, 360×640). */
   .tq-ask .ns-word { min-height: 48px; gap: 8px; padding-right: 0; }
   .tq-ask .ns-word::before { width: 16px; height: 16px; }
