@@ -26,7 +26,7 @@
   .ss-inner { padding-top: 24px; }
 }
 /* Герой полноэкранного листа — та же роль, что .ss-title; длинные названия схем подбирает .cs-hero--long. */
-.ss-sheet .pa-sheet.ss-hero:not(.cs-hero--long, .pa-sheet--compact) .pa-sheet-title { font: var(--type-page); }
+.ss-sheet .pa-sheet.ss-hero:not(.cs-hero--long) .pa-sheet-title { font: var(--type-page); }
 .ss-head--center .pp-head { justify-content: center; }
 /* Герой без надписи (SsHead без eyebrow — «Мои режимы»): на узком листе заголовок встаёт в строку знака, а не под
    пустой строкой с одним знаком; парный лист «Мои схемы» с надписью — как был (ревью g5 r2). */

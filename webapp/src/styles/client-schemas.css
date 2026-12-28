@@ -52,7 +52,8 @@
 .cs-test-body { display: flex; flex-direction: column; gap: 12px; min-width: 0; align-self: stretch; }
 .ds-label.cs-test-label { font: var(--type-caption); letter-spacing: 0; color: var(--text-muted); }
 .cs-test-text { flex: 1; margin: 0; font: var(--type-section); text-wrap: balance; }
-.cs-test-btn { align-self: flex-start; justify-self: start; }
+.cs-test-act { display: flex; flex-wrap: wrap; align-items: center; justify-self: start; gap: 8px 12px; }
+.cs-test-when { font: var(--type-caption); color: var(--text-muted); }
 /* Под героем той же глины (или оттенка ближе 40°) — белый лист с тенью-слоем глины, как строка теста на
    телефоне и вход в тест справочника (ysqEntryLook): два глиняных листа подряд читались одним. */
 /* Заголовок раздела и плитки — одна роль. */
@@ -68,7 +69,7 @@
   .cs-test > .cs-test-body { display: contents; }
   .cs-test .cs-test-label { grid-column: 1; grid-row: 1; align-self: center; }
   .cs-test > .cs-test-art { grid-column: 2; grid-row: 1; align-self: start; width: 88px; }
-  .cs-test .cs-test-text, .cs-test .cs-test-btn { grid-column: 1 / -1; }
+  .cs-test .cs-test-text, .cs-test .cs-test-act { grid-column: 1 / -1; }
 }
 /* Пустых «Выраженных» рядом нет (patternsHero.topPair) — плитка одна во весь ряд: текст не тянется в строку на 900. */
 .cs-test--solo .cs-test-text { max-width: 30ch; }
