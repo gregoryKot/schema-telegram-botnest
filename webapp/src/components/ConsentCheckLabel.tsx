@@ -1,5 +1,5 @@
 import { CONSENT_CHECK_LINK, CONSENT_CHECK_REST } from '../../../shared/src/onboarding/consents';
-
+import '../styles/consent-check.css';
 /** Подпись галочки согласия на обработку ПДн: «Даю согласие» ведёт на текст согласия (/consent). Одна на вход сайта и экран согласий. */
 export function ConsentCheckLabel() {
   return (

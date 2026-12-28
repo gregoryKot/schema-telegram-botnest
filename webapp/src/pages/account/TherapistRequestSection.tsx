@@ -51,7 +51,7 @@ export function TherapistRequestSection() {
   const rejected = rejectedRequestText(req, tr);
   return (
     <section className="aa-group aa-role">
-      <div className="aa-group-head"><div className="ds-label aa-role-label">Роль психолога</div><Talk size="row" /></div>
+      <div className="aa-group-head"><div className="aa-h">Роль психолога</div><Talk size="row" /></div>
       {/* Отказ — листом FieldError (ревью b27), как в настройках (BecomeTherapistSection); текст — общий. */}
       {rejected && <FieldError role="status">{rejected}</FieldError>}
       {req?.status === 'pending' ? (
@@ -62,7 +62,7 @@ export function TherapistRequestSection() {
         </div>
       ) : !open ? (
         <>
-          <div className="ds-h3">{tr('Ведёшь клиентов? Открой кабинет терапевта', 'Ведёте клиентов? Откройте кабинет терапевта')}</div>
+          <div className="aa-role-q">{tr('Ведёшь клиентов? Открой кабинет терапевта', 'Ведёте клиентов? Откройте кабинет терапевта')}</div>
           <button onClick={() => setOpen(true)} className="ds-btn ds-btn--secondary">
             Я психолог — подать заявку
           </button>

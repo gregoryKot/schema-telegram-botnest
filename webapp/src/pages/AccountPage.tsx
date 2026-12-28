@@ -53,7 +53,7 @@ export function AccountPage() {
             : loading && <div className="skel aa-avatar aa-avatar--skel" aria-hidden />}
           <div className="aa-head-text">
             <div className="ds-eyebrow">Аккаунт</div>
-            <h1 className="ds-h1">Вход и{'\u00a0'}<i>защита</i></h1>
+            <h1 className="ds-h1">Вход и{'\u00a0'}защита</h1>
           </div>
           <span className="pp-block-sign aa-head-sign" aria-hidden="true"><Limits size="square" /></span>
         </div>

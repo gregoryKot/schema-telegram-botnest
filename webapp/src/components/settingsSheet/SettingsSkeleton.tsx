@@ -6,7 +6,7 @@ const GROUPS: ('field' | 'pick' | number)[][] = [['field', 'pick'], [4], [1]];
 const Row = ({ odd }: { odd: boolean }) => (
   <div className="ds-list-row ds-list-row--nav ds-list-row--inset">
     <div className="ds-list-body"><Skeleton width={odd ? '46%' : '58%'} height={14} /><Skeleton width="72%" height={11} /></div>
-    <Skeleton width={22} height={22} radius={4} />
+    <Skeleton width={22} height={22} radius="var(--r-4)" />
   </div>
 );
 
@@ -28,12 +28,12 @@ export function SettingsSkeleton({ navRows, lead }: { navRows: number; lead?: bo
       <div className="st-scroll">
         <div className="settings-content-inner st-inner" aria-hidden>
           <div className="ds-h1 st-h st-skel-line"><Skeleton width={150} height={26} /></div>
-          {lead && <div className="st-section st-section--lead st-skel-sheet"><Skeleton width="100%" height={150} radius={16} /></div>}
+          {lead && <div className="st-section st-section--lead st-skel-sheet"><Skeleton width="100%" height={150} radius="var(--r-16)" /></div>}
           {GROUPS.map((sheet, i) => (
             <div key={i} className="st-section st-skel-sheet">
-              <div className="st-sec-head"><Skeleton width={44} height={24} radius={8} /><div className="st-skel-line"><Skeleton width={130} height={20} /></div></div>
+              <div className="st-sec-head"><Skeleton width={44} height={24} radius="var(--r-8)" /><div className="st-skel-line"><Skeleton width={130} height={20} /></div></div>
               <div className="st-rows">
-                {sheet.map((g, j) => g === 'field' ? <div key={j} className="st-row-name"><div className="st-skel-field"><Skeleton width="100%" height="100%" radius={12} /></div></div>
+                {sheet.map((g, j) => g === 'field' ? <div key={j} className="st-row-name"><div className="st-skel-field"><Skeleton width="100%" height="100%" radius="var(--r-16)" /></div></div>
                   : g === 'pick' ? <div key={j} className="st-pick">{[0, 1].map((c) => <div key={c} className="st-pick-opt st-skel-pick"><Skeleton width={64} height={14} /></div>)}</div>
                   : Array.from({ length: g }, (_, r) => <Row key={`${j}-${r}`} odd={r % 2 === 1} />))}
               </div>

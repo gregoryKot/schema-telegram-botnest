@@ -37,11 +37,11 @@ describe('формы терапевта и сопутствующие экран
   it('sheet-tasks.css: нет .sk-cmd-input', () => {
     expect(css('sheet-tasks.css')).not.toContain('.sk-cmd-input');
   });
-  it('command-palette.css: панель r16 и calc(100vw - 32px), строка r14, у подписи нет своего кегля', () => {
+  it('command-palette.css: панель r16 и calc(100vw - 32px), строка r16, у подписи нет своего кегля', () => {
     const src = css('command-palette.css');
     expect(rule(src, '.cmd-panel')).toMatch(/border-radius:\s*var\(--r-16\)/);
     expect(rule(src, '.cmd-panel')).toContain('max-width: calc(100vw - 32px)');
-    expect(rule(src, '.cmd-row')).toMatch(/border-radius:\s*var\(--r-14\)/);
+    expect(rule(src, '.cmd-row')).toMatch(/border-radius:\s*var\(--r-16\)/);
     expect(rule(src, '.cmd-sub')).not.toContain('font-size');
   });
   it('therapist-today.css: нет .tt-arrow', () => {

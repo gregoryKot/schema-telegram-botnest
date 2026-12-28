@@ -13,9 +13,9 @@ export function RowsSkeleton({ rows }: { rows: number }) {
     <div className="aa-methods" aria-hidden>
       {Array.from({ length: rows }, (_, i) => (
         <div key={i} className="aa-row">
-          <Skeleton width={36} height={36} radius={10} />
+          <Skeleton width={36} height={36} radius="var(--r-8)" />
           <Skeleton width="40%" height={14} />
-          <Skeleton width={96} height={40} radius={12} style={{ marginLeft: 'auto' }} />
+          <Skeleton width={96} height={40} radius="var(--r-16)" style={{ marginLeft: 'auto' }} />
         </div>
       ))}
     </div>
@@ -41,7 +41,7 @@ export function SignInMethods({
   return (
     <section className="aa-group">
       <div className="aa-group-head">
-        <h2 className="ds-h3">Способы входа</h2>
+        <h2 className="aa-h">Способы входа</h2>
         {!loading && <span className="ds-sub">{linked} из {total}</span>}
       </div>
       {loading ? <RowsSkeleton rows={2} /> : (
