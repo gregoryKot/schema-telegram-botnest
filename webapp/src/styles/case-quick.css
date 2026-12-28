@@ -62,7 +62,7 @@
 
 /* ── Низ шага: главная кнопка, ссылки «Не похоже», «Тяжело прямо сейчас» ── */
 .ex2-foot.cq-foot { justify-content: flex-end; margin-top: 28px; }
-.ds-btn.cq-primary { min-width: 220px; min-height: 48px; border-radius: var(--r-12); }
+.ds-btn.cq-primary { min-width: 220px; }
 .cq-step > .cq-link, .cq-step .ex2-support + .cq-link { margin-top: 4px; }
 .ds-link.cq-link { display: flex; width: fit-content; align-items: center; gap: 10px; min-height: 44px; padding: 10px 0; color: var(--accent); text-decoration: none; }
 .cq-link-lead { display: inline-flex; align-items: center; }
