@@ -22,7 +22,7 @@ interface Props {
 export function MapSheets({ maps, activeId, onPick, metaOf, tail }: Props) {
   const { ref, edges, measure } = useStripEdges(activeId ?? 0); // открылась карта — «⋯» сузил ряд
   return (
-    <BlankSection sign={KIND_LOOK.personality.sign} title="Карты" meta={maps.length}>
+    <BlankSection title="Карты" meta={maps.length}>
       <div className="mm2-strip">
         <div ref={ref} className="mm2-sheets" onScroll={measure} style={{ maskImage: edgeFadeMask(edges), WebkitMaskImage: edgeFadeMask(edges) }}>
           {maps.map(m => (

@@ -56,7 +56,7 @@ export function ClientTasksTab({ detail, onAssign, takeJournalFocus, onOpenSessi
       {clientTasks.length === 0 && <ClientTasksEmpty offline={offline} onAssign={onAssign} />}
       <div className="tcp-blank tcp-blank--lead">
         <div className="tcp-blank-col">
-          {clientTasks.length > 0 && <BlankSection sign="check" title="Задания" meta={open.length} action={<button type="button" className="ds-link" onClick={() => onAssign()}>+ Задание</button>}>
+          {clientTasks.length > 0 && <BlankSection title="Задания" meta={open.length} action={<button type="button" className="ds-link" onClick={() => onAssign()}>+ Задание</button>}>
             <BlankRows>{[...open, ...shownClosed].map(row)}</BlankRows>
             {hidden > 0 && <button type="button" className="ds-link tcp-more tcp-blank-more" onClick={() => setAllClosed(true)}>Ещё {hidden} {pluralRu(hidden, 'сделанное или закрытое', 'сделанных и закрытых', 'сделанных и закрытых')}</button>}
             {actions.error && !confirmDelete && <div className="tb-error" role="alert">{actions.error}</div>}
@@ -64,7 +64,7 @@ export function ClientTasksTab({ detail, onAssign, takeJournalFocus, onOpenSessi
           <TechniqueJournalBlock detail={detail} takeFocus={takeJournalFocus} onOpenSession={onOpenSession} />
         </div>
         {!offline && clientTasks.length > 0 && (
-          <BlankSection sign="sheets" title="Выдать новое">
+          <BlankSection title="Выдать новое">
             <AssignTemplateTiles onAssign={onAssign} />
           </BlankSection>
         )}

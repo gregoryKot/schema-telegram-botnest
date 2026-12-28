@@ -40,14 +40,14 @@ export function ClientNotesTab({ clientSchemaNotesData, clientModeNotesData, cli
           {(after.length > 0 || earlier.length > 0) && (
             <div className="tcp-blank-col">
               {after.length > 0 && meetingDay && (
-                <BlankSection sign="sheets" title={`После встречи ${fmtDate(meetingDay)}`} meta={after.length}>{list(after)}</BlankSection>
+                <BlankSection title={`После встречи ${fmtDate(meetingDay)}`} meta={after.length}>{list(after)}</BlankSection>
               )}
               {earlier.length > 0 && (
-                <BlankSection sign="beads" title={after.length > 0 ? 'Раньше' : 'Записи'} meta={earlier.length}>{list(earlier)}</BlankSection>
+                <BlankSection title={after.length > 0 ? 'Раньше' : 'Записи'} meta={earlier.length}>{list(earlier)}</BlankSection>
               )}
             </div>
           )}
-          {cards.length > 0 && <BlankSection sign="flashcard" title="Карточки" meta={cards.length}>{list(cards)}</BlankSection>}
+          {cards.length > 0 && <BlankSection title="Карточки" meta={cards.length}>{list(cards)}</BlankSection>}
         </div>
       )}
     </div>

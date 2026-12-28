@@ -34,11 +34,11 @@ describe('строка задания терапевта: раскладка', (
     }
   });
 
-  it('действия — в слоте: «Отметить выполненным» (офлайн-клиент) и меню «···»; у выполненного — одно меню', () => {
+  it('действия — в слоте: «Отметить выполненным» (офлайн-клиент) и меню «⋯»; у выполненного — одно меню', () => {
     const [open, done] = rows();
     const acts = (r: Element) => [...r.querySelector('.tcp-row-acts')!.children].map((b) => b.textContent);
-    expect(acts(open)).toEqual(['Отметить выполненным', '···']);
-    expect(acts(done)).toEqual(['···']);
+    expect(acts(open)).toEqual(['Отметить выполненным', '⋯']);
+    expect(acts(done)).toEqual(['⋯']);
     expect(done.classList.contains('is-done')).toBe(true);
   });
 

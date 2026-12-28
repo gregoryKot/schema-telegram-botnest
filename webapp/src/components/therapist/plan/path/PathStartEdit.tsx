@@ -18,7 +18,7 @@ export function PathStartEdit({ startDate, busy, onSave, onClose }: {
         <DateField label="Старт пути" value={value} onChange={setValue} />
       </div>
       <button type="button" className="ds-btn" disabled={!isCalendarDate(value) || busy} aria-busy={busy || undefined} onClick={() => void save()}>Сохранить</button>
-      <button type="button" className="ds-btn ds-btn--quiet" disabled={busy} onClick={onClose}>Отмена</button>
+      <button type="button" className="ds-btn ds-btn--secondary" disabled={busy} onClick={onClose}>Отмена</button>
     </div>
   );
 }

@@ -5,7 +5,7 @@ import { Skeleton } from '../Skeleton';
 
 const Part = ({ rows = [], children }: { rows?: string[]; children?: ReactNode }) => (
   <div className="sks-tcp-part">
-    <div className="tcp-blank-h"><Skeleton width={38} height={24} radius={8} /><Skeleton width={132} height={22} /></div>
+    <div className="tcp-blank-h"><Skeleton width={132} height={22} /></div>
     {rows.map((w, i) => <Skeleton key={i} width={w} height={14} />)}{children}
   </div>
 );
