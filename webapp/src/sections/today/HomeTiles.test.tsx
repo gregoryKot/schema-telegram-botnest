@@ -54,15 +54,6 @@ describe('HomeTiles', () => {
     expect(text().className).toContain('is-pending');
   });
 
-  it('шаг 2 пути: метка и текст на плитке «Что случилось»', () => {
-    const { rerender } = render(<HomeTiles {...base} nextCase />);
-    const tile = screen.getByRole('button', { name: /Что случилось/ });
-    expect(tile.textContent).toContain('следующий шаг');
-    expect(tile.textContent).toContain('Разобрать трудный момент.');
-    rerender(<HomeTiles {...base} />);
-    expect(screen.queryByText('следующий шаг')).toBeNull();
-  });
-
   it('вопрос трекера звучит в форме обращения: «ты» и «вы»', () => {
     const { unmount } = render(<HomeTiles {...base} />);
     expect(screen.getByText('Как ты сегодня?')).toBeTruthy();

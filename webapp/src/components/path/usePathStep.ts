@@ -9,11 +9,7 @@ import type { ModeDiaryEntry } from '../../../../shared/src/types';
 
 interface Sources { journey: JourneyData; modeEntries: ModeDiaryEntry[] }
 
-/**
- * Шаг пути самостоятельного клиента. `step: null` — не показывать: есть терапевт, ещё грузится
- * (`pending`) или сбой. `trackerDays` — дней с отметкой (null, пока неизвестно). `todayMarked` —
- * сегодня отмечено на этом экране.
- */
+/** `step: null` — не показывать: есть терапевт, грузится (`pending`) или сбой; `trackerDays: null` — неизвестно. */
 export function usePathStep({ todayMarked, refreshKey }: { todayMarked?: boolean; refreshKey?: number } = {}) {
   const own = !hasConnectedTherapist();
   const fetcher = useCallback(async (): Promise<Sources> => {

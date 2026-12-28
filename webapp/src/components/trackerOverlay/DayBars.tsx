@@ -5,10 +5,7 @@ import { wordForValue } from '../../../../shared/src/needs/ratingWords';
 import { needDataColor } from '../needDataColor';
 import { ratingShare } from '../../../../shared/src/needs/ratingShare';
 
-/**
- * Пять горизонтальных полос дня (экран «Готово»): цветом своей потребности — только те, о которых
- * говорит заголовок (`focus`), остальные тихие. Без оценки — пустой паз. Длину задаёт `--v`.
- */
+/** Пять полос дня: своим цветом — только потребности из заголовка (`focus`), остальные тихие. */
 export function DayBars({ needs, ratings, focus }: { needs: Need[]; ratings: Record<string, number>; focus: string[] }) {
   const NEED_DATA = useNeedData();
   return (

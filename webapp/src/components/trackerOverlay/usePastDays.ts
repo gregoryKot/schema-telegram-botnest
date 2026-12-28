@@ -8,10 +8,7 @@ const NO_DAYS: DayHistory[] = [];
 /** Неделя и сегодняшний: дальше заголовок всё равно говорит «уже неделю». */
 const DAYS = 8;
 
-/**
- * Прошлые дни (без сегодняшнего) для «не хватает третий день» на «Готово»; null — ещё грузятся.
- * Сбой — пустой список: экран честно говорит про один сегодняшний день.
- */
+/** Прошлые дни без сегодняшнего; null — грузятся, сбой — пусто (экран говорит только про сегодня). */
 export function usePastDays(enabled: boolean): DayHistory[] | null {
   const fetcher = useCallback(async () => (!enabled ? idle<DayHistory[] | null>() : api.history(DAYS)
     .then((h) => h.filter((d) => d.date !== todayStr()))
