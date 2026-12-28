@@ -1,7 +1,6 @@
 /* Экран «Готово» трекера (CompletionScreen): заголовок о самой низкой потребности, пять
-   горизонтальных полос, одна акцентная карточка и внизу один следующий шаг. Колонка во всю
-   высоту: кнопки прижаты к низу, на низком экране — прокрутка тела. */
-.tq-fin { box-sizing: border-box; width: 100%; max-width: 480px; min-height: 100%; margin: 0 auto; padding: var(--space-8) var(--space-16) var(--space-16); display: flex; flex-direction: column; gap: var(--space-12); }
+   горизонтальных полос, одна акцентная карточка и внизу один следующий шаг. Колонка, поле и низ —
+   общие с другими экранами пути (path.css, pt-*). */
 .tq-fin-title { margin: 0; font: var(--type-page); letter-spacing: -0.035em; color: var(--text); text-wrap: balance; }
 .tq-fin-about { margin: 0; font: var(--type-text); color: var(--text-sub); }
 .tq-fin-note { margin: 0; font: var(--type-caption); color: var(--text-sub); }
@@ -14,15 +13,5 @@
 .tq-bar-col { --bar: color-mix(in srgb, var(--text) 26%, transparent); display: block; height: 100%; border-radius: var(--r-8); }
 .tq-bar-col.is-rated { width: calc(var(--v) * 100%); background: var(--bar); }
 
-.tq-fin-card { padding: var(--space-20); border-radius: var(--r-28); background: var(--accent); color: var(--on-accent); }
-.tq-fin-card > p { margin: var(--space-8) 0 0; font: var(--type-text); }
 .tq-fin-card-title { margin: 0; font: var(--type-section); text-wrap: balance; }
 .ds-btn.tq-fin-card-btn:not(:disabled) { width: 100%; margin-top: var(--space-16); background: var(--on-accent); color: var(--accent); }
-
-.tq-fin-end { margin-top: auto; padding-top: var(--space-8); display: flex; flex-direction: column; }
-.ds-btn.tq-fin-btn { width: 100%; min-height: 56px; }
-.tq-tail { display: flex; justify-content: center; align-items: center; flex-wrap: wrap; column-gap: var(--space-4); color: var(--text-muted); }
-.tq-tail-btn { min-height: 44px; min-width: 44px; padding: 0 var(--space-4); background: none; border: 0; cursor: pointer; font: var(--type-caption); color: var(--text-muted); }
-.tq-tail-btn > svg { display: none; }
-@media (hover: hover) and (pointer: fine) { .tq-tail-btn:hover { color: var(--text); } }
-.tq-tail-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: var(--r-10); }

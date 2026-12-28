@@ -25,7 +25,7 @@ const DEPS = { trackEvent: api.trackEvent };
 
 /**
  * Оркестратор «Что случилось» на сайте (простой клиент, этап 4): момент → что
- * внутри → что хотелось → чего не хватило → итог → «Записано». Рамка шага — CaseStepScreen (лист шалфея,
+ * внутри → что хотелось → чего не хватило → итог → карта («Записано» — ровный день и кризис). Рамка шага — CaseStepScreen (лист шалфея,
  * на компьютере разворот с «Что собрали»), useHistorySheet ОДИН раз здесь: все «Назад»/
  * «Закрыть» идут через exitFlow. «Тяжело прямо сейчас» открывает поддержку на месте.
  * Состояние — shared useCaseQuickFlow; черновик — сначала «продолжить или заново».
@@ -40,6 +40,15 @@ function CaseFlowSteps(props: CaseQuickProps) {
   const history = useCaseModeHistory();
   const common = { crisis: f.crisis, onHardNow: f.handleHardNow, onBack: f.back };
   const collected = collectedRows(f.step, f.fields, f.bodyChips);
+  const repeatOf = (modeId: string) => history ? modeRepeatCount(history, modeId, todayStr()) : 1;
+  // Тап на итоге сохраняет и ведёт дальше; с кризисным текстом остаётся «Записано» с карточкой.
+  const showOnMap = async (modeId: string) => {
+    const repeat = repeatOf(modeId) >= 2;
+    if (!(await f.save()) || f.crisis) return;
+    api.trackEvent('case_map_opened', { repeat });
+    props.onOpenMap();
+  };
+  const saveToTracker = async (needId: string) => { if ((await f.save()) && !f.crisis) props.onOpenTracker?.(needId); };
   return (
     <CaseSupportProvider flow={f}>
       <CaseCollectedProvider rows={collected}>{renderStep()}</CaseCollectedProvider>
@@ -83,25 +92,29 @@ function CaseFlowSteps(props: CaseQuickProps) {
         );
       case 'need':
         return <CaseNeedStep {...common} needId={f.fields.needId} onPick={f.pickNeed} onNext={f.needNext} />;
-      case 'result':
-        return f.result ? (
+      case 'result': {
+        const view = f.result;
+        return view ? (
           <CaseResultStep
             {...common}
-            view={f.result}
+            view={view}
+            needId={f.fields.needId}
+            impulseIds={f.fields.impulseChipIds}
             saving={f.saving}
             failed={f.saveFailed}
-            onSave={f.save}
+            onShowMap={() => void showOnMap(view.modeId)}
             onDoubt={f.openModes}
-            firstMode={history !== null && history.length === 0}
+            onOpenTracker={props.onOpenTracker && ((id) => void saveToTracker(id))}
           />
         ) : null;
+      }
       case 'modes':
         return <CaseModeScreen {...common} onPick={f.pickMode} />;
       case 'done':
         return (
           <CaseDoneScreen
             name={f.doneName} steady={f.fields.gateId === STEADY_GATE_ID}
-            repeat={history ? modeRepeatCount(history, f.savedModeId, todayStr()) : 1}
+            repeat={repeatOf(f.savedModeId)}
             needId={f.fields.needId} onOpenTracker={props.onOpenTracker} onOpenMap={props.onOpenMap} onClose={props.onClose} crisis={f.crisis} onHardNow={f.handleHardNow}
           />
         );

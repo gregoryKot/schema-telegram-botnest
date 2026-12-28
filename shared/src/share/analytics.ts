@@ -185,7 +185,7 @@ export const CLIENT_BOOKING_OPENED_EVENT = 'client_booking_opened';
 // Свободного текста в мете нет по построению: сцена, имя режима и «своё…»
 // остаются на клиенте и в зашифрованных полях карточки (правило №7).
 
-/** С «Записано» открыли трекер на потребности разбора: meta.needId — id из NEED_ORDER. */
+/** Из разбора открыли трекер на выбранной потребности: meta.needId — id из NEED_ORDER. */
 export const CASE_NEED_TRACKER_EVENT = 'case_need_tracker';
 
 /** Переход-мост «Карты себя»: meta.to. */

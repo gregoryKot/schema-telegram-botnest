@@ -1,11 +1,11 @@
 /* «Что случилось» в три шага (components/caseFlow/*) и сцена-герой «Карты себя». Префикс cq-.
    Оболочка — ex2-* (sheet-exercises.css), лист-герой и разворот — pa-* (paper-app.css), чипы —
    SignChip. Редизайн 2026-11 (docs/archive/APP_2026-11.md, b09): лист шалфея на всех шагах, на
-   компьютере разворот с «Что собрали», итог — бумага группы режима со сценой. Цвета — токены и
+   компьютере разворот с «Что собрали»; итог — рамка пути (path.css) и блоки cq-res-*. Цвета — токены и
    oklch от --h. Правило, которое спорит с ex2- и ds-примитивами, пишется на два класса: файлы встают в сборке
    в разном порядке. */
 
-/* ── Сцена-герой: итог разбора и «Карта себя» ────────────────────────────── */
+/* ── Сцена-герой «Карты себя» ────────────────────────────────────────────── */
 /* Сцену читают, а не узнают: на узком листе она встаёт над надписью во всю ширину, а не углом 96px,
    как знак сущности (EntitySheet, paper-app.css); на широком листе планшета — справа, крупнее знака;
    в колонке разворота — во всю колонку. :has — сцена своя у экрана, класс листа не задать. */
@@ -16,23 +16,6 @@
   .ex2-hero.pa-sheet:has(.cq-scene) > .pa-sheet-body { grid-column: 1 / -1; grid-row: 2; display: flex; }
   .ex2-hero.pa-sheet:has(.cq-scene) > .pa-sheet-body > * { margin-top: 0; }
   .ex2-hero.pa-sheet:has(.cq-scene) .pa-sheet-label { align-self: flex-start; }
-}
-/* Итог разбора — последний шаг рабочего потока: на узком листе сцена углом справа на строке надписи (~150),
-   а не во всю ширину над ней (ревью g2 r5: на 390×844 «Сохранить» ушёл с 683 в main на ~970). Название — во
-   всю ширину под сценой: длинное имя режима («Самовозвеличиватель», 26px) рядом со сценой не встаёт.
-   «Карта себя» — экран-обзор, не шаг потока: её сцена остаётся во всю ширину.
-   Ширина сцены — от ширины листа (cqi контейнера pa-sheet), а не процентом: колонка сцены — auto, и
-   процент от неё раздувал колонку собственной шириной svg — надпись сжималась в 0–26px и шла в две
-   строки мимо ячейки (ревью g2 r6). 40cqi оставляет надписи строку и на 320, потолок 136 держит
-   «Сохранить» в окне 390×844. Зазор колонок — свой у листа: правило на сам .pa-sheet внутри его же
-   контейнера не срабатывает. */
-@container pa-sheet (max-width: 560px) {
-  .ex2-hero.pa-sheet:has(.cq-scene--found) > .pa-sheet-art {
-    grid-column: 2; grid-row: 1; justify-self: end; align-self: start; width: min(40cqi, 136px); margin: -12px -14px 0 0;
-  }
-  .ex2-hero.pa-sheet:has(.cq-scene--found) > .pa-sheet-body { display: contents; }
-  .ex2-hero.pa-sheet:has(.cq-scene--found) .pa-sheet-label { grid-column: 1; grid-row: 1; align-self: end; }
-  .ex2-hero.pa-sheet:has(.cq-scene--found) > .pa-sheet-body > :not(.pa-sheet-label) { grid-column: 1 / -1; margin-top: 10px; }
 }
 @container pa-sheet (min-width: 561px) {
   .ex2-hero.pa-sheet:has(.cq-scene) > .pa-sheet-art { width: 300px; }
@@ -90,21 +73,28 @@
   .ex2-aside:has(> .cq-summary--aside) { display: block; }
 }
 
-/* ── Итог: «Что ему нужно», «Что поможет сейчас» ─────────────────────────── */
-.cq-need { margin: 0 0 4px; font-size: 1rem; line-height: 1.55; color: var(--text); text-wrap: pretty; }
-.cq-help {
-  display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto auto; column-gap: 16px; align-items: center;
-  width: 100%; box-sizing: border-box; min-height: 96px; margin: 8px 0 0; padding: 18px 20px 18px 22px;
-  border: 0; border-radius: var(--r-16); text-align: left; cursor: pointer; font-family: var(--sans); color: var(--text);
-  transition: background .12s;
-}
-@media (hover: hover) and (pointer: fine) { .cq-help:hover { background: var(--paper-sunk); } }
-.cq-help-body { display: flex; flex-direction: column; gap: 6px; min-width: 0; grid-row: 1 / 3; }
-.cq-help-label { color: var(--text-sub); }
-.cq-help-title { font-family: var(--serif); font-size: 1.375rem; line-height: 1.15; }
-.cq-help-art { grid-column: 2; grid-row: 2; display: inline-flex; }
-.cq-help-art .pp-art--square { width: 96px; height: auto; }
-.cq-help-arrow { grid-column: 2; grid-row: 1; justify-self: end; }
+/* ── Итог разбора: тихие блоки под фиолетовым полем (сам каркас — pt-* из path.css) ─── */
+.cq-res-part { margin: var(--space-8) 0; font: var(--type-page); letter-spacing: -0.035em; overflow-wrap: break-word; }
+.pt-field > .cq-res-name { font: var(--type-caption); }
+.cq-res-about { margin: 0; font: var(--type-text); color: var(--text-sub); }
+.cq-res-note { margin: 0 0 var(--space-8); font: var(--type-caption); color: var(--text-muted); text-align: center; text-wrap: balance; }
+.cq-res-self { padding: var(--space-16) var(--space-20); border-radius: var(--r-24); background: var(--accent-soft); }
+.cq-res-self h2 { margin: 0 0 var(--space-4); font: var(--type-section); }
+.cq-res-self p { margin: 0; font: var(--type-text); }
+.cq-res-list { margin: 0; }
+.cq-res-list > div { padding: var(--space-12) 0; border-bottom: 1px solid var(--paper-sunk); }
+.cq-res-self + .cq-res-list > div { padding: var(--space-8) 0; }
+.cq-res-list dt { font: var(--type-caption); color: var(--text-muted); }
+.cq-res-list dd { margin: var(--space-4) 0 0; font: var(--type-text); overflow-wrap: anywhere; }
+.cq-res-list dd.cq-res-scene { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; overflow: hidden; }
+.cq-res-more-btn { display: flex; align-items: center; gap: var(--space-8); min-height: 44px; padding: 0; border: 0; background: none; cursor: pointer; font: var(--type-caption); color: var(--text-muted); }
+.cq-res-more-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: var(--r-10); }
+.cq-res-more-chev { display: inline-flex; width: 12px; height: 12px; }
+.cq-res-more-btn[aria-expanded='true'] > .cq-res-more-chev { transform: rotate(180deg); }
+.cq-res-more-body > p:not(.cq-res-note) { margin: 0 0 var(--space-12); font: var(--type-text); color: var(--text-sub); }
+.cq-res-more-body > .cq-res-note { text-align: left; }
+.pt-tail.cq-res-tail { flex-wrap: nowrap; align-items: stretch; column-gap: var(--space-16); }
+.cq-res-tail > .pt-tail-btn { flex: 1; text-wrap: balance; }
 .pa-alert.cq-alert { margin-top: 20px; }
 
 /* ── Развилка «Есть начатый разбор»: начатый момент — листок с цитатой ───── */
@@ -132,17 +122,11 @@
   .ds-btn.cq-primary { width: 100%; min-width: 0; }
   .cq-foot--pair { align-items: stretch; }
   .cq-summary { padding: 18px 18px 20px; box-shadow: 0 0 0 1px var(--panel-line); }
-  .cq-help { padding: 16px 16px 16px 18px; }
-  .cq-help-title { font-size: 1.25rem; }
-  .cq-help-art .pp-art--square { width: 80px; }
   .ds-textarea.cq-field { min-height: 128px; }
 }
-.cq-mode-intro { margin: 0 0 8px; font-size: 0.9375rem; line-height: 1.5; color: var(--text-muted); text-wrap: pretty; }
-.cq-agree-note { margin: 12px 0 0; font-size: 0.875rem; line-height: 1.5; color: var(--text-muted); text-wrap: pretty; }
-.cq-doubt { width: 100%; margin-top: 8px; }
 
 /* ── Шаг «Чего не хватило?»: пять потребностей столбцом, цвет — --nd из needDataStyle ── */
 .cq-needs { display: flex; flex-direction: column; gap: 8px; }
-.cq-need { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 56px; padding: 12px 16px; text-align: left; font: inherit; font-size: 0.9375rem; color: var(--text); background: var(--paper-tint); border: 1px solid var(--paper-sunk); border-left: 6px solid var(--nd); border-radius: var(--r-16); cursor: pointer; }
+.cq-need { display: flex; align-items: center; gap: 12px; width: 100%; margin: 0 0 4px; text-wrap: pretty; min-height: 56px; padding: 12px 16px; text-align: left; font: inherit; font-size: 0.9375rem; color: var(--text); background: var(--paper-tint); border: 1px solid var(--paper-sunk); border-left: 6px solid var(--nd); border-radius: var(--r-16); cursor: pointer; }
 .cq-need--on { background: color-mix(in srgb, var(--nd) 14%, transparent); border-color: var(--nd); font-weight: 600; }
 .cq-need:focus-visible { outline: 2px solid var(--nd); outline-offset: 2px; }

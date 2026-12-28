@@ -1,6 +1,5 @@
 // @vitest-environment jsdom
-// «Что собрали» разбора: на шагах у «Момент» — лента разбора; на итоге лента уже в сцене-герое
-// (SceneCaseFound), и второй ленты ~200px ниже быть не должно (ревью g2 r3) — `signs={false}`.
+// «Что собрали» разбора: на шагах у «Момент» — лента разбора; под «Подробнее» на итоге — без знаков (`signs={false}`).
 import { describe, expect, it } from 'vitest';
 import { render } from '@testing-library/react';
 import { CaseSummaryAside } from './CaseSummaryAside';

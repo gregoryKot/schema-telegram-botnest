@@ -24,7 +24,7 @@ function main() {
   const details = {};
   for (const file of SCAN_DIRS.flatMap(srcFiles)) {
     const src = readFileSync(join(ROOT, file), 'utf8');
-    const hits = file.endsWith('.css') ? findCssFonts(src) : findInlineFonts(src);
+    const hits = file.endsWith('.css') ? findCssFonts(src, file) : findInlineFonts(src, file);
     if (!hits.length) continue;
     counts[file] = hits.length;
     details[file] = hits.map((h) => `  L${h.line} ${h.what}`);

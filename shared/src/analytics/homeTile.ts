@@ -27,12 +27,13 @@ export const DIARY_QUICK_SAVE_EVENT = 'diary_quick_save';
 
 export type DiaryQuickTag = 'thought' | 'schema' | 'mode' | 'gratitude';
 
-// «Что дальше» после трекера и быстрой записи дневника: переход по предложенному шагу.
+// «Что дальше» после трекера, дневника и разбора: переход по предложенному шагу.
 // meta { from, to }. Парный реестр — NEXT_STEP_* в src/analytics/home-events.constants.ts.
 export const DONE_NEXT_STEP_EVENT = 'done_next_step';
 
-export type DoneNextStepFrom = 'tracker' | 'diary';
-export type DoneNextStepTo = 'case' | 'practice' | 'mode' | 'schema';
+export type DoneNextStepFrom =
+  'tracker' | 'diary' | 'case_result' | 'mode_diary';
+export type DoneNextStepTo = 'case' | 'practice' | 'mode' | 'schema' | 'map';
 
 export interface DoneNextStepMeta {
   from: DoneNextStepFrom;
