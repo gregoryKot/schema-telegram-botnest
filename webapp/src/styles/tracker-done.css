@@ -1,20 +1,13 @@
 /* Экран «Готово» трекера (CompletionScreen): заголовок о самой низкой потребности, пять
    горизонтальных полос, одна акцентная карточка и внизу один следующий шаг. Колонка во всю
    высоту: кнопки прижаты к низу, на низком экране — прокрутка тела. */
-.tq-fin {
-  box-sizing: border-box; width: 100%; max-width: 480px; min-height: 100%; margin: 0 auto;
-  padding: var(--space-8) var(--space-16) var(--space-16);
-  display: flex; flex-direction: column; gap: var(--space-12);
-}
+.tq-fin { box-sizing: border-box; width: 100%; max-width: 480px; min-height: 100%; margin: 0 auto; padding: var(--space-8) var(--space-16) var(--space-16); display: flex; flex-direction: column; gap: var(--space-12); }
 .tq-fin-title { margin: 0; font: var(--type-page); letter-spacing: -0.035em; color: var(--text); text-wrap: balance; }
 .tq-fin-about { margin: 0; font: var(--type-text); color: var(--text-sub); }
 .tq-fin-note { margin: 0; font: var(--type-caption); color: var(--text-sub); }
 
 /* Полосы: паз во всю ширину, в нём оценка; цвет своей потребности — только у той, о которой заголовок. */
-.tq-bars {
-  list-style: none; margin: 0; padding: var(--space-20) var(--space-16); background: var(--field-bg);
-  border-radius: var(--r-24); display: flex; flex-direction: column; gap: var(--space-12);
-}
+.tq-bars { list-style: none; margin: 0; padding: var(--space-20) var(--space-16); background: var(--field-bg); border-radius: var(--r-24); display: flex; flex-direction: column; gap: var(--space-12); }
 .tq-bars li { display: grid; grid-template-columns: minmax(0, 9.5rem) minmax(0, 1fr); gap: var(--space-12); align-items: center; }
 .tq-bar-cap { font: var(--type-caption); color: var(--text); }
 .tq-bar-slot { display: flex; height: 12px; border-radius: var(--r-8); overflow: hidden; background: color-mix(in srgb, var(--text) 8%, transparent); }
