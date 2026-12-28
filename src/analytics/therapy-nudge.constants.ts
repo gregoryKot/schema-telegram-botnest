@@ -31,6 +31,7 @@ export const THERAPY_NUDGE_PLACES = [
   'share',
   'schema_info',
   'weekly_card',
+  'need_person', // лист «Мне нужен человек» на экранах пути
 ] as const;
 
 export const THERAPY_NUDGE_ACTIONS = [

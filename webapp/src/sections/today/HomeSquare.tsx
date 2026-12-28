@@ -10,15 +10,17 @@ interface Props {
   text?: string; // нет — на экране с заданием терапевта
   meta: string | null; // null — грузятся: плашка-скелетон
   onClick: () => void;
+  next?: boolean; // следующий шаг пути: метка и обводка
 }
 
 /** Квадрат цветной бумаги на главной «Сегодня» (референс владельца 2026-11-04): заголовок, подпись,
  *  знак сущности, внизу мета из данных и стрелка (мета — одной строкой). На компьютере — плитка
  *  вширь, знак справа (client-today.css). Не ds-card--nav: там строка «картинка — текст — шеврон». */
-export function HomeSquare({ entity, title, text, meta, onClick }: Props) {
+export function HomeSquare({ entity, title, text, meta, onClick, next }: Props) {
   const { hue, sign } = ENTITY_LOOK[entity];
   return (
-    <button type="button" className="ct-tile pp-paper pp-square" style={hueStyle(hue)} onClick={onClick} data-tour={entity}>
+    <button type="button" className={'ct-tile pp-paper pp-square' + (next ? ' ct-tile--next' : '')} style={hueStyle(hue)} onClick={onClick} data-tour={entity}>
+      {next && <span className="ct-next-chip">следующий шаг</span>}
       <span className="pp-title">{title}</span>
       {text && <span className="pp-text">{glue(text)}</span>}
       <SignArt sign={sign} size="square" />

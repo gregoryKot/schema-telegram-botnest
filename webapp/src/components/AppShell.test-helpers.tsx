@@ -113,6 +113,7 @@ vi.mock('./TrackerOverlay', () => ({
       close: () => p.onClose(),
       change: () => p.onChange('attachment', 5), revert: () => p.onChange('attachment', 0), // revert — откат отклонённой оценки
       saveWithStreak: () => p.onSaved('attachment', { currentStreak: 3, longestStreak: 3, totalDays: 6, todayDone: true, weekDots: [] }),
+      saveFirstDay: () => p.onSaved('attachment', { currentStreak: 1, longestStreak: 1, totalDays: 1, todayDone: true, weekDots: [] }),
       saveNoStreak: () => p.onSaved('attachment', { currentStreak: 0, longestStreak: 2, totalDays: 1, todayDone: true, weekDots: [] }),
       note: () => p.onOpenNote?.(),
       openHistory: () => p.onOpenHistory?.(),

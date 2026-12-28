@@ -48,12 +48,12 @@ export function CelebrationDialog({ streak, onDone, insight, ratings, tr, botSho
       <h2 className="ds-h2 sk-dialog-title">{pluralDays(streak)} подряд</h2>
       <p className={'sk-dialog-text' + (insight ? ' sk-celebr-tight' : '')}>{getMilestoneText(streak)}</p>
       {insight && <p className="sk-dialog-text sk-celebr-insight">{glue(insight)}</p>}
-      <button className="ds-btn sk-wide sk-celebr-share" onClick={share}>
+      <button className="ds-btn sk-wide sk-celebr-main" onClick={goBack}>Закрыть</button>
+      <button className="ds-link sk-dialog-link" onClick={share}>
         {copied && <span className="sk-celebr-check" aria-hidden="true"><SignArt sign="check" size="nav" /></span>}
         {copied ? 'Скопировано!' : 'Поделиться'}
       </button>
       <CopyFailedHint show={failed} tr={tr} marginTop={10} />
-      <button className="ds-link sk-dialog-link" onClick={goBack}>Закрыть</button>
     </Dialog>
   );
 }

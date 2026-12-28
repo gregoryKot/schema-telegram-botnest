@@ -71,6 +71,9 @@
     "status": "exempt",
     "reason": "ошибка действия: текст рядом с кнопкой, экран рабочий, повтор в один тап; ответ 5xx сервер алертит сам (AlertLogger); карта из концептуализации шлёт отчёт сама (createConceptMap)"
   },
+  "webapp/src/components/path/usePathStep.ts::failed": {
+    "status": "reports"
+  },
   "webapp/src/components/plans/PlanCard.tsx::setRemoveFailed": {
     "status": "reports"
   },
@@ -156,6 +159,9 @@
     "via": "createConceptMap"
   },
   "webapp/src/components/therapist/useSessionPlan.ts::setError": {
+    "status": "reports"
+  },
+  "webapp/src/components/trackerOverlay/usePastDays.ts::failed": {
     "status": "reports"
   },
   "webapp/src/pages/AdminPage.tsx::setAuthed": {

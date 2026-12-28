@@ -46,6 +46,8 @@ const LG: Record<string, ['own' | 'stretch' | 'content', string]> = {
   'components/therapy/TalkSheet.tsx': ['stretch', '.th-sheet-acts'],
   'sections/schemas/MineGroupsList.tsx': ['stretch', '.cs-block'],
   'sections/profile/ProfileStart.tsx': ['content', '.cpf-start-cta'], // пустой профиль: кнопка по тексту, на телефоне — во всю ширину
+  'components/trackerOverlay/CompletionScreen.tsx': ['own', '.ds-btn.tq-fin-btn'], // колонка итога дня до 480
+  'components/path/NeedPersonLink.tsx': ['own', '.ds-btn.pt-person'], // во всю колонку листа «Мне нужен человек»
   'sections/today/TrackerBlock.tsx': ['stretch', '.pp-block'], // блок трекера — колонка pp-block во всю ширину колонки
   'pages/subscribe/SubscribeForm.tsx': ['own', '.ap-main .ds-btn--lg'], // во всю колонку формы (PayLayout)
   'pages/subscribe/CancelControl.tsx': ['own', '.ap-main .ds-btn--lg'],

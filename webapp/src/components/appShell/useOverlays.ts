@@ -57,11 +57,12 @@ export function useOverlays() {
     trackerNeedId, setTrackerNeedId,
     trackerTab, setTrackerTab,
     showChildhoodWheel: flags.has('childhoodWheel'),
-    showTodayNote: flags.has('todayNote'), setShowTodayNote: set.todayNote,
     showTherapistDisclaimer: flags.has('therapistDisclaimer'), setShowTherapistDisclaimer: set.therapistDisclaimer,
     showSosCard: flags.has('sosCard'), setShowSosCard: set.sosCard,
     cmdOpen: flags.has('palette'), setCmdOpen: set.palette,
+    showTodayNote: flags.has('todayNote'), setShowTodayNote: set.todayNote,
     celebrationStreak, setCelebrationStreak,
+    celebrationVisible: open.size === 1 && open.has('celebration'), // ждёт, пока экран итога закрыт
     quickAction, setQuickAction, runQuickAction, openSchema, ...task,
   };
 }

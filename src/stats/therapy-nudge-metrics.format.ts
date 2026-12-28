@@ -48,6 +48,7 @@ const PLACE_LABELS: Record<string, string> = {
   share: 'в листе «Поделиться»',
   schema_info: 'в справочнике «Как это работает»',
   weekly_card: 'на карточке недели',
+  need_person: 'в листе «Мне нужен человек»',
 };
 
 const TRIGGER_LABELS: Record<string, string> = {
