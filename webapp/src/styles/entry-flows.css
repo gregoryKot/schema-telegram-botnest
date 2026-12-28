@@ -11,7 +11,7 @@
 .sk-dialog-box:has(> .ef-head) { --ef-pad: 22px; padding: 0 var(--ef-pad) 20px; }
 .ef-head { margin: 0 calc(-1 * var(--ef-pad)); }
 .pa-sheet.pa-sheet--window { background: var(--surface); --strokes-edge: var(--surface); }
-.ef-head > .pa-sheet.ef-head-sheet { border-radius: 0; padding: 18px var(--ef-pad) 0; column-gap: 12px; }
+.ef-head > .pa-sheet.ef-head-sheet { border-radius: 0; padding: 20px var(--ef-pad) 0; column-gap: 12px; }
 /* Заголовок → текст окна — 16–20: у шапки своего фона нет, нижнее поле даёт последняя строка. */
 .ef-head .pa-sheet.ef-head-sheet > .pa-sheet-body > :last-child { padding-bottom: 16px; }
 .ef-head .pa-sheet.ef-head-sheet .pa-sheet-title { font-size: 1.5625rem; }
@@ -29,7 +29,7 @@
 .sk-dialog-box:has(> .ef-head) > .sk-dialog-actions { flex-wrap: wrap-reverse; }
 @media (min-width: 768px) and (min-height: 501px), (min-width: 768px) and (pointer: fine) {
   .sk-dialog-backdrop:has(> .sk-dialog-box > .ef-head) { padding: 24px; }
-  .sk-dialog-box:has(> .ef-head) { --ef-pad: 30px; padding-bottom: 26px; }
+  .sk-dialog-box:has(> .ef-head) { --ef-pad: 30px; padding-bottom: 24px; }
   .ef-head > .pa-sheet.ef-head-sheet { padding: 24px var(--ef-pad) 0; }
 }
 
@@ -68,8 +68,8 @@
 @container pa-sheet (max-width: 270px) {
   .ef-head .pa-sheet.ef-head-sheet.ef-long .pa-sheet-title { font-size: 1.25rem; }
   .ef-head .pa-sheet.ef-art.ef-bare.ef-long > .pa-sheet-art { grid-column: 1; grid-row: 1; justify-self: start; }
-  .ef-head .pa-sheet.ef-bare.ef-long:not(.pa-sheet--plain) > .pa-sheet-body > .pa-sheet-title { grid-column: 1 / -1; grid-row: 2; margin-top: 10px; }
+  .ef-head .pa-sheet.ef-bare.ef-long:not(.pa-sheet--plain) > .pa-sheet-body > .pa-sheet-title { grid-column: 1 / -1; grid-row: 2; margin-top: 12px; }
 }
 
-.pa-alert.ef-alert { margin: 0 0 14px; }
+.pa-alert.ef-alert { margin: 0 0 16px; }
 .ef-later.ds-link { display: block; width: 100%; min-height: 44px; justify-content: center; color: var(--accent); font-weight: 600; }

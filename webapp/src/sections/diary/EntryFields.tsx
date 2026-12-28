@@ -9,7 +9,7 @@ export function ExpandField({ label, text, mark }: { label: string; text: string
   if (mark === 'healthy') return <HealthyVoice label={label} text={glueSpaces(text)} className="cd-field cd-field--healthy" />;
   return (
     <div className="cd-field">
-      <div className={'cd-field-label' + (mark === 'accent' ? ' is-accent' : '')}>{label}</div>
+      <div className="cd-field-label">{label}</div>
       <div className="cd-field-text">{glueSpaces(text)}</div>
     </div>
   );

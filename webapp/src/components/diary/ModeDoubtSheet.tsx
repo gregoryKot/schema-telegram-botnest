@@ -42,7 +42,7 @@ export function ModeDoubtSheet({ modeId, onSwitch, onClose }: {
       </div>
       <div className="page">
         <div className="sd-doubt">
-          <div className="pp-paper sd-doubt-now" style={hueStyle(now.hue)}>
+          <div className="ds-card ds-card--tile sd-doubt-now" style={hueStyle(now.hue)}>
             <div className="sd-doubt-now-text">
               <div className="sd-doubt-now-name">{mode?.name ?? ''}</div>
               <div className="ds-label sd-doubt-now-label">сейчас выбран</div>
@@ -54,7 +54,7 @@ export function ModeDoubtSheet({ modeId, onSwitch, onClose }: {
             {doubts.map((d) => {
               const leaf = getModeLeafLabel(d.otherId), look = lookOf(d.otherId);
               return (
-                <section key={d.otherId} className="pp-paper sd-doubt-card" style={hueStyle(look.hue)}>
+                <section key={d.otherId} className="ds-card ds-card--tile sd-doubt-card" style={hueStyle(look.hue)}>
                   <div className="sd-doubt-head">
                     <span className="sd-doubt-sign" aria-hidden="true"><SignArt sign={look.sign} size="row" /></span>
                     <div className="sd-doubt-head-text">
