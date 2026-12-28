@@ -20,6 +20,7 @@ import type { Tr } from './caseTypes';
 import { modeDisplayName } from '../mode/modeDisplayName';
 import { findTestGroupByModeId } from '../mode/modeTest';
 import { pluralRu } from '../utils/pluralRu';
+import { MOMENT_FORMS } from '../path/moments';
 
 export type NextStepId =
   | 'first_case'
@@ -187,8 +188,7 @@ export function buildWhereIAm(input: NextStepInput, tr: Tr): string {
   const top = caseCount === 0 ? undefined : pickTop(modeStats);
   if (!top) return '';
   const name = modeName(top);
-  // Те же слова и число, что в сводке «Моего пути» (pathSummary).
-  const word = pluralRu(caseCount, 'разобранный момент', 'разобранных момента', 'разобранных моментов');
+  const word = pluralRu(caseCount, ...MOMENT_FORMS);
 
   if (caseCount === 1) {
     return `Один разобранный момент. ${name} — первая метка на карте.`;

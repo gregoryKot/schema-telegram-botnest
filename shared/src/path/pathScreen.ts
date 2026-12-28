@@ -1,6 +1,7 @@
 // Тексты экрана «Мой путь»: что сделано и что нужно для следующего шага.
 import { dateStringMs } from '../utils/calendarDate';
 import { pluralRu } from '../utils/pluralRu';
+import { MOMENT_FORMS } from './moments';
 import type { PathFacts } from './pathStep';
 
 const WEEK_MS = 7 * 86_400_000;
@@ -25,8 +26,7 @@ export function pathSummary(f: PathFacts): string {
   const weeks = pathWeeks(f);
   const { cases, selfAnswers } = f;
   return [
-    cases > 0 &&
-      `${cases} ${pluralRu(cases, 'разобранный момент', 'разобранных момента', 'разобранных моментов')}`,
+    cases > 0 && `${cases} ${pluralRu(cases, ...MOMENT_FORMS)}`,
     selfAnswers > 0 &&
       `${selfAnswers} ${pluralRu(selfAnswers, 'ответ', 'ответа', 'ответов')} себе`,
     weeks > 0 &&

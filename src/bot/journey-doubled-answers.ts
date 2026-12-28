@@ -33,8 +33,6 @@ export async function doubledSupportAnswers(
   const tz = await userTimezone(p, userId);
   const key = (modeId: string | null, at: Date) =>
     `${modeId} ${localDate(tz, at)}`;
-  const days = new Set(
-    entries.map((e) => key(decrypt(e.modeId), e.createdAt)),
-  );
+  const days = new Set(entries.map((e) => key(decrypt(e.modeId), e.createdAt)));
   return phrases.filter((r) => days.has(key(r.modeId, r.createdAt))).length;
 }
