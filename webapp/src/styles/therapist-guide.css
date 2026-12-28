@@ -126,7 +126,7 @@
 .pd-bar { position: sticky; bottom: calc(-1 * var(--space-20)); z-index: 1; padding: 12px 0 calc(12px + var(--safe-bottom)); background: var(--bg); border-top: 1px solid var(--paper-sunk); }
 .pd-bar > .ds-btn { min-height: 44px; }
 /* «Про клиента» на стиле копинга (#1484): отмеченный у клиента стиль — полоска и плашка цвета стиля */
-.gd-coping-on { padding-left: var(--space-8); border-left: 3px solid var(--gst-c); background: color-mix(in srgb, var(--gst-c) 8%, transparent); }
+.gd-coping-on { --gst-c: oklch(0.7 0.12 var(--h)); padding-left: var(--space-8); border-left: 3px solid var(--gst-c); background: color-mix(in srgb, var(--gst-c) 8%, transparent); }
 .gd-coping-who { font-weight: 400; color: var(--text-sub); }
 .cm-client { display: flex; justify-content: space-between; align-items: center; gap: 12px; width: 100%; min-height: 44px; margin-top: var(--space-8); }
 .cm-actions { display: flex; flex-wrap: wrap; gap: var(--space-8); }

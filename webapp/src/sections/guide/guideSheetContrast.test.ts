@@ -11,6 +11,8 @@ const read = (f: string) => readFileSync(join(__dirname, '..', '..', f), 'utf8')
 const INDEX = read('index.css');
 const PAPER = read('styles/paper.css');
 const num = (re: RegExp) => Number(PAPER.match(re)![1]);
+const FIND = read('styles/find-in-page.css');
+const num2 = (re: RegExp) => Number(FIND.match(re)![1]);
 // Из формул paper.css: светлота в тёмной теме и сдвиг наведения (светлота, насыщенность).
 const NIGHT = num(/--sheet: [^;]*\+ ([\d.]+) \* \(1 - var\(--sheet-day\)\)/);
 const NIGHT_HOVER = num(/--sheet-hover: [^;]*\+ ([\d.]+) \* \(1 - var\(--sheet-day\)\)/);
@@ -37,6 +39,16 @@ describe.each(Object.entries(THEMES))('контраст листов «Спра�
     const h = PAPER_HUE[name as keyof typeof PAPER_HUE];
     expect(unreadable(tokens, oklchRgb(l(own), c, h))).toEqual([]);
     expect(unreadable(tokens, oklchRgb(hover(own), c + HOVER_C, h))).toEqual([]);
+  });
+
+  // Подсветка найденного (find-in-page.css): акцент поверх листа.
+  const tint = num2(/:is\(\.gr-ref, \.gd-page\) \.cmd-hit \{[^}]*var\(--accent\) (\d+)%/) / 100;
+  const current = num2(/::highlight\(find-current\) \{ background-color: color-mix\(in srgb, var\(--accent\) (\d+)%/) / 100;
+
+  it.each(Object.entries(PAPER_SHEET))('лист %s: найденное слово читается', (name, [own, c]) => {
+    const sheet = oklchRgb(l(own), c, PAPER_HUE[name as keyof typeof PAPER_HUE]);
+    const text = parseColor(resolveToken(tokens, '--text')).rgb;
+    for (const share of [tint, current]) expect(contrastRatio(text, overlay(parseColor(resolveToken(tokens, '--accent')).rgb, share, sheet))).toBeGreaterThanOrEqual(4.5);
   });
 
   it('красный образец: на листе средней светлоты текст не читается', () => {

@@ -8,7 +8,7 @@ import * as guide from '../../../../shared/src/schemaTherapy/guide';
 import { DOMAIN_HUE, MODE_GROUP_HUE, NEED_HUE } from '../../../../shared/src/theme/entityHue';
 import { PAPER_HUE } from '../../../../shared/src/theme/paperHue';
 import { PAPER_SHEET, sheetVars } from '../../../../shared/src/theme/paperSheet';
-import { modeGuideLook } from '../../components/therapist/guide/guideLook';
+import { modeGuideLook, schemaGuideLook } from '../../components/therapist/guide/guideLook';
 import { buildReference } from './guideReferenceModel';
 
 const SRC = join(__dirname, '..', '..');
@@ -84,10 +84,11 @@ describe('набор, CSS и таблицы совпадают', () => {
     expect(names(NEED_HUE)).toEqual({ attachment: 'clay', autonomy: 'straw', limits: 'sage', expression: 'sky', play: 'plum' });
   });
 
-  it('карточка режима того же цвета, что его группа в списке', () => {
-    const groups = buildReference(guide, (ty: string) => ty).modes.slice(0, Object.keys(MODE_GROUP_HUE).length);
-    const off = groups.flatMap((g) => g.items.filter((i) => modeGuideLook(i.id).hue !== g.look.hue).map((i) => i.id));
-    expect(groups.flatMap((g) => g.items).length).toBeGreaterThan(0);
+  it('режим и схема: строка (в группе и в поиске) и лист того же цвета, что карточка группы — и неофициальные', () => {
+    const { modes, schemas } = buildReference(guide, (ty: string) => ty);
+    const look = (i: { kind: string; id: string }) => (i.kind === 'mode' ? modeGuideLook(i.id) : schemaGuideLook(i.id));
+    const off = [...modes, ...schemas].flatMap((g) => g.items.filter((i) => i.hue !== g.look.hue || look(i)?.hue !== g.look.hue).map((i) => i.id));
+    expect([modes, schemas].map((tab) => tab.some((g) => g.key === 'proposed'))).toEqual([true, true]);
     expect(off).toEqual([]);
   });
 });

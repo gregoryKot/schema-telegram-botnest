@@ -6,6 +6,7 @@ import { MemoryRouter } from 'react-router-dom';
 import * as guide from '../../../../shared/src/schemaTherapy/guide';
 import { PAPER_HUE, type PaperHue } from '../../../../shared/src/theme/paperHue';
 import { sheetVars } from '../../../../shared/src/theme/paperSheet';
+import { modeGroupLook } from '../../../../shared/src/theme/entityLook';
 import { GuidePage } from '../../components/therapist/guide/GuideSheet';
 import { REFERENCE_TABS, buildReference } from './guideReferenceModel';
 import { GuideReferenceList } from './GuideReferenceList';
@@ -46,6 +47,16 @@ describe('листы «Справочника»', () => {
     const all = [...sheets(container, '.pp-paper.sg-group, .pp-paper.gr-tile'), ...sheets(document.body, '.gd-page')];
     expect(all.length).toBe(guide.buildSchemaDomainGuides(tr).length + PREP_TILES.length + 1);
     expect(bare(all)).toEqual([]);
+  });
+
+  it('копинги: подписи таблицы и знаки — оттенком своей группы режимов, своих цветов копинга нет', () => {
+    const { container } = render(<GuideSchemaTable groups={ref.schemas} guides={guide.buildSchemaDomainGuides(tr)} onOpen={noop} />);
+    const tags = sheets(container, '.gst-tag.pp-paper');
+    const expected = (['coping_surrender', 'coping_avoidance', 'coping_overcompensation'] as const).map((id) => modeGroupLook(id).hue);
+    expect(sheets(container, '.gst-style .gst-tag').map(hueOf)).toEqual(expected);
+    expect(sheets(container, 'thead .gst-tag').slice(0, 3).map(hueOf)).toEqual(expected);
+    expect(bare(tags)).toEqual([]);
+    expect([...new Set(tags.map(hueOf))].sort()).toEqual([...expected].sort());
   });
 
   it('силуэт: плитки — цвета «Перед сессией», карточки — цвета групп режимов по порядку', () => {

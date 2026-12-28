@@ -1,18 +1,16 @@
 // Вид листов подсказок и групп «Справочника» терапевта: бумага и знак — те же, что у клиента
 // (entityLook.ts): режим — бумага его группы и знак группы или свой, схема — бумага и знак домена.
-// Техника и раздел «Для терапевта» — бумага своей группы (канал метода, раздел), знак — свой
-// (guideSignsModel.ts): на вкладке листы разных групп разного оттенка (guideReferenceHues.test.ts).
+// Техника и «Для терапевта» — бумага своей группы, знак — свой (guideSignsModel.ts; guideReferenceHues.test.ts).
 import type { PracticeGroupId, PracticeNote, TechniqueGroupId, TechniqueGuide } from '../../../../../shared/src/schemaTherapy/guide';
 import {
   PAPER_HUE, domainLook, modeLook, type PaperHue, type SheetLook,
 } from '../../../../../shared/src/theme/entityLook';
 import { getModeById, getSchemaById } from '../../../schemaTherapyData';
-import { getProposedModeById } from '../../../../../shared/src/schemaTherapy/content/modeProposed';
-import { getProposedSchemaById } from '../../../../../shared/src/schemaTherapy/content/schemaProposed';
+import { getProposedModeById } from '../../../../../shared/src/schemaTherapy/content/modeProposed'; import { getProposedSchemaById } from '../../../../../shared/src/schemaTherapy/content/schemaProposed';
 import { practiceNoteSign, TECHNIQUE_SIGN } from '../../art/guideSignsModel';
 
-/** Нейтральная бумага листа без своей группы (персик). */
-export const TECHNIQUES_HUE: PaperHue = PAPER_HUE.peach;
+/** Персик — лист без своей группы; сирень — карточка неофициальных (#2079): тем же цветом строка поиска и лист. */
+export const TECHNIQUES_HUE: PaperHue = PAPER_HUE.peach, PROPOSED_HUE: PaperHue = PAPER_HUE.lilac;
 
 /** Группа техник → оттенок: отношения — тёплая глина, понимание — небо, чувства — слива, жизнь — мох. */
 export const TECHNIQUE_GROUP_HUE: Record<TechniqueGroupId, PaperHue> = {
@@ -34,13 +32,15 @@ export const PRACTICE_GROUP_HUE: Record<PracticeGroupId, PaperHue> = {
 };
 
 /** Режим: бумага группы, знак — свой («Сердитый Ребёнок» — Flare) или группы; режим без группы — общий вид режимов. */
-export const modeGuideLook = (modeId: string): SheetLook =>
-  modeLook(modeId, getModeById(modeId)?.groupId ?? getProposedModeById(modeId)?.groupId);
+export const modeGuideLook = (modeId: string): SheetLook => {
+  const own = getProposedModeById(modeId), look = modeLook(modeId, getModeById(modeId)?.groupId ?? own?.groupId);
+  return own ? { ...look, hue: PROPOSED_HUE } : look;
+};
 
-/** Схема: бумага и знак домена; неофициальная (#2079) — сирень, как её лист в списке; неизвестная — null (лист без картинки). */
+/** Схема: бумага и знак домена; неофициальная — PROPOSED_HUE; неизвестная — null (лист без картинки). */
 export const schemaGuideLook = (schemaId: string): SheetLook | null =>
   domainLook(getSchemaById(schemaId)?.domainId ?? '') ??
-  (getProposedSchemaById(schemaId) ? { hue: PAPER_HUE.lilac, sign: 'cluster' } : null);
+  (getProposedSchemaById(schemaId) ? { hue: PROPOSED_HUE, sign: 'cluster' } : null);
 
 export const techniqueGuideLook = (t: Pick<TechniqueGuide, 'id' | 'group'>): SheetLook => ({
   hue: TECHNIQUE_GROUP_HUE[t.group] ?? TECHNIQUES_HUE, sign: TECHNIQUE_SIGN[t.id],
