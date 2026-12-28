@@ -23,4 +23,10 @@ export const LEAD = 1.36;
 export const lineH = (size: number) => size * PT * LEAD;
 
 export const FONT = { serif: 'Geologica', text: 'Onest' } as const;
+/** Ответ человека — один кегль на всех листах. */
+export const ANSWER = { size: 10.5, color: INK } as const;
+/** Ответ длиннее стольких строк начинается на этой же странице и продолжается на следующей. */
+export const LONG = 14;
+/** Меньше места длинный ответ на странице не начинает, мм. */
+export const LONG_MIN = 60;
 export type Face = 'serif' | 'text' | 'medium' | 'bold';
