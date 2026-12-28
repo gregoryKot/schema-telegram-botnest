@@ -20,7 +20,9 @@ const JourneySheet = lazy(() => import('../JourneySheet').then((m) => ({ default
 export type PathActions = Record<PathAction, () => void>;
 
 /** «Мой путь»: пять шагов, что нужно для следующего, план (шаг 5) и лента записей. */
-export function PathScreen({ onClose, actions }: { onClose: () => void; actions?: PathActions }) {
+export function PathScreen({ onClose, actions, fromPlan }: {
+  onClose: () => void; actions?: PathActions; fromPlan?: boolean;
+}) {
   const goBack = useHistorySheet(onClose);
   const tr = useTr();
   const { step, facts, failed, retry } = usePathStep();
@@ -45,7 +47,8 @@ export function PathScreen({ onClose, actions }: { onClose: () => void; actions?
               <h2 className="pt-field-title">{step === 'done' ? 'Мой' : 'Свой'} план на трудный день</h2>
               <p>{tr('Из твоей карты и твоих слов.', 'Из вашей карты и ваших слов.')}</p>
               <button type="button" className="ds-btn ds-btn--lg pt-main pt-on-field"
-                onClick={() => { haptic.tap(); setLayer('plan'); }}>{step === 'done' ? 'Открыть план' : 'Собрать план'}</button>
+                // Открыли с листа плана — возвращаемся на него: второй лист затёр бы сохранённое старыми данными.
+                onClick={() => { haptic.tap(); if (fromPlan) goBack(); else setLayer('plan'); }}>{step === 'done' ? 'Открыть план' : 'Собрать план'}</button>
             </div>
           )}
           <div className="pt-end">

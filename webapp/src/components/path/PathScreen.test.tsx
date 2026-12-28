@@ -4,6 +4,7 @@ import { describe, it, expect, vi, afterEach, beforeEach } from 'vitest';
 import { render, screen, cleanup, fireEvent, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { PathScreen } from './PathScreen';
+import { PathHeader } from './PathHeader';
 import { api } from '../../api';
 
 vi.mock('../../api', () => ({
@@ -53,6 +54,15 @@ describe('PathScreen', () => {
     expect(screen.getByText(/8 разобранных моментов · 6 ответов себе/)).toBeTruthy();
     expect(screen.getAllByRole('listitem')).toHaveLength(4);
     expect(screen.getByRole('button', { name: 'Не сейчас' })).toBeTruthy();
+  });
+
+  it('открыли из шапки листа плана — второй лист не открывается, путь закрывается', async () => {
+    journey({ cases: 8, selfAnswers: 6 });
+    render(<MemoryRouter><PathHeader onBack={vi.fn()} step={5} fromPlan /></MemoryRouter>);
+    fireEvent.click(screen.getByRole('button', { name: 'Мой путь · 5 из 5' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Собрать план' }));
+    await waitFor(() => expect(screen.queryByRole('button', { name: 'Лента записей' })).toBeNull());
+    expect(screen.queryByText('лист плана')).toBeNull();
   });
 
   it('план сохранён — «Шаги пройдены» и «Открыть план»', async () => {

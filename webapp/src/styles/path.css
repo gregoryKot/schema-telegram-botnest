@@ -61,3 +61,7 @@
 .pt-acts > .ds-chip.ds-chip--toggle { min-height: 44px; padding: 0 var(--space-16); }
 .pt-status { text-align: center; }
 .pt-remove { align-self: center; }
+/* Карта с открытым шагом 5: лишняя строка «Открыт шаг 5», а «Мне нужен человек» — на первом экране 390×844. */
+.pt-page.pt-page--plan { gap: var(--space-8); padding-bottom: var(--space-8); }
+.pt-page--plan > .pt-end { padding-top: 0; }
+.pt-page--plan .sm-line.pt-open { margin-bottom: var(--space-4); }

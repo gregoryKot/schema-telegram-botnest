@@ -101,6 +101,31 @@ describe('PlanSheet', () => {
     expect(onClose).not.toHaveBeenCalled();
   });
 
+  it('после кризисной фразы правка возвращает «Сохранить» и не теряется', async () => {
+    store.plan = { phrase: CRISIS_PHRASE, actions: [], updatedAt: '' };
+    open();
+    await ready();
+    fireEvent.click(btn('Сохранить план'));
+    await screen.findByRole('button', { name: 'Готово' });
+    fireEvent.click(btn('Подышать'));
+    fireEvent.click(btn('Сохранить план'));
+    await waitFor(() => expect(api.saveHardDayPlan).toHaveBeenLastCalledWith({ phrase: CRISIS_PHRASE, actions: ['breathe'] }));
+    await screen.findByRole('button', { name: 'Готово' });
+    fireEvent.click(btn(/изменить/));
+    fireEvent.change(screen.getByRole('textbox'), { target: { value: 'Можно не спешить' } });
+    expect(btn('Сохранить план')).toBeTruthy();
+  });
+
+  it('пока сохраняется, поле и чипы заблокированы', async () => {
+    vi.mocked(api.saveHardDayPlan).mockReturnValue(new Promise(() => {}));
+    open();
+    await ready();
+    fireEvent.click(btn(/изменить/));
+    fireEvent.click(btn('Сохранить план'));
+    expect((screen.getByRole('textbox') as HTMLTextAreaElement).disabled).toBe(true);
+    expect(btn('Пройтись').disabled).toBe(true);
+  });
+
   it('план не загрузился — формы нет, чужой текст не затрётся', async () => {
     vi.mocked(api.getHardDayPlan).mockRejectedValue(new Error('net'));
     open();

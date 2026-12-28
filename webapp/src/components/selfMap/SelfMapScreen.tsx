@@ -33,7 +33,7 @@ export function SelfMapScreen({ focus, refreshKey, lastAnswerId = null, onBack, 
   useEffect(() => { if (refreshKey) page.current?.scrollIntoView?.({ block: 'start' }); }, [refreshKey]);
   return (
     <div ref={sheetEnter} className="ex2-screen">
-      <div ref={page} className="pt-page">
+      <div ref={page} className={step === 5 ? 'pt-page pt-page--plan' : 'pt-page'}>
         <PathHeader onBack={onBack} step={step} label="Закрыть" />
         <h1 className="pt-title">Моя карта</h1>
         {pattern && <p className="pt-lead">{pattern}</p>}

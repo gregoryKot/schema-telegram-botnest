@@ -47,6 +47,10 @@ export function PlanSheet({ onClose, fromPath }: { onClose: () => void; fromPath
   const who = focus && planWho(focus.forward);
   const need = focus && planNeed(focus.needId);
 
+  // Любая правка возвращает «Сохранить»: после кризисного текста на его месте стоит «Готово».
+  const write = (text: string) => { setDraft(text); setState('idle'); };
+  const toggle = (id: string) => { setPicks(actions.includes(id) ? actions.filter((x) => x !== id) : [...actions, id]); setState('idle'); };
+
   const save = async () => {
     haptic.tap();
     setState('saving');
@@ -68,7 +72,7 @@ export function PlanSheet({ onClose, fromPath }: { onClose: () => void; fromPath
     <FocusTrap label="Мой план на трудный день">
       <div ref={sheetEnter} className="ex2-screen">
         <div className="pt-page">
-          <PathHeader onBack={() => goBack()} step={5} busy={busy}
+          <PathHeader onBack={() => goBack()} step={5} busy={busy} fromPlan
             right={fromPath ? <span className="pt-head-step">Мой путь · 5 из 5</span> : undefined} />
           <h1 className="pt-title">Мой план на трудный день</h1>
           {plan.failed && <PaperAlert title="Не удалось загрузить план" sign="cup" onRetry={() => void plan.retry()} />}
@@ -78,17 +82,17 @@ export function PlanSheet({ onClose, fromPath }: { onClose: () => void; fromPath
               {writing ? (
                 <>
                   <p className="pt-note">Что себе сказать</p>
-                  <LimitedTextarea max={DIARY_FIELD_MAX} className="ds-textarea pt-own" rows={3} value={phrase}
-                    aria-label="Что себе сказать" placeholder="Своими словами…" onChange={(e) => setDraft(e.target.value)} />
+                  <LimitedTextarea max={DIARY_FIELD_MAX} className="ds-textarea pt-own" rows={3} value={phrase} disabled={busy}
+                    aria-label="Что себе сказать" placeholder="Своими словами…" onChange={(e) => write(e.target.value)} />
                   {!own && !plan.data && selfAnswerPhrases(focus?.needId ?? null).map((p) => (
-                    <button key={p} type="button" aria-pressed={phrase === p}
+                    <button key={p} type="button" aria-pressed={phrase === p} disabled={busy}
                       className={`ds-chip ds-chip--toggle pt-choice${phrase === p ? ' is-on' : ''}`}
-                      onClick={() => { haptic.tap(); setDraft(p); }}>{glue(p)}</button>
+                      onClick={() => { haptic.tap(); write(p); }}>{glue(p)}</button>
                   ))}
                 </>
               ) : (
                 <div className="pt-field">
-                  <button type="button" className="pt-field-edit" onClick={() => setEditing(true)}>Что себе сказать · изменить</button>
+                  <button type="button" className="pt-field-edit" disabled={busy} onClick={() => setEditing(true)}>Что себе сказать · изменить</button>
                   {!crisis && <p className="pt-field-title">{glue(`«${phrase}»`)}</p>}
                 </div>
               )}
@@ -100,8 +104,8 @@ export function PlanSheet({ onClose, fromPath }: { onClose: () => void; fromPath
                 {HARD_DAY_ACTIONS.map((a) => {
                   const on = actions.includes(a.id);
                   return (
-                    <button key={a.id} type="button" aria-pressed={on} className={`ds-chip ds-chip--toggle${on ? ' is-on' : ''}`}
-                      onClick={() => { haptic.tap(); setPicks(on ? actions.filter((x) => x !== a.id) : [...actions, a.id]); }}>{a.label}</button>
+                    <button key={a.id} type="button" aria-pressed={on} disabled={busy} className={`ds-chip ds-chip--toggle${on ? ' is-on' : ''}`}
+                      onClick={() => { haptic.tap(); toggle(a.id); }}>{a.label}</button>
                   );
                 })}
               </div>

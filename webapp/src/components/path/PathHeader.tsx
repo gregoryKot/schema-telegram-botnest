@@ -6,8 +6,8 @@ import type { PathStep } from '../../../../shared/src/path/pathStep';
 import '../../styles/path.css';
 
 /** Верх экрана пути: «← Назад» и справа «Мой путь · N из 5» (открывает путь) или своя подпись `right`. */
-export function PathHeader({ onBack, step, label = 'Назад', right, busy }: {
-  onBack: () => void; step: PathStep | null; label?: string; right?: ReactNode; busy?: boolean;
+export function PathHeader({ onBack, step, label = 'Назад', right, busy, fromPlan }: {
+  onBack: () => void; step: PathStep | null; label?: string; right?: ReactNode; busy?: boolean; fromPlan?: boolean;
 }) {
   const [open, setOpen] = useState(false);
   return (
@@ -19,7 +19,7 @@ export function PathHeader({ onBack, step, label = 'Назад', right, busy }: 
             onClick={() => { trackPath('path_screen'); setOpen(true); }}>Мой путь · {step} из 5</button>
         ))}
       </div>
-      {open && <Suspense fallback={null}><PathScreen onClose={() => setOpen(false)} /></Suspense>}
+      {open && <Suspense fallback={null}><PathScreen fromPlan={fromPlan} onClose={() => setOpen(false)} /></Suspense>}
     </>
   );
 }
