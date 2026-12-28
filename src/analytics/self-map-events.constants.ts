@@ -17,6 +17,13 @@ export const SELF_MAP_LINK_TARGETS = [
   'patterns', // с карты в «Мои паттерны»
   'ysq_test', // из полосы «Откуда тянется» в тест на схемы
   'map', // из «Моих паттернов» (вкладка «Режимы») на карту себя
+  'reply', // «Ответить этой части» на карте
+  'new_case', // «Разобрать момент» на карте
+  'critic', // экран про Карающего Критика с карты
+  'critic_diary', // он же после записи дневника режимов
+  'critic_person', // на нём «Мне нужен человек»
+  'critic_breathe', // на нём «Подышать одну минуту»
+  'critic_help', // на нём «Мне очень плохо»
 ] as const;
 
 export type SelfMapLinkTarget = (typeof SELF_MAP_LINK_TARGETS)[number];

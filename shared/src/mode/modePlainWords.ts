@@ -52,6 +52,51 @@ export function modePlainPart(
   return words ? `часть, которая ${words}` : '';
 }
 
+/** Короткое имя для фраз карты; у остальных режимов — полное. */
+export const MODE_SHORT_NAMES: Readonly<Record<string, string>> = {
+  detached_self_soother: 'Самоутешитель',
+};
+
+/** «Кому нужна поддержка»: дательный падеж (короткого имени, где оно есть). */
+export const MODE_DATIVE: Readonly<Record<string, string>> = {
+  vulnerable_child: 'Уязвимому Ребёнку',
+  lonely_child: 'Одинокому Ребёнку',
+  abandoned_child: 'Покинутому Ребёнку',
+  humiliated_child: 'Униженному Ребёнку',
+  dependent_child: 'Зависимому Ребёнку',
+  angry_child: 'Сердитому Ребёнку',
+  stubborn_child: 'Упрямому Ребёнку',
+  enraged_child: 'Разъярённому Ребёнку',
+  impulsive_child: 'Импульсивному Ребёнку',
+  undisciplined_child: 'Недисциплинированному Ребёнку',
+  compliant_surrenderer: 'Послушному Капитулянту',
+  helpless_surrenderer: 'Беспомощному Капитулянту',
+  detached_protector: 'Отстранённому Защитнику',
+  detached_self_soother: 'Самоутешителю',
+  avoidant_protector: 'Избегающему Защитнику',
+  angry_protector: 'Гневному Защитнику',
+  self_aggrandiser: 'Самовозвеличивателю',
+  overcontroller: 'Гиперконтролёру',
+  perfectionistic_oc: 'Перфекционисту-Гиперконтролёру',
+  suspicious_oc: 'Подозрительному Гиперконтролёру',
+  invincible_oc: 'Неуязвимому Гиперконтролёру',
+  flagellating_oc: 'Самобичующему Гиперконтролёру',
+  compulsive_oc: 'Компульсивному Гиперконтролёру',
+  worrying_oc: 'Беспокоящемуся Гиперконтролёру',
+  scolding_oc: 'Ругающему Гиперконтролёру',
+  bully_attack: 'Агрессору',
+  manipulative: 'Манипулятору',
+  predator: 'Хищнику',
+  attention_seeker: 'Ищущему Внимания и Одобрения',
+  pollyanna: 'Поллианне',
+  demanding_critic: 'Требовательному Критику',
+  punitive_critic: 'Карающему Критику',
+  guilt_critic: 'Внушающему Вину Критику',
+  happy_child: 'Счастливому Ребёнку',
+  healthy_adult: 'Здоровому Взрослому',
+  good_parent: 'Хорошему Родителю',
+};
+
 /** Карающий Критик: с ним не спорят, готовая фраза говорится себе. */
 export const PUNITIVE_MODE_ID = 'punitive_critic';
 
@@ -59,6 +104,8 @@ export const buildPunitiveSupport = (
   tr: (ty: string, vy: string) => string,
 ) => ({
   note: 'Спорить с этим голосом в одиночку не нужно.',
+  about:
+    'Это голос, который ругает и стыдит. Спорить с ним в одиночку не нужно.',
   title: tr('Скажи это себе, а не ему', 'Скажите это себе, а не ему'),
   phrase: '«Сейчас тяжело. Ошибка не делает меня плохим человеком.»',
 });

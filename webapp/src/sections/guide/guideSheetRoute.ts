@@ -2,7 +2,7 @@
 // справочник открывает лист и состояние очищает — «Назад» и перезагрузка его не повторяют.
 import { useRouteStateOnce } from '../../hooks/useRouteStateOnce';
 import { THERAPIST_NAV } from '../../components/appShell/navLook';
-import type { Reference, ReferenceItem } from './guideReferenceModel';
+import type { Reference, ReferenceGroup, ReferenceItem } from './guideReferenceModel';
 import { sheetClient } from './guideSheetClient';
 
 export type GuideSheetTarget = Pick<ReferenceItem, 'kind' | 'id'> & { client?: string };
@@ -18,15 +18,14 @@ function targetOf(state: unknown): GuideSheetTarget | null {
 }
 
 /** Лист справочника по виду и id; такого нет — null. */
-export function findReferenceItem(ref: Reference, target: GuideSheetTarget): ReferenceItem | null {
-  for (const groups of Object.values(ref)) {
-    for (const group of groups) {
-      const item = group.items.find((i) => i.kind === target.kind && i.id === target.id);
-      if (item) return item;
-    }
+export function findReferenceEntry(ref: Reference, target: GuideSheetTarget): { item: ReferenceItem; group: ReferenceGroup } | null {
+  for (const group of Object.values(ref).flat()) {
+    const item = group.items.find((i) => i.kind === target.kind && i.id === target.id);
+    if (item) return { item, group };
   }
   return null;
 }
+export const findReferenceItem = (ref: Reference, target: GuideSheetTarget): ReferenceItem | null => findReferenceEntry(ref, target)?.item ?? null;
 
 /** Открывает лист из состояния маршрута — один раз на переход (useRouteStateOnce). */
 export function useRouteGuideSheet(ref: Reference, open: (item: ReferenceItem) => void, pickClient?: (code: string) => void): void {

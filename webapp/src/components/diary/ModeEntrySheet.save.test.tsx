@@ -96,6 +96,21 @@ describe('ModeEntrySheet — успешное сохранение', () => {
     expect(onClose).toHaveBeenCalled();
   });
 
+  it('после записи с Карающим Критиком — экран поддержки без приглашений спорить с ним', async () => {
+    render(<MemoryRouter><ModeEntrySheet onClose={vi.fn()} onSave={vi.fn().mockResolvedValue(undefined)} /></MemoryRouter>);
+    fireEvent.click(screen.getByText('Знаю режим – выбрать из списка'));
+    fireEvent.click(screen.getByText('Карающий Критик'));
+    fireEvent.change(document.querySelector('textarea')!, { target: { value: 'Ошибка на работе' } });
+    await act(async () => {
+      fireEvent.click(screen.getByText('Сохранить'));
+    });
+    expect(screen.getByRole('heading', { name: 'Вышел Карающий Критик' })).toBeTruthy();
+    expect(screen.queryByText('сохранена')).toBeNull();
+    expect(screen.queryByText('Другой режим')).toBeNull();
+    expect(screen.getByRole('button', { name: 'Моя карта' })).toBeTruthy();
+    expect(mockApi.trackEvent).toHaveBeenCalledWith('self_map_link', { to: 'critic_diary' });
+  });
+
   it('отправляет событие аналитики сохранения записи', async () => {
     const onSave = vi.fn().mockResolvedValue(undefined);
     renderSheetOnFormStep(onSave);

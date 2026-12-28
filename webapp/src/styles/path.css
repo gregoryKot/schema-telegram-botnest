@@ -26,3 +26,12 @@
 .pt-tail-btn > svg { display: none; }
 @media (hover: hover) and (pointer: fine) { .pt-tail-btn:hover { color: var(--text); } }
 .pt-tail-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: var(--r-10); }
+
+.pt-title { margin: 0; font: var(--type-page); }
+.pt-lead { margin: 0; font: var(--type-text); }
+.pt-field-title { margin: var(--space-4) 0 0; font: var(--type-section); overflow-wrap: anywhere; }
+.ds-link.pt-link.pt-link--alarm { color: var(--accent-red); }
+.pt-more-btn { display: flex; align-items: center; gap: var(--space-8); min-height: 44px; padding: 0; border: 0; background: none; cursor: pointer; font: var(--type-caption); color: var(--text-muted); }
+.pt-more-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: var(--r-8); }
+.pt-more-chev { display: inline-flex; width: 12px; height: 12px; }
+.pt-more-btn[aria-expanded='true'] > .pt-more-chev { transform: rotate(180deg); }

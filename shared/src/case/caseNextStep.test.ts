@@ -1,4 +1,4 @@
-// Тесты «что дальше» для карты себя: девять веток, порядок строгий — первая
+// Тесты «что дальше» для карты себя: восемь веток, порядок строгий — первая
 // подошедшая побеждает, даже когда условиям отвечают сразу несколько.
 import { describe, it, expect } from 'vitest';
 import {
@@ -32,7 +32,6 @@ const input = (over: Partial<NextStepInput> = {}): NextStepInput => ({
   modeStats: [],
   hasChildMode: false,
   hasCopingMode: false,
-  healthyResponseCount: 0,
   repeatedTrigger: false,
   repeatedNeed: false,
   ysqDone: false,
@@ -40,7 +39,7 @@ const input = (over: Partial<NextStepInput> = {}): NextStepInput => ({
   ...over,
 });
 
-describe('caseNextStep — девять веток', () => {
+describe('caseNextStep — восемь веток', () => {
   it('1. пустая карта → «Разобрать случай» с пустым хинтом', () => {
     const v = caseNextStep(input({ caseCount: 0 }), tyTr);
     expect(v.id).toBe('first_case');
@@ -89,53 +88,22 @@ describe('caseNextStep — девять веток', () => {
     expect(v.label).toMatch(/^Разобрать, кого защищает /);
   });
 
-  it('5. три+ разбора без ответа Здорового Взрослого → «Ответить: имя»', () => {
+  it('детский режим в «Собрать приметы» не предлагается', () => {
     const v = caseNextStep(
       input({
-        caseCount: 3,
-        modeStats: [
-          mode({ modeId: 'punitive_critic', count: 1, hasCard: true }),
-        ],
-        healthyResponseCount: 0,
+        caseCount: 2,
+        modeStats: [mode({ modeId: 'lonely_child', count: 2 })],
       }),
       tyTr,
     );
-    expect(v.id).toBe('healthy_response');
-    expect(v.label).toMatch(/^Ответить: /);
+    expect(v.id).toBe('another_case');
   });
 
-  it('5. отвечают проблемному режиму: самый частый здоровый в «Ответить» не попадает', () => {
-    const v = caseNextStep(
-      input({
-        caseCount: 4,
-        modeStats: [
-          mode({
-            modeId: 'healthy_adult',
-            alias: 'Опора',
-            count: 3,
-            hasCard: true,
-          }),
-          mode({
-            modeId: 'punitive_critic',
-            alias: 'Судья',
-            count: 1,
-            hasCard: true,
-          }),
-        ],
-        healthyResponseCount: 0,
-      }),
-      tyTr,
-    );
-    expect(v.id).toBe('healthy_response');
-    expect(v.label).toBe('Ответить: Судья');
-  });
-
-  it('6. пять+ разборов, повторный триггер, тест не пройден → «Пройти тест на схемы»', () => {
+  it('5. пять+ разборов, повторный триггер, тест не пройден → «Пройти тест на схемы»', () => {
     const v = caseNextStep(
       input({
         caseCount: 5,
         modeStats: [mode({ count: 1, hasCard: true })],
-        healthyResponseCount: 1,
         repeatedTrigger: true,
         ysqDone: false,
       }),
@@ -145,12 +113,11 @@ describe('caseNextStep — девять веток', () => {
     expect(v.label).toBe('Пройти тест на схемы');
   });
 
-  it('7. потребность повторилась → «Посмотреть потребности за неделю»', () => {
+  it('6. потребность повторилась → «Посмотреть потребности за неделю»', () => {
     const v = caseNextStep(
       input({
         caseCount: 5,
         modeStats: [mode({ count: 1, hasCard: true })],
-        healthyResponseCount: 1,
         repeatedTrigger: false,
         repeatedNeed: true,
       }),
@@ -159,12 +126,11 @@ describe('caseNextStep — девять веток', () => {
     expect(v.id).toBe('needs_week');
   });
 
-  it('8. всё тронуто, история накопилась → «Перечитать карту»', () => {
+  it('7. всё тронуто, история накопилась → «Перечитать карту»', () => {
     const v = caseNextStep(
       input({
         caseCount: 6,
         modeStats: [mode({ count: 1, hasCard: true })],
-        healthyResponseCount: 1,
         repeatedTrigger: false,
         repeatedNeed: false,
         ysqDone: true,
@@ -175,21 +141,23 @@ describe('caseNextStep — девять веток', () => {
     expect(v.label).toBe('Перечитать карту — что изменилось за месяц');
   });
 
-  it('9. фолбэк (мало истории, ничего не подошло) — тот же вид, что ветка 1', () => {
-    const v = caseNextStep(
-      input({
-        caseCount: 2,
-        modeStats: [
-          mode({ count: 1, hasCard: true }),
-          mode({ modeId: 'lonely_child', count: 1, hasCard: true }),
-        ],
-      }),
-      tyTr,
-    );
-    expect(v.id).toBe('first_case');
-    expect(v.label).toBe('Разобрать случай');
-    expect(v.hint).toBe('Карта пустая. Первый разбор поставит первую метку.');
-  });
+  it.each([1, 2])(
+    '8. фолбэк после разборов (%i) — «ещё один случай», а не «Карта пустая»',
+    (caseCount) => {
+      const v = caseNextStep(
+        input({
+          caseCount,
+          modeStats: [
+            mode({ count: 1, hasCard: true }),
+            mode({ modeId: 'lonely_child', count: 1, hasCard: true }),
+          ],
+        }),
+        tyTr,
+      );
+      expect(v.id).toBe('another_case');
+      expect(v.hint).toBeUndefined();
+    },
+  );
 });
 
 describe('caseNextStep — защитные ветки (маловероятные, но валидные входы)', () => {
@@ -230,24 +198,11 @@ describe('caseNextStep — защитные ветки (маловероятны
         ],
         hasCopingMode: true,
         hasChildMode: false,
-        healthyResponseCount: 1, // не даём провалиться в пункт 5 по пути
       }),
       tyTr,
     );
     expect(v.id).not.toBe('coping_child');
-    expect(v.id).toBe('first_case'); // фолбэк — дальше подходящих пунктов нет
-  });
-
-  it('5. caseCount>=3 и healthyResponseCount=0, но карта пуста (modeStats=[]) — пункт 5 пропускается', () => {
-    // Формально противоречивый вход (caseCount не согласован с modeStats),
-    // но функция чистая и обязана остаться железной на любом входе —
-    // тот же принцип, что и в тестах веток 1+3 ниже.
-    const v = caseNextStep(
-      input({ caseCount: 3, modeStats: [], healthyResponseCount: 0 }),
-      tyTr,
-    );
-    expect(v.id).not.toBe('healthy_response');
-    expect(v.id).toBe('first_case');
+    expect(v.id).toBe('another_case'); // фолбэк — дальше подходящих пунктов нет
   });
 });
 
@@ -281,12 +236,11 @@ describe('caseNextStep — порядок веток', () => {
     expect(v.id).toBe('build_card');
   });
 
-  it('условия веток 6 и 7 разом — побеждает более ранняя (6)', () => {
+  it('условия веток 5 и 6 разом — побеждает более ранняя (5)', () => {
     const v = caseNextStep(
       input({
         caseCount: 5,
         modeStats: [mode({ count: 1, hasCard: true })],
-        healthyResponseCount: 1,
         repeatedTrigger: true,
         repeatedNeed: true,
         ysqDone: false,
@@ -296,12 +250,11 @@ describe('caseNextStep — порядок веток', () => {
     expect(v.id).toBe('ysq_test');
   });
 
-  it('условия веток 7 и 8 разом — побеждает более ранняя (7)', () => {
+  it('условия веток 6 и 7 разом — побеждает более ранняя (6)', () => {
     const v = caseNextStep(
       input({
         caseCount: 6,
         modeStats: [mode({ count: 1, hasCard: true })],
-        healthyResponseCount: 1,
         repeatedTrigger: false,
         repeatedNeed: true,
         ysqDone: true,
@@ -362,7 +315,6 @@ describe('caseNextStep — ysq_test хинт: форма обращения', ()
   const ysqInput = input({
     caseCount: 5,
     modeStats: [mode({ count: 1, hasCard: true })],
-    healthyResponseCount: 1,
     repeatedTrigger: true,
     ysqDone: false,
   });

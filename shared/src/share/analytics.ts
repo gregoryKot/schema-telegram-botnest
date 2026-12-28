@@ -191,4 +191,15 @@ export const CASE_NEED_TRACKER_EVENT = 'case_need_tracker';
 /** Переход-мост «Карты себя»: meta.to. */
 export const SELF_MAP_LINK_EVENT = 'self_map_link';
 export type SelfMapLinkTarget =
-  'mode' | 'schema' | 'patterns' | 'ysq_test' | 'map';
+  | 'mode'
+  | 'schema'
+  | 'patterns'
+  | 'ysq_test'
+  | 'map'
+  | 'reply'
+  | 'new_case'
+  | 'critic'
+  | 'critic_diary'
+  | 'critic_person'
+  | 'critic_breathe'
+  | 'critic_help';
