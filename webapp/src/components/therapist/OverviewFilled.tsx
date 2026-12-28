@@ -56,7 +56,7 @@ export function OverviewFilled({ selectedClient, detail, plan, sharing, who }: P
           <OverviewModes modes={modes} onMode={() => setClientTab('concept')} />
         </OverviewTrail>
       )}
-      {blank && !sharing && plan.kind === 'pending' && <Skeleton width="100%" height={152} radius={28} />}
+      {blank && !sharing && plan.kind === 'pending' && <Skeleton width="100%" height={152} radius={24} />}
       {blank && !sharing && empty && (
         <ClientEmptyState art={Ribbon} title={empty[0]} text={empty[1]} action={empty[2]} onAction={() => setClientTab('plan')} />
       )}

@@ -6,7 +6,7 @@ import type { RecallMode } from './overviewRecallModel';
 export function OverviewModes({ modes, onMode }: { modes: readonly RecallMode[]; onMode: () => void }) {
   if (modes.length === 0) return null;
   return (
-    <li>
+    <li className="ds-card ds-card--tile">
       <h2>{modes.length > 1 ? 'Режимы' : 'Режим'}</h2>
       <ul className="ov-modes" aria-label="Режимы">
         {modes.map((m) => (

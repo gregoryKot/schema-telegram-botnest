@@ -17,7 +17,7 @@ export function OverviewTaskTile({ open, today, sharing, onTab }: Props) {
   if (open.length === 0) return null;
   const overdue = sharing ? 0 : open.filter((t) => taskStatus(t, today) === 'overdue').length;
   return (
-    <li className="ov-task">
+    <li className="ds-card ds-card--tile ov-task">
       <h2>{open.length > 1 ? 'Задания' : 'Задание'}</h2>
       <button type="button" className="ov-node" onClick={() => onTab('tasks')}>
         <span className="ov-t">{resolveTaskDisplayText(open[0])}</span>

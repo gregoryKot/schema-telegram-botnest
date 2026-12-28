@@ -26,13 +26,13 @@ export function OverviewTrail({ past, since, onTab, children }: Props) {
   return (
     <ul className="ov-seq">
       {past && (
-        <li>
+        <li className="ds-card ds-card--tile">
           <h2>В прошлый раз</h2>
           <button type="button" className="ov-node" onClick={() => onTab('sessions')}><span className="ov-t">{past}</span></button>
         </li>
       )}
       {since && (
-        <li>
+        <li className="ds-card ds-card--tile">
           <h2>{past ? 'С тех пор' : 'С прошлой встречи'}</h2>
           <button type="button" className="ov-node" onClick={() => onTab('client_notes')}>
             {since.word && <><Spark points={since.points} /><span className="ov-t">{since.word}</span></>}

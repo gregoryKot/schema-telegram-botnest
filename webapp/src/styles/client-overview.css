@@ -1,5 +1,6 @@
 /* «Обзор» карточки клиента: запрос и «О клиенте», пункт плана акцентным полем, под ним плитки («в прошлый раз»,
-   «с тех пор», задание, режимы); у нового клиента — общий пустой блок карточки. */
+   «с тех пор», задание, режимы); у нового клиента — общий пустой блок карточки. Плитки и поле — общие .ds-card,
+   тексты — роли Книги стиля (shared/src/theme/type.css). */
 /* Промежутки между блоками — общий ритм ds-page. */
 .ov-mode, .ov-node, .ov-memo-line, button.ov-now { border: 0; font-family: inherit; color: var(--text); cursor: pointer; }
 /* Поля внутрь и столько же наружу: рамка фокуса не вплотную к тексту, раскладка та же. */
@@ -10,35 +11,35 @@
 /* С чем пришёл. */
 .ov-who { min-width: 0; }
 .ov-who[hidden] { display: none; }
-.ov-req { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; overflow: hidden; max-width: 40rem; margin: 0; font: 600 1.25rem/1.35 var(--serif); letter-spacing: -0.02em; overflow-wrap: anywhere; }
+.ov-req { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; overflow: hidden; max-width: 40rem; margin: 0; font: var(--type-section); letter-spacing: -0.02em; overflow-wrap: anywhere; }
 /* Строка «О клиенте»: тап-цель 44 за счёт полей наружу, по высоте ряда — одна строка в 8px под запросом. */
-.ov-memo-line { display: block; max-width: calc(min(40rem, 100%) + 4px); margin: -3px 0 -11px -4px; font-size: 0.9375rem; color: var(--text-sub); text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ov-memo-line { display: block; max-width: calc(min(40rem, 100%) + 4px); margin: -3px 0 -11px -4px; font: var(--type-text); color: var(--text-sub); text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ov-memo-body { display: flex; flex-direction: column; gap: 8px; max-width: 52ch; margin-top: 16px; }
-.ov-memo-text { margin: 0; font: 400 var(--fs-body)/1.5 var(--sans); white-space: pre-wrap; overflow-wrap: anywhere; }
+.ov-memo-text { margin: 0; font: var(--type-text); white-space: pre-wrap; overflow-wrap: anywhere; }
 .tk-ov .ds-textarea.tsd-area { field-sizing: content; }
 @supports not (field-sizing: content) { .tk-ov .ds-textarea.tsd-area { min-height: 14em; } }
 
 /* Пункт плана — главное на экране; без пункта поля нет. */
-.ov-field { padding: 24px; border-radius: var(--r-28); background: var(--accent); color: var(--on-accent); }
-.ov-next h2 { margin: 0 0 8px; font: 600 1rem/1.3 var(--serif); color: var(--on-accent); }
-button.ov-now { display: block; width: 100%; min-height: 44px; padding: 0; background: none; color: inherit; text-align: left; }
+.ds-card.ov-next { border-radius: var(--r-24); padding: 24px; }
+.ov-next h2 { margin: 0 0 8px; font: var(--type-caption); color: var(--on-accent); }
+/* Поля внутрь и наружу: рамка фокуса не касается букв. */
+button.ov-now { display: block; width: calc(100% + 8px); min-height: 44px; margin: -4px; padding: 4px; background: none; color: inherit; text-align: left; }
 /* Высота строки 1.2+: при меньшей обрезка по строкам срезает хвосты «у», «р». */
-.ov-now-text { max-width: min(100%, 30em); margin: 0; padding-bottom: .08em; font: 700 1.5rem/1.15 var(--serif); letter-spacing: -0.03em; }
-.ov-now.is-long .ov-now-text { font-size: 1.25rem; }
+.ov-now-text { max-width: min(100%, 30em); margin: 0; padding-bottom: .08em; font: var(--type-page); letter-spacing: -0.03em; }
+.ov-now.is-long .ov-now-text { font: var(--type-section); }
 .ov-now:focus-visible { outline: 2px solid var(--on-accent); outline-offset: 4px; }
 
 /* Плитки. */
 .ov-seq { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; margin: 0; padding: 0; list-style: none; }
-.ov-seq > li { min-width: 0; padding: 20px; border-radius: var(--r-24); background: var(--paper-tint); }
-.ov-seq h2 { margin: 0 0 8px; font: 500 var(--fs-small)/1.3 var(--sans); letter-spacing: 0; color: var(--text-muted); }
+.ov-seq h2 { margin: 0 0 8px; font: var(--type-caption); color: var(--text-muted); }
 .ov-node { display: flex; flex-direction: column; align-items: flex-start; justify-content: flex-start; width: calc(100% + 4px); text-align: left; }
 .ov-t, .ov-quote, .ov-now-text { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; line-clamp: 4; overflow: hidden; overflow-wrap: anywhere; }
-.ov-t { font: 500 1.0625rem/1.45 var(--sans); -webkit-line-clamp: 3; line-clamp: 3; }
+.ov-t { font: var(--type-row); -webkit-line-clamp: 3; line-clamp: 3; }
 /* Задание — две строки: рядом с «В прошлый раз» две простыни не читаются за минуту. */
 .ov-task .ov-t { -webkit-line-clamp: 2; line-clamp: 2; }
-.ov-quote { margin-top: 10px; font: 400 0.9375rem/1.5 var(--sans); color: var(--text-muted); -webkit-line-clamp: 3; line-clamp: 3; }
+.ov-quote { margin-top: 8px; font: var(--type-caption); color: var(--text-muted); -webkit-line-clamp: 3; line-clamp: 3; }
 .ov-quote:first-child { margin-top: 0; }
-.ov-foot { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-top: 8px; font: 400 0.9375rem/1.4 var(--sans); color: var(--text-muted); }
+.ov-foot { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-top: 8px; font: var(--type-caption); color: var(--text-muted); }
 .ov-foot b { font-weight: 600; color: var(--accent-red); }
 .ov-spark { display: block; width: 120px; height: 34px; margin-bottom: 8px; }
 .ov-spark polyline { fill: none; stroke: var(--accent); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
@@ -47,7 +48,7 @@ button.ov-now { display: block; width: 100%; min-height: 44px; padding: 0; backg
 /* Режимы — знак и имя рядом; вылет по высоте ставит имя на строку соседней плитки, цель остаётся 44. */
 .ov-modes { display: flex; flex-wrap: wrap; gap: 16px 24px; margin: 0; padding: 0; list-style: none; }
 .ov-modes li { min-width: 0; max-width: 100%; }
-.ov-mode { display: flex; align-items: center; gap: 10px; margin: -8px 0; padding: 0; font: 500 var(--fs-body)/1.3 var(--sans); text-align: left; overflow-wrap: anywhere; }
+.ov-mode { display: flex; align-items: center; gap: 12px; margin: -8px 0; padding: 0; font: var(--type-row); text-align: left; overflow-wrap: anywhere; }
 .ov-mode-name { min-width: 0; }
 .pp-paper.ov-mode-sign { display: grid; flex: none; place-items: center; width: 32px; height: 32px; border-radius: 50%; }
 .ov-mode-sign .pp-art { width: 24px; height: auto; }
@@ -56,15 +57,15 @@ button.ov-now { display: block; width: 100%; min-height: 44px; padding: 0; backg
 /* Действия, которых нет наверху: составить план, пригласить офлайн-клиента. */
 .ov-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; }
 .ov-actions:empty { display: none; }
-.ov-invite { flex-basis: 100%; padding: 14px 18px; }
-.ov2-invite { display: flex; flex-direction: column; gap: 10px; }
+.ov-invite { flex-basis: 100%; padding: 16px; }
+.ov2-invite { display: flex; flex-direction: column; gap: 12px; }
 
 @media (max-width: 767px), (pointer: coarse) and (max-height: 500px) {
-  .ov-req { font-size: 1.1875rem; -webkit-line-clamp: 2; line-clamp: 2; }
-  .ov-memo-line { max-width: calc(100% + 4px); margin-top: -7px; font-size: var(--fs-small); }
+  .ov-req { -webkit-line-clamp: 2; line-clamp: 2; }
+  .ov-memo-line { max-width: calc(100% + 4px); margin-top: -7px; font: var(--type-caption); color: var(--text-sub); }
+  .ov-now.is-mid .ov-now-text { font: var(--type-section); }
   .ov-modes { flex-direction: column; }
-  .ov-t { font-size: var(--fs-body); line-height: 1.4; }
-  .ov-spark { width: 96px; height: 24px; margin-bottom: 2px; }
+  .ov-spark { width: 96px; height: 24px; margin-bottom: 4px; }
   .ov-actions > .ds-btn { width: 100%; }
 }
 
@@ -73,9 +74,7 @@ button.ov-now { display: block; width: 100%; min-height: 44px; padding: 0; backg
   .ov-req { -webkit-line-clamp: 2; line-clamp: 2; }
   .ov-actions > .ds-btn + .ov-link { margin-left: auto; }
   .ov-seq { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-  .ov-seq > li { padding: 22px 26px; }
   .ov-seq > li:last-child:nth-child(odd) { grid-column: 1 / -1; }
-  .ov-field.ov-next { padding: 28px 32px 32px; }
-  .ov-now-text { font-size: 2.5rem; line-height: 1.1; -webkit-line-clamp: 3; line-clamp: 3; text-wrap: balance; }
-  .ov-now.is-long .ov-now-text { font-size: 1.75rem; }
+  .ds-card.ov-next { padding: 24px 32px 32px; }
+  .ov-now-text { -webkit-line-clamp: 3; line-clamp: 3; text-wrap: balance; }
 }
