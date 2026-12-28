@@ -16,22 +16,21 @@ export const allModeGuides = (texts: ReferenceTexts, tr: Tr) => [
 ];
 
 type ModeClass = 'child' | 'coping_surrender' | 'coping_avoidance' | 'coping_overcompensation' | 'critic' | 'healthy';
-const coping = (id: ModeClass, hue: PaperHue): SheetLook => ({ hue, sign: modeGroupLook(id).sign });
 
 /** Карточки в порядке показа: id группы реестра, название, подпись, подзаголовок у неофициальных, бумага и знак. */
 const CLASSES: { id: ModeClass; title: string; hint: string; section: string; look: SheetLook }[] = [
   { id: 'child', title: 'Детские режимы', hint: 'уязвимые, сердитые и импульсивные части', section: 'Детские', look: modeGroupLook('child') },
   {
     id: 'coping_surrender', title: 'Капитуляция', hint: 'копинговые режимы капитуляции: подчиниться схеме, уступить',
-    section: 'Капитуляция', look: coping('coping_surrender', PAPER_HUE.straw),
+    section: 'Капитуляция', look: modeGroupLook('coping_surrender'),
   },
   {
     id: 'coping_avoidance', title: 'Избегающие', hint: 'избегающие копинговые режимы: уйти от чувства и от контакта',
-    section: 'Избегающие', look: coping('coping_avoidance', PAPER_HUE.sky),
+    section: 'Избегающие', look: modeGroupLook('coping_avoidance'),
   },
   {
     id: 'coping_overcompensation', title: 'Гиперкомпенсаторные', hint: 'гиперкомпенсаторные копинговые режимы: действовать наперекор схеме',
-    section: 'Гиперкомпенсаторные', look: coping('coping_overcompensation', PAPER_HUE.teal),
+    section: 'Гиперкомпенсаторные', look: modeGroupLook('coping_overcompensation'),
   },
   { id: 'critic', title: 'Критикующие режимы', hint: 'усвоенные голоса требований, наказания и вины', section: 'Критикующие', look: modeGroupLook('critic') },
   { id: 'healthy', title: 'Здоровые режимы', hint: 'Здоровый Взрослый и Счастливый Ребёнок', section: 'Здоровые', look: modeGroupLook('healthy') },

@@ -1,4 +1,4 @@
-import type { CSSProperties } from 'react';
+import type { CSSProperties } from 'react'; import { sheetVars } from '../../../../shared/src/theme/paperSheet';
 import { api } from '../../api';
 import { SignArt } from '../../components/art/SignArt';
 import { PAPER_HUE, type PaperHue } from '../../../../shared/src/theme/entityLook';
@@ -26,7 +26,7 @@ export function GuidePrepTiles({ data, onOpen }: { data: Reference; onOpen: (ite
           const item = findReferenceItem(data, tile);
           return item && (
             <button
-              key={tile.id} type="button" className="pp-paper gr-tile" style={{ '--h': tile.hue } as CSSProperties}
+              key={tile.id} type="button" className="pp-paper gr-tile" style={sheetVars(tile.hue) as CSSProperties}
               onClick={() => { api.trackEvent(CABINET_GUIDE_PREP_EVENT); onOpen(item); }}
             >
               {item.sign && <SignArt sign={item.sign} size="row" />}

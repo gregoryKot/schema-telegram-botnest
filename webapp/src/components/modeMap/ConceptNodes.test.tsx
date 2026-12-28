@@ -40,7 +40,7 @@ describe('ConceptNodes — схема и опыт', () => {
     expect(screen.queryByText(PILL)).toBeNull();
     const blob = screen.getByText('Мама часто уезжала').closest('.mm2-n') as HTMLElement;
     expect(blob.className).toContain('mm2-n--origin'); // радиус пятна — в styles/modemap-paper.css
-    expect(blob.style.getPropertyValue('--h')).toBe('45'); // бумага опыта детства — персик «Колеса детства»
+    expect(blob.style.getPropertyValue('--h')).toBe('56'); // бумага опыта детства — персик «Колеса детства»
     expect(container.querySelector('.react-flow__node-origin')).toBeTruthy();
   });
 
@@ -57,7 +57,7 @@ describe('ConceptNodes — потребность и круг', () => {
     renderCanvas({ initialNodes: [mmNode('n', 'need', { label: 'Привязанность', needId: 'attachment' })] });
     const pill = screen.getByText('Привязанность').closest('.mm2-n') as HTMLElement;
     expect(pill.className).toContain('mm2-n--need');
-    expect(pill.style.getPropertyValue('--h')).toBe('28'); // бумага потребности — её оттенок (NEED_HUE)
+    expect(pill.style.getPropertyValue('--h')).toBe('40'); // бумага потребности — её оттенок (NEED_HUE)
   });
 
   it('круг: подпись внутри, размер по умолчанию 340, круглая заливка', () => {

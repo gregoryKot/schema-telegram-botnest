@@ -22,7 +22,7 @@ const HEROES: PatternsHero[] = [
 describe('patternsHero — какой герой наверху', () => {
   it('пока профиль и записи не пришли — силуэт; есть паттерн недели — он; иначе вводная шага', () => {
     expect(patternsHero({ ...base, ready: false }).kind).toBe('loading');
-    expect(patternsHero({ ...base, top: top('schema', 'abandonment') })).toMatchObject({ kind: 'week', look: { hue: 28 } });
+    expect(patternsHero({ ...base, top: top('schema', 'abandonment') })).toMatchObject({ kind: 'week', look: { hue: 40 } });
     expect(patternsHero(base)).toMatchObject({ kind: 'intro', step: 'schemas' });
     expect(patternsHero({ ...base, hasSchemas: true, hasModes: true, hasEntries: true }).kind).toBe('none');
   });

@@ -146,10 +146,10 @@ describe('drawJourneyTotalsCard', () => {
     );
     expect(fills).toEqual(
       expect.arrayContaining([
-        paperHex(195),
-        hueInkHex(195),
-        paperHex(70),
-        hueInkHex(70),
+        paperHex(200),
+        hueInkHex(200),
+        paperHex(90),
+        hueInkHex(90),
       ]),
     );
   });

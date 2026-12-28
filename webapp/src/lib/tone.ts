@@ -10,11 +10,11 @@ export { DOMAIN_HUE, MODE_GROUP_HUE, NEED_HUE } from '../../../shared/src/theme/
 
 /** Тип записи дневника. */
 export const DIARY_HUE: Record<'schema' | 'mode', number> = {
-  schema: 28,
-  mode: 240,
+  schema: 40,
+  mode: 266,
 };
 
-const NEUTRAL_HUE = 70;
+const NEUTRAL_HUE = 90;
 
 /** Стиль с `--h` для элемента с классом .tone-*; без оттенка — нейтральный. */
 export function hueStyle(hue: number | undefined): CSSProperties {

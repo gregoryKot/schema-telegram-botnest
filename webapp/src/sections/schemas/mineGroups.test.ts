@@ -10,7 +10,7 @@ describe('groupMineByDomain', () => {
     const g = groupMineByDomain(SCHEMA_DOMAINS, [d1.id, b.id, a.id]);
     expect(g.map(x => x.id)).toEqual([SCHEMA_DOMAINS[0].id, SCHEMA_DOMAINS[1].id]);
     expect(g[0].ids).toEqual([b.id, a.id]);
-    expect(g[0].hue).toBe(28);
+    expect(g[0].hue).toBe(40);
   });
   it('пустые домены, неизвестные id и повторы отбрасываются', () => {
     expect(groupMineByDomain(SCHEMA_DOMAINS, [])).toEqual([]);
@@ -30,18 +30,18 @@ describe('groupMineByModeGroup', () => {
     expect(g.map(x => x.id)).toEqual([child.id, critic.id]);
     expect(g[0].title).toBe(child.group);
     expect(g[0].ids).toEqual([c2.id, c1.id]);
-    expect(g[0].hue).toBe(28);
-    expect(g[1].hue).toBe(310);
+    expect(g[0].hue).toBe(40);
+    expect(g[1].hue).toBe(326);
   });
   it('нет режимов или чужие id — групп нет, повторы схлопываются', () => {
     expect(groupMineByModeGroup(MODE_GROUPS, [])).toEqual([]);
     expect(groupMineByModeGroup(MODE_GROUPS, ['nope'])).toEqual([]);
     expect(groupMineByModeGroup(MODE_GROUPS, [c1.id, c1.id])[0].ids).toEqual([c1.id]);
   });
-  it('копинговые группы остаются отдельными, у них общий тон', () => {
+  it('копинговые группы остаются отдельными, у каждой свой тон', () => {
     const ids = MODE_GROUPS.filter(g => g.id.startsWith('coping_')).map(g => g.items[0].id);
     const g = groupMineByModeGroup(MODE_GROUPS, ids);
     expect(g).toHaveLength(ids.length);
-    expect(new Set(g.map(x => x.hue)).size).toBe(1);
+    expect(new Set(g.map(x => x.hue)).size).toBe(ids.length);
   });
 });

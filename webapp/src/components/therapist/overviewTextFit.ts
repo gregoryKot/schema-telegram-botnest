@@ -1,7 +1,4 @@
-// «Обзор»: каким строкам нужен кегль мельче, чтобы не рваться и не обрываться. Стили — client-overview.css (is-long).
+// «Обзор»: крупный пункт плана берёт роль page, длинный — section, чтобы не обрываться. Стили — client-overview.css.
+const MID_PLAN = 28;
 const LONG_PLAN = 70;
-const LONG_WORD = 14;
-/** Длинному пункту плана — кегль меньше: крупным он обрывается на полуслове. */
-export const isLongPlan = (text: string) => text.length > LONG_PLAN;
-/** «Требовательный» шире трети телефона: подпись режима набирается мельче, слово не рвётся. */
-export const hasLongWord = (name: string) => name.split(/[\s-]+/).some((w) => w.length >= LONG_WORD);
+export const planSize = (text: string) => (text.length > LONG_PLAN ? ' is-long' : text.length > MID_PLAN ? ' is-mid' : '');

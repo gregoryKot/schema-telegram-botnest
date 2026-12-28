@@ -194,6 +194,9 @@ AA 4.5:1. Рядом жил тот же дрейф в подложках — `rg
 потребность, канал техник, стадия пути, раздел «Для терапевта»): таблицы `MODE_GROUP_HUE`,
 `DOMAIN_HUE`, `NEED_HUE`, `TECHNIQUE_GROUP_HUE`, `PRACTICE_GROUP_HUE`, `pathLook.ts`; новая группа
 или вкладка получает свой оттенок `PAPER_HUE`, новый лист — знак в стиле `components/art/`.
+Цвет листа — только из набора (`paperHue.ts` — оттенок, `paperSheet.ts` — светлота и насыщенность) через
+`sheetVars`; свой `--h`, `--sheet` или заливку в «Справочнике» краснит `guideSheetPalette.test.ts`, читаемость
+текста на листе, и под наведением, — `guideSheetContrast.test.ts`.
 Сверка на настоящих текстах — `webapp/src/sections/guide/guideReferenceHues.test.ts`: оттенков на
 вкладке не меньше числа смысловых групп (минимум три), знак у каждого листа.
 

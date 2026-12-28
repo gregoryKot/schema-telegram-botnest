@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useState, type CSSProperties } from 'react'; import { sheetVars } from '../../../../shared/src/theme/paperSheet';
 import { SignGroup } from '../../components/schemaSheets/SignGroup';
 import { SignArt } from '../../components/art/SignArt';
 import type { SchemaDomainGuide } from '../../../../shared/src/schemaTherapy/guide';
@@ -66,7 +66,7 @@ export function GuideSchemaTable({ groups, guides, onOpen, onMark }: Props) {
         <GuideSchemaIntro />
         <GuideSchemaTableBar filter={filter} depth={depth} onFilter={setFilter} onDepth={setDepth} />
         {table.map((g) => (
-          <SignGroup key={g.key} look={g.look} title={g.title} label={g.title} headAs="h2" rowsClassName="gst-rows">
+          <SignGroup key={g.key} look={g.look} style={sheetVars(g.look.hue) as CSSProperties} title={g.title} label={g.title} headAs="h2" rowsClassName="gst-rows">
             <table className={`gst-table${styles.length === 1 ? ' gst-table--one' : ''}`}>
               <thead>
                 <tr>

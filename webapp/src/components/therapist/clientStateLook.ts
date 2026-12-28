@@ -7,7 +7,7 @@ import { hasSessionToday, needsAttention } from '../../sections/therapistTodayMo
 export type ClientState = 'attention' | 'today' | 'rhythm' | 'offline';
 
 /** Роза — молчит, небо — встреча сегодня, мох — отмечается, тёплая солома — без приложения. */
-export const CLIENT_STATE_HUE: Readonly<Record<ClientState, number>> = { attention: 25, today: 240, rhythm: 145, offline: 85 };
+export const CLIENT_STATE_HUE: Readonly<Record<ClientState, number>> = { attention: 4, today: 266, rhythm: 163, offline: 85 };
 
 /** Подписи легенды — в том же порядке, что плитки в списке. */
 export const CLIENT_STATE_LEGEND: readonly { state: ClientState; label: string }[] = [

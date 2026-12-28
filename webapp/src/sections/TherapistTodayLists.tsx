@@ -2,7 +2,7 @@ import type { TherapyClientSummary } from '../api';
 import { ClientCard } from '../components/therapist/ClientCard';
 import { SignGroup } from '../components/schemaSheets/SignGroup';
 
-const PLAIN = { hue: 25 } as const; // группа plain — без своей бумаги, оттенок не виден
+const PLAIN = { hue: 4 } as const; // группа plain — без своей бумаги, оттенок не виден
 
 /** Группа плиток клиентов «Сегодня» («Требуют внимания», «Остальные клиенты»); пустой группы нет вовсе. */
 export function ClientGroup({ title, clients, today, onOpen }: {

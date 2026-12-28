@@ -42,11 +42,18 @@
 .pp-paper { background: var(--paper-tint); color: var(--text); border: 0; box-shadow: none; border-radius: var(--r-16); }
 /* Листы вкладок «Справочника» и его карточек режима, схемы, техники (.tt-page и .tc-page берут у него только раскладку;
    .gr-ref — тело справочника, в панели из карточки клиента предка .gr-page нет).
-   :where — вес одного класса: свои фоны компонентов по-прежнему старше. Имена --sheet* берут и копии в guide-reference.css. */
+   :where — вес одного класса: свои фоны компонентов по-прежнему старше. Имена --sheet* берут и копии в guide-reference.css.
+   Наведение светлее, а не темнее: на более тёмном листе --accent опускается ниже 4.5:1.
+   Числа листа ставит sheetVars (shared/src/theme/paperSheet.ts); без них — персик. --sheet-day гаснет в тёмной теме,
+   под .light-lock (кабинет) лист остаётся светлым. */
+:where(.gr-page:not(.tt-page, .tc-page), .gd-page, .gr-ref) { --sheet-l: 0.93; --sheet-c: 0.04; }
 :where(.gr-page:not(.tt-page, .tc-page), .gd-page, .gr-ref) .pp-paper {
-  --sheet: oklch(0.915 0.03 var(--h)); --sheet-hover: oklch(0.895 0.04 var(--h));
+  --sheet: oklch(calc(var(--sheet-l) * var(--sheet-day) + 0.3 * (1 - var(--sheet-day))) var(--sheet-c) var(--h));
+  --sheet-hover: oklch(calc((var(--sheet-l) + 0.02) * var(--sheet-day) + 0.32 * (1 - var(--sheet-day))) calc(var(--sheet-c) + 0.012) var(--h));
   background: var(--sheet);
 }
+:root, .light-lock { --sheet-day: 1; }
+html[data-theme="dark"] { --sheet-day: 0; }
 .pp-square {
   display: flex; flex-direction: column; gap: 8px; min-height: 232px; box-sizing: border-box;
   padding: 22px 20px 18px; border: 0; text-align: left; cursor: pointer; font-family: var(--sans);
@@ -99,13 +106,20 @@
 .pp-paper.mm2-sheet[aria-current="true"] { background: var(--accent-soft); box-shadow: none; }
 /* Пустая вкладка карточки клиента — серой плиткой, знак 56. */
 /* Значки кабинета и сцены клиента: фиолетовый с коралловым, чернила для контура; значки потребностей — свои. */
-:is(.tt-page, .tk-ov, .tk-tab, .tk-empty, .tc-page, .tb-page--ysq, .ct-page, .sidebar, .mobile-nav, .topbar, .cmd-panel) :is(.pp-art, .tc-letter),
+:is(.tt-page, .tk-ov, .tk-tab, .tk-empty, .tc-page, .tb-page--ysq, .ct-page, .sidebar, .mobile-nav, .topbar, .cmd-panel, .gr-page, .gd-page, .gr-ref) :is(.pp-art, .tc-letter),
 .main:not(.main--cabinet) :is(.pp-art:not([data-art]), .tc-letter, .scn) {
   --c-moss: var(--accent); --c-clay: var(--art-coral); --c-slate: var(--text-sub);
   --c-amber: var(--accent-hot); --c-amber-strong: var(--accent); --c-plum: var(--accent-hot); --c-teal: var(--accent-hot);
 }
-/* «Справочник» терапевта остаётся цветным по листу: значок потребности там — тоном листа, а не своим. */
-:is(.gr-page, .gd-page) .pp-art[data-art="need"] { --need-1: var(--c-moss); --need-2: var(--c-moss); --need-3: var(--c-moss); --need-4: var(--c-amber); --need-5: var(--c-moss); }
+/* Листы «Справочника»: слива — акцентом, бледные детали (они от --bg) — сиреневые, небо знака — тоном листа. */
+:is(:where(.gr-page:not(.tt-page, .tc-page)), .gd-page, .gr-ref) :is(.pp-art, .tc-letter) {
+  --c-plum: var(--accent); --bg: color-mix(in srgb, var(--accent) 30%, white);
+}
+:is(:where(.gr-page:not(.tt-page, .tc-page)), .gd-page, .gr-ref) .pp-paper :is(.pp-art, .tc-letter) { --scn-sky: var(--sheet); }
+/* Значок потребности там — не своим цветом данных: фиолетовый, у четвёртой (спонтанность) — коралловый. */
+:is(.gr-page, .gd-page, .gr-ref) .pp-art[data-art="need"] { --need-1: var(--c-moss); --need-2: var(--c-moss); --need-3: var(--c-moss); --need-4: var(--c-clay); --need-5: var(--c-moss); }
+:is(.gr-page, .gd-page, .gr-ref) .pp-art[data-art="need"] [fill^="color-mix"] { fill: var(--accent-hot); }
+:is(.gr-page, .gd-page, .gr-ref) .pp-art[data-art="need"] [stroke^="color-mix"] { stroke: var(--accent-hot); }
 /* Сердце «Мне плохо» остаётся малиновым везде. */
 :is(.aa-root, .cp-selfhelp-sign, .sh-head, .cpf-badge, .th-caution-sign, .st-section) .pp-art {
   --c-moss: var(--accent); --c-clay: var(--art-coral); --c-slate: var(--text-sub);
@@ -118,7 +132,7 @@
 }
 :is(.pa-outcome, .ap-page, .ip-root, .qb--sheet) .scn { --scn-sky: var(--accent-soft); }
 :is(.pa-outcome, .ap-page, .ip-root, .qb--sheet) .scn :is(.scn-sheet, .scn-patch) { fill: var(--accent-soft); }
-:is(.pa-outcome-band, .ip-root, .sk-create-head) .scn-sign > .pp-art:first-child { visibility: hidden; }
+:is(.pa-outcome-band, .ip-root, .sk-create-head, :where(.gr-page:not(.tt-page, .tc-page)), .gd-page, .gr-ref) .scn-sign > .pp-art:first-child { visibility: hidden; }
 :is(.pa-outcome, .ap-page, .ip-root, .qb--sheet) .scn :is(.scn-sheet-under, .scn-patch-under, .scn-shade) { display: none; }
 .pp-art[data-art="sos"], .main:not(.main--cabinet) .pp-art[data-art="sos"] { --c-clay: var(--c-rose-strong); }
 /* Прогресс и отмеченное — акцентом. */

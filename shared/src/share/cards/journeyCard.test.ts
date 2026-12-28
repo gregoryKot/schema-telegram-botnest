@@ -51,7 +51,7 @@ afterEach(() => {
 const ROW: JourneyCardRow = {
   label: 'Благодарность',
   day: '3 мая',
-  hue: 195,
+  hue: 200,
   sign: 'pebbles',
 };
 const HEAD = headerHeight(1, 1);
@@ -78,7 +78,7 @@ describe('buildJourneyCardRows', () => {
     const [row] = buildJourneyCardRows([
       { type: 'practice', at: '2026-07-01', needId: 'play' },
     ]);
-    expect(row).toMatchObject({ hue: 310, sign: 'need_play' });
+    expect(row).toMatchObject({ hue: 326, sign: 'need_play' });
   });
 
   it('благодарность — вариант Pebbles filled (n), заметка дня — без варианта', () => {
@@ -144,10 +144,10 @@ describe('drawJourneyCard', () => {
     fills.length = 0;
     drawJourneyCard(
       document.createElement('canvas'),
-      [{ ...ROW, hue: 240, sign: 'cluster' }],
+      [{ ...ROW, hue: 266, sign: 'cluster' }],
       1,
     );
-    expect(fills).toContain(sunkHex(240));
+    expect(fills).toContain(sunkHex(266));
     expect(white()).toBe(mark);
   });
 

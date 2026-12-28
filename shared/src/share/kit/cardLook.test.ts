@@ -53,7 +53,7 @@ describe('achievementCardLook', () => {
 
   it('незнакомое достижение — без знака', () => {
     expect(achievementCardLook('streak_7')).toEqual({
-      hue: 70,
+      hue: 90,
       sign: 'strokes',
       n: 3,
     });
@@ -65,7 +65,7 @@ describe('achievementCardLook', () => {
 describe('INVITE_LOOK', () => {
   it('пара — сущность pair, терапевт — сущность therapist, знаки есть на canvas', () => {
     expect(INVITE_LOOK.pair).toBe(ENTITY_LOOK.pair);
-    expect(INVITE_LOOK.therapist).toMatchObject({ hue: 240, sign: 'talk' });
+    expect(INVITE_LOOK.therapist).toMatchObject({ hue: 266, sign: 'talk' });
     for (const l of Object.values(INVITE_LOOK))
       expect(canvasSign(l.sign)).toBe(l.sign);
   });

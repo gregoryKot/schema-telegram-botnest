@@ -29,11 +29,11 @@ const HUES = Object.values(PAPER_HUE) as number[];
 
 /**
  * Бумага по цвету сущности, который передают старые вызовы ('var(--c-rose)', '#hex' группы
- * режима): ближайший оттенок бумаги. Неизвестный или серый цвет — небо (240), как «Мой путь».
+ * режима): ближайший оттенок бумаги. Неизвестный или серый цвет — небо (266), как «Мой путь».
  */
 export function hueFromColor(color: string | undefined): number {
   const h = color ? oklchHue(inkOf(color)) : null;
-  return h === null ? 240 : nearestHue(h, HUES);
+  return h === null ? 266 : nearestHue(h, HUES);
 }
 
 /** Белая страница и плитка на ней. */

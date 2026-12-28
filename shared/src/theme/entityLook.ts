@@ -43,48 +43,48 @@ export interface EntityLook extends Look {
 /**
  * Таблица словами — docs/design/APP_2026-11.md, «ENTITY_LOOK словами» (правка вида — строка там
  * и здесь одним PR). Опоры — оттенки главной: трекер — солома + Strokes, «Что случилось» —
- * шалфей + Ribbon, быстрая запись — персик + Pebbles. Схемы вообще — глина 28 + Layers, режимы
- * вообще — небо 240 + Cluster (DIARY_HUE); дневник схем, карточка схемы и YSQ, дневник и
+ * шалфей + Ribbon, быстрая запись — персик + Pebbles. Схемы вообще — глина 40 + Layers, режимы
+ * вообще — небо 266 + Cluster (DIARY_HUE); дневник схем, карточка схемы и YSQ, дневник и
  * карточка режима — та же семья вида (LOOK_FAMILY), в шагах карточки — бумага домена или
- * группы (domainLook, modeGroupLook). «Мне плохо» — бережная роза 25 + Heart. Соседние плитки
+ * группы (domainLook, modeGroupLook). «Мне плохо» — бережная роза 4 + Heart. Соседние плитки
  * (главная, практики, бенто библиотеки упражнений) — не ближе 40° по кругу оттенков.
- * Оттенки — числами PAPER_HUE (роза 25, глина 28, персик 45, солома 70, шалфей 135, мох 145,
- * бирюза 195, небо 240, сирень 290, слива 310), записи — литералы: неиспользуемая таблица
+ * Оттенки — числами PAPER_HUE (роза 4, глина 40, персик 56, солома 90, шалфей 155, мох 163,
+ * бирюза 200, небо 266, сирень 294, слива 326), записи — литералы: неиспользуемая таблица
  * выпадает из главного чанка при сборке (вызовы и чтения свойств сборщик бы оставил).
  * `done` — сцена «готово» (по умолчанию Sprout); null — у сущности нет листа «готово».
  */
 export const ENTITY_LOOK = {
-  tracker: { hue: 70, sign: 'strokes', done: 'check_in' },
-  note: { hue: 70, sign: 'pebbles', done: null },
-  case: { hue: 135, sign: 'ribbon', done: 'sprout' },
-  diary: { hue: 45, sign: 'pebbles', done: 'pebble_laid' },
-  gratitude: { hue: 195, sign: 'pebbles', done: 'pebble_laid' },
-  schemas: { hue: 28, sign: 'layers', done: null },
-  diary_schema: { hue: 28, sign: 'layers', done: 'sprout' },
-  schema_card: { hue: 28, sign: 'layers', done: 'sprout' },
-  ysq: { hue: 28, sign: 'layers', done: null },
-  modes: { hue: 240, sign: 'cluster', done: null },
-  diary_mode: { hue: 240, sign: 'cluster', done: 'sprout' },
-  mode_card: { hue: 240, sign: 'cluster', done: 'sprout' },
-  breathing: { hue: 195, sign: 'breath', done: 'breath_rest' },
-  grounding: { hue: 135, sign: 'grounded', done: 'sprout' },
-  stop: { hue: 70, sign: 'pause', done: 'sprout' },
-  sos: { hue: 25, sign: 'heart', done: 'sprout' },
-  belief_check: { hue: 70, sign: 'scales', done: 'sprout' },
-  letter: { hue: 290, sign: 'sheets', done: 'sprout' },
-  safe_place: { hue: 135, sign: 'haven', done: 'sprout' },
-  childhood_wheel: { hue: 45, sign: 'wheel', done: 'sprout' },
-  warm_words: { hue: 70, sign: 'child_care', done: 'sprout' },
-  phrase_check: { hue: 310, sign: 'looming', done: 'sprout' },
-  nourish: { hue: 145, sign: 'leaf', done: null },
-  plan: { hue: 135, sign: 'check', done: 'sprout' },
-  task: { hue: 240, sign: 'check', done: 'sprout' },
-  profile: { hue: 195, sign: 'leaf', done: null },
-  journey: { hue: 240, sign: 'sheets', done: null },
-  portrait: { hue: 135, sign: 'strokes', done: null },
-  therapist: { hue: 240, sign: 'talk', done: null },
-  pair: { hue: 28, sign: 'need_attachment', done: null },
-  settings: { hue: 70, sign: 'beads', done: null },
+  tracker: { hue: 90, sign: 'strokes', done: 'check_in' },
+  note: { hue: 90, sign: 'pebbles', done: null },
+  case: { hue: 155, sign: 'ribbon', done: 'sprout' },
+  diary: { hue: 56, sign: 'pebbles', done: 'pebble_laid' },
+  gratitude: { hue: 200, sign: 'pebbles', done: 'pebble_laid' },
+  schemas: { hue: 40, sign: 'layers', done: null },
+  diary_schema: { hue: 40, sign: 'layers', done: 'sprout' },
+  schema_card: { hue: 40, sign: 'layers', done: 'sprout' },
+  ysq: { hue: 40, sign: 'layers', done: null },
+  modes: { hue: 266, sign: 'cluster', done: null },
+  diary_mode: { hue: 266, sign: 'cluster', done: 'sprout' },
+  mode_card: { hue: 266, sign: 'cluster', done: 'sprout' },
+  breathing: { hue: 200, sign: 'breath', done: 'breath_rest' },
+  grounding: { hue: 155, sign: 'grounded', done: 'sprout' },
+  stop: { hue: 90, sign: 'pause', done: 'sprout' },
+  sos: { hue: 4, sign: 'heart', done: 'sprout' },
+  belief_check: { hue: 90, sign: 'scales', done: 'sprout' },
+  letter: { hue: 294, sign: 'sheets', done: 'sprout' },
+  safe_place: { hue: 155, sign: 'haven', done: 'sprout' },
+  childhood_wheel: { hue: 56, sign: 'wheel', done: 'sprout' },
+  warm_words: { hue: 90, sign: 'child_care', done: 'sprout' },
+  phrase_check: { hue: 326, sign: 'looming', done: 'sprout' },
+  nourish: { hue: 163, sign: 'leaf', done: null },
+  plan: { hue: 155, sign: 'check', done: 'sprout' },
+  task: { hue: 266, sign: 'check', done: 'sprout' },
+  profile: { hue: 200, sign: 'leaf', done: null },
+  journey: { hue: 266, sign: 'sheets', done: null },
+  portrait: { hue: 155, sign: 'strokes', done: null },
+  therapist: { hue: 266, sign: 'talk', done: null },
+  pair: { hue: 40, sign: 'need_attachment', done: null },
+  settings: { hue: 90, sign: 'beads', done: null },
 } as const satisfies Record<string, EntityLook>;
 export type EntityId = keyof typeof ENTITY_LOOK;
 
