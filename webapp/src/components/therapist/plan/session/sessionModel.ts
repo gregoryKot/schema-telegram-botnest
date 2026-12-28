@@ -3,7 +3,7 @@ import { dateStringMs, shiftCalendarDay } from '../../../../../../shared/src/uti
 import { momentDayKey } from '../../../../../../shared/src/utils/momentDate';
 import type { PathTemplatePhase } from '../../../../../../shared/src/therapy/path/templates';
 import type { PathPhase, TherapyPath } from '../../../../../../shared/src/therapy/path/pathModel';
-import type { PlanItem } from '../../../../../../shared/src/therapy/plan/planItem';
+import { safetyFirst, type PlanItem } from '../../../../../../shared/src/therapy/plan/planItem';
 
 /** Без заметки и дней встреч отмеченное уходит с листа через неделю. */
 export const DONE_KEEP_DAYS = 7;
@@ -45,9 +45,6 @@ export const SHEET_OPEN_MAX = 3;
 /** Сколько дел ещё можно подставить самим (не больше `want`). */
 export const autoRoom = (items: readonly PlanItem[], want = 2) =>
   Math.max(0, Math.min(want, SHEET_OPEN_MAX - items.filter((i) => i.status === 'active').length));
-
-/** «Безопасность» всегда выше остального. */
-const safetyFirst = (a: PlanItem, b: PlanItem) => Number(b.rubric === 'safety') - Number(a.rubric === 'safety');
 
 /** Короткое имя фазы для ленты: из шаблона, пока фазу не переименовали; иначе часть до двоеточия. */
 export function shortPhaseName(phase: Pick<PathPhase, 'name'>, tpl: PathTemplatePhase | null): string {

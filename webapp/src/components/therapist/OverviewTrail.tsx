@@ -1,15 +1,6 @@
+import type { ReactNode } from 'react';
 import type { ClientTab } from './clientSheetTypes';
 import { SPARK, type Since } from './overviewRecallModel';
-import { isLongPlan } from './overviewTextFit';
-
-interface Props {
-  /** Последняя фраза прошлой сессии; нет — ''. */
-  past: string;
-  since: Since | null;
-  /** «Сегодня» или «Дальше»; text null — пунктов в работе нет (тогда ссылка action); весь узел null — не рисуется. */
-  next: { title: string; text: string | null; action: string } | null;
-  onTab: (tab: ClientTab) => void;
-}
 
 function Spark({ points }: { points: Since['points'] }) {
   const [x, y] = points[points.length - 1];
@@ -21,31 +12,27 @@ function Spark({ points }: { points: Since['points'] }) {
   );
 }
 
-/** «Сегодня» первым (акцентное поле), под ним «В прошлый раз» и «С тех пор»; узел без данных не рисуется. */
-export function OverviewTrail({ past, since, next, onTab }: Props) {
-  if (!past && !since && !next) return null;
+interface Props {
+  /** Последняя фраза прошлой сессии; нет — ''. */
+  past: string;
+  since: Since | null;
+  onTab: (tab: ClientTab) => void;
+  /** Остальные плитки («Задание», «Режимы»): пустые сами не рисуются. */
+  children?: ReactNode;
+}
+
+/** Плитки «В прошлый раз», «С тех пор» и соседи; плитка без данных не рисуется. */
+export function OverviewTrail({ past, since, onTab, children }: Props) {
   return (
-    <ol className="ov-seq">
-      {next && (
-        <li className={next.text ? 'is-now' : 'is-now is-bare'}>
-          <h2>{next.title}</h2>{!next.text && <p className="ov-none">Дел пока нет</p>}
-          {next.text ? (
-            <button type="button" className={`ov-now${isLongPlan(next.text) ? ' is-long' : ''}`} onClick={() => onTab('plan')}>
-              <span className="ov-now-text">{next.text}</span>
-            </button>
-          ) : (
-            <button type="button" className="ds-btn ov-link" onClick={() => onTab('plan')}>{next.action}</button>
-          )}
-        </li>
-      )}
+    <ul className="ov-seq">
       {past && (
-        <li>
+        <li className="ds-card ds-card--tile">
           <h2>В прошлый раз</h2>
           <button type="button" className="ov-node" onClick={() => onTab('sessions')}><span className="ov-t">{past}</span></button>
         </li>
       )}
       {since && (
-        <li>
+        <li className="ds-card ds-card--tile">
           <h2>{past ? 'С тех пор' : 'С прошлой встречи'}</h2>
           <button type="button" className="ov-node" onClick={() => onTab('client_notes')}>
             {since.word && <><Spark points={since.points} /><span className="ov-t">{since.word}</span></>}
@@ -53,6 +40,7 @@ export function OverviewTrail({ past, since, next, onTab }: Props) {
           </button>
         </li>
       )}
-    </ol>
+      {children}
+    </ul>
   );
 }
