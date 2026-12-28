@@ -51,11 +51,11 @@ describe('PaperOutcome', () => {
 
   it('действие со ссылкой — <a href>, своё содержимое — между лидом и кнопкой; свой вид вместо исхода', () => {
     const { container } = render(
-      <PaperOutcome outcome={{ hue: 240, sign: 'limits' }} title="Вход защищён" action={{ label: 'Войти', href: '/login' }}>
+      <PaperOutcome outcome={{ hue: 266, sign: 'limits' }} title="Вход защищён" action={{ label: 'Войти', href: '/login' }}>
         <input aria-label="Код" />
       </PaperOutcome>,
     );
-    expect((container.firstElementChild as HTMLElement).style.getPropertyValue('--h')).toBe('240');
+    expect((container.firstElementChild as HTMLElement).style.getPropertyValue('--h')).toBe('266');
     const link = screen.getByRole('link', { name: 'Войти' });
     expect(link.getAttribute('href')).toBe('/login');
     const body = container.querySelector('.pa-outcome-body')!;

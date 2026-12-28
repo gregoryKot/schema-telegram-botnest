@@ -32,7 +32,7 @@ export function ClientNotesTab({ clientSchemaNotesData, clientModeNotesData, cli
     onToggle={() => setOpenKey(openKey === item.key ? null : item.key)} />)}</BlankRows>;
   const empty = after.length + earlier.length + cards.length === 0;
   return (
-    <div className="ds-page tk-tab">
+    <div className="ds-page tk-tab tk-col">
       <LineTabs look="scroll" className="tk-subtabs" label="Тип записей" value={filter} onPick={setFilter}
         tabs={FILTERS.map(f => ({ id: f.id, label: f.label, count: counts[f.id] }))} />
       {empty ? <PaperEmpty>В этой категории записей нет</PaperEmpty> : (

@@ -25,6 +25,7 @@ const ALLOWED: Record<string, string> = {
   '.sidebar': 'боковое меню отделено мягкой тенью вместо рамки (стиль «3 · Яркий»)',
   '.ct-link.ct-head-why': 'стеклянная пилюля шапки «Сегодня»: --glass-shadow',
   '.cz-block.is-lifted': 'подъём блока при перетаскивании — обратная связь',
+  '.reminder-hint': 'белая карточка поверх белой страницы без затемнения и рамки — тень отделяет её',
 };
 /** Файлы целиком. */
 const ALLOWED_FILES: Record<string, string> = {

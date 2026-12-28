@@ -48,7 +48,7 @@ function Envelope() {
 }
 
 /** Письмо: `lines` — сколько строк уже написано (0–6), `sealed` — конверт с печатью. */
-export function SceneLetter({ lines = 0, sealed = false, hue = 290 }: { lines?: number; sealed?: boolean; hue?: number }) {
+export function SceneLetter({ lines = 0, sealed = false, hue = 294 }: { lines?: number; sealed?: boolean; hue?: number }) {
   const shown = Math.max(0, Math.min(LETTER_LINE_LEN.length, Math.floor(lines)));
   return (
     <SceneSvg hue={hue} patch={135} patchAt={sealed ? 'tr' : 'bl'} sheet={sealed ? 'b' : 'a'} className="scn-letter">

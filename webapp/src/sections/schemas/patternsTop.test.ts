@@ -14,9 +14,9 @@ const base = { mobile: true, hero: week('abandonment'), ysqEntry: 'white' as con
 
 describe('firstGroupHue — лист под героем', () => {
   it('первая группа по порядку данных, а не по порядку выбора; групп нет — null', () => {
-    expect(firstGroupHue('schema', ['abandonment'])).toBe(28);
-    expect(firstGroupHue('mode', ['demanding_critic', 'vulnerable_child'])).toBe(28);
-    expect(firstGroupHue('mode', ['demanding_critic'])).toBe(310);
+    expect(firstGroupHue('schema', ['abandonment'])).toBe(40);
+    expect(firstGroupHue('mode', ['demanding_critic', 'vulnerable_child'])).toBe(40);
+    expect(firstGroupHue('mode', ['demanding_critic'])).toBe(326);
     expect(firstGroupHue('schema', [])).toBeNull();
   });
 });
@@ -65,7 +65,7 @@ describe('patternsTop — вид плитки теста по листу ниж�
   const desk = { ...base, mobile: false, ysqEntry: 'paper' as const };
   const none = patternsHero({ ready: true, top: null, hasSchemas: true, hasModes: true, hasEntries: true });
 
-  it('бумага теста над первой группой глины («Нарушение связи», 28) — белый лист; далёкая группа или групп нет — бумага', () => {
+  it('бумага теста над первой группой глины («Нарушение связи», 40) — белый лист; далёкая группа или групп нет — бумага', () => {
     expect(patternsTop({ ...desk, hero: none, schemaIds: ['abandonment'] }).ysqEntry).toBe('white');
     expect(patternsTop({ ...desk, hero: week('subjugation'), schemaIds: ['abandonment'] }).ysqEntry).toBe('white');
     expect(patternsTop({ ...desk, hero: none, schemaIds: ['self_sacrifice'] }).ysqEntry).toBe('paper');
@@ -78,7 +78,7 @@ describe('patternsTop — вид плитки теста по листу ниж�
   });
 
   it('между героем и группами разделяет только белая плитка: бумага теста — не белый лист между ними', () => {
-    // «Подчинение» (небо 240) над группой «Направленность на других» (240), плитка на глине между ними.
+    // «Подчинение» (небо 266) над группой «Направленность на других» (266), плитка на глине между ними.
     const sky = { ...desk, hero: week('subjugation'), schemaIds: ['self_sacrifice'] };
     expect(patternsTop(sky).ysqEntry).toBe('paper');
     expect(patternsTop(sky).heroWhite).toBe(true);

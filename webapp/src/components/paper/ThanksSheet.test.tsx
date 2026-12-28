@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-// Лист «спасибо» (b28): солома 70, в полосе — сцена FinalCorners вместо знака (декор), h1, лид и одно
+// Лист «спасибо» (b28): солома 90, в полосе — сцена FinalCorners вместо знака (декор), h1, лид и одно
 // главное действие — ссылка или кнопка. Лист — PaperOutcome, а не своя разметка (одна механика исхода).
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import { render, screen, fireEvent, cleanup } from '@testing-library/react';
@@ -13,7 +13,7 @@ describe('ThanksSheet', () => {
     const { container } = render(<ThanksSheet title="Спасибо" action={{ label: 'На главную', href: '/' }} />);
     const root = container.firstElementChild as HTMLElement;
     expect(root.className).toBe('light-lock pa-outcome pa-thanks');
-    expect(root.style.getPropertyValue('--h')).toBe('70');
+    expect(root.style.getPropertyValue('--h')).toBe('90');
     const band = root.querySelector('.pa-outcome-band')!;
     expect(band.getAttribute('aria-hidden')).toBe('true');
     expect(band.querySelectorAll('svg.pl2-final-corner--a, svg.pl2-final-corner--b')).toHaveLength(2);

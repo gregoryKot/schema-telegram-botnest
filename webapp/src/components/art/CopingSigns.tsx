@@ -1,11 +1,10 @@
 // Знаки трёх стилей копинга (COPING_STYLES, shared/src/schemaTherapy/guide/copingStyles.ts; язык знаков —
-// docs/design/PAPER_2026-11.md). В каждом знаке схема — слои (как у Layers), а лента цвета стиля
+// docs/design/PAPER_2026-11.md). В каждом знаке схема — слои (как у Layers), а лента
 // показывает, что человек с ними делает:
 //  • CopingSurrender — капитуляция: лента поднялась и поникла, легла на слои — сдалась схеме.
 //  • CopingAvoidance — избегание: лента огибает слои снизу широкой петлёй и уходит дальше на том же уровне.
 //  • CopingOvercompensation — гиперкомпенсация: лента выгибается от слоёв вверх и закручивается — наоборот.
-// Цвет ленты — токен стиля (--coping-*), поле 120×64, как у мотивов кабинета.
-import { COPING_STYLE } from '../../../../shared/src/schemaTherapy/guide/copingStyles';
+// Лента — второй цвет знаков (PAPER.clay, в «Справочнике» коралл), стили различает форма; поле 120×64.
 import { PAPER, type ArtProps } from './paper';
 import { PaperSvg as Svg } from './PaperSvg';
 
@@ -25,7 +24,7 @@ export function CopingSurrender({ size }: ArtProps) {
   return (
     <Svg size={size} viewBox="0 0 120 64">
       <SchemaLayers x={62} y={35} w={50} />
-      <path d="M14 58 C 12 30, 24 8, 46 8 C 66 8, 76 18, 80 32" {...RIBBON} stroke={COPING_STYLE.surrender.color} />
+      <path d="M14 58 C 12 30, 24 8, 46 8 C 66 8, 76 18, 80 32" {...RIBBON} stroke={PAPER.clay} />
     </Svg>
   );
 }
@@ -34,7 +33,7 @@ export function CopingAvoidance({ size }: ArtProps) {
   return (
     <Svg size={size} viewBox="0 0 120 64">
       <SchemaLayers x={38} y={8} w={44} />
-      <path d="M8 22 C 22 22, 22 56, 60 56 C 98 56, 98 22, 112 22" {...RIBBON} stroke={COPING_STYLE.avoidance.color} />
+      <path d="M8 22 C 22 22, 22 56, 60 56 C 98 56, 98 22, 112 22" {...RIBBON} stroke={PAPER.clay} />
     </Svg>
   );
 }
@@ -43,7 +42,7 @@ export function CopingOvercompensation({ size }: ArtProps) {
   return (
     <Svg size={size} viewBox="0 0 120 64">
       <SchemaLayers x={8} y={35} w={50} />
-      <path d="M50 38 C 70 36, 74 12, 92 8 C 106 5, 112 18, 102 24 C 94 28, 88 20, 94 16" {...RIBBON} stroke={COPING_STYLE.overcompensation.color} />
+      <path d="M50 38 C 70 36, 74 12, 92 8 C 106 5, 112 18, 102 24 C 94 28, 88 20, 94 16" {...RIBBON} stroke={PAPER.clay} />
     </Svg>
   );
 }

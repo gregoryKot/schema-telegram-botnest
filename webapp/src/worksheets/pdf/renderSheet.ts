@@ -16,14 +16,14 @@ function addFonts(doc: jsPDF, f: SheetFonts) {
     doc.addFileToVFS(file, data);
     doc.addFont(file, family, style, undefined, 'Identity-H');
   };
-  add('literata.ttf', f.serif, FONT.serif, 'normal');
-  add('manrope.ttf', f.text, FONT.text, 'normal');
-  add('manrope-medium.ttf', f.medium, FONT.text, 'medium');
-  add('manrope-bold.ttf', f.bold, FONT.text, 'bold');
+  add('geologica.ttf', f.serif, FONT.serif, 'normal');
+  add('onest.ttf', f.text, FONT.text, 'normal');
+  add('onest-medium.ttf', f.medium, FONT.text, 'medium');
+  add('onest-bold.ttf', f.bold, FONT.text, 'bold');
 }
 
 /** Место под «Дата» и линию рядом с названием; у недели полей два. */
-const DATE_W = 55;
+const DATE_W = { day: 55, week: 110 } as const;
 const META = { size: 11, color: SOFT } as const;
 
 /** Поля справа: линия под дату от руки либо дата записи. */
@@ -43,7 +43,7 @@ function drawHead(pen: Pen, sheet: Sheet) {
   pen.eyebrow(sheet.eyebrow, M + 1);
   const title = { size: 24, face: 'serif' } as const;
   // Длинное название берёт всю ширину, а дата поднимается к надзаголовку: иначе одно слово повисает второй строкой.
-  const oneLine = pen.width(sheet.title, title) <= pen.inner - (sheet.date.kind === 'week' ? 2 : 1) * DATE_W;
+  const oneLine = pen.width(sheet.title, title) <= pen.inner - DATE_W[sheet.date.kind];
   drawDate(pen, sheet.date, oneLine ? M + 10 : M + 1);
   const lines = pen.wrap(sheet.title, pen.inner, title);
   const first = oneLine ? M + 11 : M + 13;
@@ -75,7 +75,6 @@ export function renderSheet(sheet: Sheet, fonts: SheetFonts): jsPDF {
   doc.setProperties({ title: sheet.title, author: 'Всё по схеме · schemehappens.ru' });
   doc.setLanguage('ru');
   const pen = new Pen(doc, sheet);
-  pen.paper();
   drawHead(pen, sheet);
   sheet.blocks.forEach((b) => drawBlock(pen, b));
   pen.footers();

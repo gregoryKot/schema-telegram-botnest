@@ -11,7 +11,7 @@ export type OverlayId =
 export type FlagOverlayId = Exclude<OverlayId, 'settings' | 'quickAction' | 'celebration'>;
 
 /** После закрытия этих оверлеев перечитывается «Сегодня». */
-export const TODAY_REFRESH: readonly OverlayId[] = ['tracker', 'history', 'schemaInfo'];
+export const TODAY_REFRESH: readonly OverlayId[] = ['tracker', 'history', 'schemaInfo', 'quickAction'];
 /** После закрытия этих перечитывается «Профиль». */
 export const PROFILE_REFRESH: readonly OverlayId[] = ['settings', 'practices', 'plans', 'tracker', 'history', 'childhoodWheel'];
 

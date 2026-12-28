@@ -109,12 +109,12 @@ describe('buildDiaryFeed — благодарность сегодня по ме
 
 describe('мета-строки плиток', () => {
   it('трекер: ничего, часть, всё', () => {
-    expect(trackerTileMeta({ filled: 0, total: 5, index: null })).toBe('Ещё не заполнен · ≈1 мин');
+    expect(trackerTileMeta({ filled: 0, total: 5, index: null })).toBe(''); // минута — на кнопке
     expect(trackerTileMeta({ filled: 2, total: 5, index: null })).toBe('Заполнено 2 из 5 · продолжить');
     expect(trackerTileMeta({ filled: 5, total: 5, index: 7 })).toBe('Готово · индекс 7,0');
   });
   it('трекер: потребности ещё не загрузились — как незаполненный, без «0 из 0»', () => {
-    expect(trackerTileMeta({ filled: 0, total: 0, index: null })).toBe('Ещё не заполнен · ≈1 мин');
+    expect(trackerTileMeta({ filled: 0, total: 0, index: null })).toBe('');
   });
   it('что случилось: всегда обещание, без счёта разборов', () => {
     expect(caseTileMeta()).toBe('≈4 мин');

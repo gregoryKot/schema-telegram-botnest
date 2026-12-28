@@ -16,7 +16,7 @@ const SHEETS = [PAPER_HUE.plum, PAPER_HUE.rose, PAPER_HUE.sky, PAPER_HUE.moss].m
 /** Силуэт «Концептуализации» по форме «Бланка случая»: тихая строка; запрос, цель, ранний опыт; схемы и потребности; триггеры, листы режимов, цикл. */
 export function ConceptTabSkeleton() {
   return (
-    <div className="sks-ov sks-ov--tab sks-ov--concept">
+    <div className="sks-ov sks-ov--tab tk-col">
       <div className="sks-col">
         <div className="sks-tcp-line"><Skeleton width="34%" height={12} /><Skeleton width={44} height={44} radius={12} /></div>
         <div className="tcp-blank tcp-blank--case">

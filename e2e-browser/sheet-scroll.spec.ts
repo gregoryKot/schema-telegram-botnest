@@ -32,7 +32,7 @@ for (const phone of PHONES) {
     await page.setViewportSize({ width: phone.width, height: phone.height });
     await page.goto('/today');
     await page.getByRole('button', { name: /^Трекер/ }).click();
-    await page.getByRole('button', { name: 'История →' }).click();
+    await page.getByRole('button', { name: 'История', exact: true }).click();
 
     const sheet = page.locator('.u-sheet-grid');
     await expect(sheet.getByRole('heading', { name: /История/ })).toBeVisible();

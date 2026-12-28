@@ -5,7 +5,7 @@ import { NavSign } from './appShell/NavSign';
 export function OfflineBanner({ offline }: { offline: boolean }) {
   if (!offline) return null;
   return (
-    <div className="pp-paper offline-banner" role="status">
+    <div className="nt-tile offline-banner" role="status">
       <span className="offline-banner-art" aria-hidden="true"><NavSign sign="cup" size="empty" /></span><span>Нет сети. Оценки сохранятся на устройстве и отправятся, когда сеть вернётся.</span>
     </div>
   );

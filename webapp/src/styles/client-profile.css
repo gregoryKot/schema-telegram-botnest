@@ -138,12 +138,11 @@
 .cpf-badge.is-locked svg [fill]:not([fill="none"]) { fill: color-mix(in srgb, var(--text-faint) 80%, var(--paper-sunk)); fill-opacity: 1; }
 .cpf-badge.is-locked svg [stroke]:not([stroke="none"]) { stroke: color-mix(in srgb, var(--text-faint) 80%, var(--paper-sunk)); }
 
-/* Диалоги на бумаге: окно Dialog прозрачно, лист — обёртка (cpf-paper-dlg) со сдвинутым слоем. */
-.sk-dialog-box:has(> .cpf-paper-dlg) { padding: 0 12px 12px 0; background: transparent; border: 0; box-shadow: none; }
-.cpf-paper-dlg { padding: 28px 24px; border-radius: var(--r-16); box-shadow: 10px 11px 0 oklch(0.8 0.06 var(--h)); }
-.cpf-paper-dlg--best { --h: 135; }
-.sk-dialog-box:has(> .cpf-paper-dlg--list) { padding: 0; }
-.cpf-paper-dlg--list { background: var(--bg); color: var(--text); box-shadow: none; border: 1px solid var(--line); }
+/* Диалоги профиля: окно Dialog прозрачно, белый лист — обёртка (cpf-paper-dlg). */
+.sk-dialog-box:has(> .cpf-paper-dlg) { padding: 0; background: transparent; border: 0; box-shadow: none; }
+.cpf-paper-dlg { padding: 28px 24px; border-radius: var(--r-16); background: var(--surface); --strokes-edge: var(--surface); }
+.cpf-ach-detail .ds-link.sk-dialog-link { justify-content: center; }
+.cpf-paper-dlg--list { background: var(--bg); color: var(--text); border: 1px solid var(--line); }
 .cpf-dlg-head { margin-bottom: 20px; }
 .cpf-dlg-title { margin: 0; }
 .cpf-dlg-count { margin-right: auto; }
@@ -158,7 +157,6 @@
 .cpf-dlg-p { margin-bottom: 12px; }
 .cpf-dlg-p0 { margin-bottom: 0; }
 .cpf-ach-detail { display: flex; flex-direction: column; align-items: center; }
-.cpf-ach-detail-art { width: 168px; margin: 0 auto 14px; }
 .cpf-ach-detail-title { font-size: 1.875rem; }
 
 .cpf-vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
@@ -184,7 +182,7 @@
 
 /* Карточка «Терапевт» (b24): лист неба (ENTITY_LOOK.therapist), шапка — буква, имя, знак Talk один раз;
    ниже колонкой — билет сессии (SessionTicket, client-booking.css), кнопка записи, строка «Схема случая». */
-.cpf-therapist { --h: 240; --cbk-cut: oklch(0.915 0.03 var(--h)); display: flex; flex-direction: column; gap: 16px; align-items: stretch; border-radius: var(--r-16); padding: 20px 22px; }
+.cpf-therapist { --h: 240; --cbk-cut: var(--paper-tint); display: flex; flex-direction: column; gap: 16px; align-items: stretch; border-radius: var(--r-16); padding: 20px 22px; }
 .cpf-therapist-head { display: flex; align-items: center; gap: 14px; }
 .cpf-therapist-ava { width: 48px; height: 48px; font-size: 1.25rem; }
 .cpf-therapist-body { flex: 1; min-width: 0; }

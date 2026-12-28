@@ -1,8 +1,8 @@
 /* Бумажная аппликация — примитивы единого стиля сайта (референс владельца
    2026-11-04, docs/design/PAPER_2026-11.md). Префикс pp-. Картинки —
    components/art/PaperArt*.tsx. Подключается из index.css после cabinet.css.
-   Правила: блок между тонкими линиями, одна залитая кнопка на экран, квадраты
-   цветной бумаги через --h, картинка рядом с текстом, а не вместо него. */
+   Правила: блок между тонкими линиями, одна залитая кнопка на экран, тихие
+   плитки (цвет --h только в «Справочнике»), картинка рядом с текстом, а не вместо него. */
 
 /* ── Блок раздела: без линий, разделы разводит отступ ──────────────────── */
 .pp-block {
@@ -36,15 +36,30 @@
 .pp-head > .pp-art { flex: none; }
 .pp-head > .pp-art--square { width: 84px; height: auto; }
 
-/* ── Цветная бумага: квадраты-кнопки и спокойные блоки ─────────────────── */
+/* ── Листы: квадраты-кнопки и спокойные блоки ─────────────────────────── */
 .pp-squares { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
-.pp-paper { background: oklch(0.915 0.03 var(--h)); color: var(--text); border-radius: var(--r-16); }
+/* Лист тихий по умолчанию: без оттенка, рамки и тени. Цвет — только в «Справочнике» (ниже). */
+.pp-paper { background: var(--paper-tint); color: var(--text); border: 0; box-shadow: none; border-radius: var(--r-16); }
+/* Листы вкладок «Справочника» и его карточек режима, схемы, техники (.tt-page и .tc-page берут у него только раскладку;
+   .gr-ref — тело справочника, в панели из карточки клиента предка .gr-page нет).
+   :where — вес одного класса: свои фоны компонентов по-прежнему старше. Имена --sheet* берут и копии в guide-reference.css.
+   Наведение светлее, а не темнее: на более тёмном листе --accent опускается ниже 4.5:1.
+   Числа листа ставит sheetVars (shared/src/theme/paperSheet.ts); без них — персик. --sheet-day гаснет в тёмной теме,
+   под .light-lock (кабинет) лист остаётся светлым. */
+:where(.gr-page:not(.tt-page, .tc-page), .gd-page, .gr-ref) { --sheet-l: 0.93; --sheet-c: 0.04; }
+:where(.gr-page:not(.tt-page, .tc-page), .gd-page, .gr-ref) .pp-paper {
+  --sheet: oklch(calc(var(--sheet-l) * var(--sheet-day) + 0.3 * (1 - var(--sheet-day))) var(--sheet-c) var(--h));
+  --sheet-hover: oklch(calc((var(--sheet-l) + 0.02) * var(--sheet-day) + 0.32 * (1 - var(--sheet-day))) calc(var(--sheet-c) + 0.012) var(--h));
+  background: var(--sheet);
+}
+:root, .light-lock { --sheet-day: 1; }
+html[data-theme="dark"] { --sheet-day: 0; }
 .pp-square {
   display: flex; flex-direction: column; gap: 8px; min-height: 232px; box-sizing: border-box;
   padding: 22px 20px 18px; border: 0; text-align: left; cursor: pointer; font-family: var(--sans);
   transition: background .12s, transform var(--dur-press) var(--ease-out);
 }
-@media (hover: hover) and (pointer: fine) { .pp-square:hover { background: oklch(0.895 0.04 var(--h)); } }
+@media (hover: hover) and (pointer: fine) { .pp-square:hover { background: var(--paper-sunk); } }
 .pp-square .pp-art { margin-top: auto; align-self: flex-start; }
 .pp-square-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 10px; }
 .pp-arrow { font-size: 1.375rem; line-height: 1; color: var(--accent); }
@@ -71,20 +86,19 @@
    и без кромки сливались. Полупрозрачный PAPER.hollow темнел там, где полоски сходятся, и читался серым
    (ревью g1); тень-вырезку (SignScene) пустое место не отбрасывает. */
 :root { --strokes-edge: var(--bg); }
-.pp-paper { --strokes-edge: oklch(0.915 0.03 var(--h)); }
+.pp-paper { --strokes-edge: var(--paper-tint); }
 /* Полоски-оценки на белом листе сцены дня (SceneCheckIn values: праздник, «Карточка недели») — кромка цветом
    этого листа (INK.sheet), а не бумаги вокруг сцены: персик праздника и фон карточки давали на белом цветное
    кольцо (ревью g2 r6). Сверка с INK.sheet — ValueStrokes.test.tsx. */
 .pp-strokes-sheet { --strokes-edge: var(--surface); }
-/* «3 · Яркий»: в кабинете клиента и «Обзоре» клиента плитки — тихая заливка без рамки и тени-вырезки
-   («Справочник» остаётся цветным). :where держит вес правила равным .страница .pp-paper. */
-:is(.tt-page, .tk-ov, .main:where(:not(.main--cabinet))) .pp-paper, .pp-paper:is(.ty-card, .mm2-sheet) { background: var(--paper-tint); --strokes-edge: var(--paper-tint); border: 0; box-shadow: none; }
+/* «3 · Яркий»: в кабинете клиента и «Обзоре» клиента плитки крупнее скруглены и с полем 28.
+   :where держит вес правила равным .страница .pp-paper. */
 :is(.tt-page, .tk-ov, .main:where(:not(.main--cabinet))) .pp-paper:not(.cpf-pill, .sd-chain-chip, .tcp-chip, .offline-banner) { border-radius: var(--r-24); }
 .main:not(.main--cabinet) .pp-paper .scn-sign > .pp-art:first-child { visibility: hidden; }
 .main:not(.main--cabinet) .pp-paper:is(.pp-square, .cs-banner, .jr-hero, .sm-where, .ty-card, .cpf-therapist):not(.ct-tile) { padding: 28px; }
 .tt-page .gr-row.gr-row--paper, .tt-page .gr-list .gr-rows > .gr-row.gr-row--paper { background: var(--paper-tint); border: 0; border-radius: var(--r-24); }
 @media (hover: hover) and (pointer: fine) {
-  :is(.tt-page, .tk-ov, .main:where(:not(.main--cabinet))) .pp-paper.pp-square:hover, .tt-page .gr-list .gr-rows > .gr-row.gr-row--paper:hover { background: var(--paper-sunk); }
+  .tt-page .gr-list .gr-rows > .gr-row.gr-row--paper:hover { background: var(--paper-sunk); }
 }
 .tt-page .gr-list .gr-rows > .gr-row.gr-row--paper.tc-tile:has(.tc-alert) { background: color-mix(in srgb, var(--accent-red) 10%, var(--bg)); }
 /* «Схемы» и «Карты» кабинета: цвет домена и типа карты — только в круге знака. */
@@ -92,27 +106,34 @@
 .pp-paper.mm2-sheet[aria-current="true"] { background: var(--accent-soft); box-shadow: none; }
 /* Пустая вкладка карточки клиента — серой плиткой, знак 56. */
 /* Значки кабинета и сцены клиента: фиолетовый с коралловым, чернила для контура; значки потребностей — свои. */
-:is(.tt-page, .tk-ov, .tk-tab, .tk-empty, .tc-page, .tb-page--ysq, .ct-page, .sidebar, .mobile-nav, .topbar, .cmd-panel) :is(.pp-art, .tc-letter),
+:is(.tt-page, .tk-ov, .tk-tab, .tk-empty, .tc-page, .tb-page--ysq, .ct-page, .sidebar, .mobile-nav, .topbar, .cmd-panel, .gr-page, .gd-page, .gr-ref) :is(.pp-art, .tc-letter),
 .main:not(.main--cabinet) :is(.pp-art:not([data-art]), .tc-letter, .scn) {
   --c-moss: var(--accent); --c-clay: var(--art-coral); --c-slate: var(--text-sub);
   --c-amber: var(--accent-hot); --c-amber-strong: var(--accent); --c-plum: var(--accent-hot); --c-teal: var(--accent-hot);
 }
-/* «Справочник» терапевта остаётся цветным по листу: значок потребности там — тоном листа, а не своим. */
-:is(.gr-page, .gd-page) .pp-art[data-art="need"] { --need-1: var(--c-moss); --need-2: var(--c-moss); --need-3: var(--c-moss); --need-4: var(--c-amber); --need-5: var(--c-moss); }
+/* Листы «Справочника»: слива — акцентом, бледные детали (они от --bg) — сиреневые, небо знака — тоном листа. */
+:is(:where(.gr-page:not(.tt-page, .tc-page)), .gd-page, .gr-ref) :is(.pp-art, .tc-letter) {
+  --c-plum: var(--accent); --bg: color-mix(in srgb, var(--accent) 30%, white);
+}
+:is(:where(.gr-page:not(.tt-page, .tc-page)), .gd-page, .gr-ref) .pp-paper :is(.pp-art, .tc-letter) { --scn-sky: var(--sheet); }
+/* Значок потребности там — не своим цветом данных: фиолетовый, у четвёртой (спонтанность) — коралловый. */
+:is(.gr-page, .gd-page, .gr-ref) .pp-art[data-art="need"] { --need-1: var(--c-moss); --need-2: var(--c-moss); --need-3: var(--c-moss); --need-4: var(--c-clay); --need-5: var(--c-moss); }
+:is(.gr-page, .gd-page, .gr-ref) .pp-art[data-art="need"] [fill^="color-mix"] { fill: var(--accent-hot); }
+:is(.gr-page, .gd-page, .gr-ref) .pp-art[data-art="need"] [stroke^="color-mix"] { stroke: var(--accent-hot); }
 /* Сердце «Мне плохо» остаётся малиновым везде. */
 :is(.aa-root, .cp-selfhelp-sign, .sh-head, .cpf-badge, .th-caution-sign, .st-section) .pp-art {
   --c-moss: var(--accent); --c-clay: var(--art-coral); --c-slate: var(--text-sub);
   --c-amber: var(--accent-hot); --c-amber-strong: var(--accent); --c-plum: var(--accent-hot); --c-teal: var(--accent-hot);
 }
 /* Публичные и служебные страницы, лист задания: те же значки и сцены, что в кабинете. */
-:is(.as-root, .pa-outcome, .ap-page, .ip-root, .pl2-root, .sk-sheet) :is(.pp-art:not([data-art]), .tc-letter, .scn) {
+:is(.as-root, .pa-outcome, .ap-page, .ip-root, .pl2-root, .sk-sheet, .qb--sheet) :is(.pp-art:not([data-art]), .tc-letter, .scn) {
   --c-moss: var(--accent); --c-clay: var(--art-coral); --c-slate: var(--text-sub);
   --c-amber: var(--accent-hot); --c-amber-strong: var(--accent); --c-plum: var(--accent-hot); --c-teal: var(--accent-hot);
 }
-:is(.pa-outcome, .ap-page, .ip-root) .scn { --scn-sky: var(--accent-soft); }
-:is(.pa-outcome, .ap-page, .ip-root) .scn :is(.scn-sheet, .scn-patch) { fill: var(--accent-soft); }
-:is(.pa-outcome-band, .ip-root, .sk-create-head) .scn-sign > .pp-art:first-child { visibility: hidden; }
-:is(.pa-outcome, .ap-page, .ip-root) .scn :is(.scn-sheet-under, .scn-patch-under, .scn-shade) { display: none; }
+:is(.pa-outcome, .ap-page, .ip-root, .qb--sheet) .scn { --scn-sky: var(--accent-soft); }
+:is(.pa-outcome, .ap-page, .ip-root, .qb--sheet) .scn :is(.scn-sheet, .scn-patch) { fill: var(--accent-soft); }
+:is(.pa-outcome-band, .ip-root, .sk-create-head, :where(.gr-page:not(.tt-page, .tc-page)), .gd-page, .gr-ref) .scn-sign > .pp-art:first-child { visibility: hidden; }
+:is(.pa-outcome, .ap-page, .ip-root, .qb--sheet) .scn :is(.scn-sheet-under, .scn-patch-under, .scn-shade) { display: none; }
 .pp-art[data-art="sos"], .main:not(.main--cabinet) .pp-art[data-art="sos"] { --c-clay: var(--c-rose-strong); }
 /* Прогресс и отмеченное — акцентом. */
 :root { --progress: var(--accent); --progress-strong: var(--accent); }
@@ -146,7 +167,9 @@
 .main:not(.main--cabinet) .cs-bar-run { width: 10px; height: 10px; align-self: center; border-radius: 50%; background: oklch(0.5 0.16 var(--h)); }
 /* Строки выбора внутри плитки — белые, радиус 16, зазор 4. */
 .main:not(.main--cabinet) .sg-group.pp-paper .sg-rows { gap: var(--space-4); }
-.main:not(.main--cabinet) .sg-group.pp-paper .sg-rows > * { border: 0; border-radius: var(--r-16); background: var(--surface); }
+/* --row-bg задаёт состояние строки выбора (наведение, раскрытие): само оно слабее этого правила. */
+.main:not(.main--cabinet) .sg-group.pp-paper .sg-rows > * { border: 0; border-radius: var(--r-16); background: var(--row-bg); }
+:where(.sg-rows > *) { --row-bg: var(--surface); }
 .main:not(.main--cabinet) .sg-group.pp-paper .sg-rows > .is-selected { background: var(--accent-soft); }
 
 /* ── Пустое состояние: картинка и текст ─────────────────────────────────── */

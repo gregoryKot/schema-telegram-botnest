@@ -223,7 +223,7 @@ export function checkAgentDocs(root) {
     'CLAUDE.md',
     ...listMd(root, '.claude', true, SKIP_CLAUDE),
     ...mapFiles,
-    'docs/README.md',
+    'docs/README.md', 'docs/STYLE.md',
     ...listMd(root, 'docs/open'),
     ...listMd(root, 'docs/agent'),
   ].filter((f) => exists(root, f));

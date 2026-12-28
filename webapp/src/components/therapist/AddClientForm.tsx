@@ -18,7 +18,7 @@ interface Props {
 
 function Choice({ on, hue, sign, title, sub, onPick }: { on: boolean; hue: number; sign: ReactNode; title: string; sub: string; onPick: () => void }) {
   return (
-    <button type="button" role="radio" aria-checked={on} className={on ? 'tc-opt pp-paper' : 'tc-opt'} style={hueStyle(hue)} onClick={onPick}>
+    <button type="button" role="radio" aria-checked={on} className="tc-opt" style={hueStyle(hue)} onClick={onPick}>
       <span className="gr-mark" aria-hidden="true">{sign}</span>
       <span className="tc-opt-text"><b>{title}</b><span className="ds-sub">{sub}</span></span>
       <span className="tc-radio" aria-hidden="true" />

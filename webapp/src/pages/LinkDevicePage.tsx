@@ -88,7 +88,7 @@ function LinkDeviceContent({ code }: { code: string }) {
               : ` Данные приложения (ниже) при этом переедут к ${tr('тебе', 'вам')}, а его прежний аккаунт исчезнет.`}
           </p>
 
-          <WarnNote>
+          <WarnNote danger>
             {tr('Подтверждай, только если код запрошен тобой в этом приложении.', 'Подтверждайте, только если код запрошен вами в этом приложении.')}{' '}
             {tr('Если код прислали со стороны — нажми «Это не я»: подтверждённый чужой код отдаёт аккаунт постороннему.', 'Если код прислали со стороны — нажмите «Это не я»: подтверждённый чужой код отдаёт аккаунт постороннему.')}
           </WarnNote>
@@ -112,11 +112,11 @@ function LinkDeviceContent({ code }: { code: string }) {
           </AckCheck>
 
           <div className="am-actions">
-            <button className="ds-btn" onClick={() => void approve()} disabled={busy !== null || !acknowledged || (src.needCode && src.code.trim().length < 6)} aria-busy={busy === 'approve' || undefined}>
-              {busy === 'approve' ? 'Привязываю…' : 'Разрешить доступ'}
-            </button>
             <button className="ds-btn ds-btn--secondary" onClick={() => void deny()} disabled={busy !== null} aria-busy={busy === 'deny' || undefined}>
               Это не я
+            </button>
+            <button className="ds-btn" onClick={() => void approve()} disabled={busy !== null || !acknowledged || (src.needCode && src.code.trim().length < 6)} aria-busy={busy === 'approve' || undefined}>
+              {busy === 'approve' ? 'Привязываю…' : 'Разрешить доступ'}
             </button>
           </div>
         </>

@@ -13,3 +13,14 @@ const NAMES = {
 
 /** Название потребности по id; ключ — строка, потому что id приходят из данных. */
 export const NEED_NAMES: Readonly<Record<string, string>> = NAMES;
+
+const GENITIVE = {
+  attachment: 'привязанности',
+  autonomy: 'автономии',
+  expression: 'выражения чувств',
+  play: 'спонтанности',
+  limits: 'самоконтроля',
+} satisfies Record<NeedId, string>;
+
+/** Родительный падеж строчными — для «меньше всего …» и «… не хватает». */
+export const NEED_NAMES_GEN: Readonly<Record<string, string>> = GENITIVE;

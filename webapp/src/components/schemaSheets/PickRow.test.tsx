@@ -38,7 +38,7 @@ describe('PickDone', () => {
 
 describe('SignGroup', () => {
   it('fold: раскрыта, подпись простыми словами под заголовком; тап по шапке сворачивает и разворачивает', () => {
-    render(<SignGroup look={{ hue: 45 }} title="Когнитивные" hint="через понимание" fold><span>строка</span></SignGroup>);
+    render(<SignGroup look={{ hue: 56 }} title="Когнитивные" hint="через понимание" fold><span>строка</span></SignGroup>);
     const head = screen.getByRole('button', { name: /Когнитивные.*через понимание/ });
     expect(head.getAttribute('aria-expanded')).toBe('true');
     expect(screen.getByText('строка')).toBeTruthy();
@@ -50,25 +50,25 @@ describe('SignGroup', () => {
   });
 
   it('лист бумаги вида группы, подпись и число; без знака — без слота знака', () => {
-    const { container } = render(<SignGroup look={{ hue: 240 }} title="Группа" aside={2}><span>строка</span></SignGroup>);
+    const { container } = render(<SignGroup look={{ hue: 266 }} title="Группа" aside={2}><span>строка</span></SignGroup>);
     const group = container.querySelector<HTMLElement>('.sg-group')!;
-    expect(group.style.getPropertyValue('--h')).toBe('240');
+    expect(group.style.getPropertyValue('--h')).toBe('266');
     expect(screen.getByText('Группа')).toBeTruthy();
     expect(screen.getByText('2')).toBeTruthy();
     expect(container.querySelector('.sg-sign')).toBeNull();
   });
 
   it('один знак — слот у подписи; несколько (signs) — ряд знаков и шапка с переносом; signs из одного — как один', () => {
-    const one = render(<SignGroup look={{ hue: 240, sign: 'yield' }} title="Одна"><span /></SignGroup>);
+    const one = render(<SignGroup look={{ hue: 266, sign: 'yield' }} title="Одна"><span /></SignGroup>);
     expect(one.container.querySelectorAll('.sg-sign')).toHaveLength(1);
     expect(one.container.querySelector('.sg-signs')).toBeNull();
     expect(one.container.querySelector('.sg-head')!.classList.contains('is-many')).toBe(false);
     cleanup();
-    const many = render(<SignGroup look={{ hue: 240 }} signs={['yield', 'shelter', 'shield']} title="Копинги"><span /></SignGroup>);
+    const many = render(<SignGroup look={{ hue: 266 }} signs={['yield', 'shelter', 'shield']} title="Копинги"><span /></SignGroup>);
     expect(many.container.querySelectorAll('.sg-signs .sg-sign')).toHaveLength(3);
     expect(many.container.querySelector('.sg-head')!.classList.contains('is-many')).toBe(true);
     cleanup();
-    const single = render(<SignGroup look={{ hue: 240 }} signs={['shield']} title="Один из списка"><span /></SignGroup>);
+    const single = render(<SignGroup look={{ hue: 266 }} signs={['shield']} title="Один из списка"><span /></SignGroup>);
     expect(single.container.querySelectorAll('.sg-sign')).toHaveLength(1);
     expect(single.container.querySelector('.sg-signs')).toBeNull();
   });

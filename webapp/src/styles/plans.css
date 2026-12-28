@@ -47,8 +47,8 @@
   min-height: 100px; box-sizing: border-box; padding: 14px 14px 12px; border: 0; border-radius: var(--r-16);
   color: var(--text); font-family: var(--sans); text-align: left; cursor: pointer; transition: background .12s;
 }
-@media (hover: hover) and (pointer: fine) { .sk-need:hover { background: oklch(0.895 0.04 var(--h)); } }
-.sk-need.is-on { background: oklch(0.87 0.05 var(--h)); box-shadow: 0 0 0 1px var(--accent); }
+@media (hover: hover) and (pointer: fine) { .sk-need:hover { background: var(--paper-sunk); } }
+.sk-need.is-on { background: var(--accent-soft); box-shadow: 0 0 0 1px var(--accent); }
 .sk-need:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 .sk-need-sign .pp-art--row { width: 56px; height: 30px; }
 .sk-need-name { font-size: 0.875rem; font-weight: 600; line-height: 1.25; overflow-wrap: break-word; }

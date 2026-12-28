@@ -1,19 +1,14 @@
 import type { SheetBlock, SheetRow } from '../types';
-import { ACCENT, FAINT, HINT_INK, INK, M, lineH } from './theme';
+import { ACCENT, ANSWER as A, FAINT, HINT_INK, LONG, LONG_MIN, M, lineH } from './theme';
 import type { Pen } from './pen';
 
 const NUM = { size: 13, face: 'serif', color: ACCENT } as const;
 const Q = { size: 11, face: 'medium' } as const;
 const HINT = { size: 9.2, color: HINT_INK } as const;
-const A = { size: 10.5, color: INK } as const;
 const PAD = 3.4;
 const Q_X = M + 9;
 /** Меньше от руки не заполнить: две-три строки письма. */
 const MIN_BLANK = 18;
-/** Ответ длиннее стольких строк начинается на этой же странице и продолжается на следующей. */
-const LONG = 14;
-/** Меньше места длинный ответ на странице не начинает, мм. */
-const LONG_MIN = 60;
 
 /** Вопросы слева, место для ответа справа. Пустые строки делят остаток страницы поровну, как в бумажном бланке. */
 export function drawRows(pen: Pen, { rows, plain = false, blankH }: Extract<SheetBlock, { kind: 'rows' }>) {

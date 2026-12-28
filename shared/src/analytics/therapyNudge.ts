@@ -25,7 +25,8 @@ export type TherapyNudgePlace =
   | 'profile'
   | 'share'
   | 'schema_info'
-  | 'weekly_card';
+  | 'weekly_card'
+  | 'need_person';
 
 /** shown — показали; open — открыли лист; book — «Выбрать время на сайте»; write — написали (Telegram/терапевту);
  *  dismiss — «Не сейчас» у карточки по сигналу или «Скрыть» у постоянной (home_card, practice);

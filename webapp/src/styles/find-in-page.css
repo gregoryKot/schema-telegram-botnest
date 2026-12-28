@@ -3,6 +3,10 @@
 .cmd-hit { background: color-mix(in srgb, var(--c-amber) 34%, transparent); color: inherit; border-radius: var(--r-4); }
 ::highlight(find-hit) { background-color: color-mix(in srgb, var(--c-amber) 34%, transparent); }
 ::highlight(find-current) { background-color: color-mix(in srgb, var(--c-amber) 70%, transparent); }
+/* В «Справочнике» (список и лист) — акцентом: жёлтая подсветка на цветных листах читается бежевой. */
+:is(.gr-ref, .gd-page) .cmd-hit { background: color-mix(in srgb, var(--accent) 22%, transparent); color: var(--text); }
+:is(.gr-ref, .gd-page) ::highlight(find-hit) { background-color: color-mix(in srgb, var(--accent) 22%, transparent); }
+:is(.gr-ref, .gd-page) ::highlight(find-current) { background-color: color-mix(in srgb, var(--accent) 40%, transparent); }
 
 .find-bar {
   position: fixed; left: 50%; transform: translateX(-50%);

@@ -11,7 +11,7 @@ export function ConsentWelcome({ label, onNext }: { label: ReactNode; onNext: ()
   const t = welcomeTexts(useTr());
   return (
     <>
-      <EntryHead look={CONSENT_LOOK.welcome} scene={{ art: <HeroCollage compact />, hue: CONSENT_LOOK.welcome.hue, sticker: t.beta }} label={label} title={t.title} />
+      <EntryHead look={CONSENT_LOOK.welcome} scene={{ art: <HeroCollage compact />, sticker: t.beta }} label={label} title={t.title} />
       <div className="sk-dialog-text ef-consent-text">
         <p>{t.greeting}</p><p>{t.intro}</p><p>{t.outro}</p>
       </div>

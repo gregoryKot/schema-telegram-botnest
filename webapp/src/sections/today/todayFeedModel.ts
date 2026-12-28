@@ -59,7 +59,8 @@ export function buildDiaryFeed({ schema, mode, gratitude }: DiarySources): FeedE
 // ── Мета-строки плиток ──────────────────────────────────────────────────────
 
 export function trackerTileMeta({ filled, total, index }: TrackerSummary, compact = false): string {
-  if (filled === 0 || total === 0) return compact ? 'Ещё не отмечено · ≈1 мин' : 'Ещё не заполнен · ≈1 мин';
+  // Крупный блок без отметки строки не пишет: минута названа на его кнопке.
+  if (filled === 0 || total === 0) return compact ? 'Ещё не отмечено · ≈1 мин' : '';
   if (filled < total) return `Заполнено ${filled} из ${total} · продолжить`;
   return index === null ? 'Готово' : `Готово · индекс ${fmtIndex(index)}`;
 }

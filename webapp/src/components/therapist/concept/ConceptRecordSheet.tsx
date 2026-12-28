@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { useCallback, useRef, useState, type CSSProperties, type ReactNode } from 'react'; import { sheetVars } from '../../../../../shared/src/theme/paperSheet';
 import { getNeedData } from '../../../../../shared/src/needs/needData';
 import { domainNeedId } from '../../../../../shared/src/schemaTherapy/schemaNeed';
 import { getSchemaById } from '../../../../../shared/src/schemaTherapy/schemaTherapyData';
@@ -48,7 +48,7 @@ export function ConceptRecordSheet({ record, detail, records, onOpen, onClose, g
   const linked = linkedRecords(record, graph).flatMap((id) => all.filter((r) => r.kind === linkKind && r.id === id));
   return (
     <ConceptFullscreenSheet title={item.title} label={recordSheetLabel(record.kind, name)} column={680} closeLabel="Закрыть" onClose={onClose} backRef={backRef} panel>
-      <div className="gd-page tcp-sheet" style={look ? { '--h': look.hue } as CSSProperties : undefined}>
+      <div className="gd-page tcp-sheet" style={look ? sheetVars(look.hue) as CSSProperties : undefined}>
         <div className="gd-hero">
           <h2 className="pp-hero-title">{item.title}</h2>
           {look?.sign && <span className="pp-paper gd-hero-art"><SignHero sign={look.sign} /></span>}

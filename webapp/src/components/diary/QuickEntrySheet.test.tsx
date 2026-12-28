@@ -336,7 +336,7 @@ describe('QuickEntrySheet — «Записано» по типу записи', 
     type('Опять промолчал');
     await press('Сохранить');
     expect(done().getAttribute('data-entity')).toBe('diary');
-    expect(paper()).toBe('45');
+    expect(paper()).toBe('56');
   });
 
   it('режим — бумага группы выбранного режима (детские — глина)', async () => {
@@ -347,7 +347,7 @@ describe('QuickEntrySheet — «Записано» по типу записи', 
     fireEvent.click(screen.getByText('Знаю режим – выбрать из списка'));
     await act(async () => { fireEvent.click(screen.getByText('Уязвимый Ребёнок')); });
     expect(done().getAttribute('data-entity')).toBe('diary_mode');
-    expect(paper()).toBe('28');
+    expect(paper()).toBe('40');
   });
 
   it('благодарность — на листе легло столько камешков, сколько пунктов за день', async () => {

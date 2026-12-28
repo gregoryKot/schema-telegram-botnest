@@ -4,7 +4,7 @@ import type { FormerClient } from '../../../../../shared/src/apiTypes';
 import { endedLabel, formerName } from './formerClientsModel';
 import { FORMER_LOOK } from '../cabinetLook';
 
-// Плитка бывшего клиента — как плитка «Всех клиентов» (буква имени), на сливе архива в полную силу.
+// Плитка бывшего клиента — как плитка «Всех клиентов» (буква имени).
 export function FormerClientTile({ client, onOpen }: { client: FormerClient; onOpen: (c: FormerClient) => void }) {
   const name = formerName(client);
   return (

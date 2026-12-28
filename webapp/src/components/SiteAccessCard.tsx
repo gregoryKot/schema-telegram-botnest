@@ -13,7 +13,6 @@ import { useAccountData } from '../pages/account/useAccountData';
 import { useTr } from '../utils/addressForm';
 import { EntitySheet } from './paper/EntitySheet';
 import { EntryBrand } from './paper/EntryHead';
-import { ENTRY_HUE } from './paper/entryLook';
 import '../styles/sheet-tasks.css';
 
 // Приглашение добавить VK ID или Яндекс ID внутри Telegram — тому, у кого нечем попасть
@@ -52,7 +51,7 @@ function Offer() {
   if (!visible) return null;
   return (
     <EntitySheet
-      look={{ hue: ENTRY_HUE }}
+      surface="tile" look={{}}
       art={<EntryBrand />}
       title={tr('Добавь вход для сайта', 'Добавьте вход для сайта')}
       sub={tr(

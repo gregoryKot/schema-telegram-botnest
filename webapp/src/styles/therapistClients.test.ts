@@ -24,4 +24,10 @@ describe('therapist-clients.css: плитка клиента', () => {
     expect(markup).toContain('gr-row pp-paper gr-row--paper tc-tile');
     expect(markup).not.toMatch(/ds-chev|pp-leaf/);
   });
+  // Без импорта точка состояния на «Сегодня» была, только если до этого открывали «Клиентов».
+  it.each(['sections/TherapistTodaySection.tsx', 'components/therapist/ClientListView.tsx'])('%s рисует плитку и подключает её стиль', (file) => {
+    const markup = readFileSync(join(__dirname, '..', file), 'utf8');
+    expect(markup).toMatch(/<ClientCard|<ClientGroup/);
+    expect(markup).toMatch(/styles\/therapist-clients\.css';/);
+  });
 });

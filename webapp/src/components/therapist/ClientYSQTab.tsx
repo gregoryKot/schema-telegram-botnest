@@ -32,7 +32,7 @@ export function ClientYSQTab({ clientData, selectedClient, selfSchemaIds, ysqReq
   if (!clientData?.ysqHistory || clientData.ysqHistory.length === 0) {
     if (virtual) return null; // без аккаунта и без результатов вкладки нет (clientTabModel.resolveClientTab)
     return (
-      <div className="ds-page tb-page--ysq">
+      <div className="ds-page tk-tab tk-col">
         <ClientEmptyState art={Layers} title="Теста пока нет"
           text="Клиент получит тест на схемы заданием"
           action={ysqRequested ? '✓ Запрос отправлен' : 'Запросить тест'} onAction={handleRequestYsq} disabled={ysqRequested}>
@@ -58,7 +58,7 @@ export function ClientYSQTab({ clientData, selectedClient, selfSchemaIds, ysqReq
   const rows = buildYsqRows(hist[0], hist[1] ?? null);
 
   return (
-    <div className="ds-page tk-tab">
+    <div className="ds-page tk-tab tk-col">
       {/* Заголовок — во вкладке карточки; здесь тихая строка статуса, справа действия. */}
       <div className="tcp-status-line ty-status">
         <span className="tcp-status-info">

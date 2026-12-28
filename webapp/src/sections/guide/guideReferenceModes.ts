@@ -5,8 +5,8 @@ import type { Tr } from '../../../../shared/src/needs/types';
 import { MODE_GROUPS } from '../../../../shared/src/schemaTherapy/content/modeGroups';
 import { PROPOSED_MODES } from '../../../../shared/src/schemaTherapy/content/modeProposed';
 import { PROPOSED_SCHEMAS } from '../../../../shared/src/schemaTherapy/content/schemaProposed';
-import { PAPER_HUE, modeGroupLook, type PaperHue, type SheetLook } from '../../../../shared/src/theme/entityLook';
-import { modeGuideLook } from '../../components/therapist/guide/guideLook';
+import { modeGroupLook, type SheetLook } from '../../../../shared/src/theme/entityLook';
+import { modeGuideLook, PROPOSED_HUE } from '../../components/therapist/guide/guideLook';
 import type { ReferenceGroup, ReferenceItem, ReferenceTexts } from './guideReferenceModel';
 
 /** Разделы режимов вместе с неофициальными (#2079): список, поиск и ответ ищут по всем. */
@@ -16,22 +16,21 @@ export const allModeGuides = (texts: ReferenceTexts, tr: Tr) => [
 ];
 
 type ModeClass = 'child' | 'coping_surrender' | 'coping_avoidance' | 'coping_overcompensation' | 'critic' | 'healthy';
-const coping = (id: ModeClass, hue: PaperHue): SheetLook => ({ hue, sign: modeGroupLook(id).sign });
 
 /** Карточки в порядке показа: id группы реестра, название, подпись, подзаголовок у неофициальных, бумага и знак. */
 const CLASSES: { id: ModeClass; title: string; hint: string; section: string; look: SheetLook }[] = [
   { id: 'child', title: 'Детские режимы', hint: 'уязвимые, сердитые и импульсивные части', section: 'Детские', look: modeGroupLook('child') },
   {
     id: 'coping_surrender', title: 'Капитуляция', hint: 'копинговые режимы капитуляции: подчиниться схеме, уступить',
-    section: 'Капитуляция', look: coping('coping_surrender', PAPER_HUE.straw),
+    section: 'Капитуляция', look: modeGroupLook('coping_surrender'),
   },
   {
     id: 'coping_avoidance', title: 'Избегающие', hint: 'избегающие копинговые режимы: уйти от чувства и от контакта',
-    section: 'Избегающие', look: coping('coping_avoidance', PAPER_HUE.sky),
+    section: 'Избегающие', look: modeGroupLook('coping_avoidance'),
   },
   {
     id: 'coping_overcompensation', title: 'Гиперкомпенсаторные', hint: 'гиперкомпенсаторные копинговые режимы: действовать наперекор схеме',
-    section: 'Гиперкомпенсаторные', look: coping('coping_overcompensation', PAPER_HUE.teal),
+    section: 'Гиперкомпенсаторные', look: modeGroupLook('coping_overcompensation'),
   },
   { id: 'critic', title: 'Критикующие режимы', hint: 'усвоенные голоса требований, наказания и вины', section: 'Критикующие', look: modeGroupLook('critic') },
   { id: 'healthy', title: 'Здоровые режимы', hint: 'Здоровый Взрослый и Счастливый Ребёнок', section: 'Здоровые', look: modeGroupLook('healthy') },
@@ -39,30 +38,28 @@ const CLASSES: { id: ModeClass; title: string; hint: string; section: string; lo
 /** Подгруппы неофициальных: те же группы с их подписью, руминация (вид без официальной группы) — после копинговых. */
 const RUMINATION = { id: 'rumination', title: 'Руминация', hint: 'повторяющееся непродуктивное мышление' };
 const SECTIONS = CLASSES.flatMap((c) => [{ id: c.id, title: c.section, hint: c.hint }, ...(c.id === 'coping_overcompensation' ? [RUMINATION] : [])]);
-const HUE_OF = new Map<string, PaperHue>(CLASSES.map((c) => [c.id, c.look.hue]));
 
 export const PROPOSED_TITLE = 'Неофициальные режимы';
 const PROPOSED_HINT = 'предложены после базовой модели Янга';
 const PROPOSED_ABOUT = [ // второй абзац — Arntz 2021, полный текст (Неофициальные-режимы-литература.md, раздел 1)
   'Не входят в базовую модель Янга: предложены позже — сводка Edwards, 2022 и опросник SMI-3 (Mamali, 2026)', 'У Arntz и соавт., 2021 копинг-стили названы иначе: капитуляция — смирение (Resignation), гиперкомпенсация — инверсия (Inversion). Здесь — названия Янга.'];
-const PROPOSED_LOOK: SheetLook = { hue: PAPER_HUE.lilac, sign: 'cluster' };
+const PROPOSED_LOOK: SheetLook = { hue: PROPOSED_HUE, sign: 'cluster' };
 
 /** Группы вкладки «Режимы»: режим без своего раздела в текстах в список не попадает. */
 export function modeGroups(texts: ReferenceTexts, tr: Tr): ReferenceGroup[] {
   const official = new Set(texts.buildModeGuides(tr).map((g) => g.modeId));
   const proposed = new Set((texts.buildProposedModeGuides?.(tr) ?? []).map((g) => g.modeId));
-  /** Строка режима — на бумаге карточки своей группы, знак — свой или группы. */
-  const item = (m: { id: string; name: string; short: string }, group: string): ReferenceItem => {
-    const look = modeGuideLook(m.id);
-    return { kind: 'mode', id: m.id, name: m.name, sub: m.short, hue: HUE_OF.get(group) ?? look.hue, sign: look.sign };
-  };
+  /** Строка режима — на бумаге своей карточки (та же, что у листа), знак — свой или группы. */
+  const item = (m: { id: string; name: string; short: string }): ReferenceItem => ({
+    kind: 'mode', id: m.id, name: m.name, sub: m.short, ...modeGuideLook(m.id),
+  });
   const sections = SECTIONS.map((s) => ({
-    title: s.title, hint: s.hint, items: PROPOSED_MODES.filter((m) => proposed.has(m.id) && m.style === s.id).map((m) => item(m, m.style)),
+    title: s.title, hint: s.hint, items: PROPOSED_MODES.filter((m) => proposed.has(m.id) && m.style === s.id).map(item),
   })).filter((s) => s.items.length > 0);
   return [
     ...CLASSES.map((c) => ({
       key: c.id, title: c.title, hint: c.hint, look: c.look,
-      items: MODE_GROUPS.filter((g) => g.id === c.id).flatMap((g) => g.items.filter((m) => official.has(m.id)).map((m) => item(m, g.id))),
+      items: MODE_GROUPS.filter((g) => g.id === c.id).flatMap((g) => g.items.filter((m) => official.has(m.id)).map(item)),
     })),
     { key: 'proposed', title: PROPOSED_TITLE, hint: PROPOSED_HINT, about: PROPOSED_ABOUT, look: PROPOSED_LOOK, sections, items: sections.flatMap((s) => s.items) },
   ];

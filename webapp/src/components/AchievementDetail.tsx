@@ -1,7 +1,6 @@
-// Оверлей достижения: лист бумаги оттенка значка (ACHIEVEMENT_LOOK), знак крупно с тенью-вырезкой,
-// заголовок Literata, одна залитая «Поделиться» — share-карточка-картинка (shared/src/share).
-// Окно — общий Dialog; бумага — обёртка cpf-paper-dlg (client-profile.css). Без вида — лист без знака.
-import { useCallback, useState, type CSSProperties } from 'react';
+// Оверлей достижения: белое окно, знак значка (ACHIEVEMENT_LOOK) крупно, заголовок, залитая «Поделиться»
+// (share-карточка, shared/src/share) и текстовая «Закрыть»; поля — cpf-paper-dlg. Без вида — окно без знака.
+import { useCallback, useState } from 'react';
 import { useHistorySheet } from '../hooks/useHistorySheet';
 import { ShareCardSheet } from '../share/ShareCardSheet';
 import { drawAchievementCard, type AchievementMeta } from '../../../shared/src/share/cards/achievementCard';
@@ -21,11 +20,12 @@ export function AchievementDetail({ id, meta, look, onClose }: Props) {
   return (
     <>
       <Dialog label={meta.title} onClose={goBack} closeOnEscape zIndex={400} maxWidth={380} center>
-        <div className="pp-paper cpf-paper-dlg cpf-ach-detail" style={look ? ({ '--h': look.hue } as CSSProperties) : undefined}>
-          {look && <SignHero sign={look.sign} count={look.n} className="cpf-ach-detail-art" />}
+        <div className="cpf-paper-dlg cpf-ach-detail">
+          {look && <SignHero sign={look.sign} count={look.n} className="nt-art" />}
           <h2 className="dialog-title cpf-ach-detail-title">{meta.title}</h2>
           <p className="dialog-text">{meta.desc}</p>
           <button onClick={() => setShowShare(true)} className="ds-btn u-w100">Поделиться</button>
+          <button type="button" className="ds-link sk-dialog-link" onClick={goBack}>Закрыть</button>
         </div>
       </Dialog>
       {showShare && (

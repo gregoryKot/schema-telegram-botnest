@@ -8,7 +8,7 @@ import type { SheetRequest } from './sheets/request';
 import { blankSheetPath, sheetFromPath } from './sheetLinks';
 
 const font = (f: string) => readFileSync(`public/fonts/pdf/${f}.ttf`).toString('base64');
-const FONTS = { serif: font('literata-400'), text: font('manrope-400'), medium: font('manrope-500'), bold: font('manrope-700') };
+const FONTS = { serif: font('geologica-600'), text: font('onest-400'), medium: font('onest-500'), bold: font('onest-700') };
 const ty = (t: string) => t;
 const vy = (_: string, v: string) => v;
 /** Строки, которые легли на лист: рисование подменять не нужно, хватает записи вызовов. */
@@ -50,6 +50,27 @@ describe('печатные листы', () => {
       const text = drawn({ id: 'belief', answers: { belief: 'а', forList: Array<string>(n).fill('довод'), againstList: [], reframe: '' } }).map((l) => l.text).join(' ');
       expect([n, text.includes('Как можно сформулировать')]).toEqual([n, true]);
     }
+  });
+
+  it('длинный довод в таблице начинается на первой странице и не теряет ни слова', () => {
+    const words = Array.from({ length: 700 }, (_, i) => `д${i}`);
+    const r: SheetRequest = { id: 'belief', answers: { belief: 'а', forList: ['довод'], againstList: [words.join(' '), 'второй'], reframe: 'итог' } };
+    const lines = drawn(r).map((l) => l.text);
+    expect(lines.join(' ').match(/д\d+/g)).toEqual(words);
+    expect(lines.findIndex((l) => l.startsWith('д0 '))).toBeLessThan(lines.indexOf('продолжение'));
+  });
+
+  it('ответ одного кегля на всех листах', () => {
+    const sizes = new Set<number>();
+    const spy = vi.spyOn(Pen.prototype, 'text').mockImplementation((text, _x, _y, style) => { if (text === 'ответ') sizes.add(style.size); });
+    const filled: SheetRequest[] = [
+      { id: 'letter', answers: { text: 'ответ' } }, { id: 'warm', answers: [{ source: 'ответ', text: 'ответ' }] },
+      { id: 'belief', answers: { belief: 'ответ', forList: ['ответ'], againstList: ['ответ'], reframe: 'ответ' } },
+      { id: 'gratitude', answers: { id: 1, date: '2026-12-01', createdAt: '2026-12-01T10:00:00Z', items: ['ответ'] } },
+    ];
+    filled.forEach((r) => renderSheet(buildSheet(r, ty), FONTS));
+    spy.mockRestore();
+    expect([...sizes]).toEqual([10.5]);
   });
 
   it('длинное своё задание не уходит за край листа', () => {

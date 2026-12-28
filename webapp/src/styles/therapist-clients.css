@@ -17,13 +17,13 @@
 .tc-add-name:focus { outline: none; border-bottom-color: var(--accent); }
 .tc-add-name::placeholder { color: var(--text-ghost); }
 .tc-choice { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 14px; }
-/* Невыбранная — обводка и светлый тон оттенка, выбранная — заливка плитки (pp-paper) и галочка. */
+/* Невыбранная — серая плитка, выбранная — лавандовая с галочкой. */
 .tc-opt {
   display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; align-items: center; gap: 16px; min-height: 84px; padding: 16px 20px;
   text-align: left; cursor: pointer; font: inherit; color: var(--text);
-  border-radius: var(--r-16); border: 1.5px solid oklch(0.86 0.045 var(--h)); background: oklch(0.965 0.012 var(--h));
+  border: 0; border-radius: var(--r-16); background: var(--field-bg);
 }
-.tc-opt.pp-paper { background: oklch(0.915 0.03 var(--h)); }
+.tc-opt[aria-checked="true"] { background: var(--accent-soft); }
 .tc-opt:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .tc-opt .gr-mark .pp-art--row { width: 44px; height: auto; }
 .tc-opt-text b { display: block; font: 400 var(--fs-heading)/1.2 var(--serif); }
@@ -37,11 +37,11 @@
 .tc-add-note { margin: -8px 0 0; font-size: var(--fs-small); color: var(--text-sub); max-width: 65ch; }
 .tc-add-actions { display: flex; align-items: center; gap: 22px; }
 .tc-add-actions .ds-link, .tc-receipt .ds-link { min-height: 44px; }
-/* Квитанция: лист оттенка (солома — приглашение), крупный знак слева, тело под заголовком. */
+/* Квитанция: тихий лист, крупный знак слева, тело под заголовком. */
 .pp-paper.tc-receipt {
-  --sg-rule: color-mix(in srgb, var(--text) 14%, transparent); /* линия на листе оттенка, как у SignGroup */
+  --sg-rule: color-mix(in srgb, var(--text) 14%, transparent); /* линия на листе, как у SignGroup */
   display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 6px 20px; max-width: 640px; box-sizing: border-box;
-  padding: 26px 30px 24px; margin: 4px 0 30px; border-radius: var(--r-16); background: oklch(0.915 0.03 var(--h));
+  padding: 26px 30px 24px; margin: 4px 0 30px; border-radius: var(--r-16);
 }
 .tc-receipt-sign { grid-row: span 2; align-self: start; padding-top: 4px; }
 .tc-receipt-sign .pp-art--row { width: 76px; height: auto; }
@@ -90,6 +90,8 @@
 /* «Приглашения и архив»: заголовок плитки serif, как у клиента; плитки не тянутся под высокую соседку. */
 .tc-archive .ds-list-title { font: 400 var(--fs-body)/1.25 var(--serif); color: var(--text); }
 .tc-archive .gr-rows { align-items: start; }
+/* Плитки группы тихие: цвет листа, который спрашивает строка Справочника (guide-reference.css). */
+.tc-archive .pp-paper { --sheet: var(--paper-tint); --sheet-hover: var(--paper-sunk); }
 /* «Ждут подключения» плиткой: строки приглашений под заголовком. */
 .gr-list .gr-rows > .gr-row.gr-row--paper.tc-invites { grid-template-columns: 44px minmax(0, 1fr); align-items: start; }
 .tc-invites li { overflow-wrap: anywhere; }

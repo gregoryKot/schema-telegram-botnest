@@ -15,7 +15,7 @@ const H = (W * 64) / 120;
 /** Общая земля сцены (y): рамка каждого знака сдвинута так, что его земля ложится на неё. */
 const GROUND = 206;
 
-export function ScenePhrase({ hue = 310 }: { hue?: number }) {
+export function ScenePhrase({ hue = 326 }: { hue?: number }) {
   return (
     <SceneSvg hue={hue} patch={145} patchAt="bl" sheet="a" className="scn-phrase">
       <Lift>

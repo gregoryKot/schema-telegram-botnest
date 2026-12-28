@@ -1,13 +1,14 @@
 import { exerciseCard } from '../../../../shared/src/exercises/exerciseCatalog';
 import { PHRASE_CRITERIA } from '../../../../shared/src/phraseCheck/criteria';
-import { NEED_HUE, toneHex } from '../../../../shared/src/theme/entityHue';
 import {
   LETTER_HELLO, PHRASE_QUESTION, PHRASE_REWRITE, SAFE_PLACE_QUESTION,
   buildBeliefTexts, buildLetterLede, buildPhraseLede, buildPhraseRewriteHint, buildSafePlaceLede,
 } from '../../components/exercises/exerciseTexts';
 import { NEEDS } from '../../components/exercises/childhoodWheel/needs';
 import { SENSES } from '../../components/exercises/safePlaceText';
-import type { Sheet, SheetCell } from '../types';
+import { needDataInk } from '../../../../shared/src/share/kit/ink';
+import { HINT_INK } from '../pdf/theme';
+import type { Sheet, SheetCell, WheelSector } from '../types';
 import type { SheetRequest } from './request';
 import { day, type SheetTr } from './day';
 
@@ -47,20 +48,23 @@ export function safeSheet({ answers: a }: Of<'safe'>, tr: SheetTr): Sheet {
   };
 }
 
-const channel = (hex: string, at: number) => parseInt(hex.slice(at, at + 2), 16);
-const rgb = (hex: string) => [channel(hex, 1), channel(hex, 3), channel(hex, 5)] as const;
+/** Цвет потребности — тот же, что на экране; в PDF он идёт числами. */
+function needRgb(id: string): WheelSector['color'] {
+  const n = parseInt((needDataInk(id) ?? '').slice(1), 16);
+  return Number.isNaN(n) ? HINT_INK : [n >> 16, (n >> 8) & 255, n & 255];
+}
 
 export function wheelSheet({ answers: a }: Of<'wheel'>, tr: SheetTr): Sheet {
   const card = exerciseCard('wheel');
   return {
-    file: 'koleso-detstva', eyebrow: card.eyebrow, title: card.title, date: day(a), cream: true,
+    file: 'koleso-detstva', eyebrow: card.eyebrow, title: card.title, date: day(a),
     lede: 'Пять базовых эмоциональных потребностей: насколько каждая была закрыта в детстве, примерно до 12 лет.',
     blocks: [
       ...(a ? [] : [{ kind: 'note' as const, lead: 'Как заполнять', text: tr(
         'Оцени каждую потребность от 0 до 10. Ноль: совсем не закрыта, десять: закрыта полностью. Закрась сектор от центра до нужного кольца и впиши ту же цифру в таблицу. Правильных цифр нет, ставь по первому ощущению.',
         'Оцените каждую потребность от 0 до 10. Ноль: совсем не закрыта, десять: закрыта полностью. Закрасьте сектор от центра до нужного кольца и впишите ту же цифру в таблицу. Правильных цифр нет, ставьте по первому ощущению.',
       ) }]),
-      { kind: 'wheel', sectors: NEEDS.map((n) => ({ title: n.label, hint: n.question, color: rgb(toneHex(NEED_HUE[n.id])), value: a?.[n.id] })) },
+      { kind: 'wheel', sectors: NEEDS.map((n) => ({ title: n.label, hint: n.question, color: needRgb(n.id), value: a?.[n.id] })) },
     ],
   };
 }
@@ -70,9 +74,10 @@ export function warmSheet({ answers: a }: Of<'warm'>, tr: SheetTr): Sheet {
   return {
     file: 'tyoplye-slova', eyebrow: card.eyebrow, title: card.title, date: day(a),
     lede: tr('Слова, которые поддерживают. Собери их здесь и перечитывай, когда трудно.', 'Слова, которые поддерживают. Соберите их здесь и перечитывайте, когда трудно.'),
-    blocks: [a?.length
-      ? { kind: 'rows', rows: a.map((w) => ({ title: w.source, answer: w.text })) }
-      : { kind: 'grid', rows: 8, columns: [{ title: 'Когда это нужно', hint: 'Ситуация или чувство', w: 0.36 }, { title: 'Что сказать себе', hint: 'Голосом Здорового Взрослого', w: 0.64 }] }],
+    blocks: [{
+      kind: 'grid', rows: a?.length ? undefined : 8, cells: a?.length ? a.map((w) => [{ text: w.source }, { text: w.text }]) : undefined,
+      columns: [{ title: 'Когда это нужно', hint: 'Ситуация или чувство', w: 0.36 }, { title: 'Что сказать себе', hint: 'Голосом Здорового Взрослого', w: 0.64 }],
+    }],
   };
 }
 

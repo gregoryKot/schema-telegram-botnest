@@ -2,7 +2,6 @@
 // положить в стаб до перехода. Данные — формы сервера, сверку держит browser-stub-contract.
 import type { Page } from '@playwright/test';
 import type { StubApiHandle } from './stubApi';
-import { todayStr } from '../../shared/src/utils/format';
 import { stubNow } from './stubClock';
 import { withNoAddressForm, withNoConsent } from './firstEntryData';
 import { withChildhood } from './clientDataChildhood';
@@ -12,6 +11,7 @@ import { withPhraseCheck, withRatings } from './clientData';
 import { withFormerClient, withTherapistMap } from './liveClientData';
 import { withSubscription } from './subscriptionData';
 import { withTotp } from './totpData';
+import { fourToday, fourTodaySecondDay } from './screenTrackerData';
 import { OFFLINE_CLIENT } from './therapistCabinet';
 
 const rated = withRatings;
@@ -40,15 +40,6 @@ const shareFails = (page: Page) =>
     if (navigator.clipboard)
       navigator.clipboard.writeText = () => Promise.resolve();
   });
-/** Сегодня оценены четыре потребности из пяти: финал трекера — одним ответом. */
-const fourToday = (api: StubApiHandle) =>
-  api.ratingsByDay.set(todayStr(stubNow()), {
-    attachment: 6,
-    autonomy: 6,
-    expression: 6,
-    play: 6,
-  });
-
 /** В разборе выбрана схема с записью: снять её можно только через подтверждение. */
 const withFullConceptSchema = (api: StubApiHandle) =>
   api.overrides.set(`GET /api/therapy/full-concept/${OFFLINE_CLIENT.urlCode}`, {
@@ -117,6 +108,6 @@ export const SCREEN_DATA: Record<
   'phrase-history-card': withPhraseCheck,
   'note-sheet': fourToday,
   'tracker-completion': fourToday,
-  'celebration-dialog': fourToday,
+  'celebration-dialog': fourTodaySecondDay,
   'share-card-sheet': fourToday,
 };

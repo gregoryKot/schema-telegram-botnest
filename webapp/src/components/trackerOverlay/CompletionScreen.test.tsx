@@ -1,98 +1,97 @@
 // @vitest-environment jsdom
-// Экран «Готово» трекера: строка моста к терапевту подбирается по индексу дня.
-import { describe, it, expect, vi, afterEach } from 'vitest';
-import { render, screen, cleanup } from '@testing-library/react';
+// Экран «Готово» трекера: заголовок и один следующий шаг по реальным дням; прошлый день — без пути и разбора.
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import { render, screen, cleanup, fireEvent } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { CompletionScreen } from './CompletionScreen';
+import { api } from '../../api';
+import { plainText } from '../../test-support/plainText';
+import { shiftCalendarDay } from '../../../../shared/src/utils/calendarDate';
+import { todayStr } from '../../../../shared/src/utils/format';
 import type { Need } from '../../types';
 
-vi.mock('../../api', () => ({ api: { trackEvent: vi.fn(), history: vi.fn().mockResolvedValue([]) } }));
+vi.mock('../../api', () => ({
+  api: { trackEvent: vi.fn(), history: vi.fn(), getJourney: vi.fn(), getModeDiary: vi.fn() },
+  reportClientError: vi.fn(),
+}));
 vi.mock('../../share/DayShareButton', () => ({ DayShareButton: () => null }));
 
-afterEach(cleanup);
-
+const mock = api as unknown as Record<string, ReturnType<typeof vi.fn>>;
 const IDS = ['attachment', 'autonomy', 'expression', 'play', 'limits'];
 const NEEDS: Need[] = IDS.map((id) => ({ id, emoji: '', title: id, chartLabel: id }));
+const LOW = { attachment: 2, autonomy: 8, expression: 7, play: 6, limits: 8 };
+const past = (n: number) => Array.from({ length: n }, (_, i) => ({ date: shiftCalendarDay(todayStr(), -(i + 1)), ratings: LOW }));
 
-function renderDone(value: number | null) {
-  const ratings = value === null ? { attachment: 5 } : Object.fromEntries(IDS.map((id) => [id, value]));
-  render(
-    <MemoryRouter>
-      <CompletionScreen needs={NEEDS} effectiveRatings={ratings} isBackfill={false} goBack={vi.fn()} onReview={vi.fn()} />
-    </MemoryRouter>,
-  );
+beforeEach(() => {
+  vi.clearAllMocks();
+  localStorage.clear();
+  mock.history.mockResolvedValue([]);
+  mock.getJourney.mockResolvedValue({ counts: { trackerDays: 0, cases: 0 }, items: [] });
+  mock.getModeDiary.mockResolvedValue([]);
+});
+afterEach(cleanup);
+
+function renderDone(over: Partial<Parameters<typeof CompletionScreen>[0]> = {}) {
+  const props = {
+    needs: NEEDS, effectiveRatings: LOW, isBackfill: false, goBack: vi.fn(), onReview: vi.fn(),
+    onOpenCase: vi.fn(), onOpenPractice: vi.fn(), ...over,
+  };
+  render(<MemoryRouter><CompletionScreen {...props} /></MemoryRouter>);
+  return props;
 }
+const title = async (text: string) => {
+  await screen.findByRole('button', { name: 'Мне нужен человек' });
+  await vi.waitFor(() => expect(plainText(screen.getByRole('heading', { level: 1 }))).toBe(text));
+};
 
-describe('CompletionScreen — мост к терапевту', () => {
-  it('индекс дня ≤ 4: «Когда низко день за днём…»', () => {
-    renderDone(4);
-    expect(screen.getByText(/Когда низко день за днём, есть с кем поговорить/)).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'Поговорить →' })).toBeTruthy();
+describe('CompletionScreen', () => {
+  it('обычный день: заголовок, «что это», шаг пути, «Готово» и тихий вход в разбор', async () => {
+    const p = renderDone();
+    await title('Меньше всего сегодня привязанности');
+    expect(plainText(screen.getByText(/^Это/))).toBe('Это безопасность и связь.');
+    expect(await screen.findByText('Мой путь · 1 из 5')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Разобрать момент' })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Готово' }));
+    expect(p.goBack).toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('button', { name: 'Что-то задело сейчас? Разобрать →' }));
+    expect(p.goBack).toHaveBeenCalledWith(p.onOpenCase);
+    expect(mock.trackEvent).toHaveBeenCalledWith('done_next_step', { from: 'tracker', to: 'case' });
   });
 
-  it('индекс выше 4: «Если нужна терапия…»', () => {
-    renderDone(7);
-    expect(screen.getByText(/Трекер — самопомощь, не замена терапии\. Если нужна терапия/)).toBeTruthy();
+  it('третий день подряд: одна кнопка «Разобрать момент» и ссылка на шаг для себя', async () => {
+    mock.history.mockResolvedValue(past(2));
+    const p = renderDone();
+    await title('Привязанности не хватает третий день');
+    expect(screen.queryByRole('button', { name: 'Готово' })).toBeNull();
+    expect(screen.queryByText(/^Это/)).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Разобрать момент' }));
+    expect(p.goBack).toHaveBeenCalledWith(p.onOpenCase);
+    fireEvent.click(screen.getByRole('button', { name: 'Сначала сделать что-то для себя' }));
+    expect(p.onOpenPractice).toHaveBeenCalledWith('attachment');
   });
 
-  it('оценены не все: индекса нет — общая формулировка', () => {
-    renderDone(null);
-    expect(screen.getByText(/Если нужна терапия, есть с кем поговорить/)).toBeTruthy();
+  it('с терапевтом «Мой путь» не показывается', async () => {
+    localStorage.setItem('therapy_contact_url', '');
+    localStorage.setItem('therapy_contact_name', 'терапевту');
+    renderDone();
+    await title('Меньше всего сегодня привязанности');
+    expect(screen.queryByText(/Мой путь/)).toBeNull();
   });
 
-  it('экран «Готово» — цветная бумага: индекс и столбики без знака-полосок над ними (одна картинка, не две); кнопки — рядом с листом', () => {
-    const { container } = render(
-      <MemoryRouter>
-        <CompletionScreen needs={NEEDS} effectiveRatings={{ attachment: 5 }} isBackfill={false} goBack={vi.fn()} onReview={vi.fn()} onOpenNote={vi.fn()} />
-      </MemoryRouter>,
-    );
-    const sheet = container.querySelector('.pa-spread-side > .tq-day.pp-paper')!;
-    expect(sheet.querySelector(':scope > svg')).toBeNull();
-    expect(sheet.querySelector('.tq-bars')).toBeTruthy();
-    const main = container.querySelector('.pa-spread-main')!;
-    expect(main.querySelector('.ds-btn')?.textContent).toBe('На главную');
-    // «Заметка» — строка со знаком заметки слева
-    const note = Array.from(main.querySelectorAll('button.tq-go-row')).find((b) => b.textContent === 'Заметка')!;
-    expect(note.querySelector('.pp-row-art svg')).toBeTruthy();
-  });
-
-  it('дооценка прошлого дня: заметки нет, главная кнопка — «Готово»', () => {
-    render(
-      <MemoryRouter>
-        <CompletionScreen needs={NEEDS} effectiveRatings={{}} isBackfill date="2026-07-10" goBack={vi.fn()} onReview={vi.fn()} onOpenNote={vi.fn()} />
-      </MemoryRouter>,
-    );
-    expect(screen.queryByRole('button', { name: 'Заметка' })).toBeNull();
+  it('прошлый день: дата в заголовке, без пути, разбора и истории прошлых дней', async () => {
+    renderDone({ isBackfill: true, date: '2026-07-10', onOpenCase: undefined });
+    await title('Меньше всего 10 июля привязанности');
+    expect(screen.queryByText(/Мой путь/)).toBeNull();
+    expect(screen.queryByRole('button', { name: /Разобрать/ })).toBeNull();
     expect(screen.getByRole('button', { name: 'Готово' })).toBeTruthy();
-    expect(screen.getByText('Трекер · 10 июля')).toBeTruthy();
+    expect(mock.history).not.toHaveBeenCalled();
   });
 
   it('оценки в офлайн-очереди: строка статуса через glue — предлоги не висят в конце строки', () => {
-    render(
-      <MemoryRouter>
-        <CompletionScreen needs={NEEDS} effectiveRatings={{}} isBackfill={false} queued goBack={vi.fn()} onReview={vi.fn()} />
-      </MemoryRouter>,
-    );
-    const status = screen.getByRole('status').textContent ?? '';
+    renderDone({ effectiveRatings: {}, queued: true });
+    const status = screen.getByText(/не дошли/).textContent ?? '';
     expect(status.replace(/\u00a0/g, ' ')).toContain('Оценки пока не дошли до сервера');
     expect(status).toContain('до\u00a0сервера');
     expect(status).toContain('на\u00a0этом');
-  });
-
-  it('все ответы равны: «Ниже всего» нет, есть «на одном уровне»', () => {
-    renderDone(6);
-    expect(screen.queryByText(/Ниже всего/)).toBeNull();
-    expect(screen.getByText(/Все пять сегодня на одном уровне/)).toBeTruthy();
-  });
-
-  it('одна потребность ниже остальных на ≥2: следующий шаг «Разобрать, что задело →»', () => {
-    const ratings = { attachment: 2, autonomy: 7, expression: 7, play: 7, limits: 7 };
-    render(
-      <MemoryRouter>
-        <CompletionScreen needs={NEEDS} effectiveRatings={ratings} isBackfill={false} goBack={vi.fn()} onReview={vi.fn()} onOpenCase={vi.fn()} />
-      </MemoryRouter>,
-    );
-    expect(screen.getByText(/Ниже всего/)).toBeTruthy();
-    expect(screen.getByText('Разобрать, что задело →')).toBeTruthy();
   });
 });

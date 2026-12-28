@@ -135,19 +135,19 @@ export const dataKindEntity = (table: string): EntityId | null =>
  * возвращение — ладони тёплых слов (ChildCare); рост — полоска автономии стоит прямо; партнёр — привязанность.
  */
 export const ACHIEVEMENT_LOOK: Record<string, Look> = {
-  first_day: { hue: 45, sign: 'pebbles' },
-  streak_3: { hue: 70, sign: 'strokes' },
-  streak_7: { hue: 70, sign: 'strokes' },
-  streak_14: { hue: 70, sign: 'strokes' },
-  streak_30: { hue: 70, sign: 'strokes' },
-  streak_100: { hue: 70, sign: 'strokes' },
-  total_10: { hue: 240, sign: 'sheets' },
-  total_50: { hue: 240, sign: 'sheets' },
-  high_day: { hue: 195, sign: 'leaf' },
-  all_above7: { hue: 45, sign: 'wheel' },
-  comeback: { hue: 70, sign: 'child_care' },
-  growth: { hue: 70, sign: 'need_autonomy' },
-  pair_connected: { hue: 28, sign: 'need_attachment' },
+  first_day: { hue: 56, sign: 'pebbles' },
+  streak_3: { hue: 90, sign: 'strokes' },
+  streak_7: { hue: 90, sign: 'strokes' },
+  streak_14: { hue: 90, sign: 'strokes' },
+  streak_30: { hue: 90, sign: 'strokes' },
+  streak_100: { hue: 90, sign: 'strokes' },
+  total_10: { hue: 266, sign: 'sheets' },
+  total_50: { hue: 266, sign: 'sheets' },
+  high_day: { hue: 200, sign: 'leaf' },
+  all_above7: { hue: 56, sign: 'wheel' },
+  comeback: { hue: 90, sign: 'child_care' },
+  growth: { hue: 90, sign: 'need_autonomy' },
+  pair_connected: { hue: 40, sign: 'need_attachment' },
 };
 
 /** Вид значка достижения; незнакомое — null. */
@@ -159,9 +159,9 @@ export type OutcomeId = 'done' | 'limit' | 'wait' | 'our_side' | 'updated';
 /** Исход служебной страницы (PaperOutcome): готово, граница удержана (2FA, отказ), подожди или
  *  устарело (429, ссылка устарела, 404), сбой на нашей стороне, обновилось. */
 export const OUTCOME_LOOK: Record<OutcomeId, Look> = {
-  done: { hue: 135, sign: 'check' },
-  limit: { hue: 240, sign: 'limits' },
-  wait: { hue: 70, sign: 'cup' },
-  our_side: { hue: 45, sign: 'breath' },
-  updated: { hue: 135, sign: 'leaf' },
+  done: { hue: 155, sign: 'check' },
+  limit: { hue: 266, sign: 'limits' },
+  wait: { hue: 90, sign: 'cup' },
+  our_side: { hue: 56, sign: 'breath' },
+  updated: { hue: 155, sign: 'leaf' },
 };

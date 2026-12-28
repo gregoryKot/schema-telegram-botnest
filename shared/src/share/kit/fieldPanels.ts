@@ -4,7 +4,7 @@ import { INK } from './ink';
 import { hueInkHex, paperHex } from './paperFrame';
 
 /** Бумага голоса Здорового Взрослого — мох здоровых режимов (ENTITY_LOOK, как HealthyVoice сайта). */
-export const HEALTHY_HUE = 145;
+export const HEALTHY_HUE = 163;
 
 /**
  * Стопка блоков «подпись + панель с текстом» — общая механика карточек, где
