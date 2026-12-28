@@ -3736,6 +3736,7 @@
   "webapp/src/components/therapist/plan/session/PathPhasesSheet.tsx": 56,
   "webapp/src/components/therapist/plan/session/PhaseCriteria.tsx": 49,
   "webapp/src/components/therapist/plan/session/PhaseStrip.tsx": 34,
+  "webapp/src/components/therapist/plan/session/phaseStripModel.ts": 26,
   "webapp/src/components/therapist/plan/session/pickEntry.ts": 12,
   "webapp/src/components/therapist/plan/session/PlanBoard.tsx": 131,
   "webapp/src/components/therapist/plan/session/planDeps.ts": 30,
