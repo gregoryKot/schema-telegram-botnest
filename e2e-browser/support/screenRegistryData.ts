@@ -110,6 +110,16 @@ export const SCREEN_DATA: Record<
   'tracker-completion': fourToday,
   'celebration-dialog': fourTodaySecondDay,
   'share-card-sheet': fourToday,
+  'reply-sheet': (api) =>
+    api.overrides.set('GET /api/diary/mode', [
+      {
+        id: 1,
+        modeId: 'detached_self_soother',
+        situation: 'Вечер',
+        actualNeed: 'привязанность',
+        createdAt: stubNow().toISOString(),
+      },
+    ]),
   'critic-sheet': (api) =>
     api.overrides.set('GET /api/diary/mode', [
       {

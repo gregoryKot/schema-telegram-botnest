@@ -27,6 +27,8 @@ export interface MapFocus {
   pattern: string | null;
   /** Разборы уже есть, даже если вперёд никто не вышел. */
   hasEntries: boolean;
+  /** Чего не хватило вышедшей части в самой свежей записи — для экрана ответа. */
+  needId: string | null;
 }
 
 function kindOf(modeId: string): ForwardKind {
@@ -38,6 +40,9 @@ function kindOf(modeId: string): ForwardKind {
 /** Имя без своего слова человека — можно сократить и склонять. */
 const unnamed = (item: MapModeItem): boolean =>
   item.name === modeClinicalName(item.modeId);
+
+const needIdOf = (need: string): string | undefined =>
+  Object.keys(NEED_NAMES).find((id) => NEED_NAMES[id].toLowerCase() === need);
 
 /** Потребность, названная в двух и более записях части и чаще остальных. */
 function topNeed(needs: ReadonlyArray<string>): string | null {
@@ -51,9 +56,11 @@ function topNeed(needs: ReadonlyArray<string>): string | null {
   return first.n >= 2 && first.n > second.n ? first.id : null;
 }
 
+/** `entries` — от свежих к старым; `answersTotal` — серверный счётчик слов себе. */
 export function buildMapFocus(
   map: MapInput,
   entries: ReadonlyArray<{ modeId: string; actualNeed?: string | null }>,
+  answersTotal = 0,
 ): MapFocus {
   const seen = collectModeItems(map).filter((i) => i.count > 0);
   const top = (lane: 'stage' | 'backstage') =>
@@ -62,17 +69,15 @@ export function buildMapFocus(
   const forward = lead ? { ...lead, kind: kindOf(lead.modeId) } : null;
   const covered = forward?.kind === 'part' ? (top('backstage') ?? null) : null;
 
-  const needId =
-    forward &&
-    topNeed(
-      entries
-        .filter((e) => e.modeId === forward.modeId)
-        .map((e) => (e.actualNeed ?? '').trim().toLowerCase()),
-    );
+  const needs = entries
+    .filter((e) => e.modeId === forward?.modeId)
+    .map((e) => (e.actualNeed ?? '').trim().toLowerCase());
+  const repeated = topNeed(needs);
+  const needId = needs.map(needIdOf).find(Boolean) ?? null;
   const short = forward && unnamed(forward) && MODE_SHORT_NAMES[forward.modeId];
   const pattern =
-    forward && needId
-      ? `${short || forward.name} выходит чаще всего, когда не хватает ${NEED_NAMES_GEN[needId]}.`
+    forward && repeated
+      ? `${short || forward.name} выходит чаще всего, когда не хватает ${NEED_NAMES_GEN[repeated]}.`
       : null;
 
   // warmWords приходят от свежих к старым (collectWarmWords).
@@ -80,11 +85,18 @@ export function buildMapFocus(
   const words = map.warmWords.filter((w) => !detectCrisisAny(w));
   const [phrase] = words;
   const supporter = phrase
-    ? { phrase: `«${phrase.replace(/^«|»$/g, '')}»`, count: words.length }
+    ? {
+        phrase: `«${phrase.replace(/^«|»$/g, '')}»`,
+        // Кризисные из загруженных в серверный счётчик не идут.
+        count: Math.max(
+          words.length,
+          answersTotal - (map.warmWords.length - words.length),
+        ),
+      }
     : null;
 
   const hasEntries = map.cases.length > 0;
-  return { supporter, forward, covered, pattern, hasEntries };
+  return { supporter, forward, covered, pattern, hasEntries, needId };
 }
 
 // Гиперкомпенсацию в схема-терапии не поддерживают, а ограничивают: поддержка — человеку.

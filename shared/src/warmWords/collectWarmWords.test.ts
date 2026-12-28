@@ -147,3 +147,18 @@ describe('collectWarmWords: разборы фразы', () => {
     expect(items).toHaveLength(1);
   });
 });
+
+describe('collectWarmWords: ответы себе', () => {
+  it('четвёртый источник — в общей сортировке по дате, ключ по id', () => {
+    const items = collectWarmWords(
+      [{ modeId: 'critic', healthyView: 'старое', updatedAt: '2026-01-01' }],
+      [],
+      [],
+      [{ id: 5, modeId: 'critic', text: 'новое', createdAt: '2026-01-05' }],
+    );
+    expect(items.map((i) => [i.key, i.text])).toEqual([
+      ['answer-5', 'новое'],
+      ['card-critic', 'старое'],
+    ]);
+  });
+});

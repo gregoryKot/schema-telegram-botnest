@@ -1,8 +1,9 @@
-import { useMemo } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import { PathHeader } from '../path/PathHeader';
 import { PathMore } from '../path/PathMore';
 import { usePathStep } from '../path/usePathStep';
 import { MapFocusBlocks } from './MapFocusBlocks';
+import { SelfAnswerRemove } from '../path/SelfAnswerRemove';
 import { MapActions } from './MapActions';
 import { MapDetails, type MapDetailsProps } from './MapDetails';
 import type { MapFocus } from '../../../../shared/src/map/mapFocus';
@@ -14,22 +15,30 @@ import '../../styles/self-map.css';
  * «Моя карта»: кто поддерживает, кто выходит вперёд, кого прикрывает — и одна главная кнопка.
  * Карта не рисуется руками, складывается из разборов; дорожки и схемы — под «Подробнее о карте».
  */
-export function SelfMapScreen({ focus, onBack, onReply, onOpenCritic, onNewCase, ...details }: MapDetailsProps & {
+export function SelfMapScreen({ focus, refreshKey, lastAnswerId = null, onBack, onReply, onAnswerRemoved, onOpenCritic, onNewCase, ...details }: MapDetailsProps & {
   focus: MapFocus;
+  refreshKey?: number;
+  lastAnswerId?: number | null;
+  onAnswerRemoved?: () => void;
   onBack: () => void;
   onReply: () => void;
   onOpenCritic: () => void;
   onNewCase: () => void;
 }) {
-  const { step } = usePathStep();
+  const { step } = usePathStep({ refreshKey });
   const pattern = useMemo(() => focus.pattern && glue(focus.pattern), [focus.pattern]);
+  // После ответа себе карта перечиталась: новая фраза — наверху.
+  const page = useRef<HTMLDivElement>(null);
+  useEffect(() => { if (refreshKey) page.current?.scrollIntoView?.({ block: 'start' }); }, [refreshKey]);
   return (
     <div ref={sheetEnter} className="ex2-screen">
-      <div className="pt-page">
+      <div ref={page} className="pt-page">
         <PathHeader onBack={onBack} step={step} label="Закрыть" />
         <h1 className="pt-title">Моя карта</h1>
         {pattern && <p className="pt-lead">{pattern}</p>}
-        <MapFocusBlocks focus={focus} />
+        <MapFocusBlocks focus={focus} remove={lastAnswerId !== null && onAnswerRemoved && (
+          <SelfAnswerRemove id={lastAnswerId} onRemoved={onAnswerRemoved} className="sm-remove" />
+        )} />
         <PathMore title="Подробнее о карте" body="sm-details">
           <MapDetails {...details} />
         </PathMore>

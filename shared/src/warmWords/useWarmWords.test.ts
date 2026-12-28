@@ -17,6 +17,7 @@ const deps = (over: Partial<WarmWordsDeps> = {}): WarmWordsDeps => ({
   getModeNotes: vi.fn().mockResolvedValue([]),
   getModeDiary: vi.fn().mockResolvedValue([]),
   getPhraseChecks: vi.fn().mockResolvedValue([]),
+  getSelfAnswers: vi.fn().mockResolvedValue([]),
   trackEvent: vi.fn(),
   ...over,
 });

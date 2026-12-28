@@ -27,7 +27,7 @@ export function makeFakePrisma() {
   const tables: Record<string, ReturnType<typeof makeTable>> = {
     user: userTable, // @default пояса — под условный UPDATE (device-timezone.ts)
     userSchemaNote: makeTable(),
-    userModeNote: makeTable(),
+    userModeNote: withUpdatedAt(makeTable()),
     bookingSetting: makeTable([
       // ArticlesService.onModuleInit сверяет версию сида статей — предзаполняем
       // актуальной, чтобы приложение не пыталось писать в article-таблицу
@@ -75,13 +75,14 @@ export function makeFakePrisma() {
     // createPairInvite/PairsController не передают status явно.
     pair: withDefaults(makeTable(), { status: 'pending', userId2: null }),
     schemaDiaryEntry: makeTable(),
-    modeDiaryEntry: makeTable(),
+    modeDiaryEntry: withCreatedAt(makeTable()),
     gratitudeDiaryEntry: makeTable(),
     userPractice: makeTable(),
     practicePlan: makeTable(),
     practiceSession: makeTable(),
     userBeliefCheck: makeTable(),
-    userPhraseCheck: makeTable(),
+    userPhraseCheck: withCreatedAt(makeTable()),
+    userSelfAnswer: withCreatedAt(makeTable()),
     userLetter: makeTable(),
     userSafePlace: makeTable(),
     therapistPathTemplate: withUpdatedAt(withCreatedAt(makeTable())),

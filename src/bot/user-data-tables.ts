@@ -16,6 +16,7 @@ export const USER_DATA_TABLES = [
   'userModeNote',
   'userBeliefCheck',
   'userPhraseCheck',
+  'userSelfAnswer',
   'userLetter',
   'userSafePlace',
   'userFlashcard',

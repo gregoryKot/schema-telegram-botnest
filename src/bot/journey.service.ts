@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { loadPracticeJourney } from './journey-practice-sessions.util';
 import { modeDiaryItem, schemaDiaryLabels } from './journey-mode-item';
+import { countSelfAnswers } from './journey-self-answers';
 type PracticeJourney = Awaited<ReturnType<typeof loadPracticeJourney>>;
 
 // «Мой путь» — сводный архив всей активности пользователя: сколько раз и когда
@@ -59,7 +60,7 @@ export interface JourneyCounts {
 }
 
 export interface JourneyData {
-  counts: JourneyCounts & PracticeJourney['counts'];
+  counts: JourneyCounts & PracticeJourney['counts'] & { selfAnswers: number };
   items: JourneyItem[];
 }
 
@@ -105,6 +106,7 @@ export class JourneyService {
       schemaNotes,
       modeNotes,
       { items: practiceItems, counts: practiceCounts },
+      selfAnswers,
     ] = await Promise.all([
       p.rating.groupBy({ by: ['date'], where: by }),
       p.note.count({ where: by }),
@@ -195,6 +197,7 @@ export class JourneyService {
         select: { updatedAt: true, modeId: true },
       }),
       loadPracticeJourney(p, userId, FEED_LIMIT),
+      countSelfAnswers(p, userId),
     ]);
 
     // Старые пользователи прошли тест до появления таблицы истории —
@@ -289,6 +292,7 @@ export class JourneyService {
         safePlace: safePlace !== null,
         schemaNotes: schemaNotes.length,
         modeNotes: modeNotes.length,
+        selfAnswers,
         ...practiceCounts,
       },
       items,

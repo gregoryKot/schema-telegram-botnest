@@ -21,6 +21,8 @@ const mods = loadWithKeys({ key: 'c4'.repeat(32) }, () => ({
     require('../bot/practices.service') as typeof import('../bot/practices.service'),
   phrase:
     require('../bot/phrase-check.service') as typeof import('../bot/phrase-check.service'),
+  selfAnswer:
+    require('../bot/self-answer.service') as typeof import('../bot/self-answer.service'),
   therapyNotes:
     require('../therapy/therapy-notes.service') as typeof import('../therapy/therapy-notes.service'),
   modeMaps:
@@ -66,6 +68,7 @@ function makeServices() {
     userPractice: table(),
     practicePlan: table({ done: null }),
     userPhraseCheck: table({ inWarmWords: false }),
+    userSelfAnswer: table(),
     therapistNote: table(),
     therapyPlanItem: table({ status: 'planned', taskId: null }),
     therapyPath: table(),
@@ -88,6 +91,7 @@ function makeServices() {
     exercises: new mods.exercises.ExercisesService(db),
     practices: new mods.practices.PracticesService(db),
     phrase: new mods.phrase.PhraseCheckService(db),
+    selfAnswer: new mods.selfAnswer.SelfAnswerService(db),
     therapyNotes: new mods.therapyNotes.TherapyNotesService(db, relations),
     modeMaps: new mods.modeMaps.ModeMapsService(db, relations),
     saveNeeds: (links: object[]) =>
@@ -284,6 +288,16 @@ const CASES: Case[] = [
       });
       return s.phrase.updatePhraseCheck(USER, id, 'можно ошибаться');
     },
+  },
+  {
+    model: 'UserSelfAnswer',
+    route: 'POST /api/self-answers',
+    write: (s) =>
+      s.selfAnswer.createSelfAnswer(USER, {
+        text: 'сейчас тяжело, и это можно чувствовать',
+        modeId: 'vulnerable_child',
+      }),
+    read: (s, w) => s.selfAnswer.getSelfAnswers(USER).then(byId(w)),
   },
   {
     model: 'TherapistNote',

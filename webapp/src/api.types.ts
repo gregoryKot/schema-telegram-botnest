@@ -168,6 +168,13 @@ export interface FlashcardEntry {
   action: string | null;
   createdAt: string;
 }
+/** «Ответить себе»: фраза Здорового Взрослого вне разбора. */
+export interface SelfAnswerEntry {
+  id: number;
+  modeId: string;
+  text: string;
+  createdAt: string;
+}
 export interface PhraseCheckEntry {
   id: number;
   phrase: string;
