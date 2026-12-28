@@ -184,7 +184,7 @@ booking/Chip — чип визитки, не трогать. Компонент�
 | E11 | кегль | --type-action-lg: большая кнопка | в высоте 52 нужен кегль крупнее action | `shared/src/theme/type.css` `--type-action-lg` |
 | E12 | кегль | --type-greeting: приветствие «Сегодня» | крупное приветствие есть в одобренном макете | `shared/src/theme/type.css` `--type-greeting` |
 | E13 | цвет | розовая подложка --sos-*, только «Мне плохо» | помощь должна быть заметна | `webapp/src/index.css` `--sos-bg`; `webapp/src/index.css` `.topbar-sos` |
-| E14 | своя среда | PDF-бланки: Geologica 600 и Onest 400, 500, 700; краски и размеры в pt | PDF рисуется вне CSS; краски и шрифты с сайтом сверяет свой тест | `webapp/src/worksheets/pdf/theme.ts` `краски, шрифты, размеры` |
+| E14 | своя среда | PDF-бланки: Geologica 600 и Onest 400, 500, 700; краски и размеры в pt | PDF рисуется вне CSS; краски и шрифты с сайтом сверяет свой тест | `webapp/src/worksheets/pdf/theme.ts` `ACCENT` |
 
 ## 10. Гейты и как убавить долг
 
