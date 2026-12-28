@@ -14,8 +14,7 @@ type TrackerTab = 'today' | 'history';
 export function useOverlays() {
   const [flags, set] = useOpenFlags();
   const [showSettings, setShowSettings] = useSettingsOpen();
-  // Быстрое действие «+»/⌘K, открытое оверлеем (дневники, разбор, практики).
-  const [quickAction, setQuickAction] = useState<OverlayQuickActionId | null>(null);
+  const [quickAction, setQuickAction] = useState<OverlayQuickActionId | null>(null); // «+»/⌘K оверлеем
   const [caseNeedId, setCaseNeedId] = useState<string>(); // с какой потребностью позван разбор
   const [celebrationStreak, setCelebrationStreak] = useState<number | null>(null);
   const [plansFocus, setPlansFocus] = useState<PlanFocus | null>(null); // план из общего поиска
@@ -25,6 +24,7 @@ export function useOverlays() {
   const [trackerNeedId, setTrackerNeedId] = useState<string | null>(null);
   const [trackerTab, setTrackerTab] = useState<TrackerTab>('today');
   const [historyView, setHistoryView] = useState<'day' | 'week'>('day');
+  const [historyDate, setHistoryDate] = useState<string>(); // день, по которому тапнули в «Записях»
   const task = useTaskOverlays(set, setTrackerNeedId);
 
   const open = new Set<OverlayId>(flags);
@@ -39,9 +39,9 @@ export function useOverlays() {
     else if (isOverlayQuickAction(id)) { setCaseNeedId(undefined); setQuickAction(id); }
   };
   const openCase = (needId?: string) => { setCaseNeedId(needId); setQuickAction('case'); };
-  /** «Итоги недели»: история сразу на вкладке «Неделя»; закрытие возвращает «День». */
+  /** «Итоги недели»: история сразу на вкладке «Неделя»; закрытие возвращает «День» и снимает выбранную дату. */
   const openWeek = () => { setHistoryView('week'); setTrackerTab('history'); set.history(true); };
-  const closeHistory = () => { set.history(false); setTrackerTab('today'); setHistoryView('day'); };
+  const closeHistory = () => { set.history(false); setTrackerTab('today'); setHistoryView('day'); setHistoryDate(undefined); };
   const openSchema = (opts?: { startTest?: boolean; tab?: 'needs' | 'schemas' | 'modes'; highlight?: string }) => {
     setSchemaAutoStartTest(!!opts?.startTest);
     setSchemaInitialTab(opts?.tab ?? 'needs');
@@ -61,7 +61,7 @@ export function useOverlays() {
     showTracker: flags.has('history'), setShowTracker: set.history,
     showTrackerOverlay: flags.has('tracker'),
     trackerNeedId, setTrackerNeedId,
-    trackerTab, setTrackerTab, historyView, openWeek, closeHistory, caseNeedId, openCase,
+    trackerTab, setTrackerTab, historyView, openWeek, closeHistory, caseNeedId, openCase, historyDate, setHistoryDate,
     showChildhoodWheel: flags.has('childhoodWheel'),
     showTherapistDisclaimer: flags.has('therapistDisclaimer'), setShowTherapistDisclaimer: set.therapistDisclaimer,
     showSosCard: flags.has('sosCard'), setShowSosCard: set.sosCard,

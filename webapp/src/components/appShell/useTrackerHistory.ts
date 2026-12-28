@@ -3,16 +3,17 @@ import { idle, useAsyncData } from '../../hooks/useAsyncData';
 import { api, reportClientError } from '../../api';
 import type { DayHistory } from '../../types';
 import { fillHistoryGaps } from './navigation';
+import { dateStringMs } from '../../../../shared/src/utils/calendarDate';
+import { todayStr } from '../../../../shared/src/utils/format';
 
 const NO_DAYS: DayHistory[] = [];
+const TRACKER_DAYS = 365; // потолок сверяет history-query.dto.spec
+/** Окно истории: 30 дней, шире — ради старого дня из «Записей». */
+export const historyWindow = (date?: string): number =>
+  Math.min(TRACKER_DAYS, Math.max(30, date ? Math.round((dateStringMs(todayStr()) - dateStringMs(date)) / 86_400_000) + 1 : 0));
 
-/**
- * История потребностей для вкладки «История» трекера: грузится, когда вкладку
- * открыли. Сбой ≠ пусто: до 2026-11 промис истории шёл без catch (нашёл
- * no-floating-promises), и отказ сети рисовал пустую историю — читалось как
- * «записи пропали». Теперь отказ ставит `historyFailed`, лист говорит «не
- * загрузилось», а сбой уходит отчётом наверх (правило №14).
- */
+// История для вкладки «История»: грузится, когда вкладку открыли. Сбой ≠ пусто: отказ ставит
+// `historyFailed` и уходит отчётом (№14), а не рисует пустую историю.
 export function useTrackerHistory(trackerTab: string, historyDays: number) {
   const fetcher = useCallback(async () => {
     if (trackerTab !== 'history') return idle<DayHistory[]>();
@@ -30,7 +31,6 @@ export function useTrackerHistory(trackerTab: string, historyDays: number) {
     history: data ?? NO_DAYS,
     historyLoading: trackerTab === 'history' && data === null && !failed,
     historyFailed: failed && data === null,
-    /** История, перечитанная листом (после оценки задним числом). */
     onHistoryRefreshed: setData as (h: DayHistory[]) => void,
   };
 }

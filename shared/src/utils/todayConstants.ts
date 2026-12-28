@@ -43,7 +43,8 @@ export function fillHistoryGaps(
   const filled: DayHistory[] = todayEntry ? [todayEntry] : [];
   const [y, m, d] = todayDate.split('-').map(Number);
   const cursor = new Date(y, m - 1, d - 1); // «вчера» ОТ переданного дня
-  for (let i = 0; i < 60; i++) {
+  // 365 — потолок окна /api/history
+  for (let i = 0; i < 365; i++) {
     // localDateStr, а НЕ toISOString(): TODAY_DATE выше считается по
     // локальной зоне, и в зонах, где локальная дата уже другая (UTC+10
     // после полудня UTC), UTC-курсор давал «вчера», равное локальному

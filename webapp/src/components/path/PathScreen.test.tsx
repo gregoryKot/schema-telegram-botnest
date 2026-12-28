@@ -2,10 +2,11 @@
 // «Мой путь»: состояния шагов, кнопка шага, план на пятом и лента.
 import { describe, it, expect, vi, afterEach, beforeEach } from 'vitest';
 import { render, screen, cleanup, fireEvent, waitFor } from '@testing-library/react';
-import { MemoryRouter } from 'react-router-dom';
+import { MemoryRouter, useLocation } from 'react-router-dom';
 import { PathScreen } from './PathScreen';
 import { PathHeader } from './PathHeader';
 import { api } from '../../api';
+import { sheetStackOf } from '../../hooks/historySheetStack';
 
 vi.mock('../../api', () => ({
   api: { getJourney: vi.fn(), trackEvent: vi.fn().mockResolvedValue(undefined) },
@@ -20,8 +21,12 @@ const journey = (counts: object) => vi.mocked(api.getJourney).mockResolvedValue(
   counts: { trackerDays: 4, cases: 0, selfAnswers: 0, hardDayPlan: false, ...counts },
   items: [{ type: 'tracker_day', at: '2026-01-01' }],
 } as never);
+// Запись листа кладётся в историю переходом (startTransition) и под нагрузкой отстаёт от кнопки:
+// клик раньше неё — goBack в никуда, лист не закрывается. Перед таким кликом ждём запись.
+function Depth() { return <output data-testid="depth">{sheetStackOf(useLocation().state).length}</output>; }
+const inHistory = () => waitFor(() => expect(screen.getByTestId('depth').textContent).toBe('1'));
 const open = (withActions = true) =>
-  render(<MemoryRouter><PathScreen onClose={vi.fn()} actions={withActions ? actions : undefined} /></MemoryRouter>);
+  render(<MemoryRouter><PathScreen onClose={vi.fn()} actions={withActions ? actions : undefined} /><Depth /></MemoryRouter>);
 
 beforeEach(() => { vi.clearAllMocks(); });
 afterEach(cleanup);
@@ -33,6 +38,7 @@ describe('PathScreen', () => {
     expect(await screen.findByText('Нужно разобрать один трудный момент.')).toBeTruthy();
     expect(screen.getAllByRole('listitem')).toHaveLength(5);
     expect(screen.getAllByRole('listitem')[1].getAttribute('aria-current')).toBe('step');
+    await inHistory();
     fireEvent.click(screen.getByRole('button', { name: 'Разобрать момент' }));
     await waitFor(() => expect(actions.case).toHaveBeenCalled());
   });
@@ -58,9 +64,11 @@ describe('PathScreen', () => {
 
   it('открыли из шапки листа плана — второй лист не открывается, путь закрывается', async () => {
     journey({ cases: 8, selfAnswers: 6 });
-    render(<MemoryRouter><PathHeader onBack={vi.fn()} step={5} fromPlan /></MemoryRouter>);
+    render(<MemoryRouter><PathHeader onBack={vi.fn()} step={5} fromPlan /><Depth /></MemoryRouter>);
     fireEvent.click(screen.getByRole('button', { name: 'Мой путь · 5 из 5' }));
-    fireEvent.click(await screen.findByRole('button', { name: 'Собрать план' }));
+    const plan = await screen.findByRole('button', { name: 'Собрать план' });
+    await inHistory();
+    fireEvent.click(plan);
     await waitFor(() => expect(screen.queryByRole('button', { name: 'Лента записей' })).toBeNull());
     expect(screen.queryByText('лист плана')).toBeNull();
   });

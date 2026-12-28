@@ -115,7 +115,7 @@ export function AppSections({
         )}
         {section === 'diary' && (
           <ErrorBoundary section="Дневник" key="diary-boundary">
-            <DiarySection onOpenTrackerHistory={() => { ov.setTrackerTab('history'); ov.setShowTracker(true); }} onStart={ov.runQuickAction} />
+            <DiarySection onOpenTrackerHistory={(date) => { ov.setHistoryDate(date); ov.setTrackerTab('history'); ov.setShowTracker(true); }} onStart={ov.runQuickAction} />
           </ErrorBoundary>
         )}
         {section === 'more' && (

@@ -18,7 +18,7 @@ import { AppSections } from './appShell/AppSections';
 import { AppShellSkeleton } from './appShell/AppShellSkeleton';
 import { Sidebar } from './appShell/Sidebar';
 import { type Section, sectionFromPath } from './appShell/navigation';
-import { useTrackerHistory } from './appShell/useTrackerHistory';
+import { historyWindow, useTrackerHistory } from './appShell/useTrackerHistory';
 import { MOBILE_NAV_ITEMS, DESKTOP_NAV_ITEMS } from './appShell/navItems';
 import '../styles/client-frame.css'; // рамка клиентских страниц на ≥768 (#925)
 import { MobileNav } from './appShell/MobileNav';
@@ -83,7 +83,6 @@ export function AppShell() {
     }
   }, [navigate]);
 
-  const historyDays = 30;
   // Bootstrap data — needs/ratings/profile/role/therapist clients/… fetched
   // on mount; see useBootstrapLoad for the fetch + silent-failure reporting.
   const {
@@ -107,6 +106,7 @@ export function AppShell() {
 
   // Overlay state (флаги видимости и их сеттеры — appShell/useOverlays.ts)
   const ov = useOverlays();
+  const historyDays = historyWindow(ov.historyDate);
 
   // First entry into the cabinet as a therapist → one-time privacy disclaimer
   useEffect(() => {
@@ -261,7 +261,7 @@ export function AppShell() {
               childhoodRatings={childhoodRatings}
               pendingPlans={pendingPlans}
               todayDate={todayDate}
-              historyDays={historyDays}
+              historyDays={historyDays} initialDate={ov.historyDate}
               onClose={ov.closeHistory} initialView={ov.historyView}
               onOpenTracker={() => { ov.setTrackerTab('today'); ov.setTrackerNeedId(null); ov.setShowTrackerOverlay(true); }}
               onOpenSchemas={() => ov.setShowSchemaInfo(true)}

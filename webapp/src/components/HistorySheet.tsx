@@ -29,6 +29,7 @@ interface Props {
   todayDate: string;
   historyDays: number;
   initialView?: 'day' | 'week';
+  initialDate?: string;
   onClose: () => void;
   onOpenTracker: () => void;
   onOpenSchemas: () => void;
@@ -39,7 +40,7 @@ interface Props {
 
 export function HistorySheet({
   needs, history, historyLoading, historyFailed = false, ratings, childhoodRatings,
-  pendingPlans, todayDate, historyDays,
+  pendingPlans, todayDate, historyDays, initialDate,
   onClose, onOpenTracker, onOpenSchemas, onOpenChildhoodWheel,
   onDismissPlan, onHistoryRefreshed, initialView,
 }: Props) {
@@ -76,7 +77,7 @@ export function HistorySheet({
           ? <div className="sd-history"><PaperAlert sign="strokes" title="Не удалось загрузить историю."
               text={glue(tr('Проверь соединение и открой её ещё раз — оценки на месте, просто не загрузились', 'Проверьте соединение и откройте её ещё раз — оценки на месте, просто не загрузились'))} /></div>
           : <Suspense fallback={<HistorySheetSkeleton />}>
-              <HistoryView initialView={initialView} needs={needs} history={history} currentRatings={ratings} childhoodRatings={childhoodRatings}
+              <HistoryView initialView={initialView} needs={needs} history={history} initialDate={initialDate} currentRatings={ratings} childhoodRatings={childhoodRatings}
                 onOpenSchemas={onOpenSchemas} onOpenChildhoodWheel={onOpenChildhoodWheel}
                 onGoToToday={() => goBack(onOpenTracker)} onBackfill={(date) => setBackfillDate(date)} />
             </Suspense>

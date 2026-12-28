@@ -110,6 +110,17 @@ describe('PlansController.getPendingPlans', () => {
       expect.stringMatching(/^\d{4}-\d{2}-\d{2}$/),
     );
   });
+
+  it('отдаёт и вчерашний неотмеченный план — иначе «Получилось?» не спросить', async () => {
+    jest.useFakeTimers({ now: new Date('2026-03-10T12:00:00Z') });
+    const { controller, practicesService } = makeController();
+    await controller.getPendingPlans(makeReq(2n));
+    expect(practicesService.getPendingPlans).toHaveBeenCalledWith(
+      2n,
+      '2026-03-09',
+    );
+    jest.useRealTimers();
+  });
 });
 
 describe('PlansController.createPlan', () => {

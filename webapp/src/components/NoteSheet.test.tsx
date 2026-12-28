@@ -138,6 +138,17 @@ describe('NoteSheet — сохранение', () => {
     await waitFor(() => expect(mockApi.saveNote).toHaveBeenCalledWith('2026-07-20', 'заметка с пробелами', []));
   });
 
+  it('после сохранения видно «Сохранено» и где лежит заметка; «Готово» закрывает лист', async () => {
+    mockApi.saveNote.mockResolvedValue(undefined);
+    await act(async () => { renderSheet(); });
+    fireEvent.change(screen.getByPlaceholderText(PLACEHOLDER), { target: { value: 'заметка' } });
+    await act(async () => { fireEvent.click(screen.getByText('Сохранить')); });
+    expect(screen.getByRole('status').textContent).toContain('Сохранено');
+    expect(screen.getByText('Готово')).toBeTruthy();
+    fireEvent.change(screen.getByPlaceholderText(PLACEHOLDER), { target: { value: 'заметка и ещё' } });
+    expect(screen.getByText('Сохранить')).toBeTruthy();
+  });
+
   it('ошибка api.saveNote показывает сообщение, а не тишину, и не закрывает лист', async () => {
     mockApi.saveNote.mockRejectedValue(new Error('network down'));
     await act(async () => { renderSheet(); });
@@ -185,7 +196,7 @@ describe('NoteSheet — слитая заметка длиннее предел�
   });
 });
 
-// Надпись листа: сегодня — «Дневник», прошлый день — «Дневник · день недели, число месяц»
+// Надпись листа: сегодня — «Трекер», прошлый день — «Трекер · день недели, число месяц»
 // (правило №2: ветвление во фронтенде — с тестом; №25: прогон и под TZ=Australia/Sydney).
 describe('NoteSheet — надпись листа по дню', () => {
   const label = async (date: string) => {
@@ -193,13 +204,13 @@ describe('NoteSheet — надпись листа по дню', () => {
     return document.querySelector('.pa-sheet-label')!.textContent;
   };
 
-  it('сегодня — просто «Дневник», без даты', async () => {
-    expect(await label(todayStr())).toBe('Дневник');
+  it('сегодня — просто «Трекер», без даты (в «Дневнике» заметки нет)', async () => {
+    expect(await label(todayStr())).toBe('Трекер');
   });
 
-  it('прошлый день — «Дневник · понедельник, 20 июля»: календарный день, а не сдвиг зоны', async () => {
+  it('прошлый день — «Трекер · понедельник, 20 июля»: календарный день, а не сдвиг зоны', async () => {
     // через glue: «·» не начинает строку, «20 июля» не рвётся (неразрывные пробелы)
-    expect(await label('2026-07-20')).toBe('Дневник\u00a0· понедельник, 20\u00a0июля');
+    expect(await label('2026-07-20')).toBe('Трекер\u00a0· понедельник, 20\u00a0июля');
   });
 });
 

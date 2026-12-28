@@ -62,9 +62,10 @@ describe('useOverlays — вход из трекера и уведомлений
 
   it('openWeek — история на «Неделе»; закрытие возвращает «День»', () => {
     const { result } = renderHook(() => useOverlays());
-    act(() => result.current.openWeek());
+    act(() => { result.current.openWeek(); result.current.setHistoryDate('2026-01-01'); });
     expect([result.current.showTracker, result.current.trackerTab, result.current.historyView]).toEqual([true, 'history', 'week']);
     act(() => result.current.closeHistory());
     expect([result.current.showTracker, result.current.trackerTab, result.current.historyView]).toEqual([false, 'today', 'day']);
+    expect(result.current.historyDate).toBeUndefined();
   });
 });

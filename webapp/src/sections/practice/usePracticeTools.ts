@@ -25,7 +25,7 @@ export function usePracticeTools({ goalsCount, catalog, childhoodDone, onOpenPra
   const cards = arrangeExercises(EXERCISES, tools.groups[0].map(r => r.id), tools.hidden);
   const catalogRows = ([
     { id: 'practices', look: 'nourish', label: 'Что питает', sub: catalogRowSub('practices', catalog.practices, 'Маленькие действия для пяти потребностей'), onClick: onOpenPractices },
-    { id: 'plans',     look: 'plan',    label: 'Планы',    sub: catalogRowSub('plans', catalog.plans, 'Планы поддержки и кризисов'),                       onClick: onOpenPlans },
+    { id: 'plans',     look: 'plan',    label: 'Планы',    sub: catalogRowSub('plans', catalog.plans, 'Планы поддержки: шаг на завтра'),                       onClick: onOpenPlans },
     { id: 'modes_map', look: 'modes',   label: 'Карта режимов', ...modesRow },
   ] satisfies CatalogRow[]).filter(r => tools.isShown(r.id));
   return { tools, cards, catalogRows };
