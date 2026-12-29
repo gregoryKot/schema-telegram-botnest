@@ -18,7 +18,7 @@ export function FcProblems({ suggest, doc, onChange }: { suggest: FcSuggestion[]
     <div className="fc-fields">
       {list.map((p, i) => (
         <div key={p.id} className="fc-problem">
-          <LimitedTextarea max={FC_MID} className="fc-area" rows={2} value={p.text ?? ''} aria-label={`Трудность ${i + 1}`}
+          <LimitedTextarea max={FC_MID} className="ds-textarea fc-area" rows={2} value={p.text ?? ''} aria-label={`Трудность ${i + 1}`}
             onChange={(e) => write(list.map((x) => (x.id === p.id ? { ...x, text: e.target.value } : x)))} />
           <button type="button" className="ds-link fc-remove" aria-label={`Убрать трудность ${i + 1}`}
             onClick={() => write(list.filter((x) => x.id !== p.id))}>Убрать</button>

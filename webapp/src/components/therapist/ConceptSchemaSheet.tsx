@@ -39,7 +39,7 @@ export function ConceptSchemaSheet({ detail, onOpenCanvas, onAssign, onOpenJourn
   return (
     <>
       <ConceptFullscreenSheet
-        title="Схема случая" closeLabel="Закрыть" onClose={onClose} backRef={backRef} floating={!full}
+        title="Схема случая" closeLabel="Закрыть" onClose={onClose} backRef={backRef} floating={!full} page={full}
         toolbar={blank ? undefined : <ConceptGraphToolbar image={g.image} canvas={g.canvas} onFull={full ? undefined : () => setFull(true)} />}
       >
         <div ref={graphRef} className="tcp-graph"><ConceptGraph {...g.graphProps} guide={guide.actions} markCounts={counts} /></div>

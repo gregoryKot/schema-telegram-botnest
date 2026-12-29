@@ -1,29 +1,19 @@
-import type { CSSProperties } from 'react';
-import { modeGroupLook } from '../../../../../shared/src/theme/entityLook';
-import { SignArt } from '../../art/SignArt';
+import { Disclosure, DS_FOLD } from '../../../../../shared/src/components/Disclosure';
+import { ConceptModeGroups } from './ConceptModeGroups';
+import { splitSheets } from './splitSheets';
 import type { ModeSheet } from './conceptBlankModel';
 import type { RecordRef } from './conceptTabModel';
 
-// Цветные листы групп режимов: оттенок и знак — группы из справочника; группа без режимов не рисуется.
+/** Столько режимов видно сразу, остальные — под «Ещё N». */
+export const MODES_SHOWN = 6;
+
+// Группа без режимов не рисуется.
 export function ConceptModeSheets({ sheets, onOpen }: { sheets: ModeSheet[]; onOpen: (ref: RecordRef) => void }) {
+  const { head, rest, hidden } = splitSheets(sheets, MODES_SHOWN);
   return (
-    <div className="tcp-modes">
-      {sheets.filter((s) => s.items.length > 0).map((s) => {
-        const look = modeGroupLook(s.lookId);
-        return (
-          <section key={s.id} className="pp-paper tcp-kg" style={{ '--h': look.hue } as CSSProperties} aria-label={s.title}>
-            <h4 className="tcp-kg-head"><SignArt sign={look.sign} size="row" />{s.title}</h4>
-            <div className="tcp-kg-modes">
-              {s.items.map((m) => (
-                <button key={m.id} type="button" className="tcp-kg-m" onClick={() => onOpen({ kind: 'mode', id: m.id })}>
-                  <b>{m.term}{m.alias && <em> «{m.alias}»</em>}</b>
-                  {m.note && <span>{m.note}</span>}
-                </button>
-              ))}
-            </div>
-          </section>
-        );
-      })}
-    </div>
+    <>
+      <ConceptModeGroups sheets={head} onOpen={onOpen} />
+      {hidden > 0 && <Disclosure title={`Ещё ${hidden}`} classes={DS_FOLD}><ConceptModeGroups sheets={rest} onOpen={onOpen} /></Disclosure>}
+    </>
   );
 }

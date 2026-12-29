@@ -7,10 +7,12 @@ import { BRIEF_BLOCKS, buildConceptBrief } from '../../../../../shared/src/thera
 import { useBriefBlocks } from './useBriefBlocks';
 import { briefColumnCount, briefWeight, packBrief } from './briefColumns';
 import { useContainerWidth } from '../../../../../shared/src/therapy/conceptGraph/diagram/useContainerWidth';
-import { PaperEmpty } from '../../art/PaperEmpty';
-import { Cluster } from '../../art/PaperArtSigns';
+import { ClientEmptyState } from '../ClientEmptyState';
+import { SceneConceptStart } from '../../art/AppScenesMore';
+import '../../../styles/concept-brief.css';
 
 export const BRIEF_TITLE = 'Главное';
+const StartScene = () => <SceneConceptStart />;
 const COLUMN = 1320; // ширина листа: шапка, выбор блоков и колонки стоят по одной оси, по центру широкого экрана
 
 // Экран «Главное»: самое важное из концептуализации на одном экране — выбранные блоки колонками (раскладка — briefColumns.ts).
@@ -36,8 +38,8 @@ export function ConceptBriefSheet({ detail, onClose }: { detail: ClientDetail; o
         {BRIEF_BLOCKS.map((b) => {
           const on = ids.includes(b.id);
           return (
-            <button key={b.id} type="button" className={on ? 'tcp-brief-opt is-on' : 'tcp-brief-opt'} aria-pressed={on} onClick={() => toggle(b.id)}>
-              <span>{b.label}</span>
+            <button key={b.id} type="button" className={on ? 'ds-chip ds-chip--toggle tcp-brief-opt is-on' : 'ds-chip ds-chip--toggle tcp-brief-opt'} aria-pressed={on} onClick={() => toggle(b.id)}>
+              {b.label}
             </button>
           );
         })}
@@ -45,7 +47,7 @@ export function ConceptBriefSheet({ detail, onClose }: { detail: ClientDetail; o
     </div>
   );
   return (
-    <ConceptFullscreenSheet title={who ? `${BRIEF_TITLE} · ${who}` : BRIEF_TITLE} closeLabel="Закрыть" onClose={onClose} backRef={backRef} column={COLUMN}>
+    <ConceptFullscreenSheet title={who ? `${BRIEF_TITLE} · ${who}` : BRIEF_TITLE} closeLabel="Назад" onClose={onClose} backRef={backRef} column={COLUMN} page>
       <div ref={pageRef} className="tcp-brief-page" style={{ maxWidth: COLUMN }}>
         {picker}
         {sections.length === 0 && (
@@ -59,15 +61,10 @@ export function ConceptBriefSheet({ detail, onClose }: { detail: ClientDetail; o
           </div>
         )}
         {sections.length > 0 && filled.length === 0 && (
-          <div className="tcp-brief-blank">
-            <PaperEmpty art={Cluster} title="Концептуализация пока пустая">
-              {tr(
-                'Здесь соберётся главное о клиенте на одном экране — к сессии или супервизии. Заполни схемы, режимы и цели во вкладке, и блоки появятся сами.',
-                'Здесь соберётся главное о клиенте на одном экране — к сессии или супервизии. Заполните схемы, режимы и цели во вкладке, и блоки появятся сами.',
-              )}
-            </PaperEmpty>
-            <button type="button" className="ds-btn ds-btn--primary" onClick={() => backRef.current?.()}>Заполнить концептуализацию</button>
-          </div>
+          <ClientEmptyState
+            art={StartScene} title="Концептуализация пока пустая" action="Заполнить концептуализацию" onAction={() => backRef.current?.()}
+            text={tr('Здесь соберётся главное о клиенте на одном экране. Заполни схемы, режимы и цели во вкладке.', 'Здесь соберётся главное о клиенте на одном экране. Заполните схемы, режимы и цели во вкладке.')}
+          />
         )}
         {filled.length > 0 && empty.length > 0 && <p className="ds-sub tcp-brief-quiet">Пока пусто: {empty.map((s) => s.label).join(' · ')}</p>}
       </div>

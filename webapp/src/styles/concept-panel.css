@@ -36,10 +36,14 @@
 .cfs-head--line { border-bottom: 1px solid var(--paper-sunk); } /* разделитель — --paper-sunk (oneStyle.test) */
 .cfs-head-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-12); }
 .cfs-title, .ds-h2.cfs-title { margin: 0 auto 0 0; }
+/* Полноэкранный лист (`page`): «Назад» и статус строкой, под ними заголовок в одну строку. */
+.cfs-head--page .cfs-head-row { column-gap: var(--space-12); row-gap: var(--space-4); justify-content: space-between; }
+.cfs-back { flex: none; order: 1; }
+.cfs-head--page .cfs-head-row > :not(.cfs-back, .cfs-title) { order: 2; }
+.cfs-head--page .cfs-title { order: 3; flex: 0 0 100%; min-width: 0; margin: 0; overflow: hidden; font: var(--type-page); text-overflow: ellipsis; white-space: nowrap; }
 .cfs-tools { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-12); }
 .cfs-tools-err { font-size: var(--fs-small); color: var(--err); }
-/* Телефон: «Свернуть» в строке с заголовком, действия — одной строкой под ними (три кнопки столбиком
-   съедали ~210px из 844, ревью g11 r1); порядок Tab прежний — заголовок, действия, закрытие. */
+/* Телефон: действие и «⋯» — одной строкой под заголовком; порядок Tab прежний — заголовок, действия, закрытие. */
 @media (max-width: 767px), (pointer: coarse) and (max-height: 500px) {
   .cfs-head-row > .cfs-tools { order: 3; flex: 1 0 100%; gap: 8px; }
   .cfs-tools > .ds-btn { flex: 1 1 0; min-width: 0; padding: 0 8px; font-size: var(--fs-small); }
@@ -76,8 +80,5 @@
     border-radius: var(--r-2); background: var(--line-strong);
   }
   .cfs-window .cfs-head { padding: 4px 8px 8px 16px; }
-  /* Три действия окна не делят строку поровну (подписи наезжали) — встают по ширине слов и переносятся. */
-  .cfs-window .cfs-tools { gap: 0 16px; }
-  .cfs-window .cfs-tools > .ds-btn { flex: 0 0 auto; padding: 0; }
   .cfs-window .cfs-body { padding: 12px 16px calc(16px + var(--safe-bottom)); }
 }

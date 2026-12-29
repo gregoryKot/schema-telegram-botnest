@@ -38,8 +38,8 @@ export function ConceptTabHead({ detail, empty, bare = false, onExtra, onSchema 
   return (
     <>
       <ConceptHeadRow bare={bare && !share && saveStatus === 'idle'} actions={actions}>
-        <ConceptStatusLine share={share} who="Клиент" actions={actions}
-          save={<SaveStatusLine status={saveStatus} savedAt={savedAt ?? detail.concept?.updatedAt} onRetry={retrySave} errorText={conceptError || undefined} />} />
+        {(inline) => <ConceptStatusLine share={share} who="Клиент" actions={inline}
+          save={<SaveStatusLine status={saveStatus} savedAt={savedAt ?? detail.concept?.updatedAt} onRetry={retrySave} errorText={conceptError || undefined} />} />}
       </ConceptHeadRow>
       {exportCopied && <div role="status" className="tcp-status">Текст скопирован</div>}
       {brief && <ConceptBriefSheet detail={detail} onClose={() => setBrief(false)} />}

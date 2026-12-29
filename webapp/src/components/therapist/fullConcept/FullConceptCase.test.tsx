@@ -38,13 +38,18 @@ async function open(data: Doc) {
 const DATA: Doc = { person: { age: '34' }, schemas: { main: [{ schemaId: 'abandonment' }] }, goals: { comment: 'не спешить' } };
 
 describe('Весь случай', () => {
-  it('тап по части открывает её вопрос, «‹ Весь случай» возвращает', async () => {
+  it('тап по части открывает её вопрос, «Весь случай» возвращает; раскрыта первая глава', async () => {
     await open(DATA);
+    expect(screen.queryByRole('button', { name: /не спешить/ })).toBeNull();
     click(/Возраст/);
     expect(screen.getByRole('heading', { name: 'Кто этот человек?' })).toBeTruthy();
-    click('‹ Весь случай');
-    click(/пока без цели/);
+    click('Весь случай');
+    click('Цели');
+    click(/не спешить/);
     expect(screen.getByRole('heading', { name: 'К чему идём?' })).toBeTruthy();
+    click('Весь случай');
+    // раскрытое переживает переход к вопросу и назад
+    expect(screen.getByRole('button', { name: /не спешить/ })).toBeTruthy();
     expect(api.saveFullConcept).not.toHaveBeenCalled();
   });
 
@@ -55,20 +60,21 @@ describe('Весь случай', () => {
     click(/^ещё \d+$/);
     const count = within(region()).getAllByRole('button').length;
     fireEvent.click(within(region()).getAllByRole('button')[0]);
-    click('‹ Весь случай');
+    click('Весь случай');
     expect(within(region()).getAllByRole('button')).toHaveLength(count);
   });
 
   it('копирует и печатает без фамилии, «что ещё связать» наружу не уходит', async () => {
     await open(DATA);
     expect(screen.getByRole('region', { name: 'Что ещё связать' })).toBeTruthy();
-    click('Скопировать текст');
-    await screen.findByRole('button', { name: 'Скопировано' });
+    const menu = (item: string) => { click('Ещё действия'); fireEvent.click(screen.getByRole('menuitem', { name: item })); };
+    menu('Скопировать текст');
+    await screen.findByText('Скопировано');
     const text = (writeText.mock.calls[0] as unknown as [string])[0];
     expect(text).toContain('Разбор случая · Анна\n');
     expect(text).not.toMatch(/Петрова|без цели/);
     expect(api.trackEvent).toHaveBeenCalledWith('concept_full_copied');
-    click('Печать');
+    menu('Печать');
     await waitFor(() => expect(window.print).toHaveBeenCalled());
     const sheet = document.querySelector('.prt-sheet') as HTMLElement;
     expect(within(sheet).getByRole('heading', { name: 'Разбор случая · Анна' })).toBeTruthy();
@@ -79,7 +85,7 @@ describe('Весь случай', () => {
 
   it('пустой случай: ни печати, ни копирования, есть вход в первый вопрос', async () => {
     await open({});
-    expect(screen.queryByRole('button', { name: 'Печать' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Ещё действия' })).toBeNull();
     click('К первому вопросу');
     expect(screen.getByRole('heading', { name: 'Кто этот человек?' })).toBeTruthy();
   });

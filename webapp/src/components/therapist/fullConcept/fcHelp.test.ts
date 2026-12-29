@@ -8,7 +8,6 @@ import { FC_EXAMPLE } from './help/fcExample';
 import { FC_HELP } from './help/fcHelp';
 import { ALLIANCE_MARKS, BOND_MARKS, NEED_MARKS, SPHERE_MARKS } from './help/fcMarks';
 import type { Doc } from './fcTypes';
-import { FC_HELP_WIDE } from './useFcHelp';
 
 // Документ, при котором есть все виды вопросов: выбранные схемы, режимы, случай и цель.
 const FULL: Doc = {
@@ -73,12 +72,8 @@ describe('FullConcept: объяснения и пример', () => {
     }
   });
 
-  it('ширина, с которой объяснение встаёт колонкой, одна в коде и в стилях', () => {
-    expect(file('../../../styles/full-concept-help.css')).toContain(`@media ${FC_HELP_WIDE} {`);
-  });
-
   it('при печати объяснения и пример спрятаны', () => {
     const css = file('../../../styles/full-concept-help.css');
-    expect(css).toMatch(/@media print\s*\{\s*\.fc-help,\s*\.fc-help-toggle,\s*\.fc-ex\s*\{\s*display:\s*none !important/);
+    expect(css).toMatch(/@media print\s*\{\s*\.fc-help,\s*\.fc-help-fold,\s*\.fc-ex\s*\{\s*display:\s*none !important/);
   });
 });

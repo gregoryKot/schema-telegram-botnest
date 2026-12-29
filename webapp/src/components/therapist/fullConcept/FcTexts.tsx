@@ -27,7 +27,7 @@ export function FcTexts({ fields, folded, openId, onOpen, doc, onChange }: Props
           return (
             <button key={f.id} type="button" className="fc-row" aria-expanded={false} onClick={() => onOpen(f.id)}>
               <span className="fc-row-label">{f.label}</span>
-              <span className={value ? 'fc-row-value is-filled' : 'fc-row-value'}>{value ? <span className="fc-row-clamp">{value}</span> : '+'}</span>
+              {value ? <span className="fc-row-value"><span className="fc-row-clamp">{value}</span></span> : <span className="ds-link fc-row-add">Записать</span>}
             </button>
           );
         }
@@ -36,7 +36,7 @@ export function FcTexts({ fields, folded, openId, onOpen, doc, onChange }: Props
         return (
           <div key={f.id} className="fc-field">
             <label className="ds-label" htmlFor={`fc-${f.id}`}>{f.label}</label>
-            <LimitedTextarea id={`fc-${f.id}`} max={f.max} className="fc-area" rows={3} value={value}
+            <LimitedTextarea id={`fc-${f.id}`} max={f.max} className="ds-textarea fc-area" rows={3} value={value}
               placeholder={f.placeholder} onChange={(e) => onChange(f.set(doc, e.target.value))} />
             {detectCrisisAny(value) && <CrisisCard surface="note" compact />}
             {words.length > 0 && (

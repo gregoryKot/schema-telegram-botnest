@@ -5,7 +5,7 @@ import { useEffect, useRef } from 'react';
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import {
   cleanup,
-  fireEvent,
+  fireEvent, waitFor,
   render,
   screen,
   within,
@@ -158,12 +158,15 @@ describe('ClientConceptTab: «Бланк случая»', () => {
     expect(within(section('Триггеры')).getByText('Письмо от начальника')).toBeTruthy();
   });
 
-  it('«Схемы» и «Режимы» из ряда открывают выбор, фокус переходит в него', async () => {
+  it('«Схемы» и «Режимы» из ряда открывают выбор листом, «Готово» закрывает его', async () => {
     await openTab(concept({ schemaIds: [], modeIds: [], modeLinks: [], schemaLinks: [] }));
     for (const [add, picker] of [['Схемы', 'Все схемы'], ['Режимы', 'Все режимы']]) {
       fireEvent.click(screen.getByRole('button', { name: `Добавить: ${add}` }));
-      expect(document.activeElement).toBe(within(section(add)).getByRole('region', { name: picker }));
+      const sheet = screen.getByRole('dialog', { name: picker });
       expect(adds()).not.toContain(`+ ${add}`);
+      fireEvent.click(within(sheet).getByRole('button', { name: 'Готово' }));
+      await waitFor(() => expect(screen.queryByRole('dialog', { name: picker })).toBeNull());
+      expect(adds()).toContain(`+ ${add}`);
     }
   });
 

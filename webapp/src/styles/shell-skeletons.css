@@ -94,8 +94,6 @@
 /* «Концептуализация» (ConceptTabSkeleton): форма «Бланка случая» — строка статуса и колонки разделов (сетка — .tcp-blank--case). */
 .sks-tcp-line { display: flex; align-items: center; gap: 16px; min-height: 52px; }
 .sks-tcp-part { display: flex; flex-direction: column; gap: 12px; }
-.sks-tcp-card { display: flex; flex-direction: column; gap: 12px; min-height: 84px; padding: 16px; box-sizing: border-box; border-radius: var(--r-16); }
-.pp-paper.sks-tcp-card { border-radius: var(--r-16); }
 @media (max-width: 1023px) { .sks-ov { grid-template-columns: minmax(0, 1fr); gap: 32px; } }
 @media (max-width: 767px), (pointer: coarse) and (max-height: 500px) {
   .sks-tt-tile--client { min-height: 64px; padding-block: 12px; }

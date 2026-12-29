@@ -9,11 +9,13 @@ import { todayStr } from '../../../../../shared/src/utils/format';
 import { useCopyToClipboard } from '../../../../../shared/src/utils/useCopyToClipboard';
 import { usePrintSheet } from '../../../utils/usePrintSheet';
 import { printClientName } from '../plan/path/pathPrintModel';
+import { CaseMoreMenu } from '../CaseMoreMenu';
+import { GlyphArrowLeft } from '../../exercises/ExGlyphs';
 import { fcCase } from './fcCase';
-import { FcCaseBrief, FcCaseParts } from './FcCaseParts';
+import { FcCaseParts } from './FcCaseChapters';
+import { FcCaseBrief } from './FcCaseParts';
 import { fcCaseText } from './fcCaseText';
 import { fcGaps, type FcGap } from './fcGaps';
-import { FC_SCREEN_CHAPTERS } from './fcChapters';
 import type { Doc, FcQuestion } from './fcTypes';
 import '../../../styles/full-concept-case.css';
 
@@ -28,9 +30,7 @@ function Gaps({ gaps, all, onAll, onGo }: GapsProps) {
     <section className="fc-gaps" aria-label="Что ещё связать">
       <h3 className="ds-label">Что ещё связать</h3>
       {shown.map((g) => (
-        <button key={g.text} type="button" className="fc-gap fc-tone" data-to={g.to} onClick={() => onGo(g.to)}
-          style={{ '--h': FC_SCREEN_CHAPTERS.find((c) => c.id === g.chapter)?.hue } as React.CSSProperties}>
-          <span className="fc-dot" aria-hidden="true" />
+        <button key={g.text} type="button" className="fc-gap" data-to={g.to} onClick={() => onGo(g.to)}>
           <span className="fc-gap-text">{g.text}</span>
           <span aria-hidden="true">→</span>
         </button>
@@ -44,15 +44,15 @@ interface Props {
   doc: Doc;
   questions: FcQuestion[];
   client: ClientNameSource;
-  /** Список связности раскрыт: живёт выше, чтобы возврат попадал на то же место. */
   allGaps: boolean;
   onAllGaps: () => void;
+  openParts: string[] | null; onOpenParts: (next: string[]) => void;
   onGo: (to: string) => void;
   onToc: () => void;
   onStart: () => void;
 }
 
-export function FcCaseView({ doc, questions, client, allGaps, onAllGaps, onGo, onToc, onStart }: Props) {
+export function FcCaseView({ doc, questions, client, allGaps, onAllGaps, openParts, onOpenParts, onGo, onToc, onStart }: Props) {
   const model = fcCase(doc);
   const { printing, print } = usePrintSheet();
   const { copied, failed, copy } = useCopyToClipboard();
@@ -61,26 +61,25 @@ export function FcCaseView({ doc, questions, client, allGaps, onAllGaps, onGo, o
   const empty = !model.parts.length;
   return (
     <div className="fc-case">
-      <button type="button" className="ds-link fc-case-back" onClick={onToc}>‹ К главам</button>
-      <h2 className="ds-h2 fc-case-h">Весь случай</h2>
+      <button type="button" className="ds-back fc-case-back" onClick={onToc}><GlyphArrowLeft /> К главам</button>
+      <div className="fc-case-top">
+        <h2 className="fc-case-h">Весь случай</h2>
+        {!empty && <CaseMoreMenu actions={[{ label: 'Печать', run: () => { trackConceptFullPrinted(api); print(); } },
+          { label: 'Скопировать текст', run: () => void copy(fcCaseText(model, title, date)).then((ok) => ok && trackConceptFullCopied(api)) }]} />}
+      </div>
       {empty ? (
         <>
           <p className="fc-case-empty">Здесь соберётся всё записанное, одним листом.</p>
-          <button type="button" className="ds-btn ds-btn--primary fc-case-start" onClick={onStart}>К первому вопросу</button>
+          <button type="button" className="ds-btn fc-case-start" onClick={onStart}>К первому вопросу</button>
         </>
       ) : (
         <>
-          <div className="fc-case-actions">
-            <button type="button" className="ds-link" onClick={() => { trackConceptFullPrinted(api); print(); }}>Печать</button>
-            <button type="button" className="ds-link" onClick={() => void copy(fcCaseText(model, title, date)).then((ok) => ok && trackConceptFullCopied(api))}>
-              {copied ? 'Скопировано' : 'Скопировать текст'}
-            </button>
-          </div>
+          {copied && <p className="ds-sub fc-case-note" role="status">Скопировано</p>}
           <CopyFailedHint show={failed} />
           <p className="ds-sub fc-case-note">В записях могут быть личные подробности — стоит перечитать перед отправкой.</p>
           <FcCaseBrief model={model} go={onGo} />
           <Gaps gaps={fcGaps(doc, questions)} all={allGaps} onAll={onAllGaps} onGo={onGo} />
-          <FcCaseParts model={model} go={onGo} />
+          <FcCaseParts model={model} go={onGo} open={openParts} onOpen={onOpenParts} />
           {model.scales && <p className="ds-sub fc-case-note fc-case-scales">{model.scales}</p>}
         </>
       )}

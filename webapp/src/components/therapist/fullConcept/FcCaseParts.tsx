@@ -9,11 +9,11 @@ function Tap({ to, go, className, children }: { to: string; go: Go; className: s
     : <div className={className}>{children}</div>;
 }
 
-function Entry({ item, go }: { item: FcItem; go: Go }) {
+export function Entry({ item, go }: { item: FcItem; go: Go }) {
   return (
     <Tap to={item.to} go={go} className="fc-case-item">
       {item.head && <span className="fc-case-head">{item.head}</span>}
-      {!!item.tags?.length && <span className="fc-case-tags">{item.tags.map((t) => <span key={t} className="fc-case-tag">{t}</span>)}</span>}
+      {!!item.tags?.length && <span className="fc-case-tags">{item.tags.map((t) => <span key={t} className="ds-chip fc-case-tag">{t}</span>)}</span>}
       {item.lines?.map((l, i) => (
         <span key={i} className={`fc-case-line${l.label ? '' : ' is-bare'}`}>
           {l.label && <span className="fc-case-label">{l.label}</span>}
@@ -45,18 +45,5 @@ export function FcCaseBrief({ model, go }: { model: FcCaseModel; go?: (to: strin
         </>
       )}
     </section>
-  );
-}
-
-export function FcCaseParts({ model, go }: { model: FcCaseModel; go?: (to: string) => void }) {
-  return (
-    <>
-      {model.parts.map((p) => (
-        <section key={p.id} className="fc-case-part fc-tone" style={{ '--h': p.hue } as React.CSSProperties}>
-          <h3 className="fc-case-title"><span className="fc-dot" aria-hidden="true" />{p.title}</h3>
-          {p.items.map((item, i) => <Entry key={`${item.to}-${i}`} item={item} go={go} />)}
-        </section>
-      ))}
-    </>
   );
 }

@@ -64,7 +64,7 @@ export function GuideMarksBlock({ marks, onRemove, client, onReload, blankGraph 
               <div className="gd-lead">{title}{fragment && <span className="ds-sub gd-marks-frag"> · фрагмент</span>}</div>
               {mark.note && <p className="gd-text">{mark.note}</p>}
               {fragment ? <blockquote className="gd-sel-quote">{text}</blockquote> : <p className="ds-sub gd-marks-text">{text}</p>}
-              {changed && <span className="ds-sub gd-marks-changed">раздел изменился</span>}
+              {changed && (!client || resolve?.(mark.address)) && <span className="ds-sub gd-marks-changed">раздел изменился</span>}
               {client && (resolve?.(mark.address)
                 ? <button type="button" className="ds-link gd-mark-open" onClick={() => setAt(mark.address)}>Открыть в справочнике</button>
                 : <span className="ds-sub gd-marks-changed">раздела в справочнике больше нет</span>)}

@@ -31,7 +31,7 @@ export function FullConceptScreen({ detail, client, onClose }: Props) {
   );
   return (
     <>
-    <ConceptFullscreenSheet title={name ? `${name} · ${short ? 'разбор' : 'полная концептуализация'}` : 'Полная концептуализация'} closeLabel="Закрыть" onClose={onClose} toolbar={status}>
+    <ConceptFullscreenSheet title={name ? `${name} · ${short ? 'разбор' : 'полная концептуализация'}` : 'Полная концептуализация'} closeLabel="Назад" onClose={onClose} toolbar={status} page>
       {full.load === 'loading' && <div className="fc-plain" aria-busy="true"><Skeleton height={32} /><Skeleton height={56} /><Skeleton height={120} /></div>}
       {full.load === 'failed' && (
         <div className="fc-plain" role="alert">
