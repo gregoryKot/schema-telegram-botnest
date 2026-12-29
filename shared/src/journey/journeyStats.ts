@@ -1,6 +1,5 @@
-// Счётчики «сколько чего сделано» «Моего пути»: плитки экрана и карточка-сводка. Подписи — единственный
-// реестр STAT_LABELS: сводка за всё время (серверные counts) и за период (записи ленты) называют занятие
-// одинаково (правило №4, journeyStats.test.ts). Знак плитки и строки карточки итогов — journeyStatLook по `type`.
+// Счётчики «Моего пути». STAT_LABELS — одни подписи для сводки за всё время и за период (№4);
+// знак плитки — journeyStatLook по `type`.
 import type { JourneyCounts, JourneyItemType } from './journeyMeta';
 import { JOURNEY_TYPE_META } from './journeyMeta';
 import { CHILDHOOD_STAT } from './journeyLook';
@@ -26,6 +25,7 @@ export const STAT_LABELS: Record<JourneyItemType, string> = {
   plan_done: 'Практики по плану',
   ysq: 'Тест схем',
   belief_check: 'Проверки убеждений',
+  phrase_check: 'Критик или забота',
   letter: 'Письма себе',
   flashcard: 'Кризисные карточки',
   safe_place: 'Безопасное место',
@@ -43,8 +43,7 @@ const row = (type: JourneyItemType, count: number): JourneyStatRow => ({
 });
 
 /**
- * Строки-счётчики «сколько чего сделано» (только ненулевые), по убыванию.
- * Подписи — номинативные, без формы обращения. Идут и на экран, и на карточку.
+ * Только ненулевые, по убыванию; подписи без формы обращения. Для экрана и карточки.
  */
 export function journeyStatRows(counts: JourneyCounts): JourneyStatRow[] {
   const rows: JourneyStatRow[] = [
@@ -58,6 +57,7 @@ export function journeyStatRows(counts: JourneyCounts): JourneyStatRow[] {
     row('plan_done', counts.plansDone),
     row('ysq', counts.ysqTests),
     row('belief_check', counts.beliefChecks),
+    row('phrase_check', counts.phraseChecks),
     row('letter', counts.letters),
     row('flashcard', counts.flashcards),
     row('schema_note', counts.schemaNotes),

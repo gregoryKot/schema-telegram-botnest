@@ -1,5 +1,4 @@
 import type { ClientTab } from './clientSheetTypes';
-import { planSize } from './overviewTextFit';
 
 interface Props {
   /** «Сегодня», «Дальше» или «Дальше по плану». */
@@ -8,14 +7,12 @@ interface Props {
   onTab: (tab: ClientTab) => void;
 }
 
-/** Акцентное поле с пунктом плана. Без пункта не рисуется вовсе: пустое поле ничего не сообщает. */
+/** Пункт плана — первая плитка ряда, единственная с заливкой. Без пункта не рисуется вовсе. */
 export function OverviewNext({ title, text, onTab }: Props) {
   return (
-    <section className="ds-card ds-card--accent ov-next">
+    <li className="ds-card ds-card--tile ds-card--accent ov-next">
       <h2>{title}</h2>
-      <button type="button" className={`ov-now${planSize(text)}`} onClick={() => onTab('plan')}>
-        <span className="ov-now-text">{text}</span>
-      </button>
-    </section>
+      <button type="button" className="ov-now" onClick={() => onTab('plan')}><span className="ov-now-text">{text}</span></button>
+    </li>
   );
 }

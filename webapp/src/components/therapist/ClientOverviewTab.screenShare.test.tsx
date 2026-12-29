@@ -15,8 +15,7 @@ import { ClientHeader } from './ClientHeader';
 import { ClientOverviewTab } from './ClientOverviewTab';
 import type { ClientDetail } from './clientSheetTypes';
 
-const plan = vi.hoisted(() => ({ items: [] as unknown[] }));
-vi.mock('./plan/usePlanItems', () => ({ usePlanItems: () => ({ items: plan.items, failed: false }) }));
+const plan = { items: [] as unknown[] };
 vi.mock('../../api', async (orig) => {
   const mod = await orig<typeof import('../../api')>();
   return { ...mod, api: { ...mod.api, getTherapyInvites: vi.fn().mockResolvedValue([]) } };
@@ -37,7 +36,7 @@ const client = (memo: string | null) =>
 
 function Card({ memo, over }: { memo: string | null; over: Record<string, unknown> }) {
   const [memoOpenedFor, setMemoOpenedFor] = useState<string | null>(null);
-  const detail = makeClientDetail({ ...over, memoOpenedFor, setMemoOpenedFor } as unknown as Partial<ClientDetail>);
+  const detail = makeClientDetail({ clientPlan: { items: plan.items, failed: false }, ...over, memoOpenedFor, setMemoOpenedFor } as unknown as Partial<ClientDetail>);
   return (
     <MemoryRouter>
       <ClientHeader selectedClient={client(memo)} detail={detail} switchView={vi.fn()} />
