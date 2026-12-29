@@ -2,6 +2,7 @@ import { test, expect, type Page } from '@playwright/test';
 import { USERS, login, apiAs, failOnPageError } from './helpers';
 import { clientCode } from './clientCode';
 import { dismissReminderHint } from './disclaimer';
+import { passFirstEntry } from './firstEntry';
 
 // Живой проход связи клиент↔терапевт на настоящем бэкенде и живом Postgres.
 test.describe.serial('связь клиент↔терапевт', () => {
@@ -69,6 +70,7 @@ test.describe.serial('связь клиент↔терапевт', () => {
   }) => {
     failOnPageError(c);
     await login(c, USERS.C);
+    await passFirstEntry(c);
     await openMyTherapist(c);
     await c.getByLabel('Код от терапевта').fill(code.toLowerCase());
     await c.getByRole('button', { name: 'Подключиться' }).click();
