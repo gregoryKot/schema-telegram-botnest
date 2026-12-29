@@ -3,9 +3,9 @@ import { useEffect, useState } from 'react';
 import { useHistorySheet } from '../hooks/useHistorySheet';
 import { useTr } from '../utils/addressForm';
 import { Dialog } from './Dialog';
-import { EntryBrand, EntryHead } from './paper/EntryHead';
+import { EntryBrand } from './paper/EntryHead';
+import { WindowHead } from './WindowHead';
 import { ExternalLink } from '../host/ExternalLink';
-import '../styles/sheet-tasks.css';
 
 // Periodic in-app donate nudge (like a soft onboarding reminder). Shows at most
 // once every ~30 days, never to a brand-new user (skips the very first session),
@@ -39,7 +39,7 @@ export function DonateNudge({ blocked = false }: { blocked?: boolean } = {}) {
   return <DonateNudgeSheet onClose={() => setShow(false)} />;
 }
 
-// Окно входа, а не лист снизу: та же шапка-лист, что у согласий (солома и знак продукта — просьба
+// Окно входа, а не лист снизу: общая шапка со знаком продукта (просьба
 // о самом продукте), кольцо автофокуса только с клавиатуры (Dialog).
 function DonateNudgeSheet({ onClose }: { onClose: () => void }) {
   const tr = useTr();
@@ -47,7 +47,7 @@ function DonateNudgeSheet({ onClose }: { onClose: () => void }) {
   const close = () => { writeLocal(SHOWN_KEY, String(Date.now())); goBack(); };
   return (
     <Dialog label="Поддержать проект" onClose={close} closeOnEscape zIndex={200}>
-      <EntryHead look={{}} art={<EntryBrand />} title="Поддержать проект" />
+      <WindowHead art={<EntryBrand />} title="Поддержать проект" />
       <p className="sk-dialog-text">
         {tr('«Всё по схеме» бесплатное и без рекламы. Если оно тебе помогает — поддержи развитие любой суммой. Это правда помогает.', '«Всё по схеме» бесплатное и без рекламы. Если оно вам помогает — поддержите развитие любой суммой. Это правда помогает.')}
       </p>

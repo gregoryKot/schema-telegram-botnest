@@ -39,37 +39,37 @@ function renderSheet(onClose = vi.fn()) {
 describe('BreathingSheet', () => {
   it('покой: «Начать дыхание», «Закрыть» и предупреждение под листом; пошаговых «Дальше» нет', () => {
     renderSheet();
-    expect(screen.getByText('Начать дыхание')).toBeTruthy();
+    expect(document.activeElement).toBe(screen.getByText('Начать дыхание'));
     expect(screen.getByText('Закрыть')).toBeTruthy();
     expect(screen.getByText('самопомощь')).toBeTruthy();
     expect(screen.queryByText('Дальше')).toBeNull();
     expect(screen.queryByText('Вдохни на 4 счёта')).toBeNull();
   });
 
-  it('во время дыхания: фаза заголовком, полоса фаз с текущей, тихое «Достаточно», предупреждение на месте', () => {
+  it('во время дыхания: фаза заголовком, полоса фаз с текущей, «Достаточно» кнопкой, предупреждение на месте', () => {
     renderSheet();
     fireEvent.click(screen.getByText('Начать дыхание'));
     expect(screen.getByRole('heading', { name: 'Вдох' })).toBeTruthy();
     expect(screen.getByText('круг 1 из 4')).toBeTruthy();
     expect(screen.getByText('вдох 4').closest('li')?.getAttribute('aria-current')).toBe('step');
-    expect(screen.getByText('Достаточно').className).toContain('ds-link');
+    expect(screen.getByText('Достаточно').className).toContain('ds-btn--secondary');
     expect(screen.getByText('самопомощь')).toBeTruthy(); // лист не теряет его на старте — верх не прыгает
-    // Подпись и полоса фаз — в одном месте с постоянной высотой, ряд кнопок листа — по двум кнопкам.
+    // Подпись и полоса фаз — в одном месте с постоянной высотой, кнопки листа — под карточкой.
     expect(screen.getByText('круг 1 из 4').closest('.qb-slot')).not.toBeNull();
-    expect(document.querySelector('.qb.qb--sheet')).not.toBeNull();
+    expect(screen.getByText('Достаточно').closest('.qb')).toBeNull();
     act(() => { vi.advanceTimersByTime(5000); });
     expect(screen.getByRole('heading', { name: 'Задержка' })).toBeTruthy();
     expect(screen.getByText('задержка 4').closest('li')?.getAttribute('aria-current')).toBe('step');
   });
 
-  it('через минуту — итог: «Закрыть» залитая, «Ещё минуту» ссылкой; прохождение записано один раз', async () => {
+  it('через минуту — итог: «Закрыть» залитая, «Ещё минуту» второстепенной; прохождение записано один раз', async () => {
     const onClose = renderSheet();
     fireEvent.click(screen.getByText('Начать дыхание'));
     act(() => { vi.advanceTimersByTime(BREATH_SESSION_S * 1000); });
     await act(async () => { await Promise.resolve(); });
     expect(screen.getByText('Минута позади')).toBeTruthy();
-    expect(screen.getByText('Закрыть').className).toContain('ds-btn');
-    expect(screen.getByText('Ещё минуту').className).toContain('ds-link');
+    expect(screen.getByText('Закрыть').className).toBe('ds-btn');
+    expect(screen.getByText('Ещё минуту').className).toContain('ds-btn--secondary');
     expect(mockApi.recordPracticeSession).toHaveBeenCalledTimes(1);
     fireEvent.click(screen.getByText('Закрыть'));
     expect(onClose).toHaveBeenCalledTimes(1);

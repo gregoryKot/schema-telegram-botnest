@@ -35,7 +35,7 @@ export function ProductMobileMenu({ onClose, entry = entryCta(false) }: { onClos
     <FocusTrap><div role="dialog" aria-modal="true" aria-label="Меню" className="light-lock pl2-menu">
       <div className="pl2-menu-head">
         <Logo />
-        <button onClick={goBack} aria-label="Закрыть меню" className="pl2-menu-close">×</button>
+        <button onClick={goBack} aria-label="Закрыть меню" className="ds-btn ds-btn--icon">×</button>
       </div>
       <nav className="pl2-menu-nav">
         {NAV_LINKS.map((l) => (

@@ -4,14 +4,8 @@
    Подключают сами компоненты (в сборке файл может встать раньше index.css): правило, спорящее с
    ds-*, — на два класса. Мелкий текст на цветной бумаге — --text-sub. Тень — сплошным слоем. */
 .qs { display: flex; flex-direction: column; gap: 16px; }
-.qs-sheet { display: flex; flex-direction: column; gap: 16px; box-sizing: border-box; padding: 20px 20px 20px 24px; }
+.qs-sheet { display: flex; flex-direction: column; gap: 16px; box-sizing: border-box; padding: 20px; }
 .pp-paper.qs-sheet { border-radius: var(--r-16); }
-.qs-head { display: flow-root; }
-/* Знак практики — в правом верхнем углу, «зачем» обтекает его и уходит под него во всю ширину. */
-.qs-sign { float: right; display: flex; width: 112px; margin: -6px -6px 8px 16px; }
-.qs-sign .scn-sign { width: 100%; }
-.ds-label.qs-label { display: block; margin: 4px 0 8px; font: var(--type-caption); letter-spacing: 0; color: var(--text-muted); }
-.qs-sub { margin: 0; font: var(--type-caption); color: var(--text-sub); }
 
 /* Шаг: число или буква крупно на белом квадратике, рядом заголовок и подпись. */
 .qs-step {
@@ -21,10 +15,10 @@
 .qs-mark {
   display: grid; place-items: center; width: 64px; height: 64px; margin-top: 4px; border-radius: var(--r-16);
   background: var(--surface); box-shadow: 0 0 0 1px var(--line); transform: rotate(-4deg);
-  font: 400 2.5rem/1 var(--serif); color: var(--text);
+  font: var(--type-num); color: var(--text);
 }
 .qs-step-body { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
-.ds-label.qs-count { font: var(--type-caption); color: var(--text-sub); }
+.ds-label.qs-count { font: var(--type-caption); letter-spacing: 0; color: var(--text-sub); }
 .qs-title { margin: 0; font: var(--type-section); color: var(--text); text-wrap: balance; }
 .qs-hint { margin: 0; font: var(--type-text); color: var(--text-sub); text-wrap: pretty; }
 
@@ -42,8 +36,8 @@
 .qs-lines > li { flex: 1; height: 3px; border-radius: var(--r-4); background: color-mix(in srgb, var(--text) 14%, transparent); }
 .qs-lines > li.is-done, .qs-lines > li.is-now { background: var(--text); }
 
-/* Кнопки под листом — как у листа «готово» (DoneSheet): «Дальше» во всю ширину, тихое «Закрыть» под ней. */
-.qs-actions { display: flex; flex-direction: column; align-items: stretch; gap: 4px; }
+.qs > .sk-dialog-head { margin-bottom: 0; }
+.qs > .sk-dialog-actions { margin-top: 8px; } /* до карточки 24 */
 .qs > .th-caution--compact { margin-top: 0; }
 
 /* Подвал практики: счётчик прохождений крупнее служебной подписи, на бумаге — --text-sub; в листе
@@ -52,15 +46,13 @@
 .pa-done-sheet > .pf-foot { align-self: stretch; }
 
 @media (max-width: 767px), (pointer: coarse) and (max-height: 500px) {
-  .qs-sheet { padding: 20px 16px 16px 20px; }
+  .qs-sheet { padding: 16px; }
   .pp-paper.qs-sheet { border-radius: var(--r-16); }
-  .qs-sign { width: 96px; margin: -4px -4px 4px 12px; }
-  .qs-mark { width: 54px; height: 54px; font-size: 2.125rem; border-radius: var(--r-16); }
+  .qs-mark { width: 54px; height: 54px; border-radius: var(--r-16); }
 }
-/* Узкий телефон (320–374): знак и квадратик меньше — название практики и заголовок шага не рвутся
+/* Узкий телефон (320–374): квадратик меньше — заголовок шага не рвётся
    по слову в строку. */
 @media (max-width: 374px) {
-  .qs-sign { width: 68px; margin: -2px -4px 4px 12px; }
-  .qs-mark { width: 46px; height: 46px; font-size: 1.75rem; border-radius: var(--r-16); }
+  .qs-mark { width: 46px; height: 46px; border-radius: var(--r-16); }
   .qs-step { column-gap: 12px; }
 }

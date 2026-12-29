@@ -76,19 +76,19 @@ export function PhraseHistoryCard({ entry, onClose, onUpdated, onDeleted, tr }: 
         )} />
       )}
 
-      <div className="sk-dialog-actions ex2-sheet-actions">
-        <button type="button" className="ds-btn ds-btn--secondary" onClick={() => goBack()} disabled={saving}>Закрыть</button>
-        <button type="button" className="ds-btn" onClick={() => void handleSave()} disabled={saving}>
-          {saving ? 'Сохраняю…' : 'Сохранить ответ'}
-        </button>
-      </div>
-
       <div className="ex2-share">
         <PhraseCheckShare phrase={entry.phrase} marks={entry.marks} rewrite={rewrite.trim() || undefined} />
       </div>
 
       <div className="ex2-sheet-delete">
         <DeleteBtn onClick={handleDelete} />
+      </div>
+
+      <div className="sk-dialog-actions ex2-sheet-actions">
+        <button type="button" className="ds-btn ds-btn--secondary" onClick={() => goBack()} disabled={saving}>Закрыть</button>
+        <button type="button" className="ds-btn" onClick={() => void handleSave()} disabled={saving}>
+          {saving ? 'Сохраняю…' : 'Сохранить ответ'}
+        </button>
       </div>
     </BottomSheetShell>
   );

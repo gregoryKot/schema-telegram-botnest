@@ -2,10 +2,10 @@ import { api } from '../api';
 import { useHistorySheet } from '../hooks/useHistorySheet';
 import { useTr } from '../utils/addressForm';
 import { Dialog } from './Dialog';
-import { EntryHead } from './paper/EntryHead';
+import { WindowHead } from './WindowHead';
 import { JoinDoneBody } from './JoinDoneBody';
 import { PaperAlert } from './paper/PaperAlert';
-import { alertParts, joinLook } from './paper/entryLook';
+import { alertParts, joinSign } from './paper/entryLook';
 import { joinSheetView } from '../../../shared/src/therapy/joinSheetView';
 import { useJoinConfirm } from '../../../shared/src/therapy/useJoinConfirm';
 import { useInvitePreview } from '../../../shared/src/therapy/useInvitePreview';
@@ -48,10 +48,10 @@ export function JoinConfirmSheet({ joinKind, joinCode, onClose, onJoined }: Prop
   return (
     <Dialog label={finished ? JOIN_DONE_TITLE : view.title} onClose={busy ? undefined : goBack} closeOnEscape={!busy} zIndex={350}>
       {finished ? (
-        <JoinDoneBody look={joinLook(isPair, preview.state, true)} text={joinDoneText(name, tr)} onClose={() => goBack()} />
+        <JoinDoneBody text={joinDoneText(name, tr)} onClose={() => goBack()} />
       ) : (
         <>
-          <EntryHead look={joinLook(isPair, preview.state)} title={view.title} sub={name ? inviteFromLine(name) : undefined} />
+          <WindowHead sign={joinSign(isPair, preview.state)} title={view.title} sub={name ? inviteFromLine(name) : undefined} />
           {view.explain && <p className="sk-dialog-text">{view.explain}</p>}
           {notice && <p role={notice.role} className="sk-dialog-text">{notice.text}</p>}
           {failMsg && <PaperAlert className="ef-alert" {...alertParts(failMsg)} />}

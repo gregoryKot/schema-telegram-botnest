@@ -1,36 +1,13 @@
-// Смысл окон входа: исходы приглашения берут знаки OUTCOME_LOOK из словаря; оттенков здесь нет.
+// Смысл окон входа: исход приглашения берёт знак из словаря.
 import { describe, it, expect } from 'vitest';
-import { OUTCOME_LOOK, SIGN_KEYS } from '../../../../shared/src/theme/entityLook';
-import {
-  JOIN_DONE_LOOK, JOIN_STALE_LOOK, alertParts, hasLongWord, joinLook,
-} from './entryLook';
+import { ENTITY_LOOK, OUTCOME_LOOK } from '../../../../shared/src/theme/entityLook';
+import { alertParts, joinSign } from './entryLook';
 
 describe('entryLook', () => {
-  it('исходы приглашения — «готово» и «устарело» таблицы исходов', () => {
-    expect(JOIN_DONE_LOOK).toEqual({ sign: OUTCOME_LOOK.done.sign });
-    expect(JOIN_STALE_LOOK).toEqual({ sign: OUTCOME_LOOK.wait.sign });
-  });
-
-  it('hasLongWord: слово длиннее колонки рядом со знаком на 320 — только у пары и конфиденциальности', () => {
-    for (const t of ['Присоединиться к паре?', 'Данные и конфиденциальность']) expect(hasLongWord(t)).toBe(true);
-    for (const t of ['Поддержать проект', 'Как удобнее общаться?', 'Открыть доступ терапевту?', 'Подключение уже есть',
-      'Ссылка не действует', 'Есть другой терапевт', 'Доступ открыт', 'Важно знать', 'Всё по схеме']) {
-      expect(hasLongWord(t)).toBe(false);
-    }
-  });
-
-  it('joinLook: «Доступ открыт» — готово, пара — её вид, код не действует — устарело, иначе — терапевт', () => {
-    expect(joinLook(false, 'ok', true)).toBe(JOIN_DONE_LOOK);
-    expect(joinLook(true, 'unknown')).toBe('pair');
-    expect(joinLook(false, 'invalid')).toBe(JOIN_STALE_LOOK);
-    for (const s of ['ok', 'unknown', 'loading'] as const) expect(joinLook(false, s)).toBe('therapist');
-  });
-
-  it('смысл без цвета: исходы несут только знак из словаря', () => {
-    for (const look of [JOIN_DONE_LOOK, JOIN_STALE_LOOK]) {
-      expect(Object.keys(look)).toEqual(['sign']);
-      expect(SIGN_KEYS).toContain(look.sign);
-    }
+  it('joinSign: пара — её знак, код не действует — устарело, иначе — терапевт', () => {
+    expect(joinSign(true, 'unknown')).toBe(ENTITY_LOOK.pair.sign);
+    expect(joinSign(false, 'invalid')).toBe(OUTCOME_LOOK.wait.sign);
+    for (const s of ['ok', 'unknown', 'loading'] as const) expect(joinSign(false, s)).toBe(ENTITY_LOOK.therapist.sign);
   });
 
   it('alertParts: первая фраза — заголовок, остальное — текст; одна фраза — только заголовок', () => {

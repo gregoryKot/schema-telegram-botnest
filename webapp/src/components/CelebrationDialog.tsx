@@ -2,7 +2,7 @@
 // shared/src/hooks/useCelebration, платформенное приходит пропсами из обёртки Celebration.tsx.
 // «Закрыть», Escape и фон — goBack; onDone зовёт useHistorySheet, когда запись снята, поэтому лист из
 // onDone («Колесо детства» в AppShell) кладёт свою запись после go(-1), как goBack(then).
-// Вид: сцена SceneCheckIn на общей плашке nt-art, как знак достижения; полоски — сегодняшние оценки
+// Вид: сцена SceneCheckIn на плашке окна по центру, как знак достижения; полоски — сегодняшние оценки
 // (dayStrokeValues, неоценённая — пустым тоном); число серии — крупным заголовком под ней.
 import { getMilestoneText, pluralDays } from '../../../shared/src/utils/celebrationText';
 import { useCelebration } from '../../../shared/src/hooks/useCelebration';
@@ -40,7 +40,7 @@ export function CelebrationDialog({ streak, onDone, insight, ratings, tr, botSho
       underlay={<canvas ref={canvasRef} className="sk-celebr-canvas" />}
     >
       <div className="sk-celebr-top">
-        <div className="nt-art sk-celebr-band" aria-hidden="true">
+        <div className="sign-plate sign-plate--window is-center sk-celebr-band" aria-hidden="true">
           <SceneCheckIn days={streak} values={dayStrokeValues(ratings ?? {})} />
           {isMilestone && <span className="sk-celebr-leaf"><SignArt sign="leaf" size="square" /></span>}
         </div>

@@ -1,28 +1,27 @@
-// Кнопки листа «Дыши со мной» по этапу (BreathingPaperView): одно главное действие на этап.
+// Кнопки «Дыши со мной» по этапу (BreathingPaperView): одно главное действие на этап.
+import { useEffect, useRef } from 'react';
 import type { BreathingViewProps } from '../../../../shared/src/practices/createBreathingCard';
 
 type ActionProps = Pick<BreathingViewProps, 'stage' | 'text' | 'start' | 'stop' | 'onClose'>;
 
-/** Покой: «Начать дыхание» (+ «Закрыть» в листе); идёт: тихое «Достаточно»; итог: в листе
- *  «Закрыть» залитая и «Ещё минуту» ссылкой, на странице — «Ещё минуту» контурной. */
+/** В листе (есть onClose) — кнопки окна: пара, а пока идёт дыхание — одно «Достаточно»; на итоге главная —
+ *  «Закрыть». На странице — одна кнопка, во время дыхания тихая ссылка. */
 export function BreathActions({ stage, text, start, stop, onClose }: ActionProps) {
-  const main = 'ds-btn ds-btn--lg qb-main';
-  const quiet = 'ds-link pa-quiet pa-quiet--pad'; // тихая ссылка — одна на листы бумаги (paper-app.css)
-  if (stage === 'active') return <button type="button" className={quiet} onClick={stop}>{text.action}</button>;
-  if (stage === 'idle') {
-    return (
-      <>
-        <button type="button" className={main} onClick={start}>{text.action}</button>
-        {onClose && <button type="button" className={quiet} onClick={onClose}>Закрыть</button>}
-      </>
-    );
+  // Фокус окна — на главной кнопке: первой по порядку в листе стоит ссылка «поделиться» из карточки.
+  const main = useRef<HTMLButtonElement>(null);
+  useEffect(() => { main.current?.focus(); }, []);
+  const act = stage === 'active' ? stop : start;
+  if (!onClose) {
+    const page = stage === 'active' ? 'ds-link pa-quiet pa-quiet--pad' : `ds-btn ds-btn--lg qb-main${stage === 'finished' ? ' ds-btn--secondary' : ''}`;
+    return <button type="button" className={page} onClick={act}>{text.action}</button>;
   }
-  return onClose ? (
+  const idle = stage === 'idle';
+  const close = <button type="button" className={idle ? 'ds-btn ds-btn--secondary' : 'ds-btn'} onClick={onClose}>Закрыть</button>;
+  return (
     <>
-      <button type="button" className={main} onClick={onClose}>Закрыть</button>
-      <button type="button" className={quiet} onClick={start}>{text.action}</button>
+      {idle && close}
+      <button ref={main} type="button" className={idle ? 'ds-btn' : 'ds-btn ds-btn--secondary'} onClick={act}>{text.action}</button>
+      {stage === 'finished' && close}
     </>
-  ) : (
-    <button type="button" className={`${main} ds-btn--secondary`} onClick={start}>{text.action}</button>
   );
 }
