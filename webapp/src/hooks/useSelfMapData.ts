@@ -1,6 +1,7 @@
 import { useCallback } from 'react';
 import { api, reportClientError } from '../api';
 import { useAsyncData } from './useAsyncData';
+import { distinctMoments } from '../../../shared/src/path/moments';
 import { todayStr } from '../utils/format';
 import {
   buildMapInput,
@@ -24,9 +25,8 @@ interface SelfMapData {
 }
 
 /**
- * Данные карты себя: разборы (записи дневника режимов) и карточки режимов.
- * Отдельного хранилища у разбора нет — он сохраняется обычной записью, и
- * карта строится из неё. Транспорт — webapp api.
+ * Данные карты себя: записи дневника режимов и карточки режимов. Отдельного
+ * хранилища у разбора нет — карта строится из записей. Транспорт — webapp api.
  */
 export function useSelfMapData(refreshKey = 0): {
   map: MapInput | null;
@@ -39,19 +39,19 @@ export function useSelfMapData(refreshKey = 0): {
 } {
   const fetcher = useCallback(async (): Promise<SelfMapData> => {
     try {
-      // Все записи режимов: `fromCase` появился в этапе 4 простого клиента, фильтрация — отдельное решение (docs/open/frontend-ux.md).
       const [cases, notes, profile, phrases, answers, journey] = await Promise.all([api.getModeDiary(), api.getModeNotes(), api.getProfile(), api.getPhraseChecks(), api.getSelfAnswers(), api.getJourney()]);
       const today = todayStr();
       const ysqDone = !!profile.ysq?.completedAt;
       // Свои слова — из всех мест: дневник и разбор, карточки режимов, «Разбор фразы».
       const warm = collectWarmWords(notes, cases, phrases, answers);
       const shown = warm.find((w) => !detectCrisisAny(w.text));
-      const map = buildMapInput(cases, notes, ysqDone, warm.map((w) => w.text), today);
+      const own = distinctMoments(cases, (c) => c.modeId); // повтор ситуации не удваивает «N раз»
+      const map = buildMapInput(own, notes, ysqDone, warm.map((w) => w.text), today);
       return {
         map,
-        focus: buildMapFocus(map, cases, journey.counts.selfAnswers),
+        focus: buildMapFocus(map, own, journey.counts.selfAnswers),
         lastAnswerId: answers.find((a) => `answer-${a.id}` === shown?.key)?.id ?? null,
-        next: buildNextStepInput(cases, notes, ysqDone, today),
+        next: { ...buildNextStepInput(own, notes, ysqDone, today), caseCount: journey.counts.moments ?? distinctMoments(cases).length },
         // Схемы — тот же источник, что у «Моих паттернов» (useSchemasData): тест + ручной выбор.
         origins: {
           ysqSchemaIds: Array.isArray(profile.ysq?.activeSchemaIds) ? profile.ysq.activeSchemaIds : [],

@@ -24,7 +24,13 @@ describe('warmWordTitle', () => {
     expect(warmWordTitle({ source: 'diary' }, undefined)).toBe('Режим');
   });
 
-  it('ответ себе при Критике не стоит под его именем; другой части — под её', () => {
+  it('ответ себе при Критике и детской части не стоит под их именем; копингу — под его', () => {
+    expect(
+      warmWordTitle(
+        { source: 'answer', modeId: 'lonely_child' },
+        'Одинокий Ребёнок',
+      ),
+    ).toBe('Ответ себе');
     expect(
       warmWordTitle(
         { source: 'answer', modeId: 'punitive_critic' },

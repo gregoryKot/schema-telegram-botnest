@@ -5,6 +5,7 @@ import { GratitudeShare } from '../../components/diary/GratitudeShare';
 import { fmtTime, fmtDateKey, fmtDayMonth } from './dateHelpers';
 import { schemaEntryRows, modeEntryRows } from './entryRows';
 import { SheetButton } from '../../worksheets/SheetButton';
+import { modeEntrySheets } from '../../worksheets/modeEntrySheets';
 import { DeleteBtn } from './DeleteBtn';
 import { modeEntryKind, schemaEntryKind } from './entryKind';
 import { entryLook } from './feedLook';
@@ -17,7 +18,6 @@ import { glueSpaces } from '../../../../shared/src/utils/typo';
 import { modeClinicalName } from '../../../../shared/src/mode/modeDisplayName';
 import '../../styles/client-diary.css';
 // Карточки записей трёх дневников в ленте «Записей»: вид — по типу записи (feedLook), каркас — EntryShell.
-
 type OpenPattern = (t: PatternTarget) => void;
 export function SchemaEntry({ entry, onDelete, onOpenPattern }: { entry: SchemaDiaryEntry; onDelete: () => void | Promise<void>; onOpenPattern?: OpenPattern }) {
   const schemas = entry.schemaIds.map(id => getSchemaById(id)).filter(Boolean);
@@ -51,7 +51,7 @@ export function ModeEntry({ entry, onDelete, onOpenPattern }: { entry: ModeDiary
         <EntryMore
           fields={<EntryFields rows={modeEntryRows(entry)} />}
           links={<PatternLinks links={entryPatternLinks({ _type: 'mode', entry })} onOpen={onOpenPattern} />}
-          share={<><ModeEntryShare mode={mode} healthyResponse={entry.healthyResponse} entry={entry} dateLabel={fmtDayMonth(fmtDateKey(entry.createdAt))} /><SheetButton place="diary" sheets={[{ label: 'С ответами', request: { id: 'mode_diary', answers: entry } }]} /></>}
+          share={<><ModeEntryShare mode={mode} healthyResponse={entry.healthyResponse} entry={entry} dateLabel={fmtDayMonth(fmtDateKey(entry.createdAt))} /><SheetButton place="diary" sheets={modeEntrySheets(entry)} /></>}
           remove={<DeleteBtn onClick={onDelete} />}
         />
       ) : entry.actualNeed && <div className="cd-entry-meta">Что было нужно: {glueSpaces(entry.actualNeed.slice(0, 80))}</div>}

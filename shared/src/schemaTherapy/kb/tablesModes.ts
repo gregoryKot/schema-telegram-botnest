@@ -12,6 +12,7 @@ import { ALL_TEST_MODE_IDS } from '../../mode/modeTest';
 import { FEEL_GATES } from '../../mode/modeFeelGates';
 import { MODE_UNKNOWN_GROUP, SECOND_DOORS } from '../../mode/modeBodyCues';
 import { buildModeChainSuggestion } from '../../mode/modeChain';
+import { CHILD_SELF_PHRASES } from '../../path/childSupport';
 import {
   laneOfMode,
   strategyGroupOf,
@@ -68,6 +69,13 @@ export const MODE_TABLES: readonly KbTable[] = [
     kind: 'mode',
     coverage: 'all',
     keys: () => Object.keys(MODE_PLAIN_WORDS),
+  },
+  {
+    file: 'shared/src/path/childSupport.ts',
+    kind: 'mode',
+    coverage: 'subset',
+    why: 'фразы себе только детским частям (laneForMode backstage); полноту держит path/childSupport.test.ts',
+    keys: () => Object.keys(CHILD_SELF_PHRASES),
   },
   {
     file: 'shared/src/mode/modeTest.ts',

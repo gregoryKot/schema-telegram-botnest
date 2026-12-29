@@ -3,9 +3,8 @@
 // JourneyItemType (src/bot/journey.service.ts); незнакомый тип не ломает
 // UI — journeyTypeMeta отдаёт нейтральный фолбэк.
 //
-// Даты записей (`at`) бывают двух видов — момент времени и календарный день.
-// Разбор и показ обоих живёт в utils/calendarDate (инцидент 2026-09-17), а
-// не строкой `at.length === 10 ? …` в каждой функции.
+// Даты записей (`at`) — момент времени или календарный день; разбор и показ
+// обоих живёт в utils/calendarDate, а не строкой `at.length === 10 ? …`.
 import {
   dateStringMs,
   dateStringParts,
@@ -70,8 +69,9 @@ export interface JourneyCounts {
   modeNotes: number;
   /** Ответы себе по всем источникам «Тёплых слов». */
   selfAnswers: number;
-  /** Сохранён план на трудный день. */
+  /** Сохранён план на трудный день; `moments` — см. path/moments, в старом ответе нет. */
   hardDayPlan: boolean;
+  moments?: number;
   breathingSessions: number;
   groundingSessions: number;
   stopSessions: number;

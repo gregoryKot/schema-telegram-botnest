@@ -64,7 +64,7 @@ describe('PlanSheet — выбор готового варианта', () => {
     await act(async () => renderSheet());
     const [option] = await screen.findAllByText(/Написать кому-то близкому без повода/);
     fireEvent.click(option);
-    expect(screen.getByText('Запланировать')).toBeTruthy();
+    expect(screen.getByText('Шаг на завтра')).toBeTruthy();
     expect(screen.getAllByText(/Написать кому-то близкому без повода/).length).toBeGreaterThan(0);
   });
 });
