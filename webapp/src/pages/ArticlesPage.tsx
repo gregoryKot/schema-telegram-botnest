@@ -1,11 +1,10 @@
-import type { ReactNode } from 'react';
+import { lazy, Suspense, type ReactNode } from 'react';
 import { useParams } from 'react-router-dom';
 import { ARTICLE_FAILED, LIST_BOOK, LIST_FAILED, LIST_LEDE, useArticle, useArticleList } from './articleData';
 import { ArticleBody } from './ArticleBody';
 import { ArticleByline, BookCta } from './ArticleParts';
 import { ArticleEnd } from './ArticleEnd';
 import { PaperAlert } from '../components/paper/PaperAlert';
-import { NotFoundPage } from './NotFoundPage';
 import { ArticleCover } from '../components/art/ArticleCover';
 import { ArticleCard } from './landing/ArticleCard';
 import { ArticleGridSkeleton, ArticleSkeleton } from './ArticleSkeletons';
@@ -14,7 +13,8 @@ import { formatDateString, utcCalendarDay } from '../../../shared/src/utils/cale
 import '../styles/article-card.css';
 import '../styles/article-body.css';
 
-// ─── Article list page ────────────────────────────────────────────────────────
+const NotFoundPage = lazy(() => import('./NotFoundPage').then((m) => ({ default: m.NotFoundPage })));
+
 export function ArticlesListPage() {
   const { data: articles, reload, failed } = useArticleList();
 
@@ -63,7 +63,7 @@ export function ArticlePage() {
 
   if (article === undefined) return <ReadFrame><ArticleSkeleton /></ReadFrame>;
 
-  if (!article) return <NotFoundPage title="Такой статьи нет" exit={{ to: '/articles', label: 'К статьям' }} />;
+  if (!article) return <Suspense fallback={null}><NotFoundPage title="Такой статьи нет" exit={{ to: '/articles', label: 'К статьям' }} /></Suspense>;
 
   return (
     <ReadFrame>
