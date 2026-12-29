@@ -143,7 +143,7 @@ details[open] > .aa-summary .aa-summary-chev { transform: rotate(180deg); }
 /* Окно кода 2FA (StepUpDialog): шапка как у окон входа — заголовок слева, знак на лавандовой плашке справа. */
 .su-head { display: flex; flex-direction: row-reverse; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
 .su-head > .sk-dialog-title, .su-head > .ds-h2.sk-dialog-title { flex: 1; margin: 0; min-width: 0; text-wrap: balance; } /* «Подтверди, что это / ты» на 320 — без висячего слова */
-.su-head > .su-plate { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 72px; height: 72px; border-radius: var(--r-24); background: var(--accent-soft); }
+.su-head > .su-plate { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 72px; height: 72px; border-radius: var(--r-16); background: var(--accent-soft); }
 .su-plate .pp-art { width: 56px; height: auto; }
 
 /* ── /link и /account/merge: лист-герой со сценой + форма ─────────────────────────────── */

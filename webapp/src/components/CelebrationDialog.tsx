@@ -29,13 +29,14 @@ export function CelebrationDialog({ streak, onDone, insight, ratings, tr, botSho
   const goBack = useHistorySheet(onDone);
   const { canvasRef, copied, failed, share, isMilestone } = useCelebration(streak, botShortUrl, trackEvent);
 
+  const title = `${streak} ${pluralDays(streak)} подряд`;
+  const text = getMilestoneText(streak); // без вехи это та же строка, что число и заголовок
+
   return (
     <Dialog
-      label={`${streak} ${pluralDays(streak)} подряд`}
+      label={title}
       onClose={goBack}
-      closeOnEscape
-      zIndex={500} maxWidth={420}
-      center
+      closeOnEscape center zIndex={500}
       underlay={<canvas ref={canvasRef} className="sk-celebr-canvas" />}
     >
       <div className="sk-celebr-top">
@@ -45,14 +46,13 @@ export function CelebrationDialog({ streak, onDone, insight, ratings, tr, botSho
         </div>
         <div data-milestone={isMilestone ? 'yes' : 'no'} className="ds-num sk-celebr-num">{streak}</div>
       </div>
-      <h2 className="sk-dialog-title sk-celebr-title">{pluralDays(streak)} подряд</h2>
-      <p className={'sk-dialog-text' + (insight ? ' sk-celebr-tight' : '')}>{getMilestoneText(streak)}</p>
+      <h2 className="sk-dialog-title">{pluralDays(streak)} подряд</h2>
+      {text !== title && <p className={'sk-dialog-text' + (insight ? ' sk-celebr-tight' : '')}>{text}</p>}
       {insight && <p className="sk-dialog-text sk-celebr-insight">{glue(insight)}</p>}
-      <button className="ds-btn ds-btn--lg sk-wide" onClick={goBack}>Закрыть</button>
-      <button className="ds-link sk-dialog-link" onClick={share}>
-        {copied && <span className="sk-celebr-check" aria-hidden="true"><SignArt sign="check" size="nav" /></span>}
-        {copied ? 'Скопировано!' : 'Поделиться'}
-      </button>
+      <div className="sk-dialog-actions">
+        <button type="button" className="ds-btn ds-btn--secondary" onClick={goBack}>Закрыть</button>
+        <button type="button" className="ds-btn" onClick={share}>{copied ? 'Скопировано!' : 'Поделиться'}</button>
+      </div>
       <CopyFailedHint show={failed} tr={tr} marginTop={10} />
     </Dialog>
   );

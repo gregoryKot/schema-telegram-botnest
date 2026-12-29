@@ -43,7 +43,7 @@ export function EntryFlows({ ov, onDone }: { ov: ReturnType<typeof useOverlays>;
   const onJoinClosed = useCallback(() => { forgetInvite(); setJoin(null); }, []);
   const onJoined = useCallback((kind: 'pair' | 'therapy') => {
     forgetInvite();
-    // Пара закрывается сразу; терапевт — после «Понятно» на «Доступ открыт» (инцидент 2026-10-26).
+    // Пара закрывается сразу; терапевт — после «Закрыть» на «Доступ открыт» (инцидент 2026-10-26).
     if (kind === 'pair') setJoin(null);
     // Связь с терапевтом кэшируется для «Написать терапевту»; пара читается
     // листом настроек при каждом открытии, держать копию негде.

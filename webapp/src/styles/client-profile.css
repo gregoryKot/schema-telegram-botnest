@@ -139,26 +139,13 @@
 .cpf-badge.is-locked svg [fill]:not([fill="none"]) { fill: color-mix(in srgb, var(--text-muted) 80%, var(--paper-sunk)); fill-opacity: 1; }
 .cpf-badge.is-locked svg [stroke]:not([stroke="none"]) { stroke: color-mix(in srgb, var(--text-muted) 80%, var(--paper-sunk)); }
 
-/* Диалоги профиля: окно Dialog прозрачно, белый лист — обёртка (cpf-paper-dlg). */
-.sk-dialog-box:has(> .cpf-paper-dlg) { padding: 0; background: transparent; border: 0; box-shadow: none; }
-.cpf-paper-dlg { padding: 32px 24px; border-radius: var(--r-16); background: var(--surface); --strokes-edge: var(--surface); }
-.cpf-ach-detail .ds-link.sk-dialog-link { justify-content: center; }
-.cpf-paper-dlg--list { background: var(--bg); color: var(--text); border: 1px solid var(--line); }
 .cpf-dlg-head { margin-bottom: 20px; }
-.cpf-dlg-title { margin: 0; }
+.sk-dialog-title.cpf-dlg-title { margin: 0; }
 .cpf-dlg-count { margin-right: auto; }
-.cpf-dlg-close { min-height: 44px; padding: 0 8px; }
-/* Телефон: «Закрыть» в строке заголовка, счёт и «Поделиться» — второй строкой (не шапка в два этажа с кнопкой посередине). */
-@media (max-width: 767px), (pointer: coarse) and (max-height: 500px) {
-  .ds-head-row.cpf-dlg-head { display: grid; grid-template-columns: auto 1fr auto; align-items: center; justify-items: start; gap: 4px 12px; }
-  .cpf-dlg-title { grid-area: 1 / 1 / 2 / 3; }
-  .cpf-dlg-close { grid-area: 1 / 3; }
-  .cpf-dlg-count { grid-area: 2 / 1; margin-right: 0; }
-}
-.cpf-dlg-p { margin-bottom: 12px; }
-.cpf-dlg-p0 { margin-bottom: 0; }
-.cpf-ach-detail { display: flex; flex-direction: column; align-items: center; }
-.cpf-ach-detail-title { font-size: 1.875rem; }
+/* «Закрыть» на виду при любой длине списка: прилипает к низу окна поверх его поля. */
+.cpf-dlg-foot { position: sticky; z-index: 1; bottom: -24px; margin: 0 -24px -24px; padding: 16px 24px 24px; background: var(--surface); }
+.sk-dialog-text.cpf-dlg-p { margin-bottom: 12px; }
+.cpf-ach-detail { display: flex; justify-content: center; }
 
 .cpf-vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 /* Паттерны: лучший день — шалфей, тяжелее — роза; бумага без обводки. Полоса — цвет данных потребности (--nd). */

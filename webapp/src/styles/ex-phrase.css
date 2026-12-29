@@ -72,7 +72,11 @@
 .ex2-mark-beads { display: flex; flex-wrap: wrap; gap: 8px 16px; margin: 16px 0 20px; padding: 0; list-style: none; }
 .ex2-mark-beads > li { display: inline-flex; align-items: center; gap: 8px; font-size: 0.8125rem; line-height: 1.4; color: var(--text-sub); }
 .ex2-mark-beads > li::before { content: ''; flex: none; width: 9px; height: 9px; border-radius: 50%; background: var(--c-plum); }
-.ex2-sheet-h { margin-bottom: 16px; }
+.ex2-sheet-actions { margin-top: 24px; }
+.sheet-modal-box > :is(.ex2-said, .ex2-now) { margin-right: 0; }
+.sheet-modal-box .ex2-said-label { font: var(--type-caption); }
+.sheet-modal-box > .ex2-share { margin-top: 8px; }
+.sheet-modal-box > .ex2-said { background: var(--field-bg); box-shadow: none; }
 .ex2-sheet-delete { margin-top: 8px; }
 @media (max-width: 767px), (pointer: coarse) and (max-height: 500px) {
   /* Узкий лист вердикта: знаки — строкой над надписью, текст — на всю ширину. */
