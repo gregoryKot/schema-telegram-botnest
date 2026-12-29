@@ -26,7 +26,7 @@ export const FC_MAX = {
   copings: 3,
   cycles: 6,
   goals: 8,
-  supervisions: 12,
+  supervisions: 10, // десять полных супервизий помещаются в одно тело запроса
 } as const;
 
 const short = text(FC_SHORT);
@@ -157,9 +157,9 @@ export const FC_SHAPE: Record<FcChapterKey, Shape> = {
       obj({
         id: key,
         date: key,
-        request: long,
-        reframed: long,
-        solution: long,
+        request: mid,
+        reframed: mid,
+        solution: mid,
         advice: long,
         actions: long,
       }),
