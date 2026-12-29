@@ -4,6 +4,7 @@ import { api, reportClientError, type UserId } from '../../../api';
 import type { PlanItemPatch } from '../../../../../shared/src/therapy/plan/planApi';
 import type { PlanItem, PlanStatus } from '../../../../../shared/src/therapy/plan/planItem';
 import { trackPlanItemStatus } from '../../../../../shared/src/share/planAnalytics';
+import { editGate } from './editGate';
 import { phaseActions } from './planPhaseActions';
 
 /**
@@ -12,18 +13,19 @@ import { phaseActions } from './planPhaseActions';
  * (`busyId`; `'new'` — добавление), строки закрыты и второй запрос не уходит. Отказ виден в `error`. Статус
  * меняется сразу и откатывается при отказе. `pendingLinks` — задание создано, а отметка в пункте не дошла:
  * «Повторить» шлёт только отметку, второго задания не создаёт.
- * `seed` — план, пришедший с карточкой: вкладка показывает его до ответа.
+ * `seed` — план, пришедший с карточкой: вкладка показывает его до ответа; правку поздний ответ не затирает (editGate).
  * Вкладка монтируется с ключом клиента, поэтому поздний ответ прежнего клиента сюда не попадает (`alive`).
  */
 export function usePlanItems(clientId: UserId, seed: PlanItem[] | null = null) {
+  const [gate] = useState(editGate);
   const fetcher = useCallback(async () => {
     try {
-      return await api.getTherapyPlan(clientId);
+      return await gate.read(() => api.getTherapyPlan(clientId));
     } catch (e) {
       reportClientError({ message: 'therapy plan load failed', section: 'therapist.plan', error: e });
       throw e;
     }
-  }, [clientId]);
+  }, [clientId, gate]);
   const { data: items, failed, retry, setData: setItems } = useAsyncData<PlanItem[] | null>(fetcher, seed, clientId);
   const [busyId, setBusyId] = useState<number | 'new' | null>(null);
   const [error, setError] = useState('');
@@ -51,7 +53,7 @@ export function usePlanItems(clientId: UserId, seed: PlanItem[] | null = null) {
     setBusyId(id);
     setError('');
     try {
-      await work();
+      await gate.edit(work);
       return true;
     } catch (e) {
       reportClientError({ message: 'therapy plan change failed', section: 'therapist.plan', error: e });

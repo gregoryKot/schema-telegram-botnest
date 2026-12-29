@@ -4,6 +4,7 @@ import { api, reportClientError, type UserId } from '../../../../api';
 import type { PathPhasePatch, PathResponse } from '../../../../../../shared/src/therapy/path/pathApi';
 import type { PathPhaseDraft, TherapyPath } from '../../../../../../shared/src/therapy/path/pathModel';
 import type { PathStartOptions } from '../../../../../../shared/src/therapy/path/pathCreateBody';
+import { editGate } from '../editGate';
 import { movePhaseIds } from './pathView';
 import { withPathEvents } from './pathEvents';
 
@@ -13,14 +14,15 @@ import { withPathEvents } from './pathEvents';
  * второй не уходит; отказ — строкой в `error`. Каждая ручка отвечает путём целиком — он и заменяет текущий.
  */
 function usePathCore(clientId: UserId, seed?: TherapyPath | null) {
+  const [gate] = useState(editGate);
   const fetcher = useCallback(async () => {
     try {
-      return (await api.getTherapyPath(clientId)).path;
+      return (await gate.read(() => api.getTherapyPath(clientId))).path;
     } catch (e) {
       reportClientError({ message: 'therapy path load failed', section: 'therapist.path', error: e });
       throw e;
     }
-  }, [clientId]);
+  }, [clientId, gate]);
   const { data: path, failed, retry, setData: setPath } = useAsyncData<TherapyPath | null | undefined>(fetcher, seed, clientId);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -34,8 +36,10 @@ function usePathCore(clientId: UserId, seed?: TherapyPath | null) {
     setBusy(true);
     setError('');
     try {
-      const res = await work();
-      if (alive.current) setPath(res.path);
+      await gate.edit(async () => {
+        const res = await work();
+        if (alive.current) setPath(res.path);
+      });
       return true;
     } catch (e) {
       reportClientError({ message: 'therapy path change failed', section: 'therapist.path', error: e });
@@ -73,6 +77,6 @@ function usePathCore(clientId: UserId, seed?: TherapyPath | null) {
     },
   };
 }
-/** `seed` — путь, пришедший с карточкой: виден до ответа. */
+/** `seed` — путь, пришедший с карточкой: виден до ответа; правку поздний ответ не затирает (editGate). */
 export const usePath = (clientId: UserId, seed?: TherapyPath | null) => withPathEvents(usePathCore(clientId, seed));
 export type PathState = ReturnType<typeof usePath>;
