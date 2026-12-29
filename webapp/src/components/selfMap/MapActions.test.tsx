@@ -39,7 +39,7 @@ describe('MapActions', () => {
   it('план сохранён — карта говорит, что шаги пройдены и где план', () => {
     const { onPlan: _onPlan, ...f } = fns();
     render(<MapActions focus={focus('child')} {...f} done />);
-    expect(screen.getByText('Шаги пройдены. Мой план — на «Сегодня».')).toBeTruthy();
+    expect(screen.getByText('Шаги пройдены. План сохранён.')).toBeTruthy();
     expect(screen.queryByText('Открыт шаг 5')).toBeNull();
   });
 

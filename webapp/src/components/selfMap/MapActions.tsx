@@ -28,7 +28,7 @@ export function MapActions({ focus, onReply, onSupport, onNewCase, onPlan, done 
   ];
   return (
     <div className="pt-end">
-      {(onPlan || done) && <p className="sm-line pt-open">{onPlan ? 'Открыт шаг 5' : 'Шаги пройдены. Мой план — на «Сегодня».'}</p>}
+      {(onPlan || done) && <p className="sm-line pt-open">{onPlan ? 'Открыт шаг 5' : 'Шаги пройдены. План сохранён.'}</p>}
       {line && <p className="sm-line">{glue(line)}</p>}
       <button type="button" className="ds-btn ds-btn--lg pt-main" onClick={() => { haptic.tap(); main.onTap(); }}>{main.label}</button>
       {links.map((l) => l && <button key={l.label} type="button" className="ds-link pt-link" onClick={() => { haptic.tap(); l.onTap(); }}>{l.label}</button>)}
