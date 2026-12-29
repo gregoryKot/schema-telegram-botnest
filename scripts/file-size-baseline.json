@@ -23,6 +23,7 @@
   "deploy/wait-for-db.mjs": 108,
   "e2e-browser/live/clientCode.ts": 12,
   "e2e-browser/live/disclaimer.ts": 35,
+  "e2e-browser/live/firstEntry.ts": 9,
   "e2e-browser/live/helpers.ts": 92,
   "e2e-browser/live/playwright.config.ts": 24,
   "e2e-browser/support/cabinetData.ts": 173,

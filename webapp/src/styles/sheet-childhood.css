@@ -38,6 +38,8 @@
 @media (max-width: 767px), (pointer: coarse) and (max-height: 500px) { .chw-strip { top: calc(56px + var(--safe-top)); } }
 @media (min-width: 1024px) and (min-height: 501px), (min-width: 1024px) and (pointer: fine) {
   .pa-spread-side .ex2-hero.pa-sheet:has(.chw-scene--hero, .chw-scene--side) > .pa-sheet-art { display: flex; width: 100%; margin: -8px 0 4px; }
+  /* Колесо отдаёт высоту тексту, чтобы колонка помещалась в окно: 580 — шапка, поля и текст колонки, 1.23 — 320/260 сцены. */
+  .pa-spread-side .ex2-hero.pa-sheet:has(.chw-scene--side) > .pa-sheet-art { width: clamp(180px, calc((100vh - 580px) * 1.23), 100%); }
   .chw-strip { position: static; display: block; margin: 0; padding: 0 0 16px; background: none; }
   .chw-strip > .ex2-cw-scale { flex-direction: row; justify-content: space-between; }
   .chw-scene--strip { display: none; }
