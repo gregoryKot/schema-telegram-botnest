@@ -56,8 +56,9 @@ async function loadPlan(consent: FirstEntryPlan['consent']): Promise<FirstEntryP
   return { name: profile?.value.name?.split(' ')[0] ?? '', path, askForm, consent, settled: path || never };
 }
 
-/** Один раз за жизнь страницы решает, нужен ли экран первого входа и что на нём. */
-export function useFirstEntry(consent: ConsentState): { state: FirstEntryState; plan: FirstEntryPlan | null; finish: () => void } {
+// Один раз за жизнь страницы решает, нужен ли экран первого входа и что на нём. `known` — решено в прошлый
+// заход; `open` — кабинет уже открыт без ответа: поверх него встаёт только согласие, остальное — в другой раз.
+export function useFirstEntry(consent: ConsentState, known: boolean, open: boolean): { state: FirstEntryState; plan: FirstEntryPlan | null; finish: () => void } {
   // Первый ответ о согласиях фиксируется: принятие на самом экране не пересчитывает план.
   const [initial, setInitial] = useState<ConsentState | null>(null);
   if (initial === null && consent !== 'checking') setInitial(consent);
@@ -76,11 +77,12 @@ export function useFirstEntry(consent: ConsentState): { state: FirstEntryState; 
   }, [initial, needed]);
   const { data } = useAsyncData<{ plan: FirstEntryPlan | null } | null>(fetcher, null);
 
-  const plan = data ? data.plan : consentOnly(needed);
+  const plan = data && !open ? data.plan : consentOnly(needed);
   const finish = useCallback(() => {
-    if (data?.plan?.settled) markWhySeen();
+    if (plan?.settled) markWhySeen();
     setFinished(true);
-  }, [data]);
-  const state: FirstEntryState = finished || (data && !data.plan) ? 'done' : plan ? 'show' : 'checking';
+  }, [plan]);
+  const nothing = initial === null ? known : (open && !needed) || (data !== null && !data.plan);
+  const state: FirstEntryState = finished || nothing ? 'done' : plan ? 'show' : 'checking';
   return { state, plan, finish };
 }

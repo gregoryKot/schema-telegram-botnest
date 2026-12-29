@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { api, reportClientError } from '../api';
 import { takeLoginConsent } from '../auth/loginConsent';
+import { setConsentConfirmed } from './consentSeen';
 import { CONSENT_VERSION } from '../../../shared/src/onboarding/consents';
 
 // `renew` — согласие есть, но на старую редакцию текста: экран спрашивает заново, без приветствия.
@@ -17,14 +18,15 @@ export function useConsentGate() {
   useEffect(() => {
     let alive = true;
     const finish = (s: ConsentState) => { if (alive) setState(s); };
+    const answer = (s: ConsentState) => { setConsentConfirmed(s === 'done'); finish(s); }; // ответ сервера, а не сбой
     api.getDisclaimer()
       .then(async (d) => {
         const given = takeLoginConsent(); // отметка одноразовая — в любом исходе успешного GET
-        if (d.accepted && d.version === CONSENT_VERSION) return finish('done');
-        const ask = () => finish(d.accepted ? 'renew' : 'needed');
+        if (d.accepted && d.version === CONSENT_VERSION) return answer('done');
+        const ask = () => answer(d.accepted ? 'renew' : 'needed');
         if (given !== CONSENT_VERSION) return ask();
         // Отметка с входа не записалась — согласия на сервере нет, значит спрашиваем окном.
-        await api.acceptDisclaimer(CONSENT_VERSION).then(() => finish('done'), (e: unknown) => {
+        await api.acceptDisclaimer(CONSENT_VERSION).then(() => answer('done'), (e: unknown) => {
           reportClientError({ message: 'consent gate: согласие с входа не записалось', section: 'appshell.bootstrap', error: e });
           ask();
         });
@@ -40,6 +42,7 @@ export function useConsentGate() {
     setFailed(false);
     try {
       await api.acceptDisclaimer(CONSENT_VERSION);
+      setConsentConfirmed(true);
       setState('done');
       return true;
     } catch {

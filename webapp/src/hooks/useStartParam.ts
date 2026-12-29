@@ -10,6 +10,10 @@ const PATH_OF: Partial<Record<StartAction['kind'], string>> = { diaries: '/diary
 const pathOf = (a: StartAction): string | undefined =>
   a.kind === 'login' ? `/auth/confirm?code=${a.code}` : PATH_OF[a.kind];
 
+/** Приглашение из запуска — в хранилище до ответа человека; сам параметр не разбирается. */
+export const keepLaunchInvite = (search: string): void =>
+  keepInvite(peekHostParam(getHost().startParam()) ?? urlStartParam(search));
+
 /**
  * Параметр запуска разбирается ОДИН раз за жизнь страницы и только когда `enabled` (человек вошёл
  * и принял согласия). Источник по порядку: `start_param` хоста (ссылка t.me), `?startapp=` адреса
@@ -27,7 +31,7 @@ export function useStartParam(enabled: boolean, onAction: (a: StartAction) => vo
   const location = useLocation();
 
   useEffect(() => {
-    keepInvite(peekHostParam(getHost().startParam()) ?? urlStartParam(location.search));
+    keepLaunchInvite(location.search);
     // eslint-disable-next-line react-hooks/exhaustive-deps -- только адрес, с которым страница открыта
   }, []);
 

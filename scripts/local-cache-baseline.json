@@ -18,6 +18,11 @@
       "owner": "webapp/src/utils/theme.ts",
       "kind": "local"
     },
+    "consent_version_ok": {
+      "owner": "webapp/src/hooks/consentSeen.ts",
+      "kind": "mirror",
+      "source": "User.consentVersion: сервер подтвердил согласие на эту редакцию (getDisclaimer/acceptDisclaimer), пишет useConsentGate"
+    },
     "reminder_hint_seen": {
       "owner": "webapp/src/components/appShell/reminderHintSeen.ts",
       "kind": "local"

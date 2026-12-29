@@ -2,12 +2,11 @@ import { forgetInvite } from '../../../../shared/src/host/pendingLaunch';
 import { ownTherapistRelation } from '../../../../shared/src/therapy/ownTherapist';
 import { useCallback, useEffect, useState } from 'react';
 import { api, reportClientError } from '../../api';
-import { useConsentGate } from '../../hooks/useConsentGate';
 import { useStartParam } from '../../hooks/useStartParam';
 import { cacheClientRelation } from '../../utils/therapistContact';
 import { openLaunch } from './openLaunch';
 import { FirstEntryScreen } from '../firstEntry/FirstEntryScreen';
-import { useFirstEntry } from '../firstEntry/useFirstEntry';
+import type { EntryGate } from '../firstEntry/useEntryGate';
 import { JoinConfirmSheet } from '../JoinConfirmSheet';
 import { entryStep } from './entryQueue';
 import { ReminderHint } from './ReminderHint';
@@ -16,13 +15,12 @@ import type { useOverlays } from './useOverlays';
 
 interface Join { joinKind: 'pair' | 'therapy'; joinCode: string }
 
-// Входы в кабинет — очередью, а не стопкой: экран первого входа (useFirstEntry) → параметр
+// Входы в кабинет — очередью, а не стопкой: экран первого входа (решает useEntryGate у AppShell) → параметр
 // запуска (ссылка-приглашение, трекер, задания, тест) → напоминание. Порядок и «один слой за раз»
 // — entryQueue.ts (QA 2026-11, A-З7); конец очереди уходит в onDone. Отдельный компонент: AppShell
 // на потолке размера (№10).
-export function EntryFlows({ ov, onDone }: { ov: ReturnType<typeof useOverlays>; onDone: (done: boolean) => void }) {
-  const consent = useConsentGate();
-  const first = useFirstEntry(consent.state);
+export function EntryFlows({ entry, ov, onDone }: { entry: EntryGate; ov: ReturnType<typeof useOverlays>; onDone: (done: boolean) => void }) {
+  const { first } = entry;
   const [linkHandled, setLinkHandled] = useState(false);
   const [join, setJoin] = useState<Join | null>(null);
   const [hintClosed, setHintClosed] = useState(false);
@@ -54,7 +52,7 @@ export function EntryFlows({ ov, onDone }: { ov: ReturnType<typeof useOverlays>;
   }, []);
 
   return (<>
-    {step === 'first' && first.plan && <FirstEntryScreen plan={first.plan} accept={consent.accept} acceptFailed={consent.failed} onDone={first.finish} />}
+    {step === 'first' && first.plan && <FirstEntryScreen plan={first.plan} accept={entry.accept} acceptFailed={entry.acceptFailed} onDone={first.finish} />}
     {step === 'join' && join && <JoinConfirmSheet {...join} onClose={onJoinClosed} onJoined={onJoined} />}
     {step === 'reminder' && hint.settings && !ov.showTherapistDisclaimer && <ReminderHint settings={hint.settings} onClose={() => setHintClosed(true)} />}
   </>);
