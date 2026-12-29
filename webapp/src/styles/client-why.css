@@ -82,7 +82,7 @@
   .cw-thing { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto 1fr; row-gap: 12px; align-items: start; padding: 32px 32px 32px; }
   /* Знаки разной пропорции (полоски выше ленты) — по одной высоте: названия трёх листов на одной линии. */
   .cw-thing > .pp-art { grid-column: 1; grid-row: 1; justify-self: start; width: auto; height: 76px; margin: 0 0 16px -6px; }
-  .cw-thing-title { grid-row: 2; }
+  .pp-title.cw-thing-title { grid-row: 2; }
   .cw-thing-text { grid-row: 3; }
   /* Кнопка — сразу под шапкой и фразой «Начни с трекера», в первом экране 1280×800 (К26: за листами она
      стояла на краю кадра); листы и легенда — ниже. Порядок фокуса не меняется: в листах, легенде и
