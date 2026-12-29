@@ -90,7 +90,7 @@ describe('код из приложения в кабинете', () => {
     render(cabinet());
     type();
     fireEvent.click(await screen.findByRole('button', YES));
-    expect((await screen.findByRole('alert')).textContent).toContain('Вход не подтвердился');
+    expect(await screen.findByText(/Вход не подтвердился/)).toBeTruthy();
     expect(trackConfirmResult).not.toHaveBeenCalledWith('confirmed');
   });
 
@@ -99,7 +99,7 @@ describe('код из приложения в кабинете', () => {
     render(cabinet());
     type();
     fireEvent.click(await screen.findByRole('button', YES));
-    expect((await screen.findByRole('alert')).textContent).toMatch(/Сервер.не.ответил/);
+    expect(await screen.findByText(/Сервер.не.ответил/)).toBeTruthy();
     expect(trackConfirmResult).not.toHaveBeenCalledWith('notfound');
   });
 

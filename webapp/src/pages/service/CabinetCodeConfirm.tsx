@@ -99,7 +99,7 @@ function CodeForm() {
               <p className="as-device-name">{device.deviceLabel ?? 'Устройство не определилось'}</p>
               <p className="as-device-sub">Запрошено в {momentTime(device.createdAt)}</p>
             </div>
-            <PaperAlert role="status" sign="limits" className="as-warn" title="Код прислали или продиктовали?" text="Тогда это чужой вход: человек увидит все записи. Нужно нажать «Это не я»." />
+            <PaperAlert className="as-warn" title="Код прислали или продиктовали?" text="Тогда это чужой вход: человек увидит все записи. Нужно нажать «Это не я»." />
             <div className="as-actions">
               <button type="button" className="ds-btn" onClick={() => { void confirm(); }} disabled={busy}>{busy ? 'Впускаю…' : 'Да, это я — впустить'}</button>
               <button type="button" className="ds-btn ds-btn--secondary as-btn-deny" onClick={() => { void deny(); }} disabled={busy}>Это не я</button>
