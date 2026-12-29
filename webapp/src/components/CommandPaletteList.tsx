@@ -1,7 +1,7 @@
 // Список палитры ⌘K (CommandPalette.tsx): строки со знаком — язык знаков и здесь навигация, а не
 // стрелка и молния у всех подряд (docs/design/APP_2026-11.md, «Меню, ⌘K»). Раздел — знак раздела
 // (navLook.ts), быстрое действие — знак своей сущности (quickActionSign.ts), клиент —
-// бледный кружок с инициалами, как в меню кабинета, переключение режима — Cluster («кто у руля»).
+// тот же знак-буква, что на плитке и в меню, переключение режима — Cluster («кто у руля»).
 // Каждая строка — в группе с тихой меткой (Клиенты, Разделы, Справочник, Действия; быстрые действия
 // без запроса — группами реестра). Под полем — что ищется и примеры запросов; пусто — PaperEmpty с чашкой,
 // та же подсказка и примеры. Сборка строк — commandPalette/paletteRows.ts. Палитра — ленивый чанк.
@@ -10,10 +10,11 @@ import { Fragment } from 'react';
 import { SignArt } from './art/SignArt';
 import { SearchEmpty } from './art/PaperEmpty';
 import type { CmdMark, CmdRow } from './commandPalette/cmdRow';
+import { groupRuns, lastAboveExamples } from './commandPalette/groupRuns';
 import { Hit } from './commandPalette/Hit';
 import { CMD_LIST_ID, cmdOptionId } from './commandPalette/listIds';
 import { pressable } from '../utils/a11y';
-import { Avatar } from './Avatar';
+import { ClientLetter } from './art/ClientLetter';
 import { CrisisCard } from './CrisisCard';
 
 export type { CmdMark, CmdRow };
@@ -22,7 +23,7 @@ function Mark({ mark }: { mark: CmdMark }) {
   if ('sign' in mark) return <span className="cmd-mark" aria-hidden="true"><SignArt sign={mark.sign} size="row" /></span>;
   return (
     <span className="cmd-mark" aria-hidden="true">
-      <Avatar initials={mark.initials} className="cmd-avatar" />
+      <ClientLetter name={mark.client} />
     </span>
   );
 }
@@ -38,17 +39,6 @@ function Examples({ examples, onExample }: { examples: string[]; onExample: (que
       ))}
     </div>
   );
-}
-
-/** Подряд идущие строки одной группы: [from, to) в общем списке. */
-function groupRuns(rows: CmdRow[]): { group: string; from: number; to: number }[] {
-  const runs: { group: string; from: number; to: number }[] = [];
-  rows.forEach((row, i) => {
-    const last = runs[runs.length - 1];
-    if (last && last.group === row.group) last.to = i + 1;
-    else runs.push({ group: row.group, from: i, to: i + 1 });
-  });
-  return runs;
 }
 
 export function CmdList({ rows, sel, onSelect, onRun, note, searching = false, help, examples = [], onExample, highlight = '', fixedQuery, crisis = false }: {
@@ -72,6 +62,8 @@ export function CmdList({ rows, sel, onSelect, onRun, note, searching = false, h
   crisis?: boolean;
 }) {
   const empty = rows.length === 0;
+  const runs = groupRuns(rows);
+  const early = lastAboveExamples(runs);
   const chips = onExample && (!searching || empty) && <Examples examples={examples} onExample={onExample} />;
   return (
     <div className="cmd-list">
@@ -82,9 +74,9 @@ export function CmdList({ rows, sel, onSelect, onRun, note, searching = false, h
       {empty && !note && <div className="cmd-empty"><SearchEmpty>{searching && help ? `Здесь ищутся: ${help.toLowerCase()}` : undefined}</SearchEmpty></div>}
       {empty && note && searching && help && <p className="ds-sub cmd-note">Здесь ищутся: {help.toLowerCase()}</p>}
       {chips}
-      <div id={CMD_LIST_ID} role="listbox" aria-label="Результаты поиска">
-        {groupRuns(rows).map(({ group, from, to }) => (
-          <div key={from} role="group" aria-label={group}>
+      <div id={CMD_LIST_ID} className="cmd-rows" role="listbox" aria-label="Результаты поиска">
+        {runs.map(({ group, from, to }, n) => (
+          <div key={from} role="group" aria-label={group} className={n > early ? 'cmd-late' : undefined}>
             <p className="cmd-group" role="presentation">{group}</p>
             {rows.slice(from, to).map((row, at) => {
               const i = from + at;

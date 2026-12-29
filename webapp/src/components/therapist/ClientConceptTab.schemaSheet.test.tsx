@@ -58,6 +58,7 @@ const concept = () => ({
 
 const onOpenCanvas = vi.fn();
 const CIRCLE = 'Базовые эмоциональные потребности';
+const isCircle = (_: string, el: Element | null) => el?.tagName === 'text' && el.textContent === CIRCLE; // подпись в две строки
 
 function Harness({ withHandler = true }: { withHandler?: boolean }) {
   const detail = useClientDetail({ switchView: () => {}, setClients: () => {} });
@@ -133,10 +134,10 @@ describe('лист «Схема»: открытие и закрытие', () => 
   it('кнопка «Схема» открывает диалог; до клика ни диалога, ни графа', async () => {
     await openTab();
     expect(sheet()).toBeNull();
-    expect(screen.queryByText(CIRCLE)).toBeNull();
+    expect(screen.queryByText(isCircle)).toBeNull();
     const dialog = openSheet();
     expect(within(dialog).getByRole('heading', { name: 'Схема случая' })).toBeTruthy();
-    expect(within(dialog).getAllByText(CIRCLE).length).toBeGreaterThan(0);
+    expect(within(dialog).getAllByText(isCircle).length).toBeGreaterThan(0);
   });
 
   it('«Закрыть» — кнопка дизайн-системы (44px), закрывает лист и снимает запись истории', async () => {
@@ -149,7 +150,7 @@ describe('лист «Схема»: открытие и закрытие', () => 
     fireEvent.click(btn);
     await waitFor(() => expect(sheet()).toBeNull());
     expect(history()).toBe('листа нет');
-    expect(screen.queryByText(CIRCLE)).toBeNull();
+    expect(screen.queryByText(isCircle)).toBeNull();
   });
 
   it('лист закрывается и «Назад» браузера, и Escape; история не остаётся висеть', async () => {
