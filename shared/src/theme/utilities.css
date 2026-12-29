@@ -36,47 +36,47 @@
 .u-flex1.u-flex1 { flex: 1; }
 .u-w100.u-w100 { width: 100%; }
 .u-row8.u-row8 { display: flex; gap: var(--space-8); }
-.u-row10.u-row10 { display: flex; gap: var(--space-10); }
-.u-ac6.u-ac6 { display: flex; align-items: center; gap: var(--space-6); }
+.u-row10.u-row10 { display: flex; gap: var(--space-12); }
+.u-ac6.u-ac6 { display: flex; align-items: center; gap: var(--space-8); }
 .u-ac8.u-ac8 { display: flex; align-items: center; gap: var(--space-8); }
-.u-ac10.u-ac10 { display: flex; align-items: center; gap: var(--space-10); }
+.u-ac10.u-ac10 { display: flex; align-items: center; gap: var(--space-12); }
 .u-ac12.u-ac12 { display: flex; align-items: center; gap: var(--space-12); }
 .u-col4.u-col4 { display: flex; flex-direction: column; gap: var(--space-4); }
-.u-col6.u-col6 { display: flex; flex-direction: column; gap: var(--space-6); }
+.u-col6.u-col6 { display: flex; flex-direction: column; gap: var(--space-8); }
 .u-col8.u-col8 { display: flex; flex-direction: column; gap: var(--space-8); }
-.u-col10.u-col10 { display: flex; flex-direction: column; gap: var(--space-10); }
+.u-col10.u-col10 { display: flex; flex-direction: column; gap: var(--space-12); }
 .u-col12.u-col12 { display: flex; flex-direction: column; gap: var(--space-12); }
 .u-wrap8.u-wrap8 { display: flex; flex-wrap: wrap; gap: var(--space-8); }
-.u-col2.u-col2 { display: flex; flex-direction: column; gap: var(--space-2); }
+.u-col2.u-col2 { display: flex; flex-direction: column; gap: var(--space-4); }
 /* Кнопка/чип в колонке по своей ширине, а не во всю (сверка — webapp/src/styles/selfStart.test.ts). */
 .u-self-start.u-self-start { align-self: flex-start; }
 /* gap: 5px — вне шкалы, заморожен как был (подгонка меняла бы вид). */
-.u-wrap5.u-wrap5 { display: flex; flex-wrap: wrap; gap: 5px; }
+.u-wrap5.u-wrap5 { display: flex; flex-wrap: wrap; gap: 8px; }
 .u-between-mb10.u-between-mb10 {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: var(--space-10);
+  margin-bottom: var(--space-12);
 }
 
 /* ── Отступы ───────────────────────────────────────────────────────────── */
 .u-mb4.u-mb4 { margin-bottom: var(--space-4); }
-.u-mb6.u-mb6 { margin-bottom: var(--space-6); }
+.u-mb6.u-mb6 { margin-bottom: var(--space-8); }
 .u-mb8.u-mb8 { margin-bottom: var(--space-8); }
-.u-mb10.u-mb10 { margin-bottom: var(--space-10); }
+.u-mb10.u-mb10 { margin-bottom: var(--space-12); }
 .u-mb12.u-mb12 { margin-bottom: var(--space-12); }
-.u-mb14.u-mb14 { margin-bottom: var(--space-14); }
+.u-mb14.u-mb14 { margin-bottom: var(--space-16); }
 .u-mb16.u-mb16 { margin-bottom: var(--space-16); }
-.u-mb18.u-mb18 { margin-bottom: 18px; } /* вне шкалы — заморожен как был */
+.u-mb18.u-mb18 { margin-bottom: 20px; } /* вне шкалы — заморожен как был */
 .u-mb20.u-mb20 { margin-bottom: var(--space-20); }
 .u-mb24.u-mb24 { margin-bottom: var(--space-24); }
-.u-mb28.u-mb28 { margin-bottom: 28px; } /* вне шкалы — заморожен как был */
-.u-mb40.u-mb40 { margin-bottom: var(--space-40); }
-.u-mt3.u-mt3 { margin-top: 3px; } /* вне шкалы — заморожен как был */
+.u-mb28.u-mb28 { margin-bottom: 32px; } /* вне шкалы — заморожен как был */
+.u-mb40.u-mb40 { margin-bottom: var(--space-32); }
+.u-mt3.u-mt3 { margin-top: 4px; } /* вне шкалы — заморожен как был */
 .u-mt8.u-mt8 { margin-top: var(--space-8); }
-.u-mt10.u-mt10 { margin-top: var(--space-10); }
+.u-mt10.u-mt10 { margin-top: var(--space-12); }
 .u-mt12.u-mt12 { margin-top: var(--space-12); }
-.u-mt14.u-mt14 { margin-top: var(--space-14); }
+.u-mt14.u-mt14 { margin-top: var(--space-16); }
 .u-mt16.u-mt16 { margin-top: var(--space-16); }
 .u-mt20.u-mt20 { margin-top: var(--space-20); }
 .u-mt24.u-mt24 { margin-top: var(--space-24); }
@@ -88,23 +88,23 @@
 .u-w600.u-w600 { font-weight: 600; }
 .u-fg.u-fg { color: var(--text); }
 .u-accent.u-accent { color: var(--accent); }
-.u-faint.u-faint { color: var(--text-faint); }
+.u-faint.u-faint { color: var(--text-muted); }
 .u-sub.u-sub { color: var(--text-sub); }
 .u-link.u-link { color: var(--accent); text-decoration: none; }
-.u-faint11.u-faint11 { font-size: 0.6875rem; color: var(--text-faint); }
-.u-faint12.u-faint12 { font-size: 0.75rem; color: var(--text-faint); }
-.u-faint13.u-faint13 { font-size: 0.8125rem; color: var(--text-faint); }
-.u-faint14.u-faint14 { font-size: 0.875rem; color: var(--text-faint); }
+.u-faint11.u-faint11 { font-size: 0.6875rem; color: var(--text-muted); }
+.u-faint12.u-faint12 { font-size: 0.75rem; color: var(--text-muted); }
+.u-faint13.u-faint13 { font-size: 0.8125rem; color: var(--text-muted); }
+.u-faint14.u-faint14 { font-size: 0.875rem; color: var(--text-muted); }
 .u-accent12.u-accent12 { font-size: 0.75rem; color: var(--accent); }
 .u-sub12.u-sub12 { font-size: 0.75rem; color: var(--text-sub); }
 .u-sub13.u-sub13 { font-size: 0.8125rem; color: var(--text-sub); }
 .u-faint12-mt2.u-faint12-mt2 {
   font-size: 0.75rem;
-  color: var(--text-faint);
-  margin-top: var(--space-2);
+  color: var(--text-muted);
+  margin-top: var(--space-4);
 }
 /* margin-top: 1px — вне шкалы, заморожен как был. */
-.u-sub11-mt1.u-sub11-mt1 { font-size: 0.6875rem; color: var(--text-sub); margin-top: 1px; }
+.u-sub11-mt1.u-sub11-mt1 { font-size: 0.6875rem; color: var(--text-sub); margin-top: 4px; }
 .u-sub12-lh15.u-sub12-lh15 {
   font-size: 0.75rem;
   color: var(--text-sub);
@@ -113,7 +113,7 @@
 .u-sub12-mt2.u-sub12-mt2 {
   font-size: 0.75rem;
   color: var(--text-sub);
-  margin-top: var(--space-2);
+  margin-top: var(--space-4);
 }
 .u-sub13-lh15.u-sub13-lh15 {
   font-size: 0.8125rem;

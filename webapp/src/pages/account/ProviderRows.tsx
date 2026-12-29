@@ -14,7 +14,7 @@ export interface AccountProvider {
 const iconBox = {
   width: 36,
   height: 36,
-  borderRadius: 'var(--r-10)',
+  borderRadius: 'var(--r-8)',
   display: 'flex',
   alignItems: 'center',
   justifyContent: 'center', flexShrink: 0, // длинная подпись рядом сжимала плитку до ~19px
@@ -58,11 +58,11 @@ export function ProviderRow({
         </div>
       </div>
       {linked && onUnlink ? (
-        <button disabled={busy || !!unlinkBlockedWhy} onClick={onUnlink} className="ds-btn ds-btn--sm ds-btn--secondary">
+        <button disabled={busy || !!unlinkBlockedWhy} onClick={onUnlink} className="ds-link">
           Отвязать
         </button>
       ) : onLink ? (
-        <button disabled={busy} onClick={onLink} className="ds-btn ds-btn--sm ds-btn--secondary">
+        <button disabled={busy} onClick={onLink} className="ds-link">
           Привязать
         </button>
       ) : (

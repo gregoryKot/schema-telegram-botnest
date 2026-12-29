@@ -2,7 +2,7 @@
 // стрелка и молния у всех подряд (docs/design/APP_2026-11.md, «Меню, ⌘K»). Раздел — знак раздела
 // (navLook.ts), быстрое действие — знак своей сущности (quickActionSign.ts), клиент —
 // бледный кружок с инициалами, как в меню кабинета, переключение режима — Cluster («кто у руля»).
-// Каждая строка — в группе с подписью ds-label (Клиенты, Разделы, Справочник, Действия; быстрые действия
+// Каждая строка — в группе с тихой меткой (Клиенты, Разделы, Справочник, Действия; быстрые действия
 // без запроса — группами реестра). Под полем — что ищется и примеры запросов; пусто — PaperEmpty с чашкой,
 // та же подсказка и примеры. Сборка строк — commandPalette/paletteRows.ts. Палитра — ленивый чанк.
 // Строки — listbox: группа role="group", строка role="option"; фокус остаётся в поле (aria-activedescendant).
@@ -34,7 +34,7 @@ function Examples({ examples, onExample }: { examples: string[]; onExample: (que
     <div className="cmd-examples">
       <span className="ds-sub">Например:</span>
       {examples.map((e) => (
-        <button key={e} type="button" className="cmd-example" onClick={() => onExample(e)}>{e}</button>
+        <button key={e} type="button" className="ds-chip ds-chip--toggle cmd-example" onClick={() => onExample(e)}>{e}</button>
       ))}
     </div>
   );
@@ -87,7 +87,7 @@ export function CmdList({ rows, sel, onSelect, onRun, note, emptyText = 'Нич�
       <div id={CMD_LIST_ID} role="listbox" aria-label="Результаты поиска">
         {groupRuns(rows).map(({ group, from, to }) => (
           <div key={from} role="group" aria-label={group}>
-            <p className="ds-label cmd-group" role="presentation">{group}</p>
+            <p className="cmd-group" role="presentation">{group}</p>
             {rows.slice(from, to).map((row, at) => {
               const i = from + at;
               return (
