@@ -3,7 +3,16 @@ import { calmEdges } from './calmEdges';
 import { edgeOpacity } from './diagramFocus';
 import type { DiagramEdge } from './diagramTypes';
 
-const link = (i: number): DiagramEdge => ({ id: `l${i}`, from: `m${i}`, to: 's', kind: 'link', points: [], color: '', opacity: 0.75, both: true });
+const link = (i: number): DiagramEdge => ({
+  id: `l${i}`,
+  from: `m${i}`,
+  to: 's',
+  kind: 'link',
+  points: [],
+  color: '',
+  opacity: 0.75,
+  both: true,
+});
 const many = Array.from({ length: 13 }, (_, i) => link(i));
 
 describe('calmEdges', () => {

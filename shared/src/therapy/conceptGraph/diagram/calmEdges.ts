@@ -8,5 +8,7 @@ const CROWD_DIM = 0.4;
 
 export function calmEdges(edges: DiagramEdge[]): DiagramEdge[] {
   if (edges.filter((e) => e.kind === 'link').length <= CROWD) return edges;
-  return edges.map((e) => (e.kind === 'link' ? { ...e, opacity: e.opacity * CROWD_DIM } : e));
+  return edges.map((e) =>
+    e.kind === 'link' ? { ...e, opacity: e.opacity * CROWD_DIM } : e,
+  );
 }

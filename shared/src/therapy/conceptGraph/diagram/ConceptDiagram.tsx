@@ -85,7 +85,11 @@ export function ConceptDiagram({
         style={{ position: 'absolute', left: 0, top: 0, overflow: 'visible' }}
       >
         <DiagramNeedsCircle circle={layout.circle} titleY={layout.titleY} />
-        <DiagramEdges edges={edit ? calmEdges(layout.edges) : layout.edges} focus={focus} uid={uid} />
+        <DiagramEdges
+          edges={edit ? calmEdges(layout.edges) : layout.edges}
+          focus={focus}
+          uid={uid}
+        />
       </svg>
       {layout.sections.map((s) => (
         <DiagramSectionHeader

@@ -18,9 +18,16 @@ export function ConceptGraphEmpty({ onStart }: { onStart: () => void }) {
   return (
     <div data-export-skip data-concept-empty>
       {Empty ? (
-        <Empty title="Схема случая пока пустая" text={text} action={EMPTY_START_LABEL} onAction={onStart} />
+        <Empty
+          title="Схема случая пока пустая"
+          text={text}
+          action={EMPTY_START_LABEL}
+          onAction={onStart}
+        />
       ) : (
-        <button type="button" className="ds-btn" onClick={onStart}>{EMPTY_START_LABEL}</button>
+        <button type="button" className="ds-btn" onClick={onStart}>
+          {EMPTY_START_LABEL}
+        </button>
       )}
     </div>
   );
