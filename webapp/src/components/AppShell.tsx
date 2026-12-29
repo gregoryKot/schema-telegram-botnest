@@ -14,11 +14,12 @@ import { useOverlays } from './appShell/useOverlays';
 import { TODAY_REFRESH, PROFILE_REFRESH } from './appShell/openOverlays';
 import { AppOverlays } from './appShell/AppOverlays';
 import { EntryFlows } from './appShell/EntryFlows';
+import { useShellShortcuts } from './appShell/useShellShortcuts';
+import { useEntryGate } from './firstEntry/useEntryGate';
 import { AppSections } from './appShell/AppSections';
 import { AppShellSkeleton } from './appShell/AppShellSkeleton';
 import { Sidebar } from './appShell/Sidebar';
 import { isAccountPath, type Section, sectionFromPath } from './appShell/navigation';
-import { useShellHotkeys } from './appShell/useShellHotkeys';
 import { historyWindow, useTrackerHistory } from './appShell/useTrackerHistory';
 import { MOBILE_NAV_ITEMS, DESKTOP_NAV_ITEMS } from './appShell/navItems';
 import '../styles/client-frame.css'; // рамка клиентских страниц на ≥768 (#925)
@@ -69,9 +70,7 @@ export function AppShell() {
   // Remember last path per mode so the toggle returns user to where they were
   useEffect(() => {
     if (cabinetOpen) writeLocal('last_cabinet_path', location.pathname);
-    else if (location.pathname !== '/' && !isAccountPath(location.pathname)) {
-      writeLocal('last_client_path', location.pathname);
-    }
+    else if (location.pathname !== '/' && !isAccountPath(location.pathname)) writeLocal('last_client_path', location.pathname);
   }, [location.pathname, cabinetOpen]);
 
   const switchTherapistMode = useCallback((on: boolean, persist = true) => {
@@ -102,6 +101,7 @@ export function AppShell() {
   } = useBootstrapLoad({ navigate, initialPathname: location.pathname });
   const userRole = loadedRole ?? 'CLIENT';
 
+  const entry = useEntryGate(!loading && !error); // до решения о первом входе — силуэт, а не кабинет
   const isOffline = useIsOffline();
   useOutboxFlushOnOnline();
   const [helpTasksKey, setHelpTasksKey] = useState(0);
@@ -116,17 +116,14 @@ export function AppShell() {
 
   // First entry into the cabinet as a therapist → one-time privacy disclaimer
   useEffect(() => {
-    if (cabinetOpen && userRole === 'THERAPIST'
-        && !isTherapistDisclaimerSeen()) {
-      ov.setShowTherapistDisclaimer(true);
-    }
+    if (cabinetOpen && userRole === 'THERAPIST' && !isTherapistDisclaimerSeen()) ov.setShowTherapistDisclaimer(true);
     // eslint-disable-next-line react-hooks/exhaustive-deps -- ov.setShowTherapistDisclaimer стабилен (useOpenFlags); сам объект ov — новый на каждый рендер, добавление его в deps перезапускало бы эффект от любого несвязанного оверлея
   }, [cabinetOpen, userRole]);
 
   // Therapist cabinet navigation helpers (URL-based)
   const therapistBackHandlerRef = useRef<() => void>(() => navigate('/cabinet'));
 
-  useShellHotkeys({ therapistMode, setSection, openPalette: ov.setCmdOpen });
+  useShellShortcuts(therapistMode, setSection, ov.setCmdOpen);
 
   // История трекера грузится, когда открыли вкладку; сбой ≠ пусто (useTrackerHistory).
   const hist = useTrackerHistory(ov.trackerTab, historyDays);
@@ -166,7 +163,7 @@ export function AppShell() {
     // eslint-disable-next-line react-hooks/exhaustive-deps -- ov.setCelebrationStreak — стабильный сеттер useState
   }, [setSaved, todayDate]);
 
-  if (loading && !accountOpen) return <AppShellSkeleton section={section} therapistMode={therapistMode} pathname={location.pathname} />;
+  if (!accountOpen && (loading || (entry.hold && !error))) return <AppShellSkeleton section={section} therapistMode={therapistMode} pathname={location.pathname} />;
 
   if (error && !accountOpen) return <LoadErrorScreen />;
 
@@ -267,7 +264,7 @@ export function AppShell() {
         )}
 
         {/* Согласия и ссылки-приглашения (EntryFlows), затем шторки (AppOverlays, правило №10) */}
-        <EntryFlows ov={ov} onDone={setEntryDone} />
+        <EntryFlows entry={entry} ov={ov} onDone={setEntryDone} />
         <AppOverlays
           ov={ov}
           userRole={userRole}
