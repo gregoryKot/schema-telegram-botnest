@@ -28,14 +28,14 @@ vi.mock('../guide/useConceptGuide', async () => {
 });
 import { makeClient, makeClientDetail } from '../clientDetail.test-helpers';
 import { GuideClientContext } from '../guide/guideClientContext';
-import { FullConceptEntry } from './FullConceptEntry';
+import { EntryHarness } from './entry.test-helpers';
 
 beforeEach(() => { Object.assign(store, { data: {}, version: 0 }); vi.clearAllMocks(); });
 afterEach(cleanup);
 
 const click = (name: string | RegExp) => fireEvent.click(screen.getByRole('button', { name }));
 async function open(chapter: RegExp) {
-  render(<FullConceptEntry detail={makeClientDetail({ selectedClient: makeClient() })} />, { wrapper: MemoryRouter });
+  render(<EntryHarness detail={makeClientDetail({ selectedClient: makeClient() })} />, { wrapper: MemoryRouter });
   click('Полная концептуализация');
   const toc = await screen.findByRole('navigation', { name: 'Главы' }, { timeout: 20000 });
   fireEvent.click(within(toc).getByRole('button', { name: chapter }));
@@ -99,7 +99,7 @@ describe('FullConcept: главы 4–5', () => {
   it('лист справочника из разбора не предлагает писать в концептуализацию', async () => {
     const card = { client: { id: 'x', name: 'Елена' }, modeIds: [], schemaIds: [], concernIds: [], onAdd: vi.fn(), onRemove: vi.fn() };
     render(
-      <GuideClientContext.Provider value={card}><FullConceptEntry detail={makeClientDetail({ selectedClient: makeClient() })} /></GuideClientContext.Provider>,
+      <GuideClientContext.Provider value={card}><EntryHarness detail={makeClientDetail({ selectedClient: makeClient() })} /></GuideClientContext.Provider>,
       { wrapper: MemoryRouter },
     );
     click('Полная концептуализация');

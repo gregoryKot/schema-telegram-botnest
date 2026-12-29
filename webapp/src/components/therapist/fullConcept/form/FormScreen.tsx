@@ -34,7 +34,7 @@ export function FormScreen({ detail, client, onClose }: Props) {
   const name = conceptClientName(client);
   const short = useIsMobile();
   return (
-    <FcScreenShell title={name ? `${name} · ${short ? 'по вопросам' : 'концептуализация по вопросам'}` : 'Концептуализация по вопросам'}
+    <FcScreenShell title={name ? (short ? name : `${name} · концептуализация по вопросам`) : 'Концептуализация по вопросам'}
       client={client} full={form.full} saveState={form.saveState} onRetry={form.retry} onClose={onClose}>
       {(onGuide) => <FormBody detail={detail} doc={form.doc} onChange={form.change} onGuide={onGuide} />}
     </FcScreenShell>

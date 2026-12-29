@@ -10,6 +10,7 @@
 .fc-case-scales { margin-top: var(--space-32); }
 .fc-from-case { margin-bottom: var(--space-8); }
 .fc-pdf { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-8) var(--space-24); margin-top: var(--space-16); }
+.fc-pdf .ws-btn { margin-left: 0; }
 .fc-pdf-name { display: inline-flex; align-items: center; gap: var(--space-12); min-height: 44px; font: var(--type-text); cursor: pointer; }
 .fc-case-empty { margin: var(--space-16) 0; color: var(--text-muted); }
 .fc-case-start { align-self: flex-start; }

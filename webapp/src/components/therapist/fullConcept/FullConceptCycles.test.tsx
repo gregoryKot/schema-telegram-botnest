@@ -22,7 +22,7 @@ vi.mock('../../../api', () => ({
   },
 }));
 import { makeClient, makeClientDetail, partialConcept } from '../clientDetail.test-helpers';
-import { FullConceptEntry } from './FullConceptEntry';
+import { EntryHarness } from './entry.test-helpers';
 
 beforeEach(() => { Object.assign(store, { data: {}, version: 0 }); vi.clearAllMocks(); });
 afterEach(cleanup);
@@ -34,7 +34,7 @@ async function open(chapter: RegExp) {
     selectedClient: makeClient(),
     concept: partialConcept({ goals: 'говорить о своём' }),
   });
-  render(<FullConceptEntry detail={detail} />, { wrapper: MemoryRouter });
+  render(<EntryHarness detail={detail} />, { wrapper: MemoryRouter });
   click('Полная концептуализация');
   const toc = await screen.findByRole('navigation', { name: 'Главы' }, { timeout: 20000 });
   fireEvent.click(within(toc).getByRole('button', { name: chapter }));

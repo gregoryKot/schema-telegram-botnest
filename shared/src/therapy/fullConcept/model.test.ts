@@ -23,6 +23,8 @@ const SAMPLE: FullConceptDoc = {
   cycles: { items: [{ id: 'c1', childModeIds: ['vulnerable_child'] }] },
   relation: { alliance: { score: 3 } },
   goals: { items: [{ id: 'g1', title: 'просить о помощи' }], comment: '' },
+  work: { problem: 'молчит заранее', doneCognitive: 'карточка' },
+  supervision: { items: [{ id: 's1', date: '2026-12-29', advice: 'пауза' }] },
 };
 
 describe('parseFullConceptPatch', () => {

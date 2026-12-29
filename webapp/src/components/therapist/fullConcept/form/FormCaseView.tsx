@@ -16,7 +16,7 @@ export function FormCaseView({ detail, doc, plan, nav }: { detail: ClientDetail;
   const id = useId();
   const [named, setNamed] = useState(false); // имя в файле — только по выбору терапевта, каждый раз заново
   const model = formCase(doc, plan);
-  const name = conceptClientName(detail.selectedClient);
+  const name = conceptClientName(detail.selectedClient)?.split(/\s+/)[0] ?? null; // фамилия в файл не попадает
   const facts = therapyFacts(detail);
   const parts = model.parts.map(({ title, items }) => ({ title, items: items.map(({ head, lines }) => ({ head: head ?? '', lines: lines ?? [] })) }));
   return (

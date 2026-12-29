@@ -24,7 +24,7 @@ vi.mock('../../../../api', () => ({
 import { api } from '../../../../api';
 import { makeClient, makeClientDetail } from '../../clientDetail.test-helpers';
 import type { ClientDetail } from '../../clientSheetTypes';
-import { FullConceptEntry } from '../FullConceptEntry';
+import { EntryHarness } from '../entry.test-helpers';
 
 beforeEach(() => { Object.assign(store, { data: {}, version: 0 }); vi.clearAllMocks(); deliver.mockResolvedValue('saved'); });
 afterEach(cleanup);
@@ -35,7 +35,7 @@ function Card() {
     selectedClient: makeClient({ name: 'Анна' }), localConcept: concept, patchConcept: (p) => setConcept((c) => ({ ...c, ...p })),
     activeModeIds: concept.modeIds ?? [], activeSchemaIds: concept.schemaIds ?? [],
   });
-  return <><FullConceptEntry detail={detail} /><output>{JSON.stringify(concept)}</output></>;
+  return <><EntryHarness detail={detail} /><output>{JSON.stringify(concept)}</output></>;
 }
 const click = (name: string | RegExp) => fireEvent.click(screen.getByRole('button', { name }));
 async function open() {

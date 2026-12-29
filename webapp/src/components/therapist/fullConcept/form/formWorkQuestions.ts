@@ -26,13 +26,13 @@ function supervisionQuestions(doc: Doc, draftId: string): AnyQuestion[] {
   const ids = items.length ? items.map((x) => x.id) : [draftId];
   const nextId = newId();
   return ids.flatMap((id, i): AnyQuestion[] => {
-    const field = (key: 'request' | 'reframed' | 'solution' | 'advice' | 'actions', label: string): FcTextField => {
+    const field = (key: 'request' | 'reframed' | 'solution' | 'advice' | 'actions', label: string, max = FC_MID): FcTextField => {
       const own = supervisions.field(id, key, '');
-      return { id: `${key}-${id}`, label, max: FC_LONG, value: own.value, set: (d, v) => own.set(supervisions.add(d, { id, date: todayStr() }), v) };
+      return { id: `${key}-${id}`, label, max, value: own.value, set: (d, v) => own.set(supervisions.add(d, { id, date: todayStr() }), v) };
     };
     const tabs = items.map((x, n) => ({ to: `f-super-${x.id}`, label: [n + 1, supervisionDay(x.date, 'short')].filter(Boolean).join(' · '), current: x.id === id }));
     const common = {
-      chapter, group: items.length > 1 ? `Супервизия ${i + 1}` : 'Супервизия',
+      chapter, group: items.length > 1 ? `№ ${i + 1}` : undefined,
       tabs: items.length === 0 ? undefined : items.length < FC_MAX.supervisions
         ? [...tabs, { to: `f-super-${nextId}`, label: '+ супервизия', current: false, add: true, create: (d: Doc) => supervisions.add(d, { id: nextId, date: todayStr() }) }] : tabs,
       remove: items.length ? {
@@ -45,7 +45,7 @@ function supervisionQuestions(doc: Doc, draftId: string): AnyQuestion[] {
         field('request', 'Запрос'), field('reframed', 'Уточнённый запрос'), field('solution', 'Своё решение'),
       )] },
       { ...common, id: `f-super-after-${id}`, help: H.after, title: 'Что вынесли с супервизии?', blocks: [textBlock(
-        field('advice', 'Рекомендации'), field('actions', 'Что сделано после'),
+        field('advice', 'Рекомендации', FC_LONG), field('actions', 'Что сделано после', FC_LONG),
       )] },
     ];
   });

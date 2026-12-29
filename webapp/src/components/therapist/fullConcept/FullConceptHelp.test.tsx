@@ -22,7 +22,7 @@ import { FC_EXAMPLE } from './help/fcExample';
 import { FC_HELP } from './help/fcHelp';
 import { SPHERE_MARKS } from './help/fcMarks';
 import { FC_SCREEN_CHAPTERS } from './fcChapters';
-import { FullConceptEntry } from './FullConceptEntry';
+import { EntryHarness } from './entry.test-helpers';
 
 beforeEach(() => {
   vi.clearAllMocks();
@@ -32,7 +32,7 @@ afterEach(cleanup);
 
 const click = (name: string | RegExp) => fireEvent.click(screen.getByRole('button', { name }));
 async function open() {
-  render(<FullConceptEntry detail={makeClientDetail({ selectedClient: makeClient() })} />, { wrapper: MemoryRouter });
+  render(<EntryHarness detail={makeClientDetail({ selectedClient: makeClient() })} />, { wrapper: MemoryRouter });
   click('Полная концептуализация');
   return screen.findByRole('navigation', { name: 'Главы' }, { timeout: 20000 });
 }

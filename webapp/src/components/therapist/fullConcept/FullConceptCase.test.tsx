@@ -16,7 +16,7 @@ vi.mock('../../../api', () => ({
 }));
 import { api } from '../../../api';
 import { makeClient, makeClientDetail } from '../clientDetail.test-helpers';
-import { FullConceptEntry } from './FullConceptEntry';
+import { EntryHarness } from './entry.test-helpers';
 
 const writeText = vi.fn(() => Promise.resolve());
 beforeEach(() => {
@@ -29,7 +29,7 @@ afterEach(cleanup);
 const click = (name: string | RegExp) => fireEvent.click(screen.getByRole('button', { name }));
 async function open(data: Doc) {
   store.data = data;
-  render(<FullConceptEntry detail={makeClientDetail({ selectedClient: makeClient({ clientAlias: 'Анна Петрова' }) })} />, { wrapper: MemoryRouter });
+  render(<EntryHarness detail={makeClientDetail({ selectedClient: makeClient({ clientAlias: 'Анна Петрова' }) })} />, { wrapper: MemoryRouter });
   click('Полная концептуализация');
   await screen.findByRole('navigation', { name: 'Главы' }, { timeout: 20000 });
   click(/Весь случай целиком/);
