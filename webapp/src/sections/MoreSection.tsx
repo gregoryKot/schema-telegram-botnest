@@ -8,7 +8,7 @@ import { TherapyNudgeCard } from '../components/therapy/TherapyNudgeCard';
 import { trackHomeTile } from './today/trackHomeTile';
 import { useTodayDiaries } from './today/useTodayDiaries';
 import { useTherapistLink } from '../components/therapy/useTherapistLink';
-import { PaperAlert } from '../components/paper/PaperAlert';
+import { LoadFailedAlert } from '../components/paper/LoadFailedAlert';
 import { useMoreRows } from './more/useMoreRows';
 import { MoreRows } from './more/MoreRows';
 import { MoreServiceLine } from './more/MoreServiceLine';
@@ -65,7 +65,7 @@ export function MoreSection(p: Props) {
       </header>
       <div className="cm-body">
       <MoreRows rows={rows} />
-      {linkUnknown && <PaperAlert title="Не удалось проверить связь с терапевтом." onRetry={() => void link.reload()} />}
+      {linkUnknown && <LoadFailedAlert title="Не удалось проверить связь с терапевтом." onRetry={link.reload} />}
       <button type="button" className="ds-list-row ds-list-row--nav ds-list-row--hover cm-crisis" onClick={() => setCrisis(true)}>
         <span className="pp-row-art"><Heart size="row" /></span>
         <span className="ds-list-title">Мне очень плохо</span>

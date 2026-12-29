@@ -2,7 +2,7 @@ import { useCallback } from 'react';
 import { api, type TherapyRelationInfo } from '../../api';
 import { idle, useReportedData } from '../../hooks/useAsyncData';
 import { ownTherapistRelation } from '../../../../shared/src/therapy/ownTherapist';
-import { cacheClientRelation, hasConnectedTherapist } from '../../../../shared/src/utils/therapistContact';
+import { cacheClientRelation, getTherapistContact, hasConnectedTherapist } from '../../../../shared/src/utils/therapistContact';
 
 /**
  * Связь с терапевтом для экранов с мостом. `unknown` — сервер не ответил и на устройстве о терапевте
@@ -12,9 +12,8 @@ export function useTherapistLink(refreshKey: number | undefined, enabled = true)
   const fetcher = useCallback(() => {
     if (!enabled) return idle<TherapyRelationInfo | null>();
     return api.getTherapyRelation().then(r => {
-      // Кэш контакта специалиста пишет загрузка профиля: своя терапия его не затирает.
-      const own = r?.role === 'therapist' ? null : ownTherapistRelation(r);
-      if (own) cacheClientRelation(own);
+      // Контакт специалиста пишет загрузка профиля: своя терапия (role 'client' без клиентов) его не затирает.
+      if (r?.role !== 'therapist' && !getTherapistContact().isTherapist) cacheClientRelation(ownTherapistRelation(r));
       return r;
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps -- refreshKey: перечитать после изменения

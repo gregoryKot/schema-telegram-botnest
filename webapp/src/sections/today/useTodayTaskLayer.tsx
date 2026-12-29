@@ -2,7 +2,7 @@
 import { Suspense, useState } from 'react';
 import type { UserTask } from '../../api';
 import { useIsMobile } from '../../components/useIsMobile';
-import { PaperAlert } from '../../components/paper/PaperAlert';
+import { LoadFailedAlert } from '../../components/paper/LoadFailedAlert';
 import '../../styles/today-task.css';
 import { TaskCard, TaskCardSkeleton } from './TaskCard';
 import { TasksHub } from './exerciseChunks';
@@ -46,6 +46,6 @@ export function useTodayTaskLayer(screens: TaskScreens, { refreshKey, onOpenTrac
       )}
     </>
   );
-  const alert = todo.loadFailed && <PaperAlert title="Задания не загрузились." onRetry={reload} />;
+  const alert = todo.loadFailed && <LoadFailedAlert title="Задания не загрузились." onRetry={todo.reload} />;
   return { shown, loaded: todo.loaded, loadFailed: todo.loadFailed, alert, shortMeta: shown && phone, card, layers };
 }

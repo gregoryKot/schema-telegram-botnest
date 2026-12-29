@@ -8,7 +8,7 @@ import type { ReactElement } from 'react';
 const server = vi.hoisted(() => ({ down: true, answers: {} as Record<string, unknown> }));
 vi.mock('../api', () => ({
   api: new Proxy({}, {
-    get: (_t, name: string) => () => server.down && name !== 'trackEvent' ? Promise.reject(new Error('500')) : Promise.resolve(server.answers[name] ?? []),
+    get: (_t, name: string) => () => server.down && name !== 'trackEvent' ? Promise.reject(new Error('500')) : Promise.resolve(name in server.answers ? server.answers[name] : []),
   }),
   reportClientError: vi.fn(),
 }));
@@ -16,7 +16,7 @@ vi.mock('./practice/HereAndNowBlock', () => ({ HereAndNowBlock: () => null }));
 import { TodaySection } from './TodaySection';
 import { PracticeSection } from './PracticeSection';
 import { MoreSection } from './MoreSection';
-import { cacheClientRelation } from '../../../shared/src/utils/therapistContact';
+import { cacheClientRelation, cacheTherapistContact, getTherapistContact, hasConnectedTherapist } from '../../../shared/src/utils/therapistContact';
 
 const TASK = {
   id: 7, userId: 1, assignedBy: 2, type: 'custom', text: 'Письмо Уязвимому Ребёнку', targetDays: null, needId: null,
@@ -75,6 +75,35 @@ describe('сервер не отвечает', () => {
     await new Promise(r => setTimeout(r, 20));
     expect(screen.getByText('Написать терапевту')).toBeTruthy();
     expect(screen.queryByText(/Не удалось проверить связь/)).toBeNull();
+  });
+
+  it('повтор снова упал: кнопка занята, пока он идёт, затем доступна; плашка на месте', async () => {
+    more();
+    await screen.findByText(/Не удалось проверить связь/);
+    const button = retryIn(/Не удалось проверить связь/) as HTMLButtonElement;
+    fireEvent.click(button);
+    expect(button.disabled).toBe(true);
+    await waitFor(() => expect(button.disabled).toBe(false));
+    expect(screen.getByText(/Не удалось проверить связь/)).toBeTruthy();
+  });
+
+  it('«Практики» специалиста со своим терапевтом: контакт специалиста не затирается', async () => {
+    cacheTherapistContact({ role: 'THERAPIST', partnerName: null, myId: null, myName: null });
+    repair();
+    practice();
+    await screen.findByText('Задания и цели');
+    await new Promise(r => setTimeout(r, 20));
+    expect(getTherapistContact().isTherapist).toBe(true);
+  });
+
+  it('терапевта отключили: удачный ответ убирает прежнюю связь с устройства', async () => {
+    cacheClientRelation(RELATION);
+    repair();
+    server.answers.getTherapyRelation = null;
+    more('CLIENT');
+    await waitFor(() => expect(hasConnectedTherapist()).toBe(false));
+    expect(screen.queryByText('Написать терапевту')).toBeNull();
+    expect(screen.getAllByText('Поговорить с кем-то').length).toBeGreaterThan(0);
   });
 
   it('«Ещё» терапевта: связь не запрашивается, плашки нет', async () => {

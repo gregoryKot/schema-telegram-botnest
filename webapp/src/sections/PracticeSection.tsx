@@ -91,7 +91,7 @@ export function PracticeSection({ onOpenChildhoodWheel, onOpenPractices, onOpenP
 
       {sessionBanner && <SessionLine banner={sessionBanner} />}
 
-      <PracticeLoadFailed tasks={tasksFailed} link={link.loadFailed} onRetry={() => { void reloadTasks(); void link.reload(); }} />
+      <PracticeLoadFailed tasks={tasksFailed} link={link.loadFailed} onRetry={() => Promise.all([reloadTasks(), link.reload()])} />
       {!tasksFailed && (tools.isShown('tasks') || therapistTasks.length > 0) && (
         <section className="cp-block">
           <div className="ds-rows">
