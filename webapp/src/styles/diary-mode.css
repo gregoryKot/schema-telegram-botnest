@@ -98,5 +98,13 @@
   .sd-feel-row { padding: 12px 16px 12px 12px; gap: 12px; }
   .sd-doubt-now-sign, .sd-doubt-now-sign .pp-art--square { width: 68px; }
 }
+/* Телефон: две ссылки не встают в строку — пилюлями высотой 44 через 8, стрелка уходит. */
 @media (max-width: 559px) {
+  .sd-mode-links { gap: 8px; margin: 4px 0 0; }
+  .ds-link.sd-mode-link {
+    min-height: 44px; padding: 8px 16px; border-radius: var(--r-pill); background: var(--accent-soft); color: var(--accent-hi);
+    text-decoration: none;
+  }
+  .ds-link.sd-mode-link::before { inset: 0; }
+  .sd-mode-link svg { display: none; }
 }

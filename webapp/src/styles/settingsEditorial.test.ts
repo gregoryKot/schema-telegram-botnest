@@ -77,8 +77,8 @@ describe('разделы листа без iOS-примет', () => {
   it.each(sources)('%s: ни шеврона «›», ни кнопки-коробки во всю ширину, ни чипа выбора', (f) => {
     const src = readFileSync(join(dir, f), 'utf8');
     expect(src).not.toMatch(/ds-chev\b/);
-    // Вторая сиреневая (Книга стиля) — у «Позвать в пару» и заявки специалиста: главная на листе одна.
-    if (!['PartnerSection.tsx', 'TherapistRequestFlow.tsx'].includes(f)) expect(src).not.toMatch(/ds-btn--secondary/);
+    // Вторая сиреневая (Книга стиля) — у «Позвать в пару», заявки специалиста и «Закрыть» окна (InfoModal): главная одна.
+    if (!['PartnerSection.tsx', 'TherapistRequestFlow.tsx', 'ui.tsx'].includes(f)) expect(src).not.toMatch(/ds-btn--secondary/);
     expect(src).not.toMatch(/st-btn-danger|\bst-block\b/);
     if (f !== 'SubViews.tsx') expect(src).not.toMatch(/<SignChip\b|ds-chip/); // часы — .ds-chip--toggle по Книге стиля
   });

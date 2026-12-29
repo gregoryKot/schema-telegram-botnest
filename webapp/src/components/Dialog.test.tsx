@@ -27,11 +27,11 @@ describe('Dialog — разметка', () => {
     expect(dialog.className).not.toContain('sk-dialog-box--center');
   });
 
-  it('center, maxWidth и zIndex доезжают до разметки', () => {
-    renderDialog({ center: true, maxWidth: 360, zIndex: 450 });
+  it('center, wide и zIndex доезжают до разметки', () => {
+    renderDialog({ center: true, wide: true, zIndex: 450 });
     const dialog = screen.getByRole('dialog');
     expect(dialog.className).toContain('sk-dialog-box--center');
-    expect(dialog.style.maxWidth).toBe('360px');
+    expect(dialog.className).toContain('sk-dialog-box--wide');
     expect((dialog.parentElement as HTMLElement).style.zIndex).toBe('450');
   });
 

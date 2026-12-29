@@ -56,10 +56,10 @@ describe('NeedAdviceModal', () => {
     await waitFor(() => expect(onClose).toHaveBeenCalled());
   });
 
-  it('кнопка «Понятно» закрывает оверлей', async () => {
+  it('кнопка «Закрыть» закрывает оверлей', async () => {
     const onClose = vi.fn();
     render(<NeedAdviceModal onClose={onClose} />);
-    fireEvent.click(screen.getByRole('button', { name: 'Понятно' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Закрыть' }));
     await waitFor(() => expect(onClose).toHaveBeenCalledTimes(1));
   });
 
