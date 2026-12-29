@@ -15,23 +15,25 @@ export type LoginPreview =
   | { kind: 'loading' }
   | { kind: 'ok'; deviceLabel: string | null; createdAt: string }
   | { kind: 'notfound' }
-  /** Сеть или сервер — подтверждать можно, просто без подписи устройства. */
-  | { kind: 'failed' };
+  /** Сеть или сервер (`limited` — попыток было слишком много). По ссылке с кодом подтверждать можно и без подписи устройства. */
+  | { kind: 'failed'; limited: boolean };
 
 export function useLoginPreview(
   /** Набранный и совпавший код; `null` — ещё не совпал. */
   code: string | null,
   sessionToken: () => Promise<string | null>,
+  /** Номер попытки: сменился — тот же код спрашиваем заново. */
+  attempt = 0,
 ): LoginPreview {
   // Ответ привязан к коду: пока ответа на ЭТОТ код нет — «загрузка».
-  const [result, setResult] = useState<{ code: string; state: LoginPreview } | null>(null);
+  const [result, setResult] = useState<{ code: string; attempt: number; state: LoginPreview } | null>(null);
   const token = useRef(sessionToken);
   useEffect(() => { token.current = sessionToken; });
 
   useEffect(() => {
     if (!code) return;
     let alive = true;
-    const setState = (state: LoginPreview) => { if (alive) setResult({ code, state }); };
+    const setState = (state: LoginPreview) => { if (alive) setResult({ code, attempt, state }); };
     void (async () => {
       try {
         const bearer = await token.current();
@@ -50,14 +52,14 @@ export function useLoginPreview(
         const deviceLabel = typeof body.deviceLabel === 'string' ? body.deviceLabel : null;
         setState({ kind: 'ok', deviceLabel, createdAt: body.createdAt });
       } catch (e) {
-        setState({ kind: 'failed' });
+        setState({ kind: 'failed', limited: e instanceof ApiError && e.status === 429 });
         // Сверка не удалась — отчёт наверх (№14): статус или тип сбоя, без кода билета.
         if (alive) reportClientError({ message: 'login preview failed', section: 'login.preview', error: e });
       }
     })();
     return () => { alive = false; };
-  }, [code]);
+  }, [code, attempt]);
 
   if (!code) return { kind: 'idle' };
-  return result?.code === code ? result.state : { kind: 'loading' };
+  return result?.code === code && result.attempt === attempt ? result.state : { kind: 'loading' };
 }

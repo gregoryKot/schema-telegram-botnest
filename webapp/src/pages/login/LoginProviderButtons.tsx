@@ -11,6 +11,7 @@ import { maxLoginLink } from '../../../../shared/src/host/startParam';
 import { PaperAlert } from '../../components/paper/PaperAlert';
 import { maxBotUsername } from '../../utils/botConfig';
 import { MaxLoginStep } from './MaxLoginStep';
+import { CabinetLogin } from './CabinetLogin';
 import { useRememberPendingTicket } from '../../auth/pendingLoginTicket';
 import '../../styles/auth-login.css';
 
@@ -33,6 +34,7 @@ const api = createLoginTicketApi(API_BASE);
 // находит сверка src/auth/providers/registry-consumers.spec.ts.
 const DIRECT = { vk: `${API_BASE}/api/auth/vk`, yandex: `${API_BASE}/api/auth/yandex` } as const;
 type OAuthId = keyof typeof DIRECT;
+type CodeWay = 'max' | 'cabinet'; // код виден сразу, билет выписывает нажатие
 const ticketUrl = (p: LoginProvider, c: string, d: { apiBase: string }) =>
   p === 'max' ? maxLoginLink(maxBotUsername, c) : loginUrl(p, c, d);
 
@@ -47,7 +49,7 @@ export function LoginProviderButtons({
   const standalone = isStandalone();
   const started = useRef(false);
   // Чью кнопку нажали — тот сервис называет ожидание и открывает «Открыть ещё раз».
-  const [chosen, setChosen] = useState<OAuthId | 'max'>('vk');
+  const [chosen, setChosen] = useState<OAuthId | CodeWay>('vk');
   const { state, begin, reset } = useLoginTicket({
     api,
     hostId: 'web',
@@ -56,12 +58,13 @@ export function LoginProviderButtons({
     urlFor: ticketUrl,
     reportError: reportClientError,
   });
-  // Билет MAX выписывает нажатие: код нужен ДО перехода, его набирают в MAX.
-  const startMax = () => {
-    setChosen('max');
-    if (state.kind === 'starting' || (state.kind === 'waiting' && state.provider === 'max')) return;
-    void begin('max');
+  // Билет выписывает нажатие: код нужен ДО перехода, его набирают в MAX или в открытом кабинете.
+  const startWay = (way: CodeWay) => {
+    setChosen(way);
+    if (state.kind === 'starting' || (state.kind === 'waiting' && state.provider === way)) return;
+    void begin(way);
   };
+  const byCode = chosen === 'max' || chosen === 'cabinet';
   useRememberPendingTicket(standalone && state.kind === 'waiting' && state.provider !== 'max' ? state.code : null);
   const failed = state.kind === 'denied' || state.kind === 'expired' || state.kind === 'failed';
 
@@ -77,7 +80,7 @@ export function LoginProviderButtons({
     // Билет сорвался (отказ, истечение, старт не прошёл): на месте кнопки — лист сбоя с повтором,
     // без эмодзи. Во вкладке билет бывает только у MAX — VK и Яндекс ведут на сервис напрямую.
     return (
-      <LoginTicketWait state={state} onRetry={() => { reset(); void begin(chosen === 'max' ? 'max' : 'vk'); }} renderFailure={(f, onRetry) => (
+      <LoginTicketWait state={state} onRetry={() => { reset(); void begin(byCode ? chosen : 'vk'); }} renderFailure={(f, onRetry) => (
         <PaperAlert title={f.text} sign={f.kind === 'denied' ? 'limits' : 'cup'}
                     onRetry={onRetry} retryLabel="Попробовать снова" className="al-alert" />
       )} />
@@ -93,7 +96,7 @@ export function LoginProviderButtons({
       : { href: DIRECT[id] };
   };
   const maxWait = chosen === 'max' && state.kind === 'waiting' && state.provider === 'max' ? state : null;
-  const waiting = state.kind === 'waiting' && chosen !== 'max' ? { ...state, provider: chosen, url: urlFor(chosen, state.code) } : state;
+  const waiting = state.kind === 'waiting' && !byCode ? { ...state, provider: chosen, url: urlFor(chosen, state.code) } : state;
 
   return (
     <>
@@ -107,13 +110,17 @@ export function LoginProviderButtons({
         Войти через Яндекс
       </a>
       {maxBotUsername ? (
-        <button type="button" className="ds-btn ds-btn--lg al-btn-main" onClick={startMax} disabled={!consented || state.kind === 'starting'}>
+        <button type="button" className="ds-btn ds-btn--lg al-btn-main" onClick={() => startWay('max')} disabled={!consented || state.kind === 'starting'}>
           <span className="al-ico al-max" aria-hidden="true">M</span>
           {state.kind === 'starting' && chosen === 'max' ? 'Готовлю код…' : 'Войти через MAX'}
         </button>
       ) : null}
       {maxWait ? <MaxLoginStep code={maxWait.code} url={maxWait.url} /> : null}
-      {code && chosen !== 'max' ? <div className="al-ticket"><LoginTicketWait state={waiting} onRetry={reset} /></div> : null}
+      {standalone ? (
+        <CabinetLogin code={chosen === 'cabinet' && state.kind === 'waiting' && state.provider === 'cabinet' ? state.code : null}
+                      starting={state.kind === 'starting' && chosen === 'cabinet'} disabled={!consented || state.kind === 'starting'} onStart={() => startWay('cabinet')} />
+      ) : null}
+      {code && !byCode ? <div className="al-ticket"><LoginTicketWait state={waiting} onRetry={reset} /></div> : null}
     </>
   );
 }

@@ -196,12 +196,6 @@ describe('AuthConfirmPage', () => {
     await waitFor(() => expect(screen.getByText('today-page')).toBeTruthy());
   });
 
-  it('без кода на экране сверки делать нечего — уводит домой', async () => {
-    renderAt('/auth/confirm');
-    await waitFor(() => expect(screen.getByText('today-page')).toBeTruthy());
-    expect(fetchMock).not.toHaveBeenCalled();
-  });
-
   // Аудит 2026-10: /auth/confirm живёт вне AddressFormProvider, и useTr()
   // всегда давал «ты». Формы здесь взять неоткуда — тексты безличные.
   it('тексты безличные: одинаковые в обеих формах, без «ты» и «вы»', () => {
@@ -385,12 +379,6 @@ describe('AuthConfirmPage: события для /stats', () => {
     renderAt('/auth/confirm?code=K7M2QX94');
     expect(await screen.findByText('Код не найден')).toBeTruthy();
     await waitFor(() => expect(results()).toEqual(['notfound']));
-  });
-
-  it('без кода — ни открытия, ни исхода', async () => {
-    renderAt('/auth/confirm');
-    await waitFor(() => expect(screen.getByText('today-page')).toBeTruthy());
-    expect(trackConfirmOpen).not.toHaveBeenCalled();
   });
 });
 

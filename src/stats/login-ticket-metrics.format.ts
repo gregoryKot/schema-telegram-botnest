@@ -10,7 +10,7 @@
 // повторно по кнопке «попробовать снова», то есть «просили код» — это показы,
 // а не намерения, и в аварию их число растёт само. Разбивки VK/почта тоже нет:
 // билет выписывается один на весь экран, и такая цифра была бы выдуманной.
-// Исключение — MAX: его билет выписывает нажатие кнопки, это намерение.
+// Исключение — MAX и открытый кабинет: билет выписывает нажатие кнопки.
 //
 // Язык простой: «дошли до конца N из M», а не «conversion rate».
 import { plural } from '../bot/plural';
@@ -32,6 +32,9 @@ export interface LoginTicketMetrics {
   maxIssued: number;
   /** Из них приложение впустило. */
   maxTaken: number;
+  /** Нажали «Войти через открытый кабинет» и сколько из них вошли. */
+  cabinetIssued: number;
+  cabinetTaken: number;
 }
 
 /** Текстовый блок для /stats. Чистая функция. */
@@ -69,6 +72,11 @@ export function formatLoginTicket(m: LoginTicketMetrics): string {
   }
   if (m.maxIssued > 0) {
     lines.push(`Через MAX: нажали ${m.maxIssued}, вошли ${m.maxTaken}`);
+  }
+  if (m.cabinetIssued > 0) {
+    lines.push(
+      `Через открытый кабинет: нажали ${m.cabinetIssued}, вошли ${m.cabinetTaken}`,
+    );
   }
   if (m.botOpened > 0) {
     lines.push(`Открывали ссылку в боте: ${m.botOpened}`);

@@ -12,6 +12,7 @@ import { AccountLinkSection } from './account/AccountLinkSection';
 import { SignInMethods } from './account/SignInMethods';
 import { EmailLettersGroup } from './account/EmailLettersGroup';
 import { SiteLoginHint } from './account/SiteLoginHint';
+import { AppLoginCard } from './account/AppLoginCard';
 import { AccountFooter } from './account/AccountFooter';
 import { GroupSkeleton } from './account/GroupSkeleton';
 import { accountInitials } from './account/accountMethods';
@@ -53,6 +54,7 @@ export function AccountPage() {
 
         {error && <PaperAlert title={error} sign="limits" className="aa-alert" />}
         {!loading && <SiteLoginHint providers={providers} />}
+        {!loading && <AppLoginCard providers={providers} />}
         <AccountLinkSection providers={providers} loading={loading} onLinked={refresh} />
 
         <div className="aa-cols">

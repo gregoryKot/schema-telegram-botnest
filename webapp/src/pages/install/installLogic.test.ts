@@ -35,6 +35,9 @@ describe('loginNote', () => {
       expect(n.ty).toContain('войти ещё раз');
       expect(n.ty).toContain('Входи через VK ID, Яндекс ID или MAX — тот, что уже привязан');
       expect(n.vy).toContain('Входите через VK ID, Яндекс ID или MAX — тот, что уже привязан');
+      // Кабинет уже открыт — им же можно войти в приложение; анониму подтверждать нечем.
+      expect(n.ty.includes('приложение покажет код')).toBe(auth);
+      expect(n.vy.includes('введите его здесь')).toBe(auth);
       // Входа через Telegram на сайте нет (2026-11) — обещать его нельзя.
       expect(`${n.ty}${n.vy}`).not.toMatch(/через Telegram|в бота/);
     }
