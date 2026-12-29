@@ -158,7 +158,6 @@ export function PhraseCheckEx({
         {markIndex < 0 && (
           <PhraseStartStep phrase={phrase} setPhrase={setPhrase} fieldRef={phraseRef} onNext={() => setMarkIndex(0)} />
         )}
-
         {onMarks && (
           <PhraseMarkStep
             index={markIndex}
@@ -166,7 +165,6 @@ export function PhraseCheckEx({
             onAnswer={answer}
           />
         )}
-
         {onRewrite && (
           <PhraseRewriteStep
             phrase={phrase.trim()}
