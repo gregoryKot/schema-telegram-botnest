@@ -1,7 +1,10 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { MemoryRouter } from 'react-router-dom';
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 
+// Сессии нет — способы входа не запрашиваются; выбор по ним — homeScreenOffers.seam.test.tsx.
+vi.mock('../auth/authContext', () => ({ useAuth: () => ({ accessToken: null, isLoading: false }) }));
 vi.mock('../api', () => ({ api: { trackEvent: vi.fn() }, reportClientError: vi.fn() }));
 vi.mock('../apiClient', () => ({ authedFetch: vi.fn() }));
 import { api } from '../api';
@@ -29,7 +32,7 @@ afterEach(() => {
 
 describe('HomeScreenOfferCard', () => {
   it('в браузере (хост web) не показывается и событий не шлёт', () => {
-    const { container } = render(<HomeScreenOfferCard />);
+    const { container } = render(<HomeScreenOfferCard />, { wrapper: MemoryRouter });
     expect(container.firstChild).toBeNull();
     expect(api.trackEvent).not.toHaveBeenCalled();
   });
@@ -39,7 +42,7 @@ describe('HomeScreenOfferCard', () => {
   it('в Telegram на Android: показ, openLink на /install БЕЗ кода и снуз на неделю', async () => {
     const openLink = vi.fn();
     installTelegram({ platform: 'android', openLink });
-    render(<HomeScreenOfferCard />);
+    render(<HomeScreenOfferCard />, { wrapper: MemoryRouter });
     expect(api.trackEvent).toHaveBeenCalledWith('home_screen_offer', { action: 'shown', surface: 'today' });
     expect(screen.getByText(/открывается без Telegram/)).toBeTruthy();
 
@@ -55,7 +58,7 @@ describe('HomeScreenOfferCard', () => {
 
   it('на iOS кнопка — настоящая ссылка на /install', () => {
     installTelegram({ platform: 'ios' });
-    render(<HomeScreenOfferCard />);
+    render(<HomeScreenOfferCard />, { wrapper: MemoryRouter });
     const a = screen.getByRole('link', { name: 'Установить приложение' });
     expect(a.getAttribute('href')).toMatch(/\/install(#h=[0-9a-f]{64})?$/);
     expect(a.getAttribute('target')).toBe('_blank');
@@ -64,17 +67,17 @@ describe('HomeScreenOfferCard', () => {
 
   it('«Не предлагать» запоминается навсегда, «Позже» скрывает карточку', () => {
     installTelegram({ platform: 'android' });
-    const { unmount } = render(<HomeScreenOfferCard />);
+    const { unmount } = render(<HomeScreenOfferCard />, { wrapper: MemoryRouter });
     fireEvent.click(screen.getByRole('button', { name: 'Не предлагать' }));
     expect(localStorage.getItem(MEMORY_KEY)).toBe('never');
     unmount();
-    const again = render(<HomeScreenOfferCard />);
+    const again = render(<HomeScreenOfferCard />, { wrapper: MemoryRouter });
     expect(again.container.firstChild).toBeNull();
   });
 
   it('на десктопном Telegram карточки нет', () => {
     installTelegram({ platform: 'tdesktop' });
-    const { container } = render(<HomeScreenOfferCard />);
+    const { container } = render(<HomeScreenOfferCard />, { wrapper: MemoryRouter });
     expect(container.firstChild).toBeNull();
   });
 });

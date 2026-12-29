@@ -3,7 +3,6 @@ import type { Section } from '../components/appShell/navigation';
 import { JourneySheet } from '../components/JourneySheet';
 import { WhySheet } from '../components/WhySheet';
 import { HomeScreenOfferCard } from '../components/HomeScreenOfferCard';
-import { SiteAccessCard } from '../components/SiteAccessCard';
 import { TherapyNudgeCard } from '../components/therapy/TherapyNudgeCard';
 import { trackHomeTile } from './today/trackHomeTile';
 import { useTodayDiaries } from './today/useTodayDiaries';
@@ -73,9 +72,8 @@ export function MoreSection(p: Props) {
       <MoreServiceLine rows={rows} />
       {/* Предложения — после списка: со своим терапевтом карточка «Терапия» не нужна (строка связи уже в «Терапевт»). */}
       {bridge && !connected && !linkUnknown && <TherapyNudgeCard refreshKey={p.refreshKey} modeEntries={modeEntries} />}
+      {/* Последней: вместо установки может встать приглашение «добавь вход», а оно ждёт ответа сервера. */}
       <HomeScreenOfferCard />
-      {/* Последней: ждёт способы входа с сервера и не толкает то, что уже на экране. */}
-      <SiteAccessCard />
       </div>
 
       {why && <WhySheet onClose={() => setWhy(false)} />}

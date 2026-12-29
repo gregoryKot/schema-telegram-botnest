@@ -17,6 +17,10 @@ import {
   type LoginOauthProvider,
 } from '../analytics/login-oauth.constants';
 import { formatLoginOffer, loadLoginOffer } from './login-offer-metrics';
+import {
+  formatFirstChoice,
+  loadFirstChoice,
+} from './login-first-choice-metrics';
 import { plural } from '../bot/plural';
 
 export type OauthLoginCounts = Record<LoginOauthOutcome, number>;
@@ -100,9 +104,10 @@ export async function loadOauthLogin(
 export async function renderLoginMethods(
   prisma: PrismaService,
 ): Promise<string> {
-  const [oauth, offer] = await Promise.all([
+  const [oauth, first, offer] = await Promise.all([
     loadOauthLogin(prisma),
+    loadFirstChoice(prisma),
     loadLoginOffer(prisma),
   ]);
-  return `${formatOauthLogin(oauth)}\n\n${formatLoginOffer(offer)}`;
+  return `${formatOauthLogin(oauth)}\n\n${formatFirstChoice(first)}\n\n${formatLoginOffer(offer)}`;
 }

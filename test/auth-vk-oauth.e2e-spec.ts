@@ -92,7 +92,7 @@ describe('e2e smoke: VK OAuth', () => {
     expect(net).not.toHaveBeenCalled();
   });
 
-  it('успешный колбэк заводит аккаунт этой личности и ставит сессию', async () => {
+  it('успешный колбэк незнакомого входа: сперва вопрос, после «впервые» — аккаунт и сессия', async () => {
     const net = jest.spyOn(global, 'fetch').mockImplementation((url) => {
       const body = String(url).endsWith('/user_info')
         ? { user: { first_name: 'Е2Е' } }
@@ -102,14 +102,35 @@ describe('e2e smoke: VK OAuth', () => {
     const { state, cookie } = await start();
     const res = await callback({ code: 'good', state, device_id: 'd' }, cookie);
     expect(res.status).toBe(302);
-    expect(res.headers.location).not.toContain('/auth/error');
-    const set = res.headers['set-cookie'] as unknown as string[];
-    expect(set.some((c) => c.startsWith('refresh_token='))).toBe(true);
+    expect(res.headers.location).toBe(`${WEB}/auth/first?via=vk`);
+    const cookiesOf = (r: typeof res) =>
+      (r.headers['set-cookie'] as unknown as string[]) ?? [];
+    const has = (r: typeof res, name: string) =>
+      cookiesOf(r).some((c) => c.startsWith(`${name}=`));
+    expect(has(res, 'refresh_token')).toBe(false);
     expect(net).toHaveBeenCalledTimes(2);
-    const rows = await prisma.authProvider.findMany({
-      where: { provider: 'vk', providerId: VK_ID },
-    });
-    expect(rows).toHaveLength(1);
+    const rows = () =>
+      prisma.authProvider.findMany({
+        where: { provider: 'vk', providerId: VK_ID },
+      });
+    expect(await rows()).toHaveLength(0);
+
+    const pending = cookiesOf(res)
+      .find((c) => c.startsWith('first_login='))!
+      .split(';')[0];
+    const answer = (body: object) =>
+      anon()
+        .post('/api/auth/first-login')
+        .set('x-requested-with', 'webapp')
+        .set('Cookie', pending)
+        .send(body);
+    // Личность в теле ничего не значит: DTO её отбрасывает, берётся кука.
+    const done = await answer({ answer: 'new', providerId: '1' });
+    expect(done.status).toBe(200);
+    expect(done.body).toMatchObject({ next: '/auth/callback' });
+    expect(has(done, 'refresh_token')).toBe(true);
+    expect(await rows()).toHaveLength(1);
+    expect((await answer({ answer: 'new' })).status).toBe(410);
   });
 
   it('провайдер выключен (env снят) — vk_disabled и на старте, и в колбэке', async () => {

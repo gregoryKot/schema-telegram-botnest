@@ -392,6 +392,60 @@ describe('e2e smoke: билет входа и привязка аккаунта 
     // код мог подставить кто угодно. Теперь одобрить вход в браузере можно
     // ТОЛЬКО этим авторизованным действием, и хозяином становится тот, кто
     // жмёт кнопку.
+    // Вход в приложении через открытый кабинет: код вводят в «Аккаунте».
+    describe('через открытый кабинет', () => {
+      // Сервисом, не роутом: `start` у анонима — 5 в минуту на весь спек.
+      const issueCabinet = () =>
+        app.get(LoginTicketService).start({
+          intent: 'login',
+          provider: 'cabinet',
+          requesterUserId: null,
+          hostId: 'web',
+          deviceLabel: 'iPhone',
+        });
+      const poll = (deviceCode: string) =>
+        call(srv().post('/api/auth/ticket/poll')).send({ deviceCode });
+
+      it('впускает в ТОТ ЖЕ аккаунт и ровно один раз; чужая сессия занятый код не перехватит', async () => {
+        const { deviceCode, userCode } = await issueCabinet();
+        const service = app.get(LoginTicketService);
+        expect(await service.approveLoginIfPossible(userCode, USER_B)).toBe(
+          true,
+        );
+        expect(await service.approveLoginIfPossible(userCode, USER_A)).toBe(
+          false,
+        );
+
+        const linked = await poll(deviceCode);
+        expect(linked.body.status).toBe('linked');
+        const payload = JSON.parse(
+          Buffer.from(
+            (linked.body.accessToken as string).split('.')[1],
+            'base64url',
+          ).toString(),
+        ) as { sub: string };
+        expect(payload.sub).toBe(String(USER_B));
+
+        expect((await poll(deviceCode)).body.status).toBe('expired');
+        expect(await service.approveLoginIfPossible(userCode, USER_A)).toBe(
+          false,
+        );
+      });
+
+      it('просроченный код не подтверждается, приложение видит «истёк»', async () => {
+        const { deviceCode, userCode } = await issueCabinet();
+        const service = app.get(LoginTicketService);
+        await prisma.loginTicket.updateMany({
+          where: { userCodeHash: service.hash(userCode) },
+          data: { expiresAt: new Date(Date.now() - 1000) },
+        });
+        expect(await service.approveLoginIfPossible(userCode, USER_B)).toBe(
+          false,
+        );
+        expect((await poll(deviceCode)).body.status).toBe('expired');
+      });
+    });
+
     it('подтвердить вход в браузере без сессии нельзя — иначе хватило бы кода', async () => {
       const { userCode } = await issue();
       const res = await call(srv().post('/api/auth/ticket/confirm-login')).send(

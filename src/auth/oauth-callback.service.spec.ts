@@ -11,6 +11,7 @@ import type { PrismaService } from '../prisma/prisma.service';
 import type { AuthFlowService, SignInOutcome } from './auth-flow.service';
 import type { AuthProviderRegistry } from './providers/registry';
 import type { ProviderIdentity } from './providers/types';
+import type { FirstLoginService } from './first-login/first-login.service';
 import { OAuthCallbackService } from './oauth-callback.service';
 
 const BASE = 'https://schemehappens.ru';
@@ -55,7 +56,10 @@ function setup(
     finishOAuthRedirect: jest.fn(),
   };
   const track = jest.fn().mockResolvedValue(undefined);
-  const findUnique = jest.fn().mockResolvedValue(opts.known ? { id: 1 } : null);
+  const findUnique = jest
+    .fn()
+    .mockResolvedValue((opts.known ?? true) ? { id: 1 } : null);
+  const ask = jest.fn().mockResolvedValue(undefined);
   const service = new OAuthCallbackService(
     {
       get: (k: string) => (opts.env ?? YANDEX_ENV)[k],
@@ -65,6 +69,7 @@ function setup(
     flow as unknown as AuthFlowService,
     { track } as unknown as AnalyticsService,
     { authProvider: { findUnique } } as unknown as PrismaService,
+    { ask } as unknown as FirstLoginService,
   );
   const res = { redirect: jest.fn(), clearCookie: jest.fn() };
   const req = (cookie: string | null = STATE) =>
@@ -78,7 +83,7 @@ function setup(
     cookie?: string | null,
   ) =>
     service.complete('yandex', req(cookie), res as unknown as Response, query);
-  return { run, handler, flow, track, findUnique, res };
+  return { run, handler, flow, track, findUnique, res, ask };
 }
 
 let logged: jest.SpyInstance;
@@ -114,8 +119,34 @@ describe('OAuthCallbackService.complete — успех', () => {
     expect(logged).not.toHaveBeenCalled();
   });
 
+  it('вход незнакомый → вопрос до создания аккаунта: входа и события нет, билет сохранён', async () => {
+    const { run, flow, track, res, ask } = setup({
+      known: false,
+      ticket: 'ABCD2345',
+    });
+    await run({ code: CODE, state: STATE });
+    expect(ask).toHaveBeenCalledWith(res, {
+      provider: 'yandex',
+      identity: IDENTITY,
+      ticketCode: 'ABCD2345',
+    });
+    expect(res.redirect).toHaveBeenCalledWith(`${BASE}/auth/first?via=yandex`);
+    expect(flow.signInOrLinkOrMerge).not.toHaveBeenCalled();
+    expect(track).not.toHaveBeenCalled();
+  });
+
+  it('привязка незнакомого входа к своему аккаунту — без вопроса', async () => {
+    const { run, flow, ask } = setup({ known: false, linkUserId: 5n });
+    await run({ code: CODE, state: STATE });
+    expect(ask).not.toHaveBeenCalled();
+    expect(flow.signInOrLinkOrMerge).toHaveBeenCalledWith(
+      'yandex',
+      IDENTITY,
+      expect.objectContaining({ linkUserId: 5n }),
+    );
+  });
+
   it.each([
-    ['входа у нас не было → новый аккаунт', {}, 'signed_up'],
     ['вход уже был → обычный вход', { known: true }, 'signed_in'],
     [
       'у аккаунта второй фактор',

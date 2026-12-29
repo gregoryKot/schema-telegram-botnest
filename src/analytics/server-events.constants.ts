@@ -38,6 +38,7 @@
 //                   login-one-tap.constants.ts): с 2026-11 не пишется (вход
 //                   через Google убран), имя — ради истории /stats.
 //   login_oauth   — вход через VK ID и Яндекс ID: login-oauth.constants.ts.
+//   login_first_choice — вопрос «впервые здесь?» до создания аккаунта: login-first-choice.constants.ts.
 //   messenger_launch — сайт открыли в мессенджере и подпись сменилась на сессию
 //                   (meta.host + meta.platform, launch-platforms.constants.ts):
 //                   пишут ручки обмена telegram/webapp и max/webapp, userId = null
@@ -70,6 +71,7 @@ export const SERVER_EVENTS = [
   'reminder_snoozed',
   'login_one_tap',
   'login_oauth',
+  'login_first_choice',
   'messenger_launch',
   'messenger_launch_failed',
   'ysq_data_deleted',

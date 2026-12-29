@@ -32,4 +32,10 @@ export type LoginTicketStep = (typeof LOGIN_TICKET_STEPS)[number];
 export const LOGIN_TICKET_HOSTS = ['web', 'telegram', 'max'] as const;
 
 /** Чем подтверждают билет входа (meta.provider); SITE_TICKET_PROVIDERS обязан входить сюда — сверка в спеке санитайзера. */
-export const LOGIN_TICKET_PROVIDERS = ['vk', 'yandex', 'email', 'max'] as const;
+export const LOGIN_TICKET_PROVIDERS = [
+  'vk',
+  'yandex',
+  'email',
+  'max',
+  'cabinet',
+] as const;

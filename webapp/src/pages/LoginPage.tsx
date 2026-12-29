@@ -1,6 +1,6 @@
 import { fetchWithTimeout } from '../../../shared/src/api/fetchWithTimeout';
 import { useEffect, useState } from 'react';
-import { useNavigate, useLocation } from 'react-router-dom';
+import { Navigate, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../auth/authContext';
 import { getHost } from '../../../shared/src/host';
 import { useAuthFailureReport } from '../../../shared/src/host/authFailureReport';
@@ -8,7 +8,7 @@ import { reportClientError } from '../api';
 import { LoginProviderButtons } from './login/LoginProviderButtons';
 import { LoginShell } from './login/LoginShell';
 import { PaperAlert } from '../components/paper/PaperAlert';
-import { LoginFormerNote } from './login/LoginFormerNote';
+import { LoginFormerNote, LoginTelegramNote } from './login/LoginFormerNote';
 import { TelegramRetry } from './login/TelegramRetry';
 import { LoginConsentCheck, LoginConsentNote } from './login/LoginConsentNote';
 import { exchangeErrorText, exchangeThrownText } from './login/exchangeError';
@@ -21,7 +21,7 @@ import { useTr } from '../utils/addressForm';
 import '../styles/auth-login.css';
 
 export function LoginPage() {
-  const { isAuthenticated, setAccessToken } = useAuth();
+  const { isAuthenticated, firstLogin, setAccessToken } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
   const afterLogin = useAfterLoginPath(); // адрес, с которого увели на вход (E14)
@@ -82,6 +82,7 @@ export function LoginPage() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(exchange.body),
       });
+      if (res.status === 409) { window.location.reload(); return; } // MAX: вопрос первого входа задаст запуск (AuthProvider)
       if (!res.ok) { setError(await exchangeErrorText(res)); return; }
       const { accessToken, expiresIn } = await res.json() as { accessToken: string; expiresIn: number };
       enter(accessToken, expiresIn);
@@ -92,6 +93,7 @@ export function LoginPage() {
     }
   };
 
+  if (firstLogin) return <Navigate to="/today" replace />; // вопрос первого входа в MAX рисует RequireAuth
   if (isTelegramContext) return <TelegramRetry loading={miniAppLoading} error={error} onRetry={retryTelegramAuth} />;
 
   return (
@@ -102,12 +104,14 @@ export function LoginPage() {
       <p className="al-sub" role={deleted ? 'status' : undefined}>
         {deleted ? ACCOUNT_DELETED_TEXT : hasAuthSeen()
           ? 'Вход устарел — данные на месте, нужно войти заново'
-          : tr('Войди, чтобы продолжить. Первый вход сам создаст аккаунт — регистрация не нужна', 'Войдите, чтобы продолжить. Первый вход сам создаст аккаунт — регистрация не нужна')}
+          : tr('Войди, чтобы продолжить. Регистрация не нужна', 'Войдите, чтобы продолжить. Регистрация не нужна')}
       </p>
 
       {errorAlert}
       <LoginConsentCheck checked={consented} onChange={setConsent} />
       <LoginProviderButtons onSession={enter} consented={consented} />
+
+      <LoginTelegramNote />
 
       <LoginFormerNote />
 

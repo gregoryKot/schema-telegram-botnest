@@ -33,6 +33,21 @@ function Probe() {
 afterEach(cleanup);
 
 describe('RequireAuth', () => {
+  it('MAX с незнакомой личностью: вопрос первого входа вместо кабинета и экрана входа', async () => {
+    render(
+      <MemoryRouter initialEntries={['/today']}>
+        <AuthContext.Provider value={auth({ accessToken: null, isAuthenticated: false, firstLogin: true })}>
+          <Routes>
+            <Route element={<RequireAuth />}><Route path="/today" element={<Probe />} /></Route>
+            <Route path="/login" element={<div>login</div>} />
+          </Routes>
+        </AuthContext.Provider>
+      </MemoryRouter>,
+    );
+    expect(await screen.findByText('Первый раз здесь?', {}, { timeout: 5000 })).toBeTruthy();
+    expect(screen.queryByText('login')).toBeNull();
+  });
+
   it('страницы кабинета получают окно кода 2FA (StepUpProvider)', async () => {
     render(
       <MemoryRouter initialEntries={['/account']}>

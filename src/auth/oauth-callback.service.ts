@@ -9,6 +9,8 @@ import type { Request, Response } from 'express';
 import { AnalyticsService } from '../analytics/analytics.service';
 import { PrismaService } from '../prisma/prisma.service';
 import { AuthFlowService } from './auth-flow.service';
+import { isFirstLoginProvider } from './first-login/first-login.cookie';
+import { FirstLoginService } from './first-login/first-login.service';
 import { AuthProviderRegistry } from './providers/registry';
 import type { AuthProviderHandler, ProviderIdentity } from './providers/types';
 import {
@@ -61,6 +63,7 @@ export class OAuthCallbackService {
     private readonly flow: AuthFlowService,
     private readonly analytics: AnalyticsService,
     private readonly prisma: PrismaService,
+    private readonly firstLogin: FirstLoginService,
   ) {}
 
   /** Не бросает: отказ — error (DM) и `<id>_failed`; выключенный провайдер — warn и `<id>_disabled`. */
@@ -98,6 +101,12 @@ export class OAuthCallbackService {
       const known =
         linkUserId === null &&
         (await isKnownLogin(this.prisma, provider, identity.providerId));
+      const ticketCode = this.flow.ticketFromState(state);
+      // Незнакомый вход: сперва вопрос «впервые здесь?», аккаунта до ответа нет (first-login/).
+      if (linkUserId === null && !known && isFirstLoginProvider(provider)) {
+        await this.firstLogin.ask(res, { provider, identity, ticketCode });
+        return res.redirect(`${frontendBase}/auth/first?via=${provider}`);
+      }
       const outcome = await this.flow.signInOrLinkOrMerge(provider, identity, {
         linkUserId,
         ip: req.ip,
@@ -113,7 +122,7 @@ export class OAuthCallbackService {
         provider,
         res,
         frontendBase,
-        this.flow.ticketFromState(state),
+        ticketCode,
       );
     } catch (err) {
       const reason = (err as Error).message;

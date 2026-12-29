@@ -100,7 +100,7 @@ function makeController(
   // Отчёт о входе (событие login_oauth) здесь не предмет теста — заглушки.
   const analytics = { track: jest.fn() };
   const prisma = {
-    authProvider: { findUnique: jest.fn().mockResolvedValue(null) },
+    authProvider: { findUnique: jest.fn().mockResolvedValue({ id: 1 }) },
   };
   const callback = new OAuthCallbackService(
     config,
@@ -108,6 +108,7 @@ function makeController(
     flow,
     analytics as never,
     prisma as never,
+    { ask: jest.fn() } as never, // незнакомый вход — oauth-callback.service.spec.ts
   );
   return new AuthOauthController(flow, callback);
 }

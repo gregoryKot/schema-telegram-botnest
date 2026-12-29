@@ -18,6 +18,7 @@ export function AuthProvider({ children, bootstrapSession = true }: { children: 
   const [accessToken, setTokenState] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [authError, setAuthError] = useState<'transient' | null>(null);
+  const [firstLogin, setFirstLogin] = useState(false);
   const refreshTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const tokenRef = useRef<string | null>(null);
   const expiresAtRef = useRef(0);
@@ -47,6 +48,7 @@ export function AuthProvider({ children, bootstrapSession = true }: { children: 
     markSessionStarted(token);
     setToken(token);
     setAuthError(null);
+    setFirstLogin(false);
     retryAttemptRef.current = 0;
     scheduleRefresh(expiresIn);
   }, [scheduleRefresh, setToken]);
@@ -73,7 +75,7 @@ export function AuthProvider({ children, bootstrapSession = true }: { children: 
   // Telegram WebApp auto-auth (сетевая часть — telegramWebAppAuth.ts).
   const doTelegramWebAppAuth = useCallback(async (): Promise<boolean> => {
     const result = await telegramWebAppAuth();
-    if (!result.ok) return false;
+    if (!result.ok) { setFirstLogin(!!result.firstLogin); return !!result.firstLogin; } // ждём ответа — refresh не нужен
     applyToken(result.token, result.expiresIn);
     return true;
   }, [applyToken]);
@@ -119,6 +121,7 @@ export function AuthProvider({ children, bootstrapSession = true }: { children: 
       isLoading,
       isAuthenticated: !!accessToken,
       authError,
+      firstLogin,
       setAccessToken: applyToken,
       getAccessToken,
       logout,

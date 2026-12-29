@@ -17,6 +17,8 @@ const m = (over: Partial<LoginTicketMetrics> = {}): LoginTicketMetrics => ({
   denied: 0,
   maxIssued: 0,
   maxTaken: 0,
+  cabinetIssued: 0,
+  cabinetTaken: 0,
   ...over,
 });
 
@@ -81,6 +83,14 @@ describe('formatLoginTicket', () => {
       m({ issued: 30, confirmed: 20, taken: 20, maxIssued: 4, maxTaken: 3 }),
     );
     expect(text).toContain('Через MAX: нажали 4, вошли 3');
+  });
+
+  it('вход через открытый кабинет — своя строка, только когда кнопку нажимали', () => {
+    const base = { issued: 30, confirmed: 20, taken: 20 };
+    expect(formatLoginTicket(m(base))).not.toContain('кабинет');
+    expect(
+      formatLoginTicket(m({ ...base, cabinetIssued: 5, cabinetTaken: 4 })),
+    ).toContain('Через открытый кабинет: нажали 5, вошли 4');
   });
 
   it.each([

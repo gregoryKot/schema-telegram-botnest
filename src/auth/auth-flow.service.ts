@@ -7,6 +7,7 @@ import { MergeService } from './merge.service';
 import { AuthProviderHandler, ProviderIdentity } from './providers/types';
 import { TotpService } from './totp.service';
 import { setRefreshCookie } from './auth-http.util';
+import { loginNextPath } from './login-next';
 import { linkCookieUserId } from './step-up';
 import { SecurityNoticeService } from './security-notice.service';
 import { signOAuthState, readOAuthState, readOAuthTicket } from './oauth-state';
@@ -51,6 +52,7 @@ export class AuthFlowService {
   // signInOrLinkOrMerge handles the three outcomes after we obtain a
   // ProviderIdentity from any provider:
   //   1. No linkUserId given → sign-in or sign-up (findOrCreate). Issue tokens.
+  //      Незнакомый вход сюда попадает только после ответа «впервые» (first-login/).
   //   2. linkUserId given, no conflict → link provider to that user. Issue tokens
   //      (refresh token of the active user is already valid; we re-issue for
   //      consistency).
@@ -147,30 +149,12 @@ export class AuthFlowService {
       res.redirect(`${frontendBase}/account/merge?${params.toString()}`);
       return;
     }
-    if (outcome.kind === 'totp_challenge') {
-      // Билет доживает до второго шага (после кода 2FA) — иначе человек с
-      // включённой двухфакторкой упёрся бы в тупик до истечения билета.
-      const tail = ticketCode
-        ? `&ticket=${encodeURIComponent(ticketCode)}`
-        : '';
-      res.redirect(
-        `${frontendBase}/auth/2fa?token=${encodeURIComponent(outcome.challengeToken)}${tail}`,
-      );
-      return;
-    }
-    // crossSite:false — OAuth-редирект (VK, Яндекс) приходит
-    // top-level навигацией на наш домен, не iframe (setRefreshCookie заодно
-    // чистит метку refresh_cross от возможной прежней MAX-сессии, правило №5).
-    setRefreshCookie(res, outcome.tokens.refreshToken, 30 * 24 * 3600, false);
-    // Билет НЕ одобряем молча (device-code phishing, 2026-08-31): код в
-    // `?ticket=` мог подставить кто угодно. Уже вошедшего уводим на экран
-    // сверки `/auth/confirm` для ЯВНОГО подтверждения. Без билета — обычный приём сессии.
-    // Токена в адресе нет (login-CSRF, аудит 2026-11): сессию фронт берёт refresh-ом по куке.
-    res.redirect(
-      ticketCode
-        ? `${frontendBase}/auth/confirm?code=${encodeURIComponent(ticketCode)}`
-        : `${frontendBase}/auth/callback`,
-    );
+    if (outcome.kind === 'tokens')
+      // crossSite:false — OAuth-редирект (VK, Яндекс) приходит
+      // top-level навигацией на наш домен, не iframe (setRefreshCookie заодно
+      // чистит метку refresh_cross от возможной прежней MAX-сессии, правило №5).
+      setRefreshCookie(res, outcome.tokens.refreshToken, 30 * 24 * 3600, false);
+    res.redirect(`${frontendBase}${loginNextPath(outcome, ticketCode)}`);
   }
 
   // linkUserId в link-флоу едет через ПОДПИСАННЫЙ носитель (OAuth-`state`) —

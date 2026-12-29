@@ -14,6 +14,8 @@ export interface MaxInitData {
   id: string;
   firstName?: string;
   username?: string;
+  /** Параметр ссылки запуска (`?startapp=`) — внутри подписи. */
+  startParam?: string;
 }
 
 /**
@@ -154,5 +156,6 @@ export function verifyMaxInitData(
     firstName:
       typeof user.first_name === 'string' ? user.first_name : undefined,
     username: typeof user.username === 'string' ? user.username : undefined,
+    startParam: entries.find(([k]) => k === 'start_param')?.[1],
   };
 }

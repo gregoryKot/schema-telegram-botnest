@@ -4,7 +4,9 @@
 // контейнер (RFC 8628), поэтому `credentials: 'include'` тут обязателен —
 // именно СЮДА сервер положит refresh-куку, когда вход подтвердят.
 import { fetchWithTimeout } from '../api/fetchWithTimeout';
-export type LoginProvider = 'google' | 'vk' | 'yandex' | 'email' | 'max';
+/** 'cabinet' — вход подтверждают в кабинете, уже открытом в браузере. */
+export type LoginProvider =
+  'google' | 'vk' | 'yandex' | 'email' | 'max' | 'cabinet';
 
 export interface StartedTicket {
   deviceCode: string;

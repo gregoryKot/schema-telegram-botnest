@@ -24,6 +24,6 @@ export function TicketUnanswered() {
 }
 
 /** «В приложение» — общий выход с экранов-исходов сверки билета (залитая кнопка листа исхода). */
-export function ToAppLink() {
-  return <Link className="ds-btn ds-btn--lg pa-outcome-action" to="/today" replace>В приложение</Link>;
+export function ToAppLink({ label = 'В приложение' }: { label?: string }) {
+  return <Link className="ds-btn ds-btn--lg pa-outcome-action" to="/today" replace>{label}</Link>;
 }

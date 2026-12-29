@@ -103,7 +103,7 @@ describe('LoginPage — подзаголовок в форме человека'
         </MemoryRouter>
       </AddressFormContext.Provider>,
     );
-    expect(screen.getByText(`${sub}. Первый вход сам создаст аккаунт — регистрация не нужна`)).toBeTruthy();
+    expect(screen.getByText(`${sub}. Регистрация не нужна`)).toBeTruthy();
     expect(screen.getByTestId('login-consent-note').textContent).toMatch(consent);
   });
 });

@@ -16,8 +16,13 @@
 import { BadRequestException, ForbiddenException } from '@nestjs/common';
 import type { PrismaService } from '../../prisma/prisma.service';
 
-/** Способы, которыми подтверждают билет входа: в браузере или в мини-приложении MAX. */
-export const SITE_TICKET_PROVIDERS = ['vk', 'yandex', 'max'] as const;
+/** Чем подтверждают билет входа: сервис, мини-приложение MAX или уже открытый кабинет ('cabinet' — не способ входа, права решает assertSiteAccount). */
+export const SITE_TICKET_PROVIDERS = [
+  'vk',
+  'yandex',
+  'max',
+  'cabinet',
+] as const;
 
 /** Чьей сессии можно одобрить вход в браузер: VK ID, Яндекс ID, MAX. */
 const SITE_ACCOUNT_PROVIDERS = ['vk', 'yandex', 'max'];

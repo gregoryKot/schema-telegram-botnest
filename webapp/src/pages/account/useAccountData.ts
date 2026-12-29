@@ -15,12 +15,12 @@ function reportLoadFailure(e: unknown) {
   reportClientError({ message: 'account load failed', section: 'account', error: e });
 }
 
-/** Загрузка /api/auth/me: номер аккаунта (правило отвязки), способы входа и состояние 2FA. */
-export function useAccountData(accessToken: string | null) {
+/** `enabled: false` — запроса нет вовсе. Загрузка /api/auth/me: номер аккаунта (правило отвязки), способы входа и состояние 2FA. */
+export function useAccountData(accessToken: string | null, enabled = true) {
   const [providers, setProviders] = useState<AccountProvider[]>([]);
   const [userId, setUserId] = useState<string | null>(null);
   const [totp, setTotp] = useState<TotpState>({ enabled: false, recoveryCodesLeft: 0 });
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(enabled);
   const [error, setError] = useState<string | null>(null);
 
   // Чистый fetch (без setState): общий для эффекта монтирования и ручного refresh.
@@ -49,16 +49,17 @@ export function useAccountData(accessToken: string | null) {
 
   // Смена токена — снова «загрузка» (правка во время рендера, не в эффекте).
   const [seenToken, setSeenToken] = useState(accessToken);
-  if (accessToken !== seenToken) { setSeenToken(accessToken); setLoading(true); }
+  if (accessToken !== seenToken) { setSeenToken(accessToken); setLoading(enabled); }
 
   useEffect(() => {
+    if (!enabled) return;
     let alive = true;
     loadAccount()
       .then((data) => { if (alive) apply(data); })
       .catch((e: unknown) => { if (alive) { setError(humanizeThrown(e, LOAD_FAILED)); reportLoadFailure(e); } })
       .finally(() => { if (alive) setLoading(false); });
     return () => { alive = false; };
-  }, [loadAccount, apply]);
+  }, [loadAccount, apply, enabled]);
 
   return { userId, providers, totp, loading, error, setError, refresh };
 }

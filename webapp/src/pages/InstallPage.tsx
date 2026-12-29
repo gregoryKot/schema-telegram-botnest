@@ -1,9 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
-import { AddHomeScreenButton } from '../../../shared/src/host/AddHomeScreenButton';
 import { api } from '../api';
 import { useAuth } from '../auth/authContext';
 import { useHostId } from '../host/useHostId';
-import { useInstallHandoff } from '../hooks/useInstallHandoff';
 import { useInstallPrompt } from '../hooks/useInstallPrompt';
 import { InstallBlock } from '../components/installGuide/InstallBlock';
 import { useTr } from '../utils/addressForm';
@@ -13,6 +11,7 @@ import { PaperOutcome } from '../components/paper/PaperOutcome';
 import { InstallFrame } from './install/InstallFrame';
 import { isAndroidWebView, loginNote } from './install/installLogic';
 import { useHandoffExchange } from './install/useHandoffExchange';
+import { MessengerScreen } from './install/MessengerScreen';
 import { CabinetLink } from './install/CabinetLink';
 import { StepText } from '../components/NavGlyphs';
 
@@ -62,16 +61,6 @@ function DoneAfterInstall() {
       lead={tr('Значок на экране. Открывай приложение с него.', 'Значок на экране. Открывайте приложение с него.')}
       label="Открыть приложение"
     />
-  );
-}
-
-function MessengerScreen() {
-  const tr = useTr();
-  const { href } = useInstallHandoff();
-  return (
-    <InstallFrame title="Установить на телефон" lead={<>{tr('Открой эту страницу в браузере', 'Откройте эту страницу в браузере')} — там ставится приложение.</>}>
-      <AddHomeScreenButton href={href} className="ds-btn ds-btn--lg ip-cta">Открыть в браузере</AddHomeScreenButton>
-    </InstallFrame>
   );
 }
 

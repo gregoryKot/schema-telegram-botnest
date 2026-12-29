@@ -10,6 +10,7 @@ import { ConfigService } from '@nestjs/config';
 import { AnalyticsService } from '../analytics/analytics.service';
 import { PrismaService } from '../prisma/prisma.service';
 import { AuthFlowService } from './auth-flow.service';
+import { FirstLoginService } from './first-login/first-login.service';
 import { LOGIN_PROVIDERS } from './auth.login-providers';
 import { OAuthCallbackService } from './oauth-callback.service';
 import { AuthProviderRegistry } from './providers/registry';
@@ -35,6 +36,7 @@ describe('LOGIN_PROVIDERS — список провайдеров входа д�
         // проверяется только то, что список закрывает сам себя.
         { provide: ConfigService, useValue: {} },
         { provide: AuthFlowService, useValue: {} },
+        { provide: FirstLoginService, useValue: {} },
         { provide: AnalyticsService, useValue: {} },
         { provide: PrismaService, useValue: {} },
       ],

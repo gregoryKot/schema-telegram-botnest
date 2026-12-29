@@ -10,4 +10,8 @@ export const LOGIN_METHOD_OFFER_ACTIONS = [
   'open',
   /** Нажал «Позже» — карточка вернётся через неделю. */
   'later',
+  /** Перед установкой приложения показан шаг «сначала добавить вход» (/install в Telegram). */
+  'install_shown',
+  /** На этом шаге нажали VK ID или Яндекс ID. */
+  'install_open',
 ] as const;

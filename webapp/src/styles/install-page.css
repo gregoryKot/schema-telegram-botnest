@@ -11,6 +11,8 @@
 .ip-main > .pa-spread-main { gap: 16px; }
 .ip-hint { margin: 0; font: var(--type-caption); color: var(--text-sub); }
 .ip-note { margin: 0; font: var(--type-caption); color: var(--text-sub); }
+.ds-link.ip-skip { align-self: center; display: inline-flex; align-items: center; min-height: 44px; color: var(--text-sub); }
+.ip-note--center { margin-top: -8px; text-align: center; }
 .ds-btn.ip-cta { width: 100%; text-decoration: none; }
 
 /* Шаги установки — серая плитка; номер — тихой цифрой, без кружка. */

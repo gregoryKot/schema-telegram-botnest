@@ -66,16 +66,36 @@ function makeController() {
   const maxProvider = makeMaxProvider();
   const securityLog = makeSecurityLog();
   const analytics = { track: jest.fn().mockResolvedValue(undefined) };
+  const firstLogin = { askMaxSiteLogin: jest.fn().mockResolvedValue(false) };
   const controller = new AuthMaxController(
     maxProvider as unknown as MaxProvider,
     auth as unknown as AuthService,
     securityLog as unknown as SecurityLogService,
     analytics as unknown as AnalyticsService,
+    firstLogin as never,
   );
-  return { controller, auth, maxProvider, securityLog, analytics };
+  return {
+    controller,
+    auth,
+    maxProvider,
+    securityLog,
+    analytics,
+    firstLogin,
+  };
 }
 
 describe('AuthMaxController.maxWebApp', () => {
+  it('вход на сайт с незнакомой личностью → 409 first_login, аккаунта и сессии нет', async () => {
+    const { controller, auth, maxProvider, firstLogin } = makeController();
+    maxProvider.verifyInitData.mockReturnValue({ providerId: '777' });
+    firstLogin.askMaxSiteLogin.mockResolvedValue(true);
+    await expect(
+      controller.maxWebApp({ initData: 'signed' }, makeReq(), makeRes()),
+    ).rejects.toMatchObject({ response: { reason: 'first_login' } });
+    expect(auth.findOrCreateUserByProvider).not.toHaveBeenCalled();
+    expect(auth.issueTokens).not.toHaveBeenCalled();
+  });
+
   // Login-CSRF (security#6): форма с чужого сайта несёт настоящую initData
   // атакующего. Подпись верна, значит отбить её может только проверка
   // заголовка — и до проверки подписи, и до выдачи куки.

@@ -59,6 +59,8 @@ export class LoginTicketMetricsService {
         denied: bigint;
         max_issued: bigint;
         max_taken: bigint;
+        cabinet_issued: bigint;
+        cabinet_taken: bigint;
       }>
     >`
       SELECT
@@ -69,7 +71,9 @@ export class LoginTicketMetricsService {
         count(*) FILTER (WHERE "meta"->>'step' = 'too_late')::bigint AS too_late,
         count(*) FILTER (WHERE "meta"->>'step' = 'denied')::bigint AS denied,
         count(*) FILTER (WHERE "meta"->>'step' = 'issued' AND "meta"->>'provider' = 'max')::bigint AS max_issued,
-        count(*) FILTER (WHERE "meta"->>'step' = 'taken' AND "meta"->>'provider' = 'max')::bigint AS max_taken
+        count(*) FILTER (WHERE "meta"->>'step' = 'taken' AND "meta"->>'provider' = 'max')::bigint AS max_taken,
+        count(*) FILTER (WHERE "meta"->>'step' = 'issued' AND "meta"->>'provider' = 'cabinet')::bigint AS cabinet_issued,
+        count(*) FILTER (WHERE "meta"->>'step' = 'taken' AND "meta"->>'provider' = 'cabinet')::bigint AS cabinet_taken
       FROM "AnalyticsEvent"
       WHERE "userId" IS NULL
         AND "name" = 'login_ticket_step'
@@ -83,6 +87,8 @@ export class LoginTicketMetricsService {
       denied: Number(row?.denied ?? 0n),
       maxIssued: Number(row?.max_issued ?? 0n),
       maxTaken: Number(row?.max_taken ?? 0n),
+      cabinetIssued: Number(row?.cabinet_issued ?? 0n),
+      cabinetTaken: Number(row?.cabinet_taken ?? 0n),
     };
   }
 }

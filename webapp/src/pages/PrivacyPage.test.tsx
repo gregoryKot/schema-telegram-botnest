@@ -151,7 +151,7 @@ describe('PrivacyPage — бэкапы и cookie', () => {
     expect(screen.queryByText(/tg_pkce_verifier/)).toBeNull();
     expect(screen.queryByText(/Сессионные cookie/)).toBeNull();
     expect(screen.getByText('Refresh-token cookie (refresh_token, refresh_cross)')).toBeTruthy();
-    expect(screen.getByText('Cookie шагов входа (oauth_state, vk_pkce, link_token)')).toBeTruthy();
+    expect(screen.getByText('Cookie шагов входа (oauth_state, vk_pkce, link_token, first_login)')).toBeTruthy();
     // Куки login_ticket нет: вход по почте убран, билет сайта её не ставит.
     expect(screen.queryByText(/login_ticket/)).toBeNull();
     // PKCE VK (аудит 2026-11, S21): назначение и срок названы.

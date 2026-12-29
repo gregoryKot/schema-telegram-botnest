@@ -39,7 +39,8 @@ const LG: Record<string, ['own' | 'stretch' | 'content', string]> = {
   // b26: своя кнопка в листе исхода (children PaperOutcome) — то же правило во всю карточку
   'pages/AuthErrorPage.tsx': ['own', '.ds-btn.pa-outcome-action'],
   'pages/NotFoundPage.tsx': ['own', '.ds-btn.pa-outcome-action'],
-  'pages/login/LoginProviderButtons.tsx': ['own', '.ds-btn.al-btn-main'], // вход: во всю колонку формы (auth-login.css)
+  'pages/login/LoginProviderButtons.tsx': ['own', '.ds-btn.al-btn-main'],
+  'pages/login/CabinetLogin.tsx': ['own', '.ds-btn.al-btn-main'], // вход: во всю колонку формы (auth-login.css)
   'pages/login/MaxLoginStep.tsx': ['own', '.ds-btn.al-btn-main'],
   'pages/TwoFactorChallengePage.tsx': ['own', '.ds-btn.al-submit'],
   'pages/login/TelegramRetry.tsx': ['own', '.ds-btn.pa-outcome-action'],
@@ -67,6 +68,9 @@ const LG: Record<string, ['own' | 'stretch' | 'content', string]> = {
   'pages/subscribe/CancelControl.tsx': ['own', '.ap-main .ds-btn--lg'],
   'pages/admin/styleBook/samples.tsx': ['content', '.stb-demo .ds-btn--lg'], // образец в Книге стиля
   'pages/DonatePage.tsx': ['own', '.ap-main .ds-btn--lg'],
+  'pages/firstLogin/FirstLogin.tsx': ['own', '.as-choice .ds-btn'],
+  'pages/install/SiteLoginStep.tsx': ['own', '.ds-btn.ip-cta'],
+  'pages/install/MessengerScreen.tsx': ['own', '.ds-btn.ip-cta'],
   'pages/InstallPage.tsx': ['own', '.ds-btn.ip-cta'], // во всю колонку шагов /install
   'sections/today/TaskCard.tsx': ['own', '.tk-card .tk-go'], // «Начать» во всю ширину карточки задания и на компьютере
   'sections/today/AllTasksOverlay.tsx': ['own', '.sk-wide-btn'], // «+ Поставить цель» во всю колонку листа «задания» (b20)

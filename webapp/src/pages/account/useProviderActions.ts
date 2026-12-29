@@ -16,6 +16,8 @@ export function useProviderActions(
   accessToken: string | null,
   refresh: () => Promise<void>,
   setError: (m: string | null) => void,
+  /** Куда вернуться после привязки. */
+  returnTo = '/account',
 ) {
   const [busy, setBusy] = useState(false);
   const [unlinkProvider, setUnlinkProvider] = useState<ProviderId | null>(null);
@@ -30,7 +32,7 @@ export function useProviderActions(
         credentials: 'include', headers: { Authorization: `Bearer ${accessToken ?? ''}`, ...stepUpHeader(code) } }));
       if (!res) return;
       if (!res.ok) throw new Error((await readHumanError(res, LINK_FAILED)).message);
-      rememberReturnTo('/account');
+      rememberReturnTo(returnTo);
       window.location.href = `${API_BASE}${path}`;
     } catch (e) {
       setError(humanizeThrown(e, LINK_FAILED));

@@ -15,6 +15,12 @@ export const THROTTLE_FIELD_POLICY: Record<string, Record<string, Policy>> = {
   // Postgres (src/api/postgres-throttle-storage.ts). userId у модели нет —
   // это не пользовательские данные (чеклист CLAUDE.md «Новая таблица» на
   // ThrottleHit не распространяется).
+  FirstLoginNonce: {
+    id: plain(
+      'случайный одноразовый номер вопроса первого входа: личности в строке нет, ' +
+        'она в подписанной куке (src/auth/first-login/)',
+    ),
+  },
   ThrottleHit: {
     key: plain(
       'sha256 от маршрута+бакета (ThrottlerGuard.generateKey), а не от ' +

@@ -281,5 +281,9 @@
   "webapp/src/components/therapist/fullConcept/useFullConcept.ts::setSaveState": {
     "status": "reports",
     "reason": "сбой автосохранения полной концептуализации: «Не сохранилось» в шапке, отчёт в том же catch"
+  },
+  "webapp/src/pages/firstLogin/useFirstLoginAnswer.ts::setError": {
+    "status": "reports",
+    "reason": "ответ на вопрос первого входа не отправился: текст над кнопками, отчёт в том же catch"
   }
 }

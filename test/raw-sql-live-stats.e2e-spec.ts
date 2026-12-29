@@ -110,6 +110,7 @@ const ANON_EVENTS: Array<{ name: string; meta: Record<string, unknown> }> = [
   { name: 'login_oauth', meta: { provider: 'yandex', outcome: 'signed_in' } },
   { name: 'login_oauth', meta: { provider: 'yandex', outcome: 'signed_up' } },
   { name: 'login_oauth', meta: { provider: 'vk', outcome: 'linked' } },
+  { name: 'login_first_choice', meta: { provider: 'vk', answer: 'asked' } },
   { name: 'client_error', meta: { section: 'booking', source: 'webapp' } },
   { name: 'client_error', meta: { section: 'auth', source: 'miniapp' } },
   { name: 'client_error', meta: { section: 'assets', source: 'webapp' } },

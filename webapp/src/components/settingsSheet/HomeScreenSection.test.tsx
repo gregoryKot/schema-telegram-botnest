@@ -2,11 +2,13 @@
 // «Значок на экране» в настройках сайта: в мессенджере — та же кнопка, что у
 // карточки на «Сегодня» (shared AddHomeScreenButton), в браузере — установка PWA.
 import { describe, it, expect, vi, afterEach } from 'vitest';
+import { MemoryRouter } from 'react-router-dom';
 import { render, screen, fireEvent, cleanup, act } from '@testing-library/react';
 import { HomeScreenSection } from './HomeScreenSection';
 import { installTelegram, removeTelegram } from '../../host/tgStub.test-helpers';
 import { _resetInstallPromptForTests } from '../../utils/pwaInstall';
 
+vi.mock('../../auth/authContext', () => ({ useAuth: () => ({ accessToken: null, isLoading: false }) }));
 vi.mock('../../api', () => ({ reportClientError: vi.fn() }));
 vi.mock('../../apiClient', () => ({
   authedFetch: vi.fn().mockResolvedValue({
@@ -27,7 +29,7 @@ describe('HomeScreenSection — внутри мессенджера', () => {
   it('Android: кнопка открывает /install через openLink, подсказка про браузер', () => {
     const openLink = vi.fn();
     installTelegram({ platform: 'android', openLink });
-    render(<HomeScreenSection mode="messenger" />);
+    render(<HomeScreenSection mode="messenger" />, { wrapper: MemoryRouter });
     fireEvent.click(screen.getByRole('button', { name: 'Установить приложение' }));
     expect(openLink).toHaveBeenCalledTimes(1);
     expect(String(openLink.mock.calls[0][0])).toMatch(/\/install(#h=[0-9a-f]{64})?$/);
@@ -36,7 +38,7 @@ describe('HomeScreenSection — внутри мессенджера', () => {
 
   it('iOS: настоящая ссылка на /install', () => {
     installTelegram({ platform: 'ios' });
-    render(<HomeScreenSection mode="messenger" />);
+    render(<HomeScreenSection mode="messenger" />, { wrapper: MemoryRouter });
     const a = screen.getByRole('link', { name: 'Установить приложение' });
     expect(a.getAttribute('href')).toMatch(/\/install(#h=[0-9a-f]{64})?$/);
     expect(screen.getByText(/Откроется сайт в Safari/)).toBeTruthy();

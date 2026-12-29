@@ -35,6 +35,8 @@ describe('LoginTicketMetricsService.getMetrics', () => {
         denied: 1n,
         max_issued: 9n,
         max_taken: 6n,
+        cabinet_issued: 5n,
+        cabinet_taken: 4n,
       },
     ]);
     await expect(service.getMetrics()).resolves.toEqual({
@@ -46,6 +48,8 @@ describe('LoginTicketMetricsService.getMetrics', () => {
       denied: 1,
       maxIssued: 9,
       maxTaken: 6,
+      cabinetIssued: 5,
+      cabinetTaken: 4,
     });
   });
 
@@ -60,6 +64,8 @@ describe('LoginTicketMetricsService.getMetrics', () => {
       denied: 0,
       maxIssued: 0,
       maxTaken: 0,
+      cabinetIssued: 0,
+      cabinetTaken: 0,
     });
   });
 
@@ -115,7 +121,8 @@ describe('LoginTicketMetricsService.getMetrics', () => {
     expect(text).toContain('Вход через Яндекс: вошли 4 раза');
     // И строка приглашения добавить почту или VK ID (login_method_offer).
     expect(text).toContain('Приглашение увидели: 3');
-    expect(count).toHaveBeenCalledTimes(3);
+    expect(text).toContain('Первый вход на сайт');
+    expect(count).toHaveBeenCalledTimes(5);
     const sql = (queryRaw.mock.calls[1][0] as string[]).join('?');
     expect(sql).toContain('"userId" IS NULL');
     expect(sql).toContain(`"name" = 'login_one_tap'`);

@@ -7,6 +7,7 @@ import {
 import { ONE_TAP_OUTCOMES } from '../analytics/login-one-tap.constants';
 import { LOGIN_METHOD_OFFER_ACTIONS } from '../analytics/login-method-offer.constants';
 import { sanitizeLoginOauthMeta } from '../analytics/login-oauth.constants';
+import { sanitizeFirstChoiceMeta } from '../analytics/login-first-choice.constants';
 import { sanitizeConfirmMeta } from '../analytics/login-confirm-events.constants';
 
 const STEP_SET = new Set<string>(LOGIN_TICKET_STEPS);
@@ -22,6 +23,7 @@ export function sanitizeLoginMeta(
 ): Record<string, unknown> | undefined {
   if (name === 'login_ticket_step') return sanitizeLoginTicketMeta(meta);
   if (name.startsWith('login_confirm')) return sanitizeConfirmMeta(name, meta);
+  if (name === 'login_first_choice') return sanitizeFirstChoiceMeta(meta);
   const { action, outcome } = meta;
   if (name === 'login_method_offer' && typeof action === 'string')
     return OFFER_SET.has(action) ? { action } : undefined;
