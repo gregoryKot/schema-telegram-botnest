@@ -6,7 +6,10 @@ import '../../styles/client-tab-skeleton.css';
 export function ModeMapEditorSkeleton() {
   return (
     <div className="sks-map" aria-hidden>
-      <div className="sks-map-sheets">{[352, 336, 200].map((w) => <Skeleton key={w} width={w} height={44} radius="var(--r-16)" />)}</div>
+      <div className="sks-map-sheets">
+        <Skeleton className="sks-map-h" width={96} height={20} />
+        {[240, 224, 160].map((w) => <Skeleton key={w} width={w} height={44} radius="var(--r-pill)" />)}
+      </div>
       <div className="sks-map-work">
         <div className="sks-map-pal">
           <Skeleton width="100%" height={40} radius="var(--r-pill)" />

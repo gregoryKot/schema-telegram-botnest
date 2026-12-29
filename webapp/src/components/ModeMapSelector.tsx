@@ -13,8 +13,8 @@ import { MODE_MAP_TITLE_MAX } from '../../../shared/src/limits/textLimits';
 import { KIND_META } from './modeMap/mapKinds';
 import { MapKindPicker } from './modeMap/MapKindPicker';
 import { ClientEmptyState } from './therapist/ClientEmptyState';
-import { MapSheets, OpenMapHead } from './modeMap/MapSheets';
-import { mapEditedLabel } from './modeMap/mapMeta';
+import { OpenMapHead } from './modeMap/MapSheets';
+import { MapTabs } from './modeMap/MapTabs';
 import { useNewMap } from './modeMap/useNewMap';
 import { useMapList } from './modeMap/useMapList';
 import { PaperAlert } from './paper/PaperAlert';
@@ -90,14 +90,11 @@ export function ModeMapSelector({ clientId, initialMapId, onPick }: Props) {
   return (
     <div className="mm2-fill">
       {maps.length > 0 && <div className="mm2-top tk-col">
-        <MapSheets maps={maps} activeId={activeId} onPick={id => void selectMap(id)}
-          metaOf={id => mapEditedLabel(maps.find(m => m.id === id)?.updatedAt ?? '')}
-          tail={(
-            <button ref={newBtnRef} type="button" onClick={() => setPickKind(o => !o)} disabled={creating} aria-busy={creating || undefined}
-              className={`mm2-sheet mm2-sheet--new mm2-chip${pickKind ? ' is-active' : ''}`}>
-              {creating ? '…' : <><span aria-hidden="true">+</span> Новая карта</>}
-            </button>
-          )} />
+        <MapTabs maps={maps} activeId={activeId} onPick={id => void selectMap(id)} />
+        <button ref={newBtnRef} type="button" onClick={() => setPickKind(o => !o)} disabled={creating} aria-busy={creating || undefined}
+          className="ds-btn ds-btn--quiet">
+          {creating ? '…' : <><span aria-hidden="true">+</span> Новая карта</>}
+        </button>
         {activeMeta && (
           <OpenMapHead title={activeMeta.title}
             field={editingId === activeMeta.id ? (
@@ -116,7 +113,7 @@ export function ModeMapSelector({ clientId, initialMapId, onPick }: Props) {
 
       {/* Тип новой карты: общее меню Dropdown прижимает себя к краям экрана (T-6) */}
       {pickKind && (
-        <Dropdown anchorRef={newBtnRef} width={290} className="mm2-kind-menu" onClose={() => setPickKind(false)}>
+        <Dropdown anchorRef={newBtnRef} className="mm2-kind-menu" width={300} onClose={() => setPickKind(false)}>
           <MapKindPicker variant="menu" concept={newMap.concept} onPick={createMap} />
         </Dropdown>
       )}
@@ -134,9 +131,9 @@ export function ModeMapSelector({ clientId, initialMapId, onPick }: Props) {
         {loading && <ModeMapEditorSkeleton />}
         {!loading && failed && <PaperAlert title="Карты не загрузились." text={tr('Проверь связь и нажми «Повторить».', 'Проверьте связь и нажмите «Повторить».')} onRetry={retry} />}
         {!loading && !failed && maps.length === 0 && (
-          <div className="mm2-center mm2-center--kinds tk-col">{/* без знака у заголовка: Cluster уже стоит в плитке «Карта режимов» */}
+          <div className="mm2-center mm2-center--kinds tk-col">{/* без знака у заголовка: Cluster уже стоит в строке «Карта режимов» */}
             <ClientEmptyState title="Пока нет графических карт" text={tr('Выбери тип первой карты', 'Выберите тип первой карты')}>
-              <div className="mm2-kinds"><MapKindPicker variant="cards" concept={newMap.concept} disabled={creating} onPick={createMap} /></div>
+              <div className="mm2-kinds ds-rows"><MapKindPicker variant="cards" concept={newMap.concept} disabled={creating} onPick={createMap} /></div>
             </ClientEmptyState>
           </div>
         )}

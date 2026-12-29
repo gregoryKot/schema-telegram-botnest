@@ -31,8 +31,8 @@ export function ModeMapPhoneList({ clientId, initialMapId, onPick, onOpenConcept
     <div className="mmd-phone">
       <p className="mmd-phone-note">{MODE_MAP_PHONE_NOTE}</p>
       {maps === null
-        ? <div className="mm2-sheets" aria-hidden>{[0, 1].map(i => <Skeleton key={i} height={96} radius={16} />)}</div>
-        : <MapSheets maps={maps} activeId={null} onPick={open}
+        ? <div className="mm2-sheets" aria-hidden><Skeleton width={96} height={20} />{[0, 1].map(i => <Skeleton key={i} height={128} radius="var(--r-24)" />)}</div>
+        : <MapSheets maps={maps} onPick={open}
           metaOf={id => { const m = maps.find(x => x.id === id); return m ? mapCardMeta(m.updatedAt, m.nodeCount) : ''; }} />}
     </div>
   );

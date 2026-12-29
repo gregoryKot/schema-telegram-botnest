@@ -8,9 +8,9 @@ import { ModeSchemasField, SchemaOptions } from './ModeSchemasField';
 import { pickNeed, pickSchema } from './identityPick';
 import { isWheel } from './needWheel';
 import { WheelFields } from './WheelFields';
+import { PanelSelect } from './PanelSelect';
 
-// Смысловые поля панели фигуры по её типу (вынесено из ModeMapNodeEditor.tsx): вверху — чем фигура является
-// (какая схема, какая потребность, колесо потребностей), внизу — связи режима (схемы, потребность, ответ ЗВ).
+// Смысловые поля панели фигуры по типу: вверху — чем она является (схема, потребность, колесо), внизу — связи режима.
 
 type Data = ModeMapNode['data'];
 type Patch = (d: Partial<Data>) => void;
@@ -40,10 +40,10 @@ export function NodeIdentityField({ node, patchData, clientId, onToWheel }: {
   if (node.type === 'schema') return (
     <>
       <label className="ds-label" htmlFor="mm-node-which-schema">Какая это схема</label>
-      <select id="mm-node-which-schema" className="ds-input" value={d.schemaId ?? ''} onChange={e => patchData(pickSchema(d, e.target.value))}>
+      <PanelSelect id="mm-node-which-schema" value={d.schemaId ?? ''} onChange={e => patchData(pickSchema(d, e.target.value))}>
         <option value="">— выбрать —</option>
         <SchemaOptions />
-      </select>
+      </PanelSelect>
     </>
   );
   if (node.type !== 'need') return null;
@@ -53,7 +53,7 @@ export function NodeIdentityField({ node, patchData, clientId, onToWheel }: {
       <div className="mm2-chips mm2-dot-chips" role="group" aria-labelledby="mm-need-pick">
         {NEED_ORDER.map(id => (
           <button key={id} onClick={() => patchData(pickNeed(d, id))} aria-pressed={d.needId === id}
-            className={`mm2-chip is-sm${d.needId === id ? ' is-active' : ''}`}>
+            className={`ds-chip ds-chip--toggle mm2-chip${d.needId === id ? ' is-on' : ''}`}>
             <IdentityDot id={id} size={7} /> {NEEDS[id]?.name}
           </button>
         ))}
@@ -76,11 +76,11 @@ export function NodeMeaningFields({ node, patchData, needRef, healthyRef }: {
       {type === 'origin' && (
         <>
           <label className="ds-label" htmlFor="mm-node-origin-schema">К какой схеме относится</label>
-          <select id="mm-node-origin-schema" className="ds-input" value={data.schemaId ?? ''}
+          <PanelSelect id="mm-node-origin-schema" value={data.schemaId ?? ''}
             onChange={e => patchData({ schemaId: e.target.value || undefined })}>
             <option value="">— не выбрана —</option>
             <SchemaOptions />
-          </select>
+          </PanelSelect>
         </>
       )}
 

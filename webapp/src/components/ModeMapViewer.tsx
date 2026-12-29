@@ -16,9 +16,9 @@ import { PaperEmpty } from './art/PaperEmpty';
 import { useTr } from '../utils/addressForm';
 import '../styles/sheet-modemap.css';
 
-function Canvas({ map }: { map: ModeMapFull }) {
+function Canvas({ map, phone }: { map: ModeMapFull; phone?: boolean }) {
   const { zoomIn, zoomOut } = useReactFlow();
-  const { showAll } = useViewerFit();
+  const { showAll } = useViewerFit(phone);
   const [legend, setLegend] = useState(false);
   return (
     <ReactFlow
@@ -47,8 +47,8 @@ function ViewBtn({ children, onClick, active }: { children: React.ReactNode; onC
 }
 
 /** Карта только для чтения: раздел клиента и список карт терапевта на телефоне (ModeMapPhoneList). */
-export const ModeMapReadOnly = ({ map }: { map: ClientModeMap }) => (
-  <ReactFlowProvider><ClientWheelProvider ratings={map.needRatings}><Canvas map={map} /></ClientWheelProvider></ReactFlowProvider>);
+export const ModeMapReadOnly = ({ map, phone }: { map: ClientModeMap; phone?: boolean }) => (
+  <ReactFlowProvider><ClientWheelProvider ratings={map.needRatings}><Canvas map={map} phone={phone} /></ClientWheelProvider></ReactFlowProvider>);
 
 /** Read-only viewer of the client's own mode maps. */
 export function ModeMapViewer() {
@@ -90,7 +90,7 @@ export function ModeMapViewer() {
         </p>
       )}
       <div className="mm2-view-body">
-        {loading && <div className="mm2-view-load"><ModeMapSkeleton /></div>}
+        {loading && <div className="mm2-view-load"><ModeMapSkeleton tools={4} /></div>}
         {active && <ModeMapReadOnly key={active.id} map={active} />}
       </div>
     </div>
