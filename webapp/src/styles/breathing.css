@@ -54,6 +54,11 @@ html[data-reduce-motion="1"] .qb-seg.is-now .qb-fill { animation-duration: var(-
   .qb-actions { flex-direction: row; justify-content: flex-start; align-items: center; gap: 4px 20px; min-height: 48px; }
   .qb-actions .ds-link.pa-quiet--pad { padding: 0; } /* тихая ссылка — pa-quiet (paper-app.css) */
 }
+/* На странице: поле 32 на компьютере, кнопка — во всю ширину текста, как у «Сегодня». */
+@container qb (min-width: 560px) {
+  .qb:not(.qb--sheet) .qb-actions { flex-direction: column; justify-content: center; align-items: stretch; }
+}
+@media (min-width: 768px) and (min-height: 501px), (min-width: 768px) and (pointer: fine) { .pp-paper.qb:not(.qb--sheet) { padding: 32px; } }
 /* Узкий лист (телефон 320). */
 @container qb (max-width: 300px) {
   .qb-track { gap: 8px; }
@@ -65,5 +70,6 @@ html[data-reduce-motion="1"] .qb-seg.is-now .qb-fill { animation-duration: var(-
 .qb:not(.qb--sheet) .ds-btn.qb-main { background: var(--on-accent); border-color: var(--on-accent); color: var(--accent); }
 .qb:not(.qb--sheet) .qb-bar { background: color-mix(in srgb, var(--on-accent) 32%, transparent); }
 .qb:not(.qb--sheet) .qb-fill { background: var(--on-accent); }
-/* В окне-листе — роли окна: текст 16. */
+/* В окне-листе — текст окна 16; до кнопок под карточкой 24. */
+.qb.qb--sheet { margin-bottom: 24px; }
 .qb.qb--sheet .qb-text { font: var(--type-text); }

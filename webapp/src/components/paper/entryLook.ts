@@ -3,10 +3,6 @@
 import { ENTITY_LOOK, OUTCOME_LOOK, type SignKey } from '../../../../shared/src/theme/entityLook';
 import type { InvitePreview } from '../../../../shared/src/therapy/useInvitePreview';
 
-/** Слово не встаёт в строку рядом со знаком на телефоне («Присоединиться» 212px при колонке 190–210 на 370–390):
- *  знак — строкой над заголовком, а не перенос по слогам — тот рвал и влезающие. */
-export const hasLongWord = (title: string): boolean => /\p{L}{13,}/u.test(title);
-
 /** Знак приглашения по ссылке: пара — свой, терапевт — свой, в том числе «подключение уже есть» и «другой
  *  терапевт»; код не действует — исход «устарело», а не красная строка. */
 export function joinSign(isPair: boolean, preview: InvitePreview['state']): SignKey {
