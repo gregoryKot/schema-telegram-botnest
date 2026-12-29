@@ -1,9 +1,9 @@
 import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode, type RefObject } from 'react';
 import { createPortal } from 'react-dom';
-import { placeMenu } from './dropdownPlace';
+import { columnRight, placeMenu } from './dropdownPlace';
 import { lastInputWasKeyboard } from '../hooks/useQuietFocus';
 
-// Выпадающее меню у кнопки: fixed от якоря, прижато к экрану; закрывается кликом по
+// Выпадающее меню у кнопки: fixed от якоря, прижато к экрану и колонке; закрывается кликом по
 // подложке и Escape. Одно на тулбар карты и «⋯ Ещё» концептуализации. Фокус — на первый
 // пункт, Escape возвращает его якорю; role="menu" — ещё и стрелки по пунктам. Открытое
 // мышью или касанием растёт от якоря (.ds-menu--in), с клавиатуры появляется сразу.
@@ -22,11 +22,12 @@ export function Dropdown({ children, onClose, anchorRef, role, label, className,
   const [byKeyboard] = useState(lastInputWasKeyboard);
   const dropRef = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
-    const r = anchorRef.current?.getBoundingClientRect();
-    if (!r) return;
+    const anchor = anchorRef.current;
+    if (!anchor) return;
+    const r = anchor.getBoundingClientRect();
     // Размер — живой, после раскладки: меню с шириной по содержимому; в jsdom замер нулевой — берём width.
     const m = dropRef.current?.getBoundingClientRect();
-    setPos(placeMenu(r, { width: m?.width || Math.min(width, window.innerWidth - 16), height: m?.height ?? 0 }, { width: window.innerWidth, height: window.innerHeight }, align));
+    setPos(placeMenu(r, { width: m?.width || Math.min(width, window.innerWidth - 16), height: m?.height ?? 0 }, { width: window.innerWidth, height: window.innerHeight }, align, columnRight(anchor)));
   }, [anchorRef, width, align]);
   useEffect(() => {
     const onKey = (e: globalThis.KeyboardEvent) => {

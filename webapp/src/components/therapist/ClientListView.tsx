@@ -6,7 +6,7 @@ import { AddClientForm } from './AddClientForm';
 import { CardClaimBanner } from '../../../../shared/src/therapy/CardClaimBanner';
 import { ClientCard } from './ClientCard';
 import { todayCounts } from '../../sections/therapistTodayModel';
-import { PaperEmpty } from '../art/PaperEmpty';
+import { SearchEmpty } from '../art/PaperEmpty';
 import { PaperAlert } from '../paper/PaperAlert';
 import { CabinetEmpty, ClientsFailed } from './CabinetEmpty';
 import { SignArt } from '../art/SignArt';
@@ -72,7 +72,9 @@ export function ClientListView({
             // Сбой ≠ пусто: полный ростер не должен выглядеть как «клиентов нет».
             <ClientsFailed onRetry={onRetry} />
           ) : clients.length === 0 ? null : filtered.length === 0 ? ( // пустой раздел — CabinetEmpty выше, над формой
-            <PaperEmpty>Ничего не найдено</PaperEmpty>
+            searchQuery.trim()
+              ? <SearchEmpty />
+              : <SearchEmpty title="Таких клиентов сейчас нет">Все карточки — во вкладке «Все»</SearchEmpty>
           ) : (
             <div className="gr-wrap"><div className="gr-list gr-list--cards"><div className="gr-rows">
               {filtered.map(client => <ClientCard key={client.urlCode} client={client} today={today} onOpen={openClient} />)}

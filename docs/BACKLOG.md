@@ -48,10 +48,9 @@
 
 ## Следующее
 
-- ⬜ **Кабинет: «← Все карты» → «Назад»** (дизайнер 2026-12-29) — `webapp/src/components/modeMap/PhoneMapOpen.tsx` на `SheetHead`, с двумя спеками рядом (`ModeMapTab*.test.tsx`); не влезло в размер PR.
-- ⬜ **Кабинет: круг корзины 44 вместо 40** (2026-12-29) — убрать `.ds-btn--icon.tb-del` из `webapp/src/styles/therapist-tabs.css`: нажатие 44 уже даёт общий класс.
-- ⬜ **Кабинет, мелочи прохода по пачке 12, строки и слова** (дизайнер 2026-12-29) — строка на странице r16 и зазор 8 вместо r20 и 12 (`webapp/src/components/modeMap/ModeMapPhoneList.tsx`, `therapist/fullConcept/FcTexts.tsx`), «Ничего не найдено» и «Ничего не нашлось» (`therapist/ClientListView.tsx`, `ModeMapPalette.tsx`), заголовки групп палитры 16 и 14 (`ModeMapPalette.tsx`), точки в конце строк «Главного» (`therapist/concept/ConceptBriefSheet.tsx`).
-- ⬜ **Кабинет, мелочи прохода по пачке 12, меню и счётчики** (дизайнер 2026-12-29) — меню концептуализации и «Новая карта» шире колонки (`webapp/src/components/dropdownPlace.ts`), один знак клиента в списках и ⌘K (`webapp/src/components/CommandPalette.tsx`), заглушки вместо чисел при загрузке Плана и Карт (`therapist/ClientHeader.tsx`), длинное имя аккаунта в боковом меню и знак у «Аккаунта» в «Профиле» (`webapp/src/sections/ProfileSection.tsx`).
+- ⬜ **Кабинет, мелочи прохода по пачке 12, строки и слова** (дизайнер 2026-12-29) — заголовки групп палитры 16 и 14 (`webapp/src/components/ModeMapPalette.tsx`), точки в конце строк «Главного» (`therapist/concept/ConceptBriefSheet.tsx`).
+- ⬜ **Кабинет: пустой поиск молчит в трёх местах** (2026-12-29) — боковое меню (`webapp/src/components/appShell/SidebarClients.tsx`), «Про клиента» и отметка копинга (`therapist/guide/marks/ClientRosterPick.tsx`, `therapist/guide/CopingMarkSheet.tsx`): поставить общий `SearchEmpty`; не влезло в размер PR.
+- ⬜ **Кабинет, мелочи прохода по пачке 12, знаки** (дизайнер 2026-12-29) — один знак клиента в списках и ⌘K (`webapp/src/components/CommandPalette.tsx`), длинное имя аккаунта в боковом меню и знак у «Аккаунта» в «Профиле» (`webapp/src/sections/ProfileSection.tsx`).
 - ⬜ **Клиентские экраны по пачке 12: «Профиль», «Аккаунт», «Ещё», нижнее меню** (дизайнер 2026-12-29) — поле «Имя» и кегли 15/13 в настройках (`webapp/src/components/settingsSheet/`), строки «Аккаунта» без подложки (`webapp/src/pages/AccountPage.tsx`), подписи меню 11 и 12 (`.mobile-nav` в `webapp/src/index.css`), шапки на `components/SheetHead.tsx`.
 - ⬜ **`SheetHead` и `EmptyScene`: экраны вне кабинета** (2026-12-29) — `.ds-sheet-head` и `DiaryEmptyExplainer` ещё живут рядом с `webapp/src/components/SheetHead.tsx` и `webapp/src/components/paper/EmptyScene.tsx`; восемь вкладок карточки импортируют его прежним именем через `webapp/src/components/therapist/ClientEmptyState.tsx` (не влезло в размер PR).
 - ⬜ **Тёмная тема: обложки статей остаются светлыми панелями и светятся** — `/articles` при `app_theme=dark` (`webapp/src/styles/article-card.css`, `.ac-cover`); видно на снимке 390.
@@ -403,6 +402,7 @@
 из 12 пунктов и обоснования — в разделе «Что требует решения владельца» там же.
 
 ## Сделано
+- ✅ **Кабинет терапевта: хвосты прохода дизайнера** (2026-12-29) — круглая кнопка 40 с нажатием 44 (гейт `webapp/src/styles/iconButtonSize.test.ts`), одна подложка пустых разделов, меню 44 и не шире колонки, один вид пустого поиска, «Назад» у карты на телефоне.
 - ✅ **Путь самостоятельного клиента** (2026-12-29) — пять шагов от трекера до плана (PR 2822, 2830, 2835, 2837, 2842, 2841), долги и правки проходов (2844, 2845, 2854, 2856, 2861).
 - ✅ **Кабинет терапевта: общие элементы по пачке 12** (2026-12-29) — один пустой экран (сюда же «Карты: пустой экран на EmptyScene»), шапка листов `SheetHead`, заголовок окон и поля по роли, одна плашка ошибки (была трёх видов).
 - ✅ **Кабинет терапевта: «Карты» по Книге стиля** (2026-12-29) — ряд карт, палитра, панель свойств, «Мой режим»; на телефоне карта открывается читаемой.
