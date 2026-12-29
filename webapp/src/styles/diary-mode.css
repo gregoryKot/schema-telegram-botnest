@@ -63,7 +63,6 @@
 /* Цепочка режимов: плитка .ds-card--tile, знаки «режим → группа кандидатов»; цвет — только у знаков. */
 .sd-chain { display: flex; flex-direction: column; gap: 12px; }
 .sd-chain-path { display: flex; align-items: center; gap: 8px; }
-.sd-chain-sign { display: inline-flex; align-items: center; justify-content: center; width: 56px; height: 56px; border-radius: var(--r-16); background: var(--surface); }
 .sd-chain-arrow { width: 44px; height: 16px; flex: none; color: var(--text-sub); }
 .sd-chain-q { font-size: 0.9375rem; line-height: 1.5; color: var(--text); }
 /* Чип внутри плитки — на --surface: серый на сером не виден. */

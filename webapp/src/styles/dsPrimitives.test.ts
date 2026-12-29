@@ -309,10 +309,10 @@ describe('cabinet.css: примитивы волны 3 (#906)', () => {
     expect(decls(top, 'button.ds-list-row')).toContain('border-bottom: 1px solid var(--paper-sunk)');
     expect(css).not.toMatch(/border[a-z-]*:[^;}]*dashed/);
   });
-  it('меню «⋯»: fixed с тенью --shadow-2, пункт 44 только под пальцем, опасный — --err', () => {
+  it('меню «⋯»: fixed с тенью --shadow-2, пункт 44 везде, опасный — --err', () => {
     expect(decls(top, '.ds-menu')).toContain('position: fixed');
     expect(decls(top, '.ds-menu')).toContain('box-shadow: var(--shadow-2)');
-    expect(decls(tap, '.ds-menu-item')).toContain('min-height: 44px');
+    expect(decls(top, '.ds-menu-item')).toContain('min-height: 44px');
     expect(decls(phone, '.ds-menu-item')).toBe('');
     expect(decls(top, '.ds-menu-item.is-danger')).toContain('color: var(--accent-red)');
     expect(decls(top, '.ds-backdrop')).toContain('position: fixed');

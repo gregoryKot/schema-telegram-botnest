@@ -22,7 +22,7 @@
 .ps-link.ps-done-toggle, .ps-link.ps-more { display: flex; }
 .ps-link.ps-done-toggle { color: var(--text-sub); }
 .ps-link { display: inline-flex; flex: none; align-items: center; min-height: 44px; min-width: 44px; padding: 0; border: 0; background: none; font: var(--type-action); color: var(--accent); text-align: left; cursor: pointer; }
-.ps-link:disabled, .ps-x:disabled { cursor: default; opacity: .55; }
+.ps-link:disabled { cursor: default; opacity: .55; }
 .ps-col, .ps-where, .ps-built { min-width: 0; overflow-wrap: anywhere; } /* длинное название фазы не расширяет экран */
 .ps-link.ps-step-link { flex: 0 1 auto; max-width: min(100%, var(--measure)); }
 
@@ -62,8 +62,8 @@
 .ps-crit { cursor: pointer; }
 .ps-check + .ps-row-main { margin-left: 12px; }
 /* Нажатие 44, видимый круг 40: прозрачная кромка фон не красит. */
-.ps-x { flex: none; width: 44px; height: 44px; padding: 0; border: 2px solid transparent; border-radius: 50%; background: var(--field-bg) padding-box; font: var(--type-row); color: var(--text-muted); cursor: pointer; }
-@media (hover: hover) and (pointer: fine) { .ps-x:hover:not(:disabled) { background-color: var(--paper-sunk); color: var(--text); } }
+.ds-btn--icon.ps-x { flex: none; background: var(--field-bg); font: var(--type-row); color: var(--text-muted); }
+@media (hover: hover) and (pointer: fine) { .ds-btn--icon.ps-x:hover:not(:disabled) { background: var(--paper-sunk); color: var(--text); } }
 
 .ps .ph-add-btn { color: var(--accent); }
 .ps-cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 48px; }
@@ -89,6 +89,7 @@
 .ds-input.ps-select { min-height: 44px; }
 
 .ps-phase { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; min-height: 52px; border-top: 1px solid var(--paper-sunk); font: var(--type-row); }
+.ps-phase > .ps-link { margin-right: 8px; }
 .ps-phase > .ph-form { flex: 1; min-width: 0; }
 .ps-phase > .ps-row-main { flex-basis: 12rem; }
 .ps-sep { height: 1px; margin: 8px; background: var(--line); }

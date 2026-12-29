@@ -1,6 +1,7 @@
 import type { ComponentType, ReactNode } from 'react';
 import { Cup } from './PaperArt';
 import type { ArtProps } from './paper';
+import { useTr } from '../../utils/addressForm';
 
 /**
  * Пустое состояние единого стиля: картинка слева, текст справа (.pp-empty, paper.css).
@@ -22,6 +23,17 @@ export function PaperEmpty({ title, art: Art = Cup, children }: { title?: ReactN
       ) : (
         <p className="ds-empty">{children}</p>
       )}
+    </div>
+  );
+}
+
+/** Пустой поиск — один на кабинет: тихая плитка с фразой и строкой, что сделать дальше (`children` — своя строка). */
+export function SearchEmpty({ title = 'Ничего не нашлось', children }: { title?: string; children?: ReactNode }) {
+  const tr = useTr();
+  return (
+    <div className="search-empty">
+      <p>{title}</p>
+      <small>{children ?? tr('Попробуй другое слово или начало слова', 'Попробуйте другое слово или начало слова')}</small>
     </div>
   );
 }

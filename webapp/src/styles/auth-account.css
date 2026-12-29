@@ -8,11 +8,6 @@
 .aa-page { max-width: var(--sheet-col); margin: 0 auto; padding: 32px 32px 48px; display: flex; flex-direction: column; gap: 32px; box-sizing: border-box; }
 /* Поля плашки «нет сети» заданы под оболочку приложения — здесь их держит сама колонка. */
 .aa-page > .offline-banner { margin: 0; }
-.aa-head { display: flex; align-items: center; gap: 20px; min-width: 0; }
-.aa-head-text { flex: 1; min-width: 0; }
-.aa-avatar { width: 72px; height: 72px; font-size: 1.625rem; flex-shrink: 0; }
-/* Знак границы у заголовка — знак без подложки (pp-block-sign; небо 240 — у самого знака), размер знака группы. */
-.aa-head-sign { justify-content: center; width: 112px; height: 76px; }
 .aa-alert { margin: -8px 0 0; }
 
 /* Плоские группы на бумаге страницы: линия --panel-line сверху, без белых карточек. */
@@ -21,9 +16,8 @@
 .aa-group { display: flex; flex-direction: column; gap: 12px; padding: 12px 0 0; min-width: 0; }
 .aa-group-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 32px; }
 .aa-group-head > .aa-h { margin: 0; }
-/* Заголовок раздела — роль section; шапка страницы — page с подписью caption. */
+/* Заголовок раздела — роль section. */
 .aa-h { font: var(--type-section); color: var(--text); }
-.aa-head .ds-eyebrow { font: var(--type-caption); }
 .aa-group-head > .ds-sub { margin-right: auto; }
 .aa-methods { display: flex; flex-direction: column; gap: 8px; }
 .aa-methods > * { padding: 0 16px; border-radius: var(--r-20); background: var(--field-bg); }
@@ -102,17 +96,11 @@ details[open] > .aa-summary .aa-summary-chev { transform: rotate(180deg); }
 
 @media (max-width: 767px), (pointer: coarse) and (max-height: 500px) {
   .aa-page { padding: 20px 16px 32px; gap: 24px; }
-  .aa-avatar { width: 56px; height: 56px; font-size: 1.25rem; }
-  .aa-head { gap: 16px; }
-  .aa-head-sign { width: 72px; height: 56px; }
-  .aa-head-sign .pp-art { width: 64px; height: auto; }
   .aa-row { gap: 12px; }
   .aa-link { padding: 16px 20px; }
   .aa-foot { flex-direction: column; align-items: stretch; padding-top: 20px; }
   .aa-foot .ds-link { align-self: center; }
 }
-/* Силуэт аватара, пока грузятся способы входа: шапка не прыгает, когда инициалы придут (ревью b27). */
-.aa-avatar--skel { border-radius: 50%; }
 /* Подсказка «единственный способ входа» на узком: под строкой на всю ширину, а не колонкой ~100px между
    значком и кнопкой (ревью b27). Ряд — сетка, обёртки текста «прозрачны» (display: contents). */
 @media (max-width: 479px) {
@@ -123,21 +111,6 @@ details[open] > .aa-summary .aa-summary-chev { transform: rotate(180deg); }
   .aa-row:has(.aa-row-why) .aa-row-sub:not(.aa-row-why) { grid-column: 2; grid-row: 2; }
   .aa-row:has(.aa-row-why) > .ds-link, .aa-row:has(.aa-row-why) > .aa-row-note { grid-column: 3; grid-row: 1 / 3; }
   .aa-row:has(.aa-row-why) .aa-row-why { grid-column: 1 / -1; grid-row: 3; margin-top: 8px; }
-}
-/* Телефон: заголовок зажимался между аватаром и плиткой знака (колонка ~200px, «Вход и / защита»). Аватар,
-   надпись и компактный знак — одной строкой, заголовок — на всю ширину под ней. Шапка до
-   первого действия ≤ ~230px. */
-@media (max-width: 479px) {
-  .aa-head {
-    display: grid; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: 'avatar eyebrow sign' 'title title title';
-    align-items: center; column-gap: 12px; row-gap: 8px;
-  }
-  .aa-head-text { display: contents; }
-  .aa-avatar { grid-area: avatar; width: 44px; height: 44px; font-size: 1.0625rem; }
-  .aa-head .ds-eyebrow { grid-area: eyebrow; }
-  .aa-head .ds-h1 { grid-area: title; margin: 0; }
-  .aa-head-sign { grid-area: sign; width: 56px; height: 36px; }
-  .aa-head-sign .pp-art { width: 52px; height: auto; }
 }
 
 /* Окно кода 2FA (StepUpDialog): шапка как у окон входа — заголовок слева, знак на лавандовой плашке справа. */
@@ -202,7 +175,3 @@ details[open] > .aa-summary .aa-summary-chev { transform: rotate(180deg); }
 }
 .aa-email-code { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px; margin-top: 12px; }
 .aa-email-code-err { flex-basis: 100%; } /* под полем кода, кнопка — следующей строкой */
-/* Без аватара (вход ещё грузится) пустая колонка с зазором сдвигала надпись на 12px от заголовка. */
-@media (max-width: 479px) {
-  .aa-head:not(:has(.aa-avatar)) { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: 'eyebrow sign' 'title title' 'lead lead'; }
-}

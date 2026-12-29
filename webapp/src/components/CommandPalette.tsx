@@ -136,8 +136,7 @@ export function CommandPalette({ onNavigate, onClose, userRole, therapistMode, o
         {/* «Показ экрана»: одна строка почему клиентов нет — без второй «Ничего не нашлось» под ней. */}
         {assign
           ? <CmdList rows={rows} sel={sel} onSelect={setSel} onRun={run} searching={typed} highlight={typed ? found.query : ''}
-                     help={typed ? undefined : 'Откроется лист нового задания в карточке клиента'}
-                     emptyText="Клиент с таким именем не нашёлся" />
+                     help={typed ? undefined : 'Откроется лист нового задания в карточке клиента'} />
           : <CmdList rows={rows} sel={sel} onSelect={setSel} onRun={run} searching={typed}
                      highlight={typed ? found.query : ''} fixedQuery={found.layoutFixed ? found.query.trim() : undefined}
                      help={paletteHelp(mode)} crisis={crisis}
