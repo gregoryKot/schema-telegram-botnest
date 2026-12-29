@@ -21,7 +21,7 @@ export interface MoreRowsDeps {
   onOpenTasks: () => void;
   userRole?: 'CLIENT' | 'THERAPIST';
   onOpenTherapistCabinet?: () => void;
-  /** Связь с терапевтом не загрузилась: строки «поговорить» нет, вместо неё плашка в MoreSection. */
+  /** Связь с терапевтом не загрузилась: строки «поговорить» нет, вместо неё плашка в MoreSection; «Задания» остаются. */
   linkUnknown?: boolean;
 }
 
@@ -44,7 +44,7 @@ export function useMoreRows(d: MoreRowsDeps): { rows: Row[]; sheet: ReactNode; c
       : target.connected
         ? [{ id: 'talk', art: TALK, title: bridge.moreTherapistTitle, sub: bridge.moreTherapistSub, onClick: target.open }]
         : [{ id: 'talk', art: TALK, title: bridge.moreTalkTitle, sub: bridge.moreTalkSub, onClick: target.open }];
-  const tasksRow: Row[] = showTasksRow(target.connected, newTasks)
+  const tasksRow: Row[] = showTasksRow(target.connected || !!d.linkUnknown, newTasks)
     ? [{ id: 'tasks', art: sign('check'), title: 'Задания', sub: tasksRowSub(target.connected), onClick: d.onOpenTasks, badge: newTasks }]
     : [];
   const rows: Row[] = [

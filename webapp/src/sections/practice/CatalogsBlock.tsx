@@ -10,7 +10,7 @@ export function CatalogsBlock({ rows, compact = false }: { rows: CatalogRow[]; c
   if (rows.length === 0) return null;
   return (
     <section className="cp-block">
-      <div className="ds-head-row"><h3 className="ds-h2">Каталоги</h3></div>
+      <div className="ds-head-row"><h3 className="ds-label">Каталоги</h3></div>
       <div className="cp-tasks ds-rows">
         {rows.map(item => (
           <div key={item.id} className="ds-card ds-card--row ds-card--nav ds-card--hover ds-card--tile cp-task" {...pressable(item.onClick)}>

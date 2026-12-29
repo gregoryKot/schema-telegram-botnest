@@ -19,4 +19,10 @@ describe('DiaryBar — место под числа и серию', () => {
     expect(c.querySelector('.skel')).toBeNull();
     expect(c.querySelector('.cd-bar-meta')).not.toBeNull();
   });
+
+  it('«Поделиться» стоит в строке вкладок, а не отдельной строкой под ними; серия читается целиком', () => {
+    const c = bar({ streak: '5 дней подряд. Сбиться — не страшно.', share: <button type="button">Поделиться дневником</button> });
+    expect(c.querySelector('.cd-bar > button')).not.toBeNull();
+    expect(c.querySelector('.cd-streak')?.textContent).toBe('5 дней подряд. Сбиться — не страшно.');
+  });
 });

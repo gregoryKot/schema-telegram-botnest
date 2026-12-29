@@ -9,7 +9,7 @@
 /* Подпись строки: последняя строка — не из одного слова. Знак продукта у «Зачем это всё» — без плитки, в габарите
    колонки знаков 44×24 (рисунок 36 выступает в поля строки, высоту строки не меняет). Строка моста внизу —
    зазор даёт колонка страницы, своего отступа сверху нет. */
-.cm-group .ds-list-sub { text-wrap: pretty; }
+.cm-group .ds-list-sub { font: var(--type-caption); text-wrap: pretty; }
 /* Группа строк: короткий заголовок над своим списком. */
 .cm-group { display: flex; flex-direction: column; gap: 8px; }
 .cm-group-head { margin: 0; }
@@ -24,11 +24,8 @@
 button.cm-crisis { width: 100%; min-height: 72px; box-sizing: border-box; padding: 12px 16px; font: inherit; border: 0; border-radius: var(--r-20); background: var(--sos-bg); text-align: left; cursor: pointer; color: var(--sos-text); }
 @media (hover: hover) and (pointer: fine) { .cm-crisis.ds-list-row--hover:hover { background: var(--sos-bg-hover); } }
 .cm-crisis .ds-list-title, .cm-crisis .ds-chev { color: inherit; }
-/* Компьютер: кризисный вход — контурная кнопка (вид до #907). */
 @media (min-width: 768px) and (min-height: 501px), (min-width: 768px) and (pointer: fine) {
   .cm-group .ds-list-title { font-size: 1rem; }
-  .cm-body > .cm-crisis { justify-content: center; min-height: 48px; }
-  .cm-body > .cm-crisis .ds-chev { display: none; }
   /* Список и кризисная кнопка — колонкой 720 у левого края рамки; на 1344 стрелка уезжала от текста (#925). */
   .cm-body { max-width: 720px; width: 100%; box-sizing: border-box; }
   .cm-body > .cm-group, .cm-body > .cm-crisis, .cm-body > .cm-service { max-width: 720px; width: 100%; box-sizing: border-box; }
