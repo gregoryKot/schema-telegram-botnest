@@ -76,8 +76,8 @@ export function formCase(d: Doc, plan: readonly PlanItem[]): FcCaseModel {
     'f-super': (d.supervision?.items ?? []).flatMap((s, i, all) => {
       const n = all.length > 1 ? ` ${i + 1}` : '';
       return [
-        { to: `f-super-${s.id}`, head: `До супервизии${n}${s.date ? `, ${fmtDateFull(s.date)}` : ''}`, lines: lines(['Запрос', s.request], ['Уточнённый запрос', s.reframed], ['Своё решение', s.solution]) },
-        { to: `f-super-after-${s.id}`, head: `После супервизии${n}`, lines: lines(['Рекомендации', s.advice], ['Что сделано', s.actions]) },
+        { to: `f-super-${s.id}`, head: `До супервизии${n}${s.date ? `, ${fmtDateFull(s.date)}` : ''}`, lines: lines(['Запрос', s.request], ['Что хочется попробовать', s.solution]) },
+        { to: `f-super-after-${s.id}`, head: `После супервизии${n}`, lines: lines(['Как уточнился запрос', s.reframed], ['Рекомендации', s.advice], ['Что сделано', s.actions]) },
       ];
     }),
   };

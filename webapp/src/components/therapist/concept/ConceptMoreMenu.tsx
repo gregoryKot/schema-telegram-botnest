@@ -34,7 +34,7 @@ export function ConceptMoreMenu({ onExport, exportEmpty, extras = [], onExtra, s
           )}
           {onSchema && <MenuItem icon="map" onClick={pick(onSchema)}>Схема случая</MenuItem>}
           {onBrief && <MenuItem icon="grid" onClick={pick(onBrief)}>Главное на весь экран</MenuItem>}
-          {onForm && <MenuItem icon="file" onClick={pick(onForm)}>По вопросам и PDF</MenuItem>}
+          {onForm && <MenuItem icon="file" onClick={pick(onForm)}>Заполнить по вопросам</MenuItem>}
           <MenuItem icon="file" disabled={exportEmpty} hint={exportEmpty ? CONCEPT_EXPORT_EMPTY : undefined} onClick={pick(onExport)}>Экспорт текстом</MenuItem>
           {extras.map((x) => <MenuItem key={x.key} icon={x.key === 'ysq' ? 'check' : 'refresh'} onClick={pick(() => onExtra?.(x.key))}>{x.label}</MenuItem>)}
         </Dropdown>

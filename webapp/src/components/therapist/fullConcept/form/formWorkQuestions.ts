@@ -30,7 +30,7 @@ function supervisionQuestions(doc: Doc, draftId: string): AnyQuestion[] {
       const own = supervisions.field(id, key, '');
       return { id: `${key}-${id}`, label, max, value: own.value, set: (d, v) => own.set(supervisions.add(d, { id, date: todayStr() }), v) };
     };
-    const tabs = items.map((x, n) => ({ to: `f-super-${x.id}`, label: [n + 1, supervisionDay(x.date, 'short')].filter(Boolean).join(' · '), current: x.id === id }));
+    const tabs = items.map((x, n) => ({ to: `f-super-${x.id}`, label: [items.length > 1 || !x.date ? n + 1 : '', supervisionDay(x.date, 'short')].filter(Boolean).join(' · '), current: x.id === id }));
     const common = {
       chapter, group: items.length > 1 ? `№ ${i + 1}` : undefined,
       tabs: items.length === 0 ? undefined : items.length < FC_MAX.supervisions
@@ -42,10 +42,10 @@ function supervisionQuestions(doc: Doc, draftId: string): AnyQuestion[] {
     };
     return [
       { ...common, id: `f-super-${id}`, help: H.before, title: 'С чем идти на супервизию?', blocks: [textBlock(
-        field('request', 'Запрос'), field('reframed', 'Уточнённый запрос'), field('solution', 'Своё решение'),
+        field('request', 'Запрос'), field('solution', 'Что хочется попробовать'),
       )] },
       { ...common, id: `f-super-after-${id}`, help: H.after, title: 'Что вынесли с супервизии?', blocks: [textBlock(
-        field('advice', 'Рекомендации', FC_LONG), field('actions', 'Что сделано после', FC_LONG),
+        field('reframed', 'Как уточнился запрос'), field('advice', 'Рекомендации', FC_LONG), field('actions', 'Что сделано после', FC_LONG),
       )] },
     ];
   });

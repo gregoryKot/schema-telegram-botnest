@@ -18,6 +18,7 @@ export function FormCaseView({ detail, doc, plan, nav }: { detail: ClientDetail;
   const model = formCase(doc, plan);
   const name = conceptClientName(detail.selectedClient)?.split(/\s+/)[0] ?? null; // фамилия в файл не попадает
   const facts = therapyFacts(detail);
+  const own = [doc.work?.hard?.trim() ? 'трудности терапевта' : '', model.parts.some((p) => p.id === 'f-super') ? 'супервизия' : ''].filter(Boolean);
   const parts = model.parts.map(({ title, items }) => ({ title, items: items.map(({ head, lines }) => ({ head: head ?? '', lines: lines ?? [] })) }));
   return (
     <div className="fc-case">
@@ -42,7 +43,7 @@ export function FormCaseView({ detail, doc, plan, nav }: { detail: ClientDetail;
               </label>
             )}
           </div>
-          <p className="ds-sub fc-case-note">{CASE_NOTE}</p>
+          <p className="ds-sub fc-case-note">{own.length ? `В файле есть ${own.join(' и ')}. Он для коллег, не для клиента.` : CASE_NOTE}</p>
           <FcCaseParts model={model} go={nav.onGo} open={nav.openParts} onOpen={nav.onOpenParts} />
         </>
       )}

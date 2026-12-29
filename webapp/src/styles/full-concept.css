@@ -93,6 +93,7 @@
   .fc-toc-item:not(.is-on) { background: var(--field-bg); color: var(--text); }
   .fc-toc-item:not(.is-on) .fc-sign { background: var(--surface); }
   .fc-toc-sub { display: block; font: var(--type-caption); }
+  .fc-to-case--twice { display: none; }
   .fc-resume { display: block; position: sticky; bottom: calc(-1 * var(--cfs-pad)); margin: var(--space-8) 0 calc(-1 * var(--cfs-pad)); padding-bottom: calc(var(--space-12) + var(--safe-bottom)); background: var(--bg); }
   .fc-resume::before { bottom: 100%; }
   .fc-resume .ds-btn { width: 100%; }

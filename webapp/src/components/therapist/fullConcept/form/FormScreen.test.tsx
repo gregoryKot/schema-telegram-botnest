@@ -97,10 +97,22 @@ describe('Концептуализация по вопросам', () => {
     chapter(/Супервизия/);
     click('+ супервизия');
     await waitFor(() => expect(store.data.supervision?.items).toHaveLength(2), { timeout: 5000 });
-    click(/^1 · /);
+    click(/^1 · /); // со второй супервизии у вкладок есть номера
     click('Удалить супервизию');
     expect(store.data.supervision?.items).toHaveLength(2);
     fireEvent.click(within(await screen.findByRole('dialog', { name: /Удалить супервизию 1/ })).getByRole('button', { name: 'Удалить' }));
     await waitFor(() => expect(store.data.supervision?.items?.map((x) => x.id)).not.toContain('s1'), { timeout: 5000 });
+  });
+
+  it('последний вопрос ведёт к документу; о записях терапевта в файле сказано прямо', async () => {
+    render(<Card />, { wrapper: MemoryRouter });
+    await open();
+    expect(screen.getByRole('button', { name: 'Продолжить' })).toBeTruthy();
+    chapter(/Супервизия/);
+    type('Запрос', 'Как не спасать?');
+    click('Дальше');
+    click('Посмотреть целиком');
+    expect(screen.getByRole('heading', { name: 'Концептуализация целиком' })).toBeTruthy();
+    expect(screen.getByText(/В файле есть супервизия\. Он для коллег/)).toBeTruthy();
   });
 });

@@ -112,7 +112,7 @@ describe('шапка: меню «⋯»', () => {
     openMore();
     expect(more().getAttribute('aria-expanded')).toBe('true');
     const items = within(menu()!).getAllByRole('menuitem').map(itemLabel);
-    expect(items).toEqual(['Схема случая', 'Главное на весь экран', 'По вопросам и PDF', 'Экспорт текстом', 'Сверка с тестом на схемы · 2 не в концептуализации', 'История версий · 2']);
+    expect(items).toEqual(['Схема случая', 'Главное на весь экран', 'Заполнить по вопросам', 'Экспорт текстом', 'Сверка с тестом на схемы · 2 не в концептуализации', 'История версий · 2']);
     // слева у каждого пункта — иконка-SVG (не глиф в подписи), для ридера скрыта
     for (const it of within(menu()!).getAllByRole('menuitem')) expect(it.firstElementChild!.matches('svg[aria-hidden="true"]')).toBe(true);
     expect(within(menu()!).queryAllByTitle(/./)).toEqual([]);

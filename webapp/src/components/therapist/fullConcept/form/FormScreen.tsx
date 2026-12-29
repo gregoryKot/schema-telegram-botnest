@@ -1,6 +1,5 @@
 // «Концептуализация по вопросам»: поля вкладки и недостающее из бланка супервизии по одному вопросу, затем PDF.
 import { useState } from 'react';
-import { useIsMobile } from '../../../useIsMobile';
 import type { ClientDetail } from '../../clientSheetTypes';
 import { conceptClientName } from '../../concept/conceptClientName';
 import { FcFrame } from '../FcFrame';
@@ -24,7 +23,7 @@ function FormBody({ detail, doc, onChange, onGuide }: { detail: ClientDetail; do
   const questions = [...caseQuestions(fcSources(detail), doc, concerns), ...workQuestions(doc, draftId)];
   return (
     <FcFrame chapters={FORM_CHAPTERS} questions={questions} doc={doc} onChange={onChange} onGuide={onGuide}
-      caseTitle="Концептуализация целиком" caseLabel="Целиком и PDF"
+      caseTitle="Концептуализация целиком" caseLabel="Целиком и PDF" endsWithCase
       renderCase={(nav) => <FormCaseView detail={detail} doc={doc} plan={plan} nav={nav} />} />
   );
 }
@@ -32,9 +31,8 @@ function FormBody({ detail, doc, onChange, onGuide }: { detail: ClientDetail; do
 export function FormScreen({ detail, client, onClose }: Props) {
   const form = useFormDoc(detail, client.urlCode);
   const name = conceptClientName(client);
-  const short = useIsMobile();
   return (
-    <FcScreenShell title={name ? (short ? name : `${name} · концептуализация по вопросам`) : 'Концептуализация по вопросам'}
+    <FcScreenShell title={name ? `По вопросам · ${name}` : 'Концептуализация по вопросам'}
       client={client} full={form.full} saveState={form.saveState} onRetry={form.retry} onClose={onClose}>
       {(onGuide) => <FormBody detail={detail} doc={form.doc} onChange={form.change} onGuide={onGuide} />}
     </FcScreenShell>

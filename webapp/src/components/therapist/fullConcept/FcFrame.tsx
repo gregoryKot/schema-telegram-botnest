@@ -24,14 +24,14 @@ interface Props {
   /** Подпись ссылки на документ в оглавлении. */
   caseLabel: string;
   renderCase: (nav: FcCaseNav) => ReactNode;
-  /** Открыть сразу документом. */
-  startCase?: boolean;
+  /** Всё ведёт к документу: последний вопрос и заполненное оглавление открывают его, а не закрывают экран. */
+  endsWithCase?: boolean;
 }
 
-export function FcFrame({ chapters, questions, doc, onChange, onGuide, caseTitle, caseLabel, renderCase, startCase = false }: Props) {
+export function FcFrame({ chapters, questions, doc, onChange, onGuide, caseTitle, caseLabel, renderCase, endsWithCase = false }: Props) {
   const close = useContext(SheetBackContext);
   const [currentId, setCurrentId] = useState(() => resumeId(questions, doc));
-  const [view, setView] = useState<'toc' | 'question' | 'case'>(startCase ? 'case' : 'toc');
+  const [view, setView] = useState<'toc' | 'question' | 'case'>('toc');
   const help = useFcHelp();
   // Пришли из документа целиком — над вопросом ссылка назад, на то же место.
   const [fromCase, setFromCase] = useState(false);
@@ -55,7 +55,7 @@ export function FcFrame({ chapters, questions, doc, onChange, onGuide, caseTitle
     setFromCase(false);
     setView('case');
   }
-  const next = () => (index + 1 < questions.length ? go(questions[index + 1].id) : close?.());
+  const next = () => (index + 1 < questions.length ? go(questions[index + 1].id) : endsWithCase ? showCase() : close?.());
   if (view === 'case') {
     return (
       <div className="fc fc--case" ref={top}>
@@ -73,7 +73,7 @@ export function FcFrame({ chapters, questions, doc, onChange, onGuide, caseTitle
   return (
     <div className="fc" data-view={view} ref={top}>
       <FcAside chapters={chapters} caseLabel={caseLabel} questions={questions} doc={doc} currentChapter={chapter.id} onCase={() => showCase()}
-        onExample={ownHelp ? undefined : () => help.setExample('toc')} onResume={() => go(question.id)}
+        onExample={ownHelp ? undefined : () => help.setExample('toc')} endsWithCase={endsWithCase} onResume={() => go(question.id)}
         onOpen={(id) => { setFromCase(false); go(chapterStart(questions, id, doc)); }} />
       <div className="fc-main">
         {fromCase && <button type="button" className="ds-back fc-from-case" onClick={() => showCase(caseScroll.current)}><GlyphArrowLeft /> {caseTitle}</button>}
@@ -81,7 +81,7 @@ export function FcFrame({ chapters, questions, doc, onChange, onGuide, caseTitle
           onChange={onChange} onToc={() => setView('toc')} onGo={go} onGuide={onGuide} help={help} />
         <div className="fc-nav">
           {index > 0 && <button type="button" className="ds-btn ds-btn--secondary" onClick={() => go(questions[index - 1].id)}>Предыдущий</button>}
-          <button type="button" className="ds-btn fc-next" onClick={next}>{index + 1 < questions.length ? 'Дальше' : 'Готово'}</button>
+          <button type="button" className="ds-btn fc-next" onClick={next}>{index + 1 < questions.length ? 'Дальше' : endsWithCase ? 'Посмотреть целиком' : 'Готово'}</button>
         </div>
       </div>
     </div>

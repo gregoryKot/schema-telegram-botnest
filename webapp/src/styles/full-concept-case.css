@@ -22,7 +22,7 @@
 .fc-case-schema { min-height: 44px; padding: var(--space-4) 0; border: 0; background: none; color: var(--text); font: var(--type-section); text-align: left; overflow-wrap: anywhere; }
 .fc-case-coping { min-height: 44px; margin-right: var(--space-16); padding: 0; border: 0; background: none; color: var(--text); font: var(--type-row); text-align: left; }
 button.fc-case-schema, button.fc-case-coping, button.fc-case-item { cursor: pointer; }
-@media (hover: hover) { button.fc-case-schema:hover, button.fc-case-coping:hover, button.fc-case-item:hover { color: var(--accent); } }
+@media (hover: hover) { button.fc-case-schema:hover, button.fc-case-coping:hover, button.fc-case-item:hover .fc-case-head { color: var(--accent); } }
 
 .fc-gaps { display: flex; flex-direction: column; align-items: stretch; margin-top: var(--space-24); }
 .fc-gaps .ds-label { margin: 0 0 var(--space-4); }

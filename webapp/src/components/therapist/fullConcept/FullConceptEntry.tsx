@@ -12,8 +12,8 @@ const FormScreen = lazy(() => import('./form/FormScreen').then((m) => ({ default
 
 export type ConceptScreen = 'form' | 'full';
 const ENTRIES: { id: ConceptScreen; title: string; sub: string; sign: SignKey }[] = [
-  { id: 'form', title: 'Заполнить по вопросам', sub: 'Эта же концептуализация по одному вопросу, супервизия и PDF.', sign: 'talk' },
-  { id: 'full', title: 'Полная концептуализация', sub: 'Подробный разбор случая, отдельной записью.', sign: 'layers' },
+  { id: 'form', title: 'Заполнить по вопросам', sub: 'Те же поля, по одному вопросу. В конце PDF.', sign: 'talk' },
+  { id: 'full', title: 'Полная концептуализация', sub: 'Подробнее, отдельной записью.', sign: 'layers' },
 ];
 
 /** open — экран открывают и отсюда, и из «⋯» вкладки. */
