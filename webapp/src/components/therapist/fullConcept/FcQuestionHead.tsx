@@ -28,7 +28,7 @@ export function FcQuestionHead({ chapter, question, questions, doc, title, onToc
         </div>
       )}
       <div className="fc-head">
-        <span className="sign-plate fc-sign"><SignArt sign={chapter.sign} size="row" /></span>
+        <span className="sign-plate sign-plate--sunk fc-sign"><SignArt sign={chapter.sign} size="row" /></span>
         <h3 className="fc-title">{title}</h3>
       </div>
     </>

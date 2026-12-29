@@ -19,7 +19,7 @@ vi.mock('../../api', () => ({
   reportClientError: vi.fn(),
 }));
 import { api, reportClientError } from '../../api';
-import { EntryFlows } from '../appShell/EntryFlows';
+import { EntryHost } from '../appShell/EntryFlows.test-helpers';
 
 const m = api as unknown as Record<string, ReturnType<typeof vi.fn>>;
 
@@ -28,7 +28,7 @@ function Harness({ onDone }: { onDone: (done: boolean) => void }) {
   const ov = { setTrackerNeedId: vi.fn(), setShowTrackerOverlay: vi.fn(), openSchema: vi.fn() };
   return (
     <AddressFormContext.Provider value={{ form, setForm }}>
-      <EntryFlows ov={ov as never} onDone={onDone} />
+      <EntryHost ov={ov as never} onDone={onDone} />
     </AddressFormContext.Provider>
   );
 }
@@ -216,6 +216,18 @@ describe('первый вход: замок кабинета, форма, пов
     expect((await startButton()).disabled).toBe(true);
     expect(screen.getAllByRole('checkbox')).toHaveLength(2);
     expect(screen.queryByText(PATH_STEP_NAMES[0])).toBeNull();
+  });
+
+  it('пришёл по коду терапевта: согласие код не теряет — сразу после «Начать» вопрос о доступе', async () => {
+    startParam = 'therapy_ABC';
+    setup();
+    const start = await startButton();
+    expect(m.previewTherapyInvite).not.toHaveBeenCalled();
+    tickBoth();
+    fireEvent.click(start);
+    await waitFor(() => expect(m.previewTherapyInvite).toHaveBeenCalledWith('ABC'));
+    expect(screen.queryByRole('button', { name: 'Начать' })).toBeNull();
+    expect(m.acceptDisclaimer).toHaveBeenCalledTimes(1);
   });
 
   it('данные пути дошли позже — отметки галочек на месте', async () => {

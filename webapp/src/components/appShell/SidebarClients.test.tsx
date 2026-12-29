@@ -1,11 +1,12 @@
 // @vitest-environment jsdom
 // Сайдбар кабинета (QA 2026-11): порядок как у «Все клиенты» (rosterOrder.sortRoster),
-// поиск без учёта «ё/е», инициалы из двух слов, а не две буквы имени.
+// поиск без учёта «ё/е», знак клиента — та же буква, что на плитке.
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import { render, screen, fireEvent, cleanup } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import type { TherapyClientSummary } from '../../api';
 import { SidebarClients } from './SidebarClients';
+import { ClientLetter } from '../art/ClientLetter';
 import { sortRoster } from '../therapist/rosterOrder';
 import { todayStr } from '../../utils/format';
 import { localDateStr } from '../../../../shared/src/utils/format';
@@ -92,12 +93,13 @@ describe('SidebarClients', () => {
     expect(search()).toBeTruthy();
   });
 
-  it('инициалы — первые буквы двух слов; без имени — «?» и «Без имени · id»; ссылка ведёт в карточку', () => {
+  it('знак — та же буква, что на плитке клиента; без имени — запасной знак и «Без имени · id»; ссылка ведёт в карточку', () => {
     const anna = client({ name: 'Анна Крылова' });
     const noName = client({ name: null });
     renderSidebar([noName, anna]);
-    const avatars = Array.from(document.querySelectorAll('.sb-client-av')).map((el) => el.textContent);
-    expect(avatars).toEqual(['АК', '?']); // порядок — по видимой подписи: «Анна…», «Без имени…»
+    const letter = (name: string) => render(<ClientLetter name={name} />).container.innerHTML;
+    const signs = Array.from(document.querySelectorAll('.sb-client-item > svg.tc-letter')).map((el) => el.outerHTML);
+    expect(signs).toEqual([letter('Анна'), letter('')]); // порядок — по видимой подписи: «Анна…», «Без имени…»
     expect(screen.getByText(`Без имени · ${noName.urlCode}`)).toBeTruthy();
     expect(screen.getByText('Анна Крылова').closest('a')?.getAttribute('href')).toBe(`/cabinet/${anna.urlCode}`);
   });

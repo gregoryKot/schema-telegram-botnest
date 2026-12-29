@@ -32,7 +32,7 @@ export function FcExampleView({ from, current, onBack }: Props) {
       <p className="fc-ex-intro">{EXAMPLE_INTRO}</p>
       {chapters.map((c) => (
         <Disclosure key={c.id} classes={DS_FOLD} className="fc-ex-chapter" defaultOpen={c.id === opened}
-          lead={<span className="sign-plate fc-sign" aria-hidden="true"><SignArt sign={c.sign} size="row" /></span>}
+          lead={<span className="sign-plate sign-plate--sunk fc-sign" aria-hidden="true"><SignArt sign={c.sign} size="row" /></span>}
           title={<span className="fc-ex-head"><span className="fc-ex-title">{c.title}</span><span className="ds-sub">{c.about}</span></span>}>
           {Object.entries(FC_EXAMPLE).filter(([, e]) => e.chapter === c.id).map(([key, e]) => (
             <section key={key} className="fc-ex-item">

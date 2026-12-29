@@ -9,7 +9,7 @@ export function AchievementBadge({ id, earned }: { id: string; earned: boolean }
   const look = achievementCardLook(id);
   if (!look) return null;
   return (
-    <span className={`cpf-badge ${earned ? 'is-earned' : 'is-locked'}`} style={hueStyle(look.hue)} aria-hidden="true" data-sign={look.sign}>
+    <span className={`sign-plate sign-plate--square sign-plate--sunk cpf-badge ${earned ? 'is-earned' : 'is-locked'}`} style={hueStyle(look.hue)} aria-hidden="true" data-sign={look.sign}>
       <SignArt sign={look.sign} count={look.n} size="row" />
     </span>
   );

@@ -1,6 +1,7 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { api, reportClientError } from '../api';
 import { takeLoginConsent } from '../auth/loginConsent';
+import { setConsentConfirmed } from './consentSeen';
 import { CONSENT_VERSION } from '../../../shared/src/onboarding/consents';
 
 // `renew` — согласие есть, но на старую редакцию текста: экран спрашивает заново, без приветствия.
@@ -13,18 +14,20 @@ export type ConsentState = 'checking' | 'needed' | 'renew' | 'done';
 export function useConsentGate() {
   const [state, setState] = useState<ConsentState>('checking');
   const [failed, setFailed] = useState(false);
+  const alive = useRef(false); // после выхода ответ прежнего человека отметку не ставит
 
   useEffect(() => {
-    let alive = true;
-    const finish = (s: ConsentState) => { if (alive) setState(s); };
+    alive.current = true;
+    const finish = (s: ConsentState) => { if (alive.current) setState(s); };
+    const answer = (s: ConsentState) => { if (alive.current) setConsentConfirmed(s === 'done'); finish(s); }; // ответ сервера, а не сбой
     api.getDisclaimer()
       .then(async (d) => {
         const given = takeLoginConsent(); // отметка одноразовая — в любом исходе успешного GET
-        if (d.accepted && d.version === CONSENT_VERSION) return finish('done');
-        const ask = () => finish(d.accepted ? 'renew' : 'needed');
+        if (d.accepted && d.version === CONSENT_VERSION) return answer('done');
+        const ask = () => answer(d.accepted ? 'renew' : 'needed');
         if (given !== CONSENT_VERSION) return ask();
         // Отметка с входа не записалась — согласия на сервере нет, значит спрашиваем окном.
-        await api.acceptDisclaimer(CONSENT_VERSION).then(() => finish('done'), (e: unknown) => {
+        await api.acceptDisclaimer(CONSENT_VERSION).then(() => answer('done'), (e: unknown) => {
           reportClientError({ message: 'consent gate: согласие с входа не записалось', section: 'appshell.bootstrap', error: e });
           ask();
         });
@@ -33,13 +36,15 @@ export function useConsentGate() {
         reportClientError({ message: 'consent gate: проверка согласий не удалась', section: 'appshell.bootstrap', error: e });
         finish('done');
       });
-    return () => { alive = false; };
+    return () => { alive.current = false; };
   }, []);
 
   const accept = useCallback(async () => {
     setFailed(false);
     try {
       await api.acceptDisclaimer(CONSENT_VERSION);
+      if (!alive.current) return false;
+      setConsentConfirmed(true);
       setState('done');
       return true;
     } catch {

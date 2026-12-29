@@ -12,7 +12,7 @@ const TILE = (
 );
 const ACH = (
   <div className="cpf-ach">
-    <Skeleton width={54} height={54} radius={16} />
+    <Skeleton width={56} height={56} radius={16} />
     <span className="cpf-ach-text"><Skeleton width="70%" height={13} radius={8} /><Skeleton width="95%" height={11} radius={8} /></span>
   </div>
 );
