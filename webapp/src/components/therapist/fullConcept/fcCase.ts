@@ -1,7 +1,6 @@
 // «Весь случай»: всё записанное одной моделью — из неё экран, печать и текст.
 // Пустое сюда не попадает; `to` — вопрос, где это записано.
 import { FC_NEEDS, FC_SPHERES } from '../../../../../shared/src/therapy/fullConcept/ids';
-import type { FcChapterKey } from '../../../../../shared/src/therapy/fullConcept/types';
 import { FC_SCREEN_CHAPTERS } from './fcChapters';
 import { filled, lines, modeName, schemaName, type FcCaseModel, type FcItem } from './fcCaseBase';
 import { caseRest } from './fcCaseRest';
@@ -18,7 +17,7 @@ const labels = (ids: string[] | undefined, options: { id: string; label: string 
 function person(d: Doc): FcItem[] {
   const p = d.person ?? {};
   return filled([
-    { to: 'person', lines: lines(['Возраст', p.age], ['Семья и близкие', p.family], ['Работа', p.work], ['Учёба', p.education], ['Как и с кем живёт', p.surroundings]) },
+    { to: 'person', lines: lines(['Возраст', p.age], ['Пол и особенности', p.features], ['Семья и близкие', p.family], ['Работа', p.work], ['Учёба', p.education], ['Как и с кем живёт', p.surroundings]) },
     { to: 'reason', lines: lines(['С чем пришли тогда', p.reasonFirst], ['С чем сейчас', p.reasonNow]) },
     { to: 'impression', lines: lines(['Впечатление поначалу', labels(p.impressionFirst, IMPRESSIONS)], ['Впечатление сейчас', labels(p.impressionNow, IMPRESSIONS)], ['Подробнее', p.impressionNote]) },
     { to: 'diagnosis', lines: lines(['Диагноз', p.diagnosis]) },
@@ -64,7 +63,7 @@ const scales = (d: Doc) => ([
 
 export function fcCase(d: Doc): FcCaseModel {
   const main = d.schemas?.main ?? [];
-  const items: Record<FcChapterKey, FcItem[]> = {
+  const items: Record<string, FcItem[]> = {
     person: person(d),
     life: life(d),
     roots: roots(d),

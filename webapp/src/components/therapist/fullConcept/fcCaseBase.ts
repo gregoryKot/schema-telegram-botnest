@@ -1,10 +1,9 @@
 // Форма «Всего случая» и общие для его глав помощники.
 import { getModeById, getSchemaById } from '../../../../../shared/src/schemaTherapy/schemaTherapyData';
-import type { FcChapterKey } from '../../../../../shared/src/therapy/fullConcept/types';
 
 export interface FcLine { label?: string; text: string }
 export interface FcItem { to: string; head?: string; tags?: string[]; lines?: FcLine[] }
-export interface FcPart { id: FcChapterKey; title: string; hue: number; items: FcItem[] }
+export interface FcPart { id: string; title: string; hue: number; items: FcItem[] }
 export interface FcName { to: string; name: string }
 export interface FcCaseModel { schemas: FcName[]; copings: FcName[]; parts: FcPart[]; scales: string }
 

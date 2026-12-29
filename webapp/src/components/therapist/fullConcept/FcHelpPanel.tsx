@@ -4,7 +4,7 @@ import { Disclosure } from '../../../../../shared/src/components/Disclosure';
 import { FcExampleLines } from './FcExampleLines';
 import { EXAMPLE_LABEL, FC_EXAMPLE } from './help/fcExample';
 import { FC_HELP } from './help/fcHelp';
-import type { FcHelpKey } from './help/fcHelpTypes';
+import type { FcHelpKey, FcOwnHelp } from './help/fcHelpTypes';
 import type { FcHelpState } from './useFcHelp';
 import '../../../styles/full-concept-help.css';
 
@@ -14,15 +14,16 @@ const HOW_SHOWN = 3;
 const QUIET_FOLD = { root: 'ds-fold fc-help-fold', btn: 'ds-fold-btn', label: 'fc-help-label', chev: 'ds-fold-chev', body: 'ds-fold-body' };
 
 interface Props {
-  help: FcHelpKey;
+  help: FcHelpKey | FcOwnHelp;
   /** Заголовок вопроса: совпал с заголовком примера — пример его не повторяет. */
   title: string;
   state: FcHelpState;
 }
 
 export function FcHelpPanel({ help, title, state }: Props) {
-  const { hint, why, how } = FC_HELP[help];
-  const example = FC_EXAMPLE[help];
+  const own = typeof help === 'object' ? help : null;
+  const { hint, why, how } = own ?? FC_HELP[help as FcHelpKey];
+  const example = own ? null : FC_EXAMPLE[help as FcHelpKey];
   const [allHow, setAllHow] = useState(false);
   const short = how.length > HOW_SHOWN + 1 && !allHow;
   return (
@@ -38,11 +39,11 @@ export function FcHelpPanel({ help, title, state }: Props) {
           <Disclosure classes={QUIET_FOLD} title="Показать пример">
             <figure className="fc-example">
               <figcaption>Пример · {EXAMPLE_LABEL.toLowerCase()}</figcaption>
-              {example.title !== title && <p className="fc-example-title">{example.title}</p>}
-              <FcExampleLines example={example} brief />
+              {example && example.title !== title && <p className="fc-example-title">{example.title}</p>}
+              {example ? <FcExampleLines example={example} brief /> : <p>{own?.example}</p>}
             </figure>
           </Disclosure>
-          <button type="button" className="ds-link fc-help-link" onClick={() => state.setExample('question')}>Весь пример целиком →</button>
+          {example && <button type="button" className="ds-link fc-help-link" onClick={() => state.setExample('question')}>Весь пример целиком →</button>}
         </div>
       </Disclosure>
     </>

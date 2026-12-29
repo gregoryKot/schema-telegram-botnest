@@ -15,12 +15,12 @@ import { FcTexts } from './FcTexts';
 import { initialOpen } from './fcModel';
 import type { FcChapter } from './fcChapters';
 import type { FcHelpState } from './useFcHelp';
-import type { Doc, FcAbout, FcBlock, FcQuestion } from './fcTypes';
+import type { Doc, FcAbout, FcBlock, AnyQuestion } from './fcTypes';
 
 interface Props {
   chapter: FcChapter;
-  question: FcQuestion;
-  questions: FcQuestion[];
+  question: AnyQuestion;
+  questions: AnyQuestion[];
   doc: Doc;
   onChange: (next: Doc) => void;
   onToc: () => void;
