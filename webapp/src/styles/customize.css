@@ -1,8 +1,8 @@
 /* Лист «Настроить экран» (любого экрана: «Сегодня», «Профиль», «Паттерны») (components/customize). Префикс cz-.
    Сплошные цвета без blur; тумблер — общий .ds-switch, кнопка «Готово» — .ds-btn. Группы — строки, разделённые линией. */
-.cz-lead { margin-top: var(--space-4); }
-.cz-group { margin: var(--space-20) var(--space-4) var(--space-8); }
-.cz-hint { margin: 0 var(--space-4) var(--space-8); font: var(--type-caption); color: var(--text-muted); }
+.ds-sub.cz-lead { margin-top: var(--space-4); font: var(--type-caption); }
+.cz-group { margin: var(--space-20) 0 var(--space-8); }
+.cz-hint { margin: 0 0 var(--space-8); font: var(--type-caption); color: var(--text-muted); }
 /* Подсказка «Порядок … меняется за ручку» сразу под подзаголовком — вторая строка того же абзаца: тот же
    левый край, кегль и тон, что у .cz-lead (было сдвинуто на 4px и мельче — читалось другим блоком). */
 .cz-lead, .cz-lead + .cz-hint { line-height: 1.5; }

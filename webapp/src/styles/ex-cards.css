@@ -37,7 +37,7 @@
   .ex2-portrait-fact:nth-child(2) { border-top: 0; }
   .ex2-portrait-fact:nth-child(even) { padding-left: 16px; border-left: 1px solid var(--line); }
 }
-.ds-btn.ex2-portrait-cta { margin-top: 24px; width: 100%; min-height: 48px; }
+.ds-btn.ex2-portrait-cta { margin-top: 24px; width: 100%; }
 
 /* ── Итог карточки (CardDone, рамка ExDonePage): справа (на телефоне — под листом) диалог и написанное тихим списком ── */
 .ex2-answers { display: flex; flex-direction: column; border-radius: var(--r-16); background: var(--surface); overflow: hidden; }

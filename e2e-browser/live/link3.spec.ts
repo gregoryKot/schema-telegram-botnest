@@ -184,7 +184,7 @@ test.describe.serial('связь: жизненный цикл, часть 2', ()
     await expect(w.getByText(/Анна/).first()).toBeVisible({ timeout: 15_000 });
     await w.getByRole('button', { name: 'Присоединиться' }).click();
     await expect(w.getByText('Доступ открыт')).toBeVisible();
-    await w.getByRole('button', { name: 'Понятно' }).click();
+    await w.getByRole('button', { name: 'Закрыть' }).click();
     const rel = await (
       await (await apiAs(USERS.W)).get('/api/therapy/relation')
     ).json();

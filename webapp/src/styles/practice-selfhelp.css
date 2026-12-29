@@ -17,6 +17,5 @@
 .pp-head.sh-head > .scn-sign { flex: none; width: 92px; }
 .sh-title { margin: 0; font: var(--type-section); color: var(--text); text-wrap: balance; }
 .sh-lead { margin: 0 0 var(--space-16); font: var(--type-text); color: var(--text); text-wrap: pretty; }
-.sh-text { margin: 0 0 var(--space-12); font-size: 0.875rem; line-height: 1.65; color: var(--text-sub); text-wrap: pretty; }
-.sh-actions { display: flex; flex-wrap: wrap; gap: var(--space-8); margin-top: var(--space-16); }
-.sh-actions .ds-btn:last-child { flex: 1; }
+.sh-text { margin: 0 0 var(--space-12); font: var(--type-text); color: var(--text-sub); text-wrap: pretty; }
+.sh-actions { margin-top: var(--space-16); }

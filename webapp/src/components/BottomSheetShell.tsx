@@ -8,11 +8,11 @@
 import { useState, type ReactNode } from 'react';
 import { useDialogA11y } from '../../../shared/src/utils/dialogA11y';
 import { useSheetViewportVars } from '../hooks/useVisualViewportHeight';
+import '../styles/sheet-tasks.css'; // заголовок и кнопки листа — те же .sk-dialog-*, что у окна
 
 interface Props {
   goBack: () => void;
   zIndex: number;
-  maxWidth?: number; // узкая шторка (по умолчанию ширину задаёт класс)
   label: string; // подпись окна для скринридера
   children: ReactNode;
 }
@@ -20,7 +20,6 @@ interface Props {
 export function BottomSheetShell({
   goBack,
   zIndex,
-  maxWidth,
   label,
   children,
 }: Props) {
@@ -42,7 +41,6 @@ export function BottomSheetShell({
         {...dialogA11y}
         aria-label={label}
         className="sheet-modal-box"
-        style={maxWidth ? { maxWidth } : undefined}
         onClick={(e) => e.stopPropagation()}
       >
         {children}
