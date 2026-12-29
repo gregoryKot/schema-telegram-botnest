@@ -1,4 +1,5 @@
 import type { UserTask } from '../../api';
+import { ClampText } from '../../components/ClampText';
 import { Sheets } from '../../components/art/PaperArt';
 import { Skeleton } from '../../components/Skeleton';
 import { GlyphCheck } from '../../components/exercises/ExGlyphs';
@@ -27,15 +28,14 @@ interface Props {
 
 /** Задание терапевта на «Сегодня»: что сделать, к какому сроку и одна кнопка. */
 export function TaskCard({ task, more, busy, done, failed, onStart, onAll }: Props) {
-  const tr = useTr();
-  const meta = todayTaskMeta(task, todayStr());
+  const tr = useTr(); const meta = todayTaskMeta(task, todayStr());
   const self = taskRoute(task).kind === 'self';
-  const title = taskTitleText(task, tr); // длиннее 90 — кегль меньше: задание видно целиком
+  const title = taskTitleText(task, tr); // длиннее 90: телефон — кегль меньше и целиком, компьютер — пять строк и «Читать целиком»
   return (
     <section className="tk-card pp-paper" style={PAPER} aria-label="Задание от терапевта">
       <span className="tk-label">Задание от терапевта</span>
       <Sheets />
-      <h2 className={title.length > 90 ? 'tk-title tk-title--long' : 'tk-title'}>{glueSpaces(title)}</h2>
+      {title.length > 90 ? <ClampText as="h2" className="tk-title tk-title--long">{glueSpaces(title)}</ClampText> : <h2 className="tk-title">{glueSpaces(title)}</h2>}
       {meta && <p className="tk-meta">{meta}</p>}
       {failed && <TaskSaveError />}
       {done

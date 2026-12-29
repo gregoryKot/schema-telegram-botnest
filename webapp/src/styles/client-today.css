@@ -136,24 +136,24 @@
   .ct-main .pp-hero-title { font-size: 3rem; line-height: 1.05; }
   .ct-main .pp-hero-text { font-size: 1.125rem; }
   .ct-squares.pp-squares { grid-template-columns: minmax(0, 1fr); grid-auto-rows: 1fr; gap: 24px; }
-  /* Плитка как в бенто лендинга: название и подпись во всю ширину, стрелка — в углу на строке
-     названия, знак крупно в нижнем правом углу, мета — внизу слева (строка ног раскрыта в сетку). */
+  /* Плитка — одна с заданием и без: текст слева, знак рядом со стрелкой, всё по центру высоты. */
   .ct-home .pp-square {
-    display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto auto 1fr auto;
-    column-gap: 20px; row-gap: 8px; min-height: 0; padding: 24px 32px 20px 32px;
+    display: grid; grid-template-columns: minmax(0, 1fr) auto auto; grid-template-rows: 1fr repeat(4, auto) 1fr;
+    gap: 0 24px; min-height: 0; padding: 20px 32px;
   }
-  .ct-home .pp-square > .pp-title { grid-column: 1 / -1; grid-row: 1; padding-right: 32px; }
-  .ct-home .pp-square > .pp-text { grid-column: 1 / -1; grid-row: 2; }
-  .ct-home .pp-square > .ct-next-chip { grid-column: 1; grid-row: 3; justify-self: start; align-self: start; }
-  .ct-home .pp-square > .pp-art { grid-column: 2; grid-row: 3 / 5; align-self: end; margin: 0 -4px -2px 0; width: 140px; height: auto; }
+  .ct-home .pp-square > .ct-next-chip { grid-column: 1; grid-row: 2; justify-self: start; margin-bottom: 8px; }
+  .ct-home .pp-square > .pp-title { grid-column: 1; grid-row: 3; padding: 0; }
+  .ct-home .pp-square > .pp-text { grid-column: 1; grid-row: 4; margin-top: 4px; }
+  .ct-home .pp-square > .pp-art { grid-column: 2; grid-row: 1 / -1; align-self: center; margin: 0; width: 84px; height: auto; }
   .ct-home .pp-square > .pp-square-foot { display: contents; }
-  .ct-home .pp-square-foot > .pp-meta { grid-column: 1; grid-row: 4; align-self: end; }
-  .ct-home .pp-square-foot > .pp-arrow { grid-column: 2; grid-row: 1; justify-self: end; align-self: center; }
-  .ct-home .pp-title { font-size: 1.875rem; }
+  .ct-home .pp-square-foot > .pp-meta { grid-column: 1; grid-row: 5; align-self: start; margin-top: 4px; }
+  .ct-home .pp-square-foot > .pp-arrow { grid-column: 3; grid-row: 1 / -1; align-self: center; justify-self: end; font-size: 1.1875rem; }
+  .ct-home .pp-title { font-size: 1.625rem; line-height: 1.2; }
 }
-/* 1024–1199: колонка ~330px — знаки меньше, иначе знак плитки наезжает на подпись. */
+/* 1024–1199: колонка ~330px — знаки и кегли меньше. */
 @media (min-width: 1024px) and (max-width: 1199px) and (min-height: 501px), (min-width: 1024px) and (max-width: 1199px) and (pointer: fine) {
-  .ct-home .pp-square > .pp-art { width: 124px; }
+  .ct-home .pp-square { padding: 20px; column-gap: 12px; }
+  .ct-home .pp-square > .pp-art { width: 52px; }
   .ct-main .pp-hero-title { font-size: 2rem; }
-  .ct-home .pp-title { font-size: 1.6875rem; }
+  .ct-home .pp-title { font-size: 1.25rem; }
 }

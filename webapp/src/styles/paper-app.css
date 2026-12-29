@@ -27,8 +27,8 @@
   margin: 0; font: var(--type-page);
   letter-spacing: -0.02em; color: var(--text); text-wrap: balance;
 }
-/* В окне и плитке заголовок — section. */
-.pa-sheet--window .pa-sheet-title, .nt-tile .pa-sheet-title { font: var(--type-section); }
+/* В окне, плитке и карточке на странице заголовок — section. */
+.pa-sheet--window .pa-sheet-title, .nt-tile .pa-sheet-title, .pa-sheet.cs-hero .pa-sheet-title, .pa-sheet.cs-wheel .pa-sheet-title { font: var(--type-section); }
 .pa-sheet-sub { margin: 0; max-width: var(--measure); font-size: 0.9375rem; line-height: 1.5; color: var(--text-sub); text-wrap: pretty; }
 .pa-sheet-meta { font-size: 0.8125rem; font-weight: 600; letter-spacing: .02em; color: var(--text-sub); }
 .pa-sheet-art { display: flex; align-items: center; justify-content: center; width: 160px; }

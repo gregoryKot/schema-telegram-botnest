@@ -16,16 +16,13 @@ const [a, b] = SCHEMA_DOMAINS[0].schemas;
 describe('PatternsHeader', () => {
   // Один состав на любой ширине (#906): надпись и ds-h1 без подписи (разделы называют вкладки);
   // «Настроить экран» — ссылка, «Библиотека» — кнопка, шестерёнки-дубля нет (#2047).
-  it.each([
-    [true, 'Паттерны'],
-    [false, 'Мои паттерны'],
-  ])('mobile=%s: надпись, заголовок «%s», без подписи; каждое действие зовёт свой обработчик', (mobile, title) => {
+  it('надпись, заголовок «Мои паттерны», без подписи; каждое действие зовёт свой обработчик', () => {
     const open = vi.fn();
     const customize = vi.fn();
-    const { container } = render(<PatternsHeader mobile={mobile} onOpenLibrary={open} onCustomize={customize} />);
+    const { container } = render(<PatternsHeader onOpenLibrary={open} onCustomize={customize} />);
     expect(screen.getByText('Схема-терапия', { selector: '.ds-eyebrow' })).toBeTruthy();
     const h1 = screen.getByRole('heading', { level: 1 });
-    expect(h1.textContent).toBe(title);
+    expect(h1.textContent).toBe('Мои паттерны');
     expect(h1.className).toContain('ds-h1');
     expect(container.querySelector('.ds-sub')).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Библиотека' }));

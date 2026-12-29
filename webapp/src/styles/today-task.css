@@ -2,7 +2,7 @@
    Плитки — под .ct-home--task; без задания поле у трекера (client-today.css). Префикс tk-. */
 .ct-home.ct-home--task { gap: 12px; }
 .tk-card { display: flex; flex-direction: column; align-items: stretch; }
-/* Фиолетовое поле — главное на экране. Задание показано целиком, без обрезки. */
+/* Фиолетовое поле — главное на экране. */
 .ct-page .tk-card.pp-paper {
   position: relative; padding: 24px 24px 24px; border-radius: var(--r-24);
   background: var(--accent); color: var(--on-accent); --strokes-edge: var(--accent);
@@ -20,7 +20,7 @@
   margin: 16px 0 0; font: 700 1.875rem/1.12 var(--serif); letter-spacing: -0.035em;
   text-wrap: balance; overflow-wrap: anywhere;
 }
-.tk-title--long { font-size: 1.25rem; font-weight: 500; line-height: 1.35; letter-spacing: -0.01em; text-wrap: pretty; }
+.tk-title--long { font-size: 1.25rem; line-height: 1.35; letter-spacing: -0.01em; text-wrap: pretty; }
 .tk-meta { margin: 16px 0 0; font: 500 0.875rem/1.35 var(--sans); white-space: pre-line; }
 .tk-card > .pa-alert { margin-top: 12px; }
 /* Белая пилюля на поле; пара с :disabled — занятая кнопка не теряет подпись. */
@@ -82,7 +82,8 @@
   .ct-page .ct-home--task > .tk-card.pp-paper { padding: 32px 32px 16px; }
   .tk-card > .pp-art { top: 25px; right: 24px; width: 82px; }
   .tk-title { margin-top: 20px; padding-right: 16px; font-size: 2.5rem; }
-  .tk-title--long { font-size: 1.25rem; }
+  .tk-title--long { line-height: 1.12; letter-spacing: -0.035em; -webkit-line-clamp: 5; }
+  .tk-card .clamp-more { margin: 4px 0 -8px; color: var(--on-accent); }
   .tk-meta { margin-top: 16px; font-size: 1rem; }
   .tk-card .tk-go, .tk-done { margin-top: 32px; }
   .ct-home--task > .ct-main.pp-block { grid-column: 2; grid-row: 1; padding: 0 32px 0 32px; }
@@ -92,21 +93,14 @@
   .ct-home--task .ct-main .ct-strokes > .pp-art:first-child { display: none; }
   .ct-home--task .ct-main .pp-hero-title, .ct-home--task .pp-title { font-size: 1.625rem; line-height: 1.2; }
   .ct-home--task > .ct-squares { display: contents; }
-  .ct-home--task .pp-square {
-    grid-column: 2; container-type: normal; grid-template-columns: minmax(0, 1fr) auto auto;
-    grid-template-rows: 1fr auto auto 1fr; gap: 4px 24px; height: auto; padding: 0 32px 0 32px;
-  }
-  .ct-home--task .pp-square > .pp-title { grid-column: 1; grid-row: 2; padding: 0; }
-  .ct-home--task .pp-square-foot > .pp-meta { grid-column: 1; grid-row: 3; align-self: start; }
-  .ct-home--task .pp-square > .pp-art--square { position: static; grid-column: 2; grid-row: 1 / -1; align-self: center; width: 84px; height: auto; margin: 0; }
-  .ct-home--task .pp-square-foot > .pp-arrow { grid-column: 3; grid-row: 1 / -1; align-self: center; justify-self: end; font-size: 1.1875rem; }
+  .ct-home--task .pp-square { grid-column: 2; container-type: normal; height: auto; padding: 0 32px; }
+  .ct-home--task .pp-square > .pp-art--square { position: static; width: 84px; }
 }
 /* 1024–1199: колонки по ~340px — знаки и кегли меньше. */
 @media (min-width: 1024px) and (max-width: 1199px) and (min-height: 501px), (min-width: 1024px) and (max-width: 1199px) and (pointer: fine) {
   .ct-page .ct-home--task > .tk-card.pp-paper { padding: 24px 24px 12px; }
   .tk-title { font-size: 2rem; }
-  .tk-title--long { font-size: 1.25rem; }
-  .ct-home--task > .ct-main.pp-block, .ct-home--task .pp-square { padding: 0 20px; column-gap: 12px; }
+  .ct-home--task > .ct-main.pp-block, .ct-home--task .pp-square { padding: 0 20px; }
   .ct-home--task .ct-main .pp-hero { gap: 12px; }
   .ct-home--task .ct-main .ct-strokes, .ct-home--task .ct-main .ct-strokes > .pp-art, .ct-home--task .pp-square > .pp-art--square { width: 52px; }
   .ct-home--task .ct-main .pp-hero-title, .ct-home--task .pp-title { font-size: 1.25rem; }

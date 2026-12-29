@@ -14,7 +14,7 @@ export function ExerciseLibrary({ stats, onOpen, phone = false, items = EXERCISE
   return (
     <section className="cp-block cp-lib-block">
       <div className="ds-head-row">
-        <h3 className="ds-h2">{phone ? 'Инструменты' : 'Библиотека'}</h3>
+        <h3 className="ds-label">{phone ? 'Инструменты' : 'Библиотека'}</h3>
         <span className="ds-sub">{items.length} {pluralRu(items.length, 'упражнение', 'упражнения', 'упражнений')}</span>
       </div>
       <div className="cp-lib">
