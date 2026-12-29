@@ -21,7 +21,6 @@ export const TEST_PAPER: ConceptPaper = {
       {children}
     </section>
   ),
-  emptyScene: <i data-scene="" />,
 };
 
 export const withPaper = (ui: ReactNode) => (

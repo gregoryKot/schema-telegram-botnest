@@ -31,8 +31,13 @@ export interface ConceptPaper {
     plain?: boolean;
     children: ReactNode;
   }>;
-  /** Сцена пустой схемы случая (SceneConceptStart). */
-  emptyScene: ReactNode;
+  /** Пустая схема случая общим пустым экраном карточки; у клиента пустого состояния с кнопкой нет. */
+  Empty?: ComponentType<{
+    title: string;
+    text: string;
+    action: string;
+    onAction: () => void;
+  }>;
 }
 
 export const ConceptPaperContext = createContext<ConceptPaper | null>(null);

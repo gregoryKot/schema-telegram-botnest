@@ -7,7 +7,6 @@ import { ConceptExtraPanel } from './concept/ConceptExtraPanel';
 import type { ConceptExtra } from './concept/conceptExtras';
 import { ConceptPaperProvider } from './concept/ConceptPaperProvider';
 import { SceneConceptStart } from '../art/AppScenesMore';
-import { Cluster } from '../art/PaperArtSigns';
 import { ClientEmptyState } from './ClientEmptyState';
 import { useTr } from '../../utils/addressForm';
 import '../../styles/guide-reference.css';
@@ -51,7 +50,7 @@ function ConceptTabBody({ detail, onOpenCanvas, onAssign, onOpenJournal }: Props
   const empty = isConceptEmpty({ schemaIds: detail.activeSchemaIds, modeIds: detail.activeModeIds, currentProblems: values.currentProblems, goals: values.goals, earlyExperience: values.earlyExperience, triggers: values.triggers, modeTransitions: values.modeTransitions })
     && notes.length === 0;
   return (
-    <ConceptPaperProvider emptyScene={<SceneConceptStart />}>
+    <ConceptPaperProvider Empty={SchemaEmpty}>
     <DetailGuideScope detail={detail}>
     <div className="page-inner-wide tcp-page tk-col">
       <div className="tcp-col">
@@ -78,8 +77,11 @@ function ConceptTabBody({ detail, onOpenCanvas, onAssign, onOpenJournal }: Props
   );
 }
 
+const StartScene = () => <SceneConceptStart />;
+const SchemaEmpty = (p: { title: string; text: string; action: string; onAction: () => void }) => <ClientEmptyState art={StartScene} {...p} />;
+
 // Пустая концептуализация: одно действие — первая схема.
 function ConceptEmpty({ onAdd }: { onAdd: () => void }) {
   const tr = useTr();
-  return <ClientEmptyState art={Cluster} title={tr('Начни с одной схемы', 'Начните с одной схемы')} text="По рассказу на сессии" action="Добавить схему" onAction={onAdd} />;
+  return <ClientEmptyState art={StartScene} title={tr('Начни с одной схемы', 'Начните с одной схемы')} text="По рассказу на сессии" action="Добавить схему" onAction={onAdd} />;
 }

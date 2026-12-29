@@ -187,15 +187,18 @@ describe('лист «Схема»: окно поверх экрана', () => {
     expect(history()).toBe('листа нет');
   });
 
-  it('«На весь экран» — тот же лист на всю ширину, без второй записи истории; «Закрыть» закрывает', async () => {
+  it('«На весь экран» — тот же лист на всю ширину, без второй записи истории; «Назад» закрывает', async () => {
     await openTab();
-    fireEvent.click(within(openSheet()).getByRole('button', { name: 'На весь экран' }));
+    fireEvent.click(within(openSheet()).getByRole('button', { name: 'Ещё действия' }));
+    fireEvent.click(screen.getByRole('menuitem', { name: 'На весь экран' }));
     const full = sheet()!;
     expect(full.classList.contains('cfs-window')).toBe(false);
     expect(full.style.position).toBe('fixed'); // полный лист на весь экран
-    expect(within(full).queryByRole('button', { name: 'На весь экран' })).toBeNull();
+    fireEvent.click(within(full).getByRole('button', { name: 'Ещё действия' }));
+    expect(screen.queryByRole('menuitem', { name: 'На весь экран' })).toBeNull();
+    fireEvent.keyDown(window, { key: 'Escape' });
     expect(history()).toBe('лист в истории');
-    fireEvent.click(within(full).getByRole('button', { name: 'Закрыть' }));
+    fireEvent.click(within(full).getByRole('button', { name: 'Назад' }));
     await waitFor(() => expect(sheet()).toBeNull());
     expect(history()).toBe('листа нет');
   });
@@ -221,7 +224,8 @@ describe('лист «Схема»: панель', () => {
   it('«Скачать картинкой» снимает граф из листа', async () => {
     await openTab();
     const dialog = openSheet();
-    fireEvent.click(within(dialog).getByRole('button', { name: /Скачать картинкой/ }));
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Ещё действия' }));
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Скачать картинкой' }));
     await waitFor(() => expect(toPng).toHaveBeenCalledTimes(1));
     expect(dialog.contains(toPng.mock.calls[0][0])).toBe(true);
     expect(toPng.mock.calls[0][0].textContent).toContain(CIRCLE);
@@ -235,7 +239,7 @@ describe('лист «Схема»: панель', () => {
     await waitFor(() => expect(history()).toBe('листа нет'));
   });
 
-  it('вкладке некуда вести (нет onOpenCanvas) — «Открыть на холсте» нет, «Скачать» остаётся', async () => {
+  it('вкладке некуда вести (нет onOpenCanvas) — «Открыть на холсте» нет, кнопкой встаёт «Скачать»', async () => {
     await openTab(false);
     const dialog = openSheet();
     expect(within(dialog).queryByRole('button', { name: /холсте/ })).toBeNull();

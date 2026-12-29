@@ -1,28 +1,23 @@
 import type { ReactNode } from 'react';
-import { PAPER_HUE } from '../../../../shared/src/theme/entityLook';
-import { hueStyle } from '../../lib/tone';
 import { Skeleton } from '../Skeleton';
 
-const Part = ({ rows = [], children }: { rows?: string[]; children?: ReactNode }) => (
-  <div className="sks-tcp-part">
-    <div className="tcp-blank-h"><Skeleton width={132} height={22} /></div>
+const Part = ({ rows = [], tile = true, children }: { rows?: string[]; tile?: boolean; children?: ReactNode }) => (
+  <div className={tile ? 'sks-tcp-part ds-card ds-card--tile tcp-part' : 'sks-tcp-part'}>
+    <Skeleton width={96} height={14} />
     {rows.map((w, i) => <Skeleton key={i} width={w} height={14} />)}{children}
   </div>
 );
-const SHEETS = [PAPER_HUE.plum, PAPER_HUE.rose, PAPER_HUE.sky, PAPER_HUE.moss].map((h) => (
-  <div key={h} className="pp-paper sks-paper sks-tcp-card" style={hueStyle(h)}><Skeleton width={120} height={10} /><Skeleton width="60%" height={16} /></div>
-));
 
-/** Силуэт «Концептуализации» по форме «Бланка случая»: тихая строка; запрос, цель, ранний опыт; схемы и потребности; триггеры, листы режимов, цикл. */
+/** Силуэт «Концептуализации» по форме «Бланка случая»: тихая строка; запрос крупно, остальное плитками. «⋯» стоит в ряду подвкладок. */
 export function ConceptTabSkeleton() {
   return (
     <div className="sks-ov sks-ov--tab tk-col">
       <div className="sks-col">
-        <div className="sks-tcp-line"><Skeleton width="34%" height={12} /><Skeleton width={44} height={44} radius={12} /></div>
+        <div className="sks-tcp-line"><Skeleton width="34%" height={14} /></div>
         <div className="tcp-blank tcp-blank--case">
-          <div className="tcp-blank-col"><Part rows={['72%', '56%']} /><Part rows={['64%']} /><Part rows={['84%', '58%']} /></div>
+          <div className="tcp-blank-col"><Part tile={false}><Skeleton width="72%" height={24} /><Skeleton width="56%" height={24} /></Part><Part rows={['64%']} /><Part rows={['84%', '58%']} /></div>
           <div className="tcp-blank-col"><Part rows={['64%', '58%', '48%']} /><Part rows={['54%']} /></div>
-          <div className="tcp-blank-col"><Part rows={['70%']} /><Part><div className="tcp-modes">{SHEETS}</div></Part><Part rows={['48%']} /></div>
+          <div className="tcp-blank-col"><Part rows={['70%']} /><Part rows={['60%', '72%', '50%']} /><Part rows={['48%']} /></div>
         </div>
       </div>
     </div>
