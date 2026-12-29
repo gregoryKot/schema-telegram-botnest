@@ -16,7 +16,7 @@ export const MARKED_MS = 1800;
 let hadCard = false;
 
 export function useTodayTask(refreshKey: number | undefined, deps: Omit<TaskLauncherDeps, 'onTaskDone'>) {
-  const { tasks, loaded: listLoaded, completeTask, reload } = useTaskActions(refreshKey);
+  const { tasks, loaded: listLoaded, loadFailed, completeTask, reload } = useTaskActions(refreshKey);
   const [mark, setMark] = useState<{ task: UserTask; done: boolean } | null>(null);
   const [failedId, setFailedId] = useState<number | null>(null);
   // Принятые сервером: сбой перечитывания списка не вернёт сделанное на карточку.
@@ -54,6 +54,7 @@ export function useTodayTask(refreshKey: number | undefined, deps: Omit<TaskLaun
   return {
     task,
     loaded,
+    loadFailed,
     pending: !loaded && hadCard,
     more: task ? otherTasksCount(open, task.id) : 0,
     busy: mark !== null && !mark.done,
