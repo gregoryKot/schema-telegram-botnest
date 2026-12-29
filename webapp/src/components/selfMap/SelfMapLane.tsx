@@ -35,7 +35,7 @@ export function SelfMapLane({
                 <div className="ds-list-title">{item.name}</div>
                 <div className="ds-list-sub">{modeItemSub(item)}</div>
               </div>
-              {item.hasCard && item.count > 0 && <span className="sm-card-mark"><SignArt sign="check" size="nav" />приметы собраны</span>}
+              {item.hasCard && item.count > 0 && <span className="ds-count sm-card-mark"><SignArt sign="check" size="nav" />приметы собраны</span>}
             </div>
           ))}
         </div>

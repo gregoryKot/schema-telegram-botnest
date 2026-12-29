@@ -39,7 +39,7 @@ export function CaseNeedStep({ needId, fromTracker, onPick, onBack, onNext, onSk
             aria-pressed={needId === id} onClick={() => onPick(id)}
             aria-label={NEED_NAMES[id]} aria-describedby={`cq-feel-${id}`}
           >
-            <span>{NEED_NAMES[id]}</span>
+            <span className="cq-need-name">{NEED_NAMES[id]}</span>
             <span className="cq-need-feel" id={`cq-feel-${id}`}>{NEED_FEEL[id]}</span>
           </button>
         ))}
