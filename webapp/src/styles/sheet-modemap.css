@@ -8,7 +8,7 @@
    ряд переносится строкой (100cqw — ширина React Flow, контейнер ниже; 30px — поля панелей). */
 .ds-card.mm2-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; padding: 4px; border-radius: var(--r-16); max-width: calc(100cqw - 32px); box-sizing: border-box; }
 .mm2-tb { position: relative; display: flex; }
-.ds-btn.mm2-tb-btn { width: auto; min-width: 36px; height: 36px; gap: 4px; border-radius: var(--r-pill); border-color: transparent; }
+.ds-btn.mm2-tb-btn { width: auto; min-width: 40px; height: 40px; gap: 4px; border-radius: var(--r-pill); border-color: transparent; }
 .ds-btn.mm2-tb-btn.is-active:not(:disabled) { background: var(--paper-sunk); color: var(--accent); }
 /* Неактивная (undo/redo) — без рамки и подложки: правила .ds-btn:disabled и .ds-btn--icon:disabled
    (cabinet.css) той же или меньшей специфичности, поэтому здесь — на 0,4,0, а не порядком файлов. */
@@ -63,6 +63,7 @@
 .mm2-ear.is-closed > svg { transform: rotate(-90deg); }
 @media (hover: hover) and (pointer: fine) { .mm2-ear:hover { color: var(--text); } }
 .mm2-pal-search { padding: 12px; border-bottom: 1px solid var(--paper-sunk); flex-shrink: 0; }
+.mm2-pal-search .ds-input--search { border-radius: var(--r-16); }
 .mm2-pal-scroll { flex: 1; overflow-y: auto; padding-bottom: 12px; }
 .mm2-pal-block { margin: 0; padding: 16px 12px 8px; border-top: 1px solid var(--paper-sunk); font: 600 0.6875rem/1.2 var(--sans); letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-muted); }
 .mm2-pal-block:first-child { border-top: none; padding-top: 12px; }
@@ -136,12 +137,12 @@
    min-height 0, и переключатели сплющивались до 6–9px, когда форма длиннее экрана. */
 .ds-card.mm2-panel > * { flex-shrink: 0; }
 .mm2-panel-head { display: flex; align-items: center; margin-bottom: 16px; }
-.mm2-panel-title { flex: 1; margin: 0; font: 400 1.0625rem/1.25 var(--serif); }
+.mm2-panel-title { flex: 1; margin: 0; font: var(--type-section); }
 .mm2-x { width: 40px; height: 40px; margin: -10px -10px -10px 0; border: none; background: none; color: var(--text-muted); cursor: pointer; display: flex; align-items: center; justify-content: center; }
 @media (hover: hover) and (pointer: fine) { .mm2-x:hover { color: var(--text); } }
 .mm2-panel .ds-label { display: block; margin-bottom: 8px; }
 /* «Оформление»: стиль фигуры ниже её смысла, отделён чертой. */
-.mm2-panel .ds-label.mm2-panel-sec { margin: 4px 0 12px; padding-top: 16px; border-top: 1px solid var(--paper-sunk); font: 400 0.9375rem/1.25 var(--serif); letter-spacing: 0; text-transform: none; color: var(--text); }
+.mm2-panel .ds-label.mm2-panel-sec { margin: 4px 0 12px; padding-top: 16px; border-top: 1px solid var(--paper-sunk); font: var(--type-row); letter-spacing: 0; text-transform: none; color: var(--text); }
 .mm2-panel .ds-input, .mm2-panel .ds-textarea, .mm2-panel select.ds-input { padding: 12px 16px; border-radius: var(--r-16); font-size: 0.8125rem; margin-bottom: 16px; }
 .mm2-panel select.ds-input { cursor: pointer; }
 /* Выбор вида инструментом: чипы равной ширины на всю строку; у чипа с иконкой знак над подписью. */
@@ -237,7 +238,6 @@
 @container (max-width: 560px) {
   .ds-card.mm2-toolbar { gap: 4px; }
   .ds-card.mm2-toolbar > * { flex-shrink: 0; }
-  .ds-btn.mm2-tb-btn { min-width: 32px; height: 32px; }
   .ds-card.mm2-guide { width: min(270px, max(200px, calc(100cqw - 230px))); }
 }
 .mm2-guide-lead { font-size: 0.6875rem; line-height: 1.4; color: var(--text-muted); margin-bottom: 12px; }
@@ -280,22 +280,17 @@
 .mm2-kind-menu .mm2-kinds-note { padding: 8px 12px 4px; text-align: left; }
 .mm2-center { display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100%; gap: 12px; color: var(--text-sub); text-align: center; }
 /* Пустые карты — серая плитка, типы внутри белыми строками (MapKindButton cards). */
-.mm2-kinds-tile { display: flex; flex: none; flex-direction: column; gap: 12px; box-sizing: border-box; width: 100%; padding: 24px; border-radius: var(--r-24); background: var(--field-bg); }
-.mm2-kinds { display: flex; flex-direction: column; gap: 4px; width: 100%; text-align: left; }
+.mm2-kinds { display: flex; flex-direction: column; gap: 4px; width: min(100%, var(--sheet-col)); margin-top: 8px; text-align: left; }
 .ds-list-row.mm2-kind-row { min-height: 64px; padding: 12px 16px; border: 0; border-radius: var(--r-16); background: var(--surface); cursor: pointer; }
-.mm2-kind-row .mm2-kind-name { font: 400 var(--fs-body)/1.25 var(--serif); }
+.mm2-kind-row .mm2-kind-name { font: var(--type-row); }
 .mm2-kind-row .mm2-kind-hint { font-size: var(--fs-small); line-height: 1.4; }
 .pp-row-art.mm2-kind-sign { height: 36px; border-radius: var(--r-8); background: var(--accent-soft); }
 :is(.mm2-fill, .mm2-kind-menu) .pp-art { --c-moss: var(--accent); --c-clay: var(--art-coral); --c-slate: var(--text-sub); --c-amber: var(--accent-hot); --c-plum: var(--accent-hot); --c-teal: var(--accent-hot); }
 .mm2-kind-row:disabled { cursor: default; }
 .mm2-kind-row:disabled > * { opacity: .5; }
 .mm2-kinds .mm2-kinds-note { max-width: var(--measure); margin-top: 12px; text-align: left; }
-/* Пустые «Графические карты»: заголовок без знака (знак режимов уже в плитке «Карта режимов»), блок — от верха вкладки
-   и от левого края колонки, как остальные вкладки; заголовок — serif, как у раздела «бланка» (.tcp-blank-h h3). */
-.mm2-center--kinds { justify-content: flex-start; align-items: flex-start; box-sizing: border-box; padding-top: 20px; text-align: left; }
-.mm2-kinds-head { display: flex; flex-direction: column; gap: 4px; }
-.mm2-kinds-head > p, .mm2-kinds-title { margin: 0; }
-.mm2-kinds-title { font: 400 var(--fs-heading)/1.2 var(--serif); color: var(--text); }
+/* Пустые «Графические карты»: общий пустой блок без знака (знак режимов уже в строке «Карта режимов»), от верха вкладки. */
+.mm2-center--kinds { justify-content: flex-start; align-items: stretch; box-sizing: border-box; padding-top: 20px; }
 .mm2-create-err { margin: 0; padding-block: 8px; font-size: 0.8125rem; color: var(--err); flex-shrink: 0; }
 /* Статус холста (ModeMapCanvas): сохранение и связь с концептуализацией (ConceptSyncLine, #963) — тихая
    строка над холстом, а не плашка поверх него: одна линия, текст режет многоточие (все имена — в title

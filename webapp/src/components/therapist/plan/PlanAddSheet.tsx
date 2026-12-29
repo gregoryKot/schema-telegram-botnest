@@ -67,7 +67,7 @@ export function PlanAddSheet({ draft, clientId, onAdded, onClose }: Props) {
                 <legend className="ds-label">Что взять</legend>
                 {draft.parts.map((part, i) => (
                   <label key={i} className="pa-check">
-                    <input type="checkbox" checked={checked[i]} onChange={() => togglePart(i)} />
+                    <input type="checkbox" className="tk-box" checked={checked[i]} onChange={() => togglePart(i)} />
                     <span>{part}</span>
                   </label>
                 ))}

@@ -31,7 +31,7 @@ function PhoneMapView({ map, onBack }: { map: ModeMapFull; onBack: () => void })
     <div className="mm2-fill">
       <div className="mmd-phone-head">
         <button type="button" className="mmd-phone-back" onClick={onBack}>← Все карты</button>
-        <OpenMapHead kind={map.kind} title={map.title} />
+        <OpenMapHead title={map.title} />
       </div>
       <div ref={bodyRef} className="mm2-body"><div className="mm2-view-body mmd-phone-canvas"><ModeMapReadOnly map={map} /></div></div>
     </div>

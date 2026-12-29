@@ -4,11 +4,12 @@
 /* Колонка кабинета — та же, что у списка и карточки клиента (index.css). */
 @media (min-width: 768px) and (min-height: 501px), (min-width: 768px) and (pointer: fine) { .tt-page { margin-left: var(--tk-center); max-width: var(--tk-max); padding-inline: var(--tk-gutter); } }
 .tt-head { gap: 10px; }
+.tt-page .tt-head h1.pp-hero-title { overflow-wrap: anywhere; } /* имя без пробелов не уезжает за край телефона */
 .tt-page .tt-head h1.pp-hero-title { font-size: 2.5rem; }
 .tt-head .pp-hero-text { color: var(--text-muted); font-size: 1.125rem; }
 
 /* Фиолетовое поле с главным на экране; ближайшая встреча — белой плиткой. */
-.tt-sess-wrap { display: flex; flex-direction: column; gap: 14px; padding: 16px; border-radius: var(--r-28); background: var(--accent); color: var(--on-accent); }
+.tt-sess-wrap { display: flex; flex-direction: column; gap: 14px; padding: 16px; border-radius: var(--r-24); background: var(--accent); color: var(--on-accent); }
 .tt-h2 { margin: 0; padding: 4px 4px 0; font: 600 1.125rem/1.3 var(--serif); }
 /* Плитка сессии: время слева, имя справа; на два класса больше, чем у .gr-row--paper (paper.css). */
 .tt-page .gr-list .gr-rows.tt-sess { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -39,6 +40,7 @@
 .tt-page .gr-mark { width: 48px; height: 48px; border-radius: 50%; background: var(--surface); justify-content: center; align-items: center; }
 .tt-page .tc-letter { display: block; width: 26px; height: 26px; overflow: visible; }
 .tt-page .tc-tile .ds-list-body { min-width: 0; gap: 3px; }
+@media (hover: hover) and (pointer: fine) { .tt-page .gr-list .gr-rows > .gr-row.gr-row--paper.tc-tile:has(.tc-alert):hover { background: color-mix(in srgb, var(--accent-red) 16%, var(--bg)); } }
 .tt-page .tc-name { font-size: 1.0625rem; font-weight: 600; overflow-wrap: anywhere; }
 .tt-page .tc-line { font-size: 0.9375rem; line-height: 1.4; color: var(--text-muted); }
 .tt-page .tc-alert b { font-weight: 700; color: var(--accent-red); }
