@@ -25,13 +25,11 @@ export function ExportSummaryModal({
       ? 'Не скопировалось — текст выше'
       : 'Скопировать';
   return (
-    <InfoModal title="Сводка для терапевта" onClose={onClose}>
+    <InfoModal title="Сводка для терапевта" onClose={onClose}
+      action={<button type="button" className="ds-btn" onClick={() => void copy.copy(text)}>{label}</button>}>
       <pre className="st-pre">
         {text}
       </pre>
-      <button className={copy.failed ? 'ds-link ds-link--danger st-act' : 'ds-btn'} onClick={() => void copy.copy(text)}>
-        {label}
-      </button>
     </InfoModal>
   );
 }

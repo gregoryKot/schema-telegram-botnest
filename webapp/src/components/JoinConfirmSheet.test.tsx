@@ -136,14 +136,14 @@ describe('JoinConfirmSheet (M1: согласие до присоединения
       expect(m.joinTherapy).not.toHaveBeenCalled();
     });
 
-    it('после согласия — «Доступ открыт»: кто и что видит; «Понятно» закрывает', async () => {
+    it('после согласия — «Доступ открыт»: кто и что видит; «Закрыть» закрывает', async () => {
       const { onJoined, onClose } = setup('therapy');
       await screen.findByText('Приглашение от терапевта: Анна');
       fireEvent.click(screen.getByText('Присоединиться'));
       expect(await screen.findByText('Доступ открыт')).toBeTruthy();
       expect(plainText(screen.getByRole('status'))).toMatch(/^Терапевт Анна видит твой трекер потребностей и задания/);
       expect(onJoined).toHaveBeenCalledWith('therapy');
-      fireEvent.click(screen.getByText('Понятно'));
+      fireEvent.click(screen.getByText('Закрыть'));
       await waitFor(() => expect(onClose).toHaveBeenCalledTimes(1));
     });
   });

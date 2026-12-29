@@ -22,7 +22,7 @@
    над шторкой; отдельный лист (из «Ещё») — по содержимому, без пустоты над «Закрыть». */
 .cr-sheet { display: flex; flex-direction: column; }
 .sh-close { margin-top: var(--space-16); }
-.ds-btn.sh-close { width: 100%; min-height: 48px; }
+.ds-btn.sh-close { width: 100%; }
 @media (max-width: 767px), (pointer: coarse) and (max-height: 500px) {
   .cr-sheet--fill { min-height: 78vh; }
   .cr-sheet--fill > .ds-btn.sh-close { margin-top: auto; }
@@ -38,7 +38,9 @@
 }
 /* Лист контактов белый в любой теме (внутри — light-lock); роза — только у шапки, тоном строки «Мне очень плохо». */
 .sheet-modal-box:has(> .cr-sheet) { background: white; }
-.cr-sheet [data-crisis-card] > :first-child { padding: var(--space-16); border-radius: var(--r-24); background: var(--sos-bg); }
+.cr-sheet .cr-text { font: var(--type-text); }
+.cr-sheet .cr-line { font: var(--type-text); line-height: 2.75rem; }
+.cr-sheet [data-crisis-card] > :first-child { padding: var(--space-16); border-radius: var(--r-16); background: var(--sos-bg); }
 
 /* ── Кризисные строки «Практики» на телефоне: один лист розы, знак Heart — колонкой слева на высоту
    обеих строк (пустой слот у второй строки читался незагрузившейся иконкой), но на уровне первой строки:
