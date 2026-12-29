@@ -158,13 +158,13 @@ describe('ClientConceptTab: «Бланк случая»', () => {
     expect(within(section('Триггеры')).getByText('Письмо от начальника')).toBeTruthy();
   });
 
-  it('«Схемы» и «Режимы» из ряда открывают выбор листом, «Готово» закрывает его', async () => {
+  it('«Схемы» и «Режимы» из ряда открывают выбор листом, «Закрыть» закрывает его', async () => {
     await openTab(concept({ schemaIds: [], modeIds: [], modeLinks: [], schemaLinks: [] }));
     for (const [add, picker] of [['Схемы', 'Все схемы'], ['Режимы', 'Все режимы']]) {
       fireEvent.click(screen.getByRole('button', { name: `Добавить: ${add}` }));
       const sheet = screen.getByRole('dialog', { name: picker });
       expect(adds()).not.toContain(`+ ${add}`);
-      fireEvent.click(within(sheet).getByRole('button', { name: 'Готово' }));
+      fireEvent.click(within(sheet).getByRole('button', { name: 'Закрыть' }));
       await waitFor(() => expect(screen.queryByRole('dialog', { name: picker })).toBeNull());
       expect(adds()).toContain(`+ ${add}`);
     }
@@ -212,7 +212,7 @@ describe('ClientConceptTab: «Бланк случая»', () => {
     await openTab(concept({ schemaIds: [], modeIds: [], modeLinks: [], schemaLinks: [], goals: null, modeTransitions: null }));
     expect(brief()).toBeNull();
     const empty = screen.getByRole('region', { name: 'Начни с одной схемы' });
-    expect(empty.textContent).toContain('По рассказу на сессии');
+    expect(empty.textContent?.replace(/\u00a0/g, ' ')).toContain('По рассказу на сессии');
     expect(within(empty).getAllByRole('button')).toHaveLength(1);
     fireEvent.click(within(empty).getByRole('button', { name: 'Добавить схему' }));
     expect(brief()).toBeTruthy();

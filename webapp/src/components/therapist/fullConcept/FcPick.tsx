@@ -4,6 +4,7 @@ import { ConceptModePicker } from '../../../../../shared/src/therapy/conceptGrap
 import { ConceptSchemaPicker } from '../../../../../shared/src/therapy/conceptGraph/ConceptSchemaPicker';
 import { getModeById, getSchemaById, MODE_GROUPS } from '../../../../../shared/src/schemaTherapy/schemaTherapyData';
 import { HistoryConfirmDialog } from '../../HistoryConfirmDialog';
+import { Chip } from './FcChoices';
 import type { Doc, FcBlock } from './fcTypes';
 
 type Block = Extract<FcBlock, { kind: 'pick' }>;
@@ -40,10 +41,8 @@ export function FcPick({ block, doc, onChange }: { block: Block; doc: Doc; onCha
         {!all && shown.map((id) => {
           const on = value.includes(id);
           return (
-            <button key={id} type="button" className={`ds-chip ds-chip--toggle fc-chip${on ? ' is-on' : ''}`} aria-pressed={on} onClick={() => toggle(id)}>
-              {on && <span aria-hidden="true">✓</span>}{copy.name(id)}
-              {block.marked?.has(id) && <span className="fc-dot" role="img" aria-label="высоко по тесту YSQ" />}
-            </button>
+            <Chip key={id} on={on} onClick={() => toggle(id)}
+              label={<>{copy.name(id)}{block.marked?.has(id) && <> <span className="fc-dot" role="img" aria-label="высоко по тесту YSQ" /></>}</>} />
           );
         })}
         {(all || !allShown(block, shown)) && (

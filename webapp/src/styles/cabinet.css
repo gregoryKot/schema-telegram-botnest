@@ -44,7 +44,7 @@
 }
 :root { --fit-size: 7.5rem; } .ct-head .ds-h1 { font-size: calc(2rem + var(--fit-size) * .0667); } /* приветствие «Сегодня»: 40, на низком телефоне 32 */
 @media (min-width: 1024px) and (min-height: 501px), (min-width: 1024px) and (pointer: fine) { .ct-head .ds-h1 { font-size: 3.5rem; } }
-.ds-h2 { margin: 0; font-family: var(--serif); font-weight: 400; font-size: var(--fs-display); line-height: 1.2; text-wrap: balance; }
+.ds-h2 { margin: 0; font-family: var(--serif); font-weight: 600; font-size: var(--fs-display); line-height: 1.2; text-wrap: balance; }
 .ds-h3 { margin: 0; font-family: var(--serif); font-weight: 400; font-size: var(--fs-heading); line-height: 1.25; }
 .ds-num { font-family: var(--serif); font-weight: 400; line-height: 1; }
 .ds-sub, .ds-list-sub { font-size: 0.8125rem; color: var(--text-muted); }
@@ -173,7 +173,7 @@ button.ds-list-row, a.ds-list-row { width: 100%; box-sizing: border-box; border:
 .ds-btn.ds-btn--icon:disabled { background: transparent; box-shadow: none; color: var(--text-ghost); }
 @media (hover: hover) and (pointer: fine) { .ds-btn.ds-btn--icon:disabled:hover { background: transparent; box-shadow: none; color: var(--text-ghost); } }
 .ds-btn--sm { height: 40px; padding: 0 18px; }
-.ds-btn--lg { height: auto; min-height: 52px; font-size: 1rem; } /* на телефоне во всю колонку — в блоке ≤767; на компьютере по тексту */
+.ds-btn--lg { height: auto; min-height: 52px; font: var(--type-action-lg); } /* на телефоне во всю колонку — в блоке ≤767; на компьютере по тексту */
 /* Вторая кнопка — тихая лавандовая пилюля («3 · Яркий»). */
 .ds-btn--secondary { background: var(--accent-soft); color: var(--accent-hi); min-width: 44px; }
 @media (hover: hover) and (pointer: fine) { .ds-btn--secondary:hover { background: color-mix(in srgb, var(--accent) 16%, var(--bg)); } }
@@ -188,6 +188,9 @@ button.ds-list-row, a.ds-list-row { width: 100%; box-sizing: border-box; border:
 }
 /* Знак на тихой круглой подложке («3 · Яркий»), без рамки; наведение — подложка гуще. */
 .ds-btn--icon { width: 40px; height: 40px; padding: 0; background: var(--surface-3); color: var(--text-sub); }
+/* Круг 40, нажатие 44; :where — кнопка со своим position остаётся при нём. */
+:where(.ds-btn--icon) { position: relative; }
+.ds-btn--icon::before { content: ''; position: absolute; inset: -2px; }
 @media (hover: hover) and (pointer: fine) { .ds-btn--icon:hover { background: color-mix(in srgb, var(--text) 10%, transparent); color: var(--text); } }
 
 /* ── Шапка листа и «Назад» ───────────────────────────────────────────────── */
@@ -228,7 +231,7 @@ button.ds-list-row, a.ds-list-row { width: 100%; box-sizing: border-box; border:
 
 /* ── Чипы, бейджи, аватары ───────────────────────────────────────────────── */
 .ds-chip { display: inline-flex; align-items: center; gap: 6px; border-radius: var(--r-8); padding: 5px 10px; font-size: 0.8125rem; font-weight: 500; }
-.ds-chip--sm { font-size: 0.6875rem; font-weight: 700; padding: 4px 9px; }
+.ds-chip--sm { padding: 4px 8px; font: var(--type-caption); }
 .ds-chip--toggle { min-height: 36px; box-sizing: border-box; border: 1px solid transparent; border-radius: var(--r-pill); background: var(--field-bg); color: var(--text); font-family: inherit; cursor: pointer; }
 /* Выбранный — лаванда с акцентной кромкой (кромка к фону ≥3:1, WCAG 1.4.11), плюс жирность и галочка SignChip. */
 .ds-chip--toggle.is-on { background: var(--accent-soft); color: var(--text); border-color: var(--accent); font-weight: 600; }
@@ -264,12 +267,12 @@ button.ds-list-row, a.ds-list-row { width: 100%; box-sizing: border-box; border:
 /* ── Поля ввода ──────────────────────────────────────────────────────────── */
 /* Поле — тихая плитка --field-bg без линии; в фокусе кольцо 2px (кромка + тень в 1px). */
 .ds-input, .ds-textarea {
-  border: 1px solid transparent; border-radius: var(--r-20); background: var(--field-bg);
+  border: 1px solid transparent; border-radius: var(--r-16); background: var(--field-bg);
   padding: 15px 19px; font: 1rem/1.5 var(--sans); color: var(--text); box-sizing: border-box; width: 100%;
 }
 .ds-textarea { resize: none; min-height: calc(3em + 32px); }
-.ds-input--search { height: 40px; padding: 0 16px; border-radius: var(--r-24); }
-.ds-input--sm { width: auto; height: 40px; padding: 0 16px; border-radius: var(--r-24); }
+.ds-input--search { height: 44px; padding: 0 16px; }
+.ds-input--sm { width: auto; height: 44px; padding: 0 16px; }
 /* Поле даты (DateField): подпись «26 ноября» на линии, нативный input прозрачен поверх — календарь устройства. */
 .ds-date { position: relative; display: inline-flex; align-items: center; min-height: 44px; padding-right: 8px; border-bottom: 1px solid var(--panel-line); font: 0.875rem/1.5 var(--sans); color: var(--text); cursor: pointer; }
 .ds-date-input { position: absolute; inset: 0; width: 100%; height: 100%; min-height: 44px; margin: 0; padding: 0; border: none; opacity: 0; cursor: pointer; }
@@ -339,10 +342,7 @@ button.ds-list-row, a.ds-list-row { width: 100%; box-sizing: border-box; border:
   /* «Обзор» был 42 в ширину. flex-shrink: 0 обязателен: явный min-width снимает у flex-ребёнка min-width: auto,
      и в ленте .ds-tabs вкладки сжимались до 44 и наезжали друг на друга (скриншот 390, 2026-11-06). */
   .ds-tab { min-height: 44px; min-width: 44px; flex-shrink: 0; justify-content: center; }
-  .ds-btn--icon { width: 44px; height: 44px; }
   .ds-btn--sm { height: 44px; }
-  .ds-input--search { height: 44px; }
-  .ds-input--sm { height: 44px; }
   .ds-input, .ds-textarea { font-size: 1rem; } /* iOS Safari (и на iPad) увеличивает экран при фокусе на поле мельче 16px */
   .ds-chip--toggle { min-height: 44px; }
   .ds-link { min-height: 44px; display: inline-flex; align-items: center; }
@@ -368,4 +368,3 @@ button.ds-list-row, a.ds-list-row { width: 100%; box-sizing: border-box; border:
 .main--cabinet .ds-h2, .main--cabinet .ds-h3 { font-size: var(--fs-heading); line-height: 1.3; }
 .main--cabinet .ds-sub, .main--cabinet .ds-list-sub { font-size: var(--fs-small); }
 .main--cabinet .pp-hero-title { font-size: var(--fs-display); line-height: 1.15; }
-.main--cabinet .ds-btn--lg { font-size: var(--fs-small); }

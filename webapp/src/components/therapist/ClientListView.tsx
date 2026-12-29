@@ -54,7 +54,7 @@ export function ClientListView({
     <div className="therapist-scroll therapist-scroll--list" key={`list-${animKey}`}>
       <div className="ds-page gr-page tc-page">
         <ClientListHero counts={{ total: clients.length, sessions }} formVisible={formVisible} onToggle={() => addClient.setOpen(v => !v)} />
-        <CardClaimBanner claims={addClient.claims} rowClassName="pp-block tc-claim" art={signOf(CLAIM_SIGN)} failure={blockAlert(CLAIM_SIGN)} />
+        <CardClaimBanner claims={addClient.claims} rowClassName="nt-tile tc-claim" art={signOf(CLAIM_SIGN)} failure={blockAlert(CLAIM_SIGN)} />
         {noClients && !addClient.created && <CabinetEmpty />}
         {formVisible && <AddClientForm addClient={addClient} cancelable={!noClients} />}
         <div className="gr-column">

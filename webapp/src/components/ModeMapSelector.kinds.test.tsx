@@ -60,8 +60,9 @@ describe('ModeMapSelector — типы графических карт', () => {
     getConceptualization.mockResolvedValue(null);
     await renderEmpty();
     expect(screen.getByText('Пока нет графических карт')).toBeTruthy();
-    // Знака у заголовка нет: Cluster стоит один раз — в плитке «Карта режимов» (ревью вкуса r1: знак был дважды).
-    expect(document.querySelector('.mm2-center .tk-empty-art, .mm2-center .pp-empty, .mm2-center .tk-empty-btn')).toBeNull();
+    // Над заголовком сцена, а не знак: Cluster стоит один раз — в плитке «Карта режимов».
+    expect(document.querySelector('.mm2-center .pp-empty, .mm2-center .tk-empty-btn')).toBeNull();
+    expect(document.querySelector('.mm2-center .tk-empty-art .scn')).toBeTruthy();
     expect(document.querySelector('.mm2-center .tk-empty .mm2-kinds')).toBeTruthy(); // выбор типа — внутри общего пустого блока
     expect([...document.querySelectorAll('.mm2-center svg')].filter((svg) => paperSignName(svg) === 'Cluster')).toHaveLength(1);
     const names = Array.from(document.querySelectorAll('.mm2-kind-row .mm2-kind-name')).map(n => n.textContent);

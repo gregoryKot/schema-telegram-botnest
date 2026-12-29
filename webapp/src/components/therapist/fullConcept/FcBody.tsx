@@ -85,8 +85,8 @@ export function FcBody({ detail, doc, onChange, onGuide }: Props) {
         <FcQuestionView key={question.id} chapter={chapter} question={question} questions={questions} doc={doc}
           onChange={onChange} onToc={() => setView('toc')} onGo={go} onGuide={onGuide} help={help} />
         <div className="fc-nav">
-          <button type="button" className="ds-btn ds-btn--secondary" disabled={index === 0} onClick={() => go(questions[index - 1].id)}><GlyphArrowLeft /> Назад</button>
-          <button type="button" className="ds-btn" onClick={next}>{index + 1 < questions.length ? 'Дальше' : 'Готово'}</button>
+          {index > 0 && <button type="button" className="ds-btn ds-btn--secondary" onClick={() => go(questions[index - 1].id)}>Предыдущий</button>}
+          <button type="button" className="ds-btn fc-next" onClick={next}>{index + 1 < questions.length ? 'Дальше' : 'Готово'}</button>
         </div>
       </div>
     </div>

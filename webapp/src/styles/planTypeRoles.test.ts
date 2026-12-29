@@ -28,7 +28,7 @@ describe('роли текста на вкладке «План»', () => {
   it('строки списков — одна роль, заголовки — роль раздела', () => {
     expect(roleOf('.ps-row')).toBe('row');
     expect(roleOf('.ps-foot .tcp-row b')).toBe('row');
-    for (const sel of ['.ps-h', '.ps-title', '.tcp-blank-col.pl-stack .tk-empty h2']) expect(roleOf(sel), sel).toBe('section');
+    for (const sel of ['.ps-h', '.ps-title']) expect(roleOf(sel), sel).toBe('section');
     expect(roleOf('.ps-goalline')).toBe('text');
   });
 

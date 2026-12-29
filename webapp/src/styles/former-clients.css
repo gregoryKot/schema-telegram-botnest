@@ -4,19 +4,19 @@
 @media (min-width: 768px) and (min-height: 501px), (min-width: 768px) and (pointer: fine) {
   .fc-page { left: var(--sidebar-w); }
 }
-.ds-back.fc-back { align-self: flex-start; min-height: 44px; }
+/* Верх страницы минус её поле: «Назад» на той же высоте, что у полноэкранных окон карточки. */
+.fc-page .cfs-head { margin-top: -40px; padding-inline: 0; }
+@media (max-width: 767px), (pointer: coarse) and (max-height: 500px) { .fc-page .cfs-head { margin-top: -20px; } }
 .fc-empty-note { margin: 0; }
-/* Карточка бывшего — окно: заголовок прямо в нём, без плитки внутри. */
-.fc-gone-name { margin: 0 0 4px; font: var(--type-section); overflow-wrap: anywhere; }
 @media (min-width: 768px) and (min-height: 501px), (min-width: 768px) and (pointer: fine) {
-  .sheet-modal-box:has(> .fc-gone-name) { max-width: var(--dialog-max); padding: 32px; }
+  .sheet-modal-box:has(> .fc-meta) { max-width: var(--dialog-max); }
 }
 .fc-meta { color: var(--text-muted); font-size: var(--fs-small); }
 .fc-skel { display: grid; gap: 16px; margin-top: 16px; }
-.fc-note { margin: 12px 0 4px; color: var(--text-sub); font-size: var(--fs-small); line-height: 1.5; max-width: 65ch; }
+.fc-note { margin: 12px 0 4px; color: var(--text-sub); font: var(--type-text); max-width: var(--measure); }
 .fc-sec { margin-top: 20px; }
 .fc-sec-title { margin: 0 0 8px; font-size: var(--fs-small); font-weight: 600; color: var(--text); }
 .fc-item { padding: 8px 0; border-bottom: 1px solid var(--paper-sunk); }
-.fc-text { margin: 4px 0; color: var(--text); font-size: var(--fs-small); line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; max-width: 65ch; }
-.fc-ul { overflow-wrap: anywhere; margin: 0; padding-left: 20px; color: var(--text); font-size: var(--fs-small); line-height: 1.5; }
-.fc-empty { margin: 0; color: var(--text-faint); }
+.fc-text { margin: 4px 0; color: var(--text); font: var(--type-text); white-space: pre-wrap; overflow-wrap: anywhere; max-width: 65ch; }
+.fc-ul { overflow-wrap: anywhere; margin: 0; padding-left: 20px; color: var(--text); font: var(--type-text); }
+.fc-empty { margin: 0; font: var(--type-caption); color: var(--text-muted); }

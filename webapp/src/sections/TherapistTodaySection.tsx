@@ -61,9 +61,7 @@ export function TherapistTodaySection({ displayName, onOpenClient, onAddClient }
       </TherapistTodayHead>
 
       {empty ? (
-        <CabinetEmpty>
-          {onAddClient && <button type="button" className="ds-btn ds-btn--lg" onClick={onAddClient}>Добавить клиента</button>}
-        </CabinetEmpty>
+        <CabinetEmpty onAdd={onAddClient} />
       ) : (
         <div className="gr-column">
           <SessionsBlock sessions={sessions} nowTime={momentTime(new Date().toISOString())} onOpen={onOpenClient} />

@@ -17,6 +17,8 @@
 .tk-tabs-body .mm2-center--kinds, .tk-tabs-body .mmd-phone, .tk-tabs-body .mm2-top { padding-top: var(--tk-tab-top); }
 .tk-tabs-body .mmd-phone > .mmd-phone-note:first-child:not(:only-child) { padding-top: 0; }
 .tk-tabs-body .mmd-phone > .mmd-phone-note:only-child { margin-top: 0; }
+.tk-tabs-body .pa-alert:not(.pa-alert--field) { min-height: 80px; } /* с одной строкой и с двумя — одна высота */
+.tk-tabs-body .pa-alert-body { gap: 0; }
 .tk-tabs-body .mmd-phone > .pa-alert:first-child { margin-top: 0; }
 /* Свой ряд отбора («Записи») стоит там же, где второй ряд «Схем и плана» в шапке, и на --tk-tab-top от содержимого. */
 .tk-tabs-body > .tk-tab:has(> .tk-subtabs:first-child) { padding-top: 12px; gap: var(--tk-tab-top); }
@@ -51,11 +53,10 @@
 }
 /* «←» · имя со встречей · действия; «←» и действия стоят по первой строке имени, а не посередине блока. */
 .tk-head-row { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; gap: 8px 16px; align-items: start; }
-.tk-back, .tk-actions .ds-btn--icon {
-  width: 44px; height: 44px; padding: 0; border: 0; background: var(--field-bg); color: var(--text); cursor: pointer;
-}
-.tk-back { border-radius: 50%; display: grid; place-items: center; font: var(--type-section); }
-@media (hover: hover) and (pointer: fine) { .tk-back:hover, .tk-actions .ds-btn--icon:hover { background: var(--paper-sunk); } }
+/* «⋯» и «назад» карточки: круг 40 на --field-bg, один вид в шапке, концептуализации и листах. */
+:is(.tk-actions, .tcp-more, .cfs-head, .fc-case-top) .ds-btn--icon, .ds-btn--icon.tk-back, .ds-btn--icon.pl-more { background: var(--field-bg); color: var(--text); }
+.ds-btn--icon.tk-back { font: var(--type-section); }
+@media (hover: hover) and (pointer: fine) { .ds-btn--icon.tk-back:hover, :is(.tk-actions, .tcp-more, .cfs-head, .fc-case-top) .ds-btn--icon:hover { background: var(--paper-sunk); } }
 .tk-ident { min-width: 0; min-height: 44px; display: flex; flex-wrap: wrap; align-items: baseline; align-content: center; column-gap: 20px; }
 .tk-head h1.tk-name { margin: 0; font: var(--type-page); letter-spacing: -.035em; }
 .tk-head .tk-when { margin-block: -6px; }
@@ -68,8 +69,7 @@
 .tk-alias-form { flex: 1 1 100%; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 /* Поле имени — общее .ds-input, кегль как у имени; «ОК» и «×» в одной строке с ним. */
 .ds-input.tk-alias-input { flex: 1 1 0; width: auto; min-width: 0; max-width: var(--sheet-col); font: var(--type-page); letter-spacing: -.035em; }
-.tk-alias-form .ds-btn { min-height: 44px; }
-.tk-alias-form .ds-btn--icon { width: 44px; }
+.tk-alias-form .ds-btn:not(.ds-btn--icon) { min-height: 44px; }
 .tk-error { font: var(--type-caption); color: var(--err); }
 .tk-alias-form > .tk-error { flex-basis: 100%; }
 /* «+ Заметка» — тёмная таблетка (.ds-btn--dark): фиолетовое поле на экране одно. */
@@ -129,13 +129,13 @@
 @media (max-width: 767px), (pointer: coarse) and (max-height: 500px) {
   /* Ряд 1 — «←» и действия, ряд 2 — имя со встречей, ряд 3 — вкладки; число у вкладки — точкой. */
   .tk-head { padding: 8px 16px 0; gap: 8px; }
-  .tk-back { grid-area: 1 / 1; }
+  .tk-back { grid-area: 1 / 1; align-self: center; }
   .tk-actions { grid-area: 1 / 3; }
   .tk-ident { grid-area: 2 / 1 / auto / -1; flex-flow: column nowrap; align-items: flex-start; min-height: 0; }
   .tk-head .lt-strip--scroll { --lt-fade: 32px; }
-  .tk-head .lt.tk-tabs { margin: 0 -12px 0 -8px; } /* подпись первой — по краю имени; справа — запас, чтобы все пять влезли */
+  .tk-head .lt.tk-tabs { margin: 0 -12px 0 0; } /* справа — запас, чтобы все пять влезли */
   .tk-tabs .lt-strip { gap: 0; }
-  .tk-tabs .lt-tab { padding: 0 clamp(3px, calc((100vw - 310px) / 10), 12px); } /* с 390 поля ≥8, на 360 влезают все пять */
+  .tk-tabs .lt-tab { padding: 0 clamp(3px, calc((100vw - 318px) / 10), 12px); } /* с 390 поля ≥7, на 360 влезают все пять */
   .tk-tabs .lt-tab:focus-visible::after { inset: 2px -3px; } /* поля узкие: кольцо внутри пилюли ложилось бы на буквы */
   .tk-tabs .lt-count-wait { display: none; } /* на телефоне числа нет — плашка не раздвигает вкладки */
   .tk-tabs .ds-count.lt-count {

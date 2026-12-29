@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useIsMobile } from '../useIsMobile';
 import { useHistorySheet } from '../../hooks/useHistorySheet';
 import { BottomSheetShell } from '../BottomSheetShell';
+import { SheetHead } from '../SheetHead';
 import { WORK_OPTION_GROUPS, type WorkOption } from '../../../../shared/src/therapy/sessionWork/names';
 import { filterWorkGroups } from '../../../../shared/src/therapy/sessionWork/pickerFilter';
 import { isWorkGroupExpanded } from '../../../../shared/src/therapy/sessionWork/pickerGroups';
@@ -42,10 +43,9 @@ export function SessionWorkPickerSheet({ onPick, onClose }: { onPick: (o: WorkOp
   const goBack = useHistorySheet(onClose);
   return (
     <BottomSheetShell goBack={goBack} zIndex={300} label="Что делали: выбор">
+      <SheetHead kind="sheet" title="Что делали" onBack={goBack} />
       <div className="sw-sheet">
-        <div className="ds-label">Что делали</div>
         <SessionWorkPickerList onPick={onPick} />
-        <button type="button" className="ds-btn ds-btn--quiet sw-close" onClick={goBack}>Закрыть</button>
       </div>
     </BottomSheetShell>
   );
@@ -57,7 +57,7 @@ export function SessionWorkPicker({ onPick, onClose }: { onPick: (o: WorkOption)
   return (
     <div className="sw-picker" role="group" aria-label="Что делали: выбор">
       <SessionWorkPickerList onPick={onPick} />
-      <button type="button" className="ds-btn ds-btn--quiet sw-close" onClick={() => onClose()}>Закрыть</button>
+      <button type="button" className="ds-btn ds-btn--secondary sw-close" onClick={() => onClose()}>Закрыть</button>
     </div>
   );
 }

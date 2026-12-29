@@ -96,11 +96,8 @@
 /* Общие примитивы на вкладке (строки, кнопки, поля, пустое состояние) — те же роли, что и свои классы. */
 .ps-foot .tcp-row b { font: var(--type-row); }
 .ps-foot .tcp-row-sub, .ps-foot .tcp-row-r, .ps-foot .ds-sub, .ps .ph-overdue, .ps .tb-error, .ps-foot .tb-error { font: var(--type-caption); }
-.ps .ds-btn, .ps-foot .ds-btn, .ps .ph-add-btn, .tcp-blank-col.pl-stack .tk-empty .ds-btn,
-.tcp-blank-col.pl-stack .tk-empty .ph-add-btn { font: var(--type-action); }
-.ps .pl-form .ds-textarea, .ps-goaledit .pl-goal-area, .tcp-blank-col.pl-stack .tk-empty .ds-textarea,
-.tcp-blank-col.pl-stack .tk-empty p { font: var(--type-text); }
-.tcp-blank-col.pl-stack .tk-empty h2 { font: var(--type-section); }
+.ps .ds-btn, .ps-foot .ds-btn, .ps .ph-add-btn, .tk-empty .ph-add-btn { font: var(--type-action); }
+.ps .pl-form .ds-textarea, .ps-goaledit .pl-goal-area, .tk-empty .ds-textarea { font: var(--type-text); }
 
 /* Подписи фаз не помещаются (PhaseStrip) — на любой ширине как на телефоне: черты и строка «название · фаза N из M». */
 .ps-strip.is-crowded { align-items: center; }

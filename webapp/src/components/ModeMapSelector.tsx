@@ -12,7 +12,8 @@ import { RenameDeleteMenu } from './RenameDeleteMenu';
 import { MODE_MAP_TITLE_MAX } from '../../../shared/src/limits/textLimits';
 import { KIND_META } from './modeMap/mapKinds';
 import { MapKindPicker } from './modeMap/MapKindPicker';
-import { ClientEmptyState } from './therapist/ClientEmptyState';
+import { SceneConceptStart } from './art/AppScenesMore';
+import { EmptyScene } from './paper/EmptyScene';
 import { OpenMapHead } from './modeMap/MapSheets';
 import { MapTabs } from './modeMap/MapTabs';
 import { useNewMap } from './modeMap/useNewMap';
@@ -20,6 +21,8 @@ import { useMapList } from './modeMap/useMapList';
 import { PaperAlert } from './paper/PaperAlert';
 
 interface Props { clientId: UserId; initialMapId?: number; onPick?: (id: number | null) => void }  // initialMapId: открыть первой (иначе первая в списке); onPick: открытая сменилась
+
+const MapArt = () => <SceneConceptStart />;
 
 export function ModeMapSelector({ clientId, initialMapId, onPick }: Props) {
   const tr = useTr();
@@ -131,10 +134,10 @@ export function ModeMapSelector({ clientId, initialMapId, onPick }: Props) {
         {loading && <ModeMapEditorSkeleton />}
         {!loading && failed && <PaperAlert title="Карты не загрузились." text={tr('Проверь связь и нажми «Повторить».', 'Проверьте связь и нажмите «Повторить».')} onRetry={retry} />}
         {!loading && !failed && maps.length === 0 && (
-          <div className="mm2-center mm2-center--kinds tk-col">{/* без знака у заголовка: Cluster уже стоит в строке «Карта режимов» */}
-            <ClientEmptyState title="Пока нет графических карт" text={tr('Выбери тип первой карты', 'Выберите тип первой карты')}>
+          <div className="mm2-center mm2-center--kinds tk-col">
+            <EmptyScene art={MapArt} title="Пока нет графических карт" text={tr('Выбери тип первой карты', 'Выберите тип первой карты')}>
               <div className="mm2-kinds ds-rows"><MapKindPicker variant="cards" concept={newMap.concept} disabled={creating} onPick={createMap} /></div>
-            </ClientEmptyState>
+            </EmptyScene>
           </div>
         )}
         {!loading && activeMap && (
