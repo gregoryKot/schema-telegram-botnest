@@ -97,7 +97,7 @@ export function TherapistTodaySkeleton() {
       <div className="pp-block pp-block--head sks-hello" aria-hidden="true">
         <div className="pp-hero-body">
           <div className="ds-eyebrow">{formatGreetingDate()}</div>
-          <Ghost part="hello"><div className="sks-hello-name"><Skeleton width="min(280px, 80%)" height="66%" /></div></Ghost>
+          <Ghost part="hello" className="sks-hello-was"><div className="sks-hello-name"><Skeleton width="min(280px, 80%)" height="66%" /></div></Ghost>
         </div>
         <SessionsLineSkeleton />
       </div>

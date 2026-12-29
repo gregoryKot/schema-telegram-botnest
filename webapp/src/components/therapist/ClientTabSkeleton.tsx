@@ -2,11 +2,10 @@
 import type { ClientTab } from './clientSheetTypes';
 import { Ghost } from './Ghost';
 import { NeutralTile } from './PageSkeletonParts';
-import { shapeOf } from './shapeMemory';
 import { ModeMapEditorSkeleton } from '../modeMap/ModeMapEditorSkeleton';
 import '../../styles/shell-skeletons.css';
 
 export function ClientTabSkeleton({ tab = 'overview' }: { tab?: ClientTab }) {
-  if (tab === 'mode_map' && !shapeOf('page')) return <div className="tk-canvas sks-map-tab"><ModeMapEditorSkeleton /></div>;
+  if (tab === 'mode_map') return <div className="tk-canvas sks-map-tab"><ModeMapEditorSkeleton /></div>;
   return <Ghost part="page" className="sks-ov-ghost"><div className="sks-ov tk-col"><NeutralTile /></div></Ghost>;
 }

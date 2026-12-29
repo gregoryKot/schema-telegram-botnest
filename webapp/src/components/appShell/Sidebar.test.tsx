@@ -7,6 +7,7 @@ import { render, screen, fireEvent, cleanup } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import type { TherapyClientSummary } from '../../api';
 import { Sidebar } from './Sidebar';
+import { rememberMenu } from '../therapist/shapeMemory';
 import { setScreenShare } from './screenShareMode';
 import { CABINET_SCREEN_SHARE_ON_EVENT } from '../../../../shared/src/share/analytics';
 import { codeOf } from '../therapist/clientDetail.test-helpers';
@@ -142,5 +143,28 @@ describe('Sidebar — «Показ экрана»', () => {
     fireEvent.click(toggle());
     fireEvent.click(toggle());
     expect(trackEvent.mock.calls).toEqual([[CABINET_SCREEN_SHARE_ON_EVENT]]);
+  });
+});
+
+describe('Sidebar — клиенты и роль ещё в пути', () => {
+  const waitMenu = () => render(
+    <MemoryRouter initialEntries={['/cabinet']}>
+      <Sidebar items={[]} therapistMode userRole="CLIENT" wait inert onSwitchMode={vi.fn()} therapistClients={[]}
+               needs={[]} ratings={{}} displayName={null} onOpenTracker={vi.fn()} onOpenSettings={vi.fn()} />
+    </MemoryRouter>,
+  ).container;
+  afterEach(() => localStorage.clear());
+
+  it('кабинет и роль клиента: переключателя режима нет, место под него есть', () => {
+    const c = waitMenu();
+    expect(c.textContent).not.toContain('Терапевт');
+    expect(c.querySelector('.sb-mode-place')).toBeTruthy();
+  });
+
+  it('список обещан, только если в прошлый раз был, и той же длины', () => {
+    expect(waitMenu().querySelector('.sb-clients')).toBeNull();
+    cleanup();
+    rememberMenu(8);
+    expect(waitMenu().querySelectorAll('.sb-client-item')).toHaveLength(8);
   });
 });

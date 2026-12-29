@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 import { describe, it, expect } from 'vitest';
 import { clientTabAccess, clientTabCounts, resolveClientTab, tabCountLabel, topTabList } from './clientTabModel';
 import { topTabOf } from './clientTabRoute';
@@ -59,9 +60,13 @@ describe('числа у вкладок', () => {
 });
 
 describe('topTabList', () => {
-  it('пока карточка грузится, на месте чисел — плашка: вкладки не прыгают', () => {
+  it('пока карточка грузится, место чисел держится; плашка — только если число было в прошлый раз', () => {
+    const bar = (x: number, t?: string) => ({ x, y: 0, w: t ? 60 : 9, h: 18, t });
+    const head = { h: 1, b: [bar(0, 'Задания'), bar(70), bar(90, 'Записи'), bar(200, '⋯')] };
+    localStorage.setItem('cabinet_shapes', JSON.stringify({ [window.location.pathname.replace(/\/$/, '')]: { w: window.innerWidth, h: 1, p: { head } } }));
     const tabs = topTabList({ selectedClient: null, clientData: null, clientDiary: [], clientSchemaNotesData: [], clientModeNotesData: [], clientTasks: [], notes: [], tabLoading: true });
-    expect(tabs.map(t => [t.id, t.count])).toEqual([['overview', null], ['sessions', null], ['tasks', 'wait'], ['case', null], ['client_notes', 'wait']]);
+    expect(tabs.map(t => [t.id, t.count])).toEqual([['overview', null], ['sessions', null], ['tasks', 'wait'], ['case', null], ['client_notes', 'hold']]);
+    localStorage.clear();
   });
 });
 

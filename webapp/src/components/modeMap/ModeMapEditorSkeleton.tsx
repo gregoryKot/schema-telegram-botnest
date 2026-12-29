@@ -2,6 +2,7 @@
 // Один на вкладку карточки, список карт и открытие карты (ModeMapSelector): вид меняется один раз.
 import { Skeleton } from '../Skeleton';
 import { Ghost } from '../therapist/Ghost';
+import { shapeOf } from '../therapist/shapeMemory';
 import { NeutralTile } from '../therapist/PageSkeletonParts';
 import '../../styles/client-tab-skeleton.css';
 
@@ -12,17 +13,18 @@ const Buttons = ({ widths }: { widths: number[] }) => widths.map((w, i) => (w ? 
 
 /** `top` — полоса карт: при смене карты на экране уже стоит настоящая. */
 export function ModeMapEditorSkeleton({ top = true }: { top?: boolean }) {
+  if (top && shapeOf('page')) return <Ghost part="page" />; // карт не было или это телефон
   return (
     <div className="sks-map" data-testid="mm-skeleton" aria-hidden inert>
       {top && (
         <Ghost part="mapTop" className="sks-map-was">
-          <div className="sks-map-top"><Skeleton width={278} height={44} radius="var(--r-pill)" /><span className="ds-btn ds-btn--quiet">+ Новая карта</span></div>
+          <div className="sks-map-top"><Skeleton width={278} height={44} radius="var(--r-pill)" /><span className="ds-btn ds-btn--quiet"><span>+</span> Новая карта</span></div>
         </Ghost>
       )}
-      <Ghost part="map" className="sks-map-was">
+      <Ghost part="map" className="sks-map-was sks-map-was--work">
         <div className="sks-map-work">
           <div className="sks-map-pal">
-            <div className="sks-map-find"><input className="ds-input ds-input--search" readOnly placeholder="Режим или схема…" /><Skeleton width={40} height={40} radius="var(--r-pill)" /></div>
+            <div className="sks-map-find"><span className="ds-input ds-input--search">Режим или схема…</span><Skeleton width={40} height={40} radius="var(--r-pill)" /></div>
             {['Режимы', 'Схемы', 'Фигуры', 'Все режимы и схемы'].map((name) => <div key={name} className="sks-map-row">{name}</div>)}
           </div>
           <div className="sks-map-canvas">

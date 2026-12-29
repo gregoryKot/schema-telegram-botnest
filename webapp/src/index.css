@@ -571,7 +571,8 @@ a { color: inherit; text-decoration: none; }
 .sb-skel-avatar { width: 32px; height: 32px; border-radius: 50%; }
 .pp-block.sb-skel-today { display: flex; flex-direction: column; gap: 12px; height: 96px; }
 .sb-skel-name { display: block; height: 12px; border-radius: var(--r-8); }
-.sb-skel-av { display: block; border-radius: 50%; }
+.skel.sb-skel-av { display: block; width: 24px; height: 24px; border-radius: 50%; }
+.sb-acc-name:has(> .sb-skel-name) { display: flex; align-items: center; min-height: 1.2em; }
 .sb-mode-place { flex-shrink: 0; height: 52px; }
 .sb-skel-account { padding-top: 12px; border-top: 1px solid var(--panel-line); }
 input.sb-search {

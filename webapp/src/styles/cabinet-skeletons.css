@@ -1,11 +1,13 @@
 /* Силуэты кабинета терапевта: экран прошлого раза (therapist/Ghost.tsx), тихая плитка первого входа и «Справочник». */
-.sks-ghost.sks-ghost { position: relative; box-sizing: border-box; padding: 0; min-height: 0; overflow: hidden; pointer-events: none; user-select: none; }
+.sks-ghost.sks-ghost { position: relative; box-sizing: border-box; padding: 0; min-height: 0; overflow: hidden; display: block; pointer-events: none; user-select: none; }
 .sks-ghost > span { box-sizing: border-box; white-space: pre; }
-.sks-ghost-line { border: 1px solid var(--line-strong, var(--line)); }
+.sks-ghost-line { border: 1px solid var(--line-strong); }
+.sks-ghost-page { font: var(--type-page); }
 .sks-ghost-lift { box-shadow: var(--shadow-float); }
-.sks-words { display: flex; align-items: center; min-height: 20px; }
+.sks-words { display: flex; align-items: center; min-height: 24px; }
 .sks-neutral { display: flex; flex-direction: column; justify-content: center; gap: 12px; min-height: 104px; box-sizing: border-box; }
 .sks-hello.pp-block { gap: 12px; }
+.sks-hello-was { margin-bottom: -4px; }
 .sks-hello-name { height: 58px; display: flex; align-items: center; }
 
 .sks-guide { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
@@ -13,11 +15,11 @@
 .sks-tt-tiles { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
 @container (min-width: 640px) { .sks-tt-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @container (min-width: 1080px) { .sks-tt-tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-.sks-gr-tile { display: grid; grid-template-columns: 44px minmax(0, 1fr); align-items: center; gap: 16px; min-height: 92px; padding: 16px 20px; box-sizing: border-box; border-radius: var(--r-20); background: var(--field-bg); }
-.sks-gr-name { font: var(--type-row); color: var(--text); }
-.sks-gr-sub { font: var(--type-caption); color: var(--text-sub); }
+.ds-list-row.sks-gr-tile { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; align-items: start; min-height: 56px; border: 0; border-radius: var(--r-16); background: var(--field-bg); }
+.sks-gr-tile > .ds-chev { align-self: center; }
+.sks-gr-tile .ds-list-sub { line-height: 1.45; }
 .sks-gr-search::placeholder { color: var(--text-sub); opacity: 1; }
-.sks-gr-note > p { margin: 0; max-width: 65ch; line-height: 1.45; }
+.sks-gr-note > p { margin: 0; max-width: var(--measure); line-height: 1.45; }
 
 @media (max-width: 767px), (pointer: coarse) and (max-height: 500px) {
   .sks-hello-name { height: 42px; }

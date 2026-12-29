@@ -11,13 +11,12 @@ const PARTS = {
   page: null, head: '.tk-head-bar', hello: '.tt-head h1', sessions: '.tt-head .pp-hero-text', today: '.tt-head + *',
   mapTop: '.mm2-top', map: '.mm2-editor',
 } as const;
-export type ShapePart = keyof typeof PARTS;
+/** `full` — «Полная концептуализация»: открыта поверх вкладки на том же адресе. */
+export type ShapePart = keyof typeof PARTS | 'full';
 export interface GhostShape { h: number; b: Bar[] }
-interface Shape { w: number; h: number; p: Partial<Record<ShapePart, GhostShape>> }
+interface Shape { w: number; h: number; p: Partial<Record<keyof typeof PARTS, GhostShape>> }
 
-/** Номера 0…n−1 — плашки силуэта, число которых не зависит от данных. */
-export const times = (n: number) => Array.from({ length: n }, (_, i) => i);
-
+const FULL = '#full';
 const pathKey = () => window.location.pathname.replace(/\/$/, '');
 
 function readAll(): Record<string, Shape> {
@@ -29,9 +28,9 @@ function readAll(): Record<string, Shape> {
 
 /** Блок прошлого раза; экран не открывали или окно другой ширины — нет. Карта тянется по высоте окна: другая высота — тоже нет. */
 export function shapeOf(part: ShapePart): GhostShape | undefined {
-  const s = readAll()[pathKey()];
+  const s = readAll()[pathKey() + (part === 'full' ? FULL : '')];
   if (!s || s.w !== window.innerWidth || (part === 'map' && s.h !== window.innerHeight)) return undefined;
-  const shape = s.p?.[part];
+  const shape = s.p?.[part === 'full' ? 'page' : part];
   return Array.isArray(shape?.b) ? shape : undefined;
 }
 
@@ -42,7 +41,7 @@ function put(key: string, shape: Shape) {
 
 const opened = (root: HTMLElement) => root.querySelectorAll('[aria-expanded="true"]').length;
 
-function save(root: HTMLElement): boolean {
+function save(root: HTMLElement, layer: string): boolean {
   // Сбой загрузки — не форма экрана; без высоты экран скрыт.
   if (!root.offsetHeight || root.querySelector('.skel, [role="alert"], .pa-outcome')) return false;
   const card = root.closest('.therapist-scroll--client') ?? root;
@@ -52,10 +51,18 @@ function save(root: HTMLElement): boolean {
     if (!el || (part === 'page' && root.querySelector('.tt-head, .mm2-editor'))) continue;
     const limit = window.innerHeight * 1.2; // дальше первого экрана силуэт не нужен
     const h = Math.round(selector ? el.getBoundingClientRect().height : root.scrollHeight);
-    if (h > 0) p[part as ShapePart] = { h, b: barsOf(el).filter((b) => b.y < limit) };
+    if (h > 0) p[part as keyof typeof PARTS] = { h, b: barsOf(el).filter((b) => b.y < limit) };
   }
-  put(pathKey(), { w: window.innerWidth, h: window.innerHeight, p });
+  put(pathKey() + layer, { w: window.innerWidth, h: window.innerHeight, p });
   return true;
+}
+
+/** Стояло ли после названия вкладки число: точка на телефоне, цифры на компьютере. */
+export function hadCount(tab: string): boolean {
+  const bars = shapeOf('head')?.b ?? [];
+  const at = bars.findIndex((b) => b.t === tab);
+  const next = at < 0 ? undefined : bars[at + 1];
+  return !!next && !next.t && next.w <= 24 && next.y < bars[at].y + bars[at].h;
 }
 
 /** Меню: сколько в нём клиентов; ни разу не открывали — 0. */
@@ -69,13 +76,20 @@ export function forgetShapes(ref: string) {
 }
 
 /** `ref` готового экрана: форма запоминается, когда содержимое улеглось. Раскрытое и набираемое — не она: в другой раз их нет. */
-export function rememberShape(root: HTMLElement | null) {
+export const rememberShape = (root: HTMLElement | null) => watch(root, '');
+/** То же у «Полной»: запоминается вид, с которым она открылась. */
+export const rememberFull = (root: HTMLElement | null) => watch(root, FULL);
+
+function watch(root: HTMLElement | null, layer: '' | typeof FULL) {
   if (!root) return;
   let timer: ReturnType<typeof setTimeout>;
   let usual: number | null = null;
   const settle = () => {
     const busy = usual !== null && (opened(root) > usual || root.scrollTop > 0 || (root.contains(document.activeElement) && document.activeElement?.matches('input, textarea')));
-    if (!busy && save(root)) usual ??= opened(root);
+    if (!busy && save(root, layer)) {
+      usual ??= opened(root);
+      if (layer) changes.disconnect();
+    }
   };
   const later = () => { clearTimeout(timer); timer = setTimeout(settle, 400); };
   const changes = new MutationObserver(later);

@@ -18,8 +18,7 @@ export function CardHeadSkeleton({ tab = 'overview' }: { tab?: ClientTab }) {
         <div className="sks-card-head">
           <span className="ds-btn ds-btn--icon">←</span>
           <div className="sks-card-name"><Skeleton width={180} height={28} radius="var(--r-8)" /></div>
-          <span className="ds-btn ds-btn--dark sks-card-note">+ Заметка</span>
-          <span className="ds-btn ds-btn--icon">⋯</span>
+          <span className="sks-card-acts"><span className="ds-btn ds-btn--dark sks-card-note">+ Заметка</span><span className="ds-btn ds-btn--icon">⋯</span></span>
         </div>
         <Names names={['Обзор', 'Сессии', 'Задания', 'Схемы и план', 'Записи']} />
         {topTabOf(tab) === 'case' && <Names sub names={['Концептуализация', 'План', 'Карты', 'Тест']} />}

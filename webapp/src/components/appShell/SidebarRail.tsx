@@ -95,7 +95,7 @@ export function SidebarRail({ items, therapistMode, displayName, clients = [], w
           ? [today, guide, all].map(railLink)
           : items.map((i) => railLink({ to: '/' + i.id, sign: SECTION_LOOK[i.id].sign, label: i.label }))}
         {shown.length + blanks > 0 && <span className="sb-rail-rule" aria-hidden="true" />}
-        {Array.from({ length: blanks }, (_, i) => <span key={i} className="sb-item sb-rail-item" aria-hidden="true"><span className="skel sb-skel sb-client-av sb-skel-av" /></span>)}
+        {Array.from({ length: blanks }, (_, i) => <span key={i} className="sb-item sb-rail-item" aria-hidden="true"><span className="skel sb-skel-avatar" /></span>)}
         {shown.map(c => {
           const name = clientDisplayName(c);
           return (

@@ -35,7 +35,7 @@ export function SidebarClients({ clients, waiting = 0 }: { clients: TherapyClien
                onChange={e => setSearch(e.target.value)} />
       )}
       {clients.length === 0 && Array.from({ length: waiting }, (_, i) => (
-        <div key={i} className="sb-item sb-client-item" aria-hidden="true"><span className="skel tc-letter sb-skel-av" /><SkelName w={[88, 48, 80, 40][i % 4]} /></div>
+        <div key={i} className="sb-item sb-client-item" aria-hidden="true"><span className="skel sb-skel sb-skel-av" /><SkelName w={[88, 48, 80, 40][i % 4]} /></div>
       ))}
       {shown.map(c => {
         const name = clientDisplayName(c);

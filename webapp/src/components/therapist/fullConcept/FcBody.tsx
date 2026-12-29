@@ -1,5 +1,5 @@
 // Содержимое экрана: оглавление и один вопрос; на телефоне — по очереди.
-import { useContext, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useGuide } from '../../../../../shared/src/therapy/conceptGraph/guideLoader';
 import { useTr } from '../../../utils/addressForm';
 import { SheetBackContext } from '../sheetBackContext';
@@ -8,6 +8,7 @@ import type { ClientDetail } from '../clientSheetTypes';
 import { buildQuestions, FC_SCREEN_CHAPTERS } from './fcChapters';
 import { FcAside } from './FcAside';
 import { FcCaseView } from './FcCaseView';
+import { rememberFull } from '../shapeMemory';
 import { newId } from './fcLists';
 import { chapterStart, resumeId } from './fcModel';
 import { fcSources } from './fcSources';
@@ -46,6 +47,7 @@ export function FcBody({ detail, doc, onChange, onGuide }: Props) {
   const caseScroll = useRef(0);
   const caseState = useFcCaseState();
   const top = useRef<HTMLDivElement>(null);
+  useEffect(() => rememberFull(top.current), []);
   const scroller = () => top.current?.closest('.cfs-body');
   useLayoutEffect(() => { if (view === 'case') top.current?.closest('.cfs-body')?.scrollTo?.(0, caseScroll.current); }, [view]);
   const index = Math.max(0, questions.findIndex((q) => q.id === currentId));

@@ -1,5 +1,6 @@
 // Полоса вкладок карточки клиента: пять верхних (без аккаунта и записей — четыре) и второй ряд внутри
 // «Схем и плана». Слаги адреса и тип вкладки прежние (clientTabRoute.ts).
+import { hadCount } from './shapeMemory';
 import type { ClientDetail, ClientTab } from './clientSheetTypes';
 import { isVirtualClient } from '../../../../shared/src/therapy/clientSheetHelpers';
 import { todayStr } from '../../utils/format';
@@ -49,13 +50,13 @@ export function tabCountLabel(n: number | undefined): number | '99+' | null {
   return n > 99 ? '99+' : n;
 }
 
-/** Первый ряд вкладок клиента: без записей и аккаунта «Записей» нет. Место числа одно на загрузку («wait»), ноль («hold»)
+/** Первый ряд вкладок клиента: без записей и аккаунта «Записей» нет. Место числа одно на загрузку («wait», если число было в прошлый раз), ноль («hold»)
  *  и сбой («—»): соседние вкладки не сдвигаются. */
 export function topTabList(d: AccessSource & Parameters<typeof clientTabCounts>[0] & { tabLoading?: boolean; loadFailed?: boolean }) {
   const access = clientTabAccess(d);
   const counts = clientTabCounts(d);
-  const count = (id: TopTab) => { const own = id === 'tasks' || id === 'client_notes'; return d.tabLoading && own ? 'wait' as const : tabCountLabel(counts[id]) ?? (!own ? null : d.loadFailed ? '—' as const : 'hold' as const); };
-  return TOP_TABS.filter(([id]) => id !== 'client_notes' || access.notes).map(([id, label]) => ({ id, label, count: count(id) }));
+  const count = (id: TopTab, label: string) => { const own = id === 'tasks' || id === 'client_notes'; return d.tabLoading && own ? (hadCount(label) ? 'wait' as const : 'hold' as const) : tabCountLabel(counts[id]) ?? (!own ? null : d.loadFailed ? '—' as const : 'hold' as const); };
+  return TOP_TABS.filter(([id]) => id !== 'client_notes' || access.notes).map(([id, label]) => ({ id, label, count: count(id, label) }));
 }
 
 /** «Схемы и план» открываются концептуализацией; повторный тап вложенную вкладку не меняет. */

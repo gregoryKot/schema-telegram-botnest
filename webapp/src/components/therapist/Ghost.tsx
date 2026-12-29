@@ -13,11 +13,11 @@ export function Ghost({ part, className = '', children }: { part: ShapePart; cla
 
 const ink = (c?: string) => (c?.startsWith('--') ? `var(${c})` : c);
 
-function Piece({ bar: { x, y, w, h, r, c, o, s, t, f } }: { bar: Bar }) {
+function Piece({ bar: { x, y, w, h, r, c, o, s, t, f, l } }: { bar: Bar }) {
   const at: CSSProperties = { position: 'absolute', left: x, top: y, width: w, height: h };
   if (t && f) {
     const [fontWeight, fontSize, letterSpacing, serif] = f;
-    return <span style={{ ...at, color: ink(c), fontWeight, fontSize, letterSpacing, lineHeight: `${h}px`, fontFamily: serif ? 'var(--font-serif)' : undefined }}>{t}</span>;
+    return <span className={serif ? 'sks-ghost-page' : undefined} style={{ ...at, color: ink(c), fontWeight, fontSize, letterSpacing, lineHeight: `${l ?? h}px`, whiteSpace: l && l < h ? 'normal' : undefined }}>{t}</span>;
   }
   if (!c) return <Skeleton width={w} height={h} radius={r} style={at} />;
   return <span className={[o && 'sks-ghost-line', s && 'sks-ghost-lift'].filter(Boolean).join(' ') || undefined} style={{ ...at, borderRadius: r, background: ink(c) }} />;

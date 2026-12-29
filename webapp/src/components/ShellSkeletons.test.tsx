@@ -1,10 +1,13 @@
 // @vitest-environment jsdom
 // Силуэты разделов (b04): по адресу — силуэт того экрана, что откроется (не три серые карточки на
 // всё), без текста и выдуманных данных: знак трекера — пустыми полосками, как у неоценённого дня.
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 import { render } from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
 import { MobileNavSkeleton, SectionSkeleton } from './ShellSkeletons';
 import { ENTITY_LOOK } from '../../../shared/src/theme/entityLook';
+
+vi.mock('../auth/authContext', () => ({ useAuth: () => ({ logout: vi.fn() }) }));
 
 const shape = (pathname: string, therapistMode = false) =>
   render(<SectionSkeleton pathname={pathname} therapistMode={therapistMode} />).container.firstElementChild!;
@@ -30,10 +33,10 @@ describe('SectionSkeleton', () => {
       expect(el.classList.contains('sks-screen')).toBe(true);
     });
 
-  it('«Клиенты» — шапка и плитки по форме списка', () => {
+  it('«Клиенты» впервые — настоящий заголовок и одна тихая плитка, списка не обещаем', () => {
     const el = shape('/cabinet', true);
-    expect(el.getAttribute('data-testid')).toBe('clients-skeleton');
-    expect(el.querySelectorAll('.sks-tt-tile--client').length).toBeGreaterThan(0);
+    expect(el.textContent).toContain('Клиенты');
+    expect(el.querySelectorAll('.sks-neutral')).toHaveLength(1);
   });
 
   it('«Практики»: герой дыхания на бумаге дыхания, квадраты по порядку раздела, бенто без оттенка', () => {
@@ -53,17 +56,18 @@ describe('SectionSkeleton', () => {
     expect(Array.from(marks).every(r => r.getAttribute('data-rated') === 'no')).toBe(true);
   });
 
-  it('в силуэтах нет текста — только плашки', () => {
-    for (const [p, t] of [['/today', false], ['/more', false], ['/practice', false], ['/cabinet/today', true], ['/cabinet/x1', true]] as const) {
+  it('в силуэтах клиента нет текста — только плашки', () => {
+    for (const [p, t] of [['/today', false], ['/more', false], ['/practice', false]] as const) {
       expect(shape(p, t).textContent).toBe('');
     }
   });
 });
 
 describe('MobileNavSkeleton', () => {
-  it('три места у клиента, четыре у терапевта — как у настоящей панели', () => {
+  it('у клиента три места, у терапевта — сама панель, которая не нажимается', () => {
     expect(render(<MobileNavSkeleton therapist={false} />).container.querySelectorAll('.sks-mobile-nav-item')).toHaveLength(3);
-    expect(render(<MobileNavSkeleton therapist />).container.querySelectorAll('.sks-mobile-nav-item')).toHaveLength(4);
+    const nav = render(<MemoryRouter><MobileNavSkeleton therapist /></MemoryRouter>).container;
+    expect(nav.querySelector('[inert]')?.textContent).toContain('Справочник');
   });
 });
 

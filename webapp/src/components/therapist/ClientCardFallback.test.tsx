@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-// Пока список грузится, силуэт карточки — по форме открытой вкладки, а не всегда «Обзор».
+// Пока список грузится, силуэт карточки: шапка и тихая плитка, на второй вход — экран прошлого раза (Ghost.test.tsx).
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import { cleanup, render } from '@testing-library/react';
 import { ClientCardFallback } from './ClientCardFallback';
@@ -10,20 +10,16 @@ afterEach(cleanup);
 const loading = (tab?: ClientTab) => render(<ClientCardFallback state="loading" tab={tab} onBack={vi.fn()} onRetry={vi.fn()} />).container;
 
 describe('ClientCardFallback: загрузка', () => {
-  it('«Обзор» — свой силуэт', () => {
-    expect(loading('overview').querySelector('.ov-seq--skel')).toBeTruthy();
+  it('первый вход: названия вкладок настоящие, вместо содержимого одна тихая плитка', () => {
+    const c = loading('tasks');
+    expect(c.textContent).toContain('Схемы и план');
+    expect(c.textContent).not.toContain('Концептуализация');
+    expect(c.querySelectorAll('.sks-neutral')).toHaveLength(1);
   });
-  it.each([
-    ['sessions', '.sks-tab--sessions'],
-    ['tasks', '.sks-tab--tasks'],
-    ['ysq', '.sks-tab--test'],
-    ['client_notes', '.sks-tab-filters'],
-    ['mode_map', '.sks-map-pal'],
-    ['plan', '.sks-plan-sheet'],
-  ])('вкладка %s — силуэт по форме своего экрана', (tab, mark) => {
-    const c = loading(tab);
-    expect(c.querySelector('.ov-seq--skel')).toBeNull();
-    expect(c.querySelector(mark)).toBeTruthy();
+  it('внутри «Схем и плана» — и второй ряд вкладок; у «Карт» холст с палитрой', () => {
+    const c = loading('mode_map');
+    expect(c.textContent).toContain('Концептуализация');
+    expect(c.querySelector('.sks-map-pal')).toBeTruthy();
   });
 });
 

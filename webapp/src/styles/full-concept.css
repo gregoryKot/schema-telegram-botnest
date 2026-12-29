@@ -23,11 +23,6 @@
 
 .fc-main { display: flex; flex-direction: column; min-width: 0; padding-bottom: var(--space-8); }
 /* Силуэт (FullConceptSkeleton): строки высотой настоящих; первая глава открыта и выше. */
-.fc-toc-item.fc-sk-item { min-height: 58px; cursor: default; }
-.fc-toc-item.fc-sk-first { min-height: 125px; background: var(--field-bg); cursor: default; }
-.fc-sk-link { display: flex; align-items: center; height: 44px; margin-top: 12px; }
-.fc-sk-hint { display: flex; align-items: center; height: 20px; margin-top: 8px; }
-.fc-sk-help { display: flex; align-items: center; box-sizing: border-box; height: 49px; margin: 12px 0 24px; border-block: 1px solid var(--line); }
 .fc-eyebrow { display: flex; align-items: center; justify-content: space-between; gap: var(--space-12); min-height: 44px; font: var(--type-caption); color: var(--text-muted); }
 .fc-to-toc { display: none; }
 .fc-segments { display: flex; gap: var(--space-4); margin-bottom: var(--space-20); }
@@ -94,8 +89,6 @@
   .fc { grid-template-columns: minmax(0, 1fr); gap: 0; }
   .fc[data-view="toc"] .fc-main, .fc[data-view="question"] .fc-aside { display: none; }
   .fc-aside { position: static; }
-  .fc-toc-item.fc-sk-item { min-height: 60px; }
-  .fc-toc-item.fc-sk-first { min-height: 101px; }
   .fc-to-toc { display: inline-flex; align-items: center; min-height: 44px; }
   .fc-toc-item:not(.is-on) { background: var(--field-bg); color: var(--text); }
   .fc-toc-item:not(.is-on) .fc-sign { background: var(--surface); }

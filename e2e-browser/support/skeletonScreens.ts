@@ -13,8 +13,6 @@ export interface Difference {
   gone?: number;
   /** Плиток, которые дописались. */
   added?: number;
-  /** На сколько ниже встали все плитки, px. */
-  dy?: number;
   why: string;
 }
 export interface SkeletonScreen {
@@ -37,19 +35,13 @@ export interface SkeletonScreen {
   differs: Partial<Record<390 | 1440, Difference>>;
 }
 
-const FIRST_ROW =
-  'число плиток до ответа неизвестно: силуэт — первый ряд, остальные дописываются ниже';
-const NEW_CLIENT =
-  'у нового клиента вместо плиток пустой экран «Первая сессия»: рисунок и кнопка по центру';
-const OPEN_QUESTION =
-  'какой вопрос откроется, до ответа неизвестно: его ответы (чипы, поля) — внутри строк силуэта';
-const ROWS = 'первый вход: сколько строк и какой высоты, до ответа неизвестно';
-const FIRST_ENTRY =
-  'первый вход: сколько клиентов и встреч, до ответа неизвестно';
-const EMPTY_ENTRY =
-  'первый вход нового терапевта: что клиентов нет, до ответа неизвестно';
-
-const onBoth = (d: Difference) => ({ 390: d, 1440: d });
+const FIRST =
+  'первый вход: что на экране, до ответа неизвестно — одна тихая плитка, содержимое вместо неё';
+/** Первый вход: плитка уходит, `added` — сколько крупных блоков пришло; у двух чисел — телефон и компьютер. */
+const first = (phone: number, desk = phone): SkeletonScreen['differs'] => ({
+  390: { gone: 1, added: phone, why: FIRST },
+  1440: { gone: 1, added: desk, why: FIRST },
+});
 
 const overview = (
   title: string,
@@ -139,16 +131,6 @@ const again = (screen: SkeletonScreen): SkeletonScreen => ({
   differs: {},
 });
 
-/** Первый вход на вкладку: что честно неизвестно до ответа. */
-const UNKNOWN: Record<string, SkeletonScreen['differs']> = {
-  sessions: { 390: { gone: 3, added: 3, why: ROWS } },
-  tasks: {
-    390: { gone: 4, added: 5, why: ROWS },
-    1440: { added: 1, why: ROWS },
-  },
-  schemas: onBoth({ added: 2, why: ROWS }),
-};
-
 const TABS = [
   ['Сессии', 'sessions', 'Сессии'],
   ['Задания', 'tasks', 'Задания'],
@@ -166,7 +148,16 @@ const CLIENT_LIST = section(
   /card-claims/,
   CALM,
   [],
-  onBoth({ added: 2, why: FIRST_ENTRY }),
+  first(10, 11),
+);
+const CLAIMED = section(
+  '«Клиенты» с плашкой сверки',
+  '/cabinet',
+  '.tc-page',
+  /card-claims/,
+  CLIENTS,
+  [CLAIM],
+  first(7, 12),
 );
 const NO_CLIENTS = section(
   '«Клиенты», пусто',
@@ -175,7 +166,7 @@ const NO_CLIENTS = section(
   /card-claims/,
   [],
   [],
-  onBoth({ gone: 9, added: 5, why: EMPTY_ENTRY }),
+  first(5),
 );
 const TODAY = section(
   '«Сегодня»',
@@ -184,7 +175,7 @@ const TODAY = section(
   /therapy.clients/,
   CLIENTS,
   [],
-  onBoth({ added: 2, why: FIRST_ENTRY }),
+  first(5, 7),
 );
 const NO_TODAY = section(
   '«Сегодня», пусто',
@@ -193,27 +184,35 @@ const NO_TODAY = section(
   /therapy.clients/,
   [],
   [],
-  onBoth({ gone: 5, added: 2, why: EMPTY_ENTRY }),
+  first(2),
 );
+const FULL: SkeletonScreen = {
+  ...tab('Концептуализация', 'concept', 'Схемы и план'),
+  name: '«Полная концептуализация»',
+  root: '.fc',
+  enter: (page) =>
+    page.getByRole('button', { name: 'Полная концептуализация' }).click(),
+  step: (path) => (path.includes('full-concept') ? 2 : 0),
+  // На телефоне открывается оглавление: оно известно заранее.
+  differs: { 1440: first(23)[1440] },
+};
+
+/** Что открывается на вкладке впервые: телефон, компьютер. */
+const TAB_FIRST: Record<string, SkeletonScreen['differs']> = {
+  sessions: first(3),
+  tasks: first(6, 10),
+  concept: first(4, 6),
+  plan: first(1),
+  maps: { 390: first(1)[390] },
+  schemas: first(3, 6),
+  notes: first(0),
+};
+
+/** Экран впервые и второй раз. */
+const both = (screen: SkeletonScreen) => [screen, again(screen)];
 
 export const SKELETON_SCREENS: SkeletonScreen[] = [
-  CLIENT_LIST,
-  again(
-    section(
-      '«Клиенты» с плашкой сверки',
-      '/cabinet',
-      '.tc-page',
-      /card-claims/,
-      CLIENTS,
-      [CLAIM],
-    ),
-  ),
-  NO_CLIENTS,
-  again(NO_CLIENTS),
-  TODAY,
-  again(TODAY),
-  NO_TODAY,
-  again(NO_TODAY),
+  ...[CLIENT_LIST, CLAIMED, NO_CLIENTS, TODAY, NO_TODAY, FULL].flatMap(both),
   section(
     '«Справочник»',
     '/cabinet/guide',
@@ -221,36 +220,16 @@ export const SKELETON_SCREENS: SkeletonScreen[] = [
     /xxx/,
     CLIENTS,
   ),
-  ...TABS.map(([title, slug, top]) =>
-    tab(title, slug, top, false, UNKNOWN[slug]),
-  ),
-  // Те, у кого первый вход отличается, во второй раз совпадают блок в блок.
-  ...TABS.filter(([, slug]) => slug in UNKNOWN).map(([title, slug, top]) =>
-    again(tab(title, slug, top)),
+  ...TABS.flatMap(([title, slug, top]) =>
+    both(tab(title, slug, top, false, TAB_FIRST[slug])),
   ),
   ...TABS.map(([title, slug, top]) => again(tab(title, slug, top, true))),
-  {
-    ...tab('Концептуализация', 'concept', 'Схемы и план'),
-    name: '«Полная концептуализация»',
-    root: '.fc',
-    enter: (page) =>
-      page.getByRole('button', { name: 'Полная концептуализация' }).click(),
-    step: (path) => (path.includes('full-concept') ? 2 : 0),
-    differs: { 1440: { added: 25, why: OPEN_QUESTION } },
-  },
-  overview('новый клиент', 'empty', {
-    390: { gone: 2, added: 2, why: NEW_CLIENT },
-    1440: { gone: 3, added: 2, why: NEW_CLIENT },
-  }),
-  overview('обычный', 'usual', {
-    390: { added: 3, why: FIRST_ROW },
-    1440: { added: 2, why: FIRST_ROW },
-  }),
   ...(
     [
-      ['новый клиент', 'empty'],
-      ['только план', 'plan'],
-      ['переполненный', 'full'],
+      ['новый клиент', 'empty', first(2)],
+      ['только план', 'plan', first(1)],
+      ['обычный', 'usual', first(5)],
+      ['переполненный', 'full', first(4, 5)],
     ] as const
-  ).map(([title, kind]) => again(overview(title, kind, {}))),
+  ).flatMap(([title, kind, differs]) => both(overview(title, kind, differs))),
 ];

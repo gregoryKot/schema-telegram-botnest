@@ -3,6 +3,7 @@ import '../../../styles/therapist-tabs.css';
 import '../../../styles/therapist-path.css';
 import '../../../styles/therapist-plan-session.css';
 import type { TherapyClientSummary } from '../../../api';
+import { useWaitLimit } from '../../../hooks/useWaitLimit';
 import { useGuide } from '../../../../../shared/src/therapy/conceptGraph/guideLoader';
 import { buildPathTemplates } from '../../../../../shared/src/therapy/path/templates';
 import type { PlanItem } from '../../../../../shared/src/therapy/plan/planItem';
@@ -46,6 +47,7 @@ export function ClientPlanTab({ selectedClient, detail, onOpenSession }: Props) 
   useEffect(() => { if (plan.items) keepPlanItems(plan.items, path.path); }, [plan.items, path.path, keepPlanItems]); // «Обзор» и «Сессии» покажут то же
   const work = usePlanWork(selectedClient.urlCode);
   const texts = useGuide();
+  const waitTexts = useWaitLimit(texts === undefined); // «Подсказки» — из справочника: ждём, чтобы не дописались позже
   const templates = useMemo(() => buildPathTemplates(tr), [tr]);
   const guide = useReferenceSheets(texts ?? null, tr, guideMarkClient(selectedClient), { track: CONCEPT_TRACK, onAdded: plan.reload });
   const [assignItem, setAssignItem] = useState<PlanItem | null>(null);
@@ -69,7 +71,7 @@ export function ClientPlanTab({ selectedClient, detail, onOpenSession }: Props) 
     <button type="button" className="ds-btn ps-build" disabled={path.busy} aria-busy={path.busy || undefined} onClick={() => void build()}>Собрать путь</button>
   );
 
-  if (!plan.failed && loading) return <ClientTabSkeleton tab="plan" />;
+  if (!plan.failed && (loading || waitTexts)) return <ClientTabSkeleton tab="plan" />;
   return (
     <DetailGuideScope detail={detail}>
     <div className="ds-page tk-tab tk-col">

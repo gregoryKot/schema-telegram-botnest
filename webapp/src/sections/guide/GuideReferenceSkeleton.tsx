@@ -18,7 +18,7 @@ export function GuideReferenceSkeleton({ home = false }: { home?: boolean }) {
       <LineTabs look="scroll" label="Разделы справочника" tabs={GUIDE_TABS} value={tab} onPick={nothing} />
       {prep ? (
         <div className="sks-tt-cq"><div className="sks-tt-tiles">{PREP_TILES.map((t) => (
-          <div key={t.id} className="sks-gr-tile"><Skeleton width={44} height={24} /><div><div className="sks-gr-name">{t.title}</div><div className="sks-gr-sub">{t.sub}</div></div></div>
+          <div key={t.id} className="ds-list-row sks-gr-tile"><Skeleton width={44} height={23} /><div><div className="ds-list-title">{t.title}</div><div className="ds-list-sub">{t.sub}</div></div><span className="ds-chev" /></div>
         ))}</div></div>
       ) : <NeutralTile />}
     </div>
@@ -27,9 +27,9 @@ export function GuideReferenceSkeleton({ home = false }: { home?: boolean }) {
 
 /** Силуэт раздела в оболочке: шапка, то же тело и сноска. */
 export const GuidePageSkeleton = () => (
-  <div className="ds-page sks-page" data-testid="guide-skeleton">
+  <div className="ds-page sks-page" data-testid="guide-skeleton" aria-hidden="true" inert>
     <PageHeader eyebrow="Практика" title="Справочник" />
     <GuideReferenceSkeleton home />
-    <div className="sks-gr-note" aria-hidden="true" inert><GuideNote /></div>
+    <div className="sks-gr-note"><GuideNote /></div>
   </div>
 );
