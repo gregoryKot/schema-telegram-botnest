@@ -1,7 +1,5 @@
-// Нулевые счётчики «Моего пути» — общая фикстура тестов обоих фронтендов
-// (правило №11: один и тот же литерал из 18 полей жил в трёх тестах и рос
-// с каждым новым счётчиком; jscpd считал его дублем). Держим рядом с
-// JourneyCounts, чтобы новое поле нельзя было забыть: тип обязывает.
+// Нулевые счётчики «Моего пути» — общая фикстура тестов (№11); новое поле
+// забыть нельзя: тип JourneyCounts обязывает.
 import type { JourneyCounts } from './journeyMeta';
 
 export const EMPTY_JOURNEY_COUNTS: JourneyCounts = {
@@ -16,6 +14,7 @@ export const EMPTY_JOURNEY_COUNTS: JourneyCounts = {
   ysqTests: 0,
   childhoodDone: false,
   beliefChecks: 0,
+  phraseChecks: 0,
   letters: 0,
   flashcards: 0,
   safePlace: false,

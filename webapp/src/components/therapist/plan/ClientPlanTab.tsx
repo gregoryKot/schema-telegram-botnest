@@ -39,7 +39,7 @@ interface Props {
  */
 export function ClientPlanTab({ selectedClient, detail, onOpenSession }: Props) {
   const tr = useTr();
-  const plan = usePlanItems(selectedClient.urlCode);
+  const plan = usePlanItems(selectedClient.urlCode, detail.keepPlanItems);
   const path = usePath(selectedClient.urlCode);
   const work = usePlanWork(selectedClient.urlCode);
   const texts = useGuide();

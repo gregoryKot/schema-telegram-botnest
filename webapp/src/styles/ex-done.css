@@ -27,7 +27,6 @@
 @media (hover: hover) and (pointer: fine) { .ex2-next--link:hover { background: var(--paper-sunk); } }
 .ex2-next--link:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 .ex2-next-body { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
-.ex2-next-label { color: var(--text-sub); }
 .ex2-next-title { font-family: var(--serif); font-size: 1.5rem; line-height: 1.1; color: var(--text); }
 .ex2-next-text { font-size: 0.875rem; line-height: 1.5; color: var(--text-sub); text-wrap: pretty; }
 .ex2-next-foot { display: flex; flex-direction: column-reverse; align-items: flex-end; justify-content: space-between; gap: 12px; }

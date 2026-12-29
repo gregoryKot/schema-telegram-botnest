@@ -30,7 +30,6 @@
 
 /* ── «Что собрали»: тихая плитка с ответами (шаги — колонка разворота, итог — основная) ── */
 .cq-summary { display: flex; flex-direction: column; gap: 16px; box-sizing: border-box; margin: 24px 0 16px; }
-.cq-summary-label { color: var(--text-sub); }
 .cq-row { display: grid; grid-template-columns: 44px minmax(0, 1fr); column-gap: 16px; row-gap: 4px; align-items: start; }
 .cq-row-sign { grid-row: 1 / 3; display: inline-flex; padding-top: 4px; }
 /* Итог разбора: лента — в сцене-герое, у строк знака нет, колонки под него тоже. */
@@ -91,3 +90,5 @@
 .cq-need-name::before { content: ''; flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--nd); }
 .cq-need-feel { font: var(--type-caption); color: var(--text-sub); }
 .cq-need:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+/* Итог: карточка и блок «поговорить» — по одной колонке. */
+.cq-done-body .pa-done { max-width: none; }

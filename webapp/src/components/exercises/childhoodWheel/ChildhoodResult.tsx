@@ -65,7 +65,7 @@ export function ChildhoodResult({
 
       <NextToday onOpen={onOpenToday} />
 
-      <TherapyLine place="childhood_result" text={bridge.lineChildhood} className="chw-note" />
+      <TherapyLine place="childhood_result" text={bridge.lineChildhood} block />
 
       <div className="ex2-foot">
         <button type="button" className="ds-btn ds-btn--secondary" onClick={onEdit}>Изменить</button>

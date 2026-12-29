@@ -1,6 +1,6 @@
 // «Мой путь» — общая логика архива активности для обоих фронтендов
 // (правило №3: общий код — в shared). Типы ленты зеркалят бэкендовый
-// JourneyItemType (src/bot/journey.service.ts); незнакомый тип не ломает
+// JourneyItemType (src/bot/journey-types.ts); незнакомый тип не ломает
 // UI — journeyTypeMeta отдаёт нейтральный фолбэк.
 //
 // Даты записей (`at`) — момент времени или календарный день; разбор и показ
@@ -24,7 +24,7 @@ export interface JourneyTypeMeta {
 }
 
 // Реестр типов ленты. Ключи зеркалят бэкендовый JourneyItemType
-// (src/bot/journey.service.ts) — тип ниже произведён из этих ключей,
+// (src/bot/journey-types.ts) — тип ниже произведён из этих ключей,
 // поэтому единственное место правки на фронте — этот объект.
 export const JOURNEY_TYPE_META = {
   tracker_day: { label: 'Трекер потребностей', group: 'tracker' },
@@ -37,6 +37,7 @@ export const JOURNEY_TYPE_META = {
   plan_done: { label: 'Шаг по плану', group: 'practice' },
   ysq: { label: 'Тест схем', group: 'test' },
   belief_check: { label: 'Проверка убеждения', group: 'exercise' },
+  phrase_check: { label: exerciseCard('phrase').title, group: 'exercise' },
   letter: { label: exerciseCard('letter').title, group: 'exercise' }, // имена упражнений — из их каталогов
   flashcard: { label: FLASHCARD_TITLE, group: 'exercise' }, // «кризисная карточка» в продукте — телефон доверия (№7)
   safe_place: { label: 'Безопасное место', group: 'exercise' },
@@ -49,50 +50,8 @@ export const JOURNEY_TYPE_META = {
 
 export type JourneyItemType = keyof typeof JOURNEY_TYPE_META;
 
-// Счётчики «сколько чего» из GET /api/journey (контракт бэкенда).
-export interface JourneyCounts {
-  trackerDays: number;
-  notes: number;
-  schemaDiary: number;
-  modeDiary: number;
-  cases: number;
-  gratitudeDays: number;
-  practices: number;
-  plansDone: number;
-  ysqTests: number;
-  childhoodDone: boolean;
-  beliefChecks: number;
-  letters: number;
-  flashcards: number;
-  safePlace: boolean;
-  schemaNotes: number;
-  modeNotes: number;
-  /** Ответы себе по всем источникам «Тёплых слов». */
-  selfAnswers: number;
-  /** Сохранён план на трудный день; `moments` — см. path/moments, в старом ответе нет. */
-  hardDayPlan: boolean;
-  moments?: number;
-  breathingSessions: number;
-  groundingSessions: number;
-  stopSessions: number;
-}
-
-export interface JourneyItem {
-  /** Обычно JourneyItemType; незнакомое значение с бэка — не ошибка (фолбэк) */
-  type: string;
-  /** ISO-датавремя или YYYY-MM-DD */
-  at: string;
-  /** id строки-источника — для подтяжки содержимого записи */
-  id?: number;
-  needId?: string;
-  modeId?: string;
-  schemaIds?: string[];
-}
-
-export interface JourneyData {
-  counts: JourneyCounts;
-  items: JourneyItem[];
-}
+import type { JourneyItem } from './journeyTypes';
+export type * from './journeyTypes';
 
 const UNKNOWN_META: JourneyTypeMeta = { label: 'Запись', group: 'exercise' };
 
