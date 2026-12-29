@@ -21,8 +21,17 @@ export function ConceptGraphFooter({
   return (
     <>
       {graph.sequence && (
-        <p style={{ ...hintStyle, margin: 0, ...(hints && { font: 'var(--type-caption)' }) }}>
-          <b style={hints ? { font: 'var(--type-action)' } : undefined}>Как режимы сменяют друг друга:</b> <span>{graph.sequence}</span>
+        <p
+          style={{
+            ...hintStyle,
+            margin: 0,
+            ...(hints && { font: 'var(--type-caption)' }),
+          }}
+        >
+          <b style={hints ? { font: 'var(--type-action)' } : undefined}>
+            Как режимы сменяют друг друга:
+          </b>{' '}
+          <span>{graph.sequence}</span>
         </p>
       )}
       {hints && graph.gaps.length > 0 && (

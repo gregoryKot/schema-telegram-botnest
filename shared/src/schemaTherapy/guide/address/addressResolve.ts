@@ -48,7 +48,8 @@ export function createAddressResolver(
       kind: parts.kind,
       articleId: article.id,
       articleTitle: article.title,
-      sectionTitle: SECTION_TITLES[parts.kind][parts.path] ?? 'Раздел справочника',
+      sectionTitle:
+        SECTION_TITLES[parts.kind][parts.path] ?? 'Раздел справочника',
       text,
     };
   };

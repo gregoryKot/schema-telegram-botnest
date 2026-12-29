@@ -64,7 +64,8 @@ describe('PlanSheet — выбор готового варианта', () => {
     await act(async () => renderSheet());
     const [option] = await screen.findAllByText(/Написать кому-то близкому без повода/);
     fireEvent.click(option);
-    expect(screen.getByText('Шаг на завтра')).toBeTruthy();
+    // Действие в заголовок не повторяется: кеглем h1 оно занимало полэкрана и обрезалось.
+    expect(plainText(screen.getByRole('heading', { level: 1 }))).toBe('Шаг на завтра');
     expect(screen.getAllByText(/Написать кому-то близкому без повода/).length).toBeGreaterThan(0);
   });
 });
