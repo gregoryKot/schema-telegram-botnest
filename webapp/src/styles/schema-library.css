@@ -142,7 +142,7 @@
 .ss-fact span { font: var(--type-caption); color: var(--text-sub); }
 .ss-legend-card { padding: 20px 0 0; }
 .ss-legend { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; text-align: center; }
-.ss-legend-n { justify-self: center; width: min(44px, 100%); aspect-ratio: 1; display: flex; align-items: center; justify-content: center; border-radius: 50%; font: 600 1.125rem var(--serif); background: var(--field-bg); color: var(--text); }
+.ss-legend-n { justify-self: center; width: min(44px, 100%); aspect-ratio: 1; display: flex; align-items: center; justify-content: center; border-radius: 50%; font: var(--type-section); background: var(--field-bg); color: var(--text); }
 /* Подписи краёв шкалы — под краями ряда во всю его ширину (слева — по левому краю, справа — по правому), а не
    в ширину клетки: на 320–375 «Полностью / про / меня» шло в три строки и упиралось в рамку (ревью g5 r1). */
 .ss-legend-t { grid-column: 1 / 4; margin-top: 4px; font: var(--type-caption); text-align: left; color: var(--text-sub); }

@@ -5,7 +5,7 @@
 .sm-block > p { margin: var(--space-4) 0 0; font: var(--type-text); overflow-wrap: anywhere; }
 .sm-block--quiet, .sm-block--empty { padding: var(--space-12) var(--space-20); }
 .sm-block--quiet, .sm-block--empty { background: var(--field-bg); }
-.sm-block--empty > p { color: var(--text-muted); }
+.sm-block--empty > p, .sm-block--quiet > p { color: var(--text-muted); }
 .sm-block > p.sm-cap { margin: 0; font: var(--type-caption); }
 .sm-block > h2 + p.sm-cap, .sm-block > p.sm-phrase + p.sm-cap { margin-top: var(--space-8); }
 .sm-block--quiet > p.sm-cap, .sm-block--empty > p.sm-cap { color: var(--text-muted); }

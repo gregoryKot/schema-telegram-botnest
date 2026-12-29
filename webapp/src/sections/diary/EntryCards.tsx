@@ -14,6 +14,7 @@ import { EntryMore, EntryShell } from './EntryShell';
 import { PatternLinks } from './PatternLinks';
 import { entryPatternLinks } from './patternLinksModel';
 import type { PatternTarget } from '../schemas/patternRoute';
+import { EntryPreviewText } from './EntryPreviewText';
 import { glueSpaces } from '../../../../shared/src/utils/typo';
 import { modeClinicalName } from '../../../../shared/src/mode/modeDisplayName';
 import '../../styles/client-diary.css';
@@ -54,7 +55,7 @@ export function ModeEntry({ entry, onDelete, onOpenPattern }: { entry: ModeDiary
           share={<><ModeEntryShare mode={mode} healthyResponse={entry.healthyResponse} entry={entry} dateLabel={fmtDayMonth(fmtDateKey(entry.createdAt))} /><SheetButton place="diary" sheets={modeEntrySheets(entry)} /></>}
           remove={<DeleteBtn onClick={onDelete} />}
         />
-      ) : entry.actualNeed && <div className="cd-entry-meta">Что было нужно: {glueSpaces(entry.actualNeed.slice(0, 80))}</div>}
+      ) : entry.actualNeed && <div className="cd-entry-meta">Что было нужно: <EntryPreviewText text={entry.actualNeed} open={false} max={80} /></div>}
     </EntryShell>
   );
 }

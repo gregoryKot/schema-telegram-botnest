@@ -35,6 +35,7 @@
 @container ex2-portrait (min-width: 560px) {
   .ex2-portrait-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .ex2-portrait-fact:nth-child(2) { border-top: 0; }
+  .ex2-portrait-fact:nth-child(odd) { padding-right: 16px; }
   .ex2-portrait-fact:nth-child(even) { padding-left: 16px; border-left: 1px solid var(--line); }
 }
 .ds-btn.ex2-portrait-cta { margin-top: 24px; width: 100%; }

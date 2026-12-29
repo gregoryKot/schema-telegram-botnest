@@ -42,6 +42,7 @@
 .ex2-skel { display: flex; flex-direction: column; gap: 16px; } /* силуэт загрузки (ExScreenSkeleton) */
 .ex2-aside { position: sticky; top: 80px; min-width: 0; }
 .ds-h1.ex2-title { margin: 8px 0 12px; }
+.ds-eyebrow:has(+ .ex2-title) { font: var(--type-caption); }
 /* Курсив хвоста заголовка (.it) — и в заголовке-тексте, и в листе-герое ExScreen look (NeedDetailSheet,
    NoteSheet «Заметка к дню»; до сведения g5 правило жило в need-detail.css и работало, только если тот загружен). */
 .ex2-title .it, .ex2-hero .pa-sheet-title .it { font-style: normal; }

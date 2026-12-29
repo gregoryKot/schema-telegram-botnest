@@ -83,7 +83,7 @@
 .st-go::after { content: '→'; content: '→' / ''; font-weight: 400; transition: transform .15s; }
 @media (hover: hover) and (pointer: fine) { .st-go:not(:disabled):hover::after { transform: translateX(2px); } }
 .st-text { font-size: 0.875rem; color: var(--text-sub); line-height: 1.6; margin: 0; text-wrap: pretty; max-width: var(--measure); }
-.st-text--faint { font-size: 0.8125rem; color: var(--text-sub); }
+.st-text.st-text--faint { font: var(--type-caption); color: var(--text-sub); }
 .st-text--ok { color: var(--ok-ink); }
 .st-text--warn { font-size: 0.8125rem; color: var(--warn-ink); line-height: 1.5; padding: 8px 0; }
 .st-err { font-size: 0.8125rem; color: var(--accent-red); line-height: 1.5; }
@@ -239,7 +239,7 @@
 
 /* «Стать специалистом»: линия шагов — кружки на бумаге своего оттенка со знаком (BecomeSteps.tsx) */
 .st-text--lead { color: var(--text); font-size: 0.9375rem; line-height: 1.5; max-width: var(--measure); }
-.st-steps-line { display: flex; align-items: center; list-style: none; margin: 8px 0 8px; padding: 0; font-size: 0.9375rem; color: var(--text-sub); }
+.st-steps-line { display: flex; align-items: center; list-style: none; margin: 8px 0 8px; padding: 0; font: var(--type-caption); color: var(--text-sub); }
 .st-steps-line > li { display: flex; align-items: center; gap: 12px; white-space: nowrap; }
 .st-steps-line > li + li::before { content: ''; width: 44px; height: 2px; border-radius: var(--r-4); margin: 0 12px; background: color-mix(in oklch, var(--text) 16%, transparent); }
 .st-steps-line > li.is-done + li::before { background: var(--accent); }
@@ -271,7 +271,7 @@
   .st-field-ctl .st-row-name .ds-input { width: 100%; flex: 1 1 200px; text-align: left; }
   .st-field-ctl .lt { min-width: 0; }
   .st-cab .ds-btn, .st-form--become .ds-btn, .st-become-go { width: 100%; min-height: 48px; }
-  .st-steps-line { align-items: flex-start; font-size: 0.8125rem; }
+  .st-steps-line { align-items: flex-start; }
   .st-steps-line > li { position: relative; flex: 1; flex-direction: column; gap: 8px; white-space: normal; text-align: center; }
   .st-steps-line > li + li::before { position: absolute; top: 23px; right: calc(50% + 30px); width: calc(100% - 60px); margin: 0; }
   .st-step-dot { width: 46px; height: 46px; }

@@ -23,7 +23,7 @@
 .ns-word:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .ns-word.is-selected::before { border: 6px solid var(--accent); }
 .ns-word-end { display: inline-flex; align-items: center; gap: 12px; flex-shrink: 0; }
-.ns-word-y { font-size: 0.75rem; font-weight: 500; opacity: .65; }
+.ns-word-y { font: var(--type-caption); opacity: .65; }
 .ns-pips { display: inline-flex; gap: 4px; }
 .ns-pip { width: 8px; height: 8px; border-radius: 50%; background: var(--line-strong); }
 .ns-pip.is-on { background: var(--nd); }

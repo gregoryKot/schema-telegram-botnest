@@ -95,9 +95,12 @@ export function NoteSheet({ date, onClose }: Props) {
         <NoteTagsPicker selectedTags={selectedTags} onToggle={toggleTag} />
       </div>}
 
+      <div className="sd-note-foot">
       <button onClick={done ? () => goBack() : handleSave} disabled={!ready || !hasContent || saving} className="ds-btn sd-note-save">
         {done ? 'Готово' : saving ? '…' : 'Сохранить'}
       </button>
+      {ready && saved && <NoteDeleteButton date={date} onDeleted={goBack} />}
+      </div>
       {done && <p role="status" className="sd-why-body">Сохранено. Заметка лежит под этим днём в истории трекера и в «Моём пути».</p>}
 
       {/* Под кнопкой: ошибка не уводит «Сохранить» из-под пальца. */}
@@ -105,7 +108,6 @@ export function NoteSheet({ date, onClose }: Props) {
         <PaperAlert role="status" sign="pebbles" className="sd-note-alert"
           title={tr('Не удалось сохранить. Попробуй ещё раз.', 'Не удалось сохранить. Попробуйте ещё раз.')} />
       )}
-      {ready && saved && <NoteDeleteButton date={date} onDeleted={goBack} />}
     </ExScreen></FocusTrap>
   );
 }

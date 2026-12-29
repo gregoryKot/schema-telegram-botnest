@@ -39,28 +39,23 @@
 .sd-mode-check { display: inline-flex; flex: none; opacity: 0; color: var(--text); }
 .sd-mode-card.is-selected { background: var(--accent-soft); box-shadow: inset 0 0 0 1px var(--accent); }
 .sd-mode-card.is-selected .sd-mode-check { opacity: 1; }
-/* Строка внизу листа-героя формы режима, внутри его бумаги: «Сменить режим» и «Сравни с похожими» — тихие
-   ссылки (отдельной строкой на странице они опускали первое поле, ревью g3). Ссылка — строка 24, зона 44
-   добрана прозрачным ::before на 10px вверх и вниз (приём .ds-switch), а не высотой строки (ревью g3 r2:
-   две строки по 44 съедали ~90px героя). Уже 390 (и в форме «вы») ссылки встают в две строки — между ними
-   20: шаг 44, зоны встык, без перекрытия. При зазоре 4 зона нижней ссылки лежала поверх нижней трети
-   верхней, и тап по «Сменить режим» открывал сравнение (ревью g3 r3). Сверка — styles/modeLinksHit.test.ts,
-   проба стенда — рецепт diary-mode-links-hit. Низ зоны заходит в поле листа. */
-.sd-mode-links { display: flex; flex-wrap: wrap; align-items: center; gap: 20px 20px; margin: 4px 0 -2px; }
-.ds-link.sd-mode-link { position: relative; min-height: 24px; display: inline-flex; align-items: center; gap: 8px; font: var(--type-action); white-space: normal; text-align: left; }
-.ds-link.sd-mode-link::before { content: ''; position: absolute; inset: -10px -6px; }
+/* Ссылки внизу листа-героя («Сменить режим», «Сравни с похожими») — обычные .ds-link строкой 44 на всех ширинах:
+   в две строки зоны стоят встык и не перекрываются. */
+.sd-mode-links { display: flex; flex-wrap: wrap; align-items: center; gap: 0 20px; margin: 4px 0 -8px; }
+.ds-link.sd-mode-link { min-height: 44px; display: inline-flex; align-items: center; gap: 8px; font: var(--type-action); white-space: normal; text-align: left; }
 .sd-mode-link svg { width: 14px; height: 14px; flex: none; }
 /* Пример голоса Здорового Взрослого — HealthyVoice (paper-app.css), здесь только место в шаге. */
 .sd-example { margin: 4px 0 8px; }
 .sd-alert { margin-top: 16px; }
 
 /* «Запись сохранена» (ModeEntryDone): лист «готово», цепочка и тихий шаринг одной колонкой. */
-.sd-done-page { display: flex; flex-direction: column; gap: 20px; box-sizing: border-box; max-width: var(--sheet-col); margin: 0 auto; padding: 32px 24px 48px; }
+.sd-done-page { display: flex; flex-direction: column; gap: 20px; box-sizing: border-box; max-width: calc(var(--sheet-col) + 2 * 16px); margin: 0 auto; padding: 32px 16px 48px; }
 /* Итог и карточка цепочки под ним — одной ширины колонки. */
 .sd-done-page > .pa-done { max-width: none; }
 .sd-done-share:empty { display: none; }
 .sd-done-share { padding: 0 8px; }
 /* Цепочка режимов: плитка .ds-card--tile, знаки «режим → группа кандидатов»; цвет — только у знаков. */
+.ds-card.sd-chain { padding: var(--tile-pad); }
 .sd-chain { display: flex; flex-direction: column; gap: 12px; }
 .sd-chain-path { display: flex; align-items: center; gap: 8px; }
 .sd-chain-arrow { width: 44px; height: 16px; flex: none; color: var(--text-sub); }
@@ -75,7 +70,7 @@
 .sd-doubt { max-width: var(--sheet-col); margin: 0 auto; padding: 32px clamp(16px, 4vw, 24px) 24px; }
 .sd-doubt-now { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 16px; }
 .sd-doubt-now-text { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
-.sd-doubt-now-name { font: var(--type-page); letter-spacing: -0.04em; overflow-wrap: anywhere; color: var(--text); }
+.sd-doubt-now-name { font: var(--type-page); overflow-wrap: anywhere; color: var(--text); }
 .ds-label.sd-doubt-now-label { font: var(--type-caption); letter-spacing: 0; color: var(--text-muted); }
 .sd-doubt-now-sign { display: flex; width: 84px; }
 .sd-doubt-now-sign .pp-art--square { width: 84px; height: auto; }
@@ -97,14 +92,4 @@
 @media (max-width: 767px), (pointer: coarse) and (max-height: 500px) {
   .sd-feel-row { padding: 12px 16px 12px 12px; gap: 12px; }
   .sd-doubt-now-sign, .sd-doubt-now-sign .pp-art--square { width: 68px; }
-}
-/* Телефон: две ссылки не встают в строку — пилюлями высотой 44 через 8, стрелка уходит. */
-@media (max-width: 559px) {
-  .sd-mode-links { gap: 8px; margin: 4px 0 0; }
-  .ds-link.sd-mode-link {
-    min-height: 44px; padding: 8px 16px; border-radius: var(--r-pill); background: var(--accent-soft); color: var(--accent-hi);
-    text-decoration: none;
-  }
-  .ds-link.sd-mode-link::before { inset: 0; }
-  .sd-mode-link svg { display: none; }
 }

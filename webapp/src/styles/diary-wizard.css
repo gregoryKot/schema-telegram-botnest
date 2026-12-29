@@ -28,7 +28,7 @@
 /* Подсказка (DiaryAside): тихая плитка — тише цветного героя. */
 .sd-aside {
   position: sticky; top: 40px; display: flex; flex-direction: column; gap: 8px;
-  padding: 20px; border-radius: var(--r-24); background: var(--field-bg);
+  padding: var(--tile-pad); border-radius: var(--r-24); background: var(--field-bg);
 }
 .ds-label.sd-aside-label { font: var(--type-caption); letter-spacing: 0; color: var(--text-muted); }
 .sd-aside-title { margin: 0; font: var(--type-section); letter-spacing: -0.02em; color: var(--text); }

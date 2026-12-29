@@ -6,10 +6,10 @@
 .tq-fin-note { margin: 0; font: var(--type-caption); color: var(--text-sub); }
 
 /* Полосы: паз во всю ширину, в нём оценка; цвет своей потребности — только у той, о которой заголовок. */
-.tq-bars { list-style: none; margin: 0; padding: var(--space-20) var(--space-16); background: var(--field-bg); border-radius: var(--r-24); display: flex; flex-direction: column; gap: var(--space-12); }
+.tq-bars { list-style: none; margin: 0; padding: var(--tile-pad); background: var(--field-bg); border-radius: var(--r-24); display: flex; flex-direction: column; gap: var(--space-12); }
 .tq-bars li { display: grid; grid-template-columns: minmax(0, 9.5rem) minmax(0, 1fr); gap: var(--space-12); align-items: center; }
 .tq-bar-cap { font: var(--type-caption); color: var(--text); }
-.tq-bar-slot { display: flex; height: 12px; border-radius: var(--r-8); overflow: hidden; background: color-mix(in srgb, var(--text) 8%, transparent); }
+.tq-bar-slot { display: flex; height: 12px; border-radius: var(--r-8); overflow: hidden; background: var(--line); }
 .tq-bar-col { --bar: color-mix(in srgb, var(--text) 26%, transparent); display: block; height: 100%; border-radius: var(--r-8); }
 .tq-bar-col.is-rated { width: calc(var(--v) * 100%); background: var(--bar); }
 

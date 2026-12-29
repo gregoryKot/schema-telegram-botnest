@@ -30,7 +30,7 @@
 .ds-label.sk-fc-hero-label { font: var(--type-caption); letter-spacing: 0; color: var(--text-sub); }
 .sk-fc-hero-title { margin: 0; font: var(--type-page); color: var(--text); }
 .sk-fc-lead { margin: 0; font-size: 1rem; line-height: 1.6; color: var(--text-sub); text-wrap: pretty; }
-.sk-fc-help { padding: 16px; border-radius: var(--r-24); background: var(--sos-bg); }
+.sk-fc-help { padding: var(--tile-pad); border-radius: var(--r-24); background: var(--sos-bg); }
 .sk-fc-breath { padding: 16px 0 4px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
 .sk-fc-breath-head { display: flex; align-items: center; gap: 12px; margin-bottom: 4px; }
 .sk-fc-breath-title { font: var(--type-row); color: var(--text); }
@@ -130,14 +130,12 @@ body .pp-paper.sk-fc-need, body .pp-paper.sk-fc-need-card { border-radius: var(-
   .sk-fc-spread:has(.sk-fc-step > .pa-sheet-art) [data-crisis-card] > :first-child { --crisis-card-art: none; }
   .sk-fc-hero { padding: 24px 32px 32px; gap: 12px; }
   .sk-fc-hero-art > .scn { width: 100%; }
-  .sk-fc-hero-title { font-size: 2.25rem; }
 }
 
 @media (max-width: 767px), (pointer: coarse) and (max-height: 500px) {
   .sk-fc-body { padding: 20px 16px 48px; }
   .sk-fc-aside { right: 16px; }
   .sk-fc-hero { padding: 16px 20px 20px; }
-  .sk-fc-hero-title { font-size: 1.875rem; }
   /* Низкий телефон: телефоны доверия — в первом экране (C-К1), сцена уступает место.
      Вложено в каноническое условие телефона (phoneLayout.test.ts). */
   @media (max-height: 700px) {

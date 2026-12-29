@@ -5,5 +5,5 @@
 .fold-card.ds-fold > .ds-fold-btn { position: relative; align-items: baseline; justify-content: flex-start; flex-wrap: wrap; gap: 4px 12px; min-height: 56px; padding: 16px 48px 16px 20px; font: var(--type-row); color: var(--text); }
 .fold-card.ds-fold > .ds-fold-btn > .ds-label { font: var(--type-row); letter-spacing: 0; color: var(--text); }
 .fold-card.ds-fold > .ds-fold-btn > .ds-label:empty { display: none; }
-.fold-card.ds-fold > .ds-fold-btn > .ds-fold-chev { position: absolute; right: 20px; top: calc(50% - 9px); margin: 0; }
+.fold-card.ds-fold > .ds-fold-btn > .ds-fold-chev { position: absolute; right: 20px; top: calc(50% - 9px); margin: 0; color: var(--text-sub); }
 .fold-card.ds-fold > .ds-fold-body { padding: 0 20px 16px; border-top: 0; }

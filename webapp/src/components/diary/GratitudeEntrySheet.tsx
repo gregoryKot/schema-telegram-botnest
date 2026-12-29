@@ -112,7 +112,7 @@ export function GratitudeEntrySheet({ initialItem, onClose, date, existingItems,
         </div>
 
         <div className="sd-foot">
-          <span className="ds-sub">{filled.length} / {items.length} заполнено</span>
+          <span className="sd-step-count">{filled.length} / {items.length} заполнено</span>
           <span className="sd-spacer" />
           <SaveEntryButton canSave={canSave} saving={saving} onSave={handleSave} />
         </div>

@@ -2,6 +2,7 @@
 .pt-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-12); }
 .pt-head-step { font: var(--type-caption); color: var(--text-muted); }
 .ds-link.pt-link { align-self: center; min-height: 44px; padding: 0 var(--space-8); white-space: normal; text-align: center; }
+.ds-link.pt-link--sos { color: var(--sos-text); }
 .ds-btn.pt-person { width: 100%; margin-top: var(--space-16); text-decoration: none; }
 .pt-person + .ds-btn.sh-close { margin-top: var(--space-8); }
 
@@ -14,7 +15,7 @@
 .pt-seg > span.is-on { background: var(--accent); }
 
 /* Экран пути: колонка во всю высоту — шапка, одно фиолетовое поле, кнопки прижаты к низу. */
-.pt-page { box-sizing: border-box; width: 100%; max-width: var(--sheet-col); min-height: 100%; margin: 0 auto; padding: calc(var(--space-8) + var(--safe-top)) clamp(16px, 4vw, 24px) var(--space-16); display: flex; flex-direction: column; gap: var(--space-12); }
+.pt-page { box-sizing: border-box; width: 100%; max-width: calc(var(--sheet-col) + 48px); min-height: 100%; margin: 0 auto; padding: calc(var(--space-8) + var(--safe-top)) clamp(16px, 4vw, 24px) var(--space-16); display: flex; flex-direction: column; gap: var(--space-12); }
 .tk2-overlay .pt-page { padding-top: var(--space-8); }
 .pt-field { padding: var(--space-20); border-radius: var(--r-24); background: var(--accent); color: var(--on-accent); }
 .pt-field > p { margin: var(--space-8) 0 0; font: var(--type-text); }

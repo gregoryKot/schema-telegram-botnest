@@ -4,11 +4,11 @@
 .ps-body { display: contents; } /* несёт --h паттерна содержимому (тень-слой карточки), раскладку не трогает */
 .ps-block { display: flex; flex-direction: column; gap: 12px; }
 .ps-block + .ps-block { margin-top: 16px; } /* разделы экрана — с воздухом, а не впритык к кнопкам карточки */
-.ds-link.ps-about { align-self: flex-start; min-height: 44px; padding: 0; color: var(--text); font-weight: 600; }
+.ds-link.ps-about { align-self: flex-start; min-height: 44px; }
 
 /* «Моя карточка» — тихая плитка. */
 .ps-card {
-  display: flex; flex-direction: column; gap: 16px; box-sizing: border-box; padding: 20px;
+  display: flex; flex-direction: column; gap: 16px; box-sizing: border-box; padding: var(--tile-pad);
   border-radius: var(--r-24); background: var(--field-bg);
 }
 .ds-label.ps-field-label { display: block; margin-bottom: 4px; font: var(--type-caption); letter-spacing: 0; color: var(--text-muted); }
@@ -46,4 +46,4 @@
 }
 
 .ps-entries { display: flex; flex-direction: column; gap: 12px; }
-.ps-entry-date { font-size: 0.75rem; font-weight: 600; color: var(--text-sub); margin-bottom: 4px; }
+.ps-entry-date { font: var(--type-caption); color: var(--text-sub); margin-bottom: 4px; }

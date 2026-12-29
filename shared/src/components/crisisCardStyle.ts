@@ -12,17 +12,13 @@ export const CRISIS_CARD_STYLE = {
   label: { display: 'block', margin: '0 0 4px', color: 'var(--text-sub)' },
   title: {
     margin: 0,
-    fontFamily: 'var(--serif)',
-    fontWeight: 400,
-    fontSize: '1.25rem',
-    lineHeight: 1.25,
+    font: 'var(--type-section)',
     color: 'var(--text)',
     textWrap: 'balance',
   },
   lead: {
     margin: '10px 0 0',
-    fontSize: '0.90625rem',
-    lineHeight: 1.55,
+    font: 'var(--type-text)',
     color: 'var(--text-sub)',
   },
   // Линии — всегда столбиком (правило №7): взрослая плашка во всю ширину (до 680), детская — под ней.
@@ -42,34 +38,29 @@ export const CRISIS_CARD_STYLE = {
     minWidth: 0,
     padding: '8px 2px',
     textDecoration: 'none',
-    fontFamily: 'var(--sans)',
-    fontVariantNumeric: 'tabular-nums',
     color: 'var(--accent)',
   },
   // Взрослая линия — главная цель нажатия в продукте: крупный номер первой строкой.
   main: {
     minHeight: 60,
-    fontSize: '1.625rem',
-    fontWeight: 700,
-    letterSpacing: '.01em',
+    font: 'var(--type-num)',
+    fontVariantNumeric: 'tabular-nums',
   },
   // Детская линия — второй строкой, тише: тот же ряд, номер мельче; линия — только между телефонами.
   sub: {
     borderTop: '1px solid var(--panel-line)',
     minHeight: 52,
-    fontSize: '1.125rem',
-    fontWeight: 700,
+    font: 'var(--type-section)',
+    fontVariantNumeric: 'tabular-nums',
   },
   note: {
-    fontSize: '0.8125rem',
-    fontWeight: 500,
+    font: 'var(--type-caption)',
     color: 'var(--text-sub)',
     fontVariantNumeric: 'normal',
   },
   foot: {
     margin: '12px 0 0',
-    fontSize: '0.78125rem',
-    lineHeight: 1.5,
+    font: 'var(--type-caption)',
     color: 'var(--text-sub)',
   },
 } satisfies Record<string, CSSProperties>;

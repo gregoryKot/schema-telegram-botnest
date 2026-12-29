@@ -48,7 +48,7 @@ export function CriticContent({ modeId = PUNITIVE_MODE_ID, from, onBack, onMap, 
       <div className="pt-end">
         <NeedPersonLink main onShow={() => track(`${who}_person`)} />
         <button type="button" className="ds-link pt-link" onClick={() => act('breath')}>Подышать одну минуту</button>
-        <button type="button" className="ds-link ds-link--danger pt-link" onClick={() => act('help')}>Мне очень плохо</button>
+        <button type="button" className="ds-link pt-link pt-link--sos" onClick={() => act('help')}>Мне очень плохо</button>
       </div>
       {open === 'breath' && <QuickPracticeSheet id="breathing" caution={false} onClose={() => setOpen(null)} />}
       {open === 'help' && <CrisisContactsSheet onClose={() => setOpen(null)} />}
