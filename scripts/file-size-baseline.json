@@ -4254,7 +4254,7 @@
   "webapp/src/sections/diary/diaryPages.ts": 41,
   "webapp/src/sections/diary/DiaryPatternJump.tsx": 13,
   "webapp/src/sections/diary/DiaryTimeline.tsx": 40,
-  "webapp/src/sections/diary/EntryCards.tsx": 84,
+  "webapp/src/sections/diary/EntryCards.tsx": 83,
   "webapp/src/sections/diary/EntryFields.tsx": 25,
   "webapp/src/sections/diary/entryKind.ts": 24,
   "webapp/src/sections/diary/EntryKindChip.tsx": 15,

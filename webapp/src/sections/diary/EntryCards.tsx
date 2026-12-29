@@ -15,7 +15,6 @@ import { PatternLinks } from './PatternLinks';
 import { entryPatternLinks } from './patternLinksModel';
 import type { PatternTarget } from '../schemas/patternRoute';
 import { EntryPreviewText } from './EntryPreviewText';
-import { glueSpaces } from '../../../../shared/src/utils/typo';
 import { modeClinicalName } from '../../../../shared/src/mode/modeDisplayName';
 import '../../styles/client-diary.css';
 // Карточки записей трёх дневников в ленте «Записей»: вид — по типу записи (feedLook), каркас — EntryShell.
