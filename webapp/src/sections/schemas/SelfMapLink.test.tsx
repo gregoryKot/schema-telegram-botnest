@@ -14,7 +14,7 @@ describe('SelfMapLink', () => {
   it('тап открывает карту себя, до него хоста нет', () => {
     render(<SelfMapLink onOpenTracker={vi.fn()} onOpenSchema={vi.fn()} />);
     expect(screen.queryByTestId('host')).toBeNull();
-    fireEvent.click(screen.getByText(/Где это на карте себя/));
+    fireEvent.click(screen.getByText(/Где это на «Моей карте»/));
     expect(screen.getByTestId('host').textContent).toBe('map');
   });
 });

@@ -76,7 +76,7 @@ export function ModeEntryForm({ selectedMode, modeId, values, set, healthyRespon
     <>
     <ExScreen
       onBack={onBack}
-      backLabel="Назад к дневнику"
+      backLabel="Закрыть"
       look={modeLookById(modeId)} spread compact={!isFirst}
       eyebrow={selectedMode?.groupName ?? 'Режим'}
       title={selectedMode?.name ?? ''}

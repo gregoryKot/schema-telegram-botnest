@@ -59,18 +59,10 @@ export function ModeEntrySheet({ initialSituation, onClose, onSave, afterDone }:
     setShowPicker(false);
   };
 
-  useEffect(() => {
-    saveDraft('mode', {
-      modeId,
-      situation,
-      thoughts,
-      feelings,
-      bodyFeelings,
-      actions,
-      actualNeed,
-      childhoodMemories,
-      healthyResponse,
-    });
+  useEffect(() => { // без выбора режима и текста черновика нет
+    const draft = { modeId, situation, thoughts, feelings, bodyFeelings, actions, actualNeed, childhoodMemories, healthyResponse };
+    if (Object.values(draft).some((v) => v.trim())) saveDraft('mode', draft);
+    else clearDraft('mode');
   }, [
     modeId,
     situation,
