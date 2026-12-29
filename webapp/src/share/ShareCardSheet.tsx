@@ -57,6 +57,7 @@ export function ShareCardSheet({
           <canvas ref={canvasRef} className="sd-canvas-el" />
         </div>
 
+        {s.showText && <p className="sk-dialog-note" role="status">Картинка отсюда не отправляется. Вместо неё можно отправить текст:</p>}
         {s.showText && <pre className="sd-pre">{s.text}</pre>}
 
         <div className="sk-dialog-actions">

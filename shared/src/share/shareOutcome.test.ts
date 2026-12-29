@@ -41,6 +41,7 @@ describe('shareOutcome', () => {
     );
     expect(shareCanvasImage).toHaveBeenCalledWith(canvas, 'текст', 'card.png', {
       downloadFallback: true,
+      onHandOff: undefined,
     });
     shareCanvasImage.mockResolvedValueOnce('downloaded');
     await expect(shareOutcome(canvas, 'текст', 'card.png')).resolves.toBe(

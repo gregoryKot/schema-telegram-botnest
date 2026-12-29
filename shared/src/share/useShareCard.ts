@@ -22,7 +22,7 @@ export interface ShareCardOpts {
 }
 
 export interface ShareCardState {
-  /** Идёт подготовка картинки — кнопка заблокирована. */
+  /** Идёт подготовка картинки — кнопка заблокирована; при открытой шторке уже нет. */
   sharing: boolean;
   /** Текст уехал в буфер — на кнопке галочка. */
   copied: boolean;
@@ -70,7 +70,12 @@ export function useShareCard(
   const share = useCallback(async () => {
     if (!canvasRef.current) return;
     setSharing(true);
-    const how = await shareOutcome(canvasRef.current, o.shareText, o.filename);
+    const how = await shareOutcome(
+      canvasRef.current,
+      o.shareText,
+      o.filename,
+      () => setSharing(false),
+    );
     setOutcome(how);
     if (how === 'failed') {
       // Шэр не удался — копируем текст и показываем его шитом; отмена — не сбой

@@ -13,6 +13,7 @@ export type ShareOutcome = 'shared' | 'downloaded' | 'cancelled' | 'failed';
  * `navigator.share` отклоняет промис `DOMException` с именем `AbortError`;
  * проверяем имя, а не класс — `DOMException` не везде наследует `Error`.
  */
+// Живёт здесь, а не своим файлом: мелкий общий модуль дробит стартовый чанк (+48 КБ).
 export function isShareAbort(err: unknown): boolean {
   return (
     typeof err === 'object' &&
@@ -21,15 +22,17 @@ export function isShareAbort(err: unknown): boolean {
   );
 }
 
-/** Шэр картинки со скачиванием как запасным путём; не бросает. */
+/** Шэр картинки со скачиванием как запасным путём; не бросает. onHandOff — шторка открыта, кнопку пора отпустить. */
 export async function shareOutcome(
   canvas: HTMLCanvasElement,
   text: string,
   filename: string,
+  onHandOff?: () => void,
 ): Promise<ShareOutcome> {
   try {
     return await shareCanvasImage(canvas, text, filename, {
       downloadFallback: true,
+      onHandOff,
     });
   } catch (err) {
     return isShareAbort(err) ? 'cancelled' : 'failed';

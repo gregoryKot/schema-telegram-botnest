@@ -13,7 +13,7 @@ import {
   drawWeeklyCard,
   buildWeeklyShareText,
 } from '../../../shared/src/share/cards/weeklyCard';
-import { shareCanvasImage } from '../../../shared/src/share/shareImage';
+import { shareOutcome } from '../../../shared/src/share/shareOutcome';
 import { CheckIcon } from '../../../shared/src/share/ShareIcon';
 import { useCardFontsReady } from '../../../shared/src/share/useCardFonts';
 import {
@@ -42,6 +42,7 @@ export function WeeklyCardSheet({ needs, history, onClose }: Props) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const { data: streak } = useAsyncData(fetchStreak, 0);
   const [sharing, setSharing] = useState(false);
+  const [saved, setSaved] = useState(false); // картинка скачана вместо шторки
   const { copied, copy } = useCopyToClipboard({
     onError: (e: unknown) => reportClientError({ message: 'weekly card clipboard write failed', section: 'weeklyCard', error: e }),
   });
@@ -62,23 +63,18 @@ export function WeeklyCardSheet({ needs, history, onClose }: Props) {
   async function handleShare() {
     if (!canvasRef.current) return;
     setSharing(true);
-    try {
-      await shareCanvasImage(
-        canvasRef.current,
-        buildWeeklyShareText(needs, history, streak, false, botShortUrl),
-        'needs-week.png',
-        { downloadFallback: true },
-      );
-      api.trackEvent(SHARE_CARD_EVENT, { kind: 'weekly' });
-      api.trackEvent(SHARE_RESULT_EVENT, { kind: 'weekly', ok: true });
-    } catch {
+    const how = await shareOutcome(canvasRef.current, buildWeeklyShareText(needs, history, streak, false, botShortUrl), 'needs-week.png', () => setSharing(false));
+    if (how === 'failed') {
       api.trackEvent(SHARE_RESULT_EVENT, { kind: 'weekly', ok: false });
       const text = buildWeeklyShareText(needs, history, streak, true, botShortUrl);
       await copy(text);
       setFallbackText(text);
-    } finally {
-      setSharing(false);
+    } else if (how !== 'cancelled') {
+      api.trackEvent(SHARE_CARD_EVENT, { kind: 'weekly' });
+      api.trackEvent(SHARE_RESULT_EVENT, { kind: 'weekly', ok: true });
     }
+    setSaved(how === 'downloaded');
+    setSharing(false);
   }
 
   return (
@@ -108,14 +104,14 @@ export function WeeklyCardSheet({ needs, history, onClose }: Props) {
             <button
               onClick={handleShare}
               disabled={sharing}
-              className={'ds-btn ds-btn--lg' + (copied ? ' sd-btn-ok' : '')}
+              className={'ds-btn ds-btn--lg' + (copied || saved ? ' sd-btn-ok' : '')}
             >
-              {copied && <CheckIcon size={17} />}
+              {(copied || (saved && !sharing)) && <CheckIcon size={17} />}
               {copied
                 ? 'Скопировано'
                 : sharing
                   ? 'Подготовка…'
-                  : 'Поделиться'}
+                  : saved ? 'Картинка сохранена' : 'Поделиться'}
             </button>
           </div>
 

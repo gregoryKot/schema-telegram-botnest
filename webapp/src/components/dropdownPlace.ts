@@ -24,3 +24,13 @@ export function columnRight(anchor: Element): number | undefined {
   const col = anchor.closest('.tk-col');
   return col ? col.getBoundingClientRect().right - (parseFloat(getComputedStyle(col).paddingRight) || 0) : undefined;
 }
+
+/** Слой для меню в body: якорь стоит в листе (fixed + z-index) — меню встаёт над листом. Нет листа — undefined, слой из стилей. */
+export function layerAbove(anchor: Element): number | undefined {
+  let top = 0;
+  for (let el: Element | null = anchor; el; el = el.parentElement) {
+    const s = getComputedStyle(el);
+    if (s.position === 'fixed') top = Math.max(top, Number(s.zIndex) || 0);
+  }
+  return top > 39 ? top + 1 : undefined;
+}

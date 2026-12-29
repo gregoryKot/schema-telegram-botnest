@@ -52,6 +52,17 @@ function readLastReload(): number | null {
   }
 }
 
+let byPress = 0;
+/** Модуль по нажатию кнопки: его сбой остаётся ошибкой у кнопки. Перезагрузка стёрла бы экран, на котором человек стоит. */
+export async function importByPress<T>(load: () => Promise<T>): Promise<T> {
+  byPress++;
+  try {
+    return await load();
+  } finally {
+    byPress--;
+  }
+}
+
 /**
  * Vite сам сообщает о сбое предзагрузки ленивого модуля событием
  * `vite:preloadError` — ещё до того, как ошибка дойдёт до ErrorBoundary.
@@ -59,6 +70,7 @@ function readLastReload(): number | null {
  */
 export function installChunkReloadListener(target: Window = window): void {
   target.addEventListener('vite:preloadError', (event) => {
+    if (byPress > 0) return;
     if (reloadForFreshChunks()) event.preventDefault();
   });
 }
