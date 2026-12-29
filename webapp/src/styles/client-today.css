@@ -155,5 +155,5 @@
   .ct-home .pp-square { padding: 20px; column-gap: 12px; }
   .ct-home .pp-square > .pp-art { width: 52px; }
   .ct-main .pp-hero-title { font-size: 2rem; }
-  .ct-home .pp-title { font-size: 1.25rem; }
+  .ct-home .pp-title { font: var(--type-section); }
 }

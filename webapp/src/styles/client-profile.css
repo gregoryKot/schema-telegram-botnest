@@ -11,18 +11,6 @@
 .cpf-label { margin-bottom: 12px; }
 .cpf-title { display: inline-flex; align-items: center; gap: 12px; min-width: 0; }
 
-/* Шапка (#906), один состав на любой ширине: аватар, надпись / заголовок / подпись,
-   справа «Настроить экран» и шестерёнка «Настройки». Действия переносятся второй
-   строкой, когда не помещаются рядом с текстом (телефон). */
-.cpf-head { display: flex; align-items: center; gap: 16px 20px; flex-wrap: wrap; }
-.cpf-head .pp-art--hero { margin-left: auto; }
-.cpf-avatar { width: 80px; height: 80px; font-size: 1.875rem; }
-.cpf-head-text { flex: 1 1 200px; min-width: 0; }
-.cpf-head-sub { margin-top: 8px; }
-/* Имя читается целиком; без пробелов переносится внутри слова, а не уходит за край. */
-.cpf-head-name { overflow-wrap: anywhere; }
-.cpf-head .ds-h1 i { font-style: normal; color: var(--text); }
-.cpf-head-actions { display: flex; align-items: center; gap: 12px; margin-left: auto; }
 
 /* ── Пустой профиль: лист начала пути и одна кнопка (ProfileStart) ─────────────────────────── */
 .cpf-start { display: block; }
@@ -185,13 +173,12 @@
    ниже колонкой — билет сессии (SessionTicket, client-booking.css), кнопка записи, строка «Схема случая». */
 .cpf-therapist { --h: 240; --cbk-cut: var(--paper-tint); display: flex; flex-direction: column; gap: 16px; align-items: stretch; border-radius: var(--r-16); padding: 20px 24px; }
 .cpf-therapist-head { display: flex; align-items: center; gap: 16px; }
-.cpf-therapist-ava { width: 48px; height: 48px; font-size: 1.25rem; }
 .cpf-therapist-body { flex: 1; min-width: 0; }
 .cpf-therapist-label { font: var(--type-caption); color: var(--text-muted); }
 .cpf-therapist-name { font: var(--type-section); margin-top: 4px; overflow-wrap: anywhere; }
 .cpf-therapist-sign { display: inline-flex; flex: none; }
 /* «Схема случая» — своя строка во всю ширину карточки, под терапевтом (MyConceptRow). */
-.cpf-therapist-concept { border: 0; margin-bottom: -8px; cursor: pointer; }
+.ds-list-row.cpf-therapist-concept { border: 0; margin-bottom: -8px; cursor: pointer; }
 .cpf-therapist-concept .ds-sub { text-wrap: pretty; }
 /* Бывший терапевт (FormerTherapistNote): сообщение вместо карточки «Терапевт». */
 .cpf-former { padding: 24px 24px; border-radius: var(--r-24); }

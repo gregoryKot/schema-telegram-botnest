@@ -9,6 +9,7 @@ import { PaletteFigures } from './modeMap/PaletteFigures';
 import { PaletteRow } from './modeMap/PaletteParts';
 import { searchPalette } from './modeMap/paletteModel';
 import { normalizeQuery } from './modeMap/paletteSearch';
+import { SearchEmpty } from './art/PaperEmpty';
 import '../styles/sheet-modemap.css';
 
 interface Props { onAdd: (node: Omit<ModeMapNode, 'position'>) => void; onAddMany?: (nodes: Omit<ModeMapNode, 'position'>[]) => void; ear?: ReactNode }
@@ -39,7 +40,7 @@ export function ModeMapPalette({ onAdd, onAddMany, ear }: Props) {
         {q ? (
           found.length > 0
             ? <div className="mm2-found">{found.map(item => <PaletteRow key={item.id} item={item} onAdd={onAdd} />)}</div>
-            : <p className="ds-empty mm2-pal-empty">Ничего не найдено</p>
+            : <div className="mm2-pal-empty"><SearchEmpty /></div>
         ) : (
           <>
             <PaletteClient onAdd={onAdd} onAddMany={onAddMany} />

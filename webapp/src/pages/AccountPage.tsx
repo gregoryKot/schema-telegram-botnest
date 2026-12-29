@@ -23,6 +23,7 @@ import { accountBackPathFromStorage } from './account/accountBackPath';
 import '../styles/auth-account.css';
 import { BackLabel } from '../components/NavGlyphs';
 import { Avatar } from '../components/Avatar';
+import { PageHeader } from '../components/PageHeader';
 
 // Форма без картинок (docs/archive/APP_2026-11.md, b27): плоские группы, одна залитая кнопка — «Данные из Telegram» (если бот не подключён).
 export function AccountPage() {
@@ -47,16 +48,8 @@ export function AccountPage() {
       </div>
       <div className="ds-page">
         <OfflineBanner offline={isOffline} />
-        <div className="aa-head">
-          {initials
-            ? <Avatar initials={initials} className="aa-avatar" />
-            : loading && <div className="skel aa-avatar aa-avatar--skel" aria-hidden />}
-          <div className="aa-head-text">
-            <div className="ds-eyebrow">Аккаунт</div>
-            <h1 className="ds-h1">Вход и{'\u00a0'}защита</h1>
-          </div>
-          <span className="pp-block-sign aa-head-sign" aria-hidden="true"><Limits size="square" /></span>
-        </div>
+        <PageHeader eyebrow="Аккаунт" title={'Вход и\u00a0защита'} sign={<Limits size="square" />}
+          lead={initials ? <Avatar initials={initials} size="l" /> : loading && <div className="skel ds-avatar--l" aria-hidden />} />
 
         {error && <PaperAlert title={error} sign="limits" className="aa-alert" />}
         {!loading && <SiteLoginHint providers={providers} />}
