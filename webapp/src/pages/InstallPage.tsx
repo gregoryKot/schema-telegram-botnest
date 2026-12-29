@@ -1,9 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
-import { AddHomeScreenButton } from '../../../shared/src/host/AddHomeScreenButton';
 import { api } from '../api';
 import { useAuth } from '../auth/authContext';
 import { useHostId } from '../host/useHostId';
-import { useInstallHandoff } from '../hooks/useInstallHandoff';
 import { useInstallPrompt } from '../hooks/useInstallPrompt';
 import { InstallBlock } from '../components/installGuide/InstallBlock';
 import { useTr } from '../utils/addressForm';
@@ -13,9 +11,7 @@ import { PaperOutcome } from '../components/paper/PaperOutcome';
 import { InstallFrame } from './install/InstallFrame';
 import { isAndroidWebView, loginNote } from './install/installLogic';
 import { useHandoffExchange } from './install/useHandoffExchange';
-import { SiteLoginStep } from './install/SiteLoginStep';
-import { StepUpProvider } from '../components/stepUp/StepUpProvider';
-import { useSiteLoginStep } from '../hooks/useSiteLoginStep';
+import { MessengerScreen } from './install/MessengerScreen';
 import { CabinetLink } from './install/CabinetLink';
 import { StepText } from '../components/NavGlyphs';
 
@@ -41,7 +37,7 @@ function InstallContent() {
   const [installed, setInstalled] = useState(false);
   useEffect(() => subscribeAppInstalled(() => { setInstalled(true); track('added'); }), []);
 
-  if (hostId !== 'web') return <StepUpProvider><MessengerScreen /></StepUpProvider>;
+  if (hostId !== 'web') return <MessengerScreen />;
   if (isStandalone()) return <Done title="Приложение уже установлено" lead="Значок на экране уже есть — приложение запускается с него." label="Открыть" />;
   if (installed) return <DoneAfterInstall />;
   return <MainScreen onInstalled={() => setInstalled(true)} />;
@@ -65,22 +61,6 @@ function DoneAfterInstall() {
       lead={tr('Значок на экране. Открывай приложение с него.', 'Значок на экране. Открывайте приложение с него.')}
       label="Открыть приложение"
     />
-  );
-}
-
-function MessengerScreen() {
-  const tr = useTr();
-  const { href } = useInstallHandoff();
-  const { need, providers, ...account } = useSiteLoginStep();
-  if (need === 'needed') return <SiteLoginStep {...account} href={href} />;
-  const ways = [providers.includes('vk') && 'VK ID', providers.includes('yandex') && 'Яндекс ID'].filter(Boolean).join(' или ');
-  return (
-    <InstallFrame title="Установить на телефон" lead={<>{tr('Открой эту страницу в браузере', 'Откройте эту страницу в браузере')} — там ставится приложение.</>}>
-      {need === 'loading'
-        ? <button type="button" className="ds-btn ds-btn--lg ip-cta" disabled>Открыть в браузере</button>
-        : <AddHomeScreenButton href={href} className="ds-btn ds-btn--lg ip-cta">Открыть в браузере</AddHomeScreenButton>}
-      {ways && <p className="ip-note">{tr(`В приложении войди через ${ways}: этот вход уже добавлен, записи будут те же.`, `В приложении войдите через ${ways}: этот вход уже добавлен, записи будут те же.`)}</p>}
-    </InstallFrame>
   );
 }
 

@@ -51,11 +51,11 @@ export function signPendingLogin(
 /** null — куки нет, подпись чужая, срок вышел или токен выписан для другого. */
 export function readPendingLogin(
   secret: string,
-  token: string | undefined,
+  cookie: string | undefined,
 ): (PendingLogin & { nonce: string }) | null {
-  if (!token) return null;
+  if (!cookie) return null;
   try {
-    const p = jwt.verify(token, secret, {
+    const p = jwt.verify(cookie, secret, {
       algorithms: ['HS256'],
       issuer: ISSUER,
       audience: ISSUER,

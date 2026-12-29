@@ -139,7 +139,11 @@ describe('OAuthCallbackService.complete — успех', () => {
     const { run, flow, ask } = setup({ known: false, linkUserId: 5n });
     await run({ code: CODE, state: STATE });
     expect(ask).not.toHaveBeenCalled();
-    expect(flow.signInOrLinkOrMerge).toHaveBeenCalledTimes(1);
+    expect(flow.signInOrLinkOrMerge).toHaveBeenCalledWith(
+      'yandex',
+      IDENTITY,
+      expect.objectContaining({ linkUserId: 5n }),
+    );
   });
 
   it.each([

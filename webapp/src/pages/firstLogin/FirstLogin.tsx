@@ -1,11 +1,12 @@
 import { PaperAlert } from '../../components/paper/PaperAlert';
 import { PaperOutcome } from '../../components/paper/PaperOutcome';
+import { ENTITY_LOOK } from '../../../../shared/src/theme/entityLook';
 import { useTr } from '../../utils/addressForm';
 import { botSigninUrl } from '../../utils/botConfig';
 import { useFirstLoginAnswer, type FirstLoginVia } from './useFirstLoginAnswer';
 import '../../styles/auth-service.css';
 
-const NAME: Record<FirstLoginVia, string> = { vk: 'VK ID', yandex: 'Яндекс ID', max: 'MAX' };
+const NAME: Record<FirstLoginVia, string> = { vk: 'VK\u00a0ID', yandex: 'Яндекс\u00a0ID', max: 'MAX' };
 
 // Вопрос до создания аккаунта: этим способом сюда ещё не входили. Человек из Telegram иначе оказался
 // бы в новом пустом аккаунте и решил, что записи пропали. Стоит на /auth/first (VK ID, Яндекс ID) и
@@ -25,7 +26,7 @@ export function FirstLogin({ via }: { via: FirstLoginVia }) {
   if (step === 'telegram') return <LinkInTelegram via={via} again={again} />;
   return (
     <PaperOutcome
-      outcome={{ hue: 200, sign: 'layers' }}
+      outcome={ENTITY_LOOK.schemas}
       title="Первый раз здесь?"
       lead={tr(
         `Через ${NAME[via]} сюда ещё не входили. Если твои записи уже есть в Telegram, не создавай новый аккаунт: он откроется пустым.`,
@@ -48,10 +49,10 @@ export function FirstLogin({ via }: { via: FirstLoginVia }) {
 function LinkInTelegram({ via, again }: { via: FirstLoginVia; again: { onClick?: () => void; href?: string } }) {
   const tr = useTr();
   // MAX к аккаунту из бота не добавляют: шаг предлагает VK ID и Яндекс ID.
-  const id = via === 'max' ? 'VK ID или Яндекс ID' : NAME[via];
+  const id = via === 'max' ? 'VK\u00a0ID или Яндекс\u00a0ID' : NAME[via];
   return (
     <PaperOutcome
-      outcome={{ hue: 200, sign: 'layers' }}
+      outcome={ENTITY_LOOK.schemas}
       title={tr(`Добавь ${id} в Telegram`, `Добавьте ${id} в Telegram`)}
       lead="Новый аккаунт не создан, записи в Telegram на месте."
       link={{ label: via === 'max' ? 'Ответить иначе' : 'Вернуться ко входу', ...again }}
