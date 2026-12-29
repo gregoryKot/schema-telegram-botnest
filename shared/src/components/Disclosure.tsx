@@ -64,7 +64,7 @@ export function Disclosure({
   /** Свой глиф в шевроне (SVG места); переворачивает CSS по aria-expanded, как ds-fold-chev. */
   chev?: ReactNode;
   classes?: DisclosureClasses;
-  /** Свой вид поверх classes.root (sd-why — тихая строка без карточки). */
+  /** Свой вид поверх classes.root (свой отступ или фон одной складки). */
   className?: string;
   style?: CSSProperties;
   children: ReactNode;

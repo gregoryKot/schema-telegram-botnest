@@ -36,7 +36,7 @@ export function PatternHelpSection({ kind, id }: Props) {
 
   return (
     <section className="ps-block">
-      <div className="ds-label ps-label">Что поможет</div>
+      <div className="ds-label">Что поможет</div>
       {mode && <HealthyVoice label="Здоровый Взрослый отвечает" text={mode.adultText} />}
       {schema?.tip && <p className="ps-tip">{schema.tip}</p>}
       {needText && (

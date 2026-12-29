@@ -9,7 +9,7 @@
 /* ── Мастер записи: прогресс, шаг, подвал ─────────────────────────────── */
 .sd-explainer { font: var(--type-caption); margin: 0 0 16px; color: var(--text-sub); max-width: var(--measure); text-wrap: pretty; }
 .sd-ticks { display: flex; gap: 4px; margin-bottom: 16px; }
-/* Шаг-полоска прыгает на шаг: зона нажатия 44 по высоте, отрицательный margin держит прежние 24 в раскладке. */
+/* Шаг-полоска прыгает на шаг: зона нажатия 44 по высоте, в раскладке — только полоса 4. */
 .sd-tick { flex: 1; min-height: 44px; margin-block: -20px; cursor: pointer; display: flex; align-items: center; }
 .sd-tick::before { content: ''; display: block; width: 100%; height: 4px; border-radius: var(--r-4); background: var(--paper-sunk); }
 /* Пройденные и текущий — акцентом, без оттенка записи и без рамки. */

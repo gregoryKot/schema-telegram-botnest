@@ -28,7 +28,7 @@ export function PatternCardSection({ explainer, fields, loading, failed, sign, o
   if (loading) {
     return (
       <section className="ps-block" aria-busy="true">
-        <div className="ds-label ps-label">Моя карточка</div>
+        <div className="ds-label">Моя карточка</div>
         <Skeleton height={120} radius={24} />
       </section>
     );
@@ -36,7 +36,7 @@ export function PatternCardSection({ explainer, fields, loading, failed, sign, o
   if (failed && !fields) {
     return (
       <section className="ps-block">
-        <div className="ds-label ps-label">Моя карточка</div>
+        <div className="ds-label">Моя карточка</div>
         <PaperAlert sign={sign} title="Карточка не загрузилась."
           text="Заполнить её можно после загрузки — чтобы новое не легло поверх сохранённого." onRetry={onRetry} />
       </section>
@@ -44,7 +44,7 @@ export function PatternCardSection({ explainer, fields, loading, failed, sign, o
   }
   return (
     <section className="ps-block">
-      <div className="ds-label ps-label">Моя карточка</div>
+      <div className="ds-label">Моя карточка</div>
       {fields ? (
         <div className="ps-card">
           {fields.map((f) => (

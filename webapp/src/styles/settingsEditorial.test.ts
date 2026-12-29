@@ -62,9 +62,10 @@ describe('разворот ds-spread — один примитив для «На
     expect(body(spread, '.ds-prose')).toContain('max-width: 65ch');
   });
   // «Ещё» — одна колонка 720 с заголовком над списком: в развороте левая половина стояла пустой.
-  it('«Терапия» берёт примитив, своей сетки 1fr/2fr не держит; «Ещё» — без разворота', () => {
+  it('«Терапия» и вход в тест на схемы берут примитив, своей сетки 1fr/2fr не держат; «Ещё» — без разворота', () => {
     expect(read('../sections/MoreSection.tsx')).not.toContain('ds-spread');
     expect(read('../components/therapy/TherapyCardFrame.tsx')).toContain('th-card ds-spread');
+    expect(read('../components/ysq/YsqIntro.tsx')).toMatch(/<SpreadLayout side=\{<EntitySheet look="ysq"/);
     const own = ['settings-nav.css', 'sheet-settings.css', 'client-more.css', 'therapy-bridge.css', 'therapist-concept.css', 'schema-library.css'].filter((f) => /minmax\(0, 1fr\) minmax\(0, 2fr\)/.test(read(f)));
     expect(own).toEqual([]);
   });
