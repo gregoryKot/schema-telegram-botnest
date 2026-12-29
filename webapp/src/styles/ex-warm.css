@@ -15,5 +15,4 @@
 .ex2-warm-meta > .pp-art { flex: none; }
 .ex2-warm-by { display: flex; flex-direction: column; min-width: 0; }
 .ex2-warm-mode { font: var(--type-action); color: var(--text); }
-.ex2-warm-when { font-size: 0.75rem; line-height: 1.4; color: var(--text-sub); }
-@media (max-width: 767px), (pointer: coarse) and (max-height: 500px) { .ex2-warm-text { font-size: 1.125rem; } }
+.ex2-warm-when { font: var(--type-caption); color: var(--text-sub); }

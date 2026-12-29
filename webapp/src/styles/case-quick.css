@@ -37,7 +37,7 @@
 .cq-row-label { font: var(--type-caption); color: var(--text-muted); }
 .cq-row-text { font: var(--type-text); color: var(--text); overflow-wrap: anywhere; }
 /* В колонке разворота лист — под листом шалфея; на телефоне и планшете его нет: ответы — на итоге. */
-.pa-spread-side .cq-summary--aside { margin: 0 0 12px; }
+.pa-spread-side .ds-card.cq-summary--aside { margin: 0 0 12px; padding: var(--tile-pad); }
 .ex2-aside:has(> .cq-summary--aside) { display: none; }
 @media (min-width: 1024px) and (min-height: 501px), (min-width: 1024px) and (pointer: fine) {
   .ex2-aside:has(> .cq-summary--aside) { display: block; }
@@ -68,6 +68,7 @@
 /* ── «Записано» ──────────────────────────────────────────────────────────── */
 .cq-done-body .ex2-main { display: flex; flex-direction: column; gap: 8px; }
 .cq-map-link { display: inline-flex; align-items: center; gap: 8px; }
+.cq-map-link > .pp-art :is([fill]:not([fill="none"])) { fill: currentColor; } /* знак на залитой кнопке — --on-accent, как подпись */
 .cq-done-support { display: flex; justify-content: center; }
 .cq-done-body .ex2-main > .cq-link { align-self: center; }
 /* Итог ровного дня — ровные полоски вместо ленты с петлёй (CaseDoneScreen steady). */

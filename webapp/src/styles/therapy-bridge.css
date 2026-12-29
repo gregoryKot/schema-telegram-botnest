@@ -65,7 +65,7 @@
 .th-talk-photo .author-photo-sticker .scn-sign { width: 42px; }
 .th-talk-text { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
 .ds-eyebrow.th-talk-label { font: var(--type-caption); color: var(--text-sub); }
-.th-talk-title { margin: 0; font: var(--type-page); letter-spacing: -0.04em; color: var(--text); text-wrap: balance; }
+.th-talk-title { margin: 0; font: var(--type-page); color: var(--text); text-wrap: balance; }
 .th-talk-lead { margin: 0; font: var(--type-text); color: var(--text-sub); text-wrap: pretty; }
 @media (max-width: 360px) {
   .th-talk-hero { padding: 24px 16px 20px; gap: 32px; }

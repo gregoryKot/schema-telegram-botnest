@@ -238,9 +238,10 @@ describe('paper-app.css — стили заготовок', () => {
     expect(strip).toBeLessThanOrEqual(120);
   });
 
-  it('знак в колонке разворота — по левому краю текста: поле холста знака снято сдвигом назад', () => {
+  it('знак в колонке разворота — по левому краю текста: своих сдвигов нет', () => {
     const column = src.slice(src.indexOf('container-name: pa-spread-sheet'));
-    expect(column).toMatch(/\.pa-spread-side \.pa-sheet\[data-sign\] > \.pa-sheet-art \{ margin-left: -\d+px; \}/);
+    expect(column).toMatch(/\.pa-spread-side \.pa-sheet-art \{[^}]*justify-self: start/);
+    expect(column).not.toMatch(/\.pa-sheet-art \{ margin-left/);
   });
 
   it('вариант мотива — пропом мотива, а не селектором внутрь svg знака', () => {

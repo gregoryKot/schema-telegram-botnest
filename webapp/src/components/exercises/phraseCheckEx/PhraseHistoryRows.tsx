@@ -17,7 +17,7 @@ export function PhraseHistoryRows({ entries, onOpen, showRewrite }: {
         <ExPastRow key={h.id} sign={CRITIC_LOOK.sign} date={fmtAgo(h.createdAt)} quote={h.phrase}
           onOpen={() => onOpen(h.id)} openLabel={`Открыть разбор: ${h.phrase}`}>
           {showRewrite && h.rewrite && (
-            <span className="ex2-phrase-now"><SignArt sign={CARE_LOOK.sign} size="nav" />→ «{h.rewrite}»</span>
+            <span className="ex2-phrase-now"><SignArt sign={CARE_LOOK.sign} size="nav" /><span className="ex2-phrase-now-text">→ «{h.rewrite}»</span></span>
           )}
         </ExPastRow>
       ))}

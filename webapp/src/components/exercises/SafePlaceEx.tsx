@@ -130,7 +130,7 @@ export function SafePlaceEx({
             <div key={s.k} className="ex2-sense">
               <span className="ex2-sense-head">
                 <HavenSenseMark sense={s.k} on={described[s.k]} />
-                <label className="ds-label" htmlFor={`safe-place-${s.k}`}>{s.label}</label>
+                <label className="ds-label ex2-sense-label" htmlFor={`safe-place-${s.k}`}>{s.label}</label>
               </span>
               <LimitedTextarea id={`safe-place-${s.k}`} max={SAFE_PLACE_FIELD_MAX} rows={2} className="ex2-sense-input" value={senses[s.k]}
                 onChange={(e) => update(s.k, e.target.value)} placeholder={s.ph} />

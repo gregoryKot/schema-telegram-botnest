@@ -48,7 +48,7 @@
 /* ── «Защитная идеализация» — лист соломы под листом-героем, до первой строки ──
    Плоский, как герой и PaperAlert (солома — «внимание, ничего страшного»): сдвинутый слой резала бы
    липкая колонка разворота (overflow) и он спорил бы с героем за громкость. */
-.chw-idealize { --h: 70; padding: 16px 20px 20px; border-radius: var(--r-16); }
+.chw-idealize { --h: 70; padding: 16px var(--tile-pad) 20px; border-radius: var(--r-16); }
 .chw-idealize-h { margin: 4px 0 8px; font: var(--type-row); color: var(--text); }
 .chw-idealize-body { margin: 0; font-size: 0.875rem; line-height: 1.55; color: var(--text-sub); text-wrap: pretty; }
 @media (max-width: 559px) {
@@ -80,13 +80,13 @@
 .chw-res-label { font: var(--type-row); color: var(--text); }
 .chw-res-text { font: var(--type-caption); color: var(--text-sub); }
 .chw-res-value { font-family: var(--serif); font-size: 1.75rem; line-height: 1; white-space: nowrap; font-variant-numeric: tabular-nums; color: var(--need-text); }
-.chw-res-value span { font-family: var(--sans); font-size: 0.75rem; color: var(--text-sub); }
+.chw-res-value span { font: var(--type-caption); color: var(--text-sub); }
 
 /* ── Схемы, которые могли сформироваться: лист бумаги потребности, схемы — тихие кнопки на светлой бумаге ── */
 .chw-hints { margin-top: 32px; }
 .chw-hints > .ds-label { margin: 0 0 8px; }
 .chw-hints-lede { margin: 0 0 16px; font-size: 0.875rem; line-height: 1.6; color: var(--text-sub); }
-.chw-hint { padding: 20px 20px 20px; margin-bottom: 16px; border-radius: var(--r-16); }
+.chw-hint { padding: 20px var(--tile-pad); margin-bottom: 16px; border-radius: var(--r-16); }
 .chw-hint-head { display: grid; grid-template-columns: 44px minmax(0, 1fr); column-gap: 12px; row-gap: 4px; align-items: center; margin-bottom: 16px; }
 .chw-hint-sign { grid-row: 1 / span 2; align-self: start; margin-top: 4px; }
 /* Имя и оценка — одной строкой, пока влезают; не влезли (320) — оценка переносится под имя, а не наезжает на него. */
@@ -125,6 +125,6 @@
 .chw-example-text { margin: 0; padding: 12px 0 16px; font: var(--type-caption); color: var(--text-sub); }
 /* Оценка примера — бумагой потребности: ниже — бледнее (как недополученная полоска колеса), выше — гуще;
    не красный и зелёный. */
-.chw-badge { padding: 4px 12px; border-radius: var(--r-8); font-size: 0.75rem; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--text); background: oklch(0.915 0.03 var(--h)); }
+.chw-badge { padding: 4px 12px; border-radius: var(--r-8); font: var(--type-caption); font-variant-numeric: tabular-nums; color: var(--text); background: oklch(0.915 0.03 var(--h)); }
 .chw-badge.is-low { background: oklch(0.955 0.014 var(--h)); }
 .chw-badge.is-high { background: oklch(0.87 0.05 var(--h)); }

@@ -16,16 +16,16 @@
    Ряды — без зазора: в обычной раскладке ряд один, а в узкой (тело — display: contents) зазоры
    задают отступы самих строк. Размер картинки задаёт только слот .pa-sheet-art: и знак
    (.scn-sign), и своя сцена (svg.scn) растягиваются на его ширину. */
+:root { --tile-pad: 32px; } /* поле плитки в колонке листа: верхняя и все под ней; на телефоне 20 (ниже) */
 .pa-sheet {
   container: pa-sheet / inline-size;
   display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 24px; row-gap: 0;
-  box-sizing: border-box; width: 100%; padding: 32px 32px 32px 32px; border-radius: var(--r-16);
+  box-sizing: border-box; width: 100%; padding: var(--tile-pad); border-radius: var(--r-16);
 }
 .pa-sheet-body { display: flex; flex-direction: column; gap: 12px; min-width: 0; overflow-wrap: anywhere; }
 .pa-sheet-label.ds-label { font: var(--type-caption); letter-spacing: 0; color: var(--text-muted); }
 .pa-sheet-title {
-  margin: 0; font: var(--type-page);
-  letter-spacing: -0.02em; color: var(--text); text-wrap: balance;
+  margin: 0; font: var(--type-page); color: var(--text); text-wrap: balance;
 }
 /* В окне и плитке заголовок — section. */
 .pa-sheet--window .pa-sheet-title, .nt-tile .pa-sheet-title, .sheet-modal-box .pa-sheet-title { font: var(--type-section); }
@@ -43,7 +43,7 @@
    Подпись — целиком, без обрезки: на первом шаге разворота это ответ «откуда и зачем»
    (frontend-visual.md), а со второго шага экран сам решает, передавать ли подпись. Разворот
    ≥1024 возвращает колонку своим блоком ниже. */
-.pa-sheet--compact, .pa-spread-side .pa-sheet { column-gap: 16px; padding: 16px 20px 16px 24px; border-radius: var(--r-16); }
+.pa-sheet--compact, .pa-spread-side .pa-sheet { column-gap: 16px; padding: 16px var(--tile-pad); border-radius: var(--r-16); }
 .pa-sheet--compact .pa-sheet-body, .pa-spread-side .pa-sheet-body { gap: 8px; }
 .pa-sheet--compact .pa-sheet-sub, .pa-spread-side .pa-sheet-sub { font-size: 0.875rem; line-height: 1.45; }
 .pa-sheet--compact .pa-sheet-art, .pa-spread-side .pa-sheet-art { width: 64px; }
@@ -112,17 +112,14 @@
   .pa-spread-side { position: sticky; top: var(--pa-sticky-top); max-height: calc(100vh - var(--pa-sticky-top) - 16px); overflow-y: auto; }
   /* Лист колонкой: знак сверху и крупнее — на 440px рядом с ним Literata 32 жалась бы в две буквы.
      Своё имя контейнера: узкие правила pa-sheet (знак в углу, полоса) колонку не трогают.
-     Знак встаёт по левому краю текста: поле холста знака (~11% ширины слева) сдвигом назад, иначе
-     знак стоял на 20–27px правее надписи и заголовка. Своя сцена — по краю своего листа, без сдвига. */
+     Знак и сцена стоят по левому краю текста. */
   .pa-spread-side .pa-sheet {
-    container-name: pa-spread-sheet; grid-template-columns: minmax(0, 1fr); gap: 20px; padding: 32px 32px 32px; border-radius: var(--r-16);
+    container-name: pa-spread-sheet; grid-template-columns: minmax(0, 1fr); gap: 20px; padding: var(--tile-pad); border-radius: var(--r-16);
   }
   .pa-spread-side .pa-sheet-body { gap: 12px; }
   .pa-spread-side .pa-sheet-sub { font: var(--type-text); }
   .pa-spread-side .pa-sheet-art { order: -1; justify-self: start; justify-content: flex-start; width: 180px; }
-  .pa-spread-side .pa-sheet[data-sign] > .pa-sheet-art { margin-left: -20px; }
   .pa-spread-side .pa-sheet--compact .pa-sheet-art { width: 120px; }
-  .pa-spread-side .pa-sheet--compact[data-sign] > .pa-sheet-art { margin-left: -13px; }
   .pa-spread-side .pp-paper.pa-sheet--white { background: var(--field-bg); --strokes-edge: var(--paper-tint); box-shadow: none; }
 }
 
@@ -132,17 +129,16 @@
 .pa-done-scene { align-self: stretch; display: flex; justify-content: center; margin-bottom: 8px; }
 .pa-done-scene > .scn { width: min(100%, 300px); }
 .ds-label.pa-done-label { font: var(--type-caption); letter-spacing: 0; color: var(--text-muted); }
-.pa-done-title { margin: 0; font: var(--type-page); letter-spacing: -0.04em; color: var(--text); text-wrap: balance; }
-.sheet-modal-box .pa-done-title { font: var(--type-section); letter-spacing: 0; }
-.pa-done-sub { margin: 0; font-size: 0.9375rem; line-height: 1.55; color: var(--text-sub); text-wrap: pretty; }
+.pa-done-title { margin: 0; font: var(--type-page); color: var(--text); text-wrap: balance; }
+.sheet-modal-box .pa-done-title { font: var(--type-section); }
+.pa-done-sub { margin: 0; font: var(--type-text); color: var(--text-sub); text-wrap: pretty; }
 .pa-done-actions { align-self: stretch; display: flex; flex-direction: column; align-items: center; gap: 4px; margin-top: 16px; }
 .ds-btn.pa-done-primary { width: 100%; }
 
 /* ── Тихая ссылка под главной кнопкой («Ещё круг», «Закрыть», «История», «Достаточно») ── одна на все
    листы бумаги (правило №3, ревью g4 r2: три копии в flashcard, breathing и quick-practice). Зона 44,
    тон --text-sub (на любой бумаге AA), наведение — --text; --pad — поля и кегль 14 у листов практик. */
-.ds-link.pa-quiet { align-self: center; min-height: 44px; color: var(--text-sub); text-decoration: none; }
-@media (hover: hover) and (pointer: fine) { .ds-link.pa-quiet:hover { color: var(--text); } }
+.ds-link.pa-quiet { align-self: center; min-height: 44px; text-decoration: none; }
 .ds-link.pa-quiet--pad { padding: 0 8px; font-size: 0.875rem; }
 
 /* ── Сбой строкой (PaperAlert) ───────────────────────────────────────────── */
@@ -196,7 +192,7 @@
   --strokes-edge: var(--accent-soft); justify-content: center; width: 128px; height: 128px; margin-left: 4px; padding: 0;
   background: var(--accent-soft); border-radius: var(--r-24);
 }
-.pa-outcome.light-lock .pa-outcome-title { font: var(--type-page); letter-spacing: -0.02em; }
+.pa-outcome.light-lock .pa-outcome-title { font: var(--type-page); letter-spacing: normal; }
 .pa-outcome.light-lock .pa-outcome-lead { font: var(--type-text); }
 /* Стрелка — только у перехода на другой экран; «Повторить» остаётся без неё. */
 .pa-outcome.light-lock button.pa-outcome-action::after { content: none; }
@@ -269,8 +265,9 @@
 
 /* ── Телефон ─────────────────────────────────────────────────────────────── */
 @media (max-width: 767px), (pointer: coarse) and (max-height: 500px) {
-  .pa-sheet { column-gap: 16px; padding: 20px 20px 20px 20px; border-radius: var(--r-16); }
-  .pa-sheet--compact, .pa-spread-side .pa-sheet { padding: 12px 16px 12px 16px; border-radius: var(--r-16); }
+  :root { --tile-pad: 20px; }
+  .pa-sheet { column-gap: 16px; }
+  .pa-sheet--compact, .pa-spread-side .pa-sheet { padding: 16px 20px; border-radius: var(--r-16); }
   .pa-done-sheet { padding: 20px 20px 24px; border-radius: var(--r-16); }
   .pa-done-scene > .scn { width: min(100%, 250px); }
   .ds-btn.pa-alert-retry { width: 100%; }
