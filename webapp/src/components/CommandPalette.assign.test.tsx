@@ -92,7 +92,7 @@ describe('CommandPalette — «Дать задание» в два шага', ()
     fireEvent.click(screen.getByRole('option', { name: /Дать задание/ }));
     expect(input.placeholder).toBe(STEP);
     fireEvent.change(input, { target: { value: 'яяя' } });
-    expect(screen.getByText('Клиент с таким именем не нашёлся')).toBeTruthy();
+    expect(screen.getByText('Ничего не нашлось')).toBeTruthy();
     fireEvent.keyDown(window, { key: 'Backspace' });
     expect(input.placeholder).toBe(STEP); // в поле ещё есть текст — стирается он
     fireEvent.change(input, { target: { value: '' } });

@@ -63,7 +63,7 @@ export function SchemasSection({ onOpenSchema, childhoodRatings = {}, onOpenChil
 
   return (
     <div className="ds-page cs-page">
-      <PatternsHeader onOpenLibrary={() => onOpenSchema()} onCustomize={blocks.openByGear} />
+      <PatternsHeader mobile={mobile} onOpenLibrary={() => onOpenSchema()} onCustomize={blocks.openByGear} />
       {mobile && <PatternsTabsBar tab={tab} onChange={setTab} />}
 
       {waiting ? <PatternsLoading hero={!blocks.isHidden('heroes')} schemas={show.schemas} /> : <>

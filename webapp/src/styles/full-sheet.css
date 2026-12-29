@@ -1,0 +1,6 @@
+/* Полный лист (FullSheet): шапка стоит, прокручивается тело — под статус-баром содержимого не видно. */
+.u-sheet.u-sheet.full-sheet { display: flex; flex-direction: column; overflow: hidden; }
+.full-sheet > .cfs-head > .cfs-head-row { box-sizing: border-box; width: 100%; max-width: var(--sheet-col); margin-inline: auto; }
+.full-sheet-body { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: var(--space-16) 20px calc(var(--space-48) + var(--safe-bottom)); }
+.full-sheet-col { width: 100%; max-width: var(--sheet-col); margin-inline: auto; }
+@media (max-width: 767px), (pointer: coarse) and (max-height: 500px) { .full-sheet-body { padding-inline: 16px; } }

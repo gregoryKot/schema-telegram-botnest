@@ -132,3 +132,15 @@ describe('Dropdown: вход', () => {
     expect(document.activeElement).toBe(screen.getByRole('button', { name: 'PNG' }));
   });
 });
+
+describe('Dropdown: край колонки', () => {
+  it('в .tk-col меню кончается на краю её содержимого', () => {
+    const ref = createRef<HTMLDivElement>();
+    vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (this: HTMLElement) {
+      return (this.className === 'tk-col' ? new DOMRect(0, 0, 940, 600) : this === ref.current ? new DOMRect(860, 100, 40, 40) : new DOMRect(0, 0, 220, 100)) as DOMRect;
+    });
+    render(<div className="tk-col" style={{ paddingRight: 40 }}><div ref={ref} /><Dropdown onClose={vi.fn()} anchorRef={ref} role="menu"><button type="button">Экспорт</button></Dropdown></div>);
+    expect(screen.getByRole('menu').style.left).toBe('680px');
+    vi.restoreAllMocks();
+  });
+});

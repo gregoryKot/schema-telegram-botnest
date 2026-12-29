@@ -66,7 +66,7 @@ export function SidebarFoot({ therapistMode, userRole, needs, ratings, displayNa
         {/* Профиль, настройки и аккаунт — личное терапевта: на показе экрана их нет. */}
         <ScreenShareHidden>
           <NavLink to="/profile" className={({ isActive }) => `sb-account${isActive ? ' is-active' : ''}`}>
-            <Avatar initials={avatarInitial(displayName)} className="sb-avatar" />
+            <Avatar initials={avatarInitial(displayName)} size="s" />
             <div className="u-fill">
               <div className="sb-acc-name">{displayName || 'Профиль'}</div>
               <div className="sb-acc-role">{userRole === 'THERAPIST' ? 'Терапевт' : therapistMode ? '' : 'Клиент'}</div>
