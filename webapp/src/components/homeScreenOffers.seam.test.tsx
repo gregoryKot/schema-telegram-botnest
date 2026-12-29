@@ -65,7 +65,7 @@ describe('установка приложения внутри Telegram', () => 
       fireEvent.click(await ready(INSTALL));
       await screen.findByText('Сначала добавь вход');
       expect(openLink).not.toHaveBeenCalled();
-      expect(api.trackEvent).toHaveBeenCalledWith('login_method_offer', { action: 'install_shown' });
+      await waitFor(() => expect(api.trackEvent).toHaveBeenCalledWith('login_method_offer', { action: 'install_shown' }));
     },
   );
 

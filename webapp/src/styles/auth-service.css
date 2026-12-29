@@ -46,7 +46,7 @@
 
 /* Вопрос первого входа (firstLogin/): две кнопки столбиком и шаги «как добавить вход в Telegram». */
 .as-choice { display: flex; flex-direction: column; gap: 12px; width: 100%; margin-top: 16px; }
-.as-choice .ds-btn { width: 100%; }
+.as-choice .ds-btn, .pa-alert.as-wide { width: 100%; }
 .as-steps { margin: 4px 0 0; padding-left: 20px; display: flex; flex-direction: column; gap: 8px; font: var(--type-text); color: var(--text); }
 
 /* Загрузка страницы-посредника (ServiceLoading): силуэт листа исхода — полоса и строки. */

@@ -85,6 +85,14 @@
 пользователя по почте из профиля площадки нельзя. Поиска по
 `AuthProvider.email` нет.
 
+**Первый вход не создаёт аккаунт молча.** Незнакомая личность (VK, Яндекс, MAX
+по ссылке `login_<код>`) получает вопрос «Первый раз здесь?»; аккаунт создаёт
+только ответ `new` на POST `/api/auth/first-login` (`src/auth/first-login/`).
+Личность берётся из проверенного ответа площадки и лежит в подписанной
+httpOnly-куке (`first_login`, 10 минут), клиент присылает только ответ. Номер
+вопроса одноразовый (`FirstLoginNonce`): удаление строки и есть проверка, поэтому
+повтор, гонка и просрочка отвечают 410 и аккаунта не создают.
+
 Второй фактор (TOTP) спрашивается на входах на сайт: OAuth VK ID и Яндекс ID,
 билет входа через MAX и передача сессии из MAX в браузер (`intent: 'login'` и
 `'handoff'`: опрос отдаёт вызов вместо сессии,
@@ -225,7 +233,7 @@
   `SameSite=None; Partitioned` (CHIPS) с меткой `refresh_cross`. Решение живёт
   только в `src/auth/auth-http.util.ts`, площадки — в `src/security/embedders.ts`.
 - Любой state-changing эндпоинт, опирающийся на ambient-cookie (`refresh`,
-  `logout`, `merge`, `ticket/poll`), требует `requireCsrf(req, ...)` —
+  `logout`, `merge`, `ticket/poll`, `first-login`), требует `requireCsrf(req, ...)` —
   проверку заголовка `x-requested-with`, который кросс-доменная форма выставить
   не может.
 - OAuth-флоу (VK, Яндекс) защищён cookie `oauth_state` (`sameSite=lax`, нужен

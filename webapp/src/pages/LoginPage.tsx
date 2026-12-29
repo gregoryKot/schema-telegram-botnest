@@ -82,6 +82,7 @@ export function LoginPage() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(exchange.body),
       });
+      if (res.status === 409) { window.location.reload(); return; } // MAX: вопрос первого входа задаст запуск (AuthProvider)
       if (!res.ok) { setError(await exchangeErrorText(res)); return; }
       const { accessToken, expiresIn } = await res.json() as { accessToken: string; expiresIn: number };
       enter(accessToken, expiresIn);
@@ -103,7 +104,7 @@ export function LoginPage() {
       <p className="al-sub" role={deleted ? 'status' : undefined}>
         {deleted ? ACCOUNT_DELETED_TEXT : hasAuthSeen()
           ? 'Вход устарел — данные на месте, нужно войти заново'
-          : tr('Войди, чтобы продолжить. Первый вход сам создаст аккаунт — регистрация не нужна', 'Войдите, чтобы продолжить. Первый вход сам создаст аккаунт — регистрация не нужна')}
+          : tr('Войди, чтобы продолжить. Регистрация не нужна', 'Войдите, чтобы продолжить. Регистрация не нужна')}
       </p>
 
       {errorAlert}

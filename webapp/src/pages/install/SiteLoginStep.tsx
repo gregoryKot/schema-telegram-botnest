@@ -41,9 +41,10 @@ export function SiteLoginStep({ accessToken, refresh, error, setError, href }: {
     >
       {error && <PaperAlert title={error} text={tr('Попробуй ещё раз.', 'Попробуйте ещё раз.')} />}
       <button type="button" className="ds-btn ds-btn--lg ip-cta" onClick={link('vk')}>Добавить VK ID</button>
-      <button type="button" className="ds-btn ds-btn--lg ip-cta" onClick={link('yandex')}>Добавить Яндекс ID</button>
+      <button type="button" className="ds-btn ds-btn--lg ds-btn--secondary ip-cta" onClick={link('yandex')}>Добавить Яндекс ID</button>
       {hint && <FrameLinkHint {...hint} />}
       <AddHomeScreenButton href={href} className="ds-link ip-skip">Установить без этого шага</AddHomeScreenButton>
+      <p className="ip-note ip-note--center">Без него в приложении откроется пустой аккаунт.</p>
     </InstallFrame>
   );
 }

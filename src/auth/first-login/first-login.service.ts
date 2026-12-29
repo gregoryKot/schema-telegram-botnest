@@ -10,7 +10,7 @@ import { PrismaService } from '../../prisma/prisma.service';
 import { parseStartParam } from '../../../shared/src/host/startParam';
 import { AuthFlowService, type SignInOutcome } from '../auth-flow.service';
 import { getCookie } from '../auth-http.util';
-import { OAUTH_COOKIE_PATH, setOAuthCookie } from '../oauth-host';
+import { clearOAuthCookie, setOAuthCookie } from '../oauth-host';
 import {
   isKnownLogin,
   loginOauthOutcome,
@@ -99,7 +99,7 @@ export class FirstLoginService {
       this.secret(),
       getCookie(req, FIRST_LOGIN_COOKIE),
     );
-    res.clearCookie(FIRST_LOGIN_COOKIE, { path: OAUTH_COOKIE_PATH });
+    clearOAuthCookie(res, FIRST_LOGIN_COOKIE, pending?.provider === 'max');
     // Удаление и есть проверка: из двух одновременных ответов строку заберёт один.
     const claimed = pending
       ? await this.prisma.firstLoginNonce.deleteMany({

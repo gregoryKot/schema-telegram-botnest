@@ -19,7 +19,7 @@ export function LoginTelegramNote() {
         'Сначала добавь там VK ID или Яндекс ID, потом войди через него здесь. Иначе откроется пустой аккаунт.',
         'Сначала добавьте там VK ID или Яндекс ID, потом войдите через него здесь. Иначе откроется пустой аккаунт.',
       )}</p>
-      <a className="ds-btn ds-btn--secondary" href={botSigninUrl} target="_blank" rel="noopener noreferrer">Открыть бота</a>
+      <a className="ds-link" href={botSigninUrl} target="_blank" rel="noopener noreferrer">Открыть бота</a>
     </div>
   );
 }

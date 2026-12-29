@@ -67,6 +67,10 @@ export class AuthMaxController {
       rejectInitData(err, req.ip, this.logger, this.securityLog);
     }
 
+    // Платформа запуска — server-events.constants.ts; track() не бросает. До вопроса: запуск уже был.
+    const meta = messengerLaunchMeta('max', body.platform);
+    void this.analytics.track(null, 'messenger_launch', meta);
+
     if (await this.firstLogin.askMaxSiteLogin(res, identity))
       throw new ConflictException({ reason: 'first_login' });
 
@@ -80,9 +84,6 @@ export class AuthMaxController {
     // crossSite: MAX открывает мини-апп в iframe, и strict-куку браузер оттуда
     // не пошлёт — сессия перестала бы продлеваться через 15 минут.
     setRefreshCookie(res, tokens.refreshToken, 30 * 24 * 3600, true);
-    // Платформа запуска — server-events.constants.ts; track() не бросает.
-    const meta = messengerLaunchMeta('max', body.platform);
-    void this.analytics.track(null, 'messenger_launch', meta);
     return { accessToken: tokens.accessToken, expiresIn: tokens.expiresIn };
   }
 }

@@ -71,7 +71,7 @@
 /* Записи в Telegram: видно без раскрытия, тише кнопок входа. */
 .al-tg { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; padding-top: 8px; }
 .al-tg-title { margin: 0; font: var(--type-row); color: var(--text); }
-.al-tg .ds-btn { text-decoration: none; }
+.al-tg .ds-link { display: inline-flex; align-items: center; min-height: 44px; }
 .al-foot { font: var(--type-caption); color: var(--text-sub); margin: 0; }
 .al-foot--center { text-align: center; }
 .al-foot--center .al-linkbtn { align-self: auto; }

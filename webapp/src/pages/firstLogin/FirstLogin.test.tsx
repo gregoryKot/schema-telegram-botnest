@@ -79,7 +79,7 @@ describe('FirstLogin', () => {
     reply(410);
     open();
     sayNew();
-    await screen.findByText('Вопрос устарел');
+    await screen.findByText('Вход не завершён');
     expect(setAccessToken).not.toHaveBeenCalled();
   });
 

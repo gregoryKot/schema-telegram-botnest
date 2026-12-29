@@ -26,6 +26,16 @@ export function setOAuthCookie(
   res.cookie(name, value, crossSite ? base : { ...base, sameSite: 'lax' });
 }
 
+/** Снять куку теми же атрибутами: в iframe MAX удаление без них браузер отбросит. */
+export function clearOAuthCookie(
+  res: Response,
+  name: string,
+  crossSite = false,
+): void {
+  const { maxAge: _maxAge, ...base } = cookieOptions(0, { crossSite });
+  res.clearCookie(name, crossSite ? base : { ...base, sameSite: 'lax' });
+}
+
 // Живёт в infra/request-host.ts (общий с SEO-мидлваром статей); реэкспорт —
 // чтобы потребители oauth-host не менялись.
 export { requestHost };

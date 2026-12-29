@@ -27,7 +27,7 @@ function OfferBody({ offer }: { offer: ReturnType<typeof useHomeScreenOffer> }) 
   const { need } = useSiteLoginStep();
   const dismiss = (close: () => void) => () => { snoozeSiteLogin(); close(); };
   const hint = need === 'needed'
-    ? tr('Сначала добавь VK ID или Яндекс ID: через них туда входят.', 'Сначала добавьте VK ID или Яндекс ID: через них туда входят.')
+    ? tr('Сначала добавь VK ID или Яндекс ID: без них в приложение не войти.', 'Сначала добавьте VK ID или Яндекс ID: без них в приложение не войти.')
     : buildHomeScreenHint(offer.platform);
   const text = `Приложение на экране телефона — открывается без ${getHost().id === 'max' ? 'MAX' : 'Telegram'}, в одно касание. ${hint}`;
   return (

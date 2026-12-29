@@ -1,6 +1,6 @@
 import { PaperAlert } from '../../components/paper/PaperAlert';
 import { PaperOutcome } from '../../components/paper/PaperOutcome';
-import { ENTITY_LOOK } from '../../../../shared/src/theme/entityLook';
+import { BrandMark } from '../../components/art/BrandMark';
 import { useTr } from '../../utils/addressForm';
 import { botSigninUrl } from '../../utils/botConfig';
 import { useFirstLoginAnswer, type FirstLoginVia } from './useFirstLoginAnswer';
@@ -19,21 +19,22 @@ export function FirstLogin({ via }: { via: FirstLoginVia }) {
 
   if (step === 'gone') {
     return (
-      <PaperOutcome outcome="wait" title="Вопрос устарел" lead="Аккаунт не создан. Нужно войти ещё раз."
+      <PaperOutcome outcome="wait" title="Вход не завершён" lead="Эта страница уже не действует."
                     action={{ label: 'Войти ещё раз', ...again }} />
     );
   }
   if (step === 'telegram') return <LinkInTelegram via={via} again={again} />;
   return (
     <PaperOutcome
-      outcome={ENTITY_LOOK.schemas}
+      outcome="limit"
+      art={<BrandMark size={72} />}
       title="Первый раз здесь?"
       lead={tr(
         `Через ${NAME[via]} сюда ещё не входили. Если твои записи уже есть в Telegram, не создавай новый аккаунт: он откроется пустым.`,
         `Через ${NAME[via]} сюда ещё не входили. Если ваши записи уже есть в Telegram, не создавайте новый аккаунт: он откроется пустым.`,
       )}
     >
-      {error && <PaperAlert title={error} text={tr('Попробуй ещё раз.', 'Попробуйте ещё раз.')} />}
+      {error && <PaperAlert title={error} text={tr('Попробуй ещё раз.', 'Попробуйте ещё раз.')} className="as-wide" />}
       <div className="as-choice">
         <button type="button" className="ds-btn ds-btn--lg" disabled={!!busy} onClick={() => void send('new')}>
           {busy === 'new' ? 'Создаю аккаунт…' : 'Да, создать аккаунт'}
@@ -52,14 +53,14 @@ function LinkInTelegram({ via, again }: { via: FirstLoginVia; again: { onClick?:
   const id = via === 'max' ? 'VK\u00a0ID или Яндекс\u00a0ID' : NAME[via];
   return (
     <PaperOutcome
-      outcome={ENTITY_LOOK.schemas}
+      outcome="limit"
+      art={<BrandMark size={72} />}
       title={tr(`Добавь ${id} в Telegram`, `Добавьте ${id} в Telegram`)}
       lead="Новый аккаунт не создан, записи в Telegram на месте."
       link={{ label: via === 'max' ? 'Ответить иначе' : 'Вернуться ко входу', ...again }}
     >
       <ol className="as-steps">
-        <li>{tr('Открой бота и нажми «Добавить вход».', 'Откройте бота и нажмите «Добавить вход».')}</li>
-        <li>{tr(`Добавь ${id}.`, `Добавьте ${id}.`)}</li>
+        <li>{tr(`Открой бота, нажми «Добавить вход» и добавь ${id}.`, `Откройте бота, нажмите «Добавить вход» и добавьте ${id}.`)}</li>
         <li>{via === 'max'
           ? tr('Войди этим способом на сайте или в приложении.', 'Войдите этим способом на сайте или в приложении.')
           : tr(`Вернись сюда и войди через ${id}: откроются твои записи.`, `Вернитесь сюда и войдите через ${id}: откроются ваши записи.`)}</li>
