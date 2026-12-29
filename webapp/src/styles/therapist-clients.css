@@ -20,7 +20,7 @@
   text-align: left; cursor: pointer; font: inherit; color: var(--text);
   border: 1px solid transparent; border-radius: var(--r-16); background: var(--field-bg);
 }
-@media (hover: hover) and (pointer: fine) { .tc-opt:hover { background: var(--paper-sunk); } }
+@media (hover: hover) and (pointer: fine) { .tc-opt:hover { background: var(--paper-sunk); border-color: var(--line-strong); } }
 .tc-opt[aria-checked="true"] { background: var(--accent-soft); border-color: var(--accent); }
 .tc-opt:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .tc-opt .gr-mark .pp-art--row { width: 44px; height: auto; }
@@ -65,8 +65,8 @@
 .tc-claim + .tc-claim { border-top: 0; }
 
 /* ── Плитка клиента — одна на «Клиентов» и «Сегодня» (ClientCard); цвет состояния — у точки (clientStateLook.ts) ── */
-.gr-list .gr-rows > .gr-row.gr-row--paper.tc-tile { grid-template-columns: 40px minmax(0, 1fr); gap: 12px; align-items: center; min-height: 72px; padding: 16px; border-radius: var(--r-20); background: var(--field-bg); }
-@media (hover: hover) and (pointer: fine) { .gr-list .gr-rows > .gr-row.gr-row--paper.tc-tile:hover { background: var(--paper-sunk); } }
+.gr-list .gr-rows > .gr-row.gr-row--paper.tc-tile { grid-template-columns: 40px minmax(0, 1fr); gap: 12px; align-items: center; min-height: 72px; padding: 16px; border: 1px solid transparent; border-radius: var(--r-20); background: var(--field-bg); }
+@media (hover: hover) and (pointer: fine) { .gr-list .gr-rows > .gr-row.gr-row--paper.tc-tile:hover { background: var(--paper-sunk); border-color: var(--line-strong); } }
 /* Плашка под знаком (Книга стиля): круг 40. */
 .sign-plate { flex: none; display: flex; align-items: center; justify-content: center; width: 40px; height: 40px; border-radius: 50%; background: var(--surface); }
 /* состояние — точка перед подписью и та же в легенде */
@@ -91,13 +91,14 @@
 /* «Приглашения и архив»: заголовок плитки serif, как у клиента; плитки не тянутся под высокую соседку. */
 .tc-archive .ds-list-title { font: var(--type-row); color: var(--text); }
 .tc-archive .gr-rows { align-items: start; }
-.tc-archive .sg-head { margin-inline: 0; } /* один левый край с клиентами */
+.tc-archive .gr-list--tiles .sg-group--plain > .sg-head { margin-inline: 0; } /* один левый край с клиентами */
 /* Плитки группы тихие: цвет листа, который спрашивает строка Справочника (guide-reference.css). */
 .tc-archive .pp-paper { --sheet: var(--paper-tint); --sheet-hover: var(--paper-sunk); }
 .tc-archive .gr-list .gr-rows > .gr-row.gr-row--paper { min-height: 72px; border-radius: var(--r-20); }
 /* «Ждут подключения» плиткой: строки приглашений под заголовком; от трёх — на всю ширину, колонками. */
 .gr-list .gr-rows > .gr-row.gr-row--paper.tc-invites { grid-template-columns: 44px minmax(0, 1fr); align-items: start; }
 .gr-list .gr-rows > .tc-invites:has(li:nth-child(3)) { grid-column: 1 / -1; }
+.tc-invites .ds-fold-btn .ds-label { font: var(--type-action); letter-spacing: 0; color: var(--accent); } /* «ещё N» — действие */
 .tc-invite-rows { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); column-gap: 24px; }
 
 @media (max-width: 767px), (pointer: coarse) and (max-height: 500px) {

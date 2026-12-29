@@ -47,6 +47,7 @@ describe('бывшие клиенты', () => {
     expect(m.trackEvent).toHaveBeenCalledWith(CABINET_FORMER_CLIENTS_OPEN_EVENT);
     expect(m.trackEvent).toHaveBeenCalledTimes(1);
     expect(await screen.findByText(/Связь завершилась: 12/)).toBeTruthy();
+    expect(screen.getByRole('button', { name: /^Анна/ }).querySelector('.sign-plate .tc-letter')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: /^Анна/ }));
     expect(await screen.findByText('Говорили про Критика')).toBeTruthy();
     expect(screen.getByText('Карта проблемы')).toBeTruthy();

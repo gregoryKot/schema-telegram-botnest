@@ -24,4 +24,8 @@ describe('therapist-today.css', () => {
     expect(rule('.tt-page .gr-list .gr-rows.tt-sess > .gr-row.gr-row--paper')).toContain('grid-template-columns: auto minmax(0, 1fr)');
     expect(rule('.tt-page .gr-list .gr-rows.tt-sess > .gr-row.gr-row--paper.is-next')).toContain('background: var(--surface)');
   });
+  it('ряд сессий заполнен: перенос, до трёх в ряд, неполный хвост растягивается', () => {
+    expect(rule('.tt-page .gr-list .gr-rows.tt-sess')).toContain('flex-wrap: wrap');
+    expect(rule('.tt-page .gr-list .gr-rows.tt-sess > .gr-row.gr-row--paper')).toContain('flex: 1 1 calc((100% - 24px) / 3)');
+  });
 });

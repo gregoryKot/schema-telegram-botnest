@@ -15,9 +15,11 @@
 /* Фиолетовое поле с главным на экране; ближайшая встреча — белой плиткой. Сетка — .gr-list--cards. */
 .tt-sess-wrap { display: flex; flex-direction: column; gap: 16px; padding: 16px; border-radius: var(--r-24); background: var(--accent); color: var(--on-accent); }
 .tt-h2 { margin: 0; padding: 4px 4px 0; font: var(--type-section); }
+/* Ряд сессий всегда заполнен: до трёх в ряд, неполный хвост растягивается. */
+.tt-page .gr-list .gr-rows.tt-sess { display: flex; flex-wrap: wrap; }
 /* Плитка сессии: время слева, имя справа; на два класса больше, чем у .gr-row--paper. */
 .tt-page .gr-list .gr-rows.tt-sess > .gr-row.gr-row--paper {
-  grid-template-columns: auto minmax(0, 1fr); gap: 16px; align-content: center; align-items: center; min-width: 0; min-height: 72px; padding: 16px; border-radius: var(--r-16);
+  flex: 1 1 calc((100% - 24px) / 3); grid-template-columns: auto minmax(0, 1fr); gap: 16px; align-content: center; align-items: center; min-width: min(100%, 240px); min-height: 72px; padding: 16px; border-radius: var(--r-16);
   background: color-mix(in srgb, var(--on-accent) 12%, var(--accent)); color: var(--on-accent);
 }
 .tt-page .gr-list .gr-rows.tt-sess > .gr-row.gr-row--paper.is-next { background: var(--surface); color: var(--text); }
