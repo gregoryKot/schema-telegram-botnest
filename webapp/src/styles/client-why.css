@@ -62,7 +62,7 @@
 .cw-legend-list { margin: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
 .cw-legend-row { display: flex; flex-direction: column; gap: 4px; font: var(--type-caption); }
 .cw-legend-row dt { display: flex; align-items: center; gap: 12px; font: var(--type-row); color: var(--text); }
-.cw-legend-row dd { margin: 0 0 0 56px; max-width: var(--measure); color: var(--text-sub); }
+.cw-legend-row dd { margin: 0 0 0 calc(var(--space-48) + var(--space-8)); max-width: var(--measure); color: var(--text-sub); }
 
 @media (min-width: 768px) and (min-height: 501px), (min-width: 768px) and (pointer: fine) {
   .cw-why-mark { grid-row: 1 / 4; align-self: start; }
