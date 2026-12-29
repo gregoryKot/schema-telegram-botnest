@@ -29,6 +29,7 @@ export const APP_ROUTE_PATTERNS = [
   '/auth/confirm',
   '/code',
   '/auth/2fa',
+  '/auth/first',
   '/auth/error',
   '/link',
   '/install',

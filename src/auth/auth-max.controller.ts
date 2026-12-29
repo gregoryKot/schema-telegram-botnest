@@ -7,13 +7,14 @@ import {
   Logger,
   HttpCode,
   BadRequestException,
+  ConflictException,
   ServiceUnavailableException,
 } from '@nestjs/common';
 import { Throttle } from '@nestjs/throttler';
 import type { Request, Response } from 'express';
 import { AuthService } from './auth.service';
 import { MaxProvider } from './providers/max.provider';
-import { ProviderIdentity } from './providers/types';
+import { FirstLoginService } from './first-login/first-login.service';
 import { SecurityLogService } from './security-log.service';
 import { rejectInitData } from '../api/initdata-alert';
 import { requireCsrf, setRefreshCookie } from './auth-http.util';
@@ -34,6 +35,7 @@ export class AuthMaxController {
     private readonly auth: AuthService,
     private readonly securityLog: SecurityLogService,
     private readonly analytics: AnalyticsService,
+    private readonly firstLogin: FirstLoginService,
   ) {}
 
   @Post('max/webapp')
@@ -50,7 +52,7 @@ export class AuthMaxController {
     requireCsrf(req, 'max/webapp', this.securityLog);
     if (!body?.initData) throw new BadRequestException('Missing initData');
 
-    let identity: ProviderIdentity;
+    let identity: ReturnType<MaxProvider['verifyInitData']>;
     try {
       identity = this.maxProvider.verifyInitData(body.initData);
     } catch (err) {
@@ -64,6 +66,9 @@ export class AuthMaxController {
       reportExchangeFailure(err, 'max', body.platform, req.ip, sinks);
       rejectInitData(err, req.ip, this.logger, this.securityLog);
     }
+
+    if (await this.firstLogin.askMaxSiteLogin(res, identity))
+      throw new ConflictException({ reason: 'first_login' });
 
     const userId = await this.auth.findOrCreateUserByProvider(
       'max',

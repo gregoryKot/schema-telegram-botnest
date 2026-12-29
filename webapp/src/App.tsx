@@ -45,6 +45,7 @@ const linksRoute = lazyRoute(async () => (await import('./pages/links/LinksPage'
 const linksMovedRoute = lazyRoute(async () => (await import('./pages/links/LinksMovedRedirect')).LinksMovedRedirect);
 const notFoundRoute = lazyRoute(async () => (await import('./pages/NotFoundPage')).NotFoundPage);
 const authConfirmRoute = lazyRoute(async () => (await import('./pages/AuthConfirmPage')).AuthConfirmPage);
+const firstLoginRoute = lazyRoute(async () => (await import('./pages/firstLogin/FirstLoginPage')).FirstLoginPage);
 const authErrorRoute = lazyRoute(async () => (await import('./pages/AuthErrorPage')).AuthErrorPage);
 
 if (savedTheme() === 'dark') document.documentElement.setAttribute('data-theme', 'dark'); // saved theme before first render; без try хранилище роняло модуль — белый экран (E10)
@@ -118,6 +119,7 @@ const appRoutes = [
   { path: '/auth/confirm',   lazy: authConfirmRoute },
   { path: '/code',           element: <Navigate to="/auth/confirm" replace /> }, // короткий адрес: его набирают с экрана приложения (CabinetLogin)
   { path: '/auth/2fa',       element: <TwoFactorChallengePage /> },
+  { path: '/auth/first',     lazy: firstLoginRoute }, // «впервые здесь?» до создания аккаунта
   { path: '/auth/error',     lazy: authErrorRoute },
   { path: '/link',           lazy: linkRoute },
   { path: '/sheet/:id',      lazy: lazyRoute(async () => (await import('./pages/SheetPage')).SheetPage) }, // пустой бланк PDF по ссылке из мессенджера

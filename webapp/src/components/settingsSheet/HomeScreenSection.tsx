@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
 import { getHost } from '../../../../shared/src/host';
 import { buildHomeScreenHint, homeScreenPlatform } from '../../../../shared/src/host/homeScreen';
-import { AddHomeScreenButton } from '../../../../shared/src/host/AddHomeScreenButton';
+import { InstallAppButton } from '../InstallAppButton';
+import { useSiteLoginStep } from '../../hooks/useSiteLoginStep';
 import { useTr } from '../../utils/addressForm';
 import { useInstallHandoff } from '../../hooks/useInstallHandoff';
 import { useInstallPrompt } from '../../hooks/useInstallPrompt';
@@ -25,10 +26,11 @@ export function HomeScreenSection({ mode }: { mode: Exclude<HomeIconMode, null> 
 function MessengerBody() {
   const platform = homeScreenPlatform(getHost().platform);
   const { href } = useInstallHandoff();
+  const { need } = useSiteLoginStep();
   return (
     <>
       <div className="st-actions">
-        <AddHomeScreenButton href={href} className="ds-btn ds-btn--sm">Установить приложение</AddHomeScreenButton>
+        <InstallAppButton need={need} href={href} className="ds-btn ds-btn--sm" />
       </div>
       <p className="st-text st-text--faint">{buildHomeScreenHint(platform)}</p>
     </>

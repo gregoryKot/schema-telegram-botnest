@@ -9,6 +9,8 @@ import { EmailLinkCodeService } from './email-link-code.service';
 import { AuthMaxController } from './auth-max.controller';
 import { AuthTicketController } from './auth-ticket.controller';
 import { AuthTicketHandoffController } from './auth-ticket-handoff.controller';
+import { AuthFirstLoginController } from './auth-first-login.controller';
+import { FirstLoginService } from './first-login/first-login.service';
 import { AuthLoginConfirmController } from './auth-login-confirm.controller';
 import { LoginTicketService } from './login-ticket/login-ticket.service';
 import { LoginTicketReport } from './login-ticket/login-ticket.report';
@@ -38,6 +40,7 @@ import { NotificationModule } from '../notification/notification.module';
   providers: [
     AuthService,
     AuthFlowService,
+    FirstLoginService,
     EmailTokenService,
     EmailLinkCodeService,
     CallerIdentityService,
@@ -66,6 +69,7 @@ import { NotificationModule } from '../notification/notification.module';
     AuthTicketController,
     AuthTicketHandoffController,
     AuthLoginConfirmController,
+    AuthFirstLoginController,
     Auth2faController,
   ],
   // MaxProvider — отдельно от реестра: его использует TelegramAuthGuard (api/).

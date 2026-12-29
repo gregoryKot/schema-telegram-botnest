@@ -10,6 +10,8 @@ export const botUsername = BOT_USERNAME;
 export const botHandle = `@${BOT_USERNAME}`;
 // https-ссылка на бота (href кнопок).
 export const botUrl = `https://t.me/${BOT_USERNAME}`;
+// Бот с шагом «Добавить вход» (src/telegram/signin-payload.ts). Это не вход через Telegram.
+export const botSigninUrl = `${botUrl}?start=signin`;
 // Без схемы — для plain-text шаринга (Telegram сам оформит ссылку).
 export const botShortUrl = `t.me/${BOT_USERNAME}`;
 

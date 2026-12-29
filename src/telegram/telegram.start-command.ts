@@ -15,6 +15,7 @@ import {
   type PairStartDeps,
 } from './telegram.pair-start';
 import { isLoginPayload, loginClosedText } from './login-payload';
+import { replySignin, SIGNIN_PAYLOAD } from './signin-payload';
 import { isLinkPayload } from './link-payload';
 import { CABINET_KEYBOARD } from './telegram.reply-helpers';
 
@@ -57,6 +58,11 @@ export function registerStartCommand(
       // говорим, куда идти, и продолжаем обычный /start с кнопкой приложения.
       if (isLoginPayload(payload)) {
         await ctx.reply(loginClosedText(await deps.form(rawId)));
+      }
+      // Кнопка «Открыть бота» с экрана входа: сразу шаг «добавить вход», без приветствия.
+      if (payload === SIGNIN_PAYLOAD && isReturning) {
+        await replySignin(ctx, await deps.form(rawId));
+        return;
       }
       // Объединение идёт ДО гейта согласия: человек ждёт
       // подтверждения на другом экране, и упереться здесь в соглашение

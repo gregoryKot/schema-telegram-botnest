@@ -46,6 +46,9 @@ export const PUBLIC_BY_DESIGN: Record<string, string> = {
     'анонимная аналитика мини-тестов и лендинга: только quiz_started/' +
     'quiz_completed/practice_link_click, meta режется по реестрам ' +
     '(тесты, места клика), userId = null, троттлинг по IP',
+  'auth/auth-first-login.controller.ts':
+    'ответ «впервые здесь?» до создания аккаунта: личность — в подписанной ' +
+    'одноразовой httpOnly-куке, CSRF-заголовок, троттлинг по IP',
   // +auth-max (2026-07-30): вход из мини-аппа MAX, тот же способ, что POST telegram/webapp.
   'auth/auth-max.controller.ts':
     'вход из мини-аппа MAX: подписанный initData → сессия, ' +

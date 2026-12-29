@@ -35,6 +35,14 @@ describe('telegramWebAppAuth', () => {
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
+  it('409 first_login (вход на сайт из MAX) — просит вопрос, другой 409 — обычный отказ', async () => {
+    (window as unknown as TelegramWindow).Telegram = { WebApp: { initData: 'query_id=AAA&user=%7B%7D' } };
+    fetchMock.mockResolvedValue(jsonResponse(409, { reason: 'first_login' }));
+    await expect(telegramWebAppAuth()).resolves.toEqual({ ok: false, firstLogin: true });
+    fetchMock.mockResolvedValue(jsonResponse(409, { message: 'Conflict' }));
+    await expect(telegramWebAppAuth()).resolves.toEqual({ ok: false, firstLogin: false });
+  });
+
   it('успех — отдаёт токен и expiresIn', async () => {
     (window as unknown as TelegramWindow).Telegram = { WebApp: { initData: 'query_id=AAA&user=%7B%7D' } };
     fetchMock.mockResolvedValue(jsonResponse(200, { accessToken: 'tg-tok', expiresIn: 900 }));

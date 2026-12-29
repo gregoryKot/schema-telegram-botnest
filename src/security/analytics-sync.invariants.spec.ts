@@ -127,6 +127,10 @@ const BACKEND_ONLY: Record<string, string> = {
     'VK ID или Яндекс ID (src/auth/oauth-login.report.ts), userId = null. ' +
     'Исход (вход / новый аккаунт / привязка) знает только сервер; с фронта ' +
     'событие открыло бы отчёт о входе для накрутки через /api/event',
+  login_first_choice:
+    'серверное событие: пишет FirstLoginService (src/auth/first-login/), ' +
+    'userId = null — вопрос и ответ до создания аккаунта; с фронта событие ' +
+    'открыло бы отчёт о входе для накрутки через /api/event',
   messenger_launch:
     'серверное событие: пишут ручки обмена подписи на сессию telegram/webapp ' +
     'и max/webapp (src/auth/auth-account.controller.ts, auth-max.controller.ts), ' +
@@ -196,7 +200,7 @@ describe('трипваер: имена событий фронта ⊆ allow-lis
 
   it('BACKEND_ONLY не разросся сверх известного (может только сокращаться)', () => {
     // Новая запись — только у события, которое фронт не шлёт вовсе или шлёт мимо track(…).
-    expect(Object.keys(BACKEND_ONLY).length).toBeLessThanOrEqual(29);
+    expect(Object.keys(BACKEND_ONLY).length).toBeLessThanOrEqual(30);
   });
 });
 

@@ -182,6 +182,8 @@ describe('CSRF-трипваер auth-контроллеры', () => {
   // Аудит 2026-10-11: кука для Telegram Web была, а CSP его не пускал.
   const CROSS_SITE_ENTRY_TO_EMBEDDER: Record<string, string> = {
     'auth-account.controller.ts': 'telegram-web',
+    // Ответ «впервые» внутри MAX: та же кука, что у max/webapp (first-login/).
+    'auth-first-login.controller.ts': 'max',
     'auth-max.controller.ts': 'max',
   };
 

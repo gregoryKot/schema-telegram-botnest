@@ -161,7 +161,9 @@ describe('трипваер: каждый контроллер защищён (gu
     // переехали из auth-oauth.controller (тот был «guarded» из-за соседних
     // роутов с OptionalJwtGuard; сами one-tap-роуты всегда были анонимными,
     // allowlist лишь стал это называть вслух). Новой публичной поверхности нет.
-    expect(Object.keys(PUBLIC_BY_DESIGN).length).toBeLessThanOrEqual(13);
+    // 13 → 14: +auth-first-login.controller — ответ «впервые здесь?» до
+    // создания аккаунта; доказательство — подписанная одноразовая кука.
+    expect(Object.keys(PUBLIC_BY_DESIGN).length).toBeLessThanOrEqual(14);
     // 4 → 5: +booking-calendar-admin.controller.ts — контракт «Календарь
     // слотов в админке», тот же x-admin-key, обоснование в ADMIN_KEY_GATED.
     // 5 → 6: +analytics-admin.controller.ts — вкладка «Аналитика» админки,

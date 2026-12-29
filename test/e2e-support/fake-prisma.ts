@@ -54,6 +54,7 @@ export function makeFakePrisma() {
       consumedAt: null,
       createdAt: new Date(), // @default(now()): экран сверки показывает время (S9)
     })),
+    firstLoginNonce: makeTable(), // вопрос «впервые здесь?» (first-login.e2e)
     emailToken: makeTable(),
     // Уведомления в приложении (test/push-ownership.e2e-spec.ts).
     pushSubscription: makeTable(),

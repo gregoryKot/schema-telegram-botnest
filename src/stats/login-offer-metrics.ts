@@ -12,6 +12,8 @@ export interface LoginOfferMetrics {
   shown: number;
   open: number;
   later: number;
+  installShown: number;
+  installOpen: number;
 }
 
 const TITLE = '🔑 <b>Яндекс ID или VK ID для входа на сайт</b> (за неделю)';
@@ -19,7 +21,7 @@ const TITLE = '🔑 <b>Яндекс ID или VK ID для входа на са�
 /** Текстовый блок для /stats. Чистая функция. */
 export function formatLoginOffer(m: LoginOfferMetrics): string {
   const lines = [TITLE];
-  if (m.shown + m.open + m.later === 0) {
+  if (m.shown + m.open + m.later + m.installShown === 0) {
     lines.push(
       'За неделю приглашение никому не показывали: либо в Telegram никто не ' +
         'заходил, либо у всех уже есть Яндекс ID, VK ID или MAX.',
@@ -32,6 +34,10 @@ export function formatLoginOffer(m: LoginOfferMetrics): string {
   );
   lines.push(`Пошли добавлять: ${m.open}`);
   if (m.later > 0) lines.push(`Отложили: ${m.later}`);
+  if (m.installShown > 0)
+    lines.push(
+      `Перед установкой приложения предложили добавить вход: ${m.installShown}, пошли добавлять: ${m.installOpen}`,
+    );
   return lines.join('\n');
 }
 
@@ -47,10 +53,12 @@ export async function loadLoginOffer(
         meta: { path: ['action'], equals: action },
       },
     });
-  const [shown, open, later] = await Promise.all([
+  const [shown, open, later, installShown, installOpen] = await Promise.all([
     count('shown'),
     count('open'),
     count('later'),
+    count('install_shown'),
+    count('install_open'),
   ]);
-  return { shown, open, later };
+  return { shown, open, later, installShown, installOpen };
 }

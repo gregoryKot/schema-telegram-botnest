@@ -25,7 +25,7 @@ export class MaxProvider implements AuthProviderHandler {
 
   constructor(private readonly config: ConfigService) {}
 
-  verifyInitData(initData: string): ProviderIdentity {
+  verifyInitData(initData: string): ProviderIdentity & { startParam?: string } {
     const botToken = TOKEN_ENVS.map((k) =>
       this.config.get<string>(k)?.trim(),
     ).find((v) => !!v);
@@ -35,7 +35,7 @@ export class MaxProvider implements AuthProviderHandler {
     // Ошибки verifyMaxInitData (включая 'init data expired ...') намеренно
     // не перехватываются здесь — их классифицирует rejectInitData на
     // вызывающей стороне (src/api/initdata-alert.ts).
-    const { id, firstName } = verifyMaxInitData(initData, botToken);
-    return { providerId: id, displayName: firstName };
+    const { id, firstName, startParam } = verifyMaxInitData(initData, botToken);
+    return { providerId: id, displayName: firstName, startParam };
   }
 }

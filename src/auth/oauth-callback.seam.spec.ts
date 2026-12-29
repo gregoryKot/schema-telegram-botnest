@@ -19,6 +19,7 @@ type Mods = {
   auth: typeof import('./auth.service');
   flow: typeof import('./auth-flow.service');
   callback: typeof import('./oauth-callback.service');
+  first: typeof import('./first-login/first-login.service');
   yandex: typeof import('./providers/yandex.provider');
   helper: typeof import('../test-support/fake-prisma.spec-helper');
 };
@@ -32,6 +33,7 @@ beforeAll(() => {
     auth: require('./auth.service'),
     flow: require('./auth-flow.service'),
     callback: require('./oauth-callback.service'),
+    first: require('./first-login/first-login.service'),
     yandex: require('./providers/yandex.provider'),
     helper: require('../test-support/fake-prisma.spec-helper'),
   };
@@ -69,9 +71,11 @@ function yandexAnswers(profilePatch: Record<string, unknown> = {}): void {
 function build() {
   const providers: Row[] = [];
   const users: Row[] = [];
+  const nonces: Row[] = [];
   const prisma = {
     authProvider: m.helper.createFakeTable(providers),
     user: m.helper.createFakeTable(users),
+    firstLoginNonce: m.helper.createFakeTable(nonces),
   };
   const config = {
     get: (k: string) => ENV[k],
@@ -108,12 +112,19 @@ function build() {
     notice as never,
   );
   const track = jest.fn().mockResolvedValue(undefined);
+  const firstLogin = new m.first.FirstLoginService(
+    prisma as never,
+    config,
+    flow,
+    { track } as never,
+  );
   const callback = new m.callback.OAuthCallbackService(
     config,
     registry,
     flow,
     { track } as never,
     prisma as never,
+    firstLogin,
   );
   /** Колбэк Яндекса с настоящим подписанным state (и той же кукой). */
   const comeBack = async (linkUserId: bigint | null) => {
@@ -135,10 +146,34 @@ function build() {
     );
     return res;
   };
+  type Res = Awaited<ReturnType<typeof comeBack>>;
+  /** Кука вопроса «впервые здесь?», которую поставил колбэк. */
+  const cookieOf = (res: Res) =>
+    (res.cookie.mock.calls as [string, string][]).find(
+      ([name]) => name === 'first_login',
+    )?.[1];
+  const answerReq = (cookie?: string) =>
+    ({
+      headers: {},
+      cookies: cookie ? { first_login: cookie } : {},
+      ip: '203.0.113.7',
+    }) as unknown as Request;
+  const answerRes = () => ({ clearCookie: jest.fn() }) as unknown as Response;
+  const sayNew = (cookie?: string) =>
+    firstLogin.createNew(answerReq(cookie), answerRes());
+  const sayTelegram = (cookie?: string) =>
+    firstLogin.declineNew(answerReq(cookie), answerRes());
+  /** Первый вход целиком: колбэк → вопрос → «впервые». */
+  const signUp = async () => sayNew(cookieOf(await comeBack(null)));
+  const calls = () => track.mock.calls as [null, string, Row][];
   const outcomes = () =>
-    track.mock.calls.map(
-      ([, , meta]: [null, string, { outcome: string }]) => meta.outcome,
-    );
+    calls()
+      .filter(([, name]) => name === 'login_oauth')
+      .map(([, , meta]) => meta.outcome);
+  const answers = () =>
+    calls()
+      .filter(([, name]) => name === 'login_first_choice')
+      .map(([, , meta]) => meta.answer);
   /** Шаг 1 (GET /api/auth/yandex): куда увели браузер и что легло в куку. */
   const start = (webUser?: { userId: bigint; viaLinkToken: boolean }) => {
     const res = { redirect: jest.fn(), cookie: jest.fn() };
@@ -167,6 +202,12 @@ function build() {
     notice,
     comeBack,
     outcomes,
+    answers,
+    cookieOf,
+    sayNew,
+    sayTelegram,
+    signUp,
+    nonces,
     start,
   };
 }
@@ -209,15 +250,67 @@ describe('шов: старт входа через Яндекс', () => {
 });
 
 describe('шов: вход через Яндекс', () => {
+  it('незнакомый вход: до ответа аккаунта нет, браузер — на вопросе', async () => {
+    const s = build();
+    const create = jest.spyOn(s.auth, 'findOrCreateUserByProvider');
+    yandexAnswers();
+    const asked = await s.comeBack(null);
+
+    expect(asked.redirect).toHaveBeenCalledWith(
+      `${BASE}/auth/first?via=yandex`,
+    );
+    expect(create).not.toHaveBeenCalled();
+    expect([s.users, s.providers, s.issued]).toEqual([[], [], []]);
+    expect(s.answers()).toEqual(['asked']);
+  });
+
+  it('«уже есть записи в Telegram»: аккаунта нет, и той же кукой его уже не создать', async () => {
+    const s = build();
+    yandexAnswers();
+    const cookie = s.cookieOf(await s.comeBack(null));
+    await s.sayTelegram(cookie);
+
+    await expect(s.sayNew(cookie)).rejects.toThrow('устарел');
+    expect([s.users, s.providers, s.issued]).toEqual([[], [], []]);
+    expect(s.answers()).toEqual(['asked', 'telegram']);
+  });
+
+  it('повтор «впервые» той же кукой второй сессии не даёт', async () => {
+    const s = build();
+    yandexAnswers();
+    const cookie = s.cookieOf(await s.comeBack(null));
+    await s.sayNew(cookie);
+
+    await expect(s.sayNew(cookie)).rejects.toThrow('устарел');
+    expect(s.users).toHaveLength(1);
+    expect(s.issued).toHaveLength(1);
+  });
+
+  it('просроченный номер, чужая подпись и пустая кука аккаунт не создают', async () => {
+    const s = build();
+    yandexAnswers();
+    const cookie = s.cookieOf(await s.comeBack(null));
+    s.nonces[0].expiresAt = new Date(Date.now() - 1);
+
+    for (const bad of [cookie, `${cookie}x`, undefined])
+      await expect(s.sayNew(bad)).rejects.toThrow('устарел');
+    // State OAuth подписан тем же секретом, но это другой токен.
+    await expect(s.sayNew(s.flow.buildLinkState(null))).rejects.toThrow(
+      'устарел',
+    );
+    expect(s.users).toHaveLength(0);
+  });
+
   it('первый вход заводит аккаунт, второй находит его же (read-after-write)', async () => {
     const s = build();
 
     yandexAnswers();
-    const first = await s.comeBack(null);
+    const { outcome } = await s.signUp();
     yandexAnswers();
-    await s.comeBack(null);
+    const second = await s.comeBack(null);
 
-    expect(first.redirect).toHaveBeenCalledWith(`${BASE}/auth/callback`);
+    expect(outcome.kind).toBe('tokens');
+    expect(second.redirect).toHaveBeenCalledWith(`${BASE}/auth/callback`);
     expect(s.issued).toHaveLength(2);
     expect(s.issued[1]).toBe(s.issued[0]);
     expect(s.users).toHaveLength(1);
@@ -268,9 +361,9 @@ describe('шов: вход через Яндекс', () => {
   it('другой аккаунт Яндекса (другой id) — другой пользователь, даже с той же почтой', async () => {
     const s = build();
     yandexAnswers();
-    await s.comeBack(null);
+    await s.signUp();
     yandexAnswers({ id: '9876543210' });
-    await s.comeBack(null);
+    await s.signUp();
 
     expect(s.issued[1]).not.toBe(s.issued[0]);
     expect(s.users).toHaveLength(2);

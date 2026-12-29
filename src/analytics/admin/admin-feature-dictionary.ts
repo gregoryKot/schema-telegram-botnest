@@ -71,6 +71,7 @@ export const FEATURES: readonly FeatureDef[] = [
       'login_confirm_result',
       'login_one_tap',
       'login_oauth',
+      'login_first_choice',
       'messenger_launch',
       'messenger_launch_failed',
       'signup_source',

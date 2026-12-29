@@ -161,6 +161,35 @@ describe('TelegramService — /start src_<slug> (атрибуция посева
 
 // Вход на сайт через Telegram убран (2026-11): прежняя ссылка `login_<КОД>`
 // не подтверждает вход, а говорит, куда идти, и не глушит обычный /start.
+describe('TelegramService — /start signin («Открыть бота» с экрана входа)', () => {
+  const start = async (settings: unknown) => {
+    const { fakeBot, service } = makeDeps({
+      botService: { getUserSettings: jest.fn().mockResolvedValue(settings) },
+    });
+    service.onModuleInit();
+    return runCommand(fakeBot, 'start', {
+      from: { id: 42 },
+      payload: 'signin',
+    });
+  };
+
+  it('знакомому — одна кнопка на шаг «добавить вход», без приветствия', async () => {
+    const ctx = await start({ addressForm: 'vy' });
+    expect(ctx.reply).toHaveBeenCalledTimes(1);
+    const [text, extra] = ctx.reply.mock.calls[0] as [string, unknown];
+    expect(text).toContain('Добавьте здесь VK ID или Яндекс ID');
+    expect(JSON.stringify(extra)).toContain('/install');
+  });
+
+  it('новому человеку — обычное приветствие', async () => {
+    const ctx = await start(null);
+    expect(ctx.reply).toHaveBeenCalledWith(
+      expect.stringContaining('Соглашение'),
+      expect.anything(),
+    );
+  });
+});
+
 describe('TelegramService — /start login_<КОД> (прежняя ссылка входа)', () => {
   it('отвечает, что вход закрыт, и показывает обычный онбординг', async () => {
     const { fakeBot, service } = makeDeps();

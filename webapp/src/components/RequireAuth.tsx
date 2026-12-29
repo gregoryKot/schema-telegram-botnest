@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { lazy, Suspense, useEffect } from 'react';
 import { Navigate, Outlet, useLocation } from 'react-router-dom';
 import { useAuth } from '../auth/authContext';
 import { ConnectionTrouble } from '../../../shared/src/components/ConnectionTrouble';
@@ -10,9 +10,11 @@ import { StepUpProvider } from './stepUp/StepUpProvider';
 import { ConnectionOutcome, GateSkeleton } from './AuthGateViews';
 import { useRetrying } from './useRetrying';
 
+const FirstLoginGate = lazy(async () => ({ default: (await import('../pages/firstLogin/FirstLoginPage')).FirstLoginGate }));
+
 /** Auth guard (layout-маршрут): пока вход поднимается — силуэт экрана (AuthGateViews); StepUpProvider — окно кода 2FA (S12). */
 export function RequireAuth() {
-  const { isAuthenticated, isLoading, authError, refreshToken } = useAuth();
+  const { isAuthenticated, isLoading, authError, firstLogin, refreshToken } = useAuth();
   const { pathname, search } = useLocation();
   const [retrying, retry] = useRetrying(refreshToken); // «Повторить» видно занятым, пока refresh идёт
   useEffect(() => { // без входа параметр запуска ждёт входа (useStartParam), адрес — экран входа (E14, returnTo.ts)
@@ -21,6 +23,7 @@ export function RequireAuth() {
     if (!isLoading && authError !== 'transient') rememberReturnTo(pathname + search);
   }, [isAuthenticated, isLoading, authError, pathname, search]);
   if (isLoading) return <GateSkeleton pathname={pathname} />;
+  if (!isAuthenticated && firstLogin) return <Suspense fallback={<GateSkeleton pathname={pathname} />}><FirstLoginGate via="max" /></Suspense>;
   if (!isAuthenticated) return authError === 'transient' ? <ConnectionTrouble onRetry={retry} retrying={retrying} Frame={ConnectionOutcome} /> : <Navigate to="/login" replace />;
   return <AddressFormProvider><StepUpProvider><UiPrefsGate><Outlet /></UiPrefsGate></StepUpProvider></AddressFormProvider>;
 }

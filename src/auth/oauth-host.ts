@@ -1,6 +1,6 @@
 import { Logger, UnauthorizedException } from '@nestjs/common';
 import type { Request, Response } from 'express';
-import { getCookie } from './auth-http.util';
+import { cookieOptions, getCookie } from './auth-http.util';
 import { isRedirectedHost } from '../infra/canonical-host';
 import { requestHost } from '../infra/request-host';
 import { hasLoopGuardMarker, withLoopGuardMarker } from './oauth-loop-guard';
@@ -14,19 +14,16 @@ export const OAUTH_COOKIE_PATH = '/api/auth';
 
 const logger = new Logger('OAuthHost');
 
-/** Единые опции куки шага OAuth-редиректа (oauth_state). */
+/** Единые опции куки шага входа (oauth_state, first_login). `crossSite` — мини-приложение MAX в iframe. */
 export function setOAuthCookie(
   res: Response,
   name: string,
   value: string,
+  crossSite = false,
 ): void {
-  res.cookie(name, value, {
-    httpOnly: true,
-    secure: true,
-    sameSite: 'lax',
-    maxAge: 10 * 60 * 1000,
-    path: OAUTH_COOKIE_PATH,
-  });
+  // SameSite=None живёт только в cookieOptions (csrf.invariants.spec.ts).
+  const base = cookieOptions(10 * 60, { crossSite });
+  res.cookie(name, value, crossSite ? base : { ...base, sameSite: 'lax' });
 }
 
 // Живёт в infra/request-host.ts (общий с SEO-мидлваром статей); реэкспорт —

@@ -88,6 +88,19 @@ describe('монтирование — бутстрап существующей
     expect(result.current.accessToken).toBe('tg-tok');
   });
 
+  it('вход на сайт из MAX с незнакомой личностью: ждём ответа, чужую куку не поднимаем; токен вопрос снимает', async () => {
+    (window as unknown as TelegramWindow).Telegram = { WebApp: { initData: 'query_id=AAA&user=%7B%7D' } };
+    fetchMock.mockResolvedValue(jsonResponse(409, { reason: 'first_login' }));
+
+    const { result } = renderHook(() => useAuth(), { wrapper });
+    await waitFor(() => expect(result.current.isLoading).toBe(false));
+    expect(result.current.firstLogin).toBe(true);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+
+    act(() => { result.current.setAccessToken('new-tok', 900); });
+    expect(result.current.firstLogin).toBe(false);
+  });
+
   it('без сессии нигде (refresh 401) остаётся неавторизованным, isLoading снимается', async () => {
     fetchMock.mockResolvedValue(jsonResponse(401, {}));
 

@@ -288,6 +288,15 @@ model AuthProvider {
   @@index([userId])
 }
 
+// Вопрос «впервые здесь?» до создания аккаунта (src/auth/first-login/): личность — в подписанной
+// куке, здесь только одноразовый номер. Ответ удаляет строку, протухшие сносит следующий вопрос.
+model FirstLoginNonce {
+  id        String   @id
+  expiresAt DateTime
+
+  @@index([expiresAt])
+}
+
 // Web sessions — refresh token rotation with theft detection
 model WebSession {
   id           String   @id @default(cuid())

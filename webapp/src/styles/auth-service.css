@@ -44,6 +44,11 @@
 /* Тап-цель ≥44×44: короткое «Написать» иначе 60×19. */
 .as-quiet-links .ds-link.pa-quiet { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; padding: 0 8px; }
 
+/* Вопрос первого входа (firstLogin/): две кнопки столбиком и шаги «как добавить вход в Telegram». */
+.as-choice { display: flex; flex-direction: column; gap: 12px; width: 100%; margin-top: 16px; }
+.as-choice .ds-btn { width: 100%; }
+.as-steps { margin: 4px 0 0; padding-left: 20px; display: flex; flex-direction: column; gap: 8px; font: var(--type-text); color: var(--text); }
+
 /* Загрузка страницы-посредника (ServiceLoading): силуэт листа исхода — полоса и строки. */
 .as-skel-band { height: 176px; background: var(--paper-sunk); }
 

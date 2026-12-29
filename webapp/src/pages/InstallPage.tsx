@@ -13,6 +13,9 @@ import { PaperOutcome } from '../components/paper/PaperOutcome';
 import { InstallFrame } from './install/InstallFrame';
 import { isAndroidWebView, loginNote } from './install/installLogic';
 import { useHandoffExchange } from './install/useHandoffExchange';
+import { SiteLoginStep } from './install/SiteLoginStep';
+import { StepUpProvider } from '../components/stepUp/StepUpProvider';
+import { useSiteLoginStep } from '../hooks/useSiteLoginStep';
 import { CabinetLink } from './install/CabinetLink';
 import { StepText } from '../components/NavGlyphs';
 
@@ -38,7 +41,7 @@ function InstallContent() {
   const [installed, setInstalled] = useState(false);
   useEffect(() => subscribeAppInstalled(() => { setInstalled(true); track('added'); }), []);
 
-  if (hostId !== 'web') return <MessengerScreen />;
+  if (hostId !== 'web') return <StepUpProvider><MessengerScreen /></StepUpProvider>;
   if (isStandalone()) return <Done title="Приложение уже установлено" lead="Значок на экране уже есть — приложение запускается с него." label="Открыть" />;
   if (installed) return <DoneAfterInstall />;
   return <MainScreen onInstalled={() => setInstalled(true)} />;
@@ -68,9 +71,15 @@ function DoneAfterInstall() {
 function MessengerScreen() {
   const tr = useTr();
   const { href } = useInstallHandoff();
+  const { need, providers, ...account } = useSiteLoginStep();
+  if (need === 'needed') return <SiteLoginStep {...account} href={href} />;
+  const ways = [providers.includes('vk') && 'VK ID', providers.includes('yandex') && 'Яндекс ID'].filter(Boolean).join(' или ');
   return (
     <InstallFrame title="Установить на телефон" lead={<>{tr('Открой эту страницу в браузере', 'Откройте эту страницу в браузере')} — там ставится приложение.</>}>
-      <AddHomeScreenButton href={href} className="ds-btn ds-btn--lg ip-cta">Открыть в браузере</AddHomeScreenButton>
+      {need === 'loading'
+        ? <button type="button" className="ds-btn ds-btn--lg ip-cta" disabled>Открыть в браузере</button>
+        : <AddHomeScreenButton href={href} className="ds-btn ds-btn--lg ip-cta">Открыть в браузере</AddHomeScreenButton>}
+      {ways && <p className="ip-note">{tr(`В приложении войди через ${ways}: этот вход уже добавлен, записи будут те же.`, `В приложении войдите через ${ways}: этот вход уже добавлен, записи будут те же.`)}</p>}
     </InstallFrame>
   );
 }
