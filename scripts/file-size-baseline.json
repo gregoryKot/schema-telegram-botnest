@@ -4079,7 +4079,7 @@
   "webapp/src/pages/admin/shared.ts": 11,
   "webapp/src/pages/admin/styleBook/ColorBlock.tsx": 53,
   "webapp/src/pages/admin/styleBook/ElementsBlock.tsx": 38,
-  "webapp/src/pages/admin/styleBook/model.ts": 26,
+  "webapp/src/pages/admin/styleBook/model.ts": 27,
   "webapp/src/pages/admin/styleBook/partSamples.tsx": 33,
   "webapp/src/pages/admin/styleBook/sampleControls.tsx": 20,
   "webapp/src/pages/admin/styleBook/samples.tsx": 35,
