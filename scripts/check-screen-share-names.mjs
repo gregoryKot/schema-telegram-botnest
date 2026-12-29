@@ -17,7 +17,7 @@ const SCAN_DIRS = ['webapp/src', 'shared/src'];
 const KINDS = new Set(['route', 'open-client', 'not-cabinet']);
 export const NAME_PATTERNS = [
   /\bclientDisplayName\(/,
-  /\bclientAvatarInitials\(/,
+  /\bclient(?:AvatarInitials|OwnName)\(/,
   /\bclientName\b/,
   /\bclient\??\.name\b/,
   /\.roster\b/,

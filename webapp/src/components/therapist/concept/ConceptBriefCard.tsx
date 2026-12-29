@@ -24,7 +24,7 @@ export function ConceptBriefCard({ section: s }: { section: BriefSection }) {
                 <span className="ds-sub">{m.lane}</span>
               </span>
               {m.manifest && <div className="tcp-brief-mode-text"><FoldText length={m.manifest.length} what={m.name}>{m.manifest}</FoldText></div>}
-              {m.schemas.length > 0 && <div className="ds-sub">Схемы: {m.schemas.join(' · ')}</div>}
+              {m.schemas.length > 0 && <div className="ds-sub">Схемы: {m.schemas.join(', ')}</div>}
             </li>
           ))}
         </ul>

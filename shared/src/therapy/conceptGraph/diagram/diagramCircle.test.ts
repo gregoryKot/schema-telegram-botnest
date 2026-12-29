@@ -38,7 +38,8 @@ describe('circleGeometry', () => {
     expect(g.bands[0]).toBeLessThan(by('expression').y);
     expect(g.bands[1]).toBeGreaterThan(by('expression').y + PILL_H);
     expect(g.bands[1]).toBeLessThan(by('play').y);
-    expect(g.titleY).toBeLessThan(by('attachment').y);
+    // две строки подписи по 18: вторая не заходит на таблетки
+    expect(g.titleY + 27).toBeLessThan(by('attachment').y);
     expect(g.circle).toEqual({
       cx: 500,
       cy: 300,

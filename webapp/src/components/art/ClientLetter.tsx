@@ -10,10 +10,10 @@ const part = (g: GlyphPart, i: number) => {
     : <path key={i} d={g.d} {...stroke} strokeLinejoin="round" />;
 };
 
-/** Буква клиента — знак его плитки (клиенты, «Сегодня», карточка): первая буква имени из деталей знаков Справочника. */
-export function ClientLetter({ name, className = 'cl-letter' }: { name: string; className?: string }) {
+/** Знак клиента — один на плитках, в меню и в поиске ⌘K: первая буква имени из деталей знаков Справочника; размер — ds-parts.css. */
+export function ClientLetter({ name }: { name: string }) {
   return (
-    <svg className={className} viewBox="0 0 100 100" aria-hidden="true" focusable="false">
+    <svg className="tc-letter" viewBox="0 0 100 100" aria-hidden="true" focusable="false">
       {letterGlyph(name).map(part)}
     </svg>
   );
