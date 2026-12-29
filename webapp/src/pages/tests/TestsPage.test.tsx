@@ -4,7 +4,7 @@
 // не спиннер — правило CLAUDE.md), ошибка API и готовый список со ссылками
 // на конкретные тесты.
 import { describe, it, expect, vi, afterEach } from 'vitest';
-import { render, screen, cleanup } from '@testing-library/react';
+import { render, screen, cleanup, fireEvent } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { TestsPage } from './TestsPage';
 import type { QuizDto } from '../../api';
@@ -16,6 +16,7 @@ vi.mock('../../hooks/useQuizzes', () => ({
 
 afterEach(() => {
   cleanup();
+  vi.unstubAllGlobals();
   vi.clearAllMocks();
 });
 
@@ -47,10 +48,14 @@ describe('TestsPage — состояние загрузки', () => {
 });
 
 describe('TestsPage — ошибка API', () => {
-  it('показывает читаемую ошибку с возможностью повторить, не пустой список', () => {
+  it('показывает ошибку, а «Повторить» перезагружает страницу', () => {
+    const reload = vi.fn();
+    vi.stubGlobal('location', { ...window.location, reload });
     mockUseQuizzes.mockReturnValue({ quizzes: null, error: true });
     renderPage();
     expect(screen.getByText(/Не получилось загрузить тесты/)).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Повторить' }));
+    expect(reload).toHaveBeenCalledTimes(1);
   });
 });
 

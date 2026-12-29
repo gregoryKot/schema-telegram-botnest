@@ -64,6 +64,17 @@ describe('QuizPage — загрузка и ошибки', () => {
     expect(screen.getByLabelText('Тест загружается')).toBeTruthy();
   });
 
+  it('сбой загрузки: «Повторить» перезагружает страницу', () => {
+    const reload = vi.fn();
+    vi.stubGlobal('location', { ...window.location, reload });
+    mockUseQuizzes.mockReturnValue({ quizzes: null, error: true });
+    renderQuiz();
+    expect(screen.getByText(/Не получилось загрузить тест/)).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Повторить' }));
+    expect(reload).toHaveBeenCalledTimes(1);
+    vi.unstubAllGlobals();
+  });
+
   it('незнакомый quizId после загрузки уводит на список тестов, а не на пустой экран', () => {
     mockUseQuizzes.mockReturnValue({ quizzes: [QUIZ], error: false });
     renderQuiz('unknown-quiz');

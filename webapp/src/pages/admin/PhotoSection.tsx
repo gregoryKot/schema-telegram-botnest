@@ -1,7 +1,7 @@
 import { useState, useCallback } from 'react';
 import { useAsyncData } from '../../hooks/useAsyncData';
 import { api } from '../../api';
-import { card, btn } from './shared';
+import { card } from './shared';
 import { compressImage } from './imageCompress';
 import { useTimedFlag } from '../../../../shared/src/hooks/useTimedFlag';
 
@@ -73,7 +73,7 @@ export function PhotoSection({ adminKey }: { adminKey: string }) {
 
       {preview && (
         <div className="u-mt16">
-          <button style={btn} onClick={save} disabled={saving}>{saving ? 'Сохранение…' : 'Сохранить фото'}</button>
+          <button className="ds-btn" onClick={save} disabled={saving}>{saving ? 'Сохранение…' : 'Сохранить фото'}</button>
         </div>
       )}
     </section>

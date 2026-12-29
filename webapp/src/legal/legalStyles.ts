@@ -11,9 +11,9 @@ export const TABLE_ROW_COLUMNS = 'min(220px, 38%) minmax(0px, 1fr)';
 // 310px из 390. Ширину колонки (780, с оглавлением на ≥1100 — шире) задаёт styles/legal.css (.lg-col).
 export const column: CSSProperties = { margin: '0 auto', padding: '64px clamp(20px, 6vw, 40px) 96px' };
 // «← На главную» (тут, «Статьи», «Отзывы»): 44 по высоте — было 85×20 (QA мобильной версии 2026-11, М1).
-export const backLink: CSSProperties = { fontSize: '0.8125rem', color: 'var(--text-faint)', textDecoration: 'none', display: 'inline-flex', alignItems: 'center', minHeight: 44, marginBottom: 32 };
+export const backLink: CSSProperties = { font: 'var(--type-caption)', color: 'var(--text-faint)', textDecoration: 'none', display: 'inline-flex', alignItems: 'center', minHeight: 44, marginBottom: 32 };
 export const eyebrow: CSSProperties = { fontSize: '0.875rem', fontWeight: 600, color: 'var(--text-faint)', margin: '0 0 12px' };
-// «Конфиденциальности» в 32px шире 310px — отсюда переносы. Кегль — styles/legal.css, у визитки plaque-pages.css.
-export const h1: CSSProperties = { hyphens: 'auto', overflowWrap: 'anywhere', margin: '0 0 20px' };
-export const lead: CSSProperties = { fontSize: '1rem', color: 'var(--text-sub)', lineHeight: 1.8, margin: 0, maxWidth: 680 };
+// «Конфиденциальности» в 32px шире 310px — перенос один, мягкий, в самом заголовке. Кегль — styles/legal.css, у визитки plaque-pages.css.
+export const h1: CSSProperties = { overflowWrap: 'anywhere', margin: '0 0 20px' };
+export const lead: CSSProperties = { fontSize: '1rem', color: 'var(--text-sub)', lineHeight: 1.8, margin: 0, maxWidth: 'var(--lg-lead, 680px)' };
 export const inlineLink: CSSProperties = { color: 'var(--accent)', textDecoration: 'none' };

@@ -13,7 +13,7 @@ const SITE_URL       = 'schemehappens.ru';
 
 export function PrivacyPage() {
   return (
-    <LegalPage date={EFFECTIVE_DATE} title="Политика конфиденциальности" lead={<>
+    <LegalPage date={EFFECTIVE_DATE} title={'Политика конфиден\u00ADциальности'} lead={<>
           Настоящая политика составлена в соответствии с Федеральным законом от 27.07.2006 № 152-ФЗ
           «О персональных данных» и регулирует обработку персональных данных, которые
           собираются через сайты <strong>kotlarewski.gr и {SITE_URL}</strong> и веб-приложение «Всё по схеме».
@@ -189,7 +189,7 @@ export function PrivacyPage() {
           <Chapter n="10" title="Cookie-файлы" id="cookies">
             <P><strong>Обязательные (технические) cookie – не требуют согласия:</strong></P>
             <Table rows={[...TECHNICAL_COOKIES]} />
-            <p style={{ fontSize: '0.9375rem', color: 'var(--text-sub)', lineHeight: 1.8, margin: '16px 0 0' }}><strong>Аналитические cookie:</strong></p>
+            <p className="lg-text" style={{ color: 'var(--text-sub)', lineHeight: 1.8, margin: '16px 0 0' }}><strong>Аналитические cookie:</strong></p>
             <Table rows={[...ANALYTICS_COOKIES]} />
             <P>
               Рекламные и маркетинговые cookie-файлы на сайте <strong>не используются</strong>.

@@ -3,10 +3,9 @@ import { api } from '../../api';
 import type { ChannelScheduleView } from '../../api';
 import { SkeletonLines } from '../../components/Skeleton';
 import { DAYS, formatNextPost } from './scheduleFormat';
-import { card, btn, btnGhost } from './shared';
+import { card } from './shared';
 
 const MAX_TIMES = 4;
-const tap = { minHeight: 44, minWidth: 44 } as const;
 
 /** Блок «Расписание» админки канала: дни, время МСК, пауза. Сохраняется на сервере. */
 export function HealthyAdultSchedule({ adminKey }: { adminKey: string }) {
@@ -63,7 +62,7 @@ export function HealthyAdultSchedule({ adminKey }: { adminKey: string }) {
       <div style={{ display: 'flex', gap: 'var(--space-8)', flexWrap: 'wrap', marginBottom: 14 }}>
         {DAYS.map((name, i) => (
           <button key={name} aria-pressed={days.includes(i + 1)} onClick={() => toggleDay(i + 1)}
-            style={{ ...(days.includes(i + 1) ? btn : btnGhost), ...tap, padding: '9px 12px' }}>{name}</button>
+            className={days.includes(i + 1) ? 'ds-btn' : 'ds-btn ds-btn--secondary'}>{name}</button>
         ))}
       </div>
       <div style={{ fontSize: '0.8125rem', color: 'var(--text-sub)', marginBottom: 6 }}>Время (МСК)</div>
@@ -72,22 +71,22 @@ export function HealthyAdultSchedule({ adminKey }: { adminKey: string }) {
           <input type="time" aria-label={`Время ${i + 1}`} className="ds-input" style={{ width: 140, minHeight: 44 }}
             value={t} onChange={(e) => setTime(i, e.target.value)} />
           {times.length > 1 && (
-            <button aria-label={`Убрать время ${i + 1}`} style={{ ...btnGhost, ...tap }}
+            <button aria-label={`Убрать время ${i + 1}`} className="ds-btn ds-btn--secondary"
               onClick={() => setTimes((cur) => cur.filter((_, n) => n !== i))}>×</button>
           )}
         </div>
       ))}
       {times.length < MAX_TIMES && (
-        <button style={{ ...btnGhost, ...tap, marginBottom: 12 }} onClick={() => setTimes((cur) => [...cur, '12:00'])}>Добавить время</button>
+        <button className="ds-btn ds-btn--secondary" style={{ marginBottom: 12 }} onClick={() => setTimes((cur) => [...cur, '12:00'])}>Добавить время</button>
       )}
       <label style={{ display: 'flex', gap: 'var(--space-8)', alignItems: 'center', minHeight: 44, fontSize: '0.875rem', color: 'var(--text)' }}>
         <input type="checkbox" checked={exact} onChange={(e) => setExact(e.target.checked)} />
         Ровно в указанное время
       </label>
       <div style={{ display: 'flex', gap: 'var(--space-10)', flexWrap: 'wrap', marginTop: 8 }}>
-        <button style={{ ...btn, ...tap }} disabled={busy}
+        <button className="ds-btn" disabled={busy}
           onClick={() => put({ paused: saved.paused, exact, days, times })}>Сохранить</button>
-        <button style={{ ...btnGhost, ...tap }} disabled={busy}
+        <button className="ds-btn ds-btn--secondary" disabled={busy}
           onClick={() => put({ paused: !saved.paused, exact: saved.exact, days: saved.days, times: saved.times })}>
           {saved.paused ? 'Возобновить' : 'Пауза'}
         </button>

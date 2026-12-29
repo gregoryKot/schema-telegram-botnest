@@ -39,7 +39,7 @@ describe('BrandMark', () => {
   });
 
   it('вход и служебные страницы показывают знак, а не букву «В»', () => {
-    for (const ui of [<LoginShell>x</LoginShell>, <ServicePage>x</ServicePage>]) {
+    for (const ui of [<LoginShell>x</LoginShell>, <ServicePage look={{ hue: 266, sign: 'limits' }}>x</ServicePage>]) {
       const { container, unmount } = render(ui);
       expect(mark(container)).toBeTruthy();
       expect([...container.querySelectorAll('*')].some((el) => el.textContent === 'В')).toBe(false);

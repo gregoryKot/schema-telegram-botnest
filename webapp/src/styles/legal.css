@@ -4,7 +4,13 @@
    вводной частью, раскрывается кнопкой. Типографика текста — инлайн-стили legalStyles/LegalLayout (как была). */
 .lg-root { flex: 1; align-self: flex-start; width: 100%; min-width: 0; box-sizing: border-box; min-height: 100dvh; background: var(--bg); color: var(--text); }
 .lg-col { --lg-text: 720px; max-width: 780px; }
+/* Мягкий перенос заголовка нужен только телефону: на широком слово помещается целиком. */
+.lg-h1 { hyphens: manual; }
+@media (min-width: 768px) { .lg-h1 { hyphens: none; } }
 .lg-root:not(.plaque *) .lg-h1 { font: var(--type-page); }
+.lg-root:not(.plaque *) .lg-h2 { font: var(--type-section); }
+.lg-root:not(.plaque *) .lg-text { font: var(--type-text); }
+.lg-root:not(.plaque *) .lg-label { font: var(--type-caption); }
 .lg-doc { display: flex; flex-direction: column; gap: 32px; margin-top: 40px; }
 .lg-chapters { display: flex; flex-direction: column; gap: 40px; min-width: 0; }
 .lg-chapter { scroll-margin-top: 24px; }
@@ -45,11 +51,12 @@
   .lg-toc-toggle { display: none; }
   .lg-toc-head { display: block; margin: 0 0 6px; padding: 0 16px; font-size: 0.875rem; font-weight: 600; color: var(--text-sub); }
   .lg-toc-list, .lg-toc-list.is-open { display: block; margin: 0; padding: 0 0 0 8px; }
-  .lg-toc-link { min-height: 32px; font-size: 0.8125rem; }
+  .lg-toc-link { min-height: 32px; }
+  .plaque .lg-toc-link { font-size: 0.8125rem; }
 }
 
 /* Колонка чтения — --sheet-col, поля по 40; рядом оглавление 240 через 64. Только продукт: у визитки своя. */
-.lg-root:not(.plaque *) .lg-col { --lg-text: var(--sheet-col); max-width: calc(var(--sheet-col) + 80px); }
+.lg-root:not(.plaque *) .lg-col { --lg-text: var(--sheet-col); --lg-lead: var(--sheet-col); max-width: calc(var(--sheet-col) + 80px); }
 @media (min-width: 1100px) { .lg-root:not(.plaque *) .lg-col { max-width: calc(var(--sheet-col) + 64px + 240px + 80px); } }
 .lg-root:not(.plaque *) :is(.lg-lead, .lg-chapters) a { font-weight: 600; }
 /* «3 · Яркий» — только продукт (визитка .plaque остаётся на своих линиях): оглавление и «Важно» плитками. */

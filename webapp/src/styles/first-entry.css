@@ -1,8 +1,10 @@
 /* Первый вход (components/firstEntry): окно во весь экран, действия прижаты к низу. Префикс fe-. */
-.sk-dialog-backdrop:has(> .sk-dialog-box > .fe-screen) { padding: 0; background: var(--bg); }
-.sk-dialog-box.ds-card:has(> .fe-screen) { max-width: none; height: 100%; max-height: 100%; padding: 0; border: 0; border-radius: 0; background: var(--bg); box-shadow: none; }
+.sk-dialog-backdrop:has(> .sk-dialog-box > .fe-root) { padding: 0; background: var(--bg); }
+.sk-dialog-box.ds-card:has(> .fe-root) { max-width: none; height: 100%; max-height: 100%; padding: 0; border: 0; border-radius: 0; background: var(--bg); box-shadow: none; }
 
-.fe-screen { box-sizing: border-box; display: flex; flex-direction: column; gap: var(--space-12); width: 100%; max-width: var(--dialog-max); min-height: 100%; margin: 0 auto; padding: calc(var(--space-20) + var(--safe-top)) var(--space-16) calc(var(--space-16) + var(--safe-bottom)); }
+/* Телефон — форма во весь экран без героя; с 768 — оболочка входа (AuthShell). */
+@media (max-width: 767px) { .fe-root .al-hero { display: none; } .fe-root .al-side { padding: 0; } }
+.fe-screen { box-sizing: border-box; flex: 1 0 auto; display: flex; flex-direction: column; gap: var(--space-12); width: 100%; padding: calc(var(--space-20) + var(--safe-top)) var(--space-16) calc(var(--space-16) + var(--safe-bottom)); }
 .fe-title { margin: 0; font: var(--type-page); overflow-wrap: anywhere; }
 .fe-lead { margin: 0; font: var(--type-text); color: var(--text-sub); }
 .fe-note { font: var(--type-text); color: var(--text-sub); }
@@ -17,12 +19,14 @@
 .fe-forms-label { width: 100%; font: var(--type-caption); color: var(--text-muted); }
 .ds-chip.ds-chip--toggle.fe-form { min-height: 44px; padding: 0 var(--space-20); font: var(--type-action); }
 .fe-check { display: flex; align-items: flex-start; gap: var(--space-12); min-height: 44px; font: var(--type-caption); line-height: 1.5; cursor: pointer; }
+.fe-more .ds-label { font: var(--type-action); }
+.fe-note .ds-link--danger { min-height: 44px; }
 .fe-more p { margin: 0 0 var(--space-8); font: var(--type-caption); line-height: 1.6; color: var(--text-sub); }
 .fe-privacy.ds-link { display: inline-flex; align-items: center; align-self: flex-start; min-height: 44px; }
 .fe-start.ds-btn { width: 100%; margin-top: var(--space-16); } /* с шагом .fe-end — 24 */
 .fe-later.ds-link { align-self: center; min-height: 44px; }
 /* На компьютере низ не отрывается от начала: вместо растяжки по высоте окна — разрыв по шкале. */
 @media (min-width: 768px) and (min-height: 501px), (min-width: 768px) and (pointer: fine) {
-  .fe-screen { justify-content: center; }
+  .fe-screen { flex: none; padding: 0; }
   .fe-end { margin-top: var(--space-32); }
 }

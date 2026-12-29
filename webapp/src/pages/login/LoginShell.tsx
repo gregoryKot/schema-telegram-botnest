@@ -1,18 +1,16 @@
 import { lazy, Suspense, type ReactNode } from 'react';
 import { AuthShell } from './AuthShell';
 
-// Сцена входа едет своим чанком (сцены приложения — в ленивых чанках, APP_2026-11.md, принцип 11):
-// рамка `.al-scene` держит пропорцию холста 320×260 сразу, вёрстка не прыгает, когда рисунок ляжет.
+// Сцена — своим чанком: рамка `.al-scene` держит пропорцию холста, вёрстка не прыгает.
 const SceneEntry = lazy(() => import('../../components/art/SceneEntry'));
 
 // Оболочка экрана входа: лист персика со сценой SceneEntry и слоганом, форма — `children`.
-// Обращения к читателю в тексте нет: экран показывается до входа, формы ты/вы ещё нет.
-export function LoginShell({ children }: { children: ReactNode }) {
+// Обращения к читателю нет: формы ты/вы ещё нет. `inDialog` — окно первого входа, без слогана.
+export function LoginShell({ children, inDialog = false }: { children: ReactNode; inDialog?: boolean }) {
   return (
-    <AuthShell
-      hue={45}
+    <AuthShell hue={45} inDialog={inDialog} className={inDialog ? 'fe-root' : undefined}
       art={<div className="al-scene"><Suspense fallback={null}><SceneEntry /></Suspense></div>}
-      pitch={(
+      pitch={!inDialog && (
         <>
           <h2 className="al-slogan">
             От «что со мной не так» к «какая схема включилась»

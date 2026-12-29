@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useEditor, EditorContent } from '@tiptap/react';
 import StarterKit from '@tiptap/starter-kit';
 import { api, type Article, type ArticleDto } from '../../api';
-import { card, btn, btnGhost } from './shared';
+import { card } from './shared';
 import { DIAGRAM_OPTIONS } from '../articleDiagrams';
 import { ArticleCover } from '../../components/art/ArticleCover';
 import { DateField } from '../../components/DateField';
@@ -88,8 +88,8 @@ export function ArticleEditor({ adminKey, article, onDone, onCancel }: {
       {error && <p style={{ color: 'var(--accent-red)', fontSize: '0.8125rem', margin: '8px 0' }}>{error}</p>}
 
       <div style={{ display: 'flex', gap: 'var(--space-10)', marginTop: 16 }}>
-        <button style={btn} onClick={save} disabled={saving}>{saving ? 'Сохранение…' : 'Сохранить'}</button>
-        <button style={btnGhost} onClick={onCancel}>Отмена</button>
+        <button className="ds-btn" onClick={save} disabled={saving}>{saving ? 'Сохранение…' : 'Сохранить'}</button>
+        <button className="ds-btn ds-btn--secondary" onClick={onCancel}>Отмена</button>
       </div>
 
       <style>{`

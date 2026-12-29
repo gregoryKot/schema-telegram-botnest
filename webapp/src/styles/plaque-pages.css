@@ -21,7 +21,9 @@
 .plaque .lg-date { font-size: 0.9375rem !important; font-weight: 400 !important; letter-spacing: 0 !important; text-transform: none !important; }
 .plaque .lg-h1 { font-family: var(--serif); font-weight: 800 !important; font-size: clamp(1.5rem, 6vw, 3rem) !important; line-height: 1.06 !important; letter-spacing: -0.03em !important; }
 .plaque .lg-lead { font-size: 1.0625rem !important; line-height: 1.5 !important; }
-.plaque .lg-h2 { font-weight: 800 !important; font-size: 1.25rem !important; line-height: 1.2 !important; letter-spacing: -0.02em !important; border-bottom-width: 3px !important; }
+.plaque .lg-text { font-size: 0.9375rem; }
+.plaque .lg-label { font-size: 0.8125rem; }
+.plaque .lg-h2 { font-family: var(--serif); font-weight: 800 !important; font-size: 1.25rem !important; line-height: 1.2 !important; letter-spacing: -0.02em !important; border-bottom-width: 3px !important; }
 .plaque .lg-toc-toggle { font-weight: 500; font-size: 1.0625rem; }
 .plaque .lg-toc-toggle:focus-visible { outline-color: var(--pq-ink); }
 .plaque .lg-toc-head { font-size: 0.9375rem; font-weight: 400; letter-spacing: 0; text-transform: none; color: var(--pq-grey); }

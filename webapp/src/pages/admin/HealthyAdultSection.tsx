@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from 'react';
 import { api } from '../../api';
 import type { HealthyAdultPhrase } from '../../api';
-import { card, btn, btnGhost } from './shared';
+import { card } from './shared';
 import { HealthyAdultImport } from './HealthyAdultImport';
 import { HealthyAdultCheck } from './HealthyAdultCheck';
 import { HealthyAdultSchedule } from './HealthyAdultSchedule';
@@ -82,7 +82,7 @@ export function HealthyAdultSection({ adminKey }: { adminKey: string }) {
           администратором канала.
         </p>
         <div style={{ display: 'flex', gap: 'var(--space-10)', flexWrap: 'wrap', alignItems: 'center' }}>
-          <button style={btnGhost} onClick={() => testPost()} disabled={testing}>
+          <button className="ds-btn ds-btn--secondary" onClick={() => testPost()} disabled={testing}>
             {testing ? 'Отправка…' : 'Проверить: отправить сейчас'}
           </button>
           <span style={{ color: 'var(--text-sub)', fontSize: '0.8125rem' }}>
@@ -109,7 +109,7 @@ export function HealthyAdultSection({ adminKey }: { adminKey: string }) {
             value={draft}
             onChange={(e) => setDraft(e.target.value)}
           />
-          <button style={btn} onClick={add} disabled={!draft.trim()}>Добавить</button>
+          <button className="ds-btn" onClick={add} disabled={!draft.trim()}>Добавить</button>
         </div>
         {error && <p style={{ color: 'var(--accent-red)', fontSize: '0.8125rem', margin: '10px 0 0' }}>{error}</p>}
       </section>
@@ -180,11 +180,11 @@ function PhraseRow({ adminKey, row, onPatch, onDrop }: {
           onChange={(e) => setText(e.target.value)}
         />
         <div style={{ display: 'flex', gap: 'var(--space-8)', marginTop: 10, flexWrap: 'wrap', alignItems: 'center' }}>
-          <button style={btn} onClick={save} disabled={busy || !dirty}>Сохранить</button>
-          <button style={btnGhost} onClick={toggle} disabled={busy}>
+          <button className="ds-btn" onClick={save} disabled={busy || !dirty}>Сохранить</button>
+          <button className="ds-btn ds-btn--secondary" onClick={toggle} disabled={busy}>
             {row.enabled ? 'Выключить' : 'Включить'}
           </button>
-          <button style={{ ...btnGhost, color: 'var(--accent-red)' }} onClick={ask} disabled={busy}>
+          <button className="ds-btn ds-btn--secondary" style={{ color: 'var(--accent-red)' }} onClick={ask} disabled={busy}>
             Удалить
           </button>
           {saved && <span style={{ color: 'var(--accent-green)', fontSize: '0.8125rem' }}>Сохранено ✓</span>}

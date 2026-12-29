@@ -1,21 +1,21 @@
 /* Тело статьи (pages/ArticlesPage.tsx, .article-content) и встроенные схемы .dg-*. Разделители — --paper-sunk. */
 .article-content { overflow-wrap: break-word; }
-.article-content h2 { font-family: var(--serif); font-size: 1.625rem; font-weight: 400; color: var(--text); margin: 48px 0 16px; letter-spacing: -.01em; }
+.article-content h2 { font: var(--type-section); color: var(--text); margin: 48px 0 16px; }
 .article-content h2:first-child { margin-top: 0; padding-top: 0; border-top: none; }
-.article-content h3 { font-family: var(--serif); font-size: 1.25rem; font-weight: 400; color: var(--text); margin: 32px 0 12px; letter-spacing: -.01em; }
-.article-content p { font-size: 0.9375rem; color: var(--text-sub); line-height: 1.9; margin: 0 0 12px; }
+.article-content h3 { font: var(--type-row); font-weight: 600; color: var(--text); margin: 32px 0 12px; }
+.article-content p { font-size: 1.0625rem; color: var(--text-sub); line-height: 1.9; margin: 0 0 12px; }
 .article-content strong { color: var(--text); font-weight: 600; }
 .article-content ul, .article-content ol { padding-left: 20px; margin: 8px 0 16px; }
-.article-content li { font-size: 0.9375rem; color: var(--text-sub); line-height: 1.8; margin-bottom: 6px; }
+.article-content li { font-size: 1.0625rem; color: var(--text-sub); line-height: 1.8; margin-bottom: 6px; }
 .article-content hr { border: none; border-top: 1px solid var(--paper-sunk); margin: 32px 0; }
 .article-content table { width: 100%; border-collapse: collapse; font-size: 0.875rem; color: var(--text-sub); margin: 24px 0; }
-.article-content th { padding: 10px 14px; text-align: left; border-bottom: 2px solid var(--paper-sunk); font-weight: 700; color: var(--text); font-size: 0.8125rem; }
+.article-content th { padding: 10px 14px; text-align: left; border-bottom: 2px solid var(--paper-sunk); font-weight: 700; color: var(--text); font-size: 0.875rem; }
 .article-content td { padding: 10px 14px; border-bottom: 1px solid var(--paper-sunk); line-height: 1.6; }
 .article-content a { color: var(--accent); font-weight: 600; text-decoration: none; }
 /* ── Inline diagrams ── */
 .article-content figure.dg { margin: 32px 0; padding: 24px 20px 18px; background: var(--accent-soft); border: 1px solid var(--accent-line); border-radius: var(--r-16); }
 .article-content figure.dg svg { display: block; width: 100%; height: auto; }
-.article-content figure.dg figcaption { margin-top: 14px; font-size: 0.8125rem; line-height: 1.6; color: var(--text-sub); text-align: center; }
+.article-content figure.dg figcaption { margin-top: 14px; font-size: 0.875rem; line-height: 1.6; color: var(--text-sub); text-align: center; }
 .article-content figure.dg figcaption b { color: var(--text); font-weight: 600; }
 .dg-node { fill: var(--surface); stroke: var(--accent-line); stroke-width: 1.5; }
 .dg-chip { fill: var(--accent-soft); stroke: none; }

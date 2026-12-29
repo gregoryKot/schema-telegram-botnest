@@ -13,6 +13,7 @@ import { Dialog } from '../Dialog';
 import { ConsentCheckLabel } from '../ConsentCheckLabel';
 import { ConsentRenewNote } from '../ConsentRenewNote';
 import { PaperAlert } from '../paper/PaperAlert';
+import { LoginShell } from '../../pages/login/LoginShell';
 import type { FirstEntryPlan } from './useFirstEntry';
 import '../../styles/path.css';
 import '../../styles/first-entry.css';
@@ -73,6 +74,7 @@ export function FirstEntryScreen({ plan, accept, acceptFailed, onDone }: Props) 
 
   return (
     <Dialog label={plan.consent ? 'Первый вход и согласия' : 'Первый вход'} zIndex={400}>
+      <LoginShell inDialog>
       <div className="fe-screen">
         <h1 className="fe-title">{plan.name ? `Привет, ${plan.name}` : 'Привет'}</h1>
         {plan.consent === 'renew' && <div className="fe-note"><ConsentRenewNote /></div>}
@@ -99,8 +101,7 @@ export function FirstEntryScreen({ plan, accept, acceptFailed, onDone }: Props) 
               {FORMS.map((f) => (
                 <button key={f.id} type="button" className={`ds-chip ds-chip--toggle fe-form${form === f.id ? ' is-on' : ''}`}
                   aria-pressed={form === f.id} onClick={() => { chosen.current = true; setForm(f.id); track('first_form'); }}>
-                  {f.label}
-                </button>
+                  {f.label}</button>
               ))}
               <span className="fe-forms-label">Поменять можно в любой момент в настройках.</span>
             </div>
@@ -134,11 +135,10 @@ export function FirstEntryScreen({ plan, accept, acceptFailed, onDone }: Props) 
               <button type="button" className="ds-link fe-later" onClick={later}>Позже</button>
             </>
           )}
-          <button type="button" className="ds-btn ds-btn--lg fe-start" disabled={!ready || busy} onClick={() => void start()}>
-            Начать
-          </button>
+          <button type="button" className="ds-btn ds-btn--lg fe-start" disabled={!ready || busy} onClick={() => void start()}>Начать</button>
         </div>
       </div>
+      </LoginShell>
     </Dialog>
   );
 }

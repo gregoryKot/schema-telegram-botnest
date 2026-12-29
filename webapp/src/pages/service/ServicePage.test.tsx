@@ -8,7 +8,7 @@ import { ServicePage } from './ServicePage';
 
 describe('ServicePage', () => {
   it('знак — ссылка на главную, содержимое страницы на месте', () => {
-    render(<ServicePage><p>Ссылка устарела</p></ServicePage>);
+    render(<ServicePage look={{ hue: 266, sign: 'limits' }}><p>Ссылка устарела</p></ServicePage>);
     const home = screen.getByRole('link', { name: 'На главную' });
     expect(home.getAttribute('href')).toBe('/');
     expect(home.querySelector('svg[data-brand-mark]')).toBeTruthy();

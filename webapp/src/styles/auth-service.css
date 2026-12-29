@@ -1,5 +1,5 @@
 /* Служебные страницы входа вне AppShell (редизайн 2026-11, b26). Префикс as-. Рабочая форма
-   (сверка входа /auth/confirm) — ServicePage: серая плитка по центру, шапка со знаком продукта, у сверки — полоса бумаги со знаком. Исходы
+   (сверка входа /auth/confirm) — ServicePage в оболочке входа (AuthShell, auth-login.css). Исходы
    (готово, отказ, устарело, сбой) — PaperOutcome (paper-app.css). Корень сам красит экран
    (light-lock) и занимает всю ширину #root (flex-ряд, pageRoots.test.ts). */
 .as-root {
@@ -14,24 +14,17 @@
 .as-card {
   width: 100%; max-width: var(--dialog-max); min-width: 0; overflow: hidden; border-radius: var(--r-24); background: var(--field-bg);
 }
-.as-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 24px 32px 0; }
-.as-head--paper { border-radius: 0; padding: 16px 24px 16px 32px; min-height: 104px; box-sizing: border-box; }
-.as-head-sign { width: 88px; flex-shrink: 0; }
 .as-main { padding: 24px 32px 32px; }
 .as-title { margin: 0; font: var(--type-page); text-wrap: balance; } /* «Это свой вход в / приложение?» — без висячего слова (ревью b26) */
-/* Знак — ссылка на главную сайта: по ширине содержимого, зона 44px по высоте при знаке 28px. */
-.as-brand {
-  display: flex; align-items: center; gap: 12px; width: fit-content;
-  min-height: 44px; color: inherit; text-decoration: none;
-}
-.as-brand-name { font-family: var(--serif); font-size: 1rem; }
 .as-body { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
-.as-lead { font-size: 0.9375rem; line-height: 1.55; color: var(--text-sub); margin: 0; text-wrap: pretty; }
+.as-lead { font: var(--type-text); color: var(--text-sub); margin: 0; text-wrap: pretty; }
 .as-actions { display: flex; gap: 12px; flex-wrap: wrap; }
 /* Поле сверки кода билета (/auth/confirm, S9 аудита 2026-11). */
 .as-field { display: flex; flex-direction: column; gap: 8px; }
-.as-code-input { font-size: 1.25rem; letter-spacing: .15em; text-align: center; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; min-height: 52px; }
-.as-field-err { font-size: 0.8125rem; line-height: 1.5; color: var(--err); }
+.as-code-input.ds-input { height: 56px; padding-block: 0; font-size: 1.25rem; letter-spacing: .15em; text-align: center; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+/* На серой плитке (почта в аккаунте) поле — белое, иначе сливается с ней. */
+.aa-methods .as-code-input.ds-input { background: var(--surface); }
+.as-field-err { font: var(--type-caption); color: var(--err); }
 
 /* Лист исхода /auth/error: под залитой кнопкой — тихие ссылки строкой (PaperOutcome children). */
 .as-quiet-links { display: flex; flex-wrap: wrap; justify-content: center; column-gap: 12px; align-self: stretch; }
@@ -45,11 +38,5 @@
   .as-root { padding: calc(16px + var(--safe-top)) 16px calc(24px + var(--safe-bottom)); }
   .as-card { border-radius: var(--r-24); }
   .as-skel-band { height: 148px; }
-  .as-head { padding: 20px 20px 0; }
-  .as-head--paper { padding: 12px 16px 12px 20px; min-height: 88px; }
-  .as-head-sign { width: 72px; }
   .as-main { padding: 20px 20px 24px; }
 }
-/* Знак сверки — фиолетовый с кораллом, как двухфакторная защита в аккаунте. */
-.as-head-sign .pp-art { --c-moss: var(--accent); --c-clay: var(--art-coral); }
-body .as-card .pp-paper { background: var(--accent-soft); box-shadow: none; }

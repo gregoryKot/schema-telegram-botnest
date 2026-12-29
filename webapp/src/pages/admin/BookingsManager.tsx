@@ -7,7 +7,7 @@ import type { AdminBooking } from '../../api';
 import { bookingContactLine } from './bookingContactLine';
 import { BookingMeetingLink } from './BookingMeetingLink';
 import { needsConfirmFinish } from './confirmFinish';
-import { card, btn, btnGhost } from './shared';
+import { card } from './shared';
 import { useSaveFeedback } from './useSaveFeedback';
 import { formatMoment } from '../../../../shared/src/utils/dateText';
 const fmtTime = (at: Date) => formatMoment(at, { timeZone: 'Europe/Moscow', weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
@@ -39,7 +39,7 @@ export function BookingsManager({ adminKey }: { adminKey: string }) {
       <div style={{ display: 'flex', gap: 6, marginBottom: 16, flexWrap: 'wrap' }}>
         {FILTERS.map(f => (
           <button key={f.id} onClick={() => setFilter(f.id)}
-            className={`ds-btn ds-btn--sm${filter === f.id ? '' : ' ds-btn--secondary'}`}>{f.label}</button>
+            className={`ds-btn${filter === f.id ? '' : ' ds-btn--secondary'}`}>{f.label}</button>
         ))}
       </div>
       {feedback}
@@ -53,9 +53,9 @@ export function BookingsManager({ adminKey }: { adminKey: string }) {
             <strong style={{ color: 'var(--text)', fontSize: '0.875rem' }}>{fmtTime(new Date(b.startsAt))} МСК</strong>
             <span style={{ fontSize: '0.75rem', padding: '2px 8px', borderRadius: 'var(--r-4)', background: statusBg(b.status), color: '#fff' }}>{statusLabel(b.status)}</span>
             <span className="u-flex1" />
-            {b.status === 'HELD' && <button style={{ ...btn, padding: '5px 12px', fontSize: '0.8125rem' }} onClick={() => act('Не удалось подтвердить запись', () => api.adminConfirm(adminKey, b.id))}>Подтвердить</button>}
-            {needsConfirmFinish(b) && <button style={{ ...btn, padding: '5px 12px', fontSize: '0.8125rem' }} onClick={() => act('Не удалось доделать запись', () => api.adminConfirm(adminKey, b.id))}>Доделать</button>}
-            {b.status !== 'CANCELLED' && b.status !== 'COMPLETED' && <button style={{ ...btnGhost, padding: '5px 12px', fontSize: '0.8125rem', color: 'var(--accent-red)' }} onClick={() => act('Не удалось отменить запись', () => api.adminCancel(adminKey, b.id))}>Отменить</button>}
+            {b.status === 'HELD' && <button className="ds-btn" onClick={() => act('Не удалось подтвердить запись', () => api.adminConfirm(adminKey, b.id))}>Подтвердить</button>}
+            {needsConfirmFinish(b) && <button className="ds-btn" onClick={() => act('Не удалось доделать запись', () => api.adminConfirm(adminKey, b.id))}>Доделать</button>}
+            {b.status !== 'CANCELLED' && b.status !== 'COMPLETED' && <button className="ds-btn ds-btn--secondary" style={{ color: 'var(--accent-red)' }} onClick={() => act('Не удалось отменить запись', () => api.adminCancel(adminKey, b.id))}>Отменить</button>}
           </div>
           <div style={{ fontSize: '0.875rem', color: 'var(--text-sub)', marginTop: 6 }}>{bookingContactLine(b)}</div>
           {needsConfirmFinish(b) && <div style={{ fontSize: '0.8125rem', color: 'var(--accent-red)', marginTop: 6 }}>Подтверждена, но ссылка на встречу и календарь ещё не готовы. «Доделать» повторит только то, что не прошло; клиенту ничего не уйдёт.</div>}

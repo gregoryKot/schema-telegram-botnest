@@ -10,9 +10,9 @@ import { cssBundle } from './cssBundle.test-helpers';
 
 /** Файл стилей → классы корней страниц, которые лежат прямо в #root. */
 const ROOTS: Record<string, readonly string[]> = {
-  'auth-login.css': ['.al-root', '.al-expired'], // вход и 2FA (AuthShell), протухший вызов 2FA
-  'auth-service.css': ['.as-root'], // служебные страницы (ServicePage, ServiceLoading)
-  'auth-account.css': ['.aa-root', '.am-root'], // /account; /link и /account/merge (MergeSpread)
+  'auth-login.css': ['.al-root', '.al-expired'], // вход, 2FA, сверка, /link и /account/merge (AuthShell), протухший вызов 2FA
+  'auth-service.css': ['.as-root'], // служебные страницы (ServiceLoading)
+  'auth-account.css': ['.aa-root'], // /account
   'auth-pay.css': ['.ap-page', '.ap-skel', '.ap-failed'], // подписка и донат (PayLayout), силуэт загрузки, сбой загрузки
   'install-page.css': ['.ip-root'], // /install (InstallFrame)
   'legal.css': ['.lg-root'], // юридические страницы (LegalPage)
@@ -44,7 +44,6 @@ describe('корни страниц вне кабинета — во всю ши
 const CENTER_SLOTS: Record<string, readonly (readonly [string, string])[]> = {
   'auth-login.css': [['.al-side', '.al-side > .al-form']],
   'auth-service.css': [['.as-root', '.as-root > .as-card']],
-  'auth-account.css': [['.am-root', '.am-root > .am-spread']],
   'paper-app.css': [['.pa-outcome', '.pa-outcome-card']],
 };
 const UNSAFE_CENTER = /(^|;)\s*align-items:\s*center\s*(;|$)/;
