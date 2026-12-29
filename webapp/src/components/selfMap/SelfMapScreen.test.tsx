@@ -40,7 +40,7 @@ function renderMap(map: MapInput, next: NextStepInput = emptyNext, over = {}) {
     origins: { ysqSchemaIds: [], manualSchemaIds: [], ysqDone: false },
     onBack: vi.fn(),
     onReply: vi.fn(),
-    onOpenCritic: vi.fn(),
+    onSupport: vi.fn(),
     onNewCase: vi.fn(),
     onPlan: vi.fn(),
     onPickMode: vi.fn(),
@@ -97,12 +97,14 @@ describe('SelfMapScreen — три блока', () => {
     expect(btn('Разобрать новый момент')).toBeTruthy();
   });
 
-  it('вышел детский режим — без ответа ему: новый разбор и человек', () => {
+  it('вышел детский режим — ему не отвечают: поддержать себя, разбор и человек', () => {
     const props = renderMap({ ...caseOf('lonely_child'), warmWords: ['Я рядом'] });
     expect(screen.getByText('1 раз · с этим лучше не в одиночку')).toBeTruthy();
     expect(btn(/Ответить/)).toBeNull();
     expect(screen.queryByText('Кого прикрывает')).toBeNull();
     expect(btn('Мне нужен человек')).toBeTruthy();
+    fireEvent.click(btn('Поддержать себя')!);
+    expect(props.onSupport).toHaveBeenCalledTimes(1);
     fireEvent.click(btn('Разобрать новый момент')!);
     expect(props.onNewCase).toHaveBeenCalledTimes(1);
   });
@@ -110,7 +112,7 @@ describe('SelfMapScreen — три блока', () => {
     const props = renderMap(caseOf('punitive_critic', 'lonely_child'));
     expect(screen.queryByText('Кого прикрывает')).toBeNull();
     fireEvent.click(btn('Поддержать себя')!);
-    expect(props.onOpenCritic).toHaveBeenCalledTimes(1);
+    expect(props.onSupport).toHaveBeenCalledTimes(1);
     fireEvent.click(btn('Разобрать новый момент')!);
     expect(props.onNewCase).toHaveBeenCalledTimes(1);
   });

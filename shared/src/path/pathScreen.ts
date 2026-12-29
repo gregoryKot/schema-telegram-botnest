@@ -1,6 +1,7 @@
 // Тексты экрана «Мой путь»: что сделано и что нужно для следующего шага.
 import { dateStringMs } from '../utils/calendarDate';
 import { pluralRu } from '../utils/pluralRu';
+import { MOMENT_FORMS } from './moments';
 import type { PathFacts } from './pathStep';
 
 const WEEK_MS = 7 * 86_400_000;
@@ -25,8 +26,7 @@ export function pathSummary(f: PathFacts): string {
   const weeks = pathWeeks(f);
   const { cases, selfAnswers } = f;
   return [
-    cases > 0 &&
-      `${cases} ${pluralRu(cases, 'разобранный момент', 'разобранных момента', 'разобранных моментов')}`,
+    cases > 0 && `${cases} ${pluralRu(cases, ...MOMENT_FORMS)}`,
     selfAnswers > 0 &&
       `${selfAnswers} ${pluralRu(selfAnswers, 'ответ', 'ответа', 'ответов')} себе`,
     weeks > 0 &&
@@ -60,14 +60,13 @@ export function pathNeed(
   if (step === 2)
     return { hint: 'Нужно разобрать один трудный момент.', ...toCase };
   if (step === 3)
-    // Кнопка на карте своя у Критика, у детской части её нет — без этого шаг выглядел тупиком.
     return {
-      hint: 'Нужно один раз ответить себе с «Моей карты»: «Ответить этой части», у Критика — «Поддержать себя». Нет такой кнопки — может помочь ещё один разбор.',
+      hint: 'Нужно один раз ответить себе с «Моей карты»: «Ответить этой части» или «Поддержать себя».',
       ...toMap,
     };
   const next = f.cases >= 5 && f.selfAnswers < 3 ? toMap : toCase;
   return {
-    hint: `Дальше — свой план на трудный день. Разборов: ${Math.min(f.cases, 5)} из 5 · ответов себе: ${Math.min(f.selfAnswers, 3)} из 3 · недель с первой записи: ${Math.min(pathWeeks(f), 3)} из 3.`,
+    hint: `Дальше — свой план на трудный день. Разобранных моментов: ${Math.min(f.cases, 5)} из 5 · ответов себе: ${Math.min(f.selfAnswers, 3)} из 3 · недель с первой записи: ${Math.min(pathWeeks(f), 3)} из 3.`,
     ...next,
   };
 }

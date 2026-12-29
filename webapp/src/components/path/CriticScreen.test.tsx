@@ -56,6 +56,18 @@ describe('CriticContent', () => {
     expect(screen.queryByText('Запись сохранена.')).toBeNull();
   });
 
+  it('детская часть: своя фраза себе и свои события, спорить и разбирать не зовёт', async () => {
+    vi.mocked(api.createSelfAnswer).mockResolvedValue(undefined as never);
+    render(<CriticContent modeId="angry_child" from="map" onBack={vi.fn()} />);
+    expect(screen.getByRole('heading', { name: 'Вышел Сердитый Ребёнок' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Мне нужен человек' }).getAttribute('data-main')).toBe('true');
+    expect(screen.queryByRole('button', { name: /Разобрать|Ответить/ })).toBeNull();
+    tap('Сказать это себе');
+    expect(await screen.findByText('Фраза сохранена на «Моей карте».')).toBeTruthy();
+    expect(api.createSelfAnswer).toHaveBeenCalledWith({ text: 'Злиться можно. Сначала выдох, потом слова.', modeId: 'angry_child' });
+    expect(sent()).toEqual(['child', 'child_say']);
+  });
+
   it('дыхание и «Мне очень плохо» открывают существующие экраны; события различаются', () => {
     render(<CriticContent from="diary" onBack={vi.fn()} />);
     expect(screen.getByText('Запись сохранена.')).toBeTruthy();

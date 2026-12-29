@@ -17,7 +17,7 @@ import {
 } from '../cardKit';
 import { getMilestoneText, pluralDays } from '../../utils/celebrationText';
 
-export const MILESTONES = [3, 7, 14, 21, 30, 60, 100];
+export const MILESTONES = [7, 14, 21, 30, 60, 100];
 /** Половина ширины знака серии (знак — 2.4 × MED_R в ширину). */
 const MED_R = 44;
 // Отступы композиции сверху вниз: медальон → число → подпись → плашка вехи
