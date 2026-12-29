@@ -54,9 +54,7 @@ const HUE = DIARY_HUE.schema;
 export function SchemaEntrySheet({ activeSchemaIds, initialTrigger, onClose, onSave }: Props) {
   const tr = useTr();
   const goBack = useHistorySheet(onClose);
-  // Ключ и форма черновика ('schema', DraftData) не меняются — старые
-  // черновики обязаны подхватываться. Состояние и переключатели — общий
-  // хук для обоих фронтов (правило №3/№11 CLAUDE.md).
+  // Ключ и форма черновика ('schema') не меняются — старые черновики подхватываются.
   const saved = loadDraft<SchemaDiaryDraftData>('schema')?.data ?? null;
   const d = initialTrigger ? ({ ...saved, trigger: initialTrigger } as SchemaDiaryDraftData) : saved;
   const { values, setField, emotions, toggleEmotion, setIntensity, schemaIds, toggleSchema } =
@@ -71,8 +69,9 @@ export function SchemaEntrySheet({ activeSchemaIds, initialTrigger, onClose, onS
   // Фокус на поле при смене шага — сразу видно, куда писать.
   useEffect(() => { areaRef.current?.focus(); }, [stepIdx]);
 
-  useEffect(() => {
-    saveDraft('schema', { ...values, emotions, schemaIds });
+  useEffect(() => { // без ввода черновика нет
+    const draft = { ...values, emotions, schemaIds };
+    if (hasSchemaDiaryDraft(draft)) saveDraft('schema', draft); else clearDraft('schema');
   }, [values, emotions, schemaIds]);
 
   const canSave = values.trigger.trim().length > 0;
@@ -121,7 +120,7 @@ export function SchemaEntrySheet({ activeSchemaIds, initialTrigger, onClose, onS
     <FocusTrap label="Дневник схем">
       <ExScreen
         onBack={goBack}
-        backLabel="Назад к дневнику"
+        backLabel="Закрыть"
         sheetPlace="diary" sheets={[{ label: 'Бланк', request: { id: 'schema_diary' } }]}
         look="diary_schema" spread compact={!isFirst}
         eyebrow={hasSchemaDiaryDraft(saved) ? 'Дневник схем · продолжаем с того места' : 'Дневник схем · с чего начнём?'}
