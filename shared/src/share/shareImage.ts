@@ -3,7 +3,6 @@
 // (опционально) скачивание, где оно работает (canSaveBlob). Если ничего не
 // сработало — бросает ошибку: вызывающий показывает свой текстовый фолбэк.
 import { canSaveBlob, saveBlob } from './saveBlob';
-import { isShareAbort } from './shareAbort';
 import { systemShare } from './systemShare';
 
 export async function shareCanvasImage(
@@ -30,7 +29,11 @@ export async function shareCanvasImage(
       );
       return 'shared';
     } catch (err) {
-      if (isShareAbort(err) || !canDownload) throw err;
+      if (
+        (err as { name?: unknown } | null)?.name === 'AbortError' ||
+        !canDownload
+      )
+        throw err;
     }
   }
   if (!canDownload) throw new Error('share unavailable');

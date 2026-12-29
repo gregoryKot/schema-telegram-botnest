@@ -1,6 +1,6 @@
 import { getHost } from '../../../shared/src/host';
 import { saveBlob } from '../../../shared/src/share/saveBlob';
-import { isShareAbort } from '../../../shared/src/share/shareAbort';
+import { isShareAbort } from '../../../shared/src/share/shareOutcome';
 import { systemShare } from '../../../shared/src/share/systemShare';
 import { importByPress } from '../utils/chunkReload';
 import type { SheetRequest } from './sheets/request';
