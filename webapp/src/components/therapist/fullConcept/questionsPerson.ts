@@ -23,6 +23,7 @@ export function personQuestions(s: FcSources, concerns: string): FcQuestion[] {
         kind: 'texts',
         fields: [
           field('age', 'Возраст', FC_SHORT),
+          field('features', 'Пол и особенности', FC_MID),
           field('family', 'Семья и близкие', FC_MID),
           field('work', 'Работа', FC_SHORT),
           field('education', 'Учёба и образование', FC_SHORT),

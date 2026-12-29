@@ -22,7 +22,7 @@ import { useConceptRecords } from './concept/useConceptRecords';
 import { ConceptBlank } from './concept/ConceptBlank';
 import { ConceptRecordSheet } from './concept/ConceptRecordSheet';
 import { BLANK_FIELDS, useLegacyKeys, type ConceptValues } from './concept/conceptSections';
-import { FullConceptEntry } from './fullConcept/FullConceptEntry';
+import { FullConceptEntry, type ConceptScreen } from './fullConcept/FullConceptEntry';
 
 interface Props {
   detail: ClientDetail; onOpenCanvas?: (mapId: number) => void; onAssign?: (preset: AssignPreset) => void;
@@ -39,6 +39,7 @@ export function ClientConceptTab(props: Props) {
 function ConceptTabBody({ detail, onOpenCanvas, onAssign, onOpenJournal }: Props) {
   const [schemaOpen, setSchemaOpen] = useState(false);
   const [extra, setExtra] = useState<ConceptExtra | null>(null);
+  const [screen, setScreen] = useState<ConceptScreen | null>(null);
   const [started, setStarted] = useState(false);
   const [record, setRecord] = useState<RecordRef | null>(null);
   const records = useConceptRecords(detail);
@@ -55,14 +56,14 @@ function ConceptTabBody({ detail, onOpenCanvas, onAssign, onOpenJournal }: Props
     <div className="page-inner-wide tcp-page tk-col">
       <div className="tcp-col">
         <ConceptUnreadableNote fields={detail.concept?.unreadable} />
-        <ConceptTabHead detail={detail} empty={empty} bare={empty && !started} onExtra={setExtra} onSchema={() => setSchemaOpen(true)} />
+        <ConceptTabHead detail={detail} empty={empty} bare={empty && !started} onExtra={setExtra} onForm={() => setScreen('form')} onSchema={() => setSchemaOpen(true)} />
         <div className="gr-wrap tcp-panel">
           {empty && !started
             ? <ConceptEmpty onAdd={() => setStarted(true)} />
             : <ConceptBlank detail={detail} records={records} onOpen={setRecord} notes={notes} picker={started ? 'schema' : null} />}
         </div>
         {extra && <ConceptExtraPanel detail={detail} which={extra} onClose={() => setExtra(null)} />}
-        <FullConceptEntry detail={detail} />
+        <FullConceptEntry detail={detail} open={screen} onOpen={setScreen} />
       </div>
       {schemaOpen && (
         <ConceptSchemaSheet detail={detail} onOpenCanvas={onOpenCanvas} onAssign={onAssign} onOpenJournal={onOpenJournal} onClose={() => setSchemaOpen(false)} />

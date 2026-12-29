@@ -1,13 +1,17 @@
 // Вопрос «Полной концептуализации» — данные, а не разметка: блоки с чтением и записью
 // в документ; прогресс главы и «отвечено» считаются из блоков (fcModel.ts).
-import type { FcChapterKey, FcGoal, FullConceptDoc } from '../../../../../shared/src/therapy/fullConcept/types';
-import type { FcHelpKey } from './help/fcHelpTypes';
+import type { ConceptModeLink } from '../../../../../shared/src/apiTypes';
+import type { ConceptTextField } from '../../../../../shared/src/therapy/clientSheetHelpers';
+import type { FcGoal, FullConceptDoc } from '../../../../../shared/src/therapy/fullConcept/types';
+import type { FcHelpKey, FcOwnHelp } from './help/fcHelpTypes';
 import type { FcMarks } from './help/fcMarks';
 import type { FcAbout, FcTab } from './fcTypesNav';
 
 export type { FcAbout, FcTab };
 
-export type Doc = FullConceptDoc;
+/** Поля вкладки «Концептуализация»: пишутся в неё, а не в этот документ (form/useFormDoc.ts). */
+export type FcTabFields = Partial<Record<ConceptTextField, string>> & { schemaIds?: string[]; modeIds?: string[]; modeLinks?: ConceptModeLink[] };
+export type Doc = FullConceptDoc & { tab?: FcTabFields };
 export interface FcSuggestion {
   text: string;
   /** Откуда взято: показывается под цитатой. */
@@ -80,14 +84,14 @@ export interface FcStep {
   note?: { text: string; to: string; link: string };
 }
 
-export interface FcQuestion {
+export interface FcQuestion<H = FcHelpKey> {
   id: string;
-  chapter: FcChapterKey;
+  chapter: string;
   /** Подраздел главы: сегменты прогресса и надзаголовок считаются по нему. */
   group?: string;
   title: string;
   /** Объяснение и пример: help/fcHelp.ts, help/fcExample.ts. */
-  help: FcHelpKey;
+  help: H;
   /** Про какую схему или режим вопрос — кнопка «В справочнике». */
   about?: FcAbout;
   /** Соседние вопросы плашками над заголовком. */
@@ -96,3 +100,5 @@ export interface FcQuestion {
   remove?: { label: string; title: string; written: boolean; run: (d: Doc) => Doc; to: string };
   blocks: FcBlock[];
 }
+/** Вопрос любого из двух экранов: объяснение по ключу или своё. */
+export type AnyQuestion = FcQuestion<FcHelpKey | FcOwnHelp>;

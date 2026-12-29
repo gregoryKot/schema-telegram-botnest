@@ -6,7 +6,7 @@ import { drawRows } from './rows';
 import { drawGrid } from './grid';
 import { drawLines } from './ruled';
 import { drawWheel } from './wheel';
-import { drawNote } from './note';
+import { drawHeading, drawNote } from './note';
 
 /** Шрифты листа в base64 — кто их достал (сеть или диск в тестах), решает вызывающий. */
 export interface SheetFonts { serif: string; text: string; medium: string; bold: string }
@@ -65,6 +65,7 @@ function drawBlock(pen: Pen, block: SheetBlock) {
     case 'grid': return drawGrid(pen, block);
     case 'lines': return drawLines(pen, block);
     case 'wheel': return drawWheel(pen, block);
+    case 'heading': return drawHeading(pen, block.text);
     case 'note': return drawNote(pen, block);
   }
 }

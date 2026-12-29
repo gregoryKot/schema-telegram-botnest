@@ -21,14 +21,14 @@ vi.mock('../../../api', () => ({
 import { api } from '../../../api';
 import { makeClient, makeClientDetail } from '../clientDetail.test-helpers';
 import { describeCrisisField } from '../../../test-support/crisisCardHarness';
-import { FullConceptEntry } from './FullConceptEntry';
+import { EntryHarness } from './entry.test-helpers';
 
 beforeEach(() => { Object.assign(store, { data: {}, version: 0, unreadable: false, fail: false }); vi.clearAllMocks(); });
 afterEach(cleanup);
 
 const detail = () => makeClientDetail({ selectedClient: makeClient({ memo: 'плохо спит' }) });
 async function open() {
-  render(<FullConceptEntry detail={detail()} />, { wrapper: MemoryRouter });
+  render(<EntryHarness detail={detail()} />, { wrapper: MemoryRouter });
   fireEvent.click(screen.getByRole('button', { name: 'Полная концептуализация' }));
   await screen.findByRole('navigation', { name: 'Главы' }, { timeout: 20000 });
 }
@@ -63,7 +63,7 @@ describe('FullConceptEntry', () => {
 
   it('не загрузилось — полей нет, «Повторить» перечитывает', async () => {
     store.fail = true;
-    render(<FullConceptEntry detail={detail()} />, { wrapper: MemoryRouter });
+    render(<EntryHarness detail={detail()} />, { wrapper: MemoryRouter });
     fireEvent.click(screen.getByRole('button', { name: 'Полная концептуализация' }));
     await screen.findByText(/Не загрузилось/, {}, { timeout: 20000 });
     expect(screen.queryByRole('textbox')).toBeNull();
@@ -74,7 +74,7 @@ describe('FullConceptEntry', () => {
 
   it('нечитаемый документ не даёт писать', async () => {
     store.unreadable = true;
-    render(<FullConceptEntry detail={detail()} />, { wrapper: MemoryRouter });
+    render(<EntryHarness detail={detail()} />, { wrapper: MemoryRouter });
     fireEvent.click(screen.getByRole('button', { name: 'Полная концептуализация' }));
     await screen.findByText(/не прочиталось/, {}, { timeout: 20000 });
     expect(screen.queryByRole('textbox')).toBeNull();

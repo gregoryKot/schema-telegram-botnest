@@ -26,6 +26,7 @@ export const FC_MAX = {
   copings: 3,
   cycles: 6,
   goals: 8,
+  supervisions: 10, // десять полных супервизий помещаются в одно тело запроса
 } as const;
 
 const short = text(FC_SHORT);
@@ -39,6 +40,7 @@ const rating = obj({ score: int(0, 5), note: mid, improve: mid });
 export const FC_SHAPE: Record<FcChapterKey, Shape> = {
   person: obj({
     age: short,
+    features: mid,
     family: mid,
     work: short,
     education: short,
@@ -134,6 +136,35 @@ export const FC_SHAPE: Record<FcChapterKey, Shape> = {
       FC_MAX.goals,
     ),
     comment: long,
+  }),
+  work: obj({
+    problem: long,
+    behavior: long,
+    resultSelf: mid,
+    resultOthers: mid,
+    clientDid: mid,
+    clientCan: mid,
+    plan: long,
+    doneCognitive: mid,
+    doneExperiential: mid,
+    doneBehavioral: mid,
+    doneRelationship: mid,
+    doneOther: mid,
+    hard: long,
+  }),
+  supervision: obj({
+    items: list(
+      obj({
+        id: key,
+        date: key,
+        request: mid,
+        reframed: mid,
+        solution: mid,
+        advice: long,
+        actions: long,
+      }),
+      FC_MAX.supervisions,
+    ),
   }),
 };
 

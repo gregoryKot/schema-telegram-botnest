@@ -1,10 +1,9 @@
 // Главы экрана: подписи, зачем каждая, знак и оттенок. Соседние по списку не красятся в один тон.
 import type { SignKey } from '../../../../../shared/src/theme/entityLook';
 import { PAPER_HUE, type PaperHue } from '../../../../../shared/src/theme/signKeys';
-import type { FcChapterKey } from '../../../../../shared/src/therapy/fullConcept/types';
 
 export interface FcChapter {
-  id: FcChapterKey;
+  id: string;
   title: string;
   sub: string;
   /** Зачем глава и что даёт следующим. */

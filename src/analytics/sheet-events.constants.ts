@@ -16,6 +16,13 @@ export const SHEET_IDS = [
   'gratitude',
   'tracker_week',
   'own_task',
+  'case',
 ] as const;
 
-export const SHEET_PLACES = ['exercise', 'diary', 'task', 'assign'] as const;
+export const SHEET_PLACES = [
+  'exercise',
+  'diary',
+  'task',
+  'assign',
+  'concept',
+] as const;

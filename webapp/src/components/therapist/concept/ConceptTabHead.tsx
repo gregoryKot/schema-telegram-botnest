@@ -16,12 +16,12 @@ export interface ConceptTabHeadProps {
   /** Открыть сверку с YSQ или историю версий (панель под вкладкой). */
   onExtra: (k: ConceptExtra) => void;
   /** Открыть схему случая поверх вкладки. */
-  onSchema: () => void; empty: boolean;
+  onSchema: () => void; onForm?: () => void; empty: boolean;
   /** Вместо бланка — пустой блок «Начни с одной схемы». */
   bare?: boolean;
 }
 
-export function ConceptTabHead({ detail, empty, bare = false, onExtra, onSchema }: ConceptTabHeadProps) {
+export function ConceptTabHead({ detail, empty, bare = false, onExtra, onSchema, onForm }: ConceptTabHeadProps) {
   const { saveStatus, savedAt, retrySave, conceptError, exportCopied, exportEmpty, handleExport } = detail;
   const live = useClientConceptShare(detail);
   const share = empty && !live?.shared ? null : live; // пустое показывать нечего, показанное можно скрыть
@@ -32,7 +32,7 @@ export function ConceptTabHead({ detail, empty, bare = false, onExtra, onSchema 
   const extras = availableExtras(detail).map((key) => ({ key, label: extraTitle(detail, key) }));
   const actions = (
     <div className="tcp-head-actions">
-      <ConceptMoreMenu onSchema={onSchema} onExport={handleExport} exportEmpty={exportEmpty} share={share} onBrief={openBrief} extras={extras} onExtra={onExtra} />
+      <ConceptMoreMenu onForm={onForm} onSchema={onSchema} onExport={handleExport} exportEmpty={exportEmpty} share={share} onBrief={openBrief} extras={extras} onExtra={onExtra} />
     </div>
   );
   return (

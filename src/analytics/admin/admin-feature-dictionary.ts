@@ -136,6 +136,7 @@ export const FEATURES: readonly FeatureDef[] = [
       'concept_canvas_open',
       'concept_save_retry',
       'concept_brief_open',
+      'concept_form_open',
       'concept_full_open',
       'concept_full_printed',
       'concept_full_copied',

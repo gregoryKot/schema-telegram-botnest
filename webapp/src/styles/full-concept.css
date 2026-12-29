@@ -1,6 +1,7 @@
 /* «Полная концептуализация» (components/therapist/fullConcept): оглавление тихо и один вопрос крупно.
    Роли, цвета и радиусы — из Книги стиля (docs/STYLE.md). */
-.tcp-full-entry { margin-top: var(--space-32); cursor: pointer; }
+.tcp-full-entries { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: var(--space-16); margin-top: var(--space-32); }
+.tcp-full-entry { cursor: pointer; }
 .tcp-full-entry-text { display: flex; flex-direction: column; flex: 1; min-width: 0; }
 .tcp-full-entry-title { font: var(--type-section); }
 
@@ -92,6 +93,7 @@
   .fc-toc-item:not(.is-on) { background: var(--field-bg); color: var(--text); }
   .fc-toc-item:not(.is-on) .fc-sign { background: var(--surface); }
   .fc-toc-sub { display: block; font: var(--type-caption); }
+  .fc-to-case--twice { display: none; }
   .fc-resume { display: block; position: sticky; bottom: calc(-1 * var(--cfs-pad)); margin: var(--space-8) 0 calc(-1 * var(--cfs-pad)); padding-bottom: calc(var(--space-12) + var(--safe-bottom)); background: var(--bg); }
   .fc-resume::before { bottom: 100%; }
   .fc-resume .ds-btn { width: 100%; }

@@ -21,6 +21,7 @@ const COUNTED: [CountedKey, AnalyticsEventName][] = [
   ['canvasOpen30', 'concept_canvas_open'],
   ['saveRetry30', 'concept_save_retry'],
   ['brief30', 'concept_brief_open'],
+  ['formOpens30', 'concept_form_open'],
   ['fullOpens30', 'concept_full_open'],
   ['fullPrints30', 'concept_full_printed'],
   ['fullCopies30', 'concept_full_copied'],

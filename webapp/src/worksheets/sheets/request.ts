@@ -17,4 +17,13 @@ export type SheetRequest =
   | { id: 'mode_week' }
   | { id: 'gratitude'; answers?: GratitudeDiaryEntry }
   | { id: 'tracker_week' }
-  | { id: 'own_task'; text: string };
+  | { id: 'own_task'; text: string }
+  /** Концептуализация для супервизии: из кабинета терапевта. name — только по его выбору. */
+  | { id: 'case'; answers: CaseAnswers };
+
+export interface CaseAnswers {
+  name: string | null;
+  /** «5 месяцев, 18 сессий». */
+  facts: string;
+  parts: { title: string; items: { head: string; lines: { label?: string; text: string }[] }[] }[];
+}
