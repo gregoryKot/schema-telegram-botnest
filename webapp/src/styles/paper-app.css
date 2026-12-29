@@ -33,7 +33,7 @@
 .pa-sheet-sub { margin: 0; max-width: var(--measure); font: var(--type-text); color: var(--text-sub); text-wrap: pretty; }
 .pa-sheet-meta { font-size: 0.8125rem; font-weight: 600; letter-spacing: .02em; color: var(--text-sub); }
 .pa-sheet-art { display: flex; align-items: center; justify-content: center; width: 160px; }
-.pa-sheet-art .scn-sign { width: 100%; }
+.pa-sheet-art .scn-sign { width: 100%; justify-items: center; }
 .pa-sheet--plain { grid-template-columns: minmax(0, 1fr); }
 /* Белый лист героя с тенью-слоем своего оттенка: сразу под ним лист близкой бумаги (hueTooNear — первая группа
    «Моих схем / режимов», группа потребности в результате YSQ), два листа одной бумаги подряд читались одним (ревью
@@ -120,6 +120,12 @@
   .pa-spread-side .pa-sheet-sub { font: var(--type-text); }
   .pa-spread-side .pa-sheet-art { order: -1; justify-self: start; justify-content: flex-start; width: 180px; }
   .pa-spread-side .pa-sheet--compact .pa-sheet-art { width: 120px; }
+  /* Поле холста слева от рисунка у знаков разное: сдвиг его долей ставит рисунок вровень с текстом. */
+  .pa-spread-side .pa-sheet-art { translate: calc(var(--sign-ink, 0%) * -1); }
+  .pa-spread-side .pa-sheet:is([data-sign="pebbles"], [data-sign="ribbon"], :has(.sd-grat-pebbles)) { --sign-ink: 3.5%; }
+  .pa-spread-side .pa-sheet:is([data-sign="need_autonomy"], [data-sign="need_play"]) { --sign-ink: 11.7%; }
+  .pa-spread-side .pa-sheet:is([data-sign="need_expression"], [data-sign="need_limits"]) { --sign-ink: 19%; }
+  .pa-spread-side .pa-sheet[data-sign="need_attachment"] { --sign-ink: 37.8%; }
   .pa-spread-side .pp-paper.pa-sheet--white { background: var(--field-bg); --strokes-edge: var(--paper-tint); box-shadow: none; }
 }
 
