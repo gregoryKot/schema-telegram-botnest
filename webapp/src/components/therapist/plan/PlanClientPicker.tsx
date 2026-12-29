@@ -26,7 +26,7 @@ export function PlanClientPicker({ picked, onToggle }: Props) {
             const on = picked.includes(id);
             return (
               <label key={id} className="pa-check">
-                <input type="checkbox" checked={on} disabled={!on && picked.length >= CLIENTS_MAX} onChange={() => onToggle(id)} />
+                <input type="checkbox" className="tk-box" checked={on} disabled={!on && picked.length >= CLIENTS_MAX} onChange={() => onToggle(id)} />
                 <span>{clientDisplayName(c)}</span>
               </label>
             );

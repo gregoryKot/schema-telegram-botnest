@@ -59,7 +59,7 @@ export function ConceptAddPanel({
         </div>
         <button
           type="button"
-          className="ds-btn ds-btn--secondary ds-btn--sm"
+          className="ds-btn ds-btn--secondary"
           onClick={onClose}
         >
           Готово
