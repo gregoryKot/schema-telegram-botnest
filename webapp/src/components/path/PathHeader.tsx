@@ -15,7 +15,7 @@ export function PathHeader({ onBack, step, label = 'Назад', right, busy, fr
       <div className="pt-head">
         <button type="button" className="ds-back" disabled={busy} onClick={onBack}><BackLabel>{label}</BackLabel></button>
         {right ?? (typeof step === 'number' && (
-          <button type="button" className="pt-head-step pt-head-open" disabled={busy}
+          <button type="button" className="ds-link pt-head-open" disabled={busy}
             onClick={() => { trackPath('path_screen'); setOpen(true); }}>Мой путь · {step} из 5</button>
         ))}
       </div>
