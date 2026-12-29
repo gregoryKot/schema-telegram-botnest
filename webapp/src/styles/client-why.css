@@ -1,6 +1,7 @@
 /* Листы «Зачем это всё» (components/WhySheet.tsx) и «Поговорить с кем-то»
    (components/therapy/TalkSheet.tsx). Префикс cw-. Кегли — ds-h1/ds-sub из cabinet.css. */
 .cw-inner { display: flex; flex-direction: column; gap: 16px; }
+.cw-inner .ds-h1 { letter-spacing: normal; }
 /* Заголовок прямо в колонке с gap (TalkSheet): без верхнего отступа ds-h1. */
 .cw-lead { margin: 0; font: var(--type-text); color: var(--text-sub); }
 /* Ободряющая фраза перед кнопкой. Не .cw-note: это имя занято колесом детства (sheet-childhood.css). */

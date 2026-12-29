@@ -125,6 +125,7 @@
 .sd-weekcard-scene { display: inline-flex; width: 64px; flex-shrink: 0; }
 .sd-weekcard-label { font-size: 0.9375rem; font-weight: 600; }
 .sd-head { padding: 40px clamp(16px, 4vw, 32px) 24px; max-width: var(--page-max); margin: 0 auto; width: 100%; box-sizing: border-box; }
+.sd-head .ds-h1 { letter-spacing: normal; }
 
 /* ── Планшет и компьютер: лист с колесом колонкой слева (не уезжает), строки справа; неделя —
    карточки на бумаге потребностей (пять без дыры: три в первом ряду, две шире во втором). ── */

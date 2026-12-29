@@ -5,7 +5,7 @@
 .sd-journey { --pa-sticky-top: 24px; }
 .sd-journey-inner { max-width: calc(var(--sheet-col) + 40px); margin: 0 auto; padding: 24px clamp(16px, 4vw, 20px) 80px; box-sizing: border-box; }
 .sd-journey-head { align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
-.sd-journey-title { margin: 0; } /* кегль — ds-h1, без локального (#906) */
+.ds-h1.sd-journey-title { margin: 0; letter-spacing: normal; } /* кегль — ds-h1, без локального (#906) */
 .jr-skel { display: flex; flex-direction: column; gap: 16px; }
 .jr-note { margin: 12px 0 0; font: var(--type-caption); color: var(--text-sub); }
 .jr-note--hint { margin-top: 4px; }
@@ -99,7 +99,7 @@
 }
 /* Разворот: лист шире колонки 680 — по ширине pa-spread; герой колонкой, сцена сверху. */
 @media (min-width: 1024px) and (min-height: 501px), (min-width: 1024px) and (pointer: fine) {
-  .sd-journey-inner { max-width: var(--page-max); padding-top: 32px; }
+  .sd-journey-inner { max-width: var(--page-max); padding-top: 32px; padding-inline: calc(var(--space-48) + var(--space-8)); }
   .jr-spread .pa-spread-side .jr-hero { grid-template-columns: minmax(0, 1fr); grid-template-areas: 'scene' 'label' 'num' 'text' 'link'; grid-template-rows: none; padding: 32px 32px 24px; }
   .jr-spread .pa-spread-side .jr-hero-scene { width: 260px; margin-bottom: 8px; }
   .jr-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
