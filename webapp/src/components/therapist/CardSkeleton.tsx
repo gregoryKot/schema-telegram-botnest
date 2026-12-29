@@ -4,6 +4,7 @@
 // Стили — styles/shell-skeletons.css (главный чанк: CSS карточки к силуэту ещё не приехал).
 import { Skeleton } from '../Skeleton';
 import '../../styles/shell-skeletons.css';
+import '../../styles/overview-grid.css';
 
 /** Шапка: круглая «←», имя со встречей, «+ Заметка» и «⋯», полоса вкладок. */
 export function CardHeadSkeleton() {
@@ -20,15 +21,16 @@ export function CardHeadSkeleton() {
   );
 }
 
-/** Тело «Обзора»: запрос, поле пункта плана с карточкой рядом и ряд из трёх плиток. */
+/** Тело «Обзора» в сетке самого экрана (overview-grid.css): запрос с «О клиенте» и первый ряд плиток. */
 export function OverviewSkeleton() {
   return (
     <div className="sks-ov sks-ov--brief tk-col">
-      <div className="sks-col sks-brief-who"><Skeleton width="min(100%, 360px)" height={24} /><Skeleton width="min(80%, 320px)" height={16} /></div>
-      <div className="sks-brief-seq">
-        <Skeleton className="sks-brief-now" height="auto" radius="var(--r-24)" />
-        {[0, 1, 2, 3].map((i) => <Skeleton key={i} className="sks-brief-card" height="auto" radius="var(--r-24)" />)}
-      </div>
+      <div className="ov-who"><Skeleton width="min(100%, 360px)" height={24} /><Skeleton width="min(80%, 320px)" height={16} /></div>
+      <ul className="ov-seq ov-seq--skel">
+        {[0, 1, 2].map((i) => (
+          <li key={i} className="ds-card ds-card--tile"><Skeleton width={80} height={14} /><Skeleton width="88%" height={16} /><Skeleton width="56%" height={16} /></li>
+        ))}
+      </ul>
     </div>
   );
 }

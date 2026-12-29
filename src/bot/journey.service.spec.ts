@@ -48,7 +48,7 @@ function makePrisma(overrides: Partial<Record<string, unknown>> = {}) {
     userSafePlace: { findUnique: none },
     userSchemaNote: { findMany: empty },
     userModeNote: { findMany: empty, count: zero },
-    userPhraseCheck: { count: zero },
+    userPhraseCheck: { findMany: empty, count: zero },
     userSelfAnswer: { findMany: empty, count: zero },
     userHardDayPlan: { count: zero },
     practiceSession: { findMany: empty, groupBy: groupByFromFindMany },
@@ -284,6 +284,12 @@ describe('JourneyService', () => {
           { id: 21, createdAt: D('2026-07-08T09:00:00Z') },
         ]),
       },
+      userPhraseCheck: {
+        count: jest.fn(async () => 1),
+        findMany: jest.fn(async () => [
+          { id: 24, createdAt: D('2026-07-08T10:00:00Z') },
+        ]),
+      },
       userLetter: {
         findMany: jest.fn(async () => [
           { id: 22, createdAt: D('2026-07-09T09:00:00Z') },
@@ -316,6 +322,12 @@ describe('JourneyService', () => {
       type: 'gratitude',
       id: 3,
       at: '2026-07-07',
+    });
+    expect(counts.phraseChecks).toBe(1);
+    expect(items.find((i) => i.type === 'phrase_check')).toEqual({
+      type: 'phrase_check',
+      id: 24,
+      at: '2026-07-08T10:00:00.000Z',
     });
     expect(items.find((i) => i.type === 'belief_check')).toEqual({
       type: 'belief_check',

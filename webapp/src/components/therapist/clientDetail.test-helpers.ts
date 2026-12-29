@@ -19,7 +19,7 @@ export function makeClientDetail(overrides: Partial<ClientDetail> = {}): ClientD
     clientTasks: [], setClientTasks: vi.fn(),
     notes: [], notesPage: EMPTY_NOTES_PAGE, noteError: '',
     concept: null, conceptLoad: { failed: false, reloading: false }, reloadConcept: vi.fn(),
-    clientData: null, clientHistory: [], clientDiary: [],
+    clientData: null, clientHistory: [], clientDiary: [], clientPlan: { items: [], failed: false }, keepPlanItems: vi.fn(),
     localConcept: {}, conceptError: '', expandedSnapshot: null, setExpandedSnapshot: vi.fn(),
     saveStatus: 'idle', savedAt: null, retrySave: vi.fn(),
     newNoteText: '', setNewNoteText: vi.fn(),

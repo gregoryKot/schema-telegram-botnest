@@ -34,7 +34,7 @@ export function usePathStep({ todayMarked, refreshKey }: { todayMarked?: boolean
   const facts: PathFacts | null = data ? pathFacts({ journey: data, today: todayStr(), todayMarked }) : null;
   const step: PathStep | null = own && facts ? pathStep(facts) : null;
   return {
-    step,
+    step, own,
     facts,
     failed,
     retry,
