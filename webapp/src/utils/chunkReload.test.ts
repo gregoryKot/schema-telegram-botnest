@@ -72,6 +72,23 @@ describe('installChunkReloadListener', () => {
   });
 });
 
+describe('importByPress', () => {
+  it('сбой модуля по нажатию не перезагружает страницу: ошибка доходит до кнопки', async () => {
+    vi.resetModules();
+    const m = await import('./chunkReload');
+    const reload = vi.fn();
+    Object.defineProperty(window, 'location', { value: { ...window.location, reload }, writable: true });
+    sessionStorage.clear();
+    const target = new EventTarget() as Window;
+    m.installChunkReloadListener(target);
+    const fail = () => target.dispatchEvent(new Event('vite:preloadError', { cancelable: true }));
+    await expect(m.importByPress(async () => { fail(); throw new Error('404'); })).rejects.toThrow('404');
+    expect(reload).not.toHaveBeenCalled();
+    fail(); // раздел, а не кнопка, — перезагрузка как раньше
+    expect(reload).toHaveBeenCalledTimes(1);
+  });
+});
+
 describe('isStaleChunkError', () => {
   it('после начатой перезагрузки ошибка React от пустого import() — тоже чанк', async () => {
     vi.resetModules();

@@ -34,12 +34,10 @@ const seenTenDaysAgo = (page: Page) =>
     stubNow().getTime() - 10 * DAY,
   );
 
-/** «Поделиться» устройства отказал (shareCanvasImage бросает): путь листа с текстом. */
+/** Картинка не собралась (canvas пуст): ни шторки, ни скачивания, путь листа с текстом. */
 const shareFails = (page: Page) =>
   page.addInitScript(() => {
-    navigator.canShare = () => true;
-    navigator.share = () =>
-      Promise.reject(new DOMException('Share denied', 'NotAllowedError'));
+    HTMLCanvasElement.prototype.toBlob = (cb: BlobCallback) => cb(null);
     // Запись в буфер (запасной путь листа) в headless без жеста — NotAllowedError: глушим.
     if (navigator.clipboard)
       navigator.clipboard.writeText = () => Promise.resolve();
