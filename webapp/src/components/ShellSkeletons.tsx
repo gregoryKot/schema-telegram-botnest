@@ -19,7 +19,7 @@ import '../styles/shell-skeletons.css';
 const EMPTY_DAY = [null, null, null, null, null];
 
 function Head({ title = '60%' }: { title?: string }) {
-  return <div className="sks-head"><Skeleton width={150} height={12} /><Skeleton width={title} height={36} radius={10} /></div>;
+  return <div className="sks-head"><Skeleton width={150} height={12} /><Skeleton width={title} height={36} radius="var(--r-8)" /></div>;
 }
 /** Строка текста высотой строки экрана (sks-line--*): плашки по числу строк, лишние прячет CSS. */
 function Line({ kind, bars, h }: { kind: string; bars: (number | string)[]; h: number }) {
@@ -31,7 +31,7 @@ function Rows({ n }: { n: number }) {
     <div className="sks-rows">
       {Array.from({ length: n }, (_, i) => (
         <div key={i} className="sks-row">
-          <Skeleton width={44} height={24} radius={8} />
+          <Skeleton width={44} height={24} radius="var(--r-8)" />
           <div className="sks-col"><Skeleton width={`${62 - (i % 3) * 12}%`} height={14} /><Skeleton width="78%" height={11} /></div>
         </div>
       ))}
@@ -53,7 +53,7 @@ export function ClientTodaySkeleton() {
             </div>
             <span className="sks-strokes"><Strokes size="hero" values={EMPTY_DAY} /></span>
           </div>
-          <Skeleton height={48} radius={12} />
+          <Skeleton height={48} radius="var(--r-16)" />
         </div>
         <div className="pp-squares">
           {[135, 45].map(h => (
@@ -76,8 +76,8 @@ export function MoreSkeleton() {
       <Head title="70%" />
       <div className="pp-paper sks-paper sks-sheet" style={hueStyle(70)}>
         <Skeleton width={72} height={11} />
-        <Skeleton width="86%" height={22} radius={8} />
-        <Skeleton width={180} height={44} radius={12} />
+        <Skeleton width="86%" height={22} radius="var(--r-8)" />
+        <Skeleton width={180} height={44} radius="var(--r-16)" />
       </div>
       <div className="sks-card"><Rows n={5} /></div>
     </div>
@@ -125,7 +125,7 @@ export function MobileNavSkeleton({ therapist }: { therapist: boolean }) {
   return (
     <div className="mobile-nav sks-mobile-nav" aria-hidden="true">
       {Array.from({ length: therapist ? 5 : 3 }, (_, i) => (
-        <span key={i} className="sks-mobile-nav-item"><Skeleton width={30} height={18} radius={6} /><Skeleton width={44} height={9} /></span>
+        <span key={i} className="sks-mobile-nav-item"><Skeleton width={30} height={18} radius="var(--r-8)" /><Skeleton width={44} height={9} /></span>
       ))}
     </div>
   );

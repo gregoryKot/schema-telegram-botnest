@@ -34,7 +34,7 @@ function CardSkeleton() {
       <Skeleton width="45%" height={18} />
       <Skeleton width="92%" height={12} style={{ marginTop: 12 }} />
       <Skeleton width="70%" height={12} style={{ marginTop: 8 }} />
-      <Skeleton width={190} height={44} radius={12} style={{ marginTop: 16 }} />
+      <Skeleton width={190} height={44} radius="var(--r-16)" style={{ marginTop: 16 }} />
     </>
   );
 }

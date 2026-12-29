@@ -10,7 +10,7 @@ export function LoginConsentCheck({ checked, onChange }: { checked: boolean; onC
   return (
     <div className="al-consent" data-testid="login-consent-check">
       <label className="al-check">
-        <input type="checkbox" checked={checked} onChange={(e) => onChange(e.target.checked)} />
+        <input type="checkbox" className="ds-check" checked={checked} onChange={(e) => onChange(e.target.checked)} />
         <ConsentCheckLabel />
       </label>
       {!checked && <p className="al-note" role="status">{tr('Чтобы войти, отметь согласие', 'Чтобы войти, отметьте согласие')}</p>}

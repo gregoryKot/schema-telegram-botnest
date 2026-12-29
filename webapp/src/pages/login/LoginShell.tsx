@@ -15,7 +15,7 @@ export function LoginShell({ children }: { children: ReactNode }) {
       pitch={(
         <>
           <h2 className="al-slogan">
-            От «что со мной не так» к <i>«какая схема включилась»</i>
+            От «что со мной не так» к «какая схема включилась»
           </h2>
           <p className="al-lead">Инструмент схема-терапии для работы с мыслями, эмоциями и паттернами</p>
         </>

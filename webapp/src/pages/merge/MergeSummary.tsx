@@ -19,7 +19,7 @@ export function MergeSummary({ preview }: { preview: MergePreviewState }) {
       <div className="am-skel" aria-hidden="true">
         <Skeleton height={14} />
         <Skeleton height={14} width="80%" style={{ marginTop: 8 }} />
-        <Skeleton height={44} radius={12} style={{ marginTop: 16 }} />
+        <Skeleton height={44} radius="var(--r-16)" style={{ marginTop: 16 }} />
       </div>
     );
   }
