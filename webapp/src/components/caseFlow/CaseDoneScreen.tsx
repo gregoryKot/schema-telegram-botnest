@@ -45,7 +45,7 @@ export function CaseDoneScreen({ name, steady, repeat = 1, needId = '', onOpenTr
           />
           <CaseNeedBridge needId={needId} onOpenTracker={onOpenTracker} />
           {!crisis && <div className="cq-done-support">{support}</div>}
-          <TherapyLine place="case_done" text={bridge.lineCase} className="cq-done-therapy" />
+          <TherapyLine place="case_done" text={bridge.lineCase} block />
         </div>
       </div>
     </div>

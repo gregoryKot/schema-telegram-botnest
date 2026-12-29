@@ -243,7 +243,7 @@ describe('CaseFlowScreen — четыре шага и итог', () => {
     const p = renderFlow();
     typeScene(SCENE);
     click('Дальше');
-    click('Назад');
+    fireEvent.click(screen.getAllByText('Назад')[0]);
     expect(
       (screen.getByLabelText('Что случилось?') as HTMLTextAreaElement).value,
     ).toBe(SCENE);
@@ -333,6 +333,19 @@ describe('CaseFlowScreen — «Чего не хватило?» и мост в т
     expect(next().disabled).toBe(false);
     click('Автономия');
     expect(next().disabled).toBe(true);
+  });
+
+  it('«Назад» у кнопки шага: на первом шаге её нет, дальше возвращает с сохранённым ответом', () => {
+    renderFlow();
+    const stepBack = () => screen.getAllByRole('button', { name: 'Назад' }).at(-1)!;
+    expect(screen.getAllByRole('button', { name: 'Назад' })).toHaveLength(1);
+    driveToNeed();
+    expect(screen.getByRole('progressbar', { name: 'Шаг разбора' }).getAttribute('aria-valuenow')).toBe('4');
+    fireEvent.click(stepBack());
+    expect(screen.getByText('Что случилось · 3 из 4')).toBeTruthy();
+    expect((screen.getByText('Дальше') as HTMLButtonElement).disabled).toBe(false);
+    fireEvent.click(stepBack());
+    expect(screen.getByText('Что случилось · 2 из 4')).toBeTruthy();
   });
 
   it('выбранная потребность уходит в запись как actualNeed', async () => {

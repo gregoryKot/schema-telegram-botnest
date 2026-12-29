@@ -2,9 +2,9 @@
    ExDonePage (ex-done.css). Подключается из sheet-exercises.css. Мелкий текст на цветной бумаге — --text-sub (APP_2026-11.md, принцип 6). */
 
 /* ── Письмо: тихое поле без линеек ── */
-.ex2-letter { box-sizing: border-box; margin: 0 0 8px; padding: 24px 24px 20px; border-radius: var(--r-24); background: var(--field-bg); }
+.ex2-letter { box-sizing: border-box; margin: 0 0 8px; padding: 24px 24px 20px; border-radius: var(--r-16); background: var(--field-bg); }
 .ex2-letter:focus-within { box-shadow: inset 0 0 0 1px var(--accent); }
-.ex2-letter-hi { margin-bottom: 4px; font-family: var(--serif); font-size: 1.0625rem; line-height: 2rem; color: var(--text-sub); }
+.ex2-letter-hi { margin-bottom: 4px; font: var(--type-text); line-height: 2rem; color: var(--text-sub); }
 .ex2-letter textarea, .ex2-letter-text { display: block; width: 100%; box-sizing: border-box; font: var(--type-text); line-height: 2rem; color: var(--text); }
 .ex2-letter textarea { min-height: 288px; border: none; outline: none; resize: none; padding: 0; field-sizing: content; background: transparent; }
 .ex2-letter textarea::placeholder { color: var(--text-muted); }
@@ -13,7 +13,7 @@
 .ex2-alert.pa-alert { margin-top: 16px; }
 /* Итог: то же письмо на листе «готово» — только начало (целиком — по «Изменить»). */
 .ex2-letter--sealed { align-self: stretch; margin: 8px 0 4px; padding: 16px 20px 16px; }
-.ex2-letter--sealed .ex2-letter-hi { font-size: 0.9375rem; line-height: 1.625rem; }
+.ex2-letter--sealed .ex2-letter-hi { line-height: 1.625rem; }
 .ex2-letter--sealed .ex2-letter-text {
   font-size: 1.0625rem; line-height: 1.6875rem;
   display: -webkit-box; -webkit-line-clamp: 6; -webkit-box-orient: vertical; overflow: hidden;
@@ -22,17 +22,15 @@
 
 /* ── Безопасное место: вопросы, место полем-листом, чувства тетрадью ── */
 .ex2-ask { margin-bottom: 24px; }
-.ex2-ask-n { display: block; margin-bottom: 4px; font-family: var(--serif); font-size: 1.0625rem; color: var(--text-sub); }
+.ex2-ask-n { margin-right: 12px; color: var(--text-muted); }
 .ex2-ask .ex2-prompt-hint { margin-bottom: 12px; }
-.ds-textarea.ds-textarea--prose.ex2-place-input { font-size: 1.125rem; }
 .ex2-senses {
-  display: flex; flex-direction: column; margin: 0 8px 8px 0; padding: 4px 20px; border-radius: var(--r-24);
+  display: flex; flex-direction: column; margin: 0 0 8px; padding: 4px 20px; border-radius: var(--r-16);
   background: var(--field-bg);
 }
 .ex2-sense { display: flex; flex-direction: column; gap: 4px; padding: 16px 0 12px; border-bottom: 1px solid var(--line-strong); }
 .ex2-sense:last-child { border-bottom: 0; }
 .ex2-sense-head { display: flex; align-items: center; gap: 12px; }
-.ex2-sense-head .ds-label { color: var(--text-sub); }
 .ex2-sense-mark { display: block; flex: none; width: 34px; height: 22px; overflow: visible; }
 /* Поле чувства растёт с текстом от одной до трёх строк (field-sizing, как .ds-textarea--prose); без поддержки — две строки
    (rows). Без многоточия: подсказка «…мхом покрытый камень» и длинный ответ видны целиком (ревью g6). */
@@ -59,7 +57,7 @@
 .ex2-haven-text { margin: 4px 0 0; font: var(--type-text); color: var(--text); white-space: pre-wrap; overflow-wrap: anywhere; }
 @media (max-width: 767px), (pointer: coarse) and (max-height: 500px) {
   .ex2-letter { --ex2-margin-x: 29px; padding: 20px 16px 16px 48px; }
-  .ex2-letter textarea { min-height: 224px; font-size: 1.125rem; }
+  .ex2-letter textarea { min-height: 224px; }
   .pa-done[data-entity='safe_place'] .pa-done-scene > .scn { width: 100%; }
   .ex2-senses { padding: 4px 16px; }
   .ex2-sense-input { padding-left: 0; }

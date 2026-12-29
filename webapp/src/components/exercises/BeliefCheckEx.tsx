@@ -74,7 +74,7 @@ export function BeliefCheckEx({ onBack, onComplete, onOpenSchemaCard }: { onBack
 
   const foot = (next: ReactNode, back?: number) => (
     <div className="ex2-foot">
-      {back !== undefined && <button className="ds-btn ex2-ghost" onClick={() => goTo(back)}><GlyphArrowLeft /> Назад</button>}
+      {back !== undefined && <button className="ds-btn ds-btn--quiet" onClick={() => goTo(back)}><GlyphArrowLeft /> Назад</button>}
       <span className="ex2-spacer" />
       {next}
     </div>

@@ -39,7 +39,7 @@ export function CaseSceneStep({
   useEffect(() => { areaRef.current?.focus(); }, []);
   return (
     <CaseStepScreen
-      onBack={onBack} caution
+      onBack={onBack} step={1} caution
       eyebrow="Что случилось · 1 из 4"
       title="Что случилось?"
       lede={lacked

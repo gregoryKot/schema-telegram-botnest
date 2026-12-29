@@ -14,7 +14,6 @@ export { GlyphArrowLeft, GlyphArrowRight, GlyphCheck, GlyphChevron, GlyphPlus, G
 // ── Обёртка упражнения. Шапка — ExBar (ds-sheet-head/ds-back, #906; sticky .ex2-top — safeTop.test.ts).
 // Подпись без «←»: имя кнопки ищут тесты потребителей; без backLabel её задаёт хост (exBackLabel.ts).
 // Герой (look, ExHead) и раскладки редизайна 2026-11 — по желанию экрана, без них DOM прежний:
-//  • hintBeforeField — на ≤900 подсказка (aside) между шапкой и полем, а не после «Сохранить»;
 //  • spread — разворот (SpreadLayout): на ≥1024 шапка и подсказка слева, форма справа; уже — aside после формы, кроме ExHint;
 //  • «самопомощь» у героя — наклейкой под кнопками (принцип 5), cautionAt="head" — под лист; без look — под шапкой.
 interface ExScreenProps extends ExHeadProps, ExSheets {
@@ -27,11 +26,10 @@ interface ExScreenProps extends ExHeadProps, ExSheets {
   aside?: ReactNode;
   foot?: ReactNode;
   children?: ReactNode;
-  hintBeforeField?: boolean;
   spread?: boolean;
 }
 
-function ExBody({ aside, foot, children, hintBeforeField, spread, caution, cautionAt, ...rest }: Omit<ExScreenProps, 'onBack' | 'backLabel' | keyof ExSheets>) {
+function ExBody({ aside, foot, children, spread, caution, cautionAt, ...rest }: Omit<ExScreenProps, 'onBack' | 'backLabel' | keyof ExSheets>) {
   const hero = rest.look !== undefined;
   const warn = caution && <TherapyCaution place="exercise_start" compact={hero} />;
   const atFoot = (cautionAt ?? (hero ? 'foot' : 'head')) === 'foot';
@@ -42,15 +40,6 @@ function ExBody({ aside, foot, children, hintBeforeField, spread, caution, cauti
     return (
       <div className="ex2-body ex2-body--spread">
         <SpreadLayout side={<>{head}{side}</>}>{main}</SpreadLayout>
-      </div>
-    );
-  }
-  if (hintBeforeField && side) {
-    return (
-      <div className="ex2-body ex2-body--split">
-        <div className="ex2-head">{head}</div>
-        {side}
-        <div className="ex2-main">{main}</div>
       </div>
     );
   }

@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 // ExScreen — общая оболочка упражнений: шапка «Назад» на ds-sheet-head/ds-back
 // (#906; липкость и --safe-top несёт .ex2-top — safeTop.test.ts), заголовок —
-// ds-h2 без локального кегля, eyebrow и lede на месте, backLabel подменяет подпись.
+// ds-h1 без локального кегля, eyebrow и lede на месте, backLabel подменяет подпись.
 import { toPx } from '../../utils/cssPx.test-helpers';
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import { render, screen, fireEvent, cleanup } from '@testing-library/react';
@@ -26,12 +26,12 @@ describe('ExScreen — шапка листа (#906)', () => {
     expect(onBack).toHaveBeenCalledTimes(1);
   });
 
-  it('backLabel подменяет подпись; заголовок — ds-h2 без локального кегля, eyebrow и lede на месте', () => {
+  it('backLabel подменяет подпись; заголовок — ds-h1 без локального кегля, eyebrow и lede на месте', () => {
     render(<ExScreen onBack={() => {}} backLabel="Закрыть" eyebrow="Разбор" title="Фраза" lede="Подсказка" />);
     expect(screen.getByRole('button', { name: 'Закрыть' }).className).toBe('ds-back');
     const h1 = screen.getByRole('heading', { level: 1 });
     expect(h1.textContent).toBe('Фраза');
-    expect(h1.classList.contains('ds-h2')).toBe(true);
+    expect(h1.classList.contains('ds-h1')).toBe(true);
     expect(screen.getByText('Разбор').className).toBe('ds-eyebrow');
     expect(screen.getByText('Подсказка').className).toContain('ds-sub');
   });
@@ -71,14 +71,14 @@ describe('ExScreen — предупреждение о самопомощи', ()
 });
 
 // Редизайн 2026-11: герой на бумаге упражнения (look → EntitySheet), подсказка до поля на телефоне
-// (hintBeforeField) и разворот (spread). Без них разметка прежняя — 40 экранов не сдвигаются.
+// и разворот (spread). Без них разметка прежняя — 40 экранов не сдвигаются.
 describe('ExScreen — герой и раскладки', () => {
   const aside = <button type="button">С чего начать</button>;
 
-  it('без look — прежняя шапка: ds-h2 в основной колонке, листа нет', () => {
+  it('без look — прежняя шапка: ds-h1 в основной колонке, листа нет', () => {
     const { container } = render(<ExScreen onBack={vi.fn()} eyebrow="Письмо" title="Себе маленькому" aside={aside}>поле</ExScreen>);
     expect(container.querySelector('.pa-sheet')).toBeNull();
-    expect(container.querySelector('.ex2-body > .ex2-main > h1.ds-h2')).toBeTruthy();
+    expect(container.querySelector('.ex2-body > .ex2-main > h1.ds-h1')).toBeTruthy();
     const body = container.querySelector('.ex2-body')!;
     expect([...body.children].map((c) => c.className)).toEqual(['ex2-main', 'ex2-aside']);
   });
@@ -117,20 +117,15 @@ describe('ExScreen — герой и раскладки', () => {
   });
 
   // Принцип 5: на 390 до первого поля — только шапка и лист; «самопомощь» у героя — под кнопками.
-  it('у героя «самопомощь» — наклейкой после кнопок, во всех трёх раскладках', () => {
+  it('у героя «самопомощь» — наклейкой после кнопок, в обеих раскладках', () => {
     localStorage.clear();
     const foot = <button type="button">Запечатать</button>;
     const tail = (main: Element) => [...main.children].at(-1)!;
     const { container, rerender } = render(<ExScreen onBack={vi.fn()} look="letter" eyebrow="Письмо" title="Себе" caution foot={foot}><textarea /></ExScreen>);
-    let main = container.querySelector('.ex2-main')!;
+    const main = container.querySelector('.ex2-main')!;
     expect(main.querySelector('.pa-sheet')!.nextElementSibling?.tagName).toBe('TEXTAREA');
     expect(tail(main).className).toBe('ds-aside th-caution th-caution--compact');
     expect(tail(main).previousElementSibling?.textContent).toBe('Запечатать');
-
-    rerender(<ExScreen onBack={vi.fn()} look="letter" eyebrow="Письмо" title="Себе" caution foot={foot} aside={aside} hintBeforeField><textarea /></ExScreen>);
-    expect(container.querySelector('.ex2-head .th-caution')).toBeNull();
-    main = container.querySelector('.ex2-body--split > .ex2-main')!;
-    expect(tail(main).className).toBe('ds-aside th-caution th-caution--compact');
 
     rerender(<ExScreen onBack={vi.fn()} look="letter" eyebrow="Письмо" title="Себе" caution foot={foot} aside={aside} spread><textarea /></ExScreen>);
     const [side, spreadMain] = [...container.querySelector('.pa-spread')!.children];
@@ -144,21 +139,6 @@ describe('ExScreen — герой и раскладки', () => {
     expect(container.querySelector('.pa-sheet')!.nextElementSibling?.className).toBe('ds-aside th-caution th-caution--compact');
     rerender(<ExScreen onBack={vi.fn()} eyebrow="Письмо" title="Себе" lede="Подводка" caution>поле</ExScreen>);
     expect(container.querySelector('.ex2-lede')!.nextElementSibling?.className).toBe('ds-aside th-caution');
-  });
-
-  it('hintBeforeField: шапка, подсказка, поле — по порядку (на телефоне подсказка до поля)', () => {
-    const { container } = render(
-      <ExScreen onBack={vi.fn()} look="letter" eyebrow="Письмо" title="Себе" aside={aside} hintBeforeField foot={<button type="button">Запечатать</button>}>поле</ExScreen>,
-    );
-    const body = container.querySelector('.ex2-body.ex2-body--split')!;
-    expect([...body.children].map((c) => c.className)).toEqual(['ex2-head', 'ex2-aside', 'ex2-main']);
-    expect(body.querySelector('.ex2-head .pa-sheet')).toBeTruthy();
-    expect(body.querySelector('.ex2-main')?.textContent).toBe('полеЗапечатать');
-  });
-
-  it('hintBeforeField без подсказки — прежняя раскладка в одну колонку', () => {
-    const { container } = render(<ExScreen onBack={vi.fn()} eyebrow="Письмо" title="Себе" hintBeforeField>поле</ExScreen>);
-    expect(container.querySelector('.ex2-body')?.className).toBe('ex2-body ex2-body--single');
   });
 
   it('spread: шапка и подсказка — в боковой колонке разворота, поле — в основной', () => {

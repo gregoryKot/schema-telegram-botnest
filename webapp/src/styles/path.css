@@ -10,11 +10,11 @@
 .pt-card-eyebrow, .pt-card-goal { font: var(--type-caption); color: var(--text-muted); }
 .pt-card-name { font: var(--type-row); font-weight: 600; }
 .pt-seg { display: flex; gap: var(--space-8); }
-.pt-seg > span { flex: 1; height: 6px; border-radius: var(--r-4); background: color-mix(in srgb, var(--accent) 16%, var(--bg)); }
+.pt-seg > span { flex: 1; height: 4px; border-radius: var(--r-4); background: var(--paper-sunk); }
 .pt-seg > span.is-on { background: var(--accent); }
 
 /* Экран пути: колонка во всю высоту — шапка, одно фиолетовое поле, кнопки прижаты к низу. */
-.pt-page { box-sizing: border-box; width: 100%; max-width: var(--dialog-max); min-height: 100%; margin: 0 auto; padding: calc(var(--space-8) + var(--safe-top)) var(--space-16) var(--space-16); display: flex; flex-direction: column; gap: var(--space-12); }
+.pt-page { box-sizing: border-box; width: 100%; max-width: var(--sheet-col); min-height: 100%; margin: 0 auto; padding: calc(var(--space-8) + var(--safe-top)) clamp(16px, 4vw, 24px) var(--space-16); display: flex; flex-direction: column; gap: var(--space-12); }
 .tk2-overlay .pt-page { padding-top: var(--space-8); }
 .pt-field { padding: var(--space-20); border-radius: var(--r-24); background: var(--accent); color: var(--on-accent); }
 .pt-field > p { margin: var(--space-8) 0 0; font: var(--type-text); }
@@ -23,39 +23,36 @@
 .pt-end { margin-top: auto; padding-top: var(--space-8); display: flex; flex-direction: column; }
 .ds-btn.pt-main { width: 100%; }
 .pt-tail { display: flex; justify-content: center; align-items: center; flex-wrap: wrap; column-gap: var(--space-16); }
-.pt-tail-btn { min-height: 44px; min-width: 44px; padding: 0 var(--space-4); background: none; border: 0; cursor: pointer; font: var(--type-caption); color: var(--text-muted); }
+.pt-tail-btn { min-height: 44px; min-width: 44px; padding: 0 var(--space-4); background: none; border: 0; cursor: pointer; font: var(--type-action); color: var(--text); }
 .pt-tail-btn > svg { display: none; }
-@media (hover: hover) and (pointer: fine) { .pt-tail-btn:hover { color: var(--text); } }
+@media (hover: hover) and (pointer: fine) { .pt-tail-btn:hover { color: var(--accent); } }
 .pt-tail-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: var(--r-8); }
 
 .pt-title { margin: 0; font: var(--type-page); }
 /* Готовая фраза экрана ответа: общий чип-переключатель строкой во всю ширину. */
-.ds-chip.ds-chip--toggle.pt-choice { width: 100%; min-height: 52px; justify-content: flex-start; padding: var(--space-12) var(--space-20); border-radius: var(--r-24); text-align: left; font: var(--type-text); }
+.ds-chip.ds-chip--toggle.pt-choice { width: 100%; min-height: 52px; justify-content: flex-start; padding: var(--space-12) var(--space-20); border-radius: var(--r-20); text-align: left; font: var(--type-text); }
 .ds-chip.ds-chip--toggle.pt-choice.is-on { font-weight: 400; }
 .ds-textarea.pt-own.is-on { border-color: var(--accent); }
 .pt-note { margin: 0; font: var(--type-caption); color: var(--text-muted); }
 .pt-lead { margin: 0; font: var(--type-text); overflow-wrap: anywhere; }
 .pt-field-title { margin: var(--space-4) 0 0; font: var(--type-section); overflow-wrap: anywhere; }
-.pt-more-btn { display: flex; align-items: center; gap: var(--space-8); min-height: 44px; padding: 0; border: 0; background: none; cursor: pointer; text-align: left; font: var(--type-caption); color: var(--text-muted); }
-.pt-more-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: var(--r-8); }
-.pt-more-chev { display: inline-flex; width: 12px; height: 12px; }
-.pt-more-btn[aria-expanded='true'] > .pt-more-chev { transform: rotate(180deg); }
 /* «Что можно самостоятельно и когда нужен специалист» (SoloLimits). */
 .pt-limits { font: var(--type-caption); color: var(--text); }
 .pt-limits > p { margin: 0 0 var(--space-8); }
 .pt-limits > ul { margin: 0 0 var(--space-8); padding-left: var(--space-20); }
 .pt-limits li { margin-bottom: var(--space-4); }
-.cr-sheet .pt-more-btn { margin-top: var(--space-8); }
+.cr-sheet .pt-more { margin-top: var(--space-8); }
 
 /* «Мой путь» и план на трудный день. */
 .ds-link.pt-head-open { min-height: 44px; min-width: 44px; padding: 0 var(--space-4); }
 .pt-head-open:focus-visible, .pt-field-edit:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; border-radius: var(--r-8); }
 .pt-card-plan { display: flex; justify-content: space-between; gap: var(--space-8); }
-.pt-stops { display: flex; flex-direction: column; gap: var(--space-12); margin: 0; padding: 0; list-style: none; }
-.pt-stop { display: flex; align-items: flex-start; gap: var(--space-12); }
+.pt-stops { display: flex; flex-direction: column; gap: var(--space-4); margin: 0; padding: 0; list-style: none; }
+/* Текущий шаг — та же отметка, что в «Пути терапии» (.mp-step.is-current). */
+.pt-stop { display: flex; align-items: flex-start; gap: var(--space-12); padding: var(--space-4) var(--space-12); border: 1px solid transparent; border-radius: var(--r-20); }
+.pt-stop.is-now { padding-block: var(--space-12); background: var(--accent-soft); border-color: var(--accent); }
 .pt-stop-mark { display: inline-flex; flex: none; align-items: center; justify-content: center; box-sizing: border-box; width: 40px; height: 40px; border-radius: 50%; background: var(--field-bg); color: var(--text-muted); font: var(--type-row); }
-.pt-stop.is-done .pt-stop-mark { background: var(--accent); color: var(--on-accent); }
-.pt-stop.is-now .pt-stop-mark { background: var(--accent-soft); border: 1px solid var(--accent); color: var(--text); }
+.pt-stop:is(.is-done, .is-now) .pt-stop-mark { background: var(--accent); color: var(--on-accent); }
 .pt-stop-body { display: flex; flex-direction: column; gap: var(--space-4); padding-top: var(--space-8); }
 .pt-stop-name { font: var(--type-row); font-weight: 600; }
 .pt-stop.is-next .pt-stop-name { color: var(--text-muted); font-weight: 400; }
@@ -63,7 +60,6 @@
 .pt-field-edit { display: block; min-height: 44px; padding: 0; border: 0; background: none; cursor: pointer; text-align: left; font: var(--type-caption); color: inherit; }
 .pt-row { display: flex; flex-direction: column; gap: var(--space-4); margin: 0; padding-bottom: var(--space-12); border-bottom: 1px solid var(--line); font: var(--type-text); overflow-wrap: anywhere; }
 .pt-acts { display: flex; flex-wrap: wrap; gap: var(--space-8); }
-.pt-acts > .ds-chip.ds-chip--toggle { min-height: 44px; padding: 0 var(--space-16); }
 .pt-status { text-align: center; }
 /* Карта с открытым шагом 5: лишняя строка «Открыт шаг 5», а «Мне нужен человек» — на первом экране 390×844. */
 .pt-page.pt-page--plan { gap: var(--space-8); padding-bottom: var(--space-8); }

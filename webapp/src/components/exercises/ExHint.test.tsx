@@ -27,7 +27,7 @@ describe('ExHint', () => {
     render(hint());
     const btn = screen.getByRole('button', { expanded: true });
     expect(btn.textContent).toContain('Совет');
-    expect(btn.querySelector('.sd-why-title')!.textContent).toBe('Конкретика важнее красоты');
+    expect(btn.textContent).toContain('Конкретика важнее красоты');
     expect(screen.getByText('Реальное место')).toBeTruthy();
   });
 

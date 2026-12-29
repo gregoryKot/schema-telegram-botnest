@@ -17,5 +17,5 @@ it('PhraseCheckEx: карточка прошлого разбора — вне �
   render(<MemoryRouter><PhraseCheckEx onBack={vi.fn()} /></MemoryRouter>);
   const row = await screen.findByLabelText(`Открыть разбор: ${PAST.phrase}`);
   expect(openFromSticky(row, fireEvent.click, () => screen.getByText('Разбор фразы').closest('.sheet-modal'),
-    stickyClasses([...indexCssRules(), ...allCssRules()]))).toEqual({ from: ['aside.ex2-aside'], sheet: [] });
+    stickyClasses([...indexCssRules(), ...allCssRules()]))).toEqual({ from: ['aside.ex2-aside', 'div.pa-spread-side'], sheet: [] });
 });

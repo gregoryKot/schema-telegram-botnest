@@ -2,7 +2,7 @@
 // (ревью g6, APP_2026-11.md, принцип 5): до сведения у неё было три вида — DiaryAside после формы (карточки),
 // свёрнутая раскрывашка до поля (проверка убеждения) и развёрнутая наклейка соломы до поля (письмо, место), и
 // наклейка в 250px отодвигала первое поле на телефоне за сгиб. Теперь — тихая раскрывашка Disclosure (вид
-// sd-why): на компьютере раскрыта (в колонке разворота под листом или в колонке справа), на телефоне —
+// fold-card): на компьютере раскрыта (в колонке разворота под листом или в колонке справа), на телефоне —
 // свёрнутой строкой «подпись · заголовок Literata ⌄». Место в раскладке задаёт экран (aside ExScreen).
 import type { ReactNode } from 'react';
 import { Disclosure, DS_FOLD } from '../../../../shared/src/components/Disclosure';
@@ -17,8 +17,8 @@ export function ExHint({ label = '', title, children }: {
   children: ReactNode;
 }) {
   return (
-    <Disclosure classes={DS_FOLD} className="sd-why ex2-hint" title={label} defaultOpen={!isPhoneLayout()}
-      sub={<span className="sd-why-title">{glueIf(title)}</span>}>
+    <Disclosure classes={DS_FOLD} className="fold-card ex2-hint" title={label} defaultOpen={!isPhoneLayout()}
+      sub={<span>{glueIf(title)}</span>}>
       <div className="ex2-hint-body">{children}</div>
     </Disclosure>
   );

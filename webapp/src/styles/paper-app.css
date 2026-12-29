@@ -225,6 +225,10 @@
 .ds-chip.pa-chip--mark { gap: 8px; padding-left: 8px; }
 .pa-chip-sign { display: inline-flex; align-items: center; justify-content: center; width: 24px; flex-shrink: 0; }
 
+/* Чип-выбор на экране записи: 44 на любой ширине, роль action. */
+:is(.sd-note-chips, .cq-chips, .pt-acts, .sd-feel > .sd-chips) > .ds-chip.ds-chip--toggle { min-height: 44px; padding: 0 16px; font: var(--type-action); }
+:is(.sd-note-chips, .cq-chips, .sd-feel > .sd-chips) > .ds-chip.ds-chip--toggle.pa-chip--mark { padding-left: 8px; }
+
 /* Чип на линии — выбор строкой без капсулы: ряд стоит на тонкой линии, у чипа нет ни заливки, ни рамки;
    выбранный — акцентный текст и подчёркивание 2px по линии. Теги дневника, суммы доната, выбор на визитке. */
 .pa-chips-line { display: flex; flex-wrap: wrap; gap: 0 var(--space-16); border-bottom: 1px solid var(--line); }

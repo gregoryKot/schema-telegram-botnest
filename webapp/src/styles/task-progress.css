@@ -1,6 +1,10 @@
 /* Прогресс стрик-цели (TaskProgressBar): до 14 дней — штрих на день (мотив Strokes), длиннее — сплошная полоса.
    Отмеченный день — мох (данные: ≥3:1 к белой строке и к бумаге), пустой — тон глубже фона, как пустое место
    мотива (PAPER.hollow), а не серая заливка. */
+/* Шаг из N (StepProgress). */
+.ss-progress { height: 4px; border-radius: var(--r-4); background: var(--paper-sunk); overflow: hidden; }
+.ss-progress > span { display: block; height: 100%; background: var(--accent); border-radius: var(--r-4); transition: width .25s ease; }
+.ex2-screen .ss-progress { margin-bottom: 16px; }
 .tpb { display: flex; align-items: center; gap: var(--space-8); margin-top: var(--space-8); }
 .tpb-track { flex: 1; max-width: 220px; height: 4px; border-radius: var(--r-4); background: color-mix(in srgb, var(--text) 10%, transparent); overflow: hidden; }
 .tpb-fill { height: 100%; border-radius: var(--r-4); background: var(--accent); }

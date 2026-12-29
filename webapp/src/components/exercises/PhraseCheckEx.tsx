@@ -8,7 +8,7 @@
 // (правило №7). Строки истории кликабельны — открывают PhraseHistoryCard
 // с правкой ответа (паритет с miniapp, гейт паритета фич правило №16).
 // Вид (редизайн 2026-11, b18): герой — лист сливы со сценой двух голосов (ScenePhrase), со второго шага
-// компактнее и без подводки; ход — девять бусин на листе (PhraseBeads); подсказка — общая ExHint (на
+// компактнее и без подводки; ход — полоса StepProgress над вопросом; подсказка — общая ExHint (на
 // телефоне — свёрнутой строкой после шага); итог — PhraseDoneScreen в общей рамке ExDonePage.
 import { buildPhraseLede } from './exerciseTexts';
 import { useState, useEffect, useRef } from 'react';
@@ -24,7 +24,7 @@ import { PhraseRewriteStep } from './phraseCheckEx/PhraseRewriteStep';
 import { PhraseDoneScreen } from './phraseCheckEx/PhraseDoneScreen';
 import { PhraseHistoryCard } from './phraseCheckEx/PhraseHistoryCard';
 import { PhraseHistoryRows } from './phraseCheckEx/PhraseHistoryRows';
-import { PhraseBeads } from './phraseCheckEx/PhraseBeads';
+import { StepProgress } from '../StepProgress';
 import { ScenePhrase } from '../art/ScenePhrase';
 import { useHistorySheet } from '../../hooks/useHistorySheet';
 import { useTr } from '../../utils/addressForm';
@@ -141,9 +141,8 @@ export function PhraseCheckEx({
   return (
     <FocusTrap label="Проверка фразы"><>
     <ExScreen
-      onBack={goBack} sheets={[{ label: 'Бланк', request: { id: 'phrase' } }]} caution look="phrase_check" compact={markIndex >= 0} hintBeforeField={onMarks}
+      onBack={goBack} sheets={[{ label: 'Бланк', request: { id: 'phrase' } }]} caution look="phrase_check" compact={markIndex >= 0} spread
       heroArt={<ScenePhrase />}
-      heroFoot={<PhraseBeads marks={marks} markIndex={markIndex} step={stepNumber} total={TOTAL_STEPS} />}
       eyebrow={exerciseCard('phrase').eyebrow}
       title={<>Критик<br /><span className="it">или забота?</span></>}
       lede={markIndex < 0 ? buildPhraseLede(tr) : undefined}
@@ -154,32 +153,35 @@ export function PhraseCheckEx({
         </>
       }
     >
-      {markIndex < 0 && (
-        <PhraseStartStep phrase={phrase} setPhrase={setPhrase} fieldRef={phraseRef} onNext={() => setMarkIndex(0)} />
-      )}
+      <StepProgress step={stepNumber} total={TOTAL_STEPS} label="Шаг упражнения" />
+      <div>
+        {markIndex < 0 && (
+          <PhraseStartStep phrase={phrase} setPhrase={setPhrase} fieldRef={phraseRef} onNext={() => setMarkIndex(0)} />
+        )}
 
-      {onMarks && (
-        <PhraseMarkStep
-          index={markIndex}
-          phrase={phrase.trim()}
-          onAnswer={answer}
-        />
-      )}
+        {onMarks && (
+          <PhraseMarkStep
+            index={markIndex}
+            phrase={phrase.trim()}
+            onAnswer={answer}
+          />
+        )}
 
-      {onRewrite && (
-        <PhraseRewriteStep
-          phrase={phrase.trim()}
-          marks={marks}
-          rewrite={rewrite}
-          setRewrite={setRewrite}
-          inWarmWords={inWarmWords}
-          setInWarmWords={setInWarmWords}
-          saving={saving}
-          saveError={saveError}
-          onSave={save}
-          tr={tr}
-        />
-      )}
+        {onRewrite && (
+          <PhraseRewriteStep
+            phrase={phrase.trim()}
+            marks={marks}
+            rewrite={rewrite}
+            setRewrite={setRewrite}
+            inWarmWords={inWarmWords}
+            setInWarmWords={setInWarmWords}
+            saving={saving}
+            saveError={saveError}
+            onSave={save}
+            tr={tr}
+          />
+        )}
+      </div>
     </ExScreen>
     {historyOverlay}
     </></FocusTrap>

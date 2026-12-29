@@ -5,7 +5,7 @@ import { childhoodLevel } from '../../../../../shared/src/childhoodWheel/childho
 import type { NeedId } from '../../../../../shared/src/needs/types';
 import '../../../styles/sheet-childhood.css';
 
-const LIST: DisclosureClasses = { root: 'ds-fold chw-examples', btn: 'ds-fold-btn chw-examples-toggle', label: '', chev: 'ds-fold-chev', body: 'chw-examples-list' };
+const LIST: DisclosureClasses = { root: 'ds-fold fold-card chw-examples', btn: 'ds-fold-btn', label: 'ds-label', chev: 'ds-fold-chev', body: 'ds-fold-body' };
 
 /**
  * «Примеры – как это выглядит в жизни» под ползунком потребности: четыре

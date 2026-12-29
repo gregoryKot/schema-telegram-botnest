@@ -1,13 +1,10 @@
-// Рамка шага «Что случилось» (редизайн 2026-11, docs/archive/APP_2026-11.md, b09): один лист шалфея
-// с лентой на всех шагах — тот же, что квадрат «Что случилось» на главной, со второго шага компактнее
-// (compact). На компьютере — разворот: лист слева колонкой, под ним «Что собрали» из ответов до этого
-// шага (CaseCollectedProvider кладёт строки, экраны шагов их не пробрасывают); форма — справа. Итог
-// разбора — своя рамка пути (CaseResultStep). «Самопомощь» у героя — строкой под
-// кнопками (ExScreen). Запись истории — одна на поток (useHistorySheet в CaseFlowScreen).
-// Неразрывные пробелы надписи, заголовка и подписи ставит сам лист (EntitySheet → glue).
+// Рамка шага «Что случилось»: лист шалфея с лентой, со второго шага компактнее. На компьютере разворот: под листом
+// «Что собрали» (CaseCollectedProvider кладёт строки), форма справа. Итог разбора — своя рамка пути (CaseResultStep).
+// Запись истории — одна на поток (useHistorySheet в CaseFlowScreen).
 import { createContext, useContext, type ReactNode } from 'react';
 import type { QuickResultRow } from '../../../../shared/src/case/quick/caseQuick';
 import { ExScreen } from '../exercises/ExScreen';
+import { StepProgress } from '../StepProgress';
 import { CaseSummaryAside } from './CaseSummaryAside';
 import '../../styles/case-quick.css';
 
@@ -26,6 +23,8 @@ interface Props {
   backLabel?: string;
   /** Второй и следующие шаги — лист полосой. */
   compact?: boolean;
+  /** Номер шага из четырёх — полоса над формой; у развилок без номера её нет. */
+  step?: number;
   /** «Самопомощь, не замена терапии» — только на входе в поток. */
   caution?: boolean;
   heroArt?: ReactNode;
@@ -34,12 +33,12 @@ interface Props {
   children: ReactNode;
 }
 
-export function CaseStepScreen({ spread = true, backLabel = 'Назад', children, eyebrow, title, lede, ...head }: Props) {
+export function CaseStepScreen({ spread = true, backLabel = 'Назад', children, eyebrow, title, lede, step, ...head }: Props) {
   const rows = useContext(Collected);
   const aside = rows.length > 0 ? <CaseSummaryAside rows={rows} className="cq-summary--aside" /> : undefined;
   return (
     <ExScreen {...head} eyebrow={eyebrow} title={title} lede={lede} look="case" spread={spread} backLabel={backLabel} aside={spread ? aside : undefined}>
-      <div className="cq-step">{children}</div>
+      <div className="cq-step">{step && <StepProgress step={step} total={4} label="Шаг разбора" />}{children}</div>
     </ExScreen>
   );
 }

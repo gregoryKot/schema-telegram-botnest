@@ -4,7 +4,7 @@
    число — текст потребности (--need-text). Полюса шкалы — без красного и зелёного: ближний к оценке
    полюс ложится на белую плашку. Остальное у колеса — sheet-childhood.css. Подключается из
    sheet-exercises.css. */
-.ex2-cw-scale { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; font-size: 0.8125rem; line-height: 1.4; color: var(--text-sub); }
+.ex2-cw-scale { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; font: var(--type-caption); color: var(--text-sub); }
 
 /* Строка: знак, название и число в одну строку; вопрос, ползунок, полюса и примеры — во всю ширину. */
 .ex2-cw-row {
@@ -33,8 +33,8 @@
 /* Полюса шкалы: оба на месте, ближний к оценке — на белой плашке, текст темнее. Отступы у обоих
    одинаковые — при смене оценки строка не прыгает. */
 .ex2-cw-ends { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 4px 12px; margin: 4px -10px 0; }
-.ex2-cw-end { padding: 8px 12px; border-radius: var(--r-16); font-size: 0.8125rem; line-height: 1.5; color: var(--text-muted); }
+.ex2-cw-end { padding: 8px 12px; border-radius: var(--r-16); font: var(--type-caption); color: var(--text-muted); }
 .ex2-cw-end b { font-weight: 600; color: var(--text-sub); }
 .ex2-cw-end.is-on { background: var(--surface); color: var(--text-sub); }
 .ex2-cw-end.is-on b { color: var(--text); }
-.ex2-cw-left { font-size: 0.8125rem; color: var(--text-sub); }
+.ex2-cw-left { font: var(--type-caption); color: var(--text-sub); }

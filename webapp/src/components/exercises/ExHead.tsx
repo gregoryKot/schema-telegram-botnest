@@ -1,5 +1,5 @@
 // Шапка экрана упражнения (ExScreen): надпись, заголовок, подводка и «самопомощь».
-//  • Без look — прежняя шапка: art (картинка над надписью), заголовок ds-h2, подводка ds-sub.
+//  • Без look — прежняя шапка: art (картинка над надписью), заголовок ds-h1, подводка ds-sub.
 //  • С look — герой на бумаге упражнения (EntitySheet, редизайн 2026-11): надпись, Literata 32,
 //    подводка и знак сущности крупно справа (на развороте — сверху). heroArt — своя сцена с
 //    данными вместо знака (SceneChildhood values); прежний art при look не рисуется — картинка
@@ -39,7 +39,7 @@ export function ExHead({ eyebrow, art, heroArt, title, lede, look, compact, hero
   return (
     <>
       {art}<div className="ds-eyebrow">{eyebrow}</div>
-      <h1 className="ds-h2 ex2-title">{title}</h1>
+      <h1 className="ds-h1 ex2-title">{title}</h1>
       {lede && <p className="ds-sub ex2-lede">{lede}</p>}
       {warn}
     </>

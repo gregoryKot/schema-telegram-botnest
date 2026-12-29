@@ -39,11 +39,11 @@ export function CaseResumeGate({
       lede="Можно продолжить с того же места или начать с чистого листа — тогда черновик сотрётся."
     >
       {scene && <p className="ds-card ds-card--tile cq-draft">«{clipPreview(scene, SCENE_PREVIEW_MAX).text}»</p>}
-      <div className="ex2-foot cq-foot cq-foot--pair">
+      <div className="ex2-foot">
         <button type="button" className="ds-btn" onClick={() => setDraft(null)}>
           Продолжить
         </button>
-        <button type="button" className="ds-btn ex2-ghost" onClick={restart}>
+        <button type="button" className="ds-btn ds-btn--quiet" onClick={restart}>
           Начать заново
         </button>
       </div>

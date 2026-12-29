@@ -18,20 +18,15 @@
 
 /* ── Чипы: вид — общий SignChip (paper-app.css: белые, выбранный — бумага с галочкой); здесь размер ── */
 .ex2-chips.cq-chips { gap: 8px; margin-bottom: 0; }
-.cq-chips > .ds-chip--toggle { font-size: 0.875rem; padding-right: 16px; }
-.cq-chips > .ds-chip--toggle:not(.pa-chip--mark) { padding-left: 16px; }
 .cq-body { margin-top: 32px; padding-top: 24px; border-top: 1px solid var(--paper-sunk); }
 .cq-label { margin-bottom: 12px; }
 .ds-input.cq-own { margin-bottom: 16px; }
 
 /* ── Низ шага: главная кнопка, ссылки «Не похоже», «Тяжело прямо сейчас» ── */
-.ex2-foot.cq-foot { justify-content: flex-end; margin-top: 32px; }
-.ds-btn.cq-primary { min-width: 220px; }
 .cq-step > .cq-link, .cq-step .ex2-support + .cq-link { margin-top: 4px; }
 .ds-link.cq-link { display: flex; width: fit-content; align-items: center; gap: 12px; min-height: 44px; padding: 12px 0; color: var(--accent); text-decoration: none; }
 .cq-link-lead { display: inline-flex; align-items: center; }
 .cq-up { display: inline-flex; transform: rotate(90deg); }
-.ex2-foot.cq-foot--pair { justify-content: flex-start; }
 
 /* ── «Что собрали»: тихая плитка с ответами (шаги — колонка разворота, итог — основная) ── */
 .cq-summary { display: flex; flex-direction: column; gap: 16px; box-sizing: border-box; margin: 24px 0 16px; }
@@ -75,7 +70,6 @@
 .cq-done-body .ex2-main { display: flex; flex-direction: column; gap: 8px; }
 .cq-map-link { display: inline-flex; align-items: center; gap: 8px; }
 .cq-done-support { display: flex; justify-content: center; }
-.cq-done-therapy { text-align: center; }
 .cq-done-body .ex2-main > .cq-link { align-self: center; }
 /* Итог ровного дня — ровные полоски вместо ленты с петлёй (CaseDoneScreen steady). */
 .pa-done-scene > .cq-steady-done { width: 150px; margin-top: 8px; }
@@ -85,9 +79,6 @@
 
 /* ── Телефон ─────────────────────────────────────────────────────────────── */
 @media (max-width: 767px), (pointer: coarse) and (max-height: 500px) {
-  .ex2-foot.cq-foot { flex-direction: column; align-items: stretch; margin-top: 24px; padding-top: 20px; }
-  .ds-btn.cq-primary { width: 100%; min-width: 0; }
-  .cq-foot--pair { align-items: stretch; }
   .ds-textarea.cq-field { min-height: 128px; }
 }
 

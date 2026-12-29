@@ -102,8 +102,7 @@ export function SafePlaceEx({
     >
       <div className="ex2-safe" style={hueStyle(ENTITY_LOOK.safe_place.hue)}>
         <div className="ex2-ask">
-          <span className="ex2-ask-n">1.</span>
-          <div className="ex2-prompt-label">{SAFE_PLACE_QUESTION}</div>
+          <div className="ex2-prompt-label"><span className="ex2-ask-n">1</span>{SAFE_PLACE_QUESTION}</div>
           <p className="ex2-prompt-hint">
             Одно-два предложения. Общее впечатление.
           </p>
@@ -118,8 +117,7 @@ export function SafePlaceEx({
           />
         </div>
         <div className="ex2-ask">
-          <span className="ex2-ask-n">2.</span>
-          <div className="ex2-prompt-label">Через все органы чувств</div>
+          <div className="ex2-prompt-label"><span className="ex2-ask-n">2</span>Через все органы чувств</div>
           <p className="ex2-prompt-hint">
             Чем больше деталей, тем легче будет туда вернуться мысленно.
           </p>

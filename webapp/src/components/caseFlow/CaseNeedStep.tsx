@@ -24,7 +24,7 @@ export function CaseNeedStep({ needId, fromTracker, onPick, onBack, onNext, onSk
   const tr = useTr();
   return (
     <CaseStepScreen
-      onBack={onBack} compact
+      onBack={onBack} step={4} compact
       eyebrow="Что случилось · 4 из 4"
       title="Чего не хватило?"
       lede={fromTracker
@@ -44,7 +44,7 @@ export function CaseNeedStep({ needId, fromTracker, onPick, onBack, onNext, onSk
           </button>
         ))}
       </div>
-      <CaseFlowFoot primaryLabel="Дальше" primaryDisabled={!needId} onPrimary={onNext} crisis={crisis} onHardNow={onHardNow}>
+      <CaseFlowFoot onStepBack={onBack} primaryLabel="Дальше" primaryDisabled={!needId} onPrimary={onNext} crisis={crisis} onHardNow={onHardNow}>
         <TertiaryLink label="Не пойму — дальше" onClick={onSkip} />
       </CaseFlowFoot>
     </CaseStepScreen>

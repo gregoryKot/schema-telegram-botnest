@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { GlyphArrowLeft } from '../exercises/ExGlyphs';
 import { CaseSupportBlock } from './CaseSupportFoot';
 
 /**
@@ -10,18 +11,15 @@ import { CaseSupportBlock } from './CaseSupportFoot';
  * TertiaryLink живёт в caseLinks.tsx (иначе цикл модулей с CaseSupportFoot).
  */
 export function CaseFlowFoot({
-  primaryLabel,
-  primaryDisabled,
-  onPrimary,
-  crisis,
-  onHardNow,
-  children,
+  primaryLabel, primaryDisabled, onPrimary, onStepBack, crisis, onHardNow, children,
 }: {
   /** Опущен на экранах, где сам тап по варианту продвигает поток (выбор
    *  режима) — отдельной кнопки «Дальше» там нет. */
   primaryLabel?: string;
   primaryDisabled?: boolean;
   onPrimary?: () => void;
+  /** «Назад» к прошлому шагу — на втором и дальше: на первом это выход, он в шапке. */
+  onStepBack?: () => void;
   crisis: boolean;
   onHardNow: () => void;
   /** Вторичное действие шага («Не похоже…») — между кнопками и поддержкой. */
@@ -30,8 +28,10 @@ export function CaseFlowFoot({
   return (
     <>
       {primaryLabel && onPrimary && (
-        <div className="ex2-foot cq-foot">
-          <button type="button" className="ds-btn cq-primary" disabled={primaryDisabled} onClick={onPrimary}>
+        <div className="ex2-foot">
+          {onStepBack && <button type="button" className="ds-btn ds-btn--quiet" onClick={onStepBack}><GlyphArrowLeft /> Назад</button>}
+          <span className="ex2-spacer" />
+          <button type="button" className="ds-btn" disabled={primaryDisabled} onClick={onPrimary}>
             {primaryLabel}
           </button>
         </div>

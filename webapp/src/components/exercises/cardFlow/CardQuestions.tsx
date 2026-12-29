@@ -70,7 +70,7 @@ export function CardQuestions({ kind, id, questions, hue, sign, step, onStep, in
     {detectCrisisAny(...Object.values(data)) && <CrisisCard surface="flashcard" />}
     {isLast && error && <PaperAlert sign={sign} title={tr('Не удалось сохранить. Проверь связь и попробуй ещё раз.', 'Не удалось сохранить. Проверьте связь и попробуйте ещё раз.')} />}
     <div className="ex2-foot">
-      <button className="ds-btn ex2-ghost" disabled={step === 0} onClick={() => onStep(Math.max(0, step - 1))}><GlyphArrowLeft /> Назад</button>
+      <button className="ds-btn ds-btn--quiet" disabled={step === 0} onClick={() => onStep(Math.max(0, step - 1))}><GlyphArrowLeft /> Назад</button>
       <span className="ex2-spacer" />
       {!isLast
         ? <button className="ds-btn" onClick={() => onStep(step + 1)}>{data[q.key]?.trim() ? 'Дальше' : 'Пропустить'} <GlyphArrowRight /></button>
@@ -79,7 +79,7 @@ export function CardQuestions({ kind, id, questions, hue, sign, step, onStep, in
     </div>
     {canDelete && (
       <p className="ex2-foot">
-        <button className="ds-btn ex2-ghost" onClick={() => setAskDelete(true)}>Удалить карточку</button>
+        <button className="ds-btn ds-btn--quiet" onClick={() => setAskDelete(true)}>Удалить карточку</button>
       </p>
     )}
     {askDelete && (

@@ -62,7 +62,7 @@ export function CriticSheet({ modeId = PUNITIVE_MODE_ID, onClose, onSaved }: { m
   return (
     <FocusTrap label={modeClinicalName(modeId)}>
       <div ref={sheetEnter} className="ex2-screen">
-        <CriticContent modeId={modeId} from="map" onBack={() => goBack()} onSaid={() => { saved.current = true; }} />
+        <CriticContent modeId={modeId} from="map" onBack={() => goBack()} onMap={() => goBack()} onSaid={() => { saved.current = true; }} />
       </div>
     </FocusTrap>
   );

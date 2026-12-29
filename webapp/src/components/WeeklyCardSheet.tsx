@@ -120,7 +120,7 @@ export function WeeklyCardSheet({ needs, history, onClose }: Props) {
           </div>
 
           {/* Экран не ходит через ShareCardSheet (свой share-флоу с фолбэком), поэтому строка моста стоит здесь. */}
-          <TherapyLine place="weekly_card" text={bridge.lineTracker} />
+          <TherapyLine place="weekly_card" text={bridge.lineTracker} block />
         </>
       )}
 

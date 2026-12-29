@@ -25,7 +25,7 @@ export function CaseImpulseStep({
 }) {
   return (
     <CaseStepScreen
-      onBack={onBack} compact
+      onBack={onBack} step={3} compact
       eyebrow="Что случилось · 3 из 4"
       title="Что хотелось сделать?"
       lede="Не то, что получилось, а первый импульс."
@@ -38,7 +38,7 @@ export function CaseImpulseStep({
         onOwnChange={onOwnChange}
         ownPlaceholder="Например: хотелось всё бросить"
       />
-      <CaseFlowFoot
+      <CaseFlowFoot onStepBack={onBack}
         primaryLabel="Дальше"
         primaryDisabled={selectedIds.length === 0}
         onPrimary={onNext}

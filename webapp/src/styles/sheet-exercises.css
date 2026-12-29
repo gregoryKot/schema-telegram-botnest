@@ -33,38 +33,30 @@
    остаётся 56 поверх отступа. */
 @media (max-width: 767px), (pointer: coarse) and (max-height: 500px) { .ex2-top { padding-top: var(--safe-top); min-height: calc(56px + var(--safe-top)); } }
 .ex2-body {
-  display: grid; grid-template-columns: minmax(0, 720px) 300px; gap: 48px;
+  display: grid; grid-template-columns: minmax(0, var(--sheet-col)) 300px; gap: 48px;
   align-items: start; justify-content: center; box-sizing: border-box;
   max-width: var(--page-max); margin: 0 auto; padding: 40px clamp(16px, 4vw, 56px) 96px;
 }
-.ex2-body--single { grid-template-columns: minmax(0, 720px); }
+.ex2-body--single { grid-template-columns: minmax(0, var(--sheet-col)); }
 .ex2-main { min-width: 0; }
 .ex2-skel { display: flex; flex-direction: column; gap: 16px; } /* силуэт загрузки (ExScreenSkeleton) */
 .ex2-aside { position: sticky; top: 80px; min-width: 0; }
-.ds-h2.ex2-title { margin: 8px 0 12px; } /* кегль — ds-h2, без локального (#906) */
+.ds-h1.ex2-title { margin: 8px 0 12px; }
 /* Курсив хвоста заголовка (.it) — и в заголовке-тексте, и в листе-герое ExScreen look (NeedDetailSheet,
    NoteSheet «Заметка к дню»; до сведения g5 правило жило в need-detail.css и работало, только если тот загружен). */
 .ex2-title .it, .ex2-hero .pa-sheet-title .it { font-style: normal; }
-.ex2-lede.ds-sub { margin: 0 0 32px; font-size: 0.9375rem; line-height: 1.6; color: var(--text-sub); max-width: var(--sheet-col); }
+.ex2-lede.ds-sub { margin: 0 0 32px; font: var(--type-text); color: var(--text-sub); max-width: var(--sheet-col); }
 @media (max-width: 900px) {
   .ex2-body { grid-template-columns: minmax(0, 1fr); gap: 32px; padding-top: 24px; padding-bottom: 48px; }
   .ex2-aside { position: static; }
 }
 
-/* ── Герой и раскладки редизайна 2026-11 (ExScreen look / hintBeforeField / spread) ── */
+/* ── Герой и раскладки редизайна 2026-11 (ExScreen look / spread) ── */
 /* Герой — лист упражнения (EntitySheet, paper-app.css); под ним поле. */
 .ex2-main > .ex2-hero { margin-bottom: 32px; }
 /* «Самопомощь» у героя — под кнопками (ExScreen, по умолчанию); под листом — только по cautionAt="head". */
 .ex2-main > .ex2-hero + .th-caution { margin-top: -12px; margin-bottom: 32px; }
 .ex2-body--spread .pa-spread-main > .th-caution { margin-top: 0; }
-/* hintBeforeField (шаги примет «Критик или забота?», PhraseCheckEx): шапка, подсказка и поле — отдельные ячейки.
-   На компьютере подсказка справа на обе строки (лишняя высота — во вторую строку, а не в зазор под шапкой), на ≤900 —
-   между шапкой и полем: «Примета N из 9» стоит до вариантов ответа, а не под «самопомощью». */
-.ex2-body--split { grid-template-areas: 'head aside' 'main aside'; grid-template-rows: auto 1fr; row-gap: 32px; }
-.ex2-body--split > .ex2-head { grid-area: head; min-width: 0; }
-.ex2-body--split > .ex2-main { grid-area: main; }
-.ex2-body--split > .ex2-aside { grid-area: aside; }
-.ex2-head > .ex2-lede.ds-sub:last-child { margin-bottom: 0; }
 /* Разворот: колонки держит SpreadLayout; подсказка — в левой колонке под листом, не липнет
    отдельно (липнет вся колонка, ниже шапки упражнения). */
 .ex2-body--spread { display: block; max-width: var(--page-max); --pa-sticky-top: 80px; }
@@ -76,30 +68,26 @@
   .ex2-body--spread .pa-spread-main { order: 2; }
   .ex2-body--spread .ex2-aside > :not(.ex2-hint) { order: 3; position: static; }
 }
-@media (max-width: 900px) {
-  .ex2-body--split { grid-template-areas: 'head' 'aside' 'main'; grid-template-rows: none; row-gap: 24px; }
-}
 
 /* ── Шаги, вопрос, низ экрана ─────────────────────────────────────────── */
 .ex2-prompt { display: grid; grid-template-columns: 48px minmax(0, 1fr); gap: 16px; align-items: start; margin-bottom: 24px; }
-.ex2-prompt-label { font: var(--type-section); color: var(--text); margin-bottom: 8px; }
+.ex2-prompt-label { display: block; font: var(--type-section); color: var(--text); margin-bottom: 8px; }
 /* Экран с листом-героем (ExScreen look): на телефоне заголовок листа — Literata 26–28, и вопрос того
    же кегля прямо под ним спорил с ним за главное — вопрос ступенью ниже. */
-.ex2-prompt-hint { margin: 0 0 16px; font-size: 0.875rem; line-height: 1.6; color: var(--text-sub); }
+.ex2-prompt-hint { margin: 0 0 16px; font: var(--type-caption); color: var(--text-sub); }
 .ex2-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 32px; padding-top: 24px; border-top: 1px solid var(--paper-sunk); }
 .ex2-spacer { flex: 1; }
-.ds-btn.ex2-ghost { background: transparent; color: var(--text-sub); }
-@media (hover: hover) and (pointer: fine) { .ds-btn.ex2-ghost:hover:not(:disabled) { color: var(--text); background: var(--field-bg); } }
-/* Неактивная прозрачная («← Назад» на первом шаге): без подложки, но бледная. Фон пишется и здесь:
-   .ds-btn:disabled той же специфичности (0,2,0), что .ds-btn.ex2-ghost, и без пары исход решал бы
-   порядок файлов в сборке (0,3,0 — всегда). */
-.ds-btn.ex2-ghost:disabled { background: transparent; box-shadow: none; color: var(--text-ghost); }
+/* Телефон: главная кнопка занимает остаток строки рядом с «Назад». */
+@media (max-width: 767px), (pointer: coarse) and (max-height: 500px) {
+  .ex2-foot > .ex2-spacer { display: none; }
+  .ex2-foot > .ds-btn:not(.ds-btn--quiet, .ds-btn--secondary) { flex: 1 1 auto; }
+}
 .ex2-gap { margin-top: 16px; }
-.ex2-fine { margin: 0 0 20px; font-size: 0.8125rem; line-height: 1.5; color: var(--text-muted); }
+.ex2-fine { margin: 0 0 20px; font: var(--type-caption); color: var(--text-muted); }
 
 /* ── Текст листа вердикта разбора (PhraseVerdict) и предупреждений ─────── */
 .ex2-note-h { margin: 0 0 8px; font: var(--type-section); }
-.ex2-note-body { margin: 0; font-size: 0.875rem; line-height: 1.6; color: var(--text-sub); }
+.ex2-note-body { margin: 0; font: var(--type-caption); color: var(--text-sub); }
 
 .ex2-main > .pp-art { display: block; margin-bottom: 12px; }
 .ds-card--warn .ex2-note-body, .ds-card--warn .ds-label { color: var(--warn-ink); }

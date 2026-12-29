@@ -39,7 +39,7 @@ export function CaseFeelStep({
   onHardNow: () => void;
 }) {
   return (
-    <CaseStepScreen onBack={onBack} compact eyebrow="Что случилось · 2 из 4" title="Что внутри?" lede="Тело замечает раньше головы.">
+    <CaseStepScreen onBack={onBack} step={2} compact eyebrow="Что случилось · 2 из 4" title="Что внутри?" lede="Тело замечает раньше головы.">
       <div className="ex2-chips cq-chips" role="group" aria-label="Что внутри">
         {FEEL_GATES.map((g) => (
           <SignChip key={g.id} label={g.title} on={gateId === g.id} hue={ENTITY_LOOK.case.hue} onToggle={() => onGate(g.id as CaseGateId)} />
@@ -62,7 +62,7 @@ export function CaseFeelStep({
         </div>
       )}
 
-      <CaseFlowFoot
+      <CaseFlowFoot onStepBack={onBack}
         primaryLabel="Дальше"
         primaryDisabled={!gateId}
         onPrimary={onNext}

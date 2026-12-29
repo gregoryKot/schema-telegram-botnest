@@ -6,10 +6,10 @@
 
 /* Тихая строка под действием: мелко, ссылка акцентом. Тап-зона 44px растянута
    псевдоэлементом — высота строки не меняется. */
-.th-line { margin: 12px 0 0; font-size: 0.8125rem; line-height: 1.5; color: var(--text-muted); text-align: center; }
+.th-line { margin: 12px 0 0; font: var(--type-caption); color: var(--text-muted); text-align: center; }
 .th-link {
   position: relative; display: inline; padding: 0; background: none; border: 0; cursor: pointer;
-  font: 600 0.8125rem/1.5 var(--sans); color: var(--accent); text-decoration: none; white-space: nowrap;
+  font: var(--type-action); color: var(--accent); text-decoration: none; white-space: nowrap;
 }
 .th-link::after { content: ''; position: absolute; inset: -14px -8px; }
 @media (hover: hover) and (pointer: fine) { .th-link:hover { text-decoration: underline; text-underline-offset: 3px; } }
@@ -57,7 +57,7 @@
 /* ── Лист «Поговорить» (TalkSheet, b24): лист-герой неба + действия ────────
    Без своего терапевта — фото автора с наклейкой Talk (AuthorPhoto) над текстом, с 768 — слева от него;
    со своим терапевтом — EntitySheet. Кнопки сразу под листом, в той же колонке. */
-.th-talk-hero { display: flex; flex-direction: column; align-items: flex-start; gap: 32px; box-sizing: border-box; padding: 24px 20px 24px; border-radius: var(--r-16); }
+.th-talk-hero { display: flex; flex-direction: column; align-items: flex-start; gap: 32px; box-sizing: border-box; padding: 24px 20px 24px; border-radius: var(--r-24); }
 .th-talk-photo.author-photo { width: 132px; flex: none; margin-left: 8px; padding: 8px 8px 12px; box-shadow: 0 0 0 1px var(--line); }
 .th-talk-photo .author-photo-img { height: auto; }
 .th-talk-photo.author-photo::before { top: -9px; width: 56px; height: 18px; margin-left: -28px; }
@@ -65,15 +65,16 @@
 .th-talk-photo .author-photo-sticker .scn-sign { width: 42px; }
 .th-talk-text { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
 .ds-eyebrow.th-talk-label { color: var(--text-sub); }
-.th-talk-title { margin: 0; font: var(--type-section); color: var(--text); text-wrap: balance; }
+.th-talk-title { margin: 0; font: var(--type-page); letter-spacing: -0.04em; color: var(--text); text-wrap: balance; }
 .th-talk-lead { margin: 0; font: var(--type-text); color: var(--text-sub); text-wrap: pretty; }
 @media (max-width: 360px) {
   .th-talk-hero { padding: 24px 16px 20px; gap: 32px; }
   .th-talk-photo.author-photo { width: 112px; }
 }
 @media (min-width: 768px) and (min-height: 501px), (min-width: 768px) and (pointer: fine) {
-  .th-talk-hero { flex-direction: row; align-items: center; gap: 32px; padding: 32px 32px 32px 32px; border-radius: var(--r-16); }
-  .th-talk-photo.author-photo { width: 144px; margin: 0; }
+  .th-talk-hero { flex-direction: row; align-items: center; gap: 24px; padding: 24px; }
+  .th-talk-photo.author-photo { width: 104px; margin: 0; }
+  .th-talk-photo .author-photo-sticker { right: -8px; }
 }
 /* Ввод кода от терапевта под действиями листа «Поговорить с кем-то». */
 .th-talk-code { display: flex; flex-direction: column; gap: 12px; margin-top: 32px; padding-top: 20px; border-top: 1px solid var(--line); }

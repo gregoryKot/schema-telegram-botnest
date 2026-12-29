@@ -12,7 +12,6 @@ import type { CSSProperties } from 'react';
 import { useDialogA11y } from '../../../../shared/src/utils/dialogA11y';
 import { trackTherapyNudge } from './trackTherapyNudge';
 import { TherapySheetHead } from './TherapySheetHead';
-import { glueBridge } from './bridgeTypo';
 import { useTherapyBridgeTexts } from './useTherapyBridgeTexts';
 import { api } from '../../api';
 import { cacheClientRelation } from '../../../../shared/src/utils/therapistContact';
@@ -63,7 +62,7 @@ export function TalkSheet({ place, trigger, onClose }: Props) {
             <AuthorPhoto className="th-talk-photo" />
             <div className="th-talk-text">
               <div className="ds-eyebrow th-talk-label">{t.sheetEyebrow}</div>
-              <h1 className="th-talk-title">{glueBridge(t.sheetTitle)}</h1>
+              <h1 className="th-talk-title">{glue(t.sheetTitle)}</h1>
               <p className="th-talk-lead">{glue(t.sheetP)}</p>
             </div>
           </div>
