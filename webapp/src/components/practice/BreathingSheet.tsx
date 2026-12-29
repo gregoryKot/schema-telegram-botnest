@@ -16,7 +16,7 @@ export function BreathingSheet({ onClose, note }: { onClose: () => void; note?: 
       note={note}
       shareZIndex={320}
       frame={(view) => (
-        <BottomSheetShell goBack={goBack} zIndex={300} maxWidth={560} label="Дыхание 4-4-6">
+        <BottomSheetShell goBack={goBack} zIndex={300} label="Дыхание 4-4-6">
           {view}
         </BottomSheetShell>
       )}

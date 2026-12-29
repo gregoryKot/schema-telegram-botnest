@@ -14,7 +14,7 @@ import '../styles/sheet-tracker.css';
 // NeedTodaySheet (правило №11: один и тот же блок жил дословно в обоих). Своя запись
 // истории: «Назад» закрывает шторку, а не лист потребности под ней.
 // Вид (редизайн 2026-11, b07): сверху та же шапка потребности — её бумага и знак (EntitySheet
-// compact), запись к терапевту — строкой со знаком «Поговорить», «Понятно» — кнопкой во всю ширину.
+// compact), запись к терапевту — строкой со знаком «Поговорить», «Закрыть» — кнопкой во всю ширину.
 const DISCLAIMER_CONTENT = [
   'Дневник помогает видеть паттерны и чуть лучше понимать себя.',
   'Советы внутри — это приглашение к размышлению, не инструкция.',
@@ -41,8 +41,8 @@ export function NeedAdviceModal({ onClose, needId }: { onClose: () => void; need
           <span className="pp-row-art"><SignArt sign={ENTITY_LOOK.therapist.sign} size="row" /></span>
           Записаться на консультацию →</ExternalLink>
       )}
-      <button type="button" onClick={goBack} className="ds-btn ds-btn--secondary tk2-adv-ok">
-        Понятно
+      <button type="button" onClick={goBack} className="ds-btn ds-btn--secondary sk-wide tk2-adv-ok">
+        Закрыть
       </button>
     </BottomSheetShell>
   );

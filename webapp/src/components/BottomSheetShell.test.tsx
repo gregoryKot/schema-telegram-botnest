@@ -73,21 +73,6 @@ describe('BottomSheetShell', () => {
     expect(screen.getByRole('dialog').className).toBe('sheet-modal-box');
   });
 
-  it('maxWidth — только если задан', () => {
-    const { rerender } = render(
-      <BottomSheetShell label="Лист" goBack={vi.fn()} zIndex={300}>
-        <div>x</div>
-      </BottomSheetShell>,
-    );
-    expect(screen.getByRole('dialog').style.maxWidth).toBe('');
-    rerender(
-      <BottomSheetShell label="Лист" goBack={vi.fn()} zIndex={300} maxWidth={440}>
-        <div>x</div>
-      </BottomSheetShell>,
-    );
-    expect(screen.getByRole('dialog').style.maxWidth).toBe('440px');
-  });
-
   it('второй лист не проявляет подложку заново, первый — проявляет', () => {
     const sheet = (key: string) => (
       <BottomSheetShell label="Лист" key={key} goBack={vi.fn()} zIndex={300}><div>x</div></BottomSheetShell>

@@ -110,6 +110,7 @@ describe('Celebration — контент', () => {
     renderCelebration({ streak: 5 });
     expect(screen.getByText('5')).toBeTruthy();
     expect(screen.getByText('5').dataset.milestone).toBe('no');
+    expect(screen.getAllByText(/дней подряд/)).toHaveLength(1); // без вехи строка серии не повторяется под заголовком
   });
 
   // Веху раньше отличала картинка (🏆 против 🔥). Картинок нет, но событие
