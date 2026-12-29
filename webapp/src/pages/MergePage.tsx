@@ -31,7 +31,7 @@ export function MergePage() {
   return (
     <MergeSpread>
       <div className="ds-eyebrow">Аккаунт</div>
-      <h1 className="ds-h2 am-title">Объединить аккаунты?</h1>
+      <h1 className="am-title">Объединить аккаунты?</h1>
       <MergeSummary preview={preview} />
 
       {twoFactorLost && <TwoFactorLossNote />}

@@ -50,11 +50,9 @@
   color: var(--accent); font: var(--type-action); cursor: pointer;
 }
 .al-check { display: flex; align-items: flex-start; gap: var(--space-12); min-height: 44px; font: var(--type-caption); line-height: 1.5; color: var(--text); cursor: pointer; }
-.al-check a { color: var(--text-muted); text-decoration: underline; }
 /* До согласия — нейтральная пилюля, знаки сервисов в полном цвете. */
 .ds-btn.al-btn-main:disabled, .ds-btn.al-btn-main.al-btn-off, .ds-btn.al-btn-main.al-btn-off:disabled, .ds-btn.al-btn-main.al-btn-off:hover { background: var(--btn-off-bg); color: var(--text-muted); cursor: not-allowed; }
 .al-note { color: var(--text-sub); font: var(--type-caption); line-height: 1.6; margin: 0; }
-.al-note a, .al-foot a { color: var(--text-muted); text-decoration: underline; }
 /* Мелкий текст под формой свёрнут: видна строка-суть или вопрос, полный текст — по тапу; сводка — тап-цель 44. */
 .al-consent { display: flex; flex-direction: column; }
 .al-consent > .al-note { margin-top: var(--space-8); }
@@ -127,6 +125,8 @@
   body:has(.cookie-banner-wrap) .al-hero { padding-bottom: 48px; }
 }
 body .pp-paper.al-hero { background: var(--field-bg); border-radius: var(--r-24); box-shadow: none; }
-.al-root :is(.pp-art:not([data-art]), .scn) { --c-moss: var(--accent); --c-clay: var(--art-coral); --c-amber: var(--accent-hot); --c-teal: var(--accent-hot); --c-plum: var(--accent-hot); --c-slate: var(--text-sub); --scn-sky: var(--accent-soft); }
+.al-root :is(.pp-art, .scn) { --c-moss: var(--accent); --c-clay: var(--art-coral); --c-amber: var(--accent-hot); --c-teal: var(--accent-hot); --c-plum: var(--accent-hot); --c-slate: var(--text-sub); --scn-sky: var(--accent-soft); }
+/* Знак 2FA — тот же, что в аккаунте: без сдвинутой тени цвета бумаги. */
+.al-root .scn-sign > .pp-art:first-child { visibility: hidden; }
 .al-root .scn :is(.scn-sheet, .scn-patch) { fill: var(--accent-soft); }
 .al-root .scn :is(.scn-sheet-under, .scn-patch-under, .scn-shade) { display: none; }

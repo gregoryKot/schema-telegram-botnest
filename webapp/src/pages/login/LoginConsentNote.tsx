@@ -26,7 +26,7 @@ export function LoginConsentNote() {
         'Нажимая «Войти», ты подтверждаешь, что тебе есть 18 лет, и понимаешь, что сервис не ставит диагноз. ',
         'Нажимая «Войти», вы подтверждаете, что вам есть 18 лет, и понимаете, что сервис не ставит диагноз. ',
       )}
-      <a href="/privacy" target="_blank" rel="noopener noreferrer">Политика конфиденциальности</a>
+      <a className="ds-link ds-link--inline" href="/privacy" target="_blank" rel="noopener noreferrer">Политика конфиденциальности</a>
     </p>
   );
 }

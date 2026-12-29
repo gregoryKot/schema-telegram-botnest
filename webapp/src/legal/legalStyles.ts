@@ -13,7 +13,7 @@ export const column: CSSProperties = { margin: '0 auto', padding: '64px clamp(20
 // «← На главную» (тут, «Статьи», «Отзывы»): 44 по высоте — было 85×20 (QA мобильной версии 2026-11, М1).
 export const backLink: CSSProperties = { fontSize: '0.8125rem', color: 'var(--text-faint)', textDecoration: 'none', display: 'inline-flex', alignItems: 'center', minHeight: 44, marginBottom: 32 };
 export const eyebrow: CSSProperties = { fontSize: '0.875rem', fontWeight: 600, color: 'var(--text-faint)', margin: '0 0 12px' };
-// «Конфиденциальности» в 32px шире 310px — заголовок раздвигал страницу.
-export const h1: CSSProperties = { fontFamily: 'var(--serif)', fontSize: 'clamp(1.625rem, 7vw, 3.375rem)', hyphens: 'auto', overflowWrap: 'anywhere', fontWeight: 400, lineHeight: 1.1, margin: '0 0 20px', letterSpacing: '-.01em' };
+// «Конфиденциальности» в 32px шире 310px — отсюда переносы. Кегль — styles/legal.css, у визитки plaque-pages.css.
+export const h1: CSSProperties = { hyphens: 'auto', overflowWrap: 'anywhere', margin: '0 0 20px' };
 export const lead: CSSProperties = { fontSize: '1rem', color: 'var(--text-sub)', lineHeight: 1.8, margin: 0, maxWidth: 680 };
 export const inlineLink: CSSProperties = { color: 'var(--accent)', textDecoration: 'none' };

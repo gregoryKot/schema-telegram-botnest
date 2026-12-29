@@ -43,11 +43,10 @@ html:has(.pl2-root) { scroll-behavior: smooth; }
 }
 .pl2-burger span { display: block; width: 17px; height: 1.6px; border-radius: var(--r-2); background: var(--text); }
 
-/* ── Кнопки: ds-btn кабинета + размер лендинга ──────────────────────────── */
+/* ── Кнопки: ds-btn кабинета ──────────────────────────── */
 .pl2-cta { text-decoration: none; box-sizing: border-box; }
-/* Классы-пары с ds-*: специфичность выше, чем у одиночного .ds-btn/.ds-card, без опоры на порядок CSS. */
-.ds-btn.pl2-cta--lg { height: 52px; padding: 0 26px; font-size: 0.9375rem; }
 .pl2-actions { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
+@media (min-width: 768px) { .pl2-actions .ds-btn { width: auto; } } /* по тексту; на телефоне — во всю ширину */
 .pl2-link { color: var(--accent); font-weight: 700; text-decoration: none; }
 @media (hover: hover) and (pointer: fine) { .pl2-link:hover { color: var(--accent-hi); } }
 /* Отдельная ссылка (не внутри абзаца) — зона нажатия 44px. */
@@ -218,7 +217,6 @@ body :is(.pl2-root, .pl2-menu) :is(.pp-art:not([data-art]), .scn) {
   }
   .pl2-faq-art .scn-sign { width: 88px; }
 }
-@media (max-width: 480px) { .pl2-actions .ds-btn.pl2-cta--lg { width: 100%; } }
 @media (prefers-reduced-motion: reduce) {
   html:has(.pl2-root) { scroll-behavior: auto; }
 }

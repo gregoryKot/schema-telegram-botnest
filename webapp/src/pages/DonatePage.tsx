@@ -36,8 +36,8 @@ export function DonatePage() {
   return (
     <PayLayout hero={<PayHero label="Разовая поддержка" title={<>Поддержать <i>проект</i></>} lead="«Всё по схеме» бесплатно. Если приложение полезно, его развитие можно поддержать любой суммой." />}>
       {ret === 'fail' && <PaperAlert title="Оплата не прошла. Можно попробовать снова." />}
-      <div className="pa-chips-line ap-sums" role="group" aria-label="Сумма">
-        {PRESETS.map((p) => <SignChip key={p} label={`${p} ₽`} on={amount === p} onToggle={() => setAmount(p)} className="pa-chip--line" />)}
+      <div className="ap-sums" role="group" aria-label="Сумма">
+        {PRESETS.map((p) => <SignChip key={p} label={`${p} ₽`} on={amount === p} onToggle={() => setAmount(p)} />)}
       </div>
       <input aria-label="Своя сумма, рублей" type="number" className="ym-disable-keys ds-input" min={10} max={100000} value={amount} onChange={(e) => setAmount(Math.max(0, Math.round(Number(e.target.value))))} placeholder="Своя сумма, ₽" />
       <input aria-label="Email для чека" type="email" className="ym-disable-keys ds-input" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="Email для чека (необязательно)" />
@@ -45,7 +45,7 @@ export function DonatePage() {
       <input type="text" tabIndex={-1} autoComplete="off" value={website} onChange={(e) => setWebsite(e.target.value)} aria-hidden="true" className="ap-honey" />
       {status === 'unavailable' && <PaperAlert className="ap-err" title="Оплата сейчас недоступна: сбой на стороне сайта, о нём уже знают. Повторять бесполезно, лучше вернуться позже." />}
       {status === 'error' && <PaperAlert className="ap-err" title="Не получилось. Попробовать ещё раз." />}
-      <button type="button" onClick={submit} disabled={status === 'loading' || amount < 10} aria-busy={status === 'loading' || undefined} className="ds-btn ds-btn--accent ds-btn--lg ap-cta">
+      <button type="button" onClick={submit} disabled={status === 'loading' || amount < 10} aria-busy={status === 'loading' || undefined} className="ds-btn ds-btn--lg ap-cta">
         {status === 'loading' ? 'Перехожу к оплате…' : `Поддержать ${amount.toLocaleString('ru-RU')} ₽`}
       </button>
       <p className="ap-fine">Оплата картой или СБП через Robokassa.<br />Добровольное пожертвование, возврату не подлежит.</p>

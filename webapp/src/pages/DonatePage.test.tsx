@@ -198,7 +198,7 @@ describe('DonatePage — каркас и кнопки (#906, b28)', () => {
     expect(hero.querySelectorAll('svg.pl2-final-corner--a, svg.pl2-final-corner--b')).toHaveLength(2); // сцена вместо одинокого Leaf
     expect(hero.querySelector('.ap-lead')).toBeTruthy();
     expect(screen.getByRole('button', { name: /Поддержать 500/ }).classList.contains('ds-btn--lg')).toBe(true);
-    expect(container.querySelectorAll('.ds-btn--accent')).toHaveLength(1); // одна залитая кнопка
+    expect(container.querySelectorAll('.ds-btn:not(.ds-btn--secondary)')).toHaveLength(1); // одна залитая кнопка
     expect(container.querySelector('.ap-page--center, .ap-card, .ap-btn, .ap-donate-cta, .ap-donate-shell')).toBeNull();
   });
 
@@ -216,7 +216,7 @@ describe('DonatePage — возврат с оплаты (?donation=ok|fail)', ()
     window.history.pushState({}, '', '/donate?donation=ok');
     const { container } = render(<DonatePage />);
     expect(screen.getByRole('heading', { level: 1 }).textContent).toBe(glueSpaces('Спасибо за поддержку!'));
-    expect(container.querySelector('.pa-thanks')).toBeTruthy();
+    expect(container.querySelector('.pa-outcome')).toBeTruthy();
     const home = screen.getByRole('link', { name: 'На главную' });
     expect(home.getAttribute('href')).toBe('/');
     expect(home.className).toContain('ds-btn');

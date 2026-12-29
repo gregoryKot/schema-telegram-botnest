@@ -11,7 +11,7 @@
 .article-content table { width: 100%; border-collapse: collapse; font-size: 0.875rem; color: var(--text-sub); margin: 24px 0; }
 .article-content th { padding: 10px 14px; text-align: left; border-bottom: 2px solid var(--paper-sunk); font-weight: 700; color: var(--text); font-size: 0.8125rem; }
 .article-content td { padding: 10px 14px; border-bottom: 1px solid var(--paper-sunk); line-height: 1.6; }
-.article-content a { color: var(--accent); }
+.article-content a { color: var(--accent); font-weight: 600; text-decoration: none; }
 /* ── Inline diagrams ── */
 .article-content figure.dg { margin: 32px 0; padding: 24px 20px 18px; background: var(--accent-soft); border: 1px solid var(--accent-line); border-radius: var(--r-16); }
 .article-content figure.dg svg { display: block; width: 100%; height: auto; }

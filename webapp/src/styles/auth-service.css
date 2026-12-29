@@ -18,7 +18,7 @@
 .as-head--paper { border-radius: 0; padding: 16px 24px 16px 32px; min-height: 104px; box-sizing: border-box; }
 .as-head-sign { width: 88px; flex-shrink: 0; }
 .as-main { padding: 24px 32px 32px; }
-.as-title { text-wrap: balance; } /* «Это свой вход в / приложение?» — без висячего слова (ревью b26) */
+.as-title { margin: 0; font: var(--type-page); text-wrap: balance; } /* «Это свой вход в / приложение?» — без висячего слова (ревью b26) */
 /* Знак — ссылка на главную сайта: по ширине содержимого, зона 44px по высоте при знаке 28px. */
 .as-brand {
   display: flex; align-items: center; gap: 12px; width: fit-content;
@@ -27,7 +27,6 @@
 .as-brand-name { font-family: var(--serif); font-size: 1rem; }
 .as-body { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
 .as-lead { font-size: 0.9375rem; line-height: 1.55; color: var(--text-sub); margin: 0; text-wrap: pretty; }
-.as-lead a { color: inherit; text-decoration: underline; }
 .as-actions { display: flex; gap: 12px; flex-wrap: wrap; }
 /* Поле сверки кода билета (/auth/confirm, S9 аудита 2026-11). */
 .as-field { display: flex; flex-direction: column; gap: 8px; }
@@ -51,4 +50,6 @@
   .as-head-sign { width: 72px; }
   .as-main { padding: 20px 20px 24px; }
 }
+/* Знак сверки — фиолетовый с кораллом, как двухфакторная защита в аккаунте. */
+.as-head-sign .pp-art { --c-moss: var(--accent); --c-clay: var(--art-coral); }
 body .as-card .pp-paper { background: var(--accent-soft); box-shadow: none; }

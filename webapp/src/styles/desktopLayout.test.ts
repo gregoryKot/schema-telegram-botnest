@@ -45,6 +45,8 @@ const LG: Record<string, ['own' | 'stretch' | 'content', string]> = {
   'pages/login/TelegramRetry.tsx': ['own', '.ds-btn.pa-outcome-action'],
   'components/diary/quickEntry/QuickWriteStep.tsx': ['own', '.ds-btn.qe-cta'], // во всю колонку действий быстрой записи
   'components/diary/quickEntry/QuickSchemaStep.tsx': ['own', '.ds-btn.qe-cta'],
+  'pages/landing/BrandKit.tsx': ['content', '.pl2-actions .ds-btn'], // посадочные: в ряд по тексту
+  'pages/tests/QuizIntro.tsx': ['content', '.pl2-actions .ds-btn'],
   'pages/SheetPage.tsx': ['content', '.shp > .ds-btn'], // бланк по ссылке: кнопка по тексту на ≥768
   'pages/service/TicketNotFound.tsx': ['own', '.ds-btn.pa-outcome-action'],
   'components/practice/BreathActions.tsx': ['stretch', '.qb-actions'], // лист дыхания: колонка, на широком листе — строкой
@@ -117,11 +119,11 @@ describe('компьютер ≥768 не наследует телефонную
 describe('auth-pay.css: страницы подписки и доната на компьютере', () => {
   const ap = readCss('auth-pay.css');
   const desk = (sel: string) => ap.find((x) => isDesktop(x.media) && x.selectors.includes(sel))?.body.replace(/\s+/g, ' ') ?? '';
-  // b28: каркас PayLayout — лист соломы и форма; колонка 640 по центру, на ≥1024 — разворот 1088.
-  it('на ≥768 колонка формы — своё правило (поля страницы), на ≥1024 — разворот 1088', () => {
+  // b28: каркас PayLayout — лист соломы и форма; колонка 640 по центру, на ≥1024 — разворот --page-max.
+  it('на ≥768 колонка формы — своё правило (поля страницы), на ≥1024 — разворот --page-max', () => {
     expect(desk('.pa-spread.ap-main')).toMatch(/padding: 48px 32px 48px/);
     const wide = ap.find((r) => /min-width: 1024px/.test(r.media) && r.selectors.includes('.pa-spread.ap-main'))?.body ?? '';
-    expect(wide).toMatch(/max-width: 1088px/);
+    expect(wide).toMatch(/max-width: var\(--page-max\)/);
   });
   it('на ≥768 шапка скрыта, «← На главную» показан внизу колонки формы', () => {
     const hid = ap.filter((r) => r.selectors.some((s) => s.includes('.ds-sheet-head--page')) && /display:\s*none/.test(r.body));

@@ -17,7 +17,7 @@ export function LoginFormerNote() {
       <summary className="al-more-sum">Раньше вход был через Telegram, почту или Google?</summary>
       <p className="al-note" data-testid="login-telegram-note">
         {tr('Раньше вход был через Telegram? Открой приложение в боте ', 'Раньше вход был через Telegram? Откройте приложение в боте ')}
-        <a href={botUrl} target="_blank" rel="noopener noreferrer">{botHandle}</a>
+        <a className="ds-link ds-link--inline" href={botUrl} target="_blank" rel="noopener noreferrer">{botHandle}</a>
         {tr(
           ': в профиле — «Аккаунт и привязки», добавь там VK ID или Яндекс ID и входи ими на сайте. Записи на месте.',
           ': в профиле — «Аккаунт и привязки», добавьте там VK ID или Яндекс ID и входите ими на сайте. Записи на месте.',
@@ -28,7 +28,7 @@ export function LoginFormerNote() {
           'Раньше вход был по почте или через Google? Вход по почте отключён: у автора проекта второе гражданство, а закон в России такой вход не допускает. Если сайт открыт на другом устройстве — привяжи там в «Аккаунте» VK ID или Яндекс ID. Если нет — напиши на ',
           'Раньше вход был по почте или через Google? Вход по почте отключён: у автора проекта второе гражданство, а закон в России такой вход не допускает. Если сайт открыт на другом устройстве — привяжите там в «Аккаунте» VK ID или Яндекс ID. Если нет — напишите на ',
         )}
-        <a href={`mailto:${OPERATOR_EMAIL}`}>{OPERATOR_EMAIL}</a>
+        <a className="ds-link ds-link--inline" href={`mailto:${OPERATOR_EMAIL}`}>{OPERATOR_EMAIL}</a>
       </p>
     </details>
   );

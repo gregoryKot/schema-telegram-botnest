@@ -16,6 +16,11 @@ const listArticles = vi.fn();
 const getArticle = vi.fn();
 // importOriginal: класс ApiError должен остаться НАСТОЯЩИМ — ArticlePage
 // ветвится по instanceof, подделка класса в моке сделала бы тест тавтологией.
+// Общий экран 404 спрашивает вход; остальное (AuthContext для подвала статьи) — настоящее.
+vi.mock('../auth/authContext', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../auth/authContext')>()),
+  useAuth: () => ({ isAuthenticated: false }),
+}));
 vi.mock('../api', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../api')>()),
   api: {
@@ -68,12 +73,12 @@ describe('ArticlesListPage', () => {
     expect(container.querySelector('.ac-skel-cover')).toBeNull();
   });
 
-  it('«Попробовать ещё раз» перезапрашивает список и рисует статьи', async () => {
+  it('«Повторить» перезапрашивает список и рисует статьи', async () => {
     listArticles
       .mockRejectedValueOnce(new Error('network'))
       .mockResolvedValueOnce([SUMMARY]);
     render(<MemoryRouter><ArticlesListPage /></MemoryRouter>);
-    fireEvent.click(await screen.findByText('Попробовать ещё раз'));
+    fireEvent.click(await screen.findByText('Повторить'));
     expect(await screen.findByText('Что такое схемы')).toBeTruthy();
     expect(screen.queryByRole('alert')).toBeNull();
     expect(listArticles).toHaveBeenCalledTimes(2);
@@ -103,11 +108,11 @@ describe('ArticlePage', () => {
     expect(screen.getByText('← Все статьи').getAttribute('href')).toBe('/articles');
   });
 
-  it('незнакомый slug (серверный 404) после загрузки показывает 404 со ссылкой назад', async () => {
+  it('незнакомый slug (серверный 404) после загрузки показывает общий экран 404 с дорогой в список', async () => {
     getArticle.mockRejectedValue(new ApiError(404, 'Cannot GET /api/articles/unknown'));
     renderArticle('unknown');
     expect(await screen.findByText('404')).toBeTruthy();
-    expect(screen.getByText('← К статьям')).toBeTruthy();
+    expect(screen.getByRole('link', { name: 'К статьям' }).getAttribute('href')).toBe('/articles');
   });
 
   it('ApiError с НЕ-404 статусом (5xx) — это сбой, не «статьи нет»', async () => {
@@ -125,12 +130,12 @@ describe('ArticlePage', () => {
     expect(screen.queryByText('404')).toBeNull();
   });
 
-  it('«Попробовать ещё раз» после сбоя перезапрашивает и рендерит статью', async () => {
+  it('«Повторить» после сбоя перезапрашивает и рендерит статью', async () => {
     getArticle
       .mockRejectedValueOnce(new TypeError('Failed to fetch'))
       .mockResolvedValueOnce({ ...SUMMARY, content: '<p>Текст статьи</p>' });
     renderArticle('schemas-101');
-    fireEvent.click(await screen.findByText('Попробовать ещё раз'));
+    fireEvent.click(await screen.findByText('Повторить'));
     expect(await screen.findByText('Что такое схемы')).toBeTruthy();
     expect(screen.queryByRole('alert')).toBeNull();
     expect(getArticle).toHaveBeenCalledTimes(2);

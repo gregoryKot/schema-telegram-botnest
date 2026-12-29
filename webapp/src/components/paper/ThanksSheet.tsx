@@ -1,15 +1,10 @@
-// Тёплый лист «спасибо» (docs/archive/APP_2026-11.md, b28): возврат с оплаты подписки (?sub=ok), доната
-// (?donation=ok) и отменённая подписка. Это PaperOutcome, только в
-// лавандовой полосе вместо одинокого знака — сцена FinalCorners лендинга: полоски поднимаются из края листа, сверху
-// лист растения и камешек — «заметили, записали, растёт». Одно главное действие обязательно: у «спасибо»
-// доната его не было, и экран оставался тупиком. Тексты передаёт страница — своих слов у листа нет.
+// Лист «спасибо»: возврат с оплаты подписки (?sub=ok) и доната (?donation=ok). Это PaperOutcome со знаком
+// листа на общей плитке исхода. Одно главное действие обязательно: без него экран — тупик. Тексты передаёт страница.
 import type { ReactNode } from 'react';
 import type { Look } from '../../../../shared/src/theme/entityLook';
-import { FinalCorners } from '../art/SceneParts';
 import { PaperOutcome, type OutcomeAction } from './PaperOutcome';
-import '../../styles/thanks-sheet.css';
 
-/** Вид «спасибо»: знак остаётся в data-sign листа, полосу рисует сцена. */
+/** Вид «спасибо»: лист растения на плитке исхода. */
 const THANKS_LOOK: Look = { hue: 90, sign: 'leaf' };
 
 export interface ThanksSheetProps {
@@ -24,7 +19,7 @@ export interface ThanksSheetProps {
 export function ThanksSheet({ eyebrow, title, lead, action, link }: ThanksSheetProps) {
   return (
     <PaperOutcome
-      outcome={THANKS_LOOK} className="pa-thanks" art={<FinalCorners hue={THANKS_LOOK.hue} />}
+      outcome={THANKS_LOOK}
       eyebrow={eyebrow} title={title} lead={lead} action={action} link={link}
     />
   );

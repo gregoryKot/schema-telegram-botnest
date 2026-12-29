@@ -7,6 +7,7 @@ import { Link } from 'react-router-dom';
 import { useQuizzes } from '../../hooks/useQuizzes';
 import { SkeletonCard } from '../../components/Skeleton';
 import { SceneQuiz } from '../../components/art/LandingScenesMore';
+import { PaperAlert } from '../../components/paper/PaperAlert';
 import { TestsFrame } from './testsKit';
 import { QuizSign } from './QuizSign';
 import { quizLook } from './quizLook';
@@ -33,11 +34,7 @@ export function TestsPage() {
         <div className="pl2-tests-art"><SceneQuiz hue={135} /></div>
       </div>
 
-      {error && (
-        <div className="ds-card pl2-card-text">
-          Не получилось загрузить тесты. <a href="/tests" className="pl2-link">Попробовать ещё раз</a>
-        </div>
-      )}
+      {error && <PaperAlert title="Не получилось загрузить тесты." onRetry={() => window.location.reload()} />}
 
       {!quizzes && !error && (
         <div className="pl2-quiz-list" aria-label="Тесты загружаются">

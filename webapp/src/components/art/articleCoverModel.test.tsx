@@ -54,7 +54,7 @@ describe('рамка обложки', () => {
   it('своя сцена приезжает в рамку бумаги своего оттенка (ленивый чанк)', async () => {
     const { container } = render(<ArticleCover slug="schema-terapiya-vs-kpt" className="ac-cover" />);
     const box = container.firstElementChild as HTMLElement;
-    expect(box.classList.contains('light-lock')).toBe(true);
+    expect(box.classList.contains('light-lock')).toBe(false); // в тёмной теме плитка тёмная
     expect(box.style.getPropertyValue('--h')).toBe(String(ARTICLE_COVER_HUE['schema-terapiya-vs-kpt']));
     await waitFor(() => expect(box.querySelector('svg.scn')).not.toBeNull());
   });

@@ -19,7 +19,7 @@
 .plaque .lg-col { margin: 0 !important; padding: 0 !important; }
 .plaque .lg-back { display: none !important; }
 .plaque .lg-date { font-size: 0.9375rem !important; font-weight: 400 !important; letter-spacing: 0 !important; text-transform: none !important; }
-.plaque .lg-h1 { font-weight: 800 !important; font-size: clamp(1.5rem, 6vw, 3rem) !important; line-height: 1.06 !important; letter-spacing: -0.03em !important; }
+.plaque .lg-h1 { font-family: var(--serif); font-weight: 800 !important; font-size: clamp(1.5rem, 6vw, 3rem) !important; line-height: 1.06 !important; letter-spacing: -0.03em !important; }
 .plaque .lg-lead { font-size: 1.0625rem !important; line-height: 1.5 !important; }
 .plaque .lg-h2 { font-weight: 800 !important; font-size: 1.25rem !important; line-height: 1.2 !important; letter-spacing: -0.02em !important; border-bottom-width: 3px !important; }
 .plaque .lg-toc-toggle { font-weight: 500; font-size: 1.0625rem; }

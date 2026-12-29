@@ -4,7 +4,7 @@ import '../styles/consent-check.css';
 export function ConsentCheckLabel() {
   return (
     <span>
-      <a href="/consent" target="_blank" rel="noopener noreferrer">{CONSENT_CHECK_LINK}</a>
+      <a className="ds-link ds-link--inline" href="/consent" target="_blank" rel="noopener noreferrer">{CONSENT_CHECK_LINK}</a>
       {CONSENT_CHECK_REST}
     </span>
   );

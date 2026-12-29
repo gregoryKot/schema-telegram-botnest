@@ -364,13 +364,13 @@ describe('SubscribePage — шапка и кнопки (#906)', () => {
     expect(screen.queryByText('Загружаем…')).toBeNull();
   });
 
-  it('форма: шапка над разворотом, лист-герой со сценой, CTA — ds-btn--accent ds-btn--lg', async () => {
+  it('форма: шапка над разворотом, лист-герой со сценой, CTA — ds-btn--lg', async () => {
     await renderLoaded();
     const back = screen.getAllByRole('link', { name: 'На главную' })[0];
     expect(back.className).toBe('ds-back');
     expect(back.parentElement!.className).toBe('ds-sheet-head ds-sheet-head--page');
     expect(screen.getAllByRole('link', { name: 'На главную' })[1].className).toBe('ap-home'); // на компьютере — внизу колонки формы, шапка скрыта
-    expect(screen.getByRole('button', { name: /Оформить за/ }).className).toContain('ds-btn ds-btn--accent ds-btn--lg');
+    expect(screen.getByRole('button', { name: /Оформить за/ }).className).toContain('ds-btn ds-btn--lg');
     expect(document.querySelectorAll('.ap-sheet svg.pl2-final-corner--a, .ap-sheet svg.pl2-final-corner--b')).toHaveLength(2);
   });
 

@@ -14,10 +14,6 @@
 .ef-head > .pa-sheet.ef-head-sheet { border-radius: 0; padding: 20px var(--ef-pad) 0; column-gap: 12px; }
 /* Заголовок → текст окна — 16–20: у шапки своего фона нет, нижнее поле даёт последняя строка. */
 .ef-head .pa-sheet.ef-head-sheet > .pa-sheet-body > :last-child { padding-bottom: 16px; }
-.ef-head .pa-sheet.ef-head-sheet .pa-sheet-title { font-size: 1.5625rem; }
-@container pa-sheet (min-width: 400px) {
-  .ef-head .pa-sheet.ef-head-sheet .pa-sheet-title { font-size: 1.75rem; }
-}
 /* Лист без надписи (шапка окна, «Держи под рукой»): на узком листе заголовок — рядом со знаком, на
    его строке, а не под ним (иначе слева от знака пустая строка высотой в знак). */
 @container pa-sheet (max-width: 440px) {
@@ -50,23 +46,9 @@
   .ef-head .pa-sheet.ef-art:not(.ef-bare, .ef-long) > .pa-sheet-art { grid-row: 1 / span 2; }
   .ef-head .pa-sheet.ef-art:not(.ef-bare, .ef-long) > .pa-sheet-body > .pa-sheet-title { grid-column: 1; }
 }
-/* 320 и 360 (контейнер — поле содержимого листа: на 390 оно 312, на 360 — 282, на 320 — 242): кегль
-   меньше. Перенос по слогам не включаем: Chrome с hyphens: auto добивал строку переносом и там, где
-   слово влезает целиком («Поддер-жать проект»), — строки делит balance заголовка. Окно на компьютере
-   (поле 418 и шире) — кегль 28. */
-@container pa-sheet (max-width: 290px) {
-  .ef-head .pa-sheet.ef-head-sheet .pa-sheet-title { font-size: 1.375rem; hyphens: manual; }
-}
-/* Слово длиннее колонки рядом с плашкой (ef-long): на 320 (поле 242) плашка встаёт строкой над
-   заголовком, шире — остаётся справа, заголовок кеглем меньше («Присоединиться» — 203px при колонке 228). */
-@container pa-sheet (max-width: 319px) {
-  .ef-head .pa-sheet.ef-head-sheet.ef-long .pa-sheet-title { font-size: 1.5rem; }
-}
-@container pa-sheet (max-width: 290px) {
-  .ef-head .pa-sheet.ef-head-sheet.ef-long .pa-sheet-title { font-size: 1.375rem; }
-}
+/* Слово длиннее колонки рядом с плашкой (ef-long): на 320 плашка встаёт строкой над заголовком. Перенос
+   по слогам не включаем: Chrome с hyphens: auto рвал и слова, которые влезают целиком. */
 @container pa-sheet (max-width: 270px) {
-  .ef-head .pa-sheet.ef-head-sheet.ef-long .pa-sheet-title { font-size: 1.25rem; }
   .ef-head .pa-sheet.ef-art.ef-bare.ef-long > .pa-sheet-art { grid-column: 1; grid-row: 1; justify-self: start; }
   .ef-head .pa-sheet.ef-bare.ef-long:not(.pa-sheet--plain) > .pa-sheet-body > .pa-sheet-title { grid-column: 1 / -1; grid-row: 2; margin-top: 12px; }
 }

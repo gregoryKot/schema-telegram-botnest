@@ -164,7 +164,7 @@ details[open] > .aa-summary .aa-summary-chev { transform: rotate(180deg); }
 .am-form { grid-area: form; }
 .am-form { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
 @media (max-width: 359px) { .am-hero { width: 104px; } }
-.am-title { margin: 0; }
+.am-title { margin: 0; font: var(--type-page); text-wrap: balance; }
 .am-lead { margin: 0; font-size: 0.9375rem; line-height: 1.6; color: var(--text-sub); overflow-wrap: anywhere; }
 .am-skel { display: flex; flex-direction: column; gap: 12px; }
 .am-sec-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
@@ -182,9 +182,7 @@ details[open] > .aa-summary .aa-summary-chev { transform: rotate(180deg); }
 .am-field { display: flex; flex-direction: column; gap: 12px; }
 /* Абзац — на ширину колонки формы (контрольное ревью: был сжат до ~270px), ячейки кода и ошибка — своей ширины. */
 .am-field > :not(.am-lead):not(.al-linkbtn) { max-width: 360px; }
-.am-check { display: flex; gap: 12px; align-items: flex-start; font-size: 0.8125rem; line-height: 1.5; min-height: 44px; }
-.am-check input { margin-top: 4px; width: 18px; height: 18px; accent-color: var(--accent); flex-shrink: 0; }
-.am-check input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; } /* outline снят глобально */
+.am-check { display: flex; gap: 12px; align-items: flex-start; font: var(--type-caption); line-height: 1.5; min-height: 44px; cursor: pointer; }
 .am-actions { display: flex; gap: 12px; flex-wrap: wrap; }
 /* На телефоне пара кнопок — во всю ширину поровну, как в окнах. */
 @media (max-width: 767px), (pointer: coarse) and (max-height: 500px) { .am-actions > .ds-btn { flex: 1 1 120px; } }

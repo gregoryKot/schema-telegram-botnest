@@ -3,7 +3,6 @@ import { useSubscriptionCancel } from './useSubscriptionCancel';
 
 import { PaperAlert } from '../../components/paper/PaperAlert';
 const btnSt: React.CSSProperties = { minHeight: 44 }; // тап-цель ≥44 и на телефоне; вид — ds-btn--secondary (действие экрана одно, разрушительное — не залитое)
-const linkSt: React.CSSProperties = { color: 'inherit', textDecoration: 'underline' };
 
 // Кнопка «Отменить подписку» + честный итог отказа. Страница публичная, без
 // useTr: формулировки безличные (инфинитив «можно написать»), поэтому ни
@@ -11,7 +10,7 @@ const linkSt: React.CSSProperties = { color: 'inherit', textDecoration: 'underli
 export function CancelControl({ token, onCancelled }: { token: string; onCancelled: () => void }) {
   const { phase, cancel } = useSubscriptionCancel(token, onCancelled);
   const loading = phase === 'loading';
-  const tg = <a href={CANCEL_SUPPORT_LINK} style={linkSt}>Telegram</a>;
+  const tg = <a className="ds-link ds-link--inline" href={CANCEL_SUPPORT_LINK}>Telegram</a>;
   return (
     <>
       <button type="button" onClick={cancel} disabled={loading} aria-busy={loading || undefined} className="ds-btn ds-btn--secondary ds-btn--lg ap-cancel" style={btnSt}>

@@ -7,6 +7,7 @@ import { api } from '../../api';
 import { useQuizzes } from '../../hooks/useQuizzes';
 import { useQuizRunner } from '../../hooks/useQuizRunner';
 import { Skeleton, SkeletonCard } from '../../components/Skeleton';
+import { PaperAlert } from '../../components/paper/PaperAlert';
 import { TestsFrame, QuizProgress } from './testsKit';
 import { QuizIntro } from './QuizIntro';
 import { QuizResult } from './QuizResult';
@@ -65,14 +66,7 @@ export function QuizPage() {
           <SkeletonCard height={210} />
         </div>
       )}
-      {error && (
-        <div className="ds-card pl2-card-text">
-          Не получилось загрузить тест.{' '}
-          <button onClick={() => window.location.reload()} className="pl2-link" style={{ background: 'none', border: 'none', padding: 0, font: 'inherit', cursor: 'pointer', textDecoration: 'underline' }}>
-            Попробовать ещё раз
-          </button>
-        </div>
-      )}
+      {error && <PaperAlert title="Не получилось загрузить тест." onRetry={() => window.location.reload()} />}
 
       {quiz && !started && <QuizIntro quiz={quiz} hue={hue} onStart={start} />}
 

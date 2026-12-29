@@ -14,10 +14,10 @@
 .pa-spread.ap-main { flex: 1; max-width: var(--sheet-col); margin: 0 auto; padding: 8px 16px 32px; }
 .ap-main > .pa-spread-main { gap: 16px; }
 
-/* Лист-герой: углы сцены прижаты к краям листа, текст держится левее правого угла. left/top — явно:
+/* Лист-герой: рисунки по углам, текст не ближе 16px к ним — поле листа равно месту рисунков. left/top — явно:
    product-landing.css (чанк лендинга в SPA) ставит углам свои left/top. */
 body .pp-paper.ap-sheet { background: var(--field-bg); box-shadow: none; }
-.pp-paper.ap-sheet { position: relative; overflow: hidden; padding: 24px 48px 24px 24px; }
+.pp-paper.ap-sheet { position: relative; overflow: hidden; padding: 24px calc(92px + 32px) 24px 24px; }
 .ap-sheet .pa-sheet-title i { font-style: normal; }
 .ap-sheet .pl2-final-corner--a { position: absolute; left: auto; right: 18px; bottom: 0; width: 84px; height: auto; }
 .ap-sheet .pl2-final-corner--b { position: absolute; left: auto; right: 14px; top: 14px; width: 92px; height: auto; }
@@ -31,10 +31,10 @@ body .pp-paper.ap-sheet { background: var(--field-bg); box-shadow: none; }
 .ap-note { font-size: 0.875rem; color: var(--text-sub); }
 .ap-fine { margin: 0; font-size: 0.8125rem; line-height: 1.5; color: var(--text-sub); }
 
-/* Суммы доната — пилюли, выбранная бледным акцентом. */
-.pa-chips-line.ap-sums { gap: 8px; border-bottom: 0; }
-.ap-sums .ds-chip.pa-chip.pa-chip--line { min-height: 44px; padding: 0 12px; border: 0; border-radius: var(--r-pill); background: var(--field-bg); }
-.ap-sums .ds-chip.pa-chip.pa-chip--line.is-on { background: var(--accent-soft); color: var(--accent); }
+/* Суммы доната — чипы .ds-chip--toggle в ряд, зона нажатия 44. */
+.ap-sums { display: flex; flex-wrap: wrap; gap: 8px; }
+.ap-sums .ds-chip.pa-chip { min-height: 44px; padding-right: 16px; font: var(--type-action); }
+.ap-sums .ds-chip.pa-chip:not(.pa-chip--mark) { padding-left: 16px; }
 
 /* ── Тарифы: плитки бумаги ───────────────────────────────────────────────── */
 .ap-plans { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
@@ -62,10 +62,8 @@ body .pp-paper.ap-sheet { background: var(--field-bg); box-shadow: none; }
 
 /* ── Согласие, перечень, ссылки ─────────────────────────────────────────── */
 .ap-consent { display: flex; gap: 12px; align-items: flex-start; min-height: 44px; font-size: 0.8125rem; line-height: 1.5; color: var(--text-sub); cursor: pointer; }
-.ap-consent input { flex-shrink: 0; width: 22px; height: 22px; margin: 0; accent-color: var(--accent); cursor: pointer; }
 /* Сбой загрузки подписки по ссылке: обёртка PaperOutcome с role=alert — корень в #root, как .al-expired. */
 .ap-failed { align-self: flex-start; flex: 1 1 auto; width: 100%; min-width: 0; display: flex; }
-.ap-consent input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; } /* outline снят глобально */
 .ap-checks { list-style: none; margin: 4px 0 0; padding: 0; display: flex; flex-direction: column; gap: 8px; font-size: 0.875rem; line-height: 1.45; color: var(--text-sub); }
 /* Галочка нарисована рамкой, а не символом ✓ (принцип 7: ни эмодзи, ни глифов). */
 .ap-checks li { position: relative; padding-left: 24px; }
@@ -74,22 +72,28 @@ body .pp-paper.ap-sheet { background: var(--field-bg); box-shadow: none; }
   border-left: 2px solid var(--accent); border-bottom: 2px solid var(--accent); transform: rotate(-45deg);
 }
 .ap-alt { margin: 0; font-size: 0.8125rem; color: var(--text-sub); }
-.ap-alt a { color: var(--text); display: inline-block; padding: 12px 4px; }
+.ap-alt a { display: inline-block; padding: 12px 4px; text-decoration: none; }
 .ap-cta { margin-top: 4px; }
 .ds-btn.ap-cancel { align-self: flex-start; }
 .ap-home { display: none; } /* «← На главную» внизу — только на компьютере; на телефоне она в шапке */
 
 /* ── Телефон ─────────────────────────────────────────────────────────────── */
 @media (max-width: 767px), (pointer: coarse) and (max-height: 500px) {
-  .pp-paper.ap-sheet { min-height: 136px; padding: 16px 48px 20px 20px; }
+  .pp-paper.ap-sheet { min-height: 136px; padding: 16px calc(62px + 24px) 20px 20px; }
   .ap-sheet .pa-sheet-body { gap: 8px; }
-  .ap-sheet .pa-sheet-title { font-size: 1.5rem; }
   .ap-sheet .pa-sheet-sub { font-size: 0.875rem; line-height: 1.45; }
   .ap-sheet .pl2-final-corner--a { right: 10px; width: 56px; }
   .ap-sheet .pl2-final-corner--b { right: 8px; top: 10px; width: 62px; }
   .ap-plan { min-height: 96px; padding: 12px 12px 12px 16px; }
   .ap-plan-price { font-size: 1.625rem; }
   .ds-btn.ap-cancel { align-self: stretch; }
+}
+
+/* Узкий телефон: заголовку рядом с рисунками тесно — рисунки строкой под текстом. */
+@media (max-width: 359px) {
+  .pp-paper.ap-sheet { padding: 16px 20px calc(50px + 24px); }
+  .ap-sheet .pl2-final-corner--a { right: auto; left: 20px; }
+  .ap-sheet .pl2-final-corner--b { top: auto; bottom: 8px; }
 }
 
 /* ── Компьютер ───────────────────────────────────────────────────────────
@@ -104,21 +108,20 @@ body .pp-paper.ap-sheet { background: var(--field-bg); box-shadow: none; }
   @media (hover: hover) and (pointer: fine) { .ap-page .ap-home:hover { color: var(--accent); } }
   .pa-spread.ap-main { padding: 48px 32px 48px; }
   .ap-main .ds-btn--lg { width: 100%; }
-  /* Полоса 768–1023: углы рядом справа, не друг на друге — полоски левее листа с камешком. */
-  .pp-paper.ap-sheet { padding: 32px 48px 32px 32px; }
-  .ap-sheet .pl2-final-corner--a { right: 118px; width: 84px; }
-  .ap-sheet .pl2-final-corner--b { right: 18px; top: 16px; width: 96px; }
+  /* Полоса 768–1023: углы столбиком справа — лист с камешком сверху, полоски снизу. */
+  .pp-paper.ap-sheet { min-height: 192px; padding: 32px calc(96px + 32px) 32px 32px; }
+  .ap-sheet .pl2-final-corner--b { right: 16px; top: 16px; width: 96px; }
 }
 @media (min-width: 1024px) and (min-height: 501px), (min-width: 1024px) and (pointer: fine) {
   /* Разворот по центру окна, как исходы «спасибо» и «скоро» (ревью b28: нижняя половина пустовала).
      margin-block: auto в колонке .ap-page — безопасно: высокая форма прокручивается с верха. */
-  .pa-spread.ap-main { max-width: 1088px; padding-top: 48px; flex: 0 1 auto; margin-block: auto; }
+  .pa-spread.ap-main { max-width: var(--page-max); padding-top: 48px; flex: 0 1 auto; margin-block: auto; }
   /* В колонке разворота лист выше: сцена уходит вниз под текст, текст — во всю ширину листа. */
-  .pa-spread-side .pp-paper.ap-sheet { min-height: 380px; padding: 32px 32px 48px; }
+  .pa-spread-side .pp-paper.ap-sheet { min-height: 380px; padding: 32px 32px calc(112px + 48px); }
   .pa-spread-side .ap-sheet .pl2-final-corner--a { right: auto; left: 28px; width: 140px; }
-  .pa-spread-side .ap-sheet .pl2-final-corner--b { top: auto; bottom: 26px; right: 26px; width: 140px; }
+  .pa-spread-side .ap-sheet .pl2-final-corner--b { top: auto; bottom: 24px; right: 24px; width: 140px; }
   /* Управление подпиской: лист не выше колонки рядом — углы справа от текста, как на телефоне. */
-  .pa-spread-side .pp-paper.ap-sheet--short { min-height: 0; padding: 32px 48px 32px 32px; }
+  .pa-spread-side .pp-paper.ap-sheet--short { min-height: 192px; padding: 32px calc(92px + 32px) 32px 32px; }
   .pa-spread-side .ap-sheet--short .pl2-final-corner--a { left: auto; right: 18px; bottom: 0; width: 84px; }
   .pa-spread-side .ap-sheet--short .pl2-final-corner--b { top: 14px; bottom: auto; right: 14px; width: 92px; }
 }

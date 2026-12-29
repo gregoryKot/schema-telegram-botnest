@@ -25,7 +25,7 @@ export function QuizIntro({ quiz, hue, onStart }: { quiz: QuizDto; hue: number; 
           <h1 className="pl2-h1 pl2-quiz-h1">{quiz.title}</h1>
           <p className="pl2-lead pl2-quiz-lead">{quiz.intro}</p>
           <div className="pl2-actions">
-            <button onClick={onStart} className="ds-btn pl2-cta--lg">
+            <button onClick={onStart} className="ds-btn ds-btn--lg">
               Начать →
             </button>
             <span className="pl2-card-meta pl2-meta-flat">{quiz.questions.length} вопросов · ~2 минуты</span>

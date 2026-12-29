@@ -115,7 +115,7 @@ export function LoginPage() {
 
       {/* Проект бесплатный — ненавязчивая точка поддержки на первом экране */}
       <p className="al-note">
-        Проект бесплатный <a href="/donate">поддержать</a>
+        Проект бесплатный <a className="ds-link ds-link--inline" href="/donate">поддержать</a>
       </p>
     </LoginShell>
   );

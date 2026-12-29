@@ -69,7 +69,7 @@ function LinkDeviceContent({ code }: { code: string }) {
   return (
     <MergeSpread>
       <div className="ds-eyebrow">Аккаунт</div>
-      <h1 className="ds-h2 am-title">Привязать приложение</h1>
+      <h1 className="am-title">Привязать приложение</h1>
 
       {!preview && (
         <div className="am-skel" aria-hidden="true">

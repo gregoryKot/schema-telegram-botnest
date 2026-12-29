@@ -4,7 +4,8 @@ import { ARTICLE_FAILED, LIST_BOOK, LIST_FAILED, LIST_LEDE, useArticle, useArtic
 import { ArticleBody } from './ArticleBody';
 import { ArticleByline, BookCta } from './ArticleParts';
 import { ArticleEnd } from './ArticleEnd';
-import { Btn } from '../components/landing-kit';
+import { PaperAlert } from '../components/paper/PaperAlert';
+import { NotFoundPage } from './NotFoundPage';
 import { ArticleCover } from '../components/art/ArticleCover';
 import { ArticleCard } from './landing/ArticleCard';
 import { ArticleGridSkeleton, ArticleSkeleton } from './ArticleSkeletons';
@@ -28,10 +29,7 @@ export function ArticlesListPage() {
         </header>
 
         {failed ? (
-          <div role="alert" className="art-alert">
-            <p className="art-text">{LIST_FAILED}</p>
-            <Btn onClick={() => { void reload(); }}>Попробовать ещё раз</Btn>
-          </div>
+          <PaperAlert title={LIST_FAILED} onRetry={() => { void reload(); }} />
         ) : articles === null ? <ArticleGridSkeleton /> : (
           <div className="art-grid">
             {articles.map((a, i) => <ArticleCard key={a.slug} a={a} index={i} titleAs="h2" withYear />)}
@@ -61,29 +59,11 @@ export function ArticlePage() {
   const { slug } = useParams<{ slug: string }>();
   const { data: article, reload, failed } = useArticle(slug);
 
-  if (failed) {
-    return (
-      <div className="art-root art-center">
-        <div role="alert" className="art-alert">
-          <p className="art-text">{ARTICLE_FAILED}</p>
-          <Btn onClick={() => { void reload(); }}>Попробовать ещё раз</Btn>
-        </div>
-      </div>
-    );
-  }
+  if (failed) return <ReadFrame><PaperAlert title={ARTICLE_FAILED} onRetry={() => { void reload(); }} /></ReadFrame>;
 
   if (article === undefined) return <ReadFrame><ArticleSkeleton /></ReadFrame>;
 
-  if (!article) {
-    return (
-      <div className="art-root art-center">
-        <div className="art-alert">
-          <p className="art-404">404</p>
-          <a href="/articles" className="u-accent">← К статьям</a>
-        </div>
-      </div>
-    );
-  }
+  if (!article) return <NotFoundPage title="Такой статьи нет" exit={{ to: '/articles', label: 'К статьям' }} />;
 
   return (
     <ReadFrame>

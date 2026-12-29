@@ -1,9 +1,8 @@
 import type { ReactNode } from 'react';
+import '../../styles/consent-check.css';
 
-// Галочка «я понимаю, что …» перед необратимым переносом аккаунта. Одна на
-// оба экрана с этим эффектом — объединение по ссылке (MergePage) и привязка
-// мессенджера по коду (LinkDevicePage): кнопка подтверждения недоступна, пока
-// галочка не стоит. Зона нажатия — вся строка (`.am-check`, min-height 44px).
+// Галочка «я понимаю, что …» перед необратимым переносом аккаунта (MergePage, LinkDevicePage):
+// без неё кнопка подтверждения недоступна. Зона нажатия — вся строка (.am-check, 44px).
 export function AckCheck({
   checked,
   onChange,
@@ -19,6 +18,7 @@ export function AckCheck({
     <label className="am-check">
       <input
         type="checkbox"
+        className="ds-check"
         checked={checked}
         onChange={(e) => onChange(e.target.checked)}
         disabled={disabled}
