@@ -95,7 +95,10 @@
 .cp-page--phone .cp-here { gap: var(--space-12); }
 .cp-page--phone .cp-squares { gap: var(--space-12); }
 .cp-page--phone .cp-sq { padding: 20px 16px 16px; gap: 8px; }
-.cp-page--phone .cp-sq .pp-text { font-size: 0.875rem; line-height: 1.4; }
+/* 320: «Заземление» целиком — кегль по ширине квадрата, поля уже. */
+.cp-page--phone .cp-sq > .pp-title { font-size: min(1.25rem, 15cqi); }
+@media (max-width: 359px) { .main:not(.main--cabinet) .cp-page--phone .pp-paper.pp-square.cp-sq { padding: 16px 12px; } }
+.cp-page--phone .cp-sq .pp-text { font: var(--type-caption); }
 .cp-page--phone .cp-sq-art { width: 92px; margin-left: -6px; }
 .cp-page--phone .cp-sq .pp-meta { font-size: 0.8125rem; letter-spacing: 0; }
 /* Герой дыхания на телефоне — компактный: сцена 124px справа от надписи и заголовка, текст, кнопка и
