@@ -791,8 +791,8 @@ input.sb-search {
   body:has(.app-shell > .sidebar) .cookie-banner-wrap { left: var(--sidebar-w); }
   body:has(.app-shell > .sidebar.is-collapsed) .cookie-banner-wrap { left: 64px; }
 }
-/* Подсказка о вечернем напоминании (ReminderHint.tsx): на телефоне — полоса на месте баннера куки,
-   на компьютере — карточка в правом нижнем углу колонки контента, а не полоса во всю ширину. */
+/* Подсказка о вечернем напоминании (ReminderHint.tsx): нижняя плашка на месте баннера куки — на компьютере
+   одной строкой от меню до правого края, кнопки справа. */
 .reminder-hint {
   width: 100%; margin: 0; box-sizing: border-box; pointer-events: auto;
   display: flex; flex-direction: column; gap: 8px; padding: 16px 16px;
@@ -803,13 +803,16 @@ input.sb-search {
 .reminder-hint .cookie-text { font: var(--type-text); max-width: var(--measure); }
 .reminder-hint .cookie-text.reminder-hint-warn { color: var(--warn-ink); }
 .reminder-hint > .sk-dialog-actions { margin-top: 8px; }
+body:has(.reminder-hint) .ct-home { padding-bottom: calc(132px + var(--space-48)); } /* низ плиток докручивается из-под плашки */
 @media (min-width: 768px) and (min-height: 501px), (min-width: 768px) and (pointer: fine) {
-  .reminder-hint { width: min(var(--dialog-max), calc(100% - 48px)); margin: 0 24px 24px auto; padding: 24px; border-radius: var(--r-16); box-shadow: var(--shadow-float); }
+  .reminder-hint { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 4px 24px; padding: 16px 32px; }
+  .reminder-hint > :not(.sk-dialog-actions) { grid-column: 1; }
+  .reminder-hint > .sk-dialog-actions { grid-column: 2; grid-row: 1 / span 3; margin-top: 0; }
+  .reminder-hint > .sk-dialog-actions > .ds-btn { padding-inline: 24px; }
+  body:has(.reminder-hint) .ct-home { padding-bottom: calc(72px + var(--space-48)); }
 }
-/* На «Сегодня» внизу плитки со стрелками — подсказка встаёт в пустое место справа от приветствия. */
-@media (min-width: 1024px) {
-  body:has(.ct-home) .cookie-banner-wrap:has(.reminder-hint) { top: 64px; bottom: auto; }
-  body:has(.ct-home) .reminder-hint { width: min(var(--dialog-max), calc(100% - 400px)); margin-block: 0; }
+@media (min-width: 768px) and (max-width: 1023px) {
+  .reminder-hint:has(.ds-btn + .ds-btn) > .sk-dialog-actions { grid-column: 1; grid-row: auto; margin-top: 8px; }
 }
 /* Лендинг: низ страницы не уходит под полосу. */
 body:has(.cookie-banner-wrap) .pl2-root { padding-bottom: calc(190px + var(--safe-bottom)); }

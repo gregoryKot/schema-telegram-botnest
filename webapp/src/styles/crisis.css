@@ -38,6 +38,8 @@
 }
 /* Лист контактов белый в любой теме (внутри — light-lock); роза — только у шапки, тоном строки «Мне очень плохо». */
 .sheet-modal-box:has(> .cr-sheet) { background: white; }
+.cr-sheet .cr-text { font: var(--type-text); }
+.cr-sheet .cr-line { font: var(--type-text); line-height: 2.75rem; }
 .cr-sheet [data-crisis-card] > :first-child { padding: var(--space-16); border-radius: var(--r-16); background: var(--sos-bg); }
 
 /* ── Кризисные строки «Практики» на телефоне: один лист розы, знак Heart — колонкой слева на высоту

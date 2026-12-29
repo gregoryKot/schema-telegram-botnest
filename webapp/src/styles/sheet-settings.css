@@ -120,7 +120,7 @@
 
 /* Подвиды выбора: часы — сетка чипов (.ds-chip--toggle), списки — плоские строки */
 .st-hours { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-8); }
-.ds-chip.st-hours-cell { justify-content: center; gap: 4px; min-height: 48px; padding: 0 4px; font: var(--type-row); font-variant-numeric: tabular-nums; }
+.ds-chip.st-hours-cell { justify-content: center; gap: 4px; min-height: 44px; padding: 0 4px; font: var(--type-action); font-variant-numeric: tabular-nums; }
 .st-hours-tick { display: inline-flex; color: var(--accent); }
 .st-hours-tick > .st-tick { width: 12px; height: 12px; }
 .st-sub { display: flex; flex-direction: column; gap: 12px; }

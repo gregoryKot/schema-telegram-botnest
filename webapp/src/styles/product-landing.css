@@ -46,7 +46,7 @@ html:has(.pl2-root) { scroll-behavior: smooth; }
 /* ── Кнопки: ds-btn кабинета + размер лендинга ──────────────────────────── */
 .pl2-cta { text-decoration: none; box-sizing: border-box; }
 /* Классы-пары с ds-*: специфичность выше, чем у одиночного .ds-btn/.ds-card, без опоры на порядок CSS. */
-.ds-btn.pl2-cta--lg { height: 52px; padding: 0 26px; font: var(--type-action-lg); }
+.ds-btn.pl2-cta--lg { height: 52px; padding: 0 26px; font-size: 0.9375rem; }
 .pl2-actions { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
 .pl2-link { color: var(--accent); font-weight: 700; text-decoration: none; }
 @media (hover: hover) and (pointer: fine) { .pl2-link:hover { color: var(--accent-hi); } }

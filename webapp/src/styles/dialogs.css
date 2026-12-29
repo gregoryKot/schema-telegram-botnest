@@ -17,7 +17,7 @@
 /* Пара равных кнопок — и в окне, и в нижнем листе: тихая слева, главная справа. Не помещаются вдвоём (320) — главная
    встаёт сверху. Поля кнопки 12: «Отменить подписку» держится в ряду и на 390. */
 .sk-dialog-actions { display: flex; flex-wrap: wrap-reverse; gap: 8px; }
-.sk-dialog-actions > .ds-btn { flex: 1 1 0; min-width: max-content; padding-inline: 12px; }
+.sk-dialog-actions > .ds-btn { flex: 1 1 0; min-width: max-content; padding-inline: var(--space-4); }
 .ds-link.sk-dialog-link { display: flex; justify-content: center; width: 100%; min-height: 44px; margin-top: 8px; }
 .sk-dialog-box .ds-btn.sk-wide, .sheet-modal-box .ds-btn.sk-wide { width: 100%; }
 /* Подтверждение поверх листа заменяет его: виден один слой и одно затемнение. */

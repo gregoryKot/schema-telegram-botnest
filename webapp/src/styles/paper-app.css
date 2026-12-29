@@ -30,7 +30,7 @@
 /* В окне и плитке заголовок — section. */
 .pa-sheet--window .pa-sheet-title, .nt-tile .pa-sheet-title, .sheet-modal-box .pa-sheet-title { font: var(--type-section); }
 .sheet-modal > .sheet-modal-box .pp-paper.pp-paper { border-radius: var(--r-16); } /* внутри окна — не круглее окна (paper.css даёт бумаге страницы 24) */
-.pa-sheet-sub { margin: 0; max-width: var(--measure); font-size: 0.9375rem; line-height: 1.5; color: var(--text-sub); text-wrap: pretty; }
+.pa-sheet-sub { margin: 0; max-width: var(--measure); font: var(--type-text); color: var(--text-sub); text-wrap: pretty; }
 .pa-sheet-meta { font-size: 0.8125rem; font-weight: 600; letter-spacing: .02em; color: var(--text-sub); }
 .pa-sheet-art { display: flex; align-items: center; justify-content: center; width: 160px; }
 .pa-sheet-art .scn-sign { width: 100%; }
@@ -118,7 +118,7 @@
     container-name: pa-spread-sheet; grid-template-columns: minmax(0, 1fr); gap: 20px; padding: 32px 32px 32px; border-radius: var(--r-16);
   }
   .pa-spread-side .pa-sheet-body { gap: 12px; }
-  .pa-spread-side .pa-sheet-sub { font-size: 0.9375rem; line-height: 1.5; }
+  .pa-spread-side .pa-sheet-sub { font: var(--type-text); }
   .pa-spread-side .pa-sheet-art { order: -1; justify-self: start; justify-content: flex-start; width: 180px; }
   .pa-spread-side .pa-sheet[data-sign] > .pa-sheet-art { margin-left: -20px; }
   .pa-spread-side .pa-sheet--compact .pa-sheet-art { width: 120px; }

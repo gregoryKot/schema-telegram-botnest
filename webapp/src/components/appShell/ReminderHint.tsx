@@ -5,7 +5,8 @@ import { useTr } from '../../utils/addressForm';
 import { usePushDevice } from '../../push/usePushDevice';
 import { pushNoticeText } from '../../push/pushNoticeText';
 import { markSheetOpen, useOtherSheetOpen } from '../../hooks/openSheets';
-import { reminderHintCopy } from './reminderHintCopy'; import { markReminderHintSeen } from './reminderHintSeen';
+import { reminderHintCopy } from './reminderHintCopy';
+import { markReminderHintSeen } from './reminderHintSeen';
 import '../../styles/sheet-tasks.css';
 
 const noop = () => {};
@@ -22,9 +23,8 @@ export function ReminderHint({ settings, onClose }: { settings: UserSettings; on
 
   const close = () => { markReminderHintSeen(); onClose(); };
   // Подписка встала и пробное уведомление дошло — подсказка своё сказала.
-  useEffect(() => {
-    if (asked && push.state === 'on' && !push.notice) { markReminderHintSeen(); onClose(); }
-  }, [asked, push.state, push.notice, onClose]);
+  const done = asked && push.state === 'on' && !push.notice;
+  useEffect(() => { if (done) { markReminderHintSeen(); onClose(); } }, [done, onClose]);
 
   // Без канала ждём состояние уведомлений: иначе текст сменится на глазах.
   if (covered || (channel === null && push.state === null)) return null;

@@ -143,7 +143,8 @@
 .sk-dialog-title.cpf-dlg-title { margin: 0; }
 .cpf-dlg-count { margin-right: auto; }
 /* «Закрыть» на виду при любой длине списка: прилипает к низу окна поверх его поля. */
-.cpf-dlg-foot { position: sticky; z-index: 1; bottom: -24px; margin: 0 -24px -24px; padding: 16px 24px 24px; background: var(--surface); }
+.sk-dialog-box:has(> .cpf-dlg-foot) { scroll-padding-bottom: 92px; } /* плитка с фокусом — над кнопкой: 16 + 44 + 24 + просвет 8 */
+.cpf-dlg-foot { position: sticky; z-index: 1; bottom: -24px; margin: 8px -24px -24px; padding: 16px 24px 24px; background: var(--surface); }
 .sk-dialog-text.cpf-dlg-p { margin-bottom: 12px; }
 .cpf-ach-detail { display: flex; justify-content: center; }
 
