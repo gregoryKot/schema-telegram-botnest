@@ -150,6 +150,20 @@ describe('WeeklyCardSheet — шаринг: успех', () => {
   });
 });
 
+describe('WeeklyCardSheet — шаринг: шторка отказала, картинка скачана', () => {
+  it('кнопка говорит «Картинка сохранена», листа с текстом нет', async () => {
+    HTMLCanvasElement.prototype.toBlob = vi.fn((cb: BlobCallback) => cb(new Blob(['x'])));
+    URL.createObjectURL = vi.fn(() => 'blob:x');
+    vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
+    vi.stubGlobal('navigator', { ...navigator, share: vi.fn().mockRejectedValue(new DOMException('x', 'NotAllowedError')) });
+    renderSheet();
+    fireEvent.click(screen.getByText('Поделиться'));
+    await screen.findByText('Картинка сохранена');
+    expect(screen.queryByText('Поделиться текстом')).toBeNull();
+    vi.unstubAllGlobals();
+  });
+});
+
 describe('WeeklyCardSheet — шаринг: отказ показывает текстовый фолбэк', () => {
   beforeEach(() => {
     // canvas.toBlob(null) — так canvas сообщает о неудаче рендера (спека
