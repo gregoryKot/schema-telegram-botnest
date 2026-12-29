@@ -4075,7 +4075,7 @@
   "webapp/src/pages/admin/tabs.ts": 5,
   "webapp/src/pages/admin/useCopyText.tsx": 21,
   "webapp/src/pages/admin/useSaveFeedback.tsx": 45,
-  "webapp/src/pages/AdminPage.tsx": 71,
+  "webapp/src/pages/AdminPage.tsx": 75,
   "webapp/src/pages/ArticleBody.tsx": 23,
   "webapp/src/pages/articleData.ts": 67,
   "webapp/src/pages/articleDiagrams.ts": 352,
