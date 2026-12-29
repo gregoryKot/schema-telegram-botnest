@@ -7,7 +7,8 @@ import { CancelControl } from './subscribe/CancelControl';
 import { useSubscriptionData } from './subscribe/useSubscriptionData';
 import { usePageShowReset } from '../hooks/usePageShowReset';
 import { SubscribeForm } from './subscribe/SubscribeForm';
-import { PayHero, PayLayout, PaySkeleton } from './subscribe/PayLayout';
+import { PayHero, PayLayout } from './subscribe/PayLayout';
+import { PaySkeleton } from './subscribe/PaySkeleton';
 import { periodLabel } from './subscribe/subscribeDiscount';
 import { dropUrlParam } from '../utils/dropUrlParam';
 import { BackLabel } from '../components/NavGlyphs';
@@ -47,9 +48,8 @@ export function SubscribePage() {
   const home = { label: <BackLabel>На главную</BackLabel>, href: '/' };
   const failed = (outcome: 'wait' | 'our_side', lead: string) => <div className="ap-failed" role="alert"><PaperOutcome outcome={outcome} eyebrow="Подписка" title="Подписка не загрузилась" lead={lead} action={{ label: 'Обновить', onClick: () => window.location.reload() }} link={home} /></div>;
   if (token) {
-    // Управление. Отменена — лист Cup; сбой — исход на весь экран (404 — ссылка устарела, «подожди»;
+    // Управление. Отменена — лист Cup, а не «спасибо»; сбой — исход на весь экран (404 — ссылка устарела, «подожди»;
     // остальное — сбой на нашей стороне). Безлично, без useTr (check-second-person.mjs).
-    // Отменена — не «спасибо за оформление»: лист Cup на соломе 90 (как «скоро»), без сцены благодарности (ревью b28).
     if (cancelled || sub?.status === 'cancelled') return <PaperOutcome outcome={{ hue: 90, sign: 'cup' }} eyebrow="Подписка" title="Подписка отменена" lead="Спасибо, что были с проектом. Оформить снова можно в любой момент." action={{ label: 'Оформить снова', href: '/subscribe' }} link={home} />;
     if (subFailed) return failed(subFailed, 'Возможно, истекла ссылка или нет соединения.');
     if (!sub) return <PaySkeleton shape="manage" />;

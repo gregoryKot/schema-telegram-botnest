@@ -43,6 +43,14 @@ const SUMMARY: ArticleSummary = {
 };
 
 describe('ArticlesListPage', () => {
+  it('пустой ответ — «Статей пока нет.», а не сбой и не пустая сетка', async () => {
+    listArticles.mockResolvedValue([]);
+    const { container } = render(<MemoryRouter><ArticlesListPage /></MemoryRouter>);
+    expect((await screen.findByText('Статей пока нет.')).className).toBe('ds-empty');
+    expect(container.querySelector('.art-grid')).toBeNull();
+    expect(screen.queryByRole('alert')).toBeNull();
+  });
+
   it('пока список не пришёл — силуэт карточек по форме (обложка и строки), а не текст «Загрузка…»', () => {
     listArticles.mockReturnValue(new Promise(() => {}));
     const { container } = render(<MemoryRouter><ArticlesListPage /></MemoryRouter>);
@@ -105,7 +113,7 @@ describe('ArticlePage', () => {
     expect(skel?.querySelector('.art-head .skel')).not.toBeNull();
     expect(skel?.textContent).toBe('');
     // «← Все статьи» — уже на месте: назад можно уйти, не дожидаясь статьи.
-    expect(screen.getByText('← Все статьи').getAttribute('href')).toBe('/articles');
+    expect(screen.getByRole('link', { name: 'Все статьи' }).getAttribute('href')).toBe('/articles');
   });
 
   it('незнакомый slug (серверный 404) после загрузки показывает общий экран 404 с дорогой в список', async () => {

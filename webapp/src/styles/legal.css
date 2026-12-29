@@ -55,12 +55,18 @@
   .plaque .lg-toc-link { font-size: 0.8125rem; }
 }
 
+/* «На главную» — общая полоса .ds-back над колонкой чтения; у визитки её нет (plaque-pages.css). */
+.lg-root { --sheet-pad: 40px; }
+.ds-sheet-head.lg-back { max-width: calc(var(--sheet-col) + 80px); margin: 0 auto; }
+.lg-root:not(.plaque *) .lg-col { padding: 24px var(--sheet-pad) 48px !important; }
+@media (max-width: 767px) { .lg-root:not(.plaque *) .lg-col { padding-inline: 16px !important; } }
+
 /* Колонка чтения — --sheet-col, поля по 40; рядом оглавление 240 через 64. Только продукт: у визитки своя. */
 .lg-root:not(.plaque *) .lg-col { --lg-text: var(--sheet-col); --lg-lead: var(--sheet-col); max-width: calc(var(--sheet-col) + 80px); }
-@media (min-width: 1100px) { .lg-root:not(.plaque *) .lg-col { max-width: calc(var(--sheet-col) + 64px + 240px + 80px); } }
+@media (min-width: 1100px) { .lg-root:not(.plaque *) :is(.lg-col, .lg-back) { max-width: calc(var(--sheet-col) + 64px + 240px + 80px); } }
 .lg-root:not(.plaque *) :is(.lg-lead, .lg-chapters) a { font-weight: 600; }
 /* «3 · Яркий» — только продукт (визитка .plaque остаётся на своих линиях): оглавление и «Важно» плитками. */
-.lg-root:not(.plaque *) .lg-toc { padding: 0 18px; border: 0; border-radius: var(--r-20); background: var(--paper-tint); }
-.lg-root:not(.plaque *) .ds-aside { padding: 16px 18px; border: 0; border-radius: var(--r-20); background: var(--paper-tint); }
+.lg-root:not(.plaque *) .lg-toc { padding: 0 18px; border: 0; border-radius: var(--r-20); background: var(--field-bg); }
+.lg-root:not(.plaque *) .ds-aside { padding: 16px 18px; border: 0; border-radius: var(--r-20); background: var(--field-bg); }
 .lg-root:not(.plaque *) .lg-h2 { padding-bottom: 0 !important; border-bottom: 0 !important; }
 @media (min-width: 1100px) { .lg-root:not(.plaque *) .lg-toc { padding: 14px 0 8px; } }

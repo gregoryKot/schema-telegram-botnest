@@ -19,7 +19,7 @@ const NEED_DESKTOP = ['.ds-sheet-head--page:cabinet.css', '.cw-thing', '.cm-body
 const C = /display:\s*contents/;
 const PHONE_SAME: [string, RegExp | null, RegExp | null][] = [
   ['.cp-open-card', C, null], // дыхание: обёртка не в flex-gap (внутри — лист .qb, правила для .ds-card в ней нет)
-  ['.ap-home', /display:\s*none/, /display:\s*inline-flex/],
+  ['.ap-page .ap-home', /display:\s*none/, /display:\s*inline-flex/],
 ];
 
 /** Каждый потребитель ds-btn--lg решает ширину на ≥768: own — своё width: 100%, stretch — колонка растягивает, content — по содержимому. */

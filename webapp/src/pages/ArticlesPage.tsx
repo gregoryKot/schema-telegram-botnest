@@ -8,7 +8,7 @@ import { PaperAlert } from '../components/paper/PaperAlert';
 import { ArticleCover } from '../components/art/ArticleCover';
 import { ArticleCard } from './landing/ArticleCard';
 import { ArticleGridSkeleton, ArticleSkeleton } from './ArticleSkeletons';
-import { backLink } from '../legal/legalStyles';
+import { BackLabel } from '../components/NavGlyphs';
 import { formatDateString, utcCalendarDay } from '../../../shared/src/utils/calendarDate';
 import '../styles/article-card.css';
 import '../styles/article-body.css';
@@ -20,8 +20,8 @@ export function ArticlesListPage() {
 
   return (
     <div className="art-root">
+      <div className="ds-sheet-head ds-sheet-head--page art-top"><a href="/" className="ds-back"><BackLabel>На главную</BackLabel></a></div>
       <div className="art-page">
-        <a href="/" style={backLink}>← На главную</a>
         <header className="pp-block pp-block--head art-head">
           <div className="ds-eyebrow">Статьи</div>
           <h1 className="ds-h1">Схема-терапия:<br /><i>читайте и разбирайтесь</i></h1>
@@ -30,7 +30,7 @@ export function ArticlesListPage() {
 
         {failed ? (
           <PaperAlert title={LIST_FAILED} onRetry={() => { void reload(); }} />
-        ) : articles === null ? <ArticleGridSkeleton /> : (
+        ) : articles === null ? <ArticleGridSkeleton /> : articles.length === 0 ? <p className="ds-empty">Статей пока нет.</p> : (
           <div className="art-grid">
             {articles.map((a, i) => <ArticleCard key={a.slug} a={a} index={i} titleAs="h2" withYear />)}
           </div>
@@ -47,8 +47,8 @@ export function ArticlesListPage() {
 function ReadFrame({ children }: { children: ReactNode }) {
   return (
     <div className="art-root">
+      <div className="ds-sheet-head ds-sheet-head--page art-top art-top--read"><a href="/articles" className="ds-back"><BackLabel>Все статьи</BackLabel></a></div>
       <div className="art-page art-page--read">
-        <a href="/articles" style={backLink}>← Все статьи</a>
         {children}
       </div>
     </div>

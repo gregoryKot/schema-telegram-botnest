@@ -193,7 +193,7 @@
 @media (hover: hover) and (pointer: fine) { .ds-btn.pa-outcome-action:hover { background: transparent; color: var(--accent); } }
 /* Исходы приложения (light-lock): значок на плашке, заголовок крупнее, действие пилюлей. Запись визитки — без light-lock. */
 .pa-outcome.light-lock .pa-outcome-band.pp-paper {
-  --strokes-edge: var(--accent-soft); justify-content: center; width: 128px; height: 128px; margin-left: 4px; padding: 0;
+  --strokes-edge: var(--accent-soft); justify-content: center; width: 128px; height: 128px; margin-left: 0; padding: 0;
   background: var(--accent-soft); border-radius: var(--r-24);
 }
 .pa-outcome.light-lock .pa-outcome-title { font: var(--type-page); letter-spacing: -0.02em; }

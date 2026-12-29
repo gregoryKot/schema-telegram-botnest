@@ -37,4 +37,5 @@
   /* Разворот по центру оставшейся высоты (ревью b28), безопасно — высокие шаги прокручиваются с верха. */
   .pa-spread.ip-main { margin-block: auto; }
 }
+.ip-main .pp-paper.ip-sheet { padding: 24px; border-radius: var(--r-24); }
 body .ip-main .pp-paper { background: var(--field-bg); box-shadow: none; }

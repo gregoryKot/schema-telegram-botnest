@@ -92,11 +92,11 @@ function ManualConfirm({ code }: { code: string }) {
           Если кода перед глазами нет, вход начинал кто-то другой. Тогда — «Это не я»: ссылку могли прислать, чтобы попасть в аккаунт.
         </p>
         <div className="as-actions">
+          <button type="button" onClick={deny} disabled={phase === 'busy'} className="ds-btn ds-btn--secondary">
+            Это не я
+          </button>
           <button type="button" onClick={confirm} disabled={phase === 'busy' || !matches || preview.kind === 'loading'} className="ds-btn">
             {phase === 'busy' ? 'Впускаю…' : 'Да, это я — впустить'}
-          </button>
-          <button type="button" onClick={deny} disabled={phase === 'busy'} className="ds-btn ds-btn--secondary as-btn-deny">
-            Это не я
           </button>
         </div>
       </div>

@@ -7,7 +7,7 @@
 @media (hover: hover) and (pointer: fine) { .ac-card:hover .ac-title { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; } }
 .ac-cover {
   display: flex; align-items: center; justify-content: center;
-  overflow: hidden; background: var(--paper-tint); border-radius: var(--r-24);
+  overflow: hidden; background: var(--field-bg); border-radius: var(--r-24);
 }
 /* Пропорция — одним правилом у обложки и у её силуэта загрузки (ArticlesPage): форма не прыгает. */
 .ac-cover, .ac-skel-cover { aspect-ratio: 16 / 9; }
@@ -16,8 +16,11 @@
 .ac-title { margin: 0; font: var(--type-section); color: var(--text); }
 .ac-desc { flex: 1; margin: 0; font: var(--type-text); color: var(--text-sub); }
 
+/* На телефоне текст карточки длиннее — силуэт добирает строки. */
+.ac-skel-more { display: none; }
+
 /* Шапка статьи: та же обложка, шире и со скруглением, как блок страницы; у силуэта — та же рамка. */
-.ac-cover--hero, .ac-skel-hero { aspect-ratio: 5 / 2; border-radius: var(--r-16); margin: 0 0 44px; }
+.ac-cover--hero, .ac-skel-hero { aspect-ratio: 5 / 2; border-radius: var(--r-24); margin: 0 0 44px; }
 
 /* Телефон: обложка карточки ниже, сцена крупнее поля — лента обложек не тянется пустым
    цветом; шапка статьи остаётся 16:9 и показывает сцену целиком. */
@@ -31,11 +34,15 @@
 /* Страница /articles и статья (pages/ArticlesPage.tsx): шапка — pp-block с ds-eyebrow и ds-h1, лист записи —
    блок между линиями (pp-block); здесь — колонка страницы, ритм шапки и текст. Префикс art-. */
 .art-root { flex: 1; min-width: 0; min-height: 100dvh; overflow-x: hidden; background: var(--bg); color: var(--text); }
-.art-page { max-width: var(--page-max); margin: 0 auto; padding: 64px 40px 96px; overflow-wrap: break-word; }
+.ds-sheet-head.art-top { --sheet-pad: 40px; max-width: var(--page-max); margin: 0 auto; }
+.ds-sheet-head.art-top--read { max-width: calc(var(--sheet-col) + 80px); }
+.art-page { max-width: var(--page-max); margin: 0 auto; padding: 24px 40px 96px; overflow-wrap: break-word; }
+/* Длинное слово заголовка переносится с дефисом, короткие — целиком. */
+.art-page :is(h1, .article-content h2, .article-content h3) { hyphens: auto; hyphenate-limit-chars: 16 5 4; }
 .art-page--read { max-width: calc(var(--sheet-col) + 80px); } /* колонка чтения и поля по 40 */
 .pp-block.art-head { gap: 12px; margin-bottom: 40px; }
 .art-head > .ds-h1 { margin: 0 0 8px; line-height: 1.1; text-wrap: balance; } /* заголовок статьи — в две-три строки */
-.art-meta { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 0.75rem; color: var(--text-faint); }
+.art-meta { display: flex; flex-wrap: wrap; gap: 4px 16px; font: var(--type-caption); color: var(--text-faint); }
 .art-byline { margin: 0; font: var(--type-caption); color: var(--text-faint); }
 .art-text { margin: 0; max-width: 600px; font-size: 1rem; line-height: 1.7; color: var(--text-sub); }
 /* Список статей — колонка блоков с линиями: обложка слева, текст справа. */
@@ -46,9 +53,10 @@
 .ds-btn.art-btn { text-decoration: none; }
 .art-cta-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 8px; }
 @media (max-width: 720px) {
-  .art-page { padding: 40px 20px 72px; }
+  .art-page { padding: 24px 16px 72px; }
+  .ac-skel-more { display: block; }
   .art-grid { gap: 20px; }
-  .art-grid > .ac-card { flex-direction: column; gap: 16px; }
+  .art-grid > .ac-card { flex-direction: column; align-items: stretch; gap: 16px; }
   .art-grid > .ac-card .ac-cover, .art-grid > .ac-card .ac-skel-cover { flex: none; width: 100%; }
 }
 .ac-cover .scn { --c-moss: var(--accent); --c-clay: var(--art-coral); --c-amber: var(--accent-hot); --c-teal: var(--accent-hot); --c-plum: var(--accent-hot); --scn-sky: var(--accent-soft); }

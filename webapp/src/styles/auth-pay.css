@@ -23,7 +23,8 @@ body .pp-paper.ap-sheet { background: var(--field-bg); box-shadow: none; }
 .ap-sheet .pl2-final-corner--b { position: absolute; left: auto; right: 14px; top: 14px; width: 92px; height: auto; }
 .ap-lead { display: block; }
 .ap-skel { flex: 1; align-self: flex-start; width: 100%; display: flex; min-width: 0; } /* обёртка силуэта — тоже корень в flex-ряду #root */
-.ap-skel-sheet { display: flex; flex-direction: column; gap: 12px; min-height: 150px; }
+.pa-sheet.ap-skel-sheet { display: flex; flex-direction: column; align-items: stretch; justify-content: flex-start; gap: 16px; }
+.ap-skel .ap-plan { cursor: default; }
 
 .ap-honey { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
 /* Нативный инпут под оформлением плитки: доступен с клавиатуры и скринридеру */
@@ -41,24 +42,21 @@ body .pp-paper.ap-sheet { background: var(--field-bg); box-shadow: none; }
 .ap-plan {
   position: relative; display: flex; flex-direction: column; justify-content: space-between; gap: 12px;
   box-sizing: border-box; min-height: 108px; padding: 16px 16px 16px 20px; cursor: pointer;
-  border-radius: var(--r-16); border: 1.5px solid var(--line); background: var(--surface); color: var(--text);
+  border-radius: var(--r-16); border: 1px solid transparent; background: var(--field-bg); color: var(--text);
 }
 .ap-plan.is-on { background: var(--accent-soft); border-color: var(--accent); }
 .ap-plan:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
-.ap-plan-top { display: flex; justify-content: space-between; align-items: center; min-height: 24px; }
+.ap-plan-top { display: flex; align-items: center; gap: 8px; min-height: 28px; }
 .ap-plan-name { font: var(--type-text); font-weight: 600; }
 .ap-plan.is-on .ap-plan-name { font-weight: 700; }
-.ap-radio { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 24px; }
+.ap-radio { display: inline-flex; align-items: center; justify-content: flex-end; min-width: 20px; height: 24px; margin-left: auto; }
 .ap-plan:not(.is-on) .ap-radio::before {
   content: ''; width: 18px; height: 18px; margin-left: auto; border-radius: 50%; box-sizing: border-box; border: 1.5px solid var(--text-muted);
 }
 .ap-plan-bottom { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 8px; }
 .ap-plan-price { font-family: var(--serif); font-size: 2rem; line-height: 1; }
 .ap-plan-per { font: var(--type-caption); color: var(--text-sub); }
-.ap-badge {
-  font-size: 0.75rem; font-weight: 700; color: var(--text-sub); white-space: nowrap;
-  background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-8); padding: 4px 8px;
-}
+.ap-badge { background: var(--surface); color: var(--text-sub); font-weight: 600; white-space: nowrap; }
 
 /* ── Согласие, перечень, ссылки ─────────────────────────────────────────── */
 .ap-consent { display: flex; gap: 12px; align-items: flex-start; min-height: 44px; font: var(--type-caption); color: var(--text-sub); cursor: pointer; }
@@ -75,7 +73,7 @@ body .pp-paper.ap-sheet { background: var(--field-bg); box-shadow: none; }
 .ap-alt a { display: inline-block; padding: 12px 4px; text-decoration: none; }
 .ap-cta { margin-top: 4px; }
 .ds-btn.ap-cancel { align-self: flex-start; }
-.ap-home { display: none; } /* «← На главную» внизу — только на компьютере; на телефоне она в шапке */
+.ap-page .ap-home { display: none; } /* «← На главную» внизу — только на компьютере; на телефоне она в шапке */
 
 /* ── Телефон ─────────────────────────────────────────────────────────────── */
 @media (max-width: 767px), (pointer: coarse) and (max-height: 500px) {
@@ -101,11 +99,7 @@ body .pp-paper.ap-sheet { background: var(--field-bg); box-shadow: none; }
    форма справа (SpreadLayout); 768–1023 — лист сверху, форма под ним, колонкой 640 по центру. */
 @media (min-width: 768px) and (min-height: 501px), (min-width: 768px) and (pointer: fine) {
   .ap-page .ds-sheet-head--page { display: none; }
-  .ap-page .ap-home {
-    display: inline-flex; align-items: center; justify-content: flex-start; align-self: flex-start; min-height: 44px;
-    font: var(--type-caption); color: var(--text-sub); text-decoration: none;
-  }
-  @media (hover: hover) and (pointer: fine) { .ap-page .ap-home:hover { color: var(--accent); } }
+  .ap-page .ap-home { display: inline-flex; align-self: flex-start; }
   .pa-spread.ap-main { padding: 48px 32px 48px; }
   .ap-main .ds-btn--lg { width: 100%; }
   /* Полоса 768–1023: углы столбиком справа — лист с камешком сверху, полоски снизу. */

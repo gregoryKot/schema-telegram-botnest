@@ -3,12 +3,12 @@
 // разворот SpreadLayout (лист слева, липкий), уже — лист сверху, форма под ним. «На главную» (стрелка — BackLabel): на
 // телефоне — шапкой (ds-sheet-head/ds-back, #906), на компьютере — последней строкой колонки формы.
 // Страницы публичные, без useTr: тексты безличные, их передаёт страница.
-import type { CSSProperties, ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import '../../styles/auth-pay.css';
 import { FinalCorners } from '../../components/art/SceneParts';
 import { EntitySheet } from '../../components/paper/EntitySheet';
 import { SpreadLayout } from '../../components/paper/SpreadLayout';
-import { Skeleton } from '../../components/Skeleton';
+import { PAY_HUE } from './payHue';
 import { BackLabel } from '../../components/NavGlyphs';
 
 export interface PayHeroProps { label: ReactNode; title: ReactNode; lead: ReactNode }
@@ -20,8 +20,8 @@ export function PayHero({ label, title, lead, short = false }: PayHeroProps & {
   short?: boolean;
 }) {
   return (
-    <EntitySheet look={{ hue: 90 }} label={label} title={title} titleAs="h1" sub={<span className="ap-lead">{lead}</span>} className={short ? 'ap-sheet ap-sheet--short' : 'ap-sheet'}>
-      <FinalCorners hue={90} />
+    <EntitySheet look={{ hue: PAY_HUE }} label={label} title={title} titleAs="h1" sub={<span className="ap-lead">{lead}</span>} className={short ? 'ap-sheet ap-sheet--short' : 'ap-sheet'}>
+      <FinalCorners hue={PAY_HUE} />
     </EntitySheet>
   );
 }
@@ -32,28 +32,8 @@ export function PayLayout({ hero, children, home = true }: { hero: ReactNode; ch
       <div className="ds-sheet-head ds-sheet-head--page"><a href="/" className="ds-back"><BackLabel>На главную</BackLabel></a></div>
       <SpreadLayout className="ap-main" side={hero}>
         {children}
-        {home && <a href="/" className="ap-home"><BackLabel>На главную</BackLabel></a>}
+        {home && <a href="/" className="ds-back ap-home"><BackLabel>На главную</BackLabel></a>}
       </SpreadLayout>
-    </div>
-  );
-}
-
-/** Загрузка — силуэт того, что придёт: лист-герой и форма (плитки тарифов, поле, кнопка) или управление
- *  (строка списания, кнопка). Подпись «Загружаем…» — для чтения с экрана, глазами виден силуэт. */
-export function PaySkeleton({ shape }: { shape: 'form' | 'manage' }) {
-  const hero = (
-    <div className="pp-paper pa-sheet ap-sheet ap-skel-sheet" style={{ '--h': 90 } as CSSProperties}>
-      <Skeleton width={96} height={12} /><Skeleton width="70%" height={30} radius={10} /><Skeleton width="85%" height={14} />
-    </div>
-  );
-  return (
-    <div className="ap-skel" role="status" aria-label="Загружаем…" aria-busy="true">
-      <PayLayout hero={hero} home={false}>
-        {shape === 'form'
-          ? <><div className="ap-plans"><Skeleton height={104} radius={16} /><Skeleton height={104} radius={16} /></div><Skeleton height={48} radius={14} /></>
-          : <Skeleton height={52} radius={14} />}
-        <Skeleton height={52} radius={12} />
-      </PayLayout>
     </div>
   );
 }

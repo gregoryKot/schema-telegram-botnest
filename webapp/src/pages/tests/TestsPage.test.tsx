@@ -68,9 +68,11 @@ describe('TestsPage — список тестов', () => {
     expect(screen.getByText('1 вопросов · ~2 минуты')).toBeTruthy();
   });
 
-  it('на пустом списке (аккаунт без тестов) не показывает выдуманных карточек', () => {
+  it('пустой ответ — «Тестов пока нет.», а не сбой и не выдуманные карточки', () => {
     mockUseQuizzes.mockReturnValue({ quizzes: [], error: false });
     renderPage();
+    expect(screen.getByText('Тестов пока нет.').className).toBe('ds-empty');
+    expect(screen.queryByText(/Не получилось/)).toBeNull();
     expect(screen.queryByRole('link', { name: /Какой ты/ })).toBeNull();
   });
 });

@@ -39,4 +39,5 @@
   .as-card { border-radius: var(--r-24); }
   .as-skel-band { height: 148px; }
   .as-main { padding: 20px 20px 24px; }
+  .as-actions > .ds-btn { flex: 1 1 0; min-width: 0; padding-inline: 8px; }
 }

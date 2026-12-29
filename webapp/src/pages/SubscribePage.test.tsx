@@ -232,7 +232,7 @@ describe('SubscribePage — управление подпиской по ток�
     await screen.findByText('Подписка');
     expect(screen.queryByText('Подписка не загрузилась')).toBeNull();
     // Кнопки «На главную» в управлении нет — на компьютере ссылка внизу (A9: token || ret !== 'ok').
-    expect(screen.getAllByRole('link', { name: 'На главную' }).map((a) => a.className)).toEqual(['ds-back', 'ap-home']);
+    expect(screen.getAllByRole('link', { name: 'На главную' }).map((a) => a.className)).toEqual(['ds-back', 'ds-back ap-home']);
   });
 });
 
@@ -369,7 +369,7 @@ describe('SubscribePage — шапка и кнопки (#906)', () => {
     const back = screen.getAllByRole('link', { name: 'На главную' })[0];
     expect(back.className).toBe('ds-back');
     expect(back.parentElement!.className).toBe('ds-sheet-head ds-sheet-head--page');
-    expect(screen.getAllByRole('link', { name: 'На главную' })[1].className).toBe('ap-home'); // на компьютере — внизу колонки формы, шапка скрыта
+    expect(screen.getAllByRole('link', { name: 'На главную' })[1].className).toBe('ds-back ap-home'); // на компьютере — внизу колонки формы, шапка скрыта
     expect(screen.getByRole('button', { name: /Оформить за/ }).className).toContain('ds-btn ds-btn--lg');
     expect(document.querySelectorAll('.ap-sheet svg.pl2-final-corner--a, .ap-sheet svg.pl2-final-corner--b')).toHaveLength(2);
   });
@@ -395,7 +395,7 @@ describe('SubscribePage — возврат с оплаты (?sub=ok|fail)', () =
     expect(screen.queryByText(/пришлём|в настройках/)).toBeNull();
     expect(screen.getByRole('link', { name: 'Telegram' }).getAttribute('href')).toBe('https://t.me/kotlarewski');
     expect(screen.getByRole('link', { name: 'На главную' })).toBeTruthy();
-    expect(screen.getAllByRole('link', { name: /На главную/ }).filter((a) => a.className === 'ap-home')).toHaveLength(0); // под кнопкой не дублируется
+    expect(screen.getAllByRole('link', { name: /На главную/ }).filter((a) => a.classList.contains('ap-home'))).toHaveLength(0); // под кнопкой не дублируется
     expect(screen.queryByRole('button', { name: /Оформить за/ })).toBeNull();
     expect(screen.queryByRole('alert')).toBeNull();
   });

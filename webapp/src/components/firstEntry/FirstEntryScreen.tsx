@@ -3,17 +3,15 @@ import { api, reportClientError } from '../../api';
 import { useAddressForm, useSetAddressForm, useTr, type AddressForm } from '../../utils/addressForm';
 import { useAddressFormChoice } from '../../../../shared/src/settings/useAddressFormChoice';
 import { markAddressFormAsked } from '../../../../shared/src/settings/addressFormPrompt';
-import {
-  CONSENT_NOT_THERAPY_CHECK, CONSENT_NOT_THERAPY_TEXT, CONSENT_PRIVACY_PARAGRAPHS, consentsReady,
-} from '../../../../shared/src/onboarding/consents';
+import { CONSENT_NOT_THERAPY_CHECK, consentsReady } from '../../../../shared/src/onboarding/consents';
 import { ONBOARDING_STEP_EVENT, type OnboardingStep } from '../../../../shared/src/share/analytics';
 import { PATH_STEP_NAMES } from '../../../../shared/src/path/pathStep';
-import { Disclosure } from '../../../../shared/src/components/Disclosure';
 import { Dialog } from '../Dialog';
 import { ConsentCheckLabel } from '../ConsentCheckLabel';
 import { ConsentRenewNote } from '../ConsentRenewNote';
 import { PaperAlert } from '../paper/PaperAlert';
 import { LoginShell } from '../../pages/login/LoginShell';
+import { ConsentFold } from './ConsentFold';
 import type { FirstEntryPlan } from './useFirstEntry';
 import '../../styles/path.css';
 import '../../styles/first-entry.css';
@@ -101,7 +99,8 @@ export function FirstEntryScreen({ plan, accept, acceptFailed, onDone }: Props) 
               {FORMS.map((f) => (
                 <button key={f.id} type="button" className={`ds-chip ds-chip--toggle fe-form${form === f.id ? ' is-on' : ''}`}
                   aria-pressed={form === f.id} onClick={() => { chosen.current = true; setForm(f.id); track('first_form'); }}>
-                  {f.label}</button>
+                  {f.label}
+                </button>
               ))}
               <span className="fe-forms-label">Поменять можно в любой момент в настройках.</span>
             </div>
@@ -109,11 +108,7 @@ export function FirstEntryScreen({ plan, accept, acceptFailed, onDone }: Props) 
 
           {plan.consent && (
             <>
-              <Disclosure title="Что будет с данными" className="fe-more">
-                <p>{CONSENT_NOT_THERAPY_TEXT}</p>
-                {CONSENT_PRIVACY_PARAGRAPHS.map((p) => <p key={p}>{p}</p>)}
-                <p><a className="ds-link ds-link--inline" href="/consent" target="_blank" rel="noopener noreferrer">Текст согласия →</a></p>
-              </Disclosure>
+              <ConsentFold />
               <a className="ds-link fe-privacy" href="/privacy" target="_blank" rel="noopener noreferrer">Политика конфиденциальности →</a>
               <label className="fe-check">
                 <input type="checkbox" className="ds-check" checked={privacy} onChange={(e) => setPrivacy(e.target.checked)} />
@@ -135,7 +130,9 @@ export function FirstEntryScreen({ plan, accept, acceptFailed, onDone }: Props) 
               <button type="button" className="ds-link fe-later" onClick={later}>Позже</button>
             </>
           )}
-          <button type="button" className="ds-btn ds-btn--lg fe-start" disabled={!ready || busy} onClick={() => void start()}>Начать</button>
+          <button type="button" className="ds-btn ds-btn--lg fe-start" disabled={!ready || busy} onClick={() => void start()}>
+            Начать
+          </button>
         </div>
       </div>
       </LoginShell>

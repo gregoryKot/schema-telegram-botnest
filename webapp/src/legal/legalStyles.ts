@@ -10,8 +10,6 @@ export const TABLE_ROW_COLUMNS = 'min(220px, 38%) minmax(0px, 1fr)';
 // Поля страницы сужаются на телефоне: 40px с каждой стороны оставляли тексту
 // 310px из 390. Ширину колонки (780, с оглавлением на ≥1100 — шире) задаёт styles/legal.css (.lg-col).
 export const column: CSSProperties = { margin: '0 auto', padding: '64px clamp(20px, 6vw, 40px) 96px' };
-// «← На главную» (тут, «Статьи», «Отзывы»): 44 по высоте — было 85×20 (QA мобильной версии 2026-11, М1).
-export const backLink: CSSProperties = { font: 'var(--type-caption)', color: 'var(--text-faint)', textDecoration: 'none', display: 'inline-flex', alignItems: 'center', minHeight: 44, marginBottom: 32 };
 export const eyebrow: CSSProperties = { fontSize: '0.875rem', fontWeight: 600, color: 'var(--text-faint)', margin: '0 0 12px' };
 // «Конфиденциальности» в 32px шире 310px — перенос один, мягкий, в самом заголовке. Кегль — styles/legal.css, у визитки plaque-pages.css.
 export const h1: CSSProperties = { overflowWrap: 'anywhere', margin: '0 0 20px' };

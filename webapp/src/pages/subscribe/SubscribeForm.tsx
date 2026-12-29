@@ -36,12 +36,12 @@ export function SubscribeForm(p: Props) {
               <input type="radio" name="period" className="ap-native" checked={on} onChange={() => p.setPeriod(per)} />
               <span className="ap-plan-top">
                 <span className="ap-plan-name">{per === 'year' ? 'Год' : 'Месяц'}</span>
+                {per === 'year' && discount > 0 && <span className="ds-chip ds-chip--sm ap-badge">−{discount}%</span>}
                 <span className="ap-radio" aria-hidden="true">{on && <SignArt sign="check" size="row" />}</span>
               </span>
               <span className="ap-plan-bottom">
                 <span className="ap-plan-price">{o ? fmt(o.price) : '…'}</span>
                 <span className="ap-plan-per">/ {periodLabel(per)}</span>
-                {per === 'year' && discount > 0 && <span className="ap-badge">−{discount}%</span>}
               </span>
             </label>
           );

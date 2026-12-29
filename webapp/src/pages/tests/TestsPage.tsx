@@ -5,7 +5,7 @@
 import { useEffect, type CSSProperties } from 'react';
 import { Link } from 'react-router-dom';
 import { useQuizzes } from '../../hooks/useQuizzes';
-import { SkeletonCard } from '../../components/Skeleton';
+import { TestsSkeleton } from './TestsSkeleton';
 import { SceneQuiz } from '../../components/art/LandingScenesMore';
 import { PaperAlert } from '../../components/paper/PaperAlert';
 import { TestsFrame } from './testsKit';
@@ -36,13 +36,11 @@ export function TestsPage() {
 
       {error && <PaperAlert title="Не получилось загрузить тесты." onRetry={() => window.location.reload()} />}
 
-      {!quizzes && !error && (
-        <div className="pl2-quiz-list" aria-label="Тесты загружаются">
-          {[0, 1, 2].map((k) => <div key={k} className="pl2-quiz-skel"><SkeletonCard radius={16} style={{ height: '100%' }} /></div>)}
-        </div>
-      )}
+      {!quizzes && !error && <TestsSkeleton />}
 
-      {quizzes && (
+      {quizzes?.length === 0 && <p className="ds-empty">Тестов пока нет.</p>}
+
+      {quizzes && quizzes.length > 0 && (
         <div className="pl2-quiz-list">
           {quizzes.map((q, i) => (
             <Link key={q.id} to={`/tests/${q.id}`} className="pp-paper pl2-quiz-row" style={{ '--h': quizLook(q.id, i).hue } as CSSProperties}>

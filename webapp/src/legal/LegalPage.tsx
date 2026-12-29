@@ -4,15 +4,14 @@
 // как есть: оформление здесь и в styles/legal.css, слова — только в pages/PrivacyPage.tsx, OfferPage.tsx, ConsentPage.tsx и BookingConsentPage.tsx.
 import type { ReactNode } from 'react';
 import '../styles/legal.css';
-import { column, backLink, eyebrow, h1, lead as leadSt } from './legalStyles';
+import { column, eyebrow, h1, lead as leadSt } from './legalStyles';
 import { BackLabel } from '../components/NavGlyphs';
 
 export function LegalPage({ date, title, lead, children }: { date: string; title: string; lead: ReactNode; children: ReactNode }) {
   return (
     <div className="lg-root">
+      <div className="ds-sheet-head ds-sheet-head--page lg-back"><a href="/" className="ds-back"><BackLabel>На главную</BackLabel></a></div>
       <div className="lg-col" style={column}>
-        <a href="/" className="lg-back" style={backLink}><BackLabel>На главную</BackLabel></a>
-
         <p className="lg-date" style={eyebrow}>Редакция от {date}</p>
         <h1 className="lg-h1" style={h1}>{title}</h1>
         <p className="lg-lead" style={leadSt}>{lead}</p>
