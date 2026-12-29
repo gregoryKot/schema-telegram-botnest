@@ -96,7 +96,7 @@ export function CompletionScreen({
               <p>{glue(card.text)}</p>
               {invite && <button type="button" className="ds-btn ds-btn--lg tq-fin-card-btn" onClick={toCase}>Разобрать момент</button>}
             </div>
-          ) : <Skeleton height={140} radius={28} />}
+          ) : <Skeleton height={140} radius={24} />}
           <div className="pt-end">
             {card && !invite && <button type="button" className="ds-btn ds-btn--lg pt-main" onClick={close}>Готово</button>}
             {card && !invite && !isBackfill && onOpenCase && (

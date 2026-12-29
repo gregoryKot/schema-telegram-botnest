@@ -50,9 +50,9 @@ export function SelfMapOverlay({
         <PathHeader onBack={() => goBack()} step={null} label="Закрыть" />
         <h1 className="pt-title">Моя карта</h1>
         {failed ? <PaperAlert title="Не удалось загрузить карту" sign="cup" onRetry={() => void retry()} /> : <div className="sm-skel" aria-hidden>
-          <Skeleton width="100%" height={104} radius="var(--r-28)" />
-          <Skeleton width="100%" height={160} radius="var(--r-28)" />
-          <Skeleton width="100%" height={88} radius="var(--r-28)" />
+          <Skeleton width="100%" height={104} radius="var(--r-24)" />
+          <Skeleton width="100%" height={160} radius="var(--r-24)" />
+          <Skeleton width="100%" height={88} radius="var(--r-24)" />
         </div>}
       </div></div></FocusTrap>
     );

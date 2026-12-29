@@ -63,7 +63,7 @@ export function CaseResultStep({ view, needId, impulseIds, saving, failed, onBac
           {punitive && ` ${punitive.note}`}
         </p>
         {punitive && (
-          <div className="cq-res-self">
+          <div className="ds-card ds-card--tile cq-res-self">
             <h2>{punitive.title}</h2>
             <p>{punitive.phrase}</p>
           </div>

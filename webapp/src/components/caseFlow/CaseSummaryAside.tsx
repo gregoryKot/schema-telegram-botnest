@@ -10,7 +10,7 @@ import '../../styles/case-quick.css';
 
 export function CaseSummaryAside({ rows, className, signs = true }: { rows: QuickResultRow[]; className?: string; signs?: boolean }) {
   if (rows.length === 0) return null;
-  const cls = ['cq-summary', !signs && 'cq-summary--nosign', className].filter(Boolean).join(' ');
+  const cls = ['ds-card ds-card--tile cq-summary', !signs && 'cq-summary--nosign', className].filter(Boolean).join(' ');
   return (
     <section className={cls} aria-label="Что собрали">
       <div className="ds-label cq-summary-label">Что собрали</div>
