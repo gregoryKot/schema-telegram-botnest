@@ -1,7 +1,7 @@
 // Список палитры ⌘K (CommandPalette.tsx): строки со знаком — язык знаков и здесь навигация, а не
 // стрелка и молния у всех подряд (docs/design/APP_2026-11.md, «Меню, ⌘K»). Раздел — знак раздела
 // (navLook.ts), быстрое действие — знак своей сущности (quickActionSign.ts), клиент —
-// бледный кружок с инициалами, как в меню кабинета, переключение режима — Cluster («кто у руля»).
+// тот же знак-буква, что на плитке и в меню, переключение режима — Cluster («кто у руля»).
 // Каждая строка — в группе с тихой меткой (Клиенты, Разделы, Справочник, Действия; быстрые действия
 // без запроса — группами реестра). Под полем — что ищется и примеры запросов; пусто — PaperEmpty с чашкой,
 // та же подсказка и примеры. Сборка строк — commandPalette/paletteRows.ts. Палитра — ленивый чанк.
@@ -13,7 +13,7 @@ import type { CmdMark, CmdRow } from './commandPalette/cmdRow';
 import { Hit } from './commandPalette/Hit';
 import { CMD_LIST_ID, cmdOptionId } from './commandPalette/listIds';
 import { pressable } from '../utils/a11y';
-import { Avatar } from './Avatar';
+import { ClientLetter } from './art/ClientLetter';
 import { CrisisCard } from './CrisisCard';
 
 export type { CmdMark, CmdRow };
@@ -22,7 +22,7 @@ function Mark({ mark }: { mark: CmdMark }) {
   if ('sign' in mark) return <span className="cmd-mark" aria-hidden="true"><SignArt sign={mark.sign} size="row" /></span>;
   return (
     <span className="cmd-mark" aria-hidden="true">
-      <Avatar initials={mark.initials} className="cmd-avatar" />
+      <ClientLetter name={mark.client} />
     </span>
   );
 }

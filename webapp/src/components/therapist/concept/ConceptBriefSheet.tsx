@@ -62,7 +62,7 @@ export function ConceptBriefSheet({ detail, onClose }: { detail: ClientDetail; o
             text={tr('Здесь соберётся главное о клиенте на одном экране. Заполни схемы, режимы и цели во вкладке.', 'Здесь соберётся главное о клиенте на одном экране. Заполните схемы, режимы и цели во вкладке.')}
           />
         )}
-        {filled.length > 0 && empty.length > 0 && <p className="ds-sub tcp-brief-quiet">Пока пусто: {empty.map((s) => s.label).join(' · ')}</p>}
+        {filled.length > 0 && empty.length > 0 && <p className="ds-sub tcp-brief-quiet">Пока пусто: {empty.map((s) => s.label).join(', ')}</p>}
       </div>
     </ConceptFullscreenSheet>
   );

@@ -36,3 +36,6 @@
 .sign-plate { flex: none; display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; width: 40px; height: 40px; border-radius: 50%; background: var(--surface); }
 .sign-plate--square { width: 56px; height: 56px; border-radius: var(--r-16); }
 .sign-plate--sunk { background: var(--field-bg); }
+
+/* Знак клиента — буква (art/ClientLetter): высота знака строки. */
+.tc-letter { display: block; flex: none; width: 24px; height: 24px; overflow: visible; }

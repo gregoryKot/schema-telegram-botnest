@@ -61,8 +61,7 @@ export function DiagramPeriodSwitch({
         alignItems: 'center',
         justifyContent: 'center',
         gap: 2,
-        fontSize: 11,
-        fontWeight: 600,
+        font: 'var(--type-action)',
         color: 'var(--text-sub)',
       }}
     >

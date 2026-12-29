@@ -74,7 +74,6 @@
 .tc-tile[data-state="offline"], .tc-legend [data-state="offline"] { --tc-dot: color-mix(in srgb, var(--text-muted) 42%, var(--surface)); }
 .tc-tile[data-state] .tc-name + .tc-line::before, .tc-tile[data-state] .ds-list-body:not(:has(.tc-line))::after, .tc-legend i { content: ''; display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: var(--tc-dot); }
 .tc-tile[data-state] .tc-name + .tc-line::before { margin-right: 6px; }
-.tc-letter { display: block; width: 26px; height: 26px; overflow: visible; }
 .tc-tile .ds-list-body { min-width: 0; gap: 4px; }
 /* Имя — до двух строк по словам, «…» один; слово рвётся, только если само не влезает в строку. */
 .tc-name {

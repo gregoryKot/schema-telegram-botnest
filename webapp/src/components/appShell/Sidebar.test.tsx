@@ -113,7 +113,7 @@ describe('Sidebar — «Показ экрана»', () => {
     fireEvent.click(toggle());
     expect(toggle().getAttribute('aria-checked')).toBe('true');
     expect(visibleNames(container)).toEqual([]);
-    expect(container.querySelectorAll('.sb-client-item, .sb-client-av')).toHaveLength(0);
+    expect(container.querySelectorAll('.sb-client-item, .tc-letter')).toHaveLength(0);
     expect(container.querySelector('a[href^="/cabinet/"]:not([href="/cabinet"]):not([href="/cabinet/today"]):not([href="/cabinet/guide"])')).toBeNull();
     expect(screen.queryByPlaceholderText('Поиск клиента…')).toBeNull();
     expect(badge()).toBe('');

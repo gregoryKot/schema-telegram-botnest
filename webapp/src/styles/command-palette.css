@@ -26,7 +26,6 @@
 .ds-list-row.cmd-row.is-sel { background: var(--accent-soft); border-color: var(--accent); color: var(--text); }
 .cmd-mark { width: 44px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; }
 .cmd-mark .pp-art--row { width: 44px; height: 24px; }
-.cmd-avatar { width: 32px; height: 32px; font: var(--type-mini); }
 /* Имя — одна строка с многоточием, как .tc-name (#911): слово без пробелов
    наезжало на «Открыть карточку» и выходило за панель. Подпись не влезла
    рядом — уходит строкой ниже (зазор — column-gap, не отступ подписи). */

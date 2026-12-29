@@ -3,7 +3,7 @@ import type { TherapyClientSummary } from '../../api';
 import { BrandMark } from '../art/BrandMark';
 import { todayStr } from '../../utils/format';
 import { sortRoster } from '../therapist/rosterOrder';
-import { clientAvatarInitials, clientDisplayName } from '../../../../shared/src/therapy/clientInitials';
+import { clientDisplayName, clientOwnName } from '../../../../shared/src/therapy/clientInitials';
 import { clientRef } from '../../../../shared/src/utils/clientRef';
 import { BrandHomeLink, type BrandMenu } from './BrandHome';
 import { NavSign, type NavSignKey } from './NavSign';
@@ -13,13 +13,13 @@ import { useScreenShare } from './screenShareMode';
 import { SidebarSearch } from './SidebarSearch';
 import { setSidebarCollapsed } from './sidebarCollapse';
 import { Avatar } from '../Avatar';
+import { ClientLetter } from '../art/ClientLetter';
 import { avatarInitial } from '../../sections/profile/profileModel';
 
 // Части бокового меню, которые зависят от того, свёрнуто ли оно (sidebarCollapse.ts):
 // шапка с кнопкой «свернуть» и свёрнутая полоска со знаками; силуэт меню на загрузке — SidebarSkeleton.tsx.
 // Развёрнутое меню — Sidebar.tsx. На телефоне меню скрыто целиком (index.css), там MobileNav.
-// Ширину колонки задаёт .sidebar.is-collapsed через --sidebar-w (index.css): контент справа,
-// холст «Графических карт» в том числе, забирает освободившееся место сам.
+// Ширину колонки задаёт .sidebar.is-collapsed через --sidebar-w (index.css): освободившееся место забирает контент.
 
 /** Кнопка «свернуть / развернуть меню»: шеврон, тап-цель 44×44 (.sb-toggle). */
 export function SidebarToggle({ collapsed }: { collapsed: boolean }) {
@@ -95,7 +95,7 @@ export function SidebarRail({ items, therapistMode, displayName, clients = [], o
           const name = clientDisplayName(c);
           return (
             <NavLink key={c.urlCode} to={`/cabinet/${clientRef(c)}`} className={railClass} aria-label={name} title={name}>
-              <Avatar initials={clientAvatarInitials(c)} className="sb-client-av" />
+              <ClientLetter name={clientOwnName(c) ?? ''} />
             </NavLink>
           );
         })}
