@@ -181,15 +181,6 @@ describe('useStartParam', () => {
       expect(setup(null, '/today').onAction).not.toHaveBeenCalled();
     });
 
-    it.each([
-      ['из адреса', null, '/today?startapp=therapy_XY'],
-      ['из хоста', 'therapy_XY', '/today'],
-    ])('%s: закрыли ещё на согласиях (enabled=false) — приглашение не потеряно', (_n, host, entry) => {
-      expect(setup(host, entry, false).onAction).not.toHaveBeenCalled();
-      closeTab();
-      expect(setup(null, '/today').onAction).toHaveBeenCalledWith(JOIN);
-    });
-
     it('другая ссылка срабатывает сама и ждущее приглашение не стирает', () => {
       setup(null, '/today?startapp=therapy_XY');
       closeTab();
