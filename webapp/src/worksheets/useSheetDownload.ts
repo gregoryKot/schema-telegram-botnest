@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { api } from '../api';
+import { api, reportClientError } from '../api';
 import { useAddressForm, useTr } from '../utils/addressForm';
 import { trackSheetDownload, type SheetPlace } from '../../../shared/src/share/sheetAnalytics';
 import type { SheetRequest } from './sheets/request';
@@ -18,11 +18,13 @@ export function useSheetDownload(place: SheetPlace) {
     setBusy(true);
     setNote(null);
     try {
-      const outcome = await deliverSheet(request, form);
+      const outcome = await deliverSheet(request, form, () => setBusy(false));
       if (outcome === 'browser_only') setNote(tr('Здесь файл не скачать. Открой schemehappens.ru в браузере, там лист скачается.', 'Здесь файл не скачать. Откройте schemehappens.ru в браузере, там лист скачается.'));
+      else if (outcome === 'press_again') setNote(tr('Лист готов. Нажми «Скачать PDF» ещё раз.', 'Лист готов. Нажмите «Скачать PDF» ещё раз.'));
       else if (outcome !== 'cancelled') trackSheetDownload(api, { sheet: request.id, filled: isFilled(request), place });
-    } catch {
-      setNote(tr('Лист не собрался. Проверь связь и попробуй ещё раз.', 'Лист не собрался. Проверьте связь и попробуйте ещё раз.'));
+    } catch (error) {
+      reportClientError({ message: 'sheet pdf failed', section: 'practice', error });
+      setNote(tr('Лист не собрался. Проверь связь и попробуй ещё раз. Не помогло? Обнови страницу.', 'Лист не собрался. Проверьте связь и попробуйте ещё раз. Не помогло? Обновите страницу.'));
     } finally {
       setBusy(false);
     }

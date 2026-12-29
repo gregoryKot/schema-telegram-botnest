@@ -4,32 +4,24 @@
 // копировался в буфер и открывалась шторка с текстом. А скачанная вместо шэра
 // картинка (`'downloaded'`, браузер без `navigator.share`) не давала никакого
 // ответа на экране — нажатие выглядело пустым.
+import { isShareAbort } from './shareAbort';
 import { shareCanvasImage } from './shareImage';
+
+export { isShareAbort };
 
 export type ShareOutcome = 'shared' | 'downloaded' | 'cancelled' | 'failed';
 
-/**
- * Отмена системной шторки — не сбой: ни фолбэка, ни отчёта об ошибке.
- * `navigator.share` отклоняет промис `DOMException` с именем `AbortError`;
- * проверяем имя, а не класс — `DOMException` не везде наследует `Error`.
- */
-export function isShareAbort(err: unknown): boolean {
-  return (
-    typeof err === 'object' &&
-    err !== null &&
-    (err as { name?: unknown }).name === 'AbortError'
-  );
-}
-
-/** Шэр картинки со скачиванием как запасным путём; не бросает. */
+/** Шэр картинки со скачиванием как запасным путём; не бросает. onHandOff — шторка открыта, кнопку пора отпустить. */
 export async function shareOutcome(
   canvas: HTMLCanvasElement,
   text: string,
   filename: string,
+  onHandOff?: () => void,
 ): Promise<ShareOutcome> {
   try {
     return await shareCanvasImage(canvas, text, filename, {
       downloadFallback: true,
+      onHandOff,
     });
   } catch (err) {
     return isShareAbort(err) ? 'cancelled' : 'failed';

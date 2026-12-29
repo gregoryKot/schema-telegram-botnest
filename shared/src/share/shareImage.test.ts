@@ -6,6 +6,9 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import { shareCanvasImage } from './shareImage';
 
+const host = vi.hoisted(() => ({ id: 'web', platform: 'web' }));
+vi.mock('../host', () => ({ getHost: () => host }));
+
 function fakeCanvas(blob: Blob | null): HTMLCanvasElement {
   const canvas = document.createElement('canvas');
   canvas.toBlob = vi.fn((cb: BlobCallback) => cb(blob));
@@ -103,6 +106,7 @@ describe('shareCanvasImage', () => {
     const click = vi.spyOn(anchor, 'click').mockImplementation(() => {});
     const canvas = fakeCanvas(PNG_BLOB);
     vi.spyOn(document, 'createElement').mockReturnValue(anchor);
+    vi.useFakeTimers();
 
     const result = await shareCanvasImage(canvas, 'т', 'card.png', {
       downloadFallback: true,
@@ -112,7 +116,39 @@ describe('shareCanvasImage', () => {
     expect(anchor.getAttribute('href')).toBe(objectUrl);
     expect(anchor.getAttribute('download')).toBe('card.png');
     expect(click).toHaveBeenCalledTimes(1);
+    expect(revoke).not.toHaveBeenCalled(); // Safari читает адрес уже после click()
+    vi.runAllTimers();
+    vi.useRealTimers();
     expect(revoke).toHaveBeenCalledWith(objectUrl);
+  });
+
+  it('шторка отказала (не отмена) — картинка скачивается; отмена остаётся отменой', async () => {
+    const share = vi
+      .fn()
+      .mockRejectedValueOnce(new DOMException('x', 'NotAllowedError'))
+      .mockRejectedValueOnce(new DOMException('x', 'AbortError'));
+    Object.defineProperty(navigator, 'share', {
+      value: share,
+      configurable: true,
+    });
+    URL.createObjectURL = vi.fn(() => 'blob:x');
+    vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
+    const go = () =>
+      shareCanvasImage(fakeCanvas(PNG_BLOB), 'т', 'x.png', {
+        downloadFallback: true,
+      });
+    await expect(go()).resolves.toBe('downloaded');
+    await expect(go()).rejects.toMatchObject({ name: 'AbortError' });
+  });
+
+  it('мессенджер без шторки: не обещает «сохранена», а бросает — вызывающий даст текст', async () => {
+    host.id = 'telegram';
+    await expect(
+      shareCanvasImage(fakeCanvas(PNG_BLOB), 'т', 'x.png', {
+        downloadFallback: true,
+      }),
+    ).rejects.toThrow('share unavailable');
+    host.id = 'web';
   });
 
   it('ни canShare, ни share, downloadFallback не запрошен — бросает «share unavailable», вызывающий покажет свой фолбэк', async () => {
