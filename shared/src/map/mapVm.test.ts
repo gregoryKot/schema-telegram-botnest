@@ -152,6 +152,16 @@ describe('buildMapLanes', () => {
     expect(lanes.find((l) => l.id === 'healthy')!.visible).toBe(true);
   });
 
+  it('полосы зовутся словами сводки; без копинга детская часть — сама впереди', () => {
+    const title = (modeId: string) =>
+      buildMapLanes(input({ cases: [{ modeId, at: daysAgo(1) }] })).find(
+        (l) => l.id === 'backstage',
+      )!.title;
+    expect(title('detached_protector')).toBe('Кого прикрывает');
+    expect(title('vulnerable_child')).toBe('Кто выходит вперёд');
+    expect(title('punitive_critic')).toBe('Кто ещё выходит вперёд');
+  });
+
   it('кулисы открываются, как только на сцене кто-то есть', () => {
     const lanes = buildMapLanes(
       input({ cases: [{ modeId: 'detached_protector', at: daysAgo(1) }] }),
@@ -213,17 +223,17 @@ describe('modeItemSub', () => {
     ...over,
   });
 
-  it('«приметы собраны» — только когда карточка заполнена', () => {
+  it('«карточка заполнена» — только когда карточка есть', () => {
     expect(modeItemSub(item({ count: 0, hasCard: true }))).toBe(
-      'Приметы собраны, разборов пока нет',
+      'Карточка режима заполнена, в записях пока нет',
     );
     expect(modeItemSub(item({ count: 0, hasCard: false }))).toBe(
-      'Разборов пока нет',
+      'В записях пока нет',
     );
   });
 
-  it('есть разборы — считает со склонением', () => {
-    expect(modeItemSub(item({ count: 3, dormant: false }))).toBe('3 разбора');
+  it('есть записи — считает «раз», а не «разборы»: в счёт идёт и дневник режимов', () => {
+    expect(modeItemSub(item({ count: 3, dormant: false }))).toBe('3 раза');
   });
 
   it('затихший — с давностью', () => {

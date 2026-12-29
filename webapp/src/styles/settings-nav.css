@@ -16,32 +16,24 @@
 .settings-sidenav::-webkit-scrollbar { display: none; }
 .settings-sidenav-item {
   display: inline-flex; align-items: center; flex-shrink: 0; min-height: 44px; box-sizing: border-box; padding: 0 16px;
-  background: none; border: none; border-radius: var(--r-pill); white-space: nowrap;
-  font: 500 0.875rem/1.2 var(--sans); color: var(--text-sub); cursor: pointer; transition: color .12s, border-color .12s;
+  background: none; border: 0; border-radius: var(--r-pill); white-space: nowrap;
+  font: var(--type-action); color: var(--text-sub); cursor: pointer; transition: color .12s;
 }
 @media (hover: hover) and (pointer: fine) { .settings-sidenav-item:hover { color: var(--text); } }
-.settings-sidenav-item[aria-current] { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+.settings-sidenav-item[aria-current] { background: var(--accent-soft); color: var(--accent); }
 /* Кольцо фокуса внутри пилюли: лента режет всё за своим краем. */
-.settings-sidenav-item { position: relative; }
-.settings-sidenav-item:focus-visible { outline: none; }
-.settings-sidenav-item:focus-visible::after {
-  content: ''; position: absolute; inset: var(--space-4); border: 2px solid var(--accent); border-radius: var(--r-pill); pointer-events: none;
-}
-.st-nav-mark { display: none; flex-shrink: 0; width: 10px; height: 10px; margin-right: 10px; border-radius: 3px; background: oklch(0.86 0.06 var(--h)); }
+.settings-sidenav-item:focus-visible { outline: 2px solid var(--accent); outline-offset: -4px; }
+.st-nav-mark { display: none; flex-shrink: 0; width: 10px; height: 10px; margin-right: 12px; border-radius: var(--r-4); background: var(--line-strong); }
 
 @media (min-width: 1024px) and (min-height: 501px), (min-width: 1024px) and (pointer: fine) {
   .st-body { flex-direction: row; }
   .settings-sidenav {
-    flex-direction: column; gap: 4px; width: 220px; padding: 56px 16px 24px 32px; overflow-x: visible; overflow-y: auto;
+    flex-direction: column; gap: 4px; width: 220px; padding: 48px 16px 24px 32px; overflow-x: visible; overflow-y: auto;
   }
   .settings-sidenav-item {
-    display: flex; flex-shrink: 0; width: 100%; min-height: 36px; padding: var(--space-8) var(--space-6) var(--space-8) 14px; margin: 0; text-align: left;
+    display: flex; flex-shrink: 0; width: 100%; min-height: 36px; padding: var(--space-8) var(--space-8) var(--space-8) 16px; margin: 0; text-align: left;
     white-space: normal; /* длинный пункт («Стать специалистом») — в две строки, не под кольцо */
-    font: 400 0.875rem/1.2 var(--sans);
   }
-  .settings-sidenav-item[aria-current] { font-weight: 600; }
-  .settings-sidenav-item:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
-  .settings-sidenav-item:focus-visible::after { content: none; }
   .st-nav-mark { display: inline-block; }
   .settings-content-inner.st-inner { padding: 48px clamp(32px, 4vw, 56px) 80px; }
   .settings-content-inner.st-inner--sub { max-width: 720px; }
@@ -50,6 +42,6 @@
   .settings-content-inner.st-inner:not(.st-inner--sub) > .st-h { margin-bottom: 24px; }
 }
 /* Колонка листов рядом с оглавлением (макет v2: ~760 при 1280). */
-@media (min-width: 1024px) { .settings-content-inner { max-width: 840px; } }
+@media (min-width: 1024px) { .settings-content-inner { max-width: 760px; } }
 /* Подэкран держит пустую колонку оглавления: на телефоне полосы под ней нет. */
 @media (max-width: 1023px) { .settings-sidenav:empty { display: none; } }

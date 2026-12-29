@@ -4,16 +4,8 @@
    client-diary-skeleton.css (грузится с оболочкой). Живая бумага — docs/archive/APP_2026-11.md, b11. */
 .cd-page { max-width: var(--page-max); container: cd-page / inline-size; }
 
-/* «Записать» — ds-btn во всю ширину на телефоне; на компьютере пилюля по тексту. */
-.cd-write { align-self: stretch; }
-@media (min-width: 768px) and (min-height: 501px), (min-width: 768px) and (pointer: fine) { .cd-write { width: auto; min-width: 200px; padding: 0 var(--space-24); } }
-
-/* Шапка (DiaryHeader): на ≥768 герой слева и «Записать» справа в одной строке, фильтры ниже (#925). */
-@media (min-width: 768px) and (min-height: 501px), (min-width: 768px) and (pointer: fine) {
-  .pp-block.cd-head { flex-direction: row; align-items: center; justify-content: space-between; gap: var(--space-24); }
-  .cd-head .pp-hero-body { flex: 1; min-width: 0; }
-  .cd-head .cd-write { align-self: center; flex-shrink: 0; }
-}
+/* «Записать» в шапке: на компьютере — не уже 200 (место ей даёт PageHeader). */
+@media (min-width: 768px) and (min-height: 501px), (min-width: 768px) and (pointer: fine) { .cd-write { min-width: 200px; } }
 
 /* Черновики: недописанный лист бумаги своего типа — нижний край срезан ножницами прямыми отрезками
    (как край полос лендинга PaperBand), без пунктира. Верх — знак, «Черновик» и тип с давностью одной

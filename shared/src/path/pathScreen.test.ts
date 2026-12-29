@@ -42,12 +42,24 @@ describe('pathNeed — что нужно на шаге и куда ведёт к
     });
     expect(pathNeed(2, NONE).action).toBe('case');
     expect(pathNeed(3, NONE).action).toBe('map');
+    // У Критика и детской части на карте своя кнопка — подсказка называет обе.
+    expect(pathNeed(3, NONE).hint).toContain('«Поддержать себя»');
+  });
+
+  it('сегодня уже отмечено — кнопка не зовёт отмечать второй раз', () => {
+    const f = { ...NONE, trackerDays: 1 };
+    expect(pathNeed(1, f).button).toBe('Отметить трекер');
+    const again = pathNeed(1, { ...f, trackedToday: true });
+    expect(again.button).toBe('Посмотреть сегодня');
+    expect(again.hint).toContain('следующая — завтра');
   });
 
   it('на четвёртом кнопка ведёт туда, где не хватает', () => {
     const f = { ...NONE, cases: 5, selfAnswers: 1, firstDay: '2026-12-21' };
     expect(pathNeed(4, f).action).toBe('map');
     expect(pathNeed(4, f).hint).toContain('ответов себе: 1 из 3');
+    // «Разборы» в ленте считают только разборы — у счётчика пути другое слово.
+    expect(pathNeed(4, f).hint).toContain('Разобранных моментов: 5 из 5');
     expect(pathNeed(4, { ...f, cases: 2 }).action).toBe('case');
     expect(pathNeed(4, { ...f, selfAnswers: 9 }).action).toBe('case');
   });

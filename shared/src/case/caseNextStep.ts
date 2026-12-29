@@ -20,6 +20,7 @@ import type { Tr } from './caseTypes';
 import { modeDisplayName } from '../mode/modeDisplayName';
 import { findTestGroupByModeId } from '../mode/modeTest';
 import { pluralRu } from '../utils/pluralRu';
+import { MOMENT_FORMS } from '../path/moments';
 
 export type NextStepId =
   | 'first_case'
@@ -70,7 +71,7 @@ const CHILD_FAMILIES = new Set(['hurt', 'anger']);
 const FIRST_CASE_VIEW: NextStepView = {
   id: 'first_case',
   label: 'Разобрать случай',
-  hint: 'Карта пустая. Первый разбор поставит первую метку.',
+  hint: 'Разборов пока нет. Первый поставит первую метку на карте.',
 };
 
 const modeName = (m: Pick<ModeStat, 'modeId' | 'alias'>): string =>
@@ -128,7 +129,7 @@ export function caseNextStep(input: NextStepInput, tr: Tr): NextStepView {
   if (needsCard) {
     return {
       id: 'build_card',
-      label: `Собрать приметы: ${modeName(needsCard)}`,
+      label: `Заполнить карточку: ${modeName(needsCard)}`,
       time: '≈ 2 мин',
     };
   }
@@ -187,10 +188,10 @@ export function buildWhereIAm(input: NextStepInput, tr: Tr): string {
   const top = caseCount === 0 ? undefined : pickTop(modeStats);
   if (!top) return '';
   const name = modeName(top);
-  const word = pluralRu(caseCount, 'разбор', 'разбора', 'разборов');
+  const word = pluralRu(caseCount, ...MOMENT_FORMS);
 
   if (caseCount === 1) {
-    return `Один разбор. ${name} — первая метка на карте.`;
+    return `Один разобранный момент. ${name} — первая метка на карте.`;
   }
 
   if (top.count >= 2) {
@@ -200,5 +201,5 @@ export function buildWhereIAm(input: NextStepInput, tr: Tr): string {
     );
   }
 
-  return `${caseCount} ${word}. Пока без повторов — каждый разбор на своей метке.`;
+  return `${caseCount} ${word}. Пока без повторов — каждый на своей метке.`;
 }

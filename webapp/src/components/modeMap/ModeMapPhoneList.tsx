@@ -5,10 +5,12 @@ import { Skeleton } from '../Skeleton';
 import { MapSheets } from './MapSheets';
 import { mapCardMeta } from './mapMeta';
 import { LoadFailed, PhoneMapLoader } from './PhoneMapOpen';
+import { SceneMap } from '../art/SceneMap';
 import { ClientEmptyState } from '../therapist/ClientEmptyState';
-import { Cluster } from '../art/PaperArtSigns';
 import '../../styles/sheet-modemap.css';
 import '../../styles/modemap-d.css';
+
+const MapArt = () => <SceneMap />;
 
 export const MODE_MAP_PHONE_NOTE = 'Править карты удобнее на компьютере или планшете. Здесь — посмотреть.';
 
@@ -26,13 +28,13 @@ export function ModeMapPhoneList({ clientId, initialMapId, onPick, onOpenConcept
 
   if (openId !== null && !(missing && openId === initialMapId)) return <PhoneMapLoader mapId={openId} onBack={() => open(null)} />;
   if (failed) return <div className="mmd-phone"><LoadFailed onRetry={() => void retry()} /></div>;
-  if (maps && maps.length === 0) return <div className="mmd-phone"><ClientEmptyState art={Cluster} title="Карты рисуют на компьютере" text="Схемы и режимы для них можно отметить здесь" action="Открыть концептуализацию" onAction={onOpenConcept} /></div>;
+  if (maps && maps.length === 0) return <div className="mmd-phone"><ClientEmptyState art={MapArt} title="Карты рисуют на компьютере" text="Схемы и режимы для них можно отметить здесь" action="Открыть концептуализацию" onAction={onOpenConcept} /></div>;
   return (
     <div className="mmd-phone">
       <p className="mmd-phone-note">{MODE_MAP_PHONE_NOTE}</p>
       {maps === null
-        ? <div className="mm2-sheets" aria-hidden>{[0, 1].map(i => <Skeleton key={i} height={96} radius={16} />)}</div>
-        : <MapSheets maps={maps} activeId={null} onPick={open}
+        ? <div className="mm2-sheets" aria-hidden><Skeleton width={96} height={20} />{[0, 1].map(i => <Skeleton key={i} height={128} radius="var(--r-20)" />)}</div>
+        : <MapSheets maps={maps} onPick={open}
           metaOf={id => { const m = maps.find(x => x.id === id); return m ? mapCardMeta(m.updatedAt, m.nodeCount) : ''; }} />}
     </div>
   );

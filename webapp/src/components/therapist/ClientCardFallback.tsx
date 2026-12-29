@@ -1,11 +1,15 @@
-// Вид «карточка клиента», когда карточки нет (clientCardState.ts): силуэт (CardSkeleton — тот же, что у оболочки),
-// пока список грузится; иначе — исход на бумаге (PaperOutcome, APP_2026-11.md «Исходы служебных страниц»): не найден —
-// как 404, `Cup` на соломе; сбой — «на нашей стороне», `Breath` на персике; у верха колонки (tk-outcome).
+// Карточки нет (clientCardState.ts): силуэт, пока список грузится; иначе исход PaperOutcome —
+// не найден как 404, сбой «на нашей стороне».
 import { useTr } from '../../utils/addressForm';
-import { CardHeadSkeleton, OverviewSkeleton } from './CardSkeleton';
+import { CardHeadSkeleton } from './CardSkeleton';
+import { ClientTabSkeleton } from './ClientTabSkeleton';
+import { EmptyScene } from '../paper/EmptyScene';
 import { PaperOutcome } from '../paper/PaperOutcome';
 import type { ClientCardState } from './clientCardState';
 import '../../styles/therapist-card.css';
+import { SceneCabinet } from '../art/SceneCabinet';
+
+const ClientsArt = () => <SceneCabinet />;
 
 interface Props {
   state: Exclude<ClientCardState, 'card'>;
@@ -19,21 +23,26 @@ export function ClientCardFallback({ state, onBack, onRetry, tab }: Props) {
       // Шапка над прокручиваемым телом (therapist-scroll--tabs): силуэт выше окна не режется overflow: hidden.
       <div className="therapist-scroll therapist-scroll--client" aria-hidden data-testid="client-card-skeleton">
         <CardHeadSkeleton />
-        <div className="therapist-scroll therapist-scroll--tabs"><OverviewSkeleton tab={tab} /></div>
+        <div className="therapist-scroll therapist-scroll--tabs"><ClientTabSkeleton tab={tab} /></div>
+      </div>
+    );
+  }
+  if (!failed) {
+    return (
+      <div className="therapist-scroll therapist-scroll--client tk-missing" role="status">
+        <EmptyScene art={ClientsArt} title="Клиент не найден" text="Карточку удалили, или ссылка ведёт не в этот кабинет" action={toList.label} onAction={onBack} />
       </div>
     );
   }
   return (
     <div className="therapist-scroll therapist-scroll--client" role="status">
       <PaperOutcome
-        outcome={failed ? 'our_side' : 'wait'}
+        outcome="our_side"
         className="tk-outcome"
-        title={failed ? 'Карточка не открылась' : 'Клиент не найден'}
-        lead={failed
-          ? tr('Не удалось загрузить карточку клиента. Проверь соединение и попробуй ещё раз', 'Не удалось загрузить карточку клиента. Проверьте соединение и попробуйте ещё раз')
-          : 'Карточку удалили, или ссылка ведёт не в этот кабинет.'}
-        action={failed ? { label: 'Повторить', onClick: onRetry } : toList}
-        link={failed ? toList : undefined}
+        title="Карточка не открылась"
+        lead={tr('Не удалось загрузить карточку клиента. Проверь соединение и попробуй ещё раз', 'Не удалось загрузить карточку клиента. Проверьте соединение и попробуйте ещё раз')}
+        action={{ label: 'Повторить', onClick: onRetry }}
+        link={toList}
       />
     </div>
   );

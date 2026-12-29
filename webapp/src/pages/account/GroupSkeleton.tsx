@@ -6,7 +6,7 @@ export function GroupSkeleton() {
     <section className="aa-group" aria-hidden="true">
       <div className="aa-group-head">
         <Skeleton width="55%" height={20} />
-        <Skeleton width={44} height={26} radius={13} />
+        <Skeleton width={44} height={26} radius="var(--r-16)" />
       </div>
       <Skeleton width="96%" height={12} />
       <Skeleton width="88%" height={12} />

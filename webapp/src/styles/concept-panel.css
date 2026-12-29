@@ -9,7 +9,7 @@
   position: relative; flex: 1 1 auto; min-width: 0; height: 100%; box-sizing: border-box;
   display: flex; flex-direction: column; padding-top: var(--safe-top); background: var(--bg);
 }
-.cfs-panel .cfs-head { padding: var(--space-12) var(--space-20); }
+.cfs-panel .cfs-head--panel { padding: var(--space-12) var(--space-20); }
 .cfs-panel .cfs-body { padding: var(--space-20); }
 
 @media (min-width: 1024px) {
@@ -31,24 +31,25 @@
   .cfs-layer + .cfs-layer > .cfs-panel { box-shadow: -6px 0 0 color-mix(in srgb, var(--scrim) 22%, transparent); }
 }
 
-/* ── Шапка листа (ConceptFullscreenSheet): заголовок, панель действий, кнопка закрытия ── */
-.cfs-head--full { padding: var(--space-12) var(--space-20); }
-.cfs-head--line { border-bottom: 1px solid var(--paper-sunk); } /* разделитель — --paper-sunk (oneStyle.test) */
-.cfs-head-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-12); }
-.cfs-title, .ds-h2.cfs-title { margin: 0 auto 0 0; }
+/* ── Тело листа и действия в шапке (шапка — sheet-head.css) ── */
+:root { --cfs-pad: 20px; }
+.cfs-body { padding: var(--cfs-pad); }
+/* Колонка: полоса прокрутки резервируется с двух сторон и у шапки, левый край у них один. */
+@media (min-width: 768px) and (min-height: 501px), (min-width: 768px) and (pointer: fine) {
+  .cfs-body--col { scrollbar-gutter: stable both-edges; }
+  .cfs-head:has(+ .cfs-body--col) { overflow: hidden; scrollbar-gutter: stable both-edges; }
+}
 .cfs-tools { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-12); }
 .cfs-tools-err { font-size: var(--fs-small); color: var(--err); }
-/* Телефон: «Свернуть» в строке с заголовком, действия — одной строкой под ними (три кнопки столбиком
-   съедали ~210px из 844, ревью g11 r1); порядок Tab прежний — заголовок, действия, закрытие. */
 @media (max-width: 767px), (pointer: coarse) and (max-height: 500px) {
-  .cfs-head-row > .cfs-tools { order: 3; flex: 1 0 100%; gap: 8px; }
-  .cfs-tools > .ds-btn { flex: 1 1 0; min-width: 0; padding: 0 8px; font-size: var(--fs-small); }
+  :root { --cfs-pad: 16px; }
+  .cfs-panel .cfs-body { padding-inline: var(--cfs-pad); }
   .cfs-tools > .cfs-tools-err { flex: 1 0 100%; }
 }
 
 /* ── Окно поверх экрана (ConceptFullscreenSheet `floating`: схема случая) ──
-   Компьютер: 1024×640 по центру (тело ≥960 — широкая раскладка графа, WIDE_MIN), рамка (теней на воздухе нет — paperDepth.test), затемнение под ним (тап — закрыть). Телефон: нижний лист на 88% высоты
-   с ручкой, сверху видна затемнённая полоска карточки. «На весь экран» переводит тот же лист в полный (без окна). */
+   Компьютер: 1024×640 по центру (тело ≥960 — широкая раскладка графа, WIDE_MIN), рамка (теней на воздухе нет — paperDepth.test), затемнение под ним (тап — закрыть). Телефон: нижний лист на 88% высоты,
+   сверху видна затемнённая полоска карточки. «На весь экран» переводит тот же лист в полный (без окна). */
 .cfs-layer--window { align-items: center; justify-content: center; }
 .cfs-layer--window > .cfs-scrim {
   display: block; position: absolute; inset: 0; cursor: pointer;
@@ -60,24 +61,14 @@
   background: var(--bg); border: 1px solid var(--panel-line); border-radius: var(--r-16);
   animation: cfs-window-in .24s ease;
 }
-.cfs-window .cfs-head { padding: 8px 12px 8px 24px; }
 .cfs-window .cfs-body { padding: 16px 20px 24px; }
-.ds-btn.cfs-x { width: 44px; height: 44px; min-height: 44px; padding: 0; color: var(--text-sub); }
 @keyframes cfs-window-in { from { transform: scale(.96); opacity: 0; } to { transform: none; opacity: 1; } }
 @keyframes cfs-sheet-up { from { transform: translateY(24px); opacity: 0; } to { transform: none; opacity: 1; } }
 @media (max-width: 767px), (pointer: coarse) and (max-height: 500px) {
   .cfs-layer--window { align-items: flex-end; }
   .cfs-window {
-    width: 100%; height: 88dvh; padding-top: 14px; border-width: 1px 0 0;
+    width: 100%; height: 88dvh; border: 0;
     border-radius: var(--r-20) var(--r-20) 0 0; animation-name: cfs-sheet-up;
   }
-  .cfs-window::before {
-    content: ''; position: absolute; top: 6px; left: 50%; width: 36px; height: 4px; margin-left: -18px;
-    border-radius: var(--r-2); background: var(--line-strong);
-  }
-  .cfs-window .cfs-head { padding: 4px 8px 8px 16px; }
-  /* Три действия окна не делят строку поровну (подписи наезжали) — встают по ширине слов и переносятся. */
-  .cfs-window .cfs-tools { gap: 0 16px; }
-  .cfs-window .cfs-tools > .ds-btn { flex: 0 0 auto; padding: 0; }
   .cfs-window .cfs-body { padding: 12px 16px calc(16px + var(--safe-bottom)); }
 }

@@ -1,6 +1,7 @@
 // Тексты экрана «Мой путь»: что сделано и что нужно для следующего шага.
 import { dateStringMs } from '../utils/calendarDate';
 import { pluralRu } from '../utils/pluralRu';
+import { MOMENT_FORMS } from './moments';
 import type { PathFacts } from './pathStep';
 
 const WEEK_MS = 7 * 86_400_000;
@@ -25,8 +26,7 @@ export function pathSummary(f: PathFacts): string {
   const weeks = pathWeeks(f);
   const { cases, selfAnswers } = f;
   return [
-    cases > 0 &&
-      `${cases} ${pluralRu(cases, 'разобранный момент', 'разобранных момента', 'разобранных моментов')}`,
+    cases > 0 && `${cases} ${pluralRu(cases, ...MOMENT_FORMS)}`,
     selfAnswers > 0 &&
       `${selfAnswers} ${pluralRu(selfAnswers, 'ответ', 'ответа', 'ответов')} себе`,
     weeks > 0 &&
@@ -46,19 +46,27 @@ export function pathNeed(
 ): { hint: string; action: PathAction; button: string } {
   const toCase = { action: 'case', button: 'Разобрать момент' } as const;
   const toMap = { action: 'map', button: 'Открыть карту' } as const;
-  if (step === 1)
+  if (step === 1) {
+    const count = `Нужно отметить трекер в три разных дня. Отмечено дней: ${Math.min(f.trackerDays, 3)} из 3.`;
+    // Сегодня уже отмечено — кнопка не зовёт отмечать второй раз.
     return {
-      hint: `Нужно отметить трекер в три разных дня. Отмечено дней: ${Math.min(f.trackerDays, 3)} из 3.`,
+      hint: f.trackedToday
+        ? `${count} Сегодня отметка есть, следующая — завтра.`
+        : count,
       action: 'tracker',
-      button: 'Отметить трекер',
+      button: f.trackedToday ? 'Посмотреть сегодня' : 'Отметить трекер',
     };
+  }
   if (step === 2)
     return { hint: 'Нужно разобрать один трудный момент.', ...toCase };
   if (step === 3)
-    return { hint: 'Нужно один раз ответить себе с «Моей карты».', ...toMap };
+    return {
+      hint: 'Нужно один раз ответить себе с «Моей карты»: «Ответить этой части» или «Поддержать себя».',
+      ...toMap,
+    };
   const next = f.cases >= 5 && f.selfAnswers < 3 ? toMap : toCase;
   return {
-    hint: `Дальше — свой план на трудный день. Разборов: ${Math.min(f.cases, 5)} из 5 · ответов себе: ${Math.min(f.selfAnswers, 3)} из 3 · недель с первой записи: ${Math.min(pathWeeks(f), 3)} из 3.`,
+    hint: `Дальше — свой план на трудный день. Разобранных моментов: ${Math.min(f.cases, 5)} из 5 · ответов себе: ${Math.min(f.selfAnswers, 3)} из 3 · недель с первой записи: ${Math.min(pathWeeks(f), 3)} из 3.`,
     ...next,
   };
 }

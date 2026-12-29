@@ -109,22 +109,21 @@ describe('холст карты режимов на телефоне (sheet-mode
 
   it('поля холста под пальцем (и iPad шире 767) — 16px: iOS не увеличивает экран при фокусе; с мышью прежние', () => {
     const TOUCH = '@media (pointer: coarse), (max-width: 767px)';
-    const sels = ['.mm2-add-form .ds-input', '.mm2-panel .ds-input', '.mm2-panel .ds-textarea',
-      '.mm2-panel select.ds-input', '.ds-input.mm2-add-emoji', '.ds-input.mm2-lane-input'];
-    for (const sel of sels) expect(values(modemap, TOUCH, sel, 'font-size'), sel).toEqual(['16px']);
-    expect(values(modemap, null, '.mm2-panel .ds-input', 'font-size')).toEqual(['13px']);
+    expect(values(modemap, TOUCH, '.ds-input.mm2-lane-input', 'font-size')).toEqual(['16px']);
+    // Остальные поля холста — общий .ds-input (16px), своим кеглем его не перебивают.
+    for (const sel of ['.mm2-add-form .ds-input', '.mm2-panel .ds-input', '.mm2-panel .ds-textarea']) expect(values(modemap, null, sel, 'font-size'), sel).toEqual([]);
   });
 
   // QA 2026-11, T-5: тулбар 36, пункты палитры 34, «Скрыть» 22, кнопки над узлом
   // 31×23. Гейт check-tap-targets видит только инлайн-квадраты, CSS-классы ему
-  // не видны (docs/open/frontend-ux.md), поэтому размеры держит этот тест.
+  // не видны (docs/open/frontend-ux.md), поэтому размеры держит этот тест; круглые кнопки — iconButtonSize.test.ts.
   it('тап-цели холста под пальцем (pointer: coarse) и на телефоне — не меньше 44', () => {
     const TOUCH = '@media (pointer: coarse), (max-width: 767px)';
     const px = (sel: string, prop: string) => Number.parseFloat(values(modemap, TOUCH, sel, prop).at(-1) ?? '0');
     const cases: Array<[string, string]> = [
-      ['.ds-btn.mm2-tb-btn', 'height'], ['.ds-btn.mm2-tb-btn', 'min-width'], ['.mm2-pal-item', 'min-height'], ['.mm2-pal-head', 'min-height'],
-      ['.mm2-pal-link', 'min-height'], ['.mm2-nt-btn', 'min-width'], ['.mm2-nt-btn', 'min-height'], ['.mm2-ear', 'width'], ['.mm2-ear', 'height'],
-      ['.mm2-swatch', 'width'], ['.mm2-swatch', 'height'], ['.mm2-x', 'width'], ['.mm2-x', 'height'], ['.ds-btn.mm2-del', 'height'],
+      ['.mm2-pal-item', 'min-height'], ['.mm2-pal-head', 'min-height'],
+      ['.mm2-pal-link', 'min-height'], ['.mm2-nt-btn', 'min-width'], ['.mm2-nt-btn', 'min-height'],
+      ['.mm2-swatch', 'width'], ['.mm2-swatch', 'height'], ['.ds-btn.mm2-del', 'height'],
     ];
     for (const [sel, prop] of cases) expect(px(sel, prop), `${sel} ${prop}`).toBeGreaterThanOrEqual(44);
   });

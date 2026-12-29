@@ -7,7 +7,7 @@ import { modeSign } from '../art/guideSignsModel';
  * Одна полоса карты себя. Пустая полоса — не укор, а информация: в
  * схема-терапии незаполненная клетка карты режимов и есть цель работы.
  * Строка — знак группы режима слева (тот же круг, что на сцене и у терапевта),
- * имя и счёт случаев; «приметы собраны» — галочкой, а не зелёной плашкой.
+ * имя и счёт случаев; «карточка заполнена» — галочкой, а не зелёной плашкой.
  */
 export function SelfMapLane({
   lane,
@@ -35,7 +35,7 @@ export function SelfMapLane({
                 <div className="ds-list-title">{item.name}</div>
                 <div className="ds-list-sub">{modeItemSub(item)}</div>
               </div>
-              {item.hasCard && item.count > 0 && <span className="sm-card-mark"><SignArt sign="check" size="nav" />приметы собраны</span>}
+              {item.hasCard && item.count > 0 && <span className="ds-count sm-card-mark"><SignArt sign="check" size="nav" />карточка заполнена</span>}
             </div>
           ))}
         </div>

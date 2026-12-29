@@ -58,7 +58,7 @@ describe('ClientListView — фильтры', () => {
 
   it('список не загрузился — ни поиска, ни вкладок с нулями: только сбой и «Повторить»', () => {
     render(<Host failed />);
-    expect(screen.getByText(/Не удалось загрузить клиентов/)).toBeTruthy();
+    expect(screen.getByText(/Клиенты не загрузились/)).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Повторить' })).toBeTruthy();
     expect(screen.queryByRole('tab')).toBeNull();
     expect(screen.queryByLabelText('Найти клиента')).toBeNull();

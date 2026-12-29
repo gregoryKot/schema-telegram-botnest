@@ -61,7 +61,7 @@ export function PlanRemove({ onRemoved }: { onRemoved: () => void }) {
   };
   return (
     <>
-      <button type="button" className="pt-tail-btn pt-remove" onClick={() => setAsking(true)}>Удалить план</button>
+      <button type="button" className="ds-link ds-link--danger pt-link" onClick={() => setAsking(true)}>Удалить план</button>
       {asking && (
         <HistoryConfirmDialog
           danger

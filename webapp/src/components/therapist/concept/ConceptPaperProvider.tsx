@@ -10,17 +10,17 @@ import '../../../styles/therapist-concept.css'; // concept-graph.css (cg-*) по
 // Вид концептуализации на сайте — одним провайдером на вкладку терапевта (поля и лист «Схема случая») и на лист клиента «Схема случая»:
 // классы ds-* (ConceptSkinContext) и детали живой бумаги (ConceptPaperContext) — знаки SignArt, чип SignChip,
 // группа SignGroup. Те же детали, что у клиента в «Моих паттернах»: терапевт и клиент говорят одними знаками.
-// Сцену пустой схемы даёт вкладка терапевта (у клиента пустого состояния с кнопкой нет).
-const PAPER: Omit<ConceptPaper, 'emptyScene'> = {
+// Пустой экран схемы даёт вкладка терапевта (у клиента пустого состояния с кнопкой нет).
+const PAPER: ConceptPaper = {
   sign: (sign, size) => <SignArt sign={sign} size={size} />,
   Chip: SignChip,
   Group: SignGroup,
 };
 
-export function ConceptPaperProvider({ emptyScene, children }: { emptyScene?: ReactNode; children: ReactNode }) {
+export function ConceptPaperProvider({ Empty, children }: { Empty?: ConceptPaper['Empty']; children: ReactNode }) {
   return (
     <ConceptSkinContext.Provider value={CONCEPT_SITE_SKIN}>
-      <ConceptPaperContext.Provider value={{ ...PAPER, emptyScene: emptyScene && <span className="cg-empty-scene">{emptyScene}</span> }}>
+      <ConceptPaperContext.Provider value={{ ...PAPER, Empty }}>
         {children}
       </ConceptPaperContext.Provider>
     </ConceptSkinContext.Provider>

@@ -1,0 +1,37 @@
+/* Силуэты вкладок карточки клиента (ClientTabSkeleton, ModeMapEditorSkeleton) — по форме готовых экранов. */
+.sks-ov.sks-ov--records { padding-top: 12px; }
+.sks-tab, .sks-tab-col { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.sks-tab { container-type: inline-size; }
+.sks-tab-head { display: flex; justify-content: space-between; align-items: center; gap: 16px; min-height: 32px; }
+.sks-tab-head ~ .sks-tab-head { margin-top: 32px; }
+.sks-tab-foot { display: flex; justify-content: flex-end; align-items: center; gap: 24px; }
+.sks-tab-row { display: flex; align-items: center; gap: 12px; min-height: 68px; border-top: 1px solid var(--line); }
+.sks-tab-tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.sks-tab--tasks { display: grid; grid-template-columns: minmax(0, 1fr); gap: 32px; align-items: start; }
+.sks-tab--tasks > .sks-tab-col > .sks-tab-head { margin-top: 0; }
+.sks-tab.sks-tab--sessions { gap: 48px; }
+/* «Сессии» в широком окне — две колонки, как готовый экран (.tsd-split). */
+@media (min-width: 1680px) { .sks-tab.sks-tab--sessions { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); align-items: start; } }
+.sks-tab--test > .sks-tab-head ~ .sks-tab-head { margin-top: 16px; }
+.sks-tab-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; }
+.sks-tab-card { min-height: 264px; }
+.sks-tab-filters { display: flex; align-items: center; gap: 24px; min-height: 44px; overflow: hidden; margin-bottom: 12px; }
+@media (min-width: 1024px) { .sks-tab--tasks { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: var(--space-48); } }
+
+.sks-map-tab { min-height: 640px; display: flex; flex-direction: column; }
+.sks-map { display: flex; flex-direction: column; gap: 8px; flex: 1; min-height: 100%; height: 100%; box-sizing: border-box; padding-top: 24px; }
+.sks-map-sheets { display: flex; gap: 8px; overflow: hidden; padding-left: var(--tk-edge); }
+.sks-map-sheets > * { flex: none; }
+.sks-map-work { display: flex; flex: 1; min-height: 0; }
+.sks-map-pal { display: flex; flex-direction: column; gap: 24px; box-sizing: content-box; width: 228px; padding: 8px 12px 0 var(--tk-edge); border-right: 1px solid var(--line); }
+.sks-map-canvas { flex: 1; min-width: 0; }
+.sks-map-canvas .mm2-skel .mm2-skel-bar { top: 60px; } /* под строкой статуса 44 */
+.sks-map-h { display: none; }
+@media (max-width: 767px), (pointer: coarse) and (max-height: 500px) {
+  .sks-map-tab { min-height: 0; }
+  .sks-map { gap: 12px; padding: 16px 16px 0; }
+  .sks-map-sheets { flex-direction: column; padding-left: 0; }
+  .sks-map-sheets > * { width: 100% !important; height: 128px !important; }
+  .sks-map-sheets > .sks-map-h { display: block; width: 96px !important; height: 20px !important; }
+  .sks-map-sheets > :last-child, .sks-map-work { display: none; }
+}

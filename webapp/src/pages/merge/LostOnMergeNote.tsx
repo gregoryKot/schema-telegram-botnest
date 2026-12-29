@@ -14,7 +14,7 @@ export function LostOnMergeNote({ lost }: { lost: Record<string, number> | undef
         'Это не переедет и удалится – в твоём аккаунте уже есть такие же записи, останутся они:',
         'Это не переедет и удалится – в вашем аккаунте уже есть такие же записи, останутся они:',
       )}
-      <ul style={{ margin: '6px 0 0', paddingLeft: 20 }}>
+      <ul style={{ margin: '8px 0 0', paddingLeft: 20 }}>
         {lines.map((l) => <li key={l}>{l}</li>)}
       </ul>
     </WarnNote>

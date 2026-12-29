@@ -12,11 +12,14 @@ export function useTaskActions(refreshKey: number | undefined, section = 'today.
   // Первая загрузка закончилась (удачно или нет): узел заданий по ссылке
   // (`tasks_<id>`) решает, открыть задание или показать список.
   const [loaded, setLoaded] = useState(false);
+  // Список ни разу не пришёл: «заданий нет» говорить нельзя. Показанный список сбой повтора не отменяет.
+  const [fetched, setFetched] = useState(false);
 
   const load = useCallback(
     () => Promise.all([api.getTasks(), api.getTaskHistory()]).then(([t, h]) => {
       setTasks(asArray(t));
       setTaskHistory(asArray(h));
+      setFetched(true);
     }),
     [],
   );
@@ -52,5 +55,5 @@ export function useTaskActions(refreshKey: number | undefined, section = 'today.
     [load],
   );
 
-  return { tasks, taskHistory, taskError, loaded, reload, completeTask, afterCreate };
+  return { tasks, taskHistory, taskError, loaded, loadFailed: loaded && !fetched, reload, completeTask, afterCreate };
 }

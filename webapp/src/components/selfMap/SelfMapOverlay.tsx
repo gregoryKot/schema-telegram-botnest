@@ -36,7 +36,7 @@ export function SelfMapOverlay({
   const { map, next, origins, focus, lastAnswerId, failed, retry } = useSelfMapData(version);
   // Режим и схема открываются тем же экраном паттерна, что в «Моих паттернах» (PatternSheet поверх карты).
   const pat = usePatternLayer();
-  const [critic, setCritic] = useState(false);
+  const [support, setSupport] = useState(false);
   const [reply, setReply] = useState(false);
   const [plan, setPlan] = useState(false);
   const reread = () => setVersion((v) => v + 1);
@@ -50,9 +50,9 @@ export function SelfMapOverlay({
         <PathHeader onBack={() => goBack()} step={null} label="Закрыть" />
         <h1 className="pt-title">Моя карта</h1>
         {failed ? <PaperAlert title="Не удалось загрузить карту" sign="cup" onRetry={() => void retry()} /> : <div className="sm-skel" aria-hidden>
-          <Skeleton width="100%" height={104} radius="var(--r-28)" />
-          <Skeleton width="100%" height={160} radius="var(--r-28)" />
-          <Skeleton width="100%" height={88} radius="var(--r-28)" />
+          <Skeleton width="100%" height={104} radius="var(--r-24)" />
+          <Skeleton width="100%" height={160} radius="var(--r-24)" />
+          <Skeleton width="100%" height={88} radius="var(--r-24)" />
         </div>}
       </div></div></FocusTrap>
     );
@@ -70,7 +70,7 @@ export function SelfMapOverlay({
         onReply={() => { track('reply'); setReply(true); }}
         lastAnswerId={lastAnswerId}
         onAnswerRemoved={reread}
-        onOpenCritic={() => setCritic(true)}
+        onSupport={() => setSupport(true)}
         onPlan={() => setPlan(true)}
         onNewCase={() => { track('new_case'); goBack(onStartCase); }}
         onPickMode={(id) => { track('mode'); pat.openPattern('mode', id); }}
@@ -87,7 +87,7 @@ export function SelfMapOverlay({
           else onStartCase();
         })}
       />
-      {critic && <CriticSheet onClose={() => setCritic(false)} />}
+      {support && focus.forward && <CriticSheet modeId={focus.forward.modeId} onClose={() => setSupport(false)} onSaved={reread} />}
       {reply && focus.forward && <ReplySheet modeId={focus.forward.modeId} needId={focus.needId} onClose={() => setReply(false)} onSaved={reread} />}
       {plan && <Suspense fallback={null}><PlanSheet onClose={() => { setPlan(false); reread(); }} /></Suspense>}
       {pat.layer}

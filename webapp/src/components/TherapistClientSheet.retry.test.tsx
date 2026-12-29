@@ -37,9 +37,9 @@ const anna: TherapyClientSummary = {
 beforeEach(() => { vi.clearAllMocks(); });
 afterEach(() => { cleanup(); });
 
-function Wrapper() {
+function Wrapper({ onClientsChange }: { onClientsChange?: (c: TherapyClientSummary[]) => void }) {
   const [view, setView] = useState<'list' | 'client'>('list');
-  return <TherapistClientSheet view={view} onViewChange={setView} onClose={vi.fn()} />;
+  return <TherapistClientSheet view={view} onViewChange={setView} onClose={vi.fn()} onClientsChange={onClientsChange} />;
 }
 
 describe('TherapistClientSheet: повтор загрузки ростера', () => {
@@ -50,11 +50,22 @@ describe('TherapistClientSheet: повтор загрузки ростера', (
     render(<MemoryRouter><Wrapper /></MemoryRouter>);
     await act(async () => {});
 
-    expect(screen.getByText(/Не удалось загрузить клиентов/)).toBeTruthy();
+    expect(screen.getByText(/Клиенты не загрузились/)).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Повторить' }));
 
     await waitFor(() => expect(screen.getByText('Анна')).toBeTruthy());
-    expect(screen.queryByText(/Не удалось загрузить клиентов/)).toBeNull();
+    expect(screen.queryByText(/Клиенты не загрузились/)).toBeNull();
     expect(mockApi.getTherapyClients).toHaveBeenCalledTimes(2);
+  });
+
+  it('до ответа и при сбое меню слева не получает пустой список', async () => {
+    const onClientsChange = vi.fn();
+    mockApi.getTherapyClients.mockRejectedValueOnce(new Error('offline')).mockResolvedValueOnce([anna]);
+    render(<MemoryRouter><Wrapper onClientsChange={onClientsChange} /></MemoryRouter>);
+    await act(async () => {});
+    expect(onClientsChange).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('button', { name: 'Повторить' }));
+    await waitFor(() => expect(onClientsChange).toHaveBeenCalled());
+    expect(onClientsChange.mock.calls.every(([c]) => c.length === 1)).toBe(true);
   });
 });

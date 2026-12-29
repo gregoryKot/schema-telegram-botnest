@@ -14,6 +14,7 @@ import {
   normalizeAddress,
   parseAddress,
   resolveAddress,
+  sectionTitle,
 } from './index';
 import { SECTION_TITLES } from './addressTitles';
 
@@ -181,4 +182,8 @@ describe('таблица смыслов адреса', () => {
       );
     }
   });
+});
+
+it('заголовок неизвестного раздела — общее название, а не имя поля', () => {
+  expect(sectionTitle('schema', 'howToWork')).toBe('Раздел справочника');
 });

@@ -1,10 +1,10 @@
 // Силуэт карточки клиента по форме экрана (r1, L5): шапка той же высоты, что tk-head (телефон 176, компьютер 118),
 // и тело вкладки по форме «Обзора». Одна форма на загрузку раздела (ClientCardSkeleton оболочки), списка
-// (ClientCardFallback) и данных вкладки (TherapistClientSheet) — силуэт не меняется третьей формой.
+// (ClientCardFallback) и данных вкладки (ClientTabSkeleton) — силуэт не меняется третьей формой.
 // Стили — styles/shell-skeletons.css (главный чанк: CSS карточки к силуэту ещё не приехал).
 import { Skeleton } from '../Skeleton';
-import { ConceptTabSkeleton } from './ConceptTabSkeleton';
 import '../../styles/shell-skeletons.css';
+import '../../styles/overview-grid.css';
 
 /** Шапка: круглая «←», имя со встречей, «+ Заметка» и «⋯», полоса вкладок. */
 export function CardHeadSkeleton() {
@@ -21,22 +21,16 @@ export function CardHeadSkeleton() {
   );
 }
 
-/** Тело «Обзора»: запрос с режимами, поле «Сегодня» во всю ширину, две карточки и кнопки разделов.
- *  «Концептуализация» — силуэт «Коротко», другие вкладки — белые листы со строками. */
-export function OverviewSkeleton({ tab = 'overview' }: { tab?: string }) {
-  if (tab === 'concept') return <ConceptTabSkeleton />;
-  if (tab !== 'overview') return <div className="sks-ov sks-ov--tab tk-col"><div className="sks-col">{[96, 160].map((h) => <div key={h} className="sks-leaf" style={{ height: h }}><Skeleton width="45%" height={18} /><Skeleton width="80%" /></div>)}</div></div>;
+/** Тело «Обзора» в сетке самого экрана (overview-grid.css): запрос с «О клиенте» и первый ряд плиток. */
+export function OverviewSkeleton() {
   return (
     <div className="sks-ov sks-ov--brief tk-col">
-      <div className="sks-brief-who">
-        <div className="sks-col"><Skeleton width="min(100%, 360px)" height={24} /><Skeleton width="min(80%, 520px)" height={14} /></div>
-        <div className="sks-brief-modes">{[96, 44, 56].map((w) => <div key={w} className="sks-brief-mode"><Skeleton width={44} height={44} radius="50%" /><Skeleton width={w} height={12} /></div>)}</div>
-      </div>
-      <div className="sks-brief-seq">
-        <Skeleton className="sks-brief-now" height="auto" radius="var(--r-24)" />
-        {[0, 1].map((i) => <Skeleton key={i} className="sks-brief-card" height="auto" radius="var(--r-24)" />)}
-      </div>
-      <div className="sks-brief-more">{[122, 98, 96, 114].map((w) => <Skeleton key={w} width={w} height={44} radius="var(--r-pill)" />)}</div>
+      <div className="ov-who"><Skeleton width="min(100%, 360px)" height={24} /><Skeleton width="min(80%, 320px)" height={16} /></div>
+      <ul className="ov-seq ov-seq--skel">
+        {[0, 1, 2].map((i) => (
+          <li key={i} className="ds-card ds-card--tile"><Skeleton width={80} height={14} /><Skeleton width="88%" height={16} /><Skeleton width="56%" height={16} /></li>
+        ))}
+      </ul>
     </div>
   );
 }

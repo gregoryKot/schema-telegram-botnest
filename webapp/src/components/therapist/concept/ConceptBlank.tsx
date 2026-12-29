@@ -1,6 +1,6 @@
 import { useState } from 'react';
+import { Disclosure, DS_FOLD } from '../../../../../shared/src/components/Disclosure';
 import { domainLook } from '../../../../../shared/src/theme/entityLook';
-import { SignArt } from '../../art/SignArt';
 import { BlankSection as Section } from '../blank/BlankSection';
 import type { ClientDetail } from '../clientSheetTypes';
 import { useGuideTermOpen } from '../guide/guideTermContext';
@@ -9,6 +9,7 @@ import { ConceptConcernCard } from './ConceptConcernCard';
 import { ConceptLegacyNotes } from './ConceptLegacyNotes';
 import { ConceptModeSheets } from './ConceptModeSheets';
 import { ConceptPicker } from './ConceptPicker';
+import { ConceptSchemaRows } from './ConceptSchemaRows';
 import { blankNeeds, modeSheets, textLines } from './conceptBlankModel';
 import type { ConceptValues } from './conceptSections';
 import { ConceptBlankAdds } from './ConceptBlankAdds';
@@ -17,6 +18,8 @@ import { cycleLines } from './conceptCycleModel';
 import type { RecordKind, RecordRef } from './conceptTabModel';
 import type { ConceptRecords } from './useConceptRecords';
 import type { ConceptTextField } from '../../../../../shared/src/therapy/clientSheetHelpers';
+
+const TILE = 'ds-card ds-card--tile tcp-part';
 
 // «Бланк случая»: весь случай на одном экране. Запрос, цель, ранний опыт; схемы и потребности; триггеры, режимы и цикл: какой режим включает какой.
 // Править можно тапом по разделу; пустые разделы — кнопками одним рядом сверху.
@@ -38,7 +41,6 @@ export function ConceptBlank({ detail, records, onOpen, notes, picker: pickerAtS
   const sheets = modeSheets(records.modes);
   const hasModes = sheets.some((s) => s.items.length > 0);
   const request = shown('currentProblems') || detail.activeConcernIds.length > 0 || editing.has('concern');
-  const picked = (kind: RecordKind) => picker === kind && <ConceptPicker kind={kind} detail={detail} onDone={() => setPicker(null)} />;
   const add = (kind: RecordKind, label: string) => <button type="button" className="ds-link tcp-add tcp-blank-act" onClick={() => setPicker(kind)}>{label}</button>;
   return (
     <>
@@ -53,24 +55,18 @@ export function ConceptBlank({ detail, records, onOpen, notes, picker: pickerAtS
     ]} />
     <div className="tcp-blank tcp-blank--case" data-export-skip>
       <div className="tcp-blank-col">
-        {request && <Section sign="talk" title="Запрос">
+        {request && <Section title="Запрос" className="tcp-lead">
           {text('currentProblems', 'Запрос', true)}
           <div className="tcp-blank-concern"><ConceptConcernCard detail={detail} onEditing={(open) => mark('concern', open)} /></div>
         </Section>}
-        {shown('goals') && <Section sign="horizon" title="Цель">{text('goals', 'Цель', true)}</Section>}
-        {shown('earlyExperience') && <Section sign="roots" title="Ранний опыт">{text('earlyExperience', 'Ранний опыт')}</Section>}
+        {shown('goals') && <Section title="Цель" className={TILE}>{text('goals', 'Цель')}</Section>}
+        {shown('earlyExperience') && <Section title="Ранний опыт" className={TILE}>{text('earlyExperience', 'Ранний опыт')}</Section>}
       </div>
       <div className="tcp-blank-col">
-        {(schemas.length > 0 || picker === 'schema') && <Section sign="layers" title="Схемы" action={picker !== 'schema' && add('schema', '+ схема')}>
-          {schemas.map((s) => (
-            <button key={s.id} type="button" className="tcp-blank-sch" onClick={() => onOpen({ kind: 'schema', id: s.id })}>
-              {s.sign ? <SignArt sign={s.sign} size="nav" /> : <span />}
-              <span><b>{s.term}</b><span className={s.note ? undefined : 'tcp-blank-quiet'}>{s.note || '+ убеждение'}</span></span>
-            </button>
-          ))}
-          {picked('schema')}
+        {schemas.length > 0 && <Section title="Схемы" className={TILE} action={add('schema', '+ схема')}>
+          <ConceptSchemaRows rows={schemas} onOpen={onOpen} />
         </Section>}
-        {needs.length > 0 && <Section sign="need_attachment" title="Потребности">
+        {needs.length > 0 && <Section title="Потребности" className={TILE}>
           <ul className="tcp-blank-needs">
             {needs.map((n) => (
               <li key={n.id}>
@@ -81,22 +77,23 @@ export function ConceptBlank({ detail, records, onOpen, notes, picker: pickerAtS
             ))}
           </ul>
         </Section>}
-        {notes.length > 0 && (
-          <section aria-label="Заметки">
-            <h3 className="ds-label tcp-blank-notes">Заметки</h3>
-            <ConceptLegacyNotes detail={detail} keys={notes} />
-          </section>
-        )}
       </div>
       <div className="tcp-blank-col">
-        {shown('triggers') && <Section sign="flare" title="Триггеры">{text('triggers', 'Триггеры')}</Section>}
-        {(hasModes || picker === 'mode') && <Section sign="cluster" title="Режимы" action={picker !== 'mode' && add('mode', '+ режим')}>
+        {shown('triggers') && <Section title="Триггеры" className={TILE}>{text('triggers', 'Триггеры')}</Section>}
+        {hasModes && <Section title="Режимы" className={TILE} action={add('mode', '+ режим')}>
           <ConceptModeSheets sheets={sheets} onOpen={onOpen} />
-          {picked('mode')}
         </Section>}
-        {shown('modeTransitions') && <Section sign="wheel" title="Цикл режимов">{text('modeTransitions', 'Цикл режимов', false, (t) => cycleLines(t, [...records.schemas, ...records.modes]))}</Section>}
+        {shown('modeTransitions') && <Section title="Цикл режимов" className={TILE}>{text('modeTransitions', 'Цикл режимов', false, (t) => cycleLines(t, [...records.schemas, ...records.modes]))}</Section>}
       </div>
     </div>
+    {notes.length > 0 && (
+      <section aria-label="Заметки" className="tcp-blank-notes" data-export-skip>
+        <Disclosure title="Заметки" classes={DS_FOLD} keepMounted>
+          <ConceptLegacyNotes detail={detail} keys={notes} />
+        </Disclosure>
+      </section>
+    )}
+    {picker && <ConceptPicker kind={picker} detail={detail} onDone={() => setPicker(null)} />}
     </>
   );
 }

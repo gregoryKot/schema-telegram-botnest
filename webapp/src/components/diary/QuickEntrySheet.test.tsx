@@ -122,7 +122,7 @@ describe('QuickEntrySheet — сохранение по тегам', () => {
     await press('Дальше');
     expect(m.createSchemaDiary).not.toHaveBeenCalled();
     expect(screen.getByRole('heading', { name: 'Какая схема сработала?' })).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', { name: 'Жёсткие стандарты / Придирчивость' }));
+    fireEvent.click(screen.getByRole('button', { name: /^Жёсткие стандарты \/ Придирчивость/ }));
     await press('Сохранить');
     expect(m.createSchemaDiary).toHaveBeenCalledWith(
       expect.objectContaining({ trigger: 'Критика на встрече', emotions: [], schemaIds: [expect.any(String)] }),
@@ -166,6 +166,31 @@ describe('QuickEntrySheet — сохранение по тегам', () => {
     tag('Схема');
     await press('Дальше');
     expect(screen.queryByText(CRISIS_HOTLINE_DISPLAY)).toBeNull();
+  });
+
+  it('«Режим» с Карающим Критиком: вместо «Записано» — экран поддержки, телефон доверия не теряется', async () => {
+    setup();
+    type('не хочу жить');
+    tag('Режим');
+    await press('Дальше');
+    fireEvent.click(screen.getByText('Знаю режим – выбрать из списка'));
+    await act(async () => { fireEvent.click(screen.getByText('Карающий Критик')); });
+    expect(await screen.findByRole('heading', { name: 'Вышел Карающий Критик' })).toBeTruthy();
+    expect(screen.queryByRole('heading', { name: 'Записано' })).toBeNull();
+    expect(screen.getByText(CRISIS_HOTLINE_DISPLAY)).toBeTruthy();
+  });
+
+  it('подробный дневник режимов: после своего «Готово» второго «Записано» нет', async () => {
+    const { onClose } = setup();
+    type('Накричал на ребёнка');
+    tag('Режим');
+    await press('Заполнить подробно →');
+    fireEvent.click(screen.getByText('Знаю режим – выбрать из списка'));
+    fireEvent.click(screen.getByText('Уязвимый Ребёнок'));
+    await press('Сохранить');
+    await act(async () => { fireEvent.click(await screen.findByRole('button', { name: /^Готово/ })); });
+    // Лист дневника закрывает сам себя — хозяин снимает его целиком.
+    await waitFor(() => expect(onClose).toHaveBeenCalled());
   });
 
   it('«Режим»: выбор режима → ситуация + modeId, остальные поля не уходят', async () => {
@@ -309,6 +334,16 @@ describe('QuickEntrySheet — «Заполнить подробно»', () => {
     expect(area).toBeTruthy();
   });
 
+  it('мастер режима без текста и выбора черновика не оставляет; выбор режима — оставляет', async () => {
+    setup();
+    tag('Режим');
+    await press('Заполнить подробно →');
+    expect(localStorage.getItem('diary_draft_mode')).toBeNull();
+    fireEvent.click(screen.getByText('Знаю режим – выбрать из списка'));
+    fireEvent.click(screen.getByText('Уязвимый Ребёнок'));
+    expect(localStorage.getItem('diary_draft_mode')).toContain('vulnerable_child');
+  });
+
   it('мастер благодарности получает текст первым пунктом', async () => {
     setup();
     type('Спасибо солнцу');
@@ -321,7 +356,7 @@ describe('QuickEntrySheet — «Заполнить подробно»', () => {
     setup();
     type('Передумал');
     await press('Заполнить подробно →');
-    await act(async () => { fireEvent.click(screen.getByText(/Назад к дневнику/)); });
+    await act(async () => { fireEvent.click(screen.getByRole('button', { name: 'Закрыть' })); });
     await waitFor(() => expect((screen.getByPlaceholderText(PLACEHOLDER) as HTMLTextAreaElement).value).toBe('Передумал'));
   });
 });

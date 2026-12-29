@@ -42,25 +42,25 @@ describe('AppShell — трекер: сохранение со стриком з
       expect(JSON.parse(screen.getByTestId('tracker-overlay-state').textContent ?? '{}')).toEqual({ attachmentRating: 5 }));
     fireEvent.click(screen.getByTestId('tracker-overlay-saveWithStreak'));
     // Пока человек на экране итога, поздравление ждёт.
-    expect(screen.queryByTestId('celebration-streak-3')).toBeNull();
+    expect(screen.queryByTestId('celebration-streak-4')).toBeNull();
     fireEvent.click(screen.getByTestId('tracker-overlay-close'));
-    // Стрик = 3 (см. AppShell.test-helpers.tsx) — testid содержит реальное
+    // Стрик = 4 (см. AppShell.test-helpers.tsx) — testid содержит реальное
     // значение, а не захардкоженное «вчерашнее».
-    await waitFor(() => expect(screen.getByTestId('celebration-streak-3')).toBeTruthy());
+    await waitFor(() => expect(screen.getByTestId('celebration-streak-4')).toBeTruthy());
     // Ревью g2 r5: полоски сцены праздника — сегодняшние оценки; потерянный проп `ratings` молча делал
     // сцену пустой. Шов AppShell → Celebration несёт то, что трекер только что сохранил.
-    expect(JSON.parse(screen.getByTestId('celebration-streak-3-state').textContent ?? '{}')).toEqual({ ratings: { attachment: 5 } });
+    expect(JSON.parse(screen.getByTestId('celebration-streak-4-state').textContent ?? '{}')).toEqual({ ratings: { attachment: 5 } });
 
-    fireEvent.click(screen.getByTestId('celebration-streak-3-done'));
-    await waitFor(() => expect(screen.queryByTestId('celebration-streak-3')).toBeNull());
+    fireEvent.click(screen.getByTestId('celebration-streak-4-done'));
+    await waitFor(() => expect(screen.queryByTestId('celebration-streak-4')).toBeNull());
   });
 
-  it('первый день отметок — без поздравления ни на итоге, ни после', async () => {
+  it.each(['saveFirstDay', 'saveThirdDay'])('%s — без поздравления ни на итоге, ни после: на итоге один шаг', async (save) => {
     renderAppShell('/today');
     await waitFor(() => expect(screen.getByTestId('today-section')).toBeTruthy());
     fireEvent.click(screen.getByTestId('today-section-tracker'));
     await waitFor(() => expect(screen.getByTestId('tracker-overlay')).toBeTruthy());
-    fireEvent.click(screen.getByTestId('tracker-overlay-saveFirstDay'));
+    fireEvent.click(screen.getByTestId(`tracker-overlay-${save}`));
     fireEvent.click(screen.getByTestId('tracker-overlay-close'));
     await waitFor(() => expect(screen.queryByTestId('tracker-overlay')).toBeNull());
     expect(screen.queryByTestId(/celebration-streak/)).toBeNull();
@@ -676,8 +676,8 @@ describe('AppShell — стрик 5+ дней ставит колесо детс
     // saveWithStreak: totalDays=6 (>=5) — из test-helpers.tsx.
     fireEvent.click(screen.getByTestId('tracker-overlay-saveWithStreak'));
     fireEvent.click(screen.getByTestId('tracker-overlay-close'));
-    await waitFor(() => expect(screen.getByTestId('celebration-streak-3')).toBeTruthy());
-    fireEvent.click(screen.getByTestId('celebration-streak-3-done'));
+    await waitFor(() => expect(screen.getByTestId('celebration-streak-4')).toBeTruthy());
+    fireEvent.click(screen.getByTestId('celebration-streak-4-done'));
     await waitFor(() => expect(screen.getByTestId('childhood-wheel')).toBeTruthy());
     expect(screen.queryByTestId('note-sheet')).toBeNull();
   });

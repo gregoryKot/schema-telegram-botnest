@@ -12,8 +12,9 @@ import { shiftCalendarDay } from '../../../../shared/src/utils/calendarDate';
 import { todayStr } from '../../utils/format';
 import { makeClientDetail } from './clientDetail.test-helpers';
 
-const plan = vi.hoisted(() => ({ state: { items: [] as unknown[] | null, failed: false } }));
-vi.mock('./plan/usePlanItems', () => ({ usePlanItems: () => plan.state }));
+const plan = { state: { items: [] as unknown[], failed: false } };
+/** Карточка с планом теста: план приходит в detail вместе с остальными данными. */
+const cardDetail = (over: Partial<ClientDetail> = {}) => makeClientDetail({ clientPlan: plan.state as ClientDetail['clientPlan'], ...over });
 vi.mock('../../api', async (orig) => {
   const mod = await orig<typeof import('../../api')>();
   return { ...mod, api: { ...mod.api, getTherapyInvites: vi.fn().mockResolvedValue([]) } };
@@ -42,7 +43,7 @@ const filled = {
 const item = (status: string, text: string) => ({ id: 1, status, text });
 const headings = () => screen.queryAllByRole('heading').map((h) => h.textContent);
 const actions = () => within(document.querySelector('.ov-actions') as HTMLElement).queryAllByRole('button').map((b) => b.textContent);
-const show = (client: TherapyClientSummary, over: Partial<ClientDetail> = {}) => render(<ClientOverviewTab selectedClient={client} detail={makeClientDetail(over)} />);
+const show = (client: TherapyClientSummary, over: Partial<ClientDetail> = {}) => render(<ClientOverviewTab selectedClient={client} detail={cardDetail(over)} />);
 
 describe('заполненный клиент', () => {
   it('запрос одной фразой, пункт плана первым, плитки с содержимым; чисел индекса и повторов вкладок нет', () => {
@@ -86,9 +87,9 @@ describe('заполненный клиент', () => {
     expect(document.querySelector('.ov-field')).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Составить план' }));
     expect(setClientTab).toHaveBeenLastCalledWith('plan');
-    for (const state of [{ items: null, failed: false }, { items: null, failed: true }]) {
+    for (const state of [{ items: [], failed: true }]) {
       plan.state = state;
-      rerender(<ClientOverviewTab selectedClient={online} detail={makeClientDetail(filled)} />);
+      rerender(<ClientOverviewTab selectedClient={online} detail={cardDetail(filled)} />);
       expect(headings()).toEqual(['В прошлый раз', 'С тех пор', 'Задания', 'Режим']);
       expect(actions()).toEqual([]);
     }
@@ -114,7 +115,7 @@ describe('заполненный клиент', () => {
     expect(headings()).toEqual(['Плана пока нет']);
     expect(screen.getAllByRole('button').map((b) => b.textContent)).toEqual(['Составить план']);
     plan.state = { items: [item('done', 'Сделанное')], failed: false };
-    rerender(<ClientOverviewTab selectedClient={online} detail={makeClientDetail({ activeSchemaIds: ['defectiveness'], setClientTab })} />);
+    rerender(<ClientOverviewTab selectedClient={online} detail={cardDetail({ activeSchemaIds: ['defectiveness'], setClientTab })} />);
     expect(headings()).toEqual(['Открытых дел в плане нет']);
     fireEvent.click(screen.getByRole('button', { name: 'Открыть план' }));
     expect(setClientTab).toHaveBeenLastCalledWith('plan');
@@ -123,20 +124,38 @@ describe('заполненный клиент', () => {
   it('запроса словами нет, но режимы есть — крупной строки нет, ничего не выдумано', () => {
     show(online, { localConcept: { modeIds: ['punitive_critic'] }, activeModeIds: ['punitive_critic'] } as unknown as Partial<ClientDetail>);
     expect(document.querySelector('.ov-req')).toBeNull();
+    expect(screen.getByRole('button', { name: 'Записать запрос' })).toBeTruthy(); // место запроса не пустует
     expect(screen.getByRole('list', { name: 'Режимы' }).textContent).toBe('Карающий Критик');
+  });
+});
+
+describe('только план', () => {
+  beforeEach(() => { plan.state = { items: [item('active', 'История жизни и запрос')], failed: false }; });
+  it('на месте запроса — «Записать запрос», ниже одна плитка плана', () => {
+    const setClientTab = vi.fn();
+    show(online, { setClientTab });
+    expect(headings()).toEqual(['Дальше']);
+    expect(document.querySelectorAll('.ov-seq > li')).toHaveLength(1);
+    fireEvent.click(screen.getByRole('button', { name: 'Записать запрос' }));
+    expect(setClientTab).toHaveBeenCalledWith('concept');
+  });
+  it('запрос есть или экран видит клиент — кнопки нет', () => {
+    show(online, { localConcept: { currentProblems: 'Ссоры' } } as unknown as Partial<ClientDetail>);
+    expect(screen.queryByRole('button', { name: 'Записать запрос' })).toBeNull();
+    cleanup();
+    localStorage.setItem(SCREEN_SHARE_KEY, '1');
+    show(online, { clientTasks: [task(1)] } as unknown as Partial<ClientDetail>);
+    expect(headings()).toEqual(['Задание']);
+    expect(screen.queryByRole('button', { name: 'Записать запрос' })).toBeNull();
   });
 });
 
 describe('показать нечего', () => {
   const bare = { activeSchemaIds: ['defectiveness'] } as Partial<ClientDetail>;
 
-  it('план грузится — не пусто под шапкой; упал — блок со ссылкой на план', () => {
-    plan.state = { items: null, failed: false };
-    const { container, rerender } = show(online, bare);
-    expect(headings()).toEqual([]);
-    expect(container.querySelector('.tk-ov > :not(.ov-who):not(.ov-actions)')).not.toBeNull();
-    plan.state = { items: null, failed: true };
-    rerender(<ClientOverviewTab selectedClient={online} detail={makeClientDetail(bare)} />);
+  it('план не загрузился — блок со ссылкой на план, а не «плана нет»', () => {
+    plan.state = { items: [], failed: true };
+    show(online, bare);
     expect(headings()).toEqual(['План не загрузился']);
     expect(screen.getByRole('button', { name: 'Открыть план' })).toBeTruthy();
   });
@@ -176,20 +195,13 @@ describe('новый клиент', () => {
     show(offline);
     expect(screen.getAllByRole('button').map((b) => b.textContent)).toEqual(['Записать запрос', 'Пригласить в приложение']);
   });
-
-  it('план ещё грузится — «Первая сессия» не мигает', () => {
-    plan.state = { items: null, failed: false };
-    const { container } = show(online);
-    expect(headings()).toEqual([]);
-    expect(container.querySelector('.ov-actions')).toBeNull();
-  });
 });
 
 describe('«О клиенте»', () => {
   // Раскрытие «О клиенте» из «⋯» шапки живёт в detail, поэтому здесь detail — с настоящим состоянием.
   const Stateful = ({ c }: { c: TherapyClientSummary }) => {
     const [opened, setOpened] = useState<ClientDetail['memoOpenedFor']>(null);
-    return <ClientOverviewTab selectedClient={c} detail={makeClientDetail({ memoOpenedFor: opened, setMemoOpenedFor: setOpened })} />;
+    return <ClientOverviewTab selectedClient={c} detail={cardDetail({ memoOpenedFor: opened, setMemoOpenedFor: setOpened })} />;
   };
 
   it('заметка — строкой под запросом, поле после тапа и «Изменить»; с заметкой карточка не новая', () => {
@@ -204,7 +216,7 @@ describe('«О клиенте»', () => {
   it('заметки нет — строки нет; «Добавить о клиенте» из шапки раскрывает поле и на пустой карточке', () => {
     const { rerender } = show(offline);
     expect(screen.queryByRole('button', { name: /О клиенте/ })).toBeNull();
-    rerender(<ClientOverviewTab selectedClient={offline} detail={makeClientDetail({ memoOpenedFor: offline.urlCode })} />);
+    rerender(<ClientOverviewTab selectedClient={offline} detail={cardDetail({ memoOpenedFor: offline.urlCode })} />);
     expect(screen.getByRole('textbox', { name: 'О клиенте' })).toBeTruthy();
     expect(screen.getByText('Первая сессия')).toBeTruthy();
   });

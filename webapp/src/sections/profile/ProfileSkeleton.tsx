@@ -5,15 +5,15 @@ import { Skeleton, SkeletonLines } from '../../components/Skeleton';
  *  значки достижений. Классы — те же, что у живых блоков: на телефоне заметки ложатся строками, как настоящие. */
 const TILE = (
   <div className="pp-block pp-block--note cpf-tile cpf-tile--skel">
-    <Skeleton width="55%" height={24} radius={6} />
+    <Skeleton width="55%" height={24} radius={8} />
     <div className="cpf-tile-text"><SkeletonLines widths={['90%', '65%']} height={13} gap={8} /></div>
-    <span className="cpf-tile-art"><span className="skel pp-art" style={{ display: 'block', borderRadius: 10 }} /></span>
+    <span className="cpf-tile-art"><span className="skel pp-art" style={{ display: 'block', borderRadius: 8 }} /></span>
   </div>
 );
 const ACH = (
   <div className="cpf-ach">
-    <Skeleton width={54} height={54} radius={14} />
-    <span className="cpf-ach-text"><Skeleton width="70%" height={13} radius={6} /><Skeleton width="95%" height={11} radius={6} /></span>
+    <Skeleton width={54} height={54} radius={16} />
+    <span className="cpf-ach-text"><Skeleton width="70%" height={13} radius={8} /><Skeleton width="95%" height={11} radius={8} /></span>
   </div>
 );
 export function ProfileSkeleton() {

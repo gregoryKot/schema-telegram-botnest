@@ -1,4 +1,4 @@
-import { whenKeyboardSettled } from './keyboardSettled';
+import { whenKeyboardSettledAfterPress } from './keyboardAfterPress';
 
 // Хранилище «человек сейчас печатает» для useTextEntryFocus: фокус в текстовом
 // поле на устройстве с касанием. Пока это так, на телефоне открыта экранная
@@ -55,7 +55,7 @@ function update(next: boolean) {
   if (next) return set(true);
   unwatchField();
   cancelSettle();
-  cancelSettle = whenKeyboardSettled(() => set(false));
+  cancelSettle = whenKeyboardSettledAfterPress(() => set(false));
 }
 const onFocusIn = (e: FocusEvent) => update(isTouchDevice() && isTextEntry(e.target));
 // relatedTarget — куда уходит фокус: из поля в поле клавиатура не закрывается.

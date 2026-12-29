@@ -18,13 +18,15 @@ export interface PathFacts {
   planSaved: boolean;
   /** Дней с отметкой трекера. */
   trackerDays: number;
-  /** Разборов «Что случилось». */
+  /** Разобранных моментов: записи дневника режимов без повторов. */
   cases: number;
   /** Записей с заполненным ответом себе. */
   selfAnswers: number;
   /** День самой первой записи (YYYY-MM-DD); null — записей нет. */
   firstDay: string | null;
   today: string;
+  /** Сегодняшняя отметка трекера уже есть. */
+  trackedToday?: boolean;
 }
 
 const THREE_WEEKS_MS = 21 * 86_400_000;
@@ -57,9 +59,10 @@ export function pathFacts(src: {
     planSaved: journey.counts.hardDayPlan ?? false,
     trackerDays:
       journey.counts.trackerDays + (src.todayMarked && !counted ? 1 : 0),
-    cases: journey.counts.cases,
+    cases: journey.counts.moments ?? journey.counts.cases,
     selfAnswers: journey.counts.selfAnswers ?? 0,
     firstDay: days[0] ?? null,
     today,
+    trackedToday: counted || (src.todayMarked ?? false),
   };
 }

@@ -9,7 +9,6 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { ExScreen, ExScreenSkeleton } from './ExScreen';
 import { ExHint, ExHintText } from './ExHint';
-import { PHONE_MEDIA } from '../../utils/phoneLayout';
 import { allCssRules, readCss, SPREAD_COLUMN_MEDIA } from '../../styles/cssRules.test-helpers';
 
 afterEach(cleanup);
@@ -96,15 +95,14 @@ describe('ExScreen — герой и раскладки', () => {
     expect(container.querySelector('.ex2-title')).toBeNull();
   });
 
-  it('экран с героем помечен ex2-screen--hero: на телефоне вопрос ступенью ниже заголовка листа', () => {
+  it('экран с героем помечен ex2-screen--hero: вопрос ступенью ниже заголовка листа', () => {
     const { container, rerender } = render(<ExScreen onBack={vi.fn()} look="letter" eyebrow="Упражнение" title="Письмо">поле</ExScreen>);
     expect(container.firstElementChild!.className).toBe('ex2-screen ex2-screen--hero');
     rerender(<ExScreen onBack={vi.fn()} eyebrow="Упражнение" title="Письмо">поле</ExScreen>);
     expect(container.firstElementChild!.className).toBe('ex2-screen');
-    // два заголовка Literata 26 подряд (h1 листа и вопрос) — плоская иерархия (ревью волны 0, круг 2)
-    const css = toPx(readFileSync(join(__dirname, '../../styles/sheet-exercises.css'), 'utf8'));
-    // блок телефона — каноническая строка (utils/phoneLayout.test.ts), не голый (max-width: 767px)
-    expect(css).toContain(`@media ${PHONE_MEDIA} { .ex2-screen--hero .ex2-prompt-label { font-size: 22px; } }`);
+    // два крупных заголовка подряд (h1 листа и вопрос) — плоская иерархия: вопрос идёт ролью section
+    const css = readFileSync(join(__dirname, '../../styles/sheet-exercises.css'), 'utf8');
+    expect(css).toMatch(/\.ex2-prompt-label \{ font: var\(--type-section\);/);
   });
 
   it('look + heroArt — сцена с данными вместо знака; прежний art при look не рисуется', () => {

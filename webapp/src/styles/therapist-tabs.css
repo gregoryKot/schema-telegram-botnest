@@ -16,15 +16,12 @@
 
 /* ── Сессии ───────────────────────────────────────────────────────────── */
 .tb-archive-label { margin-bottom: 20px; }
-.tb-empty-row { display: flex; align-items: center; gap: 12px; margin: 0; }
-/* Корзина — знак 44, иконка --text-muted (r1): на каждой заметке она тише самой заметки. */
+/* Корзина — иконка --text-muted: на каждой заметке она тише самой заметки. */
 .ds-btn--icon.tb-del { color: var(--text-muted); }
 @media (hover: hover) and (pointer: fine) { .ds-btn--icon.tb-del:hover { background: var(--paper-sunk); color: var(--text); } }
 
 .tb-col { display: flex; flex-direction: column; gap: 32px; min-width: 0; }
 
-/* Корзина — 44 и на компьютере (ds-btn--icon там 40): тап-цель ≥44. */
-.ds-btn--icon.tb-del { width: 44px; height: 44px; }
 /* «На сессиях» — журнал техник (#995, TechniqueJournalBlock): день слева один раз,
    справа строки-кнопки «Техника — Режим» (зона 44 по высоте); подчёркнутое
    название — как техника в листе подсказок (.tcp-guide-link). */
@@ -74,6 +71,7 @@
 @media (hover: hover) and (pointer: fine) { .sw-sheet-head:hover .sw-sheet-title, .sw-sheet-row:hover { color: var(--accent); } }
 .sw-picker .sw-sheet-head + .sw-sheet-opts { columns: 2 220px; column-gap: 32px; }
 .ds-btn.sw-close { align-self: flex-start; }
+.sw-sheet .ds-input, .sw-picker .ds-input { height: 44px; padding-block: 0; border-radius: var(--r-16); }
 .sw-pick { display: flex; flex-direction: column; gap: 8px; }
 .sw-field { display: flex; flex-direction: column; gap: 4px; }
 /* Под записью: пункты тише текста заметки, поля — подпись и ответ. */
@@ -99,21 +97,19 @@
 /* выше нижней панели телефона (.mobile-nav, 49) */
 /* 16 = два поля от краёв из dropdownPlace.ts: длинный список (20 фаз) прокручивается, а не уезжает за экран. */
 .ds-menu.pl-menu { z-index: 51; width: max-content; min-width: 180px; max-width: min(360px, calc(100vw - 16px)); max-height: calc(100dvh - 16px); overflow-y: auto; overscroll-behavior: contain; overflow-wrap: anywhere; }
-.ds-menu-item.pl-menu-item { min-height: 44px; }
-.ds-label.pl-menu-label { padding: 12px 12px 4px; }
+.ds-label.pl-menu-label { padding: 12px 12px 4px; font: var(--type-action); letter-spacing: 0; color: var(--text-muted); }
 .pl-menu-mark { flex: none; width: 16px; color: var(--accent); }
-.pl-more { font-weight: 700; letter-spacing: .08em; }
 .ps-row.is-focus, .tb-task--focus { background: var(--field-bg); } /* пункт плана и задание из адреса (?item=, ?task=) */
 .ds-link.pl-source { color: var(--text-sub); font-weight: 400; min-height: 44px; text-align: left; white-space: normal; overflow-wrap: anywhere; }
 /* Стрелка без соседа — бледная иконка, без кольца простаивающей кнопки. */
 .tcp-row-acts .ds-btn--icon.tb-del:disabled { background: transparent; opacity: .35; }
 .pl-form { display: flex; flex-direction: column; gap: 12px; }
+.pl-form .ds-textarea { border-radius: var(--r-16); }
 /* Рубрика — eyebrow над капсулами; «Сохранить» заливкой, «Отмена» текстом. */
 .pl-form-rubric { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
 .pl-rubrics { display: flex; flex-wrap: wrap; gap: 8px; }
 .pl-form-acts { margin-top: 8px; gap: 16px; }
 .pl-add { padding: 16px 0; border-top: 1px solid var(--line); }
-.pl-fail { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
 /* «Справочник советует» — строка раздела «Подсказки»: тело — строки записей одной колонкой. */
 .pl-advice-body { display: flex; flex-direction: column; gap: 4px; padding: 0 0 12px; }
 p.pl-advice { margin: 0; padding: 12px 0; }

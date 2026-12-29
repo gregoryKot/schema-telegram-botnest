@@ -31,7 +31,7 @@ export function CharCounter({
       id={id}
       aria-live={state.atLimit ? 'polite' : 'off'}
       style={{
-        fontSize: '0.75rem',
+        font: 'var(--type-caption)',
         textAlign: 'right',
         marginTop,
         marginBottom: 12,

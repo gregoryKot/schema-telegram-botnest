@@ -37,11 +37,11 @@ export function ClientHeader({ selectedClient, detail, switchView }: Props) {
   return (
     <div className="tk-head-bar"><div className="tk-head tk-col">
       <div className="tk-head-row">
-        <button type="button" className="tk-back" aria-label="Все клиенты" onClick={() => switchView('list')}>←</button>
+        <button type="button" className="ds-btn ds-btn--icon tk-back" aria-label="Все клиенты" onClick={() => switchView('list')}>←</button>
         <div className="tk-ident">
           {renamingAlias ? (
             <div className="tk-alias-form">
-              <input ref={aliasInputRef} className="tk-alias-input" value={aliasInput} onChange={e => setAliasInput(e.target.value)}
+              <input ref={aliasInputRef} className="ds-input tk-alias-input" value={aliasInput} onChange={e => setAliasInput(e.target.value)}
                 maxLength={CLIENT_NAME_MAX}
                 onKeyDown={e => { if (e.key === 'Enter') void saveAlias(); /* сбой ловит сам: aliasError у поля */ if (e.key === 'Escape') setRenamingAlias(false); }} />
               <button className="ds-btn" onClick={saveAlias} disabled={aliasSaving}>{aliasSaving ? '…' : 'OK'}</button>

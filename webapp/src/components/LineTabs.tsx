@@ -7,7 +7,7 @@ import '../styles/line-tabs.css';
 export interface LineTab<T extends string> {
   id: T; label: ReactNode;
   /** Тихое число после подписи; null — числа нет, 'wait' — грузится, на его месте плашка. */
-  count?: number | '99+' | 'wait' | null;
+  count?: number | '99+' | 'wait' | '—' | null;
   title?: string;
   /** Поле на месте пункта (переименование карты): рисуется вместо кнопки. */
   field?: ReactNode;
@@ -24,14 +24,14 @@ interface Props<T extends string> {
   aside?: ReactNode;
   /** id кнопки вкладки — для aria-labelledby панели. */
   tabId?: (id: T) => string;
-  className?: string;
+  className?: string; disabled?: boolean; // отбор виден, но не нажимается
 }
 
 /**
  * Вкладки текстом на тонкой линии (line-tabs.css): у выбранной — акцентная черта снизу. Разделы «Справочника»,
  * вкладки листа и фильтры таблицы «Схем»; quiet — тихая пара справа на той же линии. Клавиатура — шаблон tablist.
  */
-export function LineTabs<T extends string>({ tabs, value, onPick, label, look, aside, tabId, className }: Props<T>) {
+export function LineTabs<T extends string>({ tabs, value, onPick, label, look, aside, tabId, className, disabled }: Props<T>) {
   const { ref, edges, measure } = useStripEdges(0);
   const buttons = useRef(new Map<T, HTMLButtonElement>());
   const quiet = look === 'quiet';
@@ -63,9 +63,9 @@ export function LineTabs<T extends string>({ tabs, value, onPick, label, look, a
           {t.field ?? <button
             ref={(el) => { if (el) buttons.current.set(t.id, el); else buttons.current.delete(t.id); }}
             type="button" role="tab" id={tabId?.(t.id)} aria-selected={t.id === value} tabIndex={t.id === focusId ? 0 : -1}
-            title={t.title} className={quiet ? 'lt-q' : 'lt-tab'} onClick={() => onPick(t.id)} onKeyDown={onKey}
+            title={t.title} className={quiet ? 'lt-q' : 'lt-tab'} onClick={() => onPick(t.id)} onKeyDown={onKey} disabled={disabled}
           >
-            {t.label}{t.count === 'wait' ? <span className="skel lt-count-wait" aria-hidden /> : t.count != null && <span className="ds-count lt-count">{t.count}</span>}
+            {t.label}{t.count === 'wait' ? <span className="skel lt-count-wait" aria-hidden /> : t.count != null && <span className={t.count === '—' ? 'ds-count lt-count lt-count--none' : 'ds-count lt-count'}>{t.count}</span>}
           </button>}
         </Fragment>
       ))}

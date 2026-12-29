@@ -1,5 +1,4 @@
 import '../../styles/therapist-ysq.css';
-import { ENTITY_LOOK } from '../../../../shared/src/theme/entityLook';
 import { SignArt } from '../art/SignArt';
 import { BlankRow, BlankRows } from './blank/BlankRow';
 import { BlankSection } from './blank/BlankSection';
@@ -13,12 +12,12 @@ export function YSQTable({ rows, hasPrev }: { rows: YsqRow[]; hasPrev: boolean }
   return (
     <div className="ty">
       {on.length > 0 && (
-        <BlankSection sign={ENTITY_LOOK.schemas.sign} title="Выражены" meta={on.length}>
+        <BlankSection title="Выражены" meta={on.length}>
           <div className="ty-cards">{on.map((r) => <YsqCard key={r.id} r={r} hasPrev={hasPrev} />)}</div>
         </BlankSection>
       )}
       {off.length > 0 && (
-        <BlankSection sign="strokes" title="Не выражены" meta={off.length}>
+        <BlankSection title="Не выражены" meta={off.length}>
           <BlankRows>
             {off.map((r) => (
               <BlankRow key={r.id} className="ty-off"

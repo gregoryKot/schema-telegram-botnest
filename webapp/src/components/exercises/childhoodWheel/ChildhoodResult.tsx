@@ -69,7 +69,7 @@ export function ChildhoodResult({
 
       <div className="ex2-foot">
         <button type="button" className="ds-btn ds-btn--secondary" onClick={onEdit}>Изменить</button>
-        <button type="button" className="ds-btn ds-btn--secondary" onClick={onDelete}>Удалить</button>
+        <button type="button" className="ds-link ds-link--danger" onClick={onDelete}>Удалить</button>
         <span className="ex2-spacer" />
         <button type="button" className="ds-btn" onClick={onBack}>
           Готово

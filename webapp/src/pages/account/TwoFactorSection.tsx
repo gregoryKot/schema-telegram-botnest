@@ -91,7 +91,7 @@ export function TwoFactorSection({
   return (
     <section className="aa-group aa-tfa">
       <div className="aa-group-head">
-        <h2 className="ds-h3" id="aa-tfa-title">Двухфакторная защита</h2>
+        <h2 className="aa-h" id="aa-tfa-title">Двухфакторная защита</h2>
         <button
           type="button" role="switch" aria-checked={totp.enabled} aria-labelledby="aa-tfa-title"
           className="ds-switch" disabled={busy} onClick={onToggle}

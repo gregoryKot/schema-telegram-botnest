@@ -25,7 +25,10 @@ const PHONE_SAME: [string, RegExp | null, RegExp | null][] = [
 /** Каждый потребитель ds-btn--lg решает ширину на ≥768: own — своё width: 100%, stretch — колонка растягивает, content — по содержимому. */
 const LG: Record<string, ['own' | 'stretch' | 'content', string]> = {
   'components/customize/CustomizeSheetFrame.tsx': ['own', '.cz-done'],
+  'components/settingsSheet/TherapistRequestFlow.tsx': ['own', '.th-spec-block .ds-btn.st-become-go'], // в листе «Специалистам» по колонке; в настройках — по тексту
   'components/WhySheet.tsx': ['own', '.cw-inner .ds-btn--lg'],
+  'components/flashcard/FlashcardGrounding.tsx': ['own', '.ds-btn.sk-fc-wide'],
+  'components/flashcard/FlashcardSteps.tsx': ['own', '.ds-btn.sk-fc-wide'],
   'components/exercises/childhoodWheel/ChildhoodIntro.tsx': ['content', '.chw-actions > .ds-btn--lg'], // вступление колеса: в строку с «Пропустить»
   'components/booking/ClientBookingSheet.tsx': ['own', '.cbk-actions .ds-btn'], // колонка листа до 560 (client-booking.css)
   'components/settingsSheet/AboutSheet.tsx': ['own', '.st-done'],
@@ -55,8 +58,11 @@ const LG: Record<string, ['own' | 'stretch' | 'content', string]> = {
   'components/path/ReplyScreen.tsx': ['own', '.ds-btn.pt-main'], // колонка пути
   'components/path/PathScreen.tsx': ['own', '.ds-btn.pt-main'], // та же колонка пути
   'components/path/PlanScreen.tsx': ['own', '.ds-btn.pt-main'],
+  'components/path/CriticPhrase.tsx': ['own', '.ds-btn.pt-main'], // кнопка в поле колонки пути
   'components/path/NeedPersonLink.tsx': ['own', '.ds-btn.pt-person'], // во всю колонку листа «Мне нужен человек»
   'components/selfMap/MapActions.tsx': ['own', '.ds-btn.pt-main'], // колонка «Моей карты»
+  'components/therapist/fullConcept/FcAside.tsx': ['own', '.fc-resume .ds-btn'], // только уже 900, во всю колонку
+  'components/paper/EmptyScene.tsx': ['content', '.ds-btn.tk-empty-btn'],
   'sections/today/TrackerBlock.tsx': ['stretch', '.pp-block'], // блок трекера — колонка pp-block во всю ширину колонки
   'pages/subscribe/SubscribeForm.tsx': ['own', '.ap-main .ds-btn--lg'], // во всю колонку формы (PayLayout)
   'pages/subscribe/CancelControl.tsx': ['own', '.ap-main .ds-btn--lg'],
@@ -66,7 +72,7 @@ const LG: Record<string, ['own' | 'stretch' | 'content', string]> = {
   'sections/today/TaskCard.tsx': ['own', '.tk-card .tk-go'], // «Начать» во всю ширину карточки задания и на компьютере
   'sections/today/AllTasksOverlay.tsx': ['own', '.sk-wide-btn'], // «+ Поставить цель» во всю колонку листа «задания» (b20)
   'components/plans/PlanConfirm.tsx': ['own', '.sk-ics'], // «Сохранить план» и календарь — во всю колонку разворота (b20)
-  'components/TaskCreateSheet.tsx': ['content', '.sk-submit .ds-btn'], // полоса внизу листа: справа по содержимому (b20)
+  'components/TaskCreateSheet.tsx': ['own', '.sk-submit .ds-btn'], // полоса внизу листа: по ширине колонки
   'components/CelebrationDialog.tsx': ['own', '.sk-dialog-box .ds-btn.sk-wide'], // «Закрыть» во всю ширину окна
   'components/NoteSheet.tsx': ['own', '.ds-btn.sd-note-save'], // «Сохранить» во всю колонку листа
   'components/WeeklyCardSheet.tsx': ['own', '.sd-foot.sd-foot--card > .ds-btn:last-child'], // единственная кнопка под карточкой
@@ -113,7 +119,7 @@ describe('auth-pay.css: страницы подписки и доната на �
   const desk = (sel: string) => ap.find((x) => isDesktop(x.media) && x.selectors.includes(sel))?.body.replace(/\s+/g, ' ') ?? '';
   // b28: каркас PayLayout — лист соломы и форма; колонка 640 по центру, на ≥1024 — разворот 1088.
   it('на ≥768 колонка формы — своё правило (поля страницы), на ≥1024 — разворот 1088', () => {
-    expect(desk('.pa-spread.ap-main')).toMatch(/padding: 56px 32px 48px/);
+    expect(desk('.pa-spread.ap-main')).toMatch(/padding: 48px 32px 48px/);
     const wide = ap.find((r) => /min-width: 1024px/.test(r.media) && r.selectors.includes('.pa-spread.ap-main'))?.body ?? '';
     expect(wide).toMatch(/max-width: 1088px/);
   });

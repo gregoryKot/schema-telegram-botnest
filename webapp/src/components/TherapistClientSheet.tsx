@@ -3,7 +3,7 @@ import { api, reportClientError } from '../api';
 import type { TherapyClientSummary } from '../api';
 import { TaskCreateSheet } from './TaskCreateSheet';
 import { ClientLoadFailed } from './therapist/ClientLoadFailed';
-import { OverviewSkeleton } from './therapist/CardSkeleton';
+import { ClientTabSkeleton } from './therapist/ClientTabSkeleton';
 import { ClientNotesTab } from './therapist/ClientNotesTab';
 import { ClientYSQTab } from './therapist/ClientYSQTab';
 import { latestNote } from './therapist/overviewWorkModel';
@@ -74,8 +74,8 @@ export function TherapistClientSheet({ view, openClientRef, onViewChange, onOpen
 
   // ─── Sync sidebar when clients list changes (e.g. after adding a client) ──────
   useEffect(() => {
-    _onClientsChange?.(clients);
-  }, [clients]); // eslint-disable-line react-hooks/exhaustive-deps
+    if (!loading && !loadFailed) _onClientsChange?.(clients); // до ответа и при сбое список меню остаётся прежним
+  }, [clients, loading, loadFailed]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // ─── React to URL-driven client navigation ────────────────────────────────────
   useEffect(() => {
@@ -139,8 +139,8 @@ export function TherapistClientSheet({ view, openClientRef, onViewChange, onOpen
 
           <div className="therapist-scroll therapist-scroll--tabs tk-tabs-body" key={clientTab}>
             {tabLoading ? (
-              <div aria-hidden><OverviewSkeleton tab={clientTab} /></div>
-            ) : detail.loadFailed ? <ClientLoadFailed onRetry={detail.retryLoad} /> : <GuideTermScope detail={detail} onAssign={openAssign} onOpenJournal={openJournal}>
+              <div aria-hidden><ClientTabSkeleton tab={clientTab} /></div>
+            ) : detail.loadFailed ? <ClientLoadFailed tab={clientTab} onRetry={detail.retryLoad} /> : <GuideTermScope detail={detail} onAssign={openAssign} onOpenJournal={openJournal}>
 
             {/* ── OVERVIEW ─────────────────────────────────────────────────────── */}
             {clientTab === 'overview' && (

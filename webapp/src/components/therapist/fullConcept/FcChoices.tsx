@@ -1,4 +1,6 @@
 // Ответы тапом: шкала, чипы, пары противоположностей.
+import type { ReactNode } from 'react';
+import { SignChip } from '../../paper/SignChip';
 import type { Doc, FcBlock } from './fcTypes';
 
 type Of<K extends FcBlock['kind']> = Extract<FcBlock, { kind: K }>;
@@ -8,12 +10,8 @@ interface Props<K extends FcBlock['kind']> {
   onChange: (next: Doc) => void;
 }
 
-export function Chip({ label, on, onClick }: { label: string; on: boolean; onClick: () => void }) {
-  return (
-    <button type="button" className={`ds-chip ds-chip--toggle fc-chip${on ? ' is-on' : ''}`} aria-pressed={on} onClick={onClick}>
-      {on && <span aria-hidden="true">✓</span>}{label}
-    </button>
-  );
+export function Chip({ label, on, onClick }: { label: ReactNode; on: boolean; onClick: () => void }) {
+  return <SignChip className="fc-chip" label={label} on={on} onToggle={onClick} />;
 }
 
 /** Один список строк, у каждой — отметка по столбцу («поначалу», «сейчас»). */

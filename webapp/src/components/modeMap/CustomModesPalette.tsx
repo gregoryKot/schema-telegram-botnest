@@ -27,7 +27,6 @@ export function CustomModesPalette({ state, setState, onAdd }: Props) {
   const tr = useTr();
   const [adding, setAdding] = useState(false);
   const [newName, setNewName] = useState('');
-  const [newEmoji, setNewEmoji] = useState('⬡');
   const [newType, setNewType] = useState<NodeType>('custom');
   const [newCopingSub, setNewCopingSub] = useState<'over' | 'avoid' | 'surr'>('over');
   const addInputRef = useRef<HTMLInputElement>(null);
@@ -40,9 +39,9 @@ export function CustomModesPalette({ state, setState, onAdd }: Props) {
     if (!newName.trim()) return;
     setFailed(null);
     try {
-      const m = await api.createCustomMode({ name: newName.trim(), emoji: newEmoji, nodeType: newType });
+      const m = await api.createCustomMode({ name: newName.trim(), emoji: '⬡', nodeType: newType });
       setState(prev => [...(Array.isArray(prev) ? prev : []), m]);
-      setNewName(''); setNewEmoji('⬡'); setAdding(false);
+      setNewName(''); setAdding(false);
     } catch { setFailed('save'); } // введённое остаётся в форме: повтор в один тап
   }
   async function remove(id: number) {
@@ -62,24 +61,20 @@ export function CustomModesPalette({ state, setState, onAdd }: Props) {
   return (
     <div className="mm2-sec">
       <PaletteHead art={<Cluster size="row" />} title="Мои режимы">
-        <button onClick={toggleForm} className="mm2-mine-plus" title="Добавить свой режим" aria-label="Добавить свой режим">
+        <button onClick={toggleForm} className="ds-btn ds-btn--icon mm2-mine-plus" title="Добавить свой режим" aria-label="Добавить свой режим">
           <MMIcon name="plus" size={15} />
         </button>
       </PaletteHead>
 
       {adding && (
         <div ref={addFormRef} className="mm2-add-form">
-          <div className="mm2-add-row">
-            <input ref={addInputRef} value={newEmoji} onChange={e => setNewEmoji(e.target.value)}
-              className="ds-input mm2-add-emoji" maxLength={2} />
-            <input aria-label="Название режима" value={newName} onChange={e => setNewName(e.target.value)}
-              onKeyDown={e => { if (e.key === 'Enter') void save(); /* сбой ловит сам: failed */ if (e.key === 'Escape') setAdding(false); }}
-              placeholder="Название…" maxLength={CUSTOM_MODE_NAME_MAX} className="ds-input" />
-          </div>
+          <input ref={addInputRef} aria-label="Название режима" value={newName} onChange={e => setNewName(e.target.value)}
+            onKeyDown={e => { if (e.key === 'Enter') void save(); /* сбой ловит сам: failed */ if (e.key === 'Escape') setAdding(false); }}
+            placeholder="Название…" maxLength={CUSTOM_MODE_NAME_MAX} className="ds-input" />
           <ShapePicker newType={newType} newCopingSub={newCopingSub} setNewType={setNewType} setNewCopingSub={setNewCopingSub} />
           <div className="mm2-add-row">
-            <button onClick={save} className="ds-btn ds-btn--sm">Сохранить</button>
-            <button onClick={() => setAdding(false)} aria-label="Отменить" className="ds-btn ds-btn--icon ds-btn--sm"><MMIcon name="close" size={13} /></button>
+            <button onClick={save} className="ds-btn">Сохранить</button>
+            <button onClick={() => setAdding(false)} aria-label="Отменить" className="ds-btn ds-btn--icon"><MMIcon name="close" size={13} /></button>
           </div>
           {failed === 'save' && (
             <div role="alert" className="mm2-pal-sub is-err">Не получилось сохранить режим. {tr('Попробуй ещё раз.', 'Попробуйте ещё раз.')}</div>
@@ -90,7 +85,7 @@ export function CustomModesPalette({ state, setState, onAdd }: Props) {
       {all.map(m => (
         <div key={m.id} className="mm2-mine-row">
           <PaletteRow item={customItem(m)} onAdd={onAdd} />
-          <button onClick={() => remove(m.id)} className="mm2-mine-del" title="Удалить" aria-label="Удалить"><MMIcon name="close" size={11} /></button>
+          <button onClick={() => remove(m.id)} className="ds-btn ds-btn--icon mm2-mine-del" title="Удалить" aria-label="Удалить"><MMIcon name="close" size={14} /></button>
         </div>
       ))}
 

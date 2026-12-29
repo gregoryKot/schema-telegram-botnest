@@ -2,13 +2,13 @@
 // стрелка и молния у всех подряд (docs/design/APP_2026-11.md, «Меню, ⌘K»). Раздел — знак раздела
 // (navLook.ts), быстрое действие — знак своей сущности (quickActionSign.ts), клиент —
 // бледный кружок с инициалами, как в меню кабинета, переключение режима — Cluster («кто у руля»).
-// Каждая строка — в группе с подписью ds-label (Клиенты, Разделы, Справочник, Действия; быстрые действия
+// Каждая строка — в группе с тихой меткой (Клиенты, Разделы, Справочник, Действия; быстрые действия
 // без запроса — группами реестра). Под полем — что ищется и примеры запросов; пусто — PaperEmpty с чашкой,
 // та же подсказка и примеры. Сборка строк — commandPalette/paletteRows.ts. Палитра — ленивый чанк.
 // Строки — listbox: группа role="group", строка role="option"; фокус остаётся в поле (aria-activedescendant).
 import { Fragment } from 'react';
 import { SignArt } from './art/SignArt';
-import { PaperEmpty } from './art/PaperEmpty';
+import { SearchEmpty } from './art/PaperEmpty';
 import type { CmdMark, CmdRow } from './commandPalette/cmdRow';
 import { Hit } from './commandPalette/Hit';
 import { CMD_LIST_ID, cmdOptionId } from './commandPalette/listIds';
@@ -34,7 +34,7 @@ function Examples({ examples, onExample }: { examples: string[]; onExample: (que
     <div className="cmd-examples">
       <span className="ds-sub">Например:</span>
       {examples.map((e) => (
-        <button key={e} type="button" className="cmd-example" onClick={() => onExample(e)}>{e}</button>
+        <button key={e} type="button" className="ds-chip ds-chip--toggle cmd-example" onClick={() => onExample(e)}>{e}</button>
       ))}
     </div>
   );
@@ -51,15 +51,13 @@ function groupRuns(rows: CmdRow[]): { group: string; from: number; to: number }[
   return runs;
 }
 
-export function CmdList({ rows, sel, onSelect, onRun, note, emptyText = 'Ничего не нашлось', searching = false, help, examples = [], onExample, highlight = '', fixedQuery, crisis = false }: {
+export function CmdList({ rows, sel, onSelect, onRun, note, searching = false, help, examples = [], onExample, highlight = '', fixedQuery, crisis = false }: {
   rows: CmdRow[];
   sel: number;
   onSelect: (i: number) => void;
   onRun: (row: CmdRow) => void;
   /** Пояснение над списком (клиенты скрыты показом экрана); с ним «Ничего не нашлось» не дублируется. */
   note?: string;
-  /** Пустое состояние; на шаге «Кому дать задание» — про клиента. */
-  emptyText?: string;
   /** Введён запрос: подсказка и примеры уходят из-под поля в пустое состояние. */
   searching?: boolean;
   /** Что ищется: «Клиенты, листы справочника, разделы и действия». */
@@ -81,13 +79,13 @@ export function CmdList({ rows, sel, onSelect, onRun, note, emptyText = 'Нич�
       {!searching && help && <p className="ds-sub cmd-note">{help}</p>}
       {note && <p className="ds-sub cmd-note">{note}</p>}
       {fixedQuery && <p className="ds-sub cmd-note">Показаны результаты по запросу «{fixedQuery}»</p>}
-      {empty && !note && <div className="cmd-empty"><PaperEmpty>{emptyText}</PaperEmpty></div>}
-      {empty && searching && help && <p className="ds-sub cmd-note">Здесь ищутся: {help.toLowerCase()}</p>}
+      {empty && !note && <div className="cmd-empty"><SearchEmpty>{searching && help ? `Здесь ищутся: ${help.toLowerCase()}` : undefined}</SearchEmpty></div>}
+      {empty && note && searching && help && <p className="ds-sub cmd-note">Здесь ищутся: {help.toLowerCase()}</p>}
       {chips}
       <div id={CMD_LIST_ID} role="listbox" aria-label="Результаты поиска">
         {groupRuns(rows).map(({ group, from, to }) => (
           <div key={from} role="group" aria-label={group}>
-            <p className="ds-label cmd-group" role="presentation">{group}</p>
+            <p className="cmd-group" role="presentation">{group}</p>
             {rows.slice(from, to).map((row, at) => {
               const i = from + at;
               return (

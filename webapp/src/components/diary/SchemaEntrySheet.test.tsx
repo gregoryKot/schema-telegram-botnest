@@ -171,3 +171,15 @@ describe('SchemaEntrySheet — кто увидит записи', () => {
   });
 });
 
+
+describe('SchemaEntrySheet — черновик только после ввода', () => {
+  it('открыли и ничего не ввели — черновика нет; стёрли набранное — он уходит', () => {
+    renderSheet();
+    expect(localStorage.getItem('diary_draft_schema')).toBeNull();
+    const field = screen.getByLabelText('Что случилось?');
+    fireEvent.change(field, { target: { value: 'созвон' } });
+    expect(localStorage.getItem('diary_draft_schema')).toContain('созвон');
+    fireEvent.change(field, { target: { value: '' } });
+    expect(localStorage.getItem('diary_draft_schema')).toBeNull();
+  });
+});

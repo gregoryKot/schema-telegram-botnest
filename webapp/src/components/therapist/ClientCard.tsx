@@ -20,7 +20,7 @@ export function ClientCard({ client, today, onOpen }: Props) {
   return (
     <button type="button" className="ds-list-row ds-list-row--hover gr-row pp-paper gr-row--paper tc-tile" data-state={state}
       style={hueStyle(CLIENT_STATE_HUE[state])} onClick={() => onOpen(client)}>
-      <span className="gr-mark"><ClientLetter name={client.clientAlias || client.name || ''} className="tc-letter" /></span>
+      <span className="sign-plate"><ClientLetter name={client.clientAlias || client.name || ''} className="tc-letter" /></span>
       <span className="ds-list-body">
         <span className="ds-list-title tc-name">{name}</span>
         {alert && <span className="tc-line tc-alert"><b>{alert}</b></span>}

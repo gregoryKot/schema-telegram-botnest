@@ -3,17 +3,38 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import { cleanup, render } from '@testing-library/react';
 import { ClientCardFallback } from './ClientCardFallback';
+import { ClientLoadFailed } from './ClientLoadFailed';
 
 afterEach(cleanup);
 const loading = (tab?: string) => render(<ClientCardFallback state="loading" tab={tab} onBack={vi.fn()} onRetry={vi.fn()} />).container;
 
 describe('ClientCardFallback: загрузка', () => {
   it('«Обзор» — свой силуэт', () => {
-    expect(loading('overview').querySelector('.sks-brief-who')).toBeTruthy();
+    expect(loading('overview').querySelector('.ov-seq--skel')).toBeTruthy();
   });
-  it('«Задания» — листы со строками', () => {
-    const c = loading('tasks');
-    expect(c.querySelector('.sks-brief-who')).toBeNull();
-    expect(c.querySelectorAll('.sks-leaf').length).toBeGreaterThan(0);
+  it.each([
+    ['sessions', '.sks-tab--sessions'],
+    ['tasks', '.sks-tab--tasks'],
+    ['ysq', '.sks-tab--test'],
+    ['client_notes', '.sks-tab-filters'],
+    ['mode_map', '.sks-map-pal'],
+    ['plan', '.ps-cols'],
+  ])('вкладка %s — силуэт по форме своего экрана', (tab, mark) => {
+    const c = loading(tab);
+    expect(c.querySelector('.ov-seq--skel')).toBeNull();
+    expect(c.querySelector(mark)).toBeTruthy();
+  });
+});
+
+describe('ClientLoadFailed', () => {
+  it('у «Записей» ряд отбора остаётся: «—» вместо чисел, «Все» выбрана, вкладки не нажимаются', () => {
+    const c = render(<ClientLoadFailed tab="client_notes" onRetry={vi.fn()} />).container;
+    const tabs = [...c.querySelectorAll<HTMLButtonElement>('[role="tab"]')];
+    expect(tabs[0].textContent).toBe('Все—');
+    expect(tabs[0].getAttribute('aria-selected')).toBe('true');
+    expect(tabs.every((t) => t.disabled)).toBe(true);
+  });
+  it('на других вкладках ряда нет', () => {
+    expect(render(<ClientLoadFailed tab="overview" onRetry={vi.fn()} />).container.querySelector('[role="tab"]')).toBeNull();
   });
 });

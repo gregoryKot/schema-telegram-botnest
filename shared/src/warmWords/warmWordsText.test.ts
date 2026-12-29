@@ -23,6 +23,27 @@ describe('warmWordTitle', () => {
     );
     expect(warmWordTitle({ source: 'diary' }, undefined)).toBe('Режим');
   });
+
+  it('ответ себе при Критике и детской части не стоит под их именем; копингу — под его', () => {
+    expect(
+      warmWordTitle(
+        { source: 'answer', modeId: 'lonely_child' },
+        'Одинокий Ребёнок',
+      ),
+    ).toBe('Ответ себе');
+    expect(
+      warmWordTitle(
+        { source: 'answer', modeId: 'punitive_critic' },
+        'Карающий Критик',
+      ),
+    ).toBe('Ответ себе');
+    expect(
+      warmWordTitle(
+        { source: 'answer', modeId: 'detached_protector' },
+        'Отстранённый Защитник',
+      ),
+    ).toBe('Отстранённый Защитник');
+  });
 });
 
 describe('WARM_SOURCE_LABEL', () => {

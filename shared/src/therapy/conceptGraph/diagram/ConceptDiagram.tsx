@@ -1,5 +1,6 @@
 import { useId, useState, type ReactNode } from 'react';
 import type { ConceptGraphModel } from '../conceptGraphTypes';
+import { calmEdges } from './calmEdges';
 import { DiagramEdges } from './DiagramEdges';
 import { DiagramNeedsCircle } from './DiagramNeedsCircle';
 import { DiagramNodeView } from './DiagramNodeView';
@@ -24,9 +25,8 @@ const PANEL_MARGIN = 8;
  * потребностей показывают проценты колеса (`graph.needLinks`) за период,
  * выбранный над подписью круга; выбор живёт здесь и не сохраняется.
  *
- * Без `edit` — только чтение (схема у клиента, ConceptGraphView): «+» нет,
- * заготовка не нажимается, а тап по любой фигуре подсвечивает её линии, как у
- * потребности. Рисование одно на оба вида — копии раскладки нет.
+ * Без `edit` — только чтение (схема у клиента, ConceptGraphView): «+» нет, заготовка не
+ * нажимается, тап по любой фигуре подсвечивает её линии. Рисование одно на оба вида.
  */
 export function ConceptDiagram({
   graph,
@@ -85,7 +85,11 @@ export function ConceptDiagram({
         style={{ position: 'absolute', left: 0, top: 0, overflow: 'visible' }}
       >
         <DiagramNeedsCircle circle={layout.circle} titleY={layout.titleY} />
-        <DiagramEdges edges={layout.edges} focus={focus} uid={uid} />
+        <DiagramEdges
+          edges={edit ? calmEdges(layout.edges) : layout.edges}
+          focus={focus}
+          uid={uid}
+        />
       </svg>
       {layout.sections.map((s) => (
         <DiagramSectionHeader

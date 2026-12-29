@@ -57,6 +57,16 @@ describe('pathFacts — факты из «Моего пути»', () => {
     });
   });
 
+  it('разобранные моменты всего дневника перекрывают разборы из ленты, даже ноль', () => {
+    const of = (moments: number) =>
+      pathFacts({
+        journey: { ...journey, counts: { cases: 1, moments } as never },
+        today: '2026-12-28',
+      }).cases;
+    expect(of(4)).toBe(4);
+    expect(of(0)).toBe(0);
+  });
+
   it('сохранённый план берётся из серверного счётчика', () => {
     const saved = { ...journey, counts: { hardDayPlan: true } as never };
     expect(pathFacts({ journey: saved, today: '2026-12-28' }).planSaved).toBe(
@@ -72,6 +82,10 @@ describe('pathFacts — факты из «Моего пути»', () => {
       items: [{ type: 'tracker_day', at: '2026-12-28' }],
     };
     expect(pathFacts({ ...base, journey: counted }).trackerDays).toBe(2);
+    expect(pathFacts({ ...base, journey: counted }).trackedToday).toBe(true);
+    expect(pathFacts({ journey, today: '2026-12-28' }).trackedToday).toBe(
+      false,
+    );
   });
 });
 

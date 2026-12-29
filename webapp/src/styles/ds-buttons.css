@@ -1,0 +1,10 @@
+/* Элементы Книги стиля (docs/STYLE.md): опасная и белая кнопки. Основа .ds-btn — в cabinet.css.
+   Заливка — только у активной: неактивная одна на все кнопки (.ds-btn:disabled). */
+.ds-btn.ds-btn--danger:not(:disabled) { background: var(--accent-red); color: var(--on-accent-red); }
+.ds-btn.ds-btn--on-accent:not(:disabled) { background: var(--on-accent); color: var(--accent); }
+@media (hover: hover) and (pointer: fine) {
+  .ds-btn.ds-btn--danger:hover:not(:disabled) { background: color-mix(in srgb, var(--accent-red) 88%, var(--text)); }
+  .ds-btn.ds-btn--on-accent:hover:not(:disabled) { background: color-mix(in srgb, var(--on-accent) 88%, var(--accent)); }
+}
+/* Кольцо двойное: на фиолетовом поле видно внешнее, в плашке — внутреннее. */
+.ds-btn.ds-btn--on-accent:focus-visible { outline: 2px solid var(--on-accent); outline-offset: 4px; box-shadow: 0 0 0 4px var(--accent); }

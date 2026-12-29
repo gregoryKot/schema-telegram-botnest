@@ -15,7 +15,7 @@ export function PathPhasesSheet({ path, rows, onClose }: { path: PathState; rows
   return (
     <ConceptFullscreenSheet title="Изменить фазы" label="Путь клиента" column={680} closeLabel="Закрыть" onClose={onClose} panel>
       <div className="ph-create">
-        <h2 className="pp-hero-title">Фазы пути</h2>
+        <h2 className="ps-title">Фазы пути</h2>
         {rows.length === 0 && <p className="ds-sub">В пути пока нет фаз.</p>}
         <ul className="ps-rows">
           {rows.map((r) => (
@@ -26,9 +26,9 @@ export function PathPhasesSheet({ path, rows, onClose }: { path: PathState; rows
                 <>
                   <span className="ps-row-main ps-text">{r.phase.name}</span>
                   <button type="button" className="ps-link" aria-label={`Изменить фазу «${r.phase.name}»`} onClick={() => open(r.phase.id)}>Изменить</button>
-                  <button type="button" className="ps-x" aria-label={`Фазу «${r.phase.name}» выше`} disabled={path.busy || !r.canUp} onClick={() => void path.movePhase(r.phase.id, -1)}>↑</button>
-                  <button type="button" className="ps-x" aria-label={`Фазу «${r.phase.name}» ниже`} disabled={path.busy || !r.canDown} onClick={() => void path.movePhase(r.phase.id, 1)}>↓</button>
-                  <button type="button" className="ps-x" aria-label={`Удалить фазу «${r.phase.name}»`} disabled={path.busy} onClick={() => { path.clearError(); setRemoving(r); }}>×</button>
+                  <button type="button" className="ds-btn ds-btn--icon ps-x" aria-label={`Фазу «${r.phase.name}» выше`} disabled={path.busy || !r.canUp} onClick={() => void path.movePhase(r.phase.id, -1)}>↑</button>
+                  <button type="button" className="ds-btn ds-btn--icon ps-x" aria-label={`Фазу «${r.phase.name}» ниже`} disabled={path.busy || !r.canDown} onClick={() => void path.movePhase(r.phase.id, 1)}>↓</button>
+                  <button type="button" className="ds-btn ds-btn--icon ps-x" aria-label={`Удалить фазу «${r.phase.name}»`} disabled={path.busy} onClick={() => { path.clearError(); setRemoving(r); }}>×</button>
                 </>
               )}
             </li>

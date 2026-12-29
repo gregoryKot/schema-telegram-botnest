@@ -8,8 +8,7 @@ import { INVITE_CODE_HINT } from './therapistLinkCopy';
 // приглашения — кабинет («Новый клиент», «Ссылка») и «Кабинет терапевта» в
 // настройках. Кнопка — тихая обводочная дизайн-системы (ds-btn, CSS сайта).
 export const inviteCodeStyle = {
-  fontFamily: 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace',
-  fontSize: '1.0625rem',
+  font: 'var(--type-section)',
   letterSpacing: '0.08em',
   color: 'var(--text)',
   userSelect: 'all',
@@ -28,7 +27,7 @@ export function InviteCodeBox({
     <div className={className} style={{ marginTop: 12 }}>
       <div
         style={{
-          fontSize: '0.75rem',
+          font: 'var(--type-caption)',
           color: 'var(--text-sub)',
           marginBottom: 6,
         }}
@@ -55,7 +54,7 @@ export function InviteCodeBox({
       <CopyFailedHint show={failed} />
       <p
         style={{
-          fontSize: '0.75rem',
+          font: 'var(--type-caption)',
           lineHeight: 1.5,
           color: 'var(--text-faint)',
           margin: '8px 0 0',

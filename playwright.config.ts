@@ -55,6 +55,7 @@ export default defineConfig({
         'focus-gap.spec.ts',
         'screen-registry.spec.ts',
         'screen-snapshots.spec.ts',
+        'skeleton-match.spec.ts',
       ],
       use: { ...commonUse, baseURL: 'http://127.0.0.1:4173' },
     },

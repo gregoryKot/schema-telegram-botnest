@@ -73,7 +73,7 @@ function LinkDeviceContent({ code }: { code: string }) {
 
       {!preview && (
         <div className="am-skel" aria-hidden="true">
-          <Skeleton height={14} /><Skeleton height={14} width="85%" /><Skeleton height={64} radius={16} />
+          <Skeleton height={14} /><Skeleton height={14} width="85%" /><Skeleton height={64} radius="var(--r-16)" />
         </div>
       )}
 

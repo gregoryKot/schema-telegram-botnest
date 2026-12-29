@@ -2,67 +2,12 @@ import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { loadPracticeJourney } from './journey-practice-sessions.util';
 import { modeDiaryItem, schemaDiaryLabels } from './journey-mode-item';
-import { loadPathFacts, type PathCounts } from './journey-path-facts';
-type PracticeJourney = Awaited<ReturnType<typeof loadPracticeJourney>>;
+import { loadPathFacts } from './journey-path-facts';
+import { countMoments, MODE_FEED_SELECT } from './journey-moments';
+import type { JourneyData, JourneyItem } from './journey-types';
 
-// «Мой путь» — сводный архив всей активности пользователя: сколько раз и когда
-// он заполнял трекер, дневники, практики, тесты и упражнения. Лента отдаёт
-// тип, дату и enum-идентификаторы (needId/modeId/schemaId); метки дневников
-// шифруются при записи — их расшифровывает journey-diary-labels.ts, свободный
-// текст здесь не читается вовсе. Счётчики — честные полные, из тех же выборок.
-
-export type JourneyItemType =
-  | 'tracker_day'
-  | 'note'
-  | 'schema_diary'
-  | 'mode_diary'
-  | 'case'
-  | 'gratitude'
-  | 'practice'
-  | 'plan_done'
-  | 'ysq'
-  | 'belief_check'
-  | 'letter'
-  | 'flashcard'
-  | 'safe_place'
-  | 'schema_note'
-  | 'mode_note';
-
-export interface JourneyItem {
-  type: JourneyItemType | PracticeJourney['items'][number]['type'];
-  /** ISO-датавремя или YYYY-MM-DD (у дневных записей время не хранится) */
-  at: string;
-  /** id строки-источника — по нему фронт подтягивает содержимое записи
-   * (через обычные расшифровывающие эндпоинты) для карточки-результата */
-  id?: number;
-  needId?: string;
-  modeId?: string;
-  schemaIds?: string[];
-}
-
-export interface JourneyCounts {
-  trackerDays: number;
-  notes: number;
-  schemaDiary: number;
-  modeDiary: number;
-  cases: number;
-  gratitudeDays: number;
-  practices: number;
-  plansDone: number;
-  ysqTests: number;
-  childhoodDone: boolean;
-  beliefChecks: number;
-  letters: number;
-  flashcards: number;
-  safePlace: boolean;
-  schemaNotes: number;
-  modeNotes: number;
-}
-
-export interface JourneyData {
-  counts: JourneyCounts & PracticeJourney['counts'] & PathCounts;
-  items: JourneyItem[];
-}
+// «Мой путь» — сводный архив активности: трекер, дневники, практики, тесты и
+// упражнения. Лента отдаёт тип, дату и enum-идентификаторы, без свободного текста.
 
 // Потолок ленты: старое сверх лимита не отдаём (счётчики всё равно полные).
 // Тяжёлые источники (растут с каждым действием юзера) ниже разбиты на два
@@ -98,6 +43,8 @@ export class JourneyService {
       childhoodCount,
       beliefChecksCount,
       beliefChecks,
+      phraseChecksCount,
+      phraseChecks,
       lettersCount,
       letters,
       flashcardsCount,
@@ -129,7 +76,7 @@ export class JourneyService {
         where: by,
         take: FEED_LIMIT,
         orderBy: { createdAt: 'desc' },
-        select: { id: true, createdAt: true, modeId: true, fromCase: true },
+        select: MODE_FEED_SELECT,
       }),
       p.gratitudeDiaryEntry.count({ where: by }),
       p.gratitudeDiaryEntry.findMany({
@@ -170,6 +117,13 @@ export class JourneyService {
         orderBy: { createdAt: 'desc' },
         select: { id: true, createdAt: true },
       }),
+      p.userPhraseCheck.count({ where: by }),
+      p.userPhraseCheck.findMany({
+        where: by,
+        take: FEED_LIMIT,
+        orderBy: { createdAt: 'desc' },
+        select: { id: true, createdAt: true },
+      }),
       p.userLetter.count({ where: by }),
       p.userLetter.findMany({
         where: by,
@@ -200,8 +154,7 @@ export class JourneyService {
       loadPathFacts(p, userId),
     ]);
 
-    // Старые пользователи прошли тест до появления таблицы истории —
-    // сам результат тогда единственный след прохождения.
+    // Тест до появления истории: сам результат — единственный след.
     const ysqFeed = ysqHistory.length
       ? ysqHistory.map((h) => ({
           type: 'ysq' as const,
@@ -242,6 +195,11 @@ export class JourneyService {
       ...ysqFeed,
       ...beliefChecks.map((e) => ({
         type: 'belief_check' as const,
+        id: e.id,
+        at: iso(e.createdAt),
+      })),
+      ...phraseChecks.map((e) => ({
+        type: 'phrase_check' as const,
         id: e.id,
         at: iso(e.createdAt),
       })),
@@ -287,12 +245,14 @@ export class JourneyService {
         ysqTests: ysqFeed.length,
         childhoodDone: childhoodCount > 0,
         beliefChecks: beliefChecksCount,
+        phraseChecks: phraseChecksCount,
         letters: lettersCount,
         flashcards: flashcardsCount,
         safePlace: safePlace !== null,
         schemaNotes: schemaNotes.length,
         modeNotes: modeNotes.length,
         ...pathCounts,
+        moments: countMoments(modeDiary),
         ...practiceCounts,
       },
       items,

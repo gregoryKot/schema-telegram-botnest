@@ -31,7 +31,7 @@ export function TodaySection({ needs, ratings, onOpenSchema, onOpenTracker, refr
   const [quickOpen, setQuickOpen] = useState(false);
   const todo = useTodayTaskLayer(screens, { refreshKey, onOpenTracker, reloadDiaries });
   const path = useTodayPath({
-    refreshKey, hidden: !!todo.card,
+    refreshKey, hidden: !!todo.card || todo.loadFailed,
     onTracker: () => onOpenTracker(), onCase: () => setCaseOpen('flow'), onMap: () => setCaseOpen('map'),
   });
 
@@ -44,6 +44,7 @@ export function TodaySection({ needs, ratings, onOpenSchema, onOpenTracker, refr
         mapNew={hasNewOnMap(modeEntries, mapSeen)}
         onMap={() => { trackHomeTile('selfmap'); seeMap(); setCaseOpen('map'); }} />
 
+      {todo.alert}
       <HomeTiles
         ratings={ratings}
         tracker={tracker}

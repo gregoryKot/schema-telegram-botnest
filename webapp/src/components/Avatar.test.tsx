@@ -12,6 +12,10 @@ describe('Avatar', () => {
     expect(el.getAttribute('style')).toBeNull();
     expect(el.getAttribute('aria-hidden')).toBe('true');
   });
+  it('размер — ступенью Книги стиля, а не классом места', () => {
+    const { container } = render(<Avatar initials="Е" size="l" />);
+    expect(container.firstElementChild!.className).toBe('ds-avatar ds-avatar--l');
+  });
   it('нет буквы (имя не задано) — кружка нет, а не точка', () => {
     const { container } = render(<Avatar initials="" />);
     expect(container.firstChild).toBeNull();

@@ -1,31 +1,20 @@
 /* Клиент · Профиль. Префикс cpf-. Язык живой бумаги (b21, docs/archive/APP_2026-11.md): витрина плиток
    цветной бумаги, «ритм дней» одним блоком между линиями, значки достижений на своей бумаге. */
-.cpf-page { max-width: 1100px; }
+.cpf-page { max-width: var(--page-max); }
 .cpf-skeleton { display: flex; flex-direction: column; gap: 20px; }
-.cpf-skel-ach { padding-top: 10px; }
+.cpf-skel-ach { padding-top: 12px; }
 .cpf-tile--skel { cursor: default; }
-.cpf-skel-ach .cpf-ach-text { flex: 1; gap: 6px; }
+.cpf-skel-ach .cpf-ach-text { flex: 1; gap: 8px; }
 @media (min-width: 1024px) {
   .cpf-skeleton .cpf-rhythm--two .cpf-rhythm-row { grid-template-columns: minmax(0, 1fr) minmax(0, 470px); }
 }
-.cpf-label { margin-bottom: 10px; }
+.cpf-label { margin-bottom: 12px; }
 .cpf-title { display: inline-flex; align-items: center; gap: 12px; min-width: 0; }
 
-/* Шапка (#906), один состав на любой ширине: аватар, надпись / заголовок / подпись,
-   справа «Настроить экран» и шестерёнка «Настройки». Действия переносятся второй
-   строкой, когда не помещаются рядом с текстом (телефон). */
-.cpf-head { display: flex; align-items: center; gap: 16px 20px; flex-wrap: wrap; }
-.cpf-head .pp-art--hero { margin-left: auto; }
-.cpf-avatar { width: 80px; height: 80px; font-size: 1.875rem; }
-.cpf-head-text { flex: 1 1 200px; min-width: 0; }
-.cpf-head-sub { margin-top: 8px; }
-/* Имя читается целиком; без пробелов переносится внутри слова, а не уходит за край. */
-.cpf-head-name { overflow-wrap: anywhere; }
-.cpf-head .ds-h1 i { font-style: normal; color: var(--text); }
-.cpf-head-actions { display: flex; align-items: center; gap: 12px; margin-left: auto; }
 
 /* ── Пустой профиль: лист начала пути и одна кнопка (ProfileStart) ─────────────────────────── */
 .cpf-start { display: block; }
+.cpf-start .pp-hero-title { font: var(--type-section); }
 .cpf-start-body { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
 .cpf-start-cta { align-self: flex-start; margin-top: 8px; }
 @media (min-width: 768px) and (min-height: 501px), (min-width: 768px) and (pointer: fine) { .cpf-start-cta { width: auto; } }
@@ -37,16 +26,16 @@
 .cpf-shelf-item { display: flex; min-width: 0; }
 /* Заметки витрины стоят встык с блоками между линиями (старт «Мой портрет», «Ритм»): линия на стыке одна. */
 .pp-block.cpf-tile { flex: 1; min-width: 0; min-height: var(--cpf-tile-h); margin: 0; padding: 20px; border-radius: var(--r-24); background: var(--field-bg); --strokes-edge: var(--field-bg); cursor: pointer; }
-.pp-block-title.cpf-tile-title { font-size: 1.625rem; line-height: 1.05; }
-.cpf-tile-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 10px; }
+.pp-block-title.cpf-tile-title { font: var(--type-section); }
+.cpf-tile-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 12px; }
 @media (hover: hover) and (pointer: fine) { .cpf-tile:hover .pp-arrow { transform: translateX(3px); } }
 .cpf-tile .pp-arrow { transition: transform .12s; }
 .cpf-tile-text { display: flex; flex-direction: column; gap: 8px; }
-.cpf-tile-quote { font-family: var(--serif); font-size: 1.0625rem; line-height: 1.4; color: var(--text); display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; overflow-wrap: anywhere; }
-.cpf-tile-source { font-size: 0.8125rem; color: var(--text-sub); }
-.cpf-tile-art { display: block; margin-top: auto; padding-top: 6px; }
+.cpf-tile-quote { font: var(--type-text); color: var(--text); display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; overflow-wrap: anywhere; }
+.cpf-tile-source { font: var(--type-caption); color: var(--text-sub); }
+.cpf-tile-art { display: block; margin-top: auto; padding-top: 8px; }
 .cpf-tile-art .pp-art { width: 112px; height: 60px; }
-.cpf-tile-metas { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; min-width: 0; }
+.cpf-tile-metas { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; min-width: 0; }
 .cpf-tile-link { min-height: 44px; padding: 0; text-align: left; }
 /* Плитка во всю ширину строки (одна плитка; третья на планшете; все на телефоне — mobile.css):
    текст слева, знак справа на всю высоту текста, стрелка внизу. */
@@ -66,39 +55,39 @@
 /* ── Ритм дней: счётчики, серия, теплокарта — один блок (RhythmBlock) ────────── */
 .cpf-rhythm { gap: 24px; }
 .cpf-counters { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
-.cpf-counter { padding: 2px 20px; }
+.cpf-counter { padding: 4px 20px; }
 .cpf-counter:first-child { padding-left: 0; }
-.cpf-counter-num { font-size: 2.5rem; }
-.cpf-counter-label { font-size: 0.8125rem; margin-top: 6px; color: var(--text-sub); }
-.cpf-rhythm-row { display: grid; grid-template-columns: minmax(0, 1fr); gap: 28px; }
+.cpf-counter-num { font: var(--type-num); }
+.cpf-counter-label { font: var(--type-caption); margin-top: 8px; color: var(--text-muted); }
+.cpf-rhythm-row { display: grid; grid-template-columns: minmax(0, 1fr); gap: 32px; }
 .cpf-rhythm-row > * { order: var(--blk-o); min-width: 0; }
 @media (min-width: 1024px) {
   .cpf-rhythm--two .cpf-rhythm-row { grid-template-columns: minmax(0, 1fr) auto; column-gap: 48px; align-items: start; }
 }
 
-.cpf-streak-card, .cpf-heat-card { display: flex; flex-direction: column; gap: 14px; }
+.cpf-streak-card, .cpf-heat-card { display: flex; flex-direction: column; gap: 16px; }
 .cpf-streak-top { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
 .cpf-streak-main { display: flex; align-items: baseline; gap: 12px; }
-.cpf-streak-num { font-size: 3.5rem; color: var(--text); }
+.cpf-streak-num { font: var(--type-num-big); color: var(--text); }
 .cpf-streak-num.is-done { color: var(--accent); }
-.cpf-streak-cap { font-size: 0.8125rem; font-weight: 600; color: var(--text-sub); line-height: 1.2; white-space: pre-line; }
+.cpf-streak-cap { font: var(--type-caption); color: var(--text-muted); white-space: pre-line; }
 .cpf-streak-side { display: flex; gap: 20px; text-align: center; }
-.cpf-streak-side .ds-label { font: 600 0.8125rem/1.3 var(--sans); letter-spacing: 0; color: var(--text-muted); }
-.cpf-streak-val { font-family: var(--serif); font-size: 1.375rem; line-height: 1; color: var(--text); margin-bottom: 4px; }
-.cpf-week { display: flex; gap: 6px; }
-.cpf-week-day { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 5px; }
+.cpf-streak-side .ds-label { font: var(--type-caption); letter-spacing: 0; color: var(--text-muted); }
+.cpf-streak-val { font: var(--type-section); color: var(--text); margin-bottom: 4px; }
+.cpf-week { display: flex; gap: 8px; }
+.cpf-week-day { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 8px; }
 /* Серия — мохом, как теплокарта: день есть — полоска цвета данных (≥3:1 к бумаге), сегодня — глубже. */
-.cpf-week-bar { width: 100%; height: 6px; border-radius: 3px; background: var(--paper-sunk); }
+.cpf-week-bar { width: 100%; height: 6px; border-radius: var(--r-4); background: var(--paper-sunk); }
 .cpf-week-bar.is-done { background: var(--accent-hot); }
 .cpf-week-bar.is-today.is-done { background: var(--accent); }
-.cpf-week-name { font-size: 0.6875rem; color: var(--text-faint); }
-.cpf-week-name.is-today { color: var(--accent); font-weight: 700; }
+.cpf-week-name { font: var(--type-caption); color: var(--text-muted); }
+.cpf-week-name.is-today { color: var(--accent); }
 .cpf-cta { width: 100%; justify-content: center; min-height: 44px; }
 
 .cpf-heat-tools { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
-.cpf-heat-wrap { display: flex; flex-direction: column; gap: 6px; }
+.cpf-heat-wrap { display: flex; flex-direction: column; gap: 8px; }
 .cpf-heat-months, .cpf-heat-grid { display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); gap: 4px; }
-.cpf-heat-months span { font-size: 0.6875rem; color: var(--text-faint); white-space: nowrap; overflow: visible; line-height: 0.8125rem; }
+.cpf-heat-months span { font: var(--type-caption); color: var(--text-muted); white-space: nowrap; overflow: visible; }
 .cpf-heat-days { display: none; }
 .cpf-heat-grid { grid-auto-flow: column; grid-template-rows: repeat(7, auto); }
 /* Ступени акцента: пустой день — тихая клетка, дальше бледный, мягкий и основной фиолетовый. */
@@ -107,13 +96,13 @@
 .cpf-heat--2 { background: var(--accent-hot); }
 .cpf-heat--3 { background: var(--accent); }
 .cpf-heat.is-future { visibility: hidden; }
-.cpf-heat-legend { display: flex; gap: 6px; align-items: center; justify-content: flex-end; font-size: 0.75rem; color: var(--text-faint); }
-.cpf-heat-legend .cpf-heat { width: 12px; height: 12px; aspect-ratio: auto; border-radius: 3px; }
+.cpf-heat-legend { display: flex; gap: 8px; align-items: center; justify-content: flex-end; font: var(--type-caption); color: var(--text-muted); }
+.cpf-heat-legend .cpf-heat { width: 12px; height: 12px; aspect-ratio: auto; border-radius: var(--r-4); }
 
 /* ── Достижения и паттерны: секции без карточек, значки на своей бумаге ─────────────────────── */
-.cpf-duo { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 16px 40px; align-items: start; }
+.cpf-duo { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 16px 32px; align-items: start; }
 /* Линия над секцией не нужна: блок «ритма» выше уже закрыт своей линией (pp-block), две подряд читались рамкой. */
-.cpf-sec { display: flex; flex-direction: column; gap: 16px; padding: 10px 0 6px; }
+.cpf-sec { display: flex; flex-direction: column; gap: 16px; padding: 12px 0 8px; }
 .cpf-sec--btn { cursor: pointer; }
 .cpf-ach-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 16px 12px; }
 /* Диалог «Достижения»: на телефоне — столбец, шире — две колонки с нормальной строкой описания;
@@ -121,26 +110,26 @@
 .cpf-dlg-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 8px 16px; }
 .cpf-dlg-grid > .cpf-ach--dlg { align-items: flex-start; }
 .cpf-ach { display: flex; align-items: center; gap: 12px; min-width: 0; }
-.cpf-ach-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-.cpf-ach-title { font-size: 0.8125rem; font-weight: 700; line-height: 1.3; color: var(--text); }
-.cpf-ach-desc { font-size: 0.75rem; line-height: 1.3; color: var(--text-faint); }
-.cpf-ach:not(.is-earned) .cpf-ach-title { color: var(--text-sub); font-weight: 600; }
-.cpf-ach-progress { font-size: 0.75rem; font-weight: 700; color: var(--accent); }
+.cpf-ach-text { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.cpf-ach-title { font: var(--type-row); color: var(--text); }
+.cpf-ach-desc { font: var(--type-caption); color: var(--text-muted); }
+.cpf-ach:not(.is-earned) .cpf-ach-title { color: var(--text-sub); }
+.cpf-ach-progress { font: var(--type-mini); color: var(--accent); }
 .cpf-ach-more { display: none; }
-.cpf-ach--dlg { padding: 8px; margin: -2px; border-radius: var(--r-14); }
+.cpf-ach--dlg { padding: 8px; margin: -2px; border-radius: var(--r-16); }
 .cpf-ach--dlg.is-earned { cursor: pointer; }
 @media (hover: hover) and (pointer: fine) { .cpf-ach--dlg.is-earned:hover { background: var(--paper-sunk); } }
 /* Значок: бумага оттенка знака и сплошной сдвинутый слой под ней («бумага на бумаге»); не получено —
    силуэт: тихая бумага, знак одним тоном, без слоя. */
-.cpf-badge { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 54px; height: 54px; border-radius: var(--r-14); background: var(--field-bg); }
+.cpf-badge { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 54px; height: 54px; border-radius: var(--r-16); background: var(--field-bg); }
 .cpf-badge .pp-art { width: 42px; height: 24px; }
 .cpf-badge.is-locked { background: var(--paper-sunk); box-shadow: none; }
-.cpf-badge.is-locked svg [fill]:not([fill="none"]) { fill: color-mix(in srgb, var(--text-faint) 80%, var(--paper-sunk)); fill-opacity: 1; }
-.cpf-badge.is-locked svg [stroke]:not([stroke="none"]) { stroke: color-mix(in srgb, var(--text-faint) 80%, var(--paper-sunk)); }
+.cpf-badge.is-locked svg [fill]:not([fill="none"]) { fill: color-mix(in srgb, var(--text-muted) 80%, var(--paper-sunk)); fill-opacity: 1; }
+.cpf-badge.is-locked svg [stroke]:not([stroke="none"]) { stroke: color-mix(in srgb, var(--text-muted) 80%, var(--paper-sunk)); }
 
 /* Диалоги профиля: окно Dialog прозрачно, белый лист — обёртка (cpf-paper-dlg). */
 .sk-dialog-box:has(> .cpf-paper-dlg) { padding: 0; background: transparent; border: 0; box-shadow: none; }
-.cpf-paper-dlg { padding: 28px 24px; border-radius: var(--r-16); background: var(--surface); --strokes-edge: var(--surface); }
+.cpf-paper-dlg { padding: 32px 24px; border-radius: var(--r-16); background: var(--surface); --strokes-edge: var(--surface); }
 .cpf-ach-detail .ds-link.sk-dialog-link { justify-content: center; }
 .cpf-paper-dlg--list { background: var(--bg); color: var(--text); border: 1px solid var(--line); }
 .cpf-dlg-head { margin-bottom: 20px; }
@@ -162,38 +151,37 @@
 .cpf-vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 /* Паттерны: лучший день — шалфей, тяжелее — роза; бумага без обводки. Полоса — цвет данных потребности (--nd). */
 .cpf-pills { display: flex; flex-wrap: wrap; gap: var(--space-8); }
-.cpf-pill { display: flex; align-items: center; gap: var(--space-6); padding: var(--space-10) var(--space-14); border-radius: var(--r-12); }
+.cpf-pill { display: flex; align-items: center; gap: var(--space-8); padding: var(--space-12) var(--space-16); border-radius: var(--r-16); }
 .cpf-pill.is-best { --h: 135; }
 .cpf-pill.is-worst { --h: 25; }
-.cpf-pill-key { font-size: 0.75rem; color: var(--text-sub); margin-bottom: var(--space-2); }
-.cpf-pill-val { font-size: 0.9375rem; }
-.cpf-progs { display: flex; flex-direction: column; gap: var(--space-14); }
-.cpf-prog { display: flex; flex-direction: column; gap: var(--space-6); }
+.cpf-pill-key { font: var(--type-caption); color: var(--text-muted); margin-bottom: var(--space-4); }
+.cpf-pill-val { font: var(--type-row); }
+.cpf-progs { display: flex; flex-direction: column; gap: var(--space-16); }
+.cpf-prog { display: flex; flex-direction: column; gap: var(--space-8); }
 .cpf-prog-head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-8); font-size: 0.875rem; color: var(--text); }
 .cpf-prog-val { font-size: 0.875rem; white-space: nowrap; }
 .cpf-prog-val.is-up { color: var(--accent); }
 .cpf-prog-val.is-down { color: var(--err); }
-.cpf-prog-val.is-flat { color: var(--text-faint); }
-.cpf-prog-val.is-none { color: var(--text-faint); }
+.cpf-prog-val.is-flat { color: var(--text-muted); }
+.cpf-prog-val.is-none { color: var(--text-muted); }
 .cpf-prog-track { height: 6px; border-radius: var(--r-4); background: var(--paper-sunk); overflow: hidden; }
 .cpf-prog-fill { height: 100%; border-radius: var(--r-4); background: var(--nd); }
 .cpf-help { display: inline-flex; align-items: center; justify-content: center; background: none; border: none; padding: 0; cursor: pointer; margin: -13px; }
-.cpf-help-dot { display: flex; align-items: center; justify-content: center; border-radius: 50%; background: oklch(0.85 0.05 var(--h)); color: var(--text-sub); font-size: 0.6875rem; font-weight: 600; }
+.cpf-help-dot { display: flex; align-items: center; justify-content: center; border-radius: 50%; background: var(--surface-2); color: var(--text-muted); font: var(--type-mini); }
 
 /* Карточка «Терапевт» (b24): лист неба (ENTITY_LOOK.therapist), шапка — буква, имя, знак Talk один раз;
    ниже колонкой — билет сессии (SessionTicket, client-booking.css), кнопка записи, строка «Схема случая». */
-.cpf-therapist { --h: 240; --cbk-cut: var(--paper-tint); display: flex; flex-direction: column; gap: 16px; align-items: stretch; border-radius: var(--r-16); padding: 20px 22px; }
-.cpf-therapist-head { display: flex; align-items: center; gap: 14px; }
-.cpf-therapist-ava { width: 48px; height: 48px; font-size: 1.25rem; }
+.cpf-therapist { --h: 240; --cbk-cut: var(--paper-tint); display: flex; flex-direction: column; gap: 16px; align-items: stretch; border-radius: var(--r-16); padding: 20px 24px; }
+.cpf-therapist-head { display: flex; align-items: center; gap: 16px; }
 .cpf-therapist-body { flex: 1; min-width: 0; }
-.cpf-therapist-label { font-size: 0.75rem; letter-spacing: .08em; text-transform: uppercase; color: var(--text-sub); }
-.cpf-therapist-name { font-family: var(--serif); font-size: 1.375rem; line-height: 1.2; margin-top: 2px; overflow-wrap: anywhere; }
+.cpf-therapist-label { font: var(--type-caption); color: var(--text-muted); }
+.cpf-therapist-name { font: var(--type-section); margin-top: 4px; overflow-wrap: anywhere; }
 .cpf-therapist-sign { display: inline-flex; flex: none; }
 /* «Схема случая» — своя строка во всю ширину карточки, под терапевтом (MyConceptRow). */
-.cpf-therapist-concept { border: 0; margin-bottom: -8px; cursor: pointer; }
+.ds-list-row.cpf-therapist-concept { border: 0; margin-bottom: -8px; cursor: pointer; }
 .cpf-therapist-concept .ds-sub { text-wrap: pretty; }
 /* Бывший терапевт (FormerTherapistNote): сообщение вместо карточки «Терапевт». */
-.cpf-former { padding: 22px 24px; border-radius: var(--r-24); }
+.cpf-former { padding: 24px 24px; border-radius: var(--r-24); }
 
 /* Ссылки внизу профиля (телефон) и удаление аккаунта. */
 .cpf-delete { padding-top: 20px; }
@@ -202,21 +190,21 @@
 .cpf-testline { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 0.8125rem; color: var(--text-sub); }
 .cpf-delta { font-weight: 700; color: var(--text-sub); }
 .cpf-delta.is-better { color: var(--accent); }
-.cpf-bar { display: flex; align-items: center; gap: var(--space-10); flex: 1; min-width: 0; }
+.cpf-bar { display: flex; align-items: center; gap: var(--space-12); flex: 1; min-width: 0; }
 .cpf-bar-name { width: 196px; flex-shrink: 0; display: flex; align-items: center; gap: var(--space-8); font-size: 0.875rem; color: var(--text); }
 .cpf-bar-sign { display: inline-flex; width: 44px; justify-content: center; flex: none; }
 .cpf-bar-track { flex: 1; height: 8px; border-radius: var(--r-4); background: var(--paper-sunk); overflow: hidden; }
 .cpf-bar-fill { height: 100%; border-radius: var(--r-4); background: var(--nd); transition: width .4s ease; }
 .cpf-bar-n { width: 16px; text-align: right; font-size: 0.8125rem; font-weight: 700; color: var(--text); }
-.cpf-bar-n.is-zero { color: var(--text-faint); }
+.cpf-bar-n.is-zero { color: var(--text-muted); }
 .cpf-needrows { display: flex; flex-direction: column; gap: var(--space-8); margin-bottom: var(--space-20); }
 .cpf-needrow { display: flex; align-items: center; gap: var(--space-8); width: 100%; min-height: 72px; padding: var(--space-8) var(--space-16); background: var(--field-bg); border: none; border-radius: var(--r-20); cursor: pointer; text-align: left; font: inherit; color: inherit; }
-.cpf-needrow-chev { display: inline-flex; width: 12px; height: 12px; color: var(--text-faint); flex-shrink: 0; }
+.cpf-needrow-chev { display: inline-flex; width: 12px; height: 12px; color: var(--text-muted); flex-shrink: 0; }
 .cpf-needrow-chev svg { width: 12px; height: 12px; }
 /* Подпись Disclosure не ломает раскладку строки: полоса остаётся прямым flex-потомком кнопки. */
 .cpf-needrow-label { display: contents; }
 .cpf-needrow[aria-expanded="true"] > .cpf-needrow-chev { transform: rotate(180deg); }
-.cpf-needrow-text { margin: var(--space-8) 0 var(--space-12) 52px; line-height: 1.6; }
+.cpf-needrow-text { margin: var(--space-8) 0 var(--space-12) 48px; line-height: 1.6; }
 .cpf-sheet-empty { margin: 0 0 var(--space-16); line-height: 1.6; }
 .cpf-sheet-lists { display: flex; flex-direction: column; gap: var(--space-24); }
 .cpf-plist { display: flex; flex-direction: column; gap: var(--space-8); }

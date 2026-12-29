@@ -24,10 +24,11 @@
 .pa-sheet-body { display: flex; flex-direction: column; gap: 12px; min-width: 0; overflow-wrap: anywhere; }
 .pa-sheet-label.ds-label { font: 600 0.8125rem/1.3 var(--sans); letter-spacing: 0; color: var(--text-muted); }
 .pa-sheet-title {
-  margin: 0; font-family: var(--serif); font-weight: 600; font-size: 1.75rem; line-height: 1.15;
+  margin: 0; font: var(--type-page);
   letter-spacing: -0.02em; color: var(--text); text-wrap: balance;
 }
-h1.pa-sheet-title { font-size: 2rem; }
+/* В окне и плитке заголовок — section. */
+.pa-sheet--window .pa-sheet-title, .nt-tile .pa-sheet-title { font: var(--type-section); }
 .pa-sheet-sub { margin: 0; max-width: var(--measure); font-size: 0.9375rem; line-height: 1.5; color: var(--text-sub); text-wrap: pretty; }
 .pa-sheet-meta { font-size: 0.8125rem; font-weight: 600; letter-spacing: .02em; color: var(--text-sub); }
 .pa-sheet-art { display: flex; align-items: center; justify-content: center; width: 160px; }
@@ -43,7 +44,6 @@ h1.pa-sheet-title { font-size: 2rem; }
    ≥1024 возвращает колонку своим блоком ниже. */
 .pa-sheet--compact, .pa-spread-side .pa-sheet { column-gap: 16px; padding: 16px 20px 16px 24px; border-radius: var(--r-16); }
 .pa-sheet--compact .pa-sheet-body, .pa-spread-side .pa-sheet-body { gap: 8px; }
-.pa-sheet--compact .pa-sheet-title, .pa-spread-side .pa-sheet-title { font-size: 1.5rem; }
 .pa-sheet--compact .pa-sheet-sub, .pa-spread-side .pa-sheet-sub { font-size: 0.875rem; line-height: 1.45; }
 .pa-sheet--compact .pa-sheet-art, .pa-spread-side .pa-sheet-art { width: 64px; }
 
@@ -64,7 +64,6 @@ h1.pa-sheet-title { font-size: 2rem; }
   .pa-sheet--compact .pa-sheet-sub, .pa-spread-side .pa-sheet-sub { max-width: var(--measure); }
 }
 @container pa-sheet (max-width: 560px) {
-  .pa-sheet-title { font-size: 1.5rem; }
   .pa-sheet-art { width: 112px; }
 }
 /* Узкий лист с картинкой (телефон, плитка): картинка — в правом верхнем углу на строке надписи,
@@ -91,9 +90,7 @@ h1.pa-sheet-title { font-size: 2rem; }
   .pa-spread-side .pa-sheet[data-sign^='need_'] > .pa-sheet-art { width: 104px; margin: -2px 0 0; }
 }
 @container pa-sheet (max-width: 400px) {
-  .pa-sheet-title { font-size: 1.625rem; }
   .pa-sheet-sub { font-size: 0.875rem; }
-  .pa-sheet--compact .pa-sheet-title, .pa-spread-side .pa-sheet-title { font-size: 1.375rem; }
 }
 
 /* ── Разворот (SpreadLayout) ─────────────────────────────────────────────── */
@@ -123,8 +120,6 @@ h1.pa-sheet-title { font-size: 2rem; }
   .pa-spread-side .pa-sheet-sub { font-size: 0.9375rem; line-height: 1.5; }
   .pa-spread-side .pa-sheet-art { order: -1; justify-self: start; justify-content: flex-start; width: 180px; }
   .pa-spread-side .pa-sheet[data-sign] > .pa-sheet-art { margin-left: -20px; }
-  .pa-spread-side .pa-sheet-title { font-size: 2rem; }
-  .pa-spread-side .pa-sheet--compact .pa-sheet-title { font-size: 1.75rem; }
   .pa-spread-side .pa-sheet--compact .pa-sheet-art { width: 120px; }
   .pa-spread-side .pa-sheet--compact[data-sign] > .pa-sheet-art { margin-left: -13px; }
   .pa-spread-side .pp-paper.pa-sheet--white { background: var(--field-bg); --strokes-edge: var(--paper-tint); box-shadow: none; }
@@ -158,10 +153,9 @@ h1.pa-sheet-title { font-size: 2rem; }
 .pa-alert-body { flex: 1 1 140px; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
 /* pretty: фраза сбоя не кончается висячим словом — вторая («…попробуй ещё / раз.» на 360, ревью g3 r6) и первая
    («…изменение / задания.» на 390, ревью g4 r6). */
-.pa-alert-title { margin: 0; font-size: 0.9375rem; font-weight: 600; line-height: 1.4; color: var(--text); text-wrap: pretty; }
+.pa-alert-title { margin: 0; font: var(--type-row); color: var(--text); text-wrap: pretty; }
 .pa-alert-text { margin: 0; font-size: 0.875rem; line-height: 1.5; color: var(--text-sub); text-wrap: pretty; }
 .ds-btn.pa-alert-retry { flex: none; padding-inline: 16px; }
-.ds-btn.pa-alert-retry:not(:disabled) { background: var(--surface); }
 /* Ошибка у поля (FieldError): тот же лист, компактнее — строкой под полем кода, почты, формы. */
 .pa-alert.pa-alert--field { width: 100%; padding: 12px 16px; border-radius: var(--r-16); }
 .pa-alert--field .pa-alert-title { font-size: 0.875rem; font-weight: 500; overflow-wrap: anywhere; }
@@ -183,7 +177,7 @@ h1.pa-sheet-title { font-size: 2rem; }
 }
 .pa-outcome-band .scn-sign { position: relative; width: 96px; }
 .pa-outcome-body { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; padding: 8px 4px 0; }
-.pa-outcome-eyebrow { color: var(--accent); }
+.pa-outcome-eyebrow { color: var(--text-muted); font: var(--type-caption); }
 .pa-outcome-title { margin: 0; font-family: var(--serif); font-weight: 400; font-size: 1.875rem; line-height: 1.15; letter-spacing: -0.01em; color: var(--text); text-wrap: balance; }
 .pa-outcome-lead { margin: 0; font-size: 0.9375rem; line-height: 1.55; color: var(--text-sub); text-wrap: pretty; }
 /* Действие — строка на линии (--paper-sunk), не кнопка-заливка. */
@@ -200,7 +194,10 @@ h1.pa-sheet-title { font-size: 2rem; }
   --strokes-edge: var(--accent-soft); justify-content: center; width: 128px; height: 128px; margin-left: 4px; padding: 0;
   background: var(--accent-soft); border-radius: var(--r-24);
 }
-.pa-outcome.light-lock .pa-outcome-title { font-weight: 600; font-size: 1.75rem; }
+.pa-outcome.light-lock .pa-outcome-title { font: var(--type-page); letter-spacing: -0.02em; }
+.pa-outcome.light-lock .pa-outcome-lead { font: var(--type-text); }
+/* Стрелка — только у перехода на другой экран; «Повторить» остаётся без неё. */
+.pa-outcome.light-lock button.pa-outcome-action::after { content: none; }
 .pa-outcome.light-lock .ds-btn.pa-outcome-action {
   justify-content: center; gap: 8px; padding: 0 20px; border: 0; border-radius: var(--r-pill);
   background: var(--accent); color: var(--on-accent);

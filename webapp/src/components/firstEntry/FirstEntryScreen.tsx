@@ -115,11 +115,11 @@ export function FirstEntryScreen({ plan, accept, acceptFailed, onDone }: Props) 
               </Disclosure>
               <a className="ds-link fe-privacy" href="/privacy" target="_blank" rel="noopener noreferrer">Политика конфиденциальности →</a>
               <label className="fe-check">
-                <input type="checkbox" checked={privacy} onChange={(e) => setPrivacy(e.target.checked)} />
+                <input type="checkbox" className="ds-check" checked={privacy} onChange={(e) => setPrivacy(e.target.checked)} />
                 <ConsentCheckLabel />
               </label>
               <label className="fe-check">
-                <input type="checkbox" checked={adult} onChange={(e) => setAdult(e.target.checked)} />
+                <input type="checkbox" className="ds-check" checked={adult} onChange={(e) => setAdult(e.target.checked)} />
                 <span>{CONSENT_NOT_THERAPY_CHECK}</span>
               </label>
             </>

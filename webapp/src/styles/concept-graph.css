@@ -63,9 +63,6 @@
 /* «Все схемы» — текстовая ссылка (ds-link) с зоной нажатия 44, не чип. */
 .cg-all { min-height: 44px; margin-top: 2px; padding: 0 2px; }
 /* Пустая схема: сцена и одна главная кнопка вместо пунктирных заготовок. */
-.cg-empty { display: flex; flex-direction: column; align-items: center; gap: 20px; padding: 24px 16px 40px; }
-.cg-empty-scene { display: block; width: 260px; max-width: 100%; }
-.cg-empty-scene .scn { display: block; width: 100%; height: auto; }
 /* Лист клиента «Схема случая» (MyConceptSheet): лист глины со знаком схем и строкой «откуда и зачем», даты над схемой. */
 .pp-paper.cg-my-hero { --h: 28; display: flex; align-items: center; gap: 16px; margin-bottom: 14px; padding: 14px 20px 14px 16px; }
 .cg-my-hero > .pp-art--square { flex: none; width: 60px; height: auto; }
@@ -90,7 +87,6 @@
 .ds-link.tcp-status-act { min-height: 44px; font-size: var(--fs-small); }
 .ds-link.tcp-export { min-width: 8em; } /* «✓ Скопировано» не двигает соседнюю кнопку */
 .tcp-head-actions { display: flex; align-items: center; gap: 4px; margin-left: auto; }
-.tcp-more .ds-btn--icon { width: 44px; height: 44px; font-size: var(--fs-heading); }
 @media (max-width: 767px), (pointer: coarse) and (max-height: 500px) {
   /* Телефон: «Схема» и «⋯» справа в той же строке, статус переносится слева без пустых строк по 44px. */
   .tcp-status-line { flex-wrap: nowrap; align-items: flex-start; }

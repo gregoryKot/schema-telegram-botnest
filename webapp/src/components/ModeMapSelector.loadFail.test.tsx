@@ -17,7 +17,7 @@ describe('ModeMapSelector: сбой загрузки', () => {
     getModeMap.mockRejectedValue(new Error('500'));
     render(<ModeMapSelector clientId={1} />);
     expect((await screen.findByRole('alert')).textContent).toContain('Не получилось открыть карту.');
-    expect(screen.getByRole('button', { name: /Первая/ })).toBeTruthy();
+    expect(screen.getByRole('tab', { name: /Первая/ })).toBeTruthy();
     expect(screen.queryByText('Пока нет графических карт')).toBeNull();
   });
 

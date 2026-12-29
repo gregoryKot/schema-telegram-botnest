@@ -9,6 +9,7 @@ import { CaseResultStep } from './CaseResultStep';
 import { CaseModeScreen } from './CaseModeScreen';
 import { CaseDoneScreen } from './CaseDoneScreen';
 import { CaseSupportProvider } from './CaseSupportFoot';
+import { CaseSeenProvider } from './caseSeen';
 import { CaseResumeGate } from './CaseResumeGate';
 import { CaseCollectedProvider } from './CaseStepScreen';
 import { collectedRows } from './caseSummary';
@@ -20,7 +21,6 @@ import { STEADY_GATE_ID, type CaseQuickProps } from '../../../../shared/src/case
 import { FocusTrap } from '../FocusTrap';
 
 export type { CaseQuickProps } from '../../../../shared/src/case/quick/caseQuick';
-
 const DEPS = { trackEvent: api.trackEvent };
 
 /**
@@ -32,7 +32,7 @@ const DEPS = { trackEvent: api.trackEvent };
  */
 export function CaseFlowScreen(props: CaseQuickProps) {
   const exitFlow = useHistorySheet(props.onClose);
-  return <FocusTrap label="Разбор случая"><CaseResumeGate onBack={exitFlow}><CaseFlowSteps {...props} onClose={exitFlow} /></CaseResumeGate></FocusTrap>;
+  return <FocusTrap label="Разбор случая"><CaseSeenProvider><CaseResumeGate onBack={exitFlow}><CaseFlowSteps {...props} onClose={exitFlow} /></CaseResumeGate></CaseSeenProvider></FocusTrap>;
 }
 
 function CaseFlowSteps(props: CaseQuickProps) {
@@ -97,7 +97,7 @@ function CaseFlowSteps(props: CaseQuickProps) {
         return view ? (
           <CaseResultStep
             {...common}
-            view={view}
+            view={view} repeat={repeatOf(view.modeId)}
             needId={f.fields.needId}
             impulseIds={f.fields.impulseChipIds}
             saving={f.saving}

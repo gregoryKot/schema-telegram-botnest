@@ -153,14 +153,14 @@ describe('ClientConceptTab: поля — выбор режимов', () => {
     expect(screen.getByRole('region', { name: 'Все режимы' })).toBeTruthy();
   });
 
-  it('с выбранными режимами: перечня нет, пока не нажат «+ режим»; клик по режиму уходит в modeIds, «Готово» сворачивает', async () => {
+  it('с выбранными режимами: перечня нет, пока не нажат «+ режим»; клик по режиму уходит в modeIds, «Закрыть» сворачивает', async () => {
     await openTab(concept());
     expect(screen.queryByRole('button', { name: /Уязвимый Ребёнок/ })).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: '+ режим' }));
     fireEvent.click(screen.getByRole('button', { name: /Уязвимый Ребёнок/ }));
     await waitFor(() => expect(saved()).toBeTruthy(), { timeout: 2500 });
     expect(saved().modeIds).toContain('vulnerable_child');
-    fireEvent.click(screen.getByRole('button', { name: 'Готово' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Закрыть' }));
     expect(screen.queryByRole('region', { name: 'Все режимы' })).toBeNull();
   });
 });

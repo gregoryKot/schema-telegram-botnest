@@ -91,10 +91,10 @@ describe('cabinet.css: примитивы листов (#906)', () => {
     expect(decls(phone, '.ds-sheet-head')).toContain('padding: 0 16px');
   });
 
-  it('.ds-back — тихая ссылка --fs-small/500, тап-цель 44, без рамки и фона', () => {
+  it('.ds-back — тихая ссылка роли action, тап-цель 44, без рамки и фона', () => {
     const d = decls(css, '.ds-back');
     expect(d).toContain('min-height: 44px');
-    expect(d).toContain('font: 500 var(--fs-small) var(--sans)');
+    expect(d).toContain('font: var(--type-action)');
     expect(d).toContain('color: var(--text-muted)');
     expect(d).toContain('border: none');
     expect(d).toContain('background: none');
@@ -110,7 +110,7 @@ describe('cabinet.css: примитивы листов (#906)', () => {
     expect(decls(top, '.ds-btn--lg')).not.toContain('width');
     expect(d).not.toContain('border-radius');
     expect(decls(css, '.ds-btn')).toContain('border-radius: var(--r-pill)');
-    expect(d).toContain('font-size: 16px');
+    expect(d).toContain('font: var(--type-action-lg)');
   });
 
   it('строка-переход: заголовок 14/600, подпись = ds-sub, знак перехода — «→», не шеврон «›»', () => {
@@ -164,11 +164,9 @@ describe('cabinet.css: примитивы листов (#906)', () => {
     expect(decls(type, ':root')).toMatch(/--type-section: 600 [^;]+ var\(--font-serif\)/);
   });
 
-  it('на телефоне и под пальцем: иконочная кнопка 44×44, малая кнопка 44 (вне блока 40); ds-h1 32 — только телефон', () => {
+  it('на телефоне и под пальцем: малая кнопка 44 (вне блока 40); ds-h1 32 — только телефон', () => {
     expect(phone).not.toBe('');
     expect(tap).not.toBe('');
-    expect(decls(tap, '.ds-btn--icon')).toContain('width: 44px');
-    expect(decls(tap, '.ds-btn--icon')).toContain('height: 44px');
     expect(decls(css, '.ds-h1')).toContain('font: var(--type-page)');
     expect(decls(phone, '.ds-h1')).toBe(''); // телефонный кегль — у роли
     expect(decls(block(type, `@media ${PHONE_MEDIA}`), ':root')).toMatch(/--type-page: 700 32px/);
@@ -252,11 +250,11 @@ describe('cabinet.css: примитивы волны 2 (#906)', () => {
     expect(segLeftovers([['d.tsx', '<div className="lt-strip mm2-seg kids-seg">'], ['e.tsx', 'FadeSegment']])).toEqual([]);
   });
   it('поля: поиск и компактное, 16px под пальцем (и на iPad), resize: none остаётся', () => {
-    expect(decls(top, '.ds-input--search')).toContain('height: 40px');
-    expect(decls(tap, '.ds-input--search')).toContain('height: 44px');
+    expect(decls(top, '.ds-input--search')).toContain('height: 44px');
     expect(decls(top, '.ds-input--sm')).toContain('width: auto');
-    expect(decls(top, '.ds-input--sm')).toContain('height: 40px');
-    expect(decls(tap, '.ds-input--sm')).toContain('height: 44px');
+    expect(decls(top, '.ds-input--sm')).toContain('height: 44px');
+    expect(decls(top, '.ds-btn--icon')).toMatch(/width: 40px; height: 40px/);
+    expect(decls(top, '.ds-btn--icon::before')).toContain('inset: -2px'); // круг 40, нажатие 44
     expect(decls(tap, '.ds-input')).toContain('font-size: 16px');
     expect(decls(tap, '.ds-textarea')).toContain('font-size: 16px');
     expect(decls(top, '.ds-textarea')).toContain('resize: none');
@@ -311,10 +309,10 @@ describe('cabinet.css: примитивы волны 3 (#906)', () => {
     expect(decls(top, 'button.ds-list-row')).toContain('border-bottom: 1px solid var(--paper-sunk)');
     expect(css).not.toMatch(/border[a-z-]*:[^;}]*dashed/);
   });
-  it('меню «⋯»: fixed с тенью --shadow-2, пункт 44 только под пальцем, опасный — --err', () => {
+  it('меню «⋯»: fixed с тенью --shadow-2, пункт 44 везде, опасный — --err', () => {
     expect(decls(top, '.ds-menu')).toContain('position: fixed');
     expect(decls(top, '.ds-menu')).toContain('box-shadow: var(--shadow-2)');
-    expect(decls(tap, '.ds-menu-item')).toContain('min-height: 44px');
+    expect(decls(top, '.ds-menu-item')).toContain('min-height: 44px');
     expect(decls(phone, '.ds-menu-item')).toBe('');
     expect(decls(top, '.ds-menu-item.is-danger')).toContain('color: var(--accent-red)');
     expect(decls(top, '.ds-backdrop')).toContain('position: fixed');
@@ -413,10 +411,10 @@ describe('поля ввода: тихая плитка', () => {
     const live = fieldRules.filter((r) => values(r.body, /background(?:-color)?/).includes(OWN_FILL[r.sel])).map((r) => r.sel);
     expect(live.sort()).toEqual(Object.keys(OWN_FILL).sort());
   });
-  it('база: плитка --field-bg со скруглением 20 без линии, фокус — акцент, с клавиатуры видна', () => {
+  it('база: плитка --field-bg со скруглением 16 без линии, фокус — акцент, с клавиатуры видна', () => {
     const base = decls(top, '.ds-input');
     expect(base).toContain('background: var(--field-bg)');
-    expect(base).toContain('border-radius: var(--r-20)');
+    expect(base).toContain('border-radius: var(--r-16)');
     expect(base).not.toContain('border-bottom');
     expect(decls(top, '.ds-input:focus')).toContain('border-color: var(--accent)');
     expect(decls(top, '.ds-input:focus-visible')).toContain('var(--accent)');

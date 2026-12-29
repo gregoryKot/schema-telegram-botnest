@@ -1,4 +1,3 @@
-import { MODE_DIARY_SHEETS } from '../../worksheets/taskSheets';
 import { useState, useRef, useEffect } from 'react';
 import { ExScreen, GlyphArrowLeft } from '../exercises/ExScreen';
 import { useTr } from '../../utils/addressForm';
@@ -15,6 +14,7 @@ import { buildModeDiarySteps } from '../../../../shared/src/mode/modeDiarySteps'
 import { buildModeDiaryExplainer } from '../../../../shared/src/mode/modeFlowExplainers';
 import { modeLookById } from './modeLookById';
 import { glue } from '../../../../shared/src/utils/typo';
+import { PUNITIVE_MODE_ID } from '../../../../shared/src/mode/modePlainWords';
 
 // Шаг 2 дневника режимов: визард-разбор режима — один вопрос на экран (низкий порог для СДВГ).
 // Обязательна только ситуация; шаги/тексты — shared/mode/modeDiarySteps (правило №3). Состояние —
@@ -76,8 +76,7 @@ export function ModeEntryForm({ selectedMode, modeId, values, set, healthyRespon
     <>
     <ExScreen
       onBack={onBack}
-      backLabel="Назад к дневнику"
-      sheetPlace="diary" sheets={MODE_DIARY_SHEETS}
+      backLabel="Закрыть"
       look={modeLookById(modeId)} spread compact={!isFirst}
       eyebrow={selectedMode?.groupName ?? 'Режим'}
       title={selectedMode?.name ?? ''}
@@ -93,8 +92,10 @@ export function ModeEntryForm({ selectedMode, modeId, values, set, healthyRespon
       aside={isFirst && (
         <>
           <p className="sd-explainer">{glue(buildModeDiaryExplainer(tr))}</p>
-          <DiaryAside hue={hue} eyebrow="Подсказка" title={tr('Говори от лица режима', 'Говорите от лица режима')}
-            text="«Этот режим говорит мне…», «Он чувствует…». Так легче увидеть его как часть, а не отождествлять себя с ним целиком." />
+          <DiaryAside hue={hue} eyebrow="Подсказка" {...(modeId === PUNITIVE_MODE_ID
+            // От лица Критика не говорят: его слова записывают как чужие.
+            ? { title: tr('Запиши слова этого голоса', 'Запишите слова этого голоса'), text: '«Критик говорит мне…». Так видно, что это голос, а не вся правда.' }
+            : { title: tr('Говори от лица режима', 'Говорите от лица режима'), text: '«Этот режим говорит мне…», «Он чувствует…». Так легче увидеть его как часть, а не отождествлять себя с ним целиком.' })} />
         </>
       )}
     >
@@ -104,7 +105,10 @@ export function ModeEntryForm({ selectedMode, modeId, values, set, healthyRespon
       <DiaryStepCard hue={hue} stepIdx={stepIdx} total={totalSteps} required={curRequired} filled={curFilled} filledCount={tickFilled.filter(Boolean).length}>
         {isHealthyStep ? (
           <DiaryStepQ id="mode-entry-question" title={tr('Что бы сказал твой Здоровый Взрослый?', 'Что бы сказал ваш Здоровый Взрослый?')}
-            hint={tr('Не готовый ответ — а твои слова этому режиму. Пример рядом только как ориентир.', 'Не готовый ответ — а ваши слова этому режиму. Пример рядом только как ориентир.')} />
+            hint={modeId === PUNITIVE_MODE_ID
+              // С Карающим Критиком не спорят: тот же совет, что на экране поддержки после записи.
+              ? tr('Твои слова себе, а не Критику: спорить с ним в одиночку не нужно. Пример рядом только как ориентир.', 'Ваши слова себе, а не Критику: спорить с ним в одиночку не нужно. Пример рядом только как ориентир.')
+              : tr('Не готовый ответ — а твои слова этому режиму. Пример рядом только как ориентир.', 'Не готовый ответ — а ваши слова этому режиму. Пример рядом только как ориентир.')} />
         ) : (
           <DiaryStepQ id="mode-entry-question" title={cur!.title} hint={cur!.hint} />
         )}

@@ -1,6 +1,7 @@
 import { useEffect, type MutableRefObject, type ReactNode } from 'react';
 import { useHistorySheet } from '../../hooks/useHistorySheet';
-import { MMIcon } from '../modeMapIcons';
+import { isPhoneLayout } from '../../utils/phoneLayout';
+import { SheetHead } from '../SheetHead';
 import { SheetBackContext } from './sheetBackContext';
 import '../../styles/concept-panel.css';
 import { FocusTrap } from '../FocusTrap';
@@ -15,8 +16,6 @@ interface Props {
   backRef?: MutableRefObject<SheetBack | null>;
   /** Панель действий в шапке (скачать картинкой, открыть на холсте). */
   toolbar?: ReactNode;
-  /** Полоса под шапкой: подсказка и выбор блоков у «Главного». */
-  sub?: ReactNode;
   /** Колонка чтения (листы подсказок): шапка и содержимое одной ширины по центру — на компьютере не разъезжаются. */
   column?: number;
   /** Подпись в шапке вместо заголовка: заголовок рисует само содержимое (герой листа подсказок). */
@@ -25,6 +24,8 @@ interface Props {
   panel?: boolean;
   /** Окно поверх экрана (схема случая): на компьютере ~920×640 по центру, на телефоне нижний лист 88%; закрытие — ✕. */
   floating?: boolean;
+  /** Полноэкранный лист кабинета: «Назад» и заголовок в одну строку вместо кнопки закрытия. */
+  page?: boolean;
   children: ReactNode;
 }
 
@@ -39,7 +40,7 @@ export const CONCEPT_SHEET_Z = 250;
  * и схема у клиента (MyConceptSheet). Закрывается кнопкой, затемнением, Escape или «Назад» браузера (useHistorySheet);
  * правки идут теми же обработчиками, что поля вкладки под листом.
  */
-export function ConceptFullscreenSheet({ title, closeLabel, onClose, backRef, toolbar, sub, column, label, panel, floating, children }: Props) {
+export function ConceptFullscreenSheet({ title, closeLabel, onClose, backRef, toolbar, column, label, panel, floating, page, children }: Props) {
   const goBack = useHistorySheet(onClose);
   useEffect(() => {
     if (!backRef) return;
@@ -47,26 +48,13 @@ export function ConceptFullscreenSheet({ title, closeLabel, onClose, backRef, to
     return () => { backRef.current = null; };
   });
 
-  // Вид шапки — concept-panel.css; на телефоне закрытие в строке с заголовком, панель действий — строкой под ними.
+  // Панель на телефоне — полный экран: та же шапка, а имя с подписью рисует содержимое.
+  const full = page || (panel && isPhoneLayout());
+
   const content = (
     <>
-      <div className={`cfs-head${panel ? '' : ' cfs-head--full'}${sub || column ? '' : ' cfs-head--line'}`}>
-        <div className="cfs-head-row" style={column ? { maxWidth: column, margin: '0 auto' } : undefined}>
-          {label
-            ? <div className="ds-label cfs-title">{label}</div>
-            : <h2 className={`${floating ? 'ds-label' : 'ds-h2'} cfs-title`}>{title}</h2>}
-          {toolbar}
-          {floating
-            ? <button type="button" className="ds-btn ds-btn--icon cfs-x" aria-label={closeLabel} onClick={goBack}><MMIcon name="close" size={18} /></button>
-            : <button type="button" className="ds-btn ds-btn--secondary cfs-close" onClick={goBack}>{closeLabel}</button>}
-        </div>
-      </div>
-      {sub}
-      <div className="cfs-body" style={{
-        flex: 1, minHeight: 0, overflow: 'auto', overscrollBehavior: 'contain', padding: panel || floating ? undefined : 'var(--space-20)',
-        // колонка по центру и с полосой прокрутки стоит там же, где шапка без неё
-        ...(column && { scrollbarGutter: 'stable both-edges' }),
-      }}>
+      <SheetHead {...{ closeLabel, toolbar, column, label }} title={full && label ? undefined : title} kind={full ? 'page' : floating ? 'sheet' : 'panel'} onBack={goBack} />
+      <div className={column ? 'cfs-body cfs-body--col' : 'cfs-body'} style={{ flex: 1, minHeight: 0, overflow: 'auto', overscrollBehavior: 'contain' }}>
         <SheetBackContext.Provider value={goBack}>{children}</SheetBackContext.Provider>
       </div>
     </>

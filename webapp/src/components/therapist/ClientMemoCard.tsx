@@ -76,7 +76,7 @@ export function ClientMemoCard({ client, detail, open }: Props) {
           <div className="gd-acts">
             {!editing && <button type="button" className="ds-link ov-link" onClick={() => { setDone(false); setEditing(true); }}>Изменить</button>}
             {editing && <button type="button" className="ds-btn ds-btn--secondary" disabled={busy || !dirty} aria-busy={busy || undefined} onClick={() => void save()}>Сохранить</button>}
-            {editing && <button type="button" className="ds-btn ds-btn--quiet" disabled={busy} onClick={cancel}>Отмена</button>}
+            {editing && <button type="button" className="ds-btn ds-btn--secondary" disabled={busy} onClick={cancel}>Отмена</button>}
             {done && !dirty && <span className="ds-sub" role="status">Сохранено</span>}
             {failed && <span className="tb-error" role="alert">{tr('Не удалось сохранить. Текст остался в поле, попробуй ещё раз.', 'Не удалось сохранить. Текст остался в поле, попробуйте ещё раз.')}</span>}
           </div>

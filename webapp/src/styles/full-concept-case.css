@@ -1,55 +1,49 @@
-/* «Весь случай» (FcCaseView.tsx): документ для чтения и он же лист печати. Оттенок главы — точкой. */
-.fc-tone { --fc-tint: var(--paper-tint); --fc-ink: var(--accent); }
-.fc-tone .fc-dot { background: var(--fc-ink); }
-.fc-tone .fc-case-title .fc-dot { width: 10px; height: 10px; background: oklch(0.5 0.16 var(--h)); }
-.fc.fc--case { display: block; max-width: 680px; margin: 0 auto; }
+/* «Весь случай» (FcCaseView.tsx): документ для чтения и он же лист печати. */
+.fc.fc--case { display: block; max-width: var(--fc-col); margin: 0 auto; }
+.fc--case > * { max-width: var(--sheet-col); }
 .fc-case { display: flex; flex-direction: column; align-items: stretch; }
-.fc-case-back, .fc-from-case { align-self: flex-start; min-height: 44px; }
-.fc-case-h.ds-h2 { margin: 4px 0 0; }
-.fc-case-actions { display: flex; flex-wrap: wrap; gap: 0 24px; }
-.fc-case-actions .ds-link, .fc-gaps-more { min-height: 44px; }
-.fc-case-note { max-width: 65ch; margin: 4px 0 0; }
-.fc-case-scales { margin-top: 32px; }
-/* Над вопросом одна строка «назад»: эйбрау без значка и без подтяжки. */
-.fc-from-case { margin-bottom: 8px; }
-.fc-from-case + .fc-eyebrow { margin-top: 0; }
-.fc-from-case + .fc-eyebrow > [aria-hidden] { display: none; }
-.fc-case-empty { margin: 16px 0; color: var(--text-muted); }
-.fc-case-start { align-self: flex-start; min-height: 48px; }
-.fc-to-case { align-self: flex-start; min-height: 44px; margin-top: 12px; }
+.fc-case-back, .fc-from-case { align-self: flex-start; }
+.fc-case-top { display: flex; align-items: center; justify-content: space-between; gap: var(--space-12); }
+.fc-case-h { margin: var(--space-4) 0 0; font: var(--type-section); }
+.fc-gaps-more { min-height: 44px; }
+.fc-case-note { max-width: var(--measure); margin: var(--space-4) 0 0; }
+.fc-case-scales { margin-top: var(--space-32); }
+.fc-from-case { margin-bottom: var(--space-8); }
+.fc-case-empty { margin: var(--space-16) 0; color: var(--text-muted); }
+.fc-case-start { align-self: flex-start; }
+.fc-to-case { align-self: flex-start; min-height: 44px; margin-top: var(--space-12); }
 
-.fc-case-brief { margin-top: 24px; }
-.fc-case-brief .ds-label { margin: 16px 0 4px; }
+.fc-case-brief { margin-top: var(--space-24); }
+.fc-case-brief .ds-label { margin: var(--space-16) 0 var(--space-4); font: var(--type-action); color: var(--text-muted); }
 .fc-case-schemas { display: flex; flex-direction: column; align-items: flex-start; }
-.fc-case-schema { min-height: 44px; padding: 4px 0; border: 0; background: none; color: var(--text); font: 400 var(--fs-display)/1.2 var(--serif); text-align: left; overflow-wrap: anywhere; }
-.fc-case-coping { min-height: 44px; padding: 0; border: 0; background: none; color: var(--text); font: 400 var(--fs-heading)/1.3 var(--serif); margin-right: 16px; text-align: left; }
+.fc-case-schema { min-height: 44px; padding: var(--space-4) 0; border: 0; background: none; color: var(--text); font: var(--type-section); text-align: left; overflow-wrap: anywhere; }
+.fc-case-coping { min-height: 44px; margin-right: var(--space-16); padding: 0; border: 0; background: none; color: var(--text); font: var(--type-row); text-align: left; }
 button.fc-case-schema, button.fc-case-coping, button.fc-case-item { cursor: pointer; }
 @media (hover: hover) { button.fc-case-schema:hover, button.fc-case-coping:hover, button.fc-case-item:hover { color: var(--accent); } }
 
-.fc-gaps { display: flex; flex-direction: column; align-items: stretch; margin-top: 28px; }
-.fc-gaps .ds-label { margin: 0 0 4px; }
-.fc-gap { display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 10px 0; border: 0; border-top: 1px solid var(--panel-line); background: none; color: var(--text-sub); font: inherit; text-align: left; cursor: pointer; }
+.fc-gaps { display: flex; flex-direction: column; align-items: stretch; margin-top: var(--space-24); }
+.fc-gaps .ds-label { margin: 0 0 var(--space-4); }
+.fc-gap { display: flex; align-items: center; gap: var(--space-12); min-height: 52px; padding: var(--space-8) 0; border: 0; border-top: 1px solid var(--line); background: none; color: var(--text-sub); font: var(--type-text); text-align: left; cursor: pointer; }
 .fc-gap-text { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 .fc-gaps-more { align-self: flex-start; }
 
-.fc-case-part { display: flex; flex-direction: column; margin-top: 32px; }
-.fc-case-title { display: flex; align-items: center; gap: 10px; margin: 0 0 4px; font: 400 var(--fs-heading)/1.3 var(--serif); }
-.fc-case-item { display: flex; flex-direction: column; gap: 8px; width: 100%; min-height: 44px; padding: 12px 0; border: 0; border-top: 1px solid var(--panel-line); background: none; color: var(--text); font: inherit; text-align: left; }
-.fc-case-head { font-weight: 600; overflow-wrap: anywhere; }
-.fc-case-tags { display: flex; flex-wrap: wrap; gap: 6px; }
-.fc-case-tag { padding: 4px 10px; border-radius: var(--r-12); background: var(--fc-tint); font-size: 0.875rem; }
-.fc-case-line { display: flex; flex-direction: column; gap: 2px; }
-.fc-case-label { font-size: 0.8125rem; color: var(--text-muted); }
-.fc-case-text { min-width: 0; max-width: 65ch; font-size: 0.9375rem; line-height: 1.5; white-space: pre-line; overflow-wrap: anywhere; }
+.fc-case-part { margin-top: var(--space-16); }
+.fc-case-part + .fc-case-part { margin-top: 0; }
+.fc-case-title { margin: 0 0 var(--space-4); font: var(--type-section); }
+.fc-case-item { display: flex; flex-direction: column; gap: var(--space-8); width: 100%; min-height: 44px; padding: var(--space-12) 0; border: 0; background: none; color: var(--text); font: var(--type-text); text-align: left; }
+.fc-case-item + .fc-case-item, .fc-case-row + .fc-case-row { border-top: 1px solid var(--line); }
+.fc-case-head { font: var(--type-row); overflow-wrap: anywhere; }
+.fc-case-tags { display: flex; flex-wrap: wrap; gap: var(--space-8); }
+.fc-case-line { display: flex; flex-direction: column; gap: var(--space-4); }
+.fc-case-label { font: var(--type-caption); color: var(--text-muted); }
+.fc-case-text { min-width: 0; max-width: var(--measure); white-space: pre-line; overflow-wrap: anywhere; }
 @media (min-width: 900px) {
-  .fc-case-line { display: grid; grid-template-columns: 184px minmax(0, 1fr); gap: 16px; align-items: baseline; }
+  .fc-case-line { display: grid; grid-template-columns: 184px minmax(0, 1fr); gap: var(--space-16); align-items: baseline; }
   .fc-case-line.is-bare { grid-template-columns: minmax(0, 1fr); }
 }
 
 @media print {
   .prt-sheet .fc-case-brief { margin: 0; }
-  /* Фон на бумаге не печатается — пустое место вместо точки не нужно. */
-  .prt-sheet .fc-dot { display: none; }
   .prt-sheet .ds-label { margin: 8pt 0 2pt; font-size: 9pt; color: var(--text-sub); }
   .prt-sheet .fc-case-schema { min-height: 0; padding: 0; font-size: 15pt; }
   .prt-sheet .fc-case-coping { display: inline; min-height: 0; font-size: 12pt; }
@@ -64,3 +58,6 @@ button.fc-case-schema, button.fc-case-coping, button.fc-case-item { cursor: poin
   .prt-sheet .fc-case-label { font-size: 9pt; color: var(--text-sub); }
   .prt-sheet .fc-case-text { font-size: 10.5pt; line-height: 1.4; }
 }
+/* «Назад» со стрелкой одно — в шапке окна; возврат внутри («К главам», «К вопросу») — ссылкой. */
+.fc .ds-back > svg { display: none; }
+.fc .ds-back { color: var(--accent); }

@@ -2,9 +2,11 @@ import { useState } from 'react';
 import { useIsMobile } from '../useIsMobile';
 import { useHistorySheet } from '../../hooks/useHistorySheet';
 import { BottomSheetShell } from '../BottomSheetShell';
+import { SheetHead } from '../SheetHead';
 import { WORK_OPTION_GROUPS, type WorkOption } from '../../../../shared/src/therapy/sessionWork/names';
 import { filterWorkGroups } from '../../../../shared/src/therapy/sessionWork/pickerFilter';
 import { isWorkGroupExpanded } from '../../../../shared/src/therapy/sessionWork/pickerGroups';
+import { SearchEmpty } from '../art/PaperEmpty';
 
 /** Поиск и свёрнутые группы видов «Что делали» — общие для листа телефона и панели компьютера. */
 function SessionWorkPickerList({ onPick }: { onPick: (o: WorkOption) => void }) {
@@ -16,21 +18,19 @@ function SessionWorkPickerList({ onPick }: { onPick: (o: WorkOption) => void }) 
     <>
       <input className="ds-input" type="search" value={q} onChange={e => setQ(e.target.value)}
              placeholder="Найти технику или упражнение" aria-label="Поиск" />
-      {groups.length === 0 && <div className="tb-meta">Ничего не нашлось</div>}
+      {groups.length === 0 && <SearchEmpty />}
       {groups.map(group => {
         const expanded = isWorkGroupExpanded(group, open, searching);
         const options = expanded && group.options.map(o => (
-          <button key={o.refId ?? o.kind} type="button" onClick={() => onPick(o)} className="sw-sheet-row">{o.name}</button>
+          <button key={o.refId ?? o.kind} type="button" onClick={() => onPick(o)} className="sw-sheet-row">{o.kind === 'custom' ? 'Добавить свой пункт' : o.name}</button>
         ));
         return (
           <div key={group.title} role="group" aria-label={group.title} className="sw-sheet-group">
-            {group.options.length > 1 && (
-              <button type="button" className="sw-sheet-head" aria-expanded={expanded} disabled={searching}
-                      onClick={() => setOpen(open === group.title ? null : group.title)}>
-                <span className="sw-sheet-title">{group.title}</span><span className="tb-meta">{group.options.length}</span>
-                <span className="ds-fold-chev" aria-hidden="true" />
-              </button>
-            )}
+            <button type="button" className="sw-sheet-head" aria-expanded={expanded} disabled={searching}
+                    onClick={() => setOpen(open === group.title ? null : group.title)}>
+              <span className="sw-sheet-title">{group.title}</span><span className="tb-meta">{group.options.length}</span>
+              <span className="ds-fold-chev" aria-hidden="true" />
+            </button>
             {options && <div className="sw-sheet-opts">{options}</div>}
           </div>
         );
@@ -44,10 +44,9 @@ export function SessionWorkPickerSheet({ onPick, onClose }: { onPick: (o: WorkOp
   const goBack = useHistorySheet(onClose);
   return (
     <BottomSheetShell goBack={goBack} zIndex={300} label="Что делали: выбор">
+      <SheetHead kind="sheet" title="Что делали" onBack={goBack} />
       <div className="sw-sheet">
-        <div className="ds-label">Что делали</div>
         <SessionWorkPickerList onPick={onPick} />
-        <button type="button" className="ds-btn ds-btn--secondary sw-close" onClick={goBack}>Закрыть</button>
       </div>
     </BottomSheetShell>
   );
@@ -59,7 +58,7 @@ export function SessionWorkPicker({ onPick, onClose }: { onPick: (o: WorkOption)
   return (
     <div className="sw-picker" role="group" aria-label="Что делали: выбор">
       <SessionWorkPickerList onPick={onPick} />
-      <button type="button" className="ds-btn ds-btn--quiet sw-close" onClick={() => onClose()}>Отмена</button>
+      <button type="button" className="ds-btn ds-btn--secondary sw-close" onClick={() => onClose()}>Закрыть</button>
     </div>
   );
 }

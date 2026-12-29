@@ -69,14 +69,14 @@ export function ClientYSQTab({ clientData, selectedClient, selfSchemaIds, ysqReq
           <span>{hist.length} {pluralRu(hist.length, 'раз', 'раза', 'раз')}</span>
         </span>
         <div className="tcp-head-actions">
-          <button onClick={handleExport} disabled={exportEmpty} className="ds-link tcp-status-act tcp-export">
-            {exportCopied ? '✓ Скопировано' : 'Экспорт'}
-          </button>
           {!virtual && (
             <button onClick={handleRequestYsq} disabled={ysqRequested} className="ds-link tcp-status-act">
               {ysqRequested ? '✓ Запрос отправлен' : 'Запросить повтор'}
             </button>
           )}
+          <button onClick={handleExport} disabled={exportEmpty} className="ds-link tcp-status-act tcp-export">
+            {exportCopied ? '✓ Скопировано' : 'Экспорт'}
+          </button>
         </div>
       </div>
       {exportEmpty && <div className="tb-meta">{CONCEPT_EXPORT_EMPTY}</div>}

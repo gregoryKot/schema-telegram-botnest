@@ -19,9 +19,9 @@ export function FcToc({ chapters, questions, doc, currentChapter, onOpen }: Prop
         const { done, total } = chapterProgress(questions, c.id, doc);
         const full = total > 0 && done === total;
         return (
-          <button key={c.id} type="button" style={{ '--h': c.hue } as React.CSSProperties}
+          <button key={c.id} type="button"
             className={`fc-toc-item${c.id === currentChapter ? ' is-on' : ''}`} aria-current={c.id === currentChapter || undefined} onClick={() => onOpen(c.id)}>
-            <span className="pp-row-art fc-sign" aria-hidden="true"><SignArt sign={c.sign} size="row" /></span>
+            <span className="sign-plate fc-sign" aria-hidden="true"><SignArt sign={c.sign} size="row" /></span>
             <span className="fc-toc-text">
               <span className="fc-toc-title">{c.title}</span>
               <span className="ds-sub fc-toc-sub">{c.sub}</span>

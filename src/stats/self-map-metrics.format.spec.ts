@@ -21,9 +21,13 @@ describe('formatSelfMapMetrics', () => {
       new_case: 6,
       critic: 5,
       critic_diary: 4,
+      critic_say: 8,
       critic_person: 3,
       critic_breathe: 2,
       critic_help: 1,
+      child: 6,
+      child_say: 3,
+      child_help: 2,
     });
     expect(t).toContain('«Ответить этой части» 7 · разобрать момент 6');
     expect(t).toContain(
@@ -31,8 +35,9 @@ describe('formatSelfMapMetrics', () => {
     );
     expect(t).toContain('с карты 5 · после дневника 4');
     expect(t).toContain(
-      'позвали человека 3 · подышали 2 · «Мне очень плохо» 1',
+      'сказали фразу себе 8 · позвали человека 3 · подышали 2 · «Мне очень плохо» 1',
     );
+    expect(t).toContain('про детскую часть открыли 6 · сказали фразу себе 3');
   });
 
   it('показывает все пять переходов', () => {

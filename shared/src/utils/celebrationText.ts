@@ -5,7 +5,6 @@
 
 import { pluralRu } from './pluralRu';
 export const MILESTONE_TEXT: Record<number, string> = {
-  3: 'Хорошее начало — паттерн уже виден',
   7: 'Неделя подряд. Это настоящий сдвиг',
   14: 'Две недели подряд. Паттерн становится стабильным',
   21: '21 день подряд. Три недели возвращения к себе',
@@ -19,7 +18,7 @@ export function pluralDays(n: number): string {
 }
 
 export function getMilestoneText(streak: number): string {
-  const milestones = [100, 60, 30, 21, 14, 7, 3];
+  const milestones = [100, 60, 30, 21, 14, 7];
   const hit = milestones.find((m) => streak === m);
   if (hit) return MILESTONE_TEXT[hit];
   return streak === 1

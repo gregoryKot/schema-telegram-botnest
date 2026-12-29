@@ -22,7 +22,7 @@ export function EmailLettersGroup({
   return (
     <section className="aa-group">
       <div className="aa-group-head">
-        <h2 className="ds-h3">Почта для писем</h2>
+        <h2 className="aa-h">Почта для писем</h2>
       </div>
       {loading ? <RowsSkeleton rows={1} /> : (
         <div className="aa-methods">

@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { describe, it, expect, afterEach, vi } from 'vitest';
 import { useState } from 'react';
-import { act, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 import { useTextEntryFocus } from './useTextEntryFocus';
 import { isTextEntry } from './textEntryFocus.store';
 
@@ -149,5 +149,24 @@ describe('useTextEntryFocus', () => {
     document.removeEventListener('focusout', onFocusOut);
     expect(onFocusOut).not.toHaveBeenCalled(); // как в WebKit: события нет
     expect(screen.getByTestId('state').textContent).toBe('idle');
+  });
+});
+
+describe('тап по кнопке при фокусе в поле', () => {
+  it('панель не возвращается между mousedown и click — иначе съедает клик', () => {
+    vi.useFakeTimers();
+    setTouch(true);
+    render(<Probe />);
+    focus(screen.getByLabelText('area'));
+    const btn = screen.getByRole('button', { name: 'btn' });
+    fireEvent.mouseDown(btn);
+    focus(btn); // действие по умолчанию у mousedown
+    act(() => { vi.runAllTimers(); });
+    expect(screen.getByTestId('state').textContent).toBe('typing');
+    fireEvent.mouseUp(btn);
+    expect(screen.getByTestId('state').textContent).toBe('typing'); // click ещё впереди
+    act(() => { vi.runAllTimers(); });
+    expect(screen.getByTestId('state').textContent).toBe('idle');
+    vi.useRealTimers();
   });
 });

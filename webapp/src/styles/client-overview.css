@@ -1,16 +1,19 @@
-/* «Обзор» карточки клиента: запрос и «О клиенте», пункт плана акцентным полем, под ним плитки («в прошлый раз»,
-   «с тех пор», задание, режимы); у нового клиента — общий пустой блок карточки. Плитки и поле — общие .ds-card,
-   тексты — роли Книги стиля (shared/src/theme/type.css). */
+/* «Обзор» карточки клиента: содержимое запроса и плиток (пункт плана, «в прошлый раз», «с тех пор», задание, режимы).
+   Места и сетка — overview-grid.css, общие с силуэтом. Плитки — общие .ds-card, тексты — роли Книги стиля. */
 /* Промежутки между блоками — общий ритм ds-page. */
 .ov-mode, .ov-node, .ov-memo-line, button.ov-now { border: 0; font-family: inherit; color: var(--text); cursor: pointer; }
 /* Поля внутрь и столько же наружу: рамка фокуса не вплотную к тексту, раскладка та же. */
 /* вылет кнопки — только влево: правее колонки ничего не выступает */
 .ov-mode, .ov-node, .ov-memo-line { padding: 4px; margin: -4px 0 -4px -4px; background: none; min-height: 44px; }
 .ov-link { align-self: flex-start; min-height: 44px; }
+/* Тихий отклик мыши: плитка — пазом, поле — темнее, режим — цветом имени. */
+@media (hover: hover) and (pointer: fine) {
+  .ov-seq > li.ds-card:has(> .ov-node:hover) { background: var(--paper-sunk); }
+  .ds-card.ov-next:has(> button.ov-now:hover) { background: var(--accent-hi); }
+  .ov-mode:hover .ov-mode-name, button.ov-memo-line:hover { color: var(--accent); }
+}
 
 /* С чем пришёл. */
-.ov-who { min-width: 0; }
-.ov-who[hidden] { display: none; }
 .ov-req { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; overflow: hidden; max-width: var(--sheet-col); margin: 0; font: var(--type-section); letter-spacing: -0.02em; overflow-wrap: anywhere; }
 /* Строка «О клиенте»: тап-цель 44 за счёт полей наружу, по высоте ряда — одна строка в 8px под запросом. */
 .ov-memo-line { display: block; max-width: calc(min(var(--sheet-col), 100%) + 4px); margin: -3px 0 -11px -4px; font: var(--type-text); color: var(--text-sub); text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -20,26 +23,26 @@
 .ds-textarea.ov-memo-area { field-sizing: content; max-height: calc(8lh + 26px); padding: 12px 16px; border-radius: var(--r-16); overflow-y: auto; }
 @supports not (field-sizing: content) { .ds-textarea.ov-memo-area { min-height: calc(8lh + 26px); } }
 
-/* Пункт плана — главное на экране; без пункта поля нет. */
-.ds-card.ov-next { border-radius: var(--r-24); padding: 24px; }
-.ov-next h2 { margin: 0 0 8px; font: var(--type-caption); color: var(--on-accent); }
+/* Пункт плана — главное на экране: заливка только у этой плитки, размер — как у соседей. */
+.ds-card.ds-card--tile.ov-next { background: var(--accent); }
 /* Поля внутрь и наружу: рамка фокуса не касается букв. */
 button.ov-now { display: block; width: calc(100% + 8px); min-height: 44px; margin: -8px -4px; padding: 8px 4px; background: none; color: inherit; text-align: left; }
-/* Поле снизу у текста: обрезка по строкам не срезает хвосты «у», «р». Вокруг кнопки 8px: крупный текст выше своей строки. */
-.ov-now-text { max-width: 100%; margin: 0; padding-bottom: .08em; font: var(--type-page); letter-spacing: -0.03em; }
-.ov-now.is-long .ov-now-text { font: var(--type-section); }
+/* Поле снизу у текста: обрезка по строкам не срезает хвосты «у», «р». */
+.ov-now-text { margin: 0; padding-bottom: .08em; font: var(--type-section); letter-spacing: -0.02em; }
 .ov-now:focus-visible { outline: 2px solid var(--on-accent); outline-offset: 4px; }
 
 /* Плитки. */
-.ov-seq { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; margin: 0; padding: 0; list-style: none; }
-.ov-seq h2 { margin: 0 0 8px; font: var(--type-caption); color: var(--text-muted); } /* надпись над текстом, как «Сегодня» на поле */
+.ov-seq h2 { margin: 0 0 8px; font: var(--type-caption); color: var(--text-muted); } /* надпись над текстом */
+.ov-seq > .ov-next h2 { color: var(--on-accent); }
 .ov-node { display: flex; flex-direction: column; align-items: flex-start; justify-content: flex-start; width: calc(100% + 4px); text-align: left; }
-.ov-t, .ov-quote, .ov-now-text { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; line-clamp: 4; overflow: hidden; overflow-wrap: anywhere; }
+.ov-t, .ov-quote, .ov-now-text { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; }
 .ov-t { font: var(--type-row); -webkit-line-clamp: 3; line-clamp: 3; }
 /* Задание — две строки: рядом с «В прошлый раз» две простыни не читаются за минуту. */
 .ov-task .ov-t { -webkit-line-clamp: 2; line-clamp: 2; }
 .ov-quote { margin-top: 8px; font: var(--type-caption); color: var(--text-muted); -webkit-line-clamp: 3; line-clamp: 3; }
 .ov-quote:first-child { margin-top: 0; }
+/* Под графиком и словом — одна строка: плитка не выше соседних. */
+.ov-t + .ov-quote { -webkit-line-clamp: 1; line-clamp: 1; }
 .ov-foot { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-top: 8px; font: var(--type-caption); color: var(--text-muted); }
 .ov-foot b { font-weight: 600; color: var(--accent-red); }
 .ov-spark { display: block; width: 120px; height: 34px; margin-bottom: 8px; }
@@ -64,40 +67,19 @@ button.ov-now { display: block; width: calc(100% + 8px); min-height: 44px; margi
 @media (max-width: 767px), (pointer: coarse) and (max-height: 500px) {
   .ov-req { -webkit-line-clamp: 2; line-clamp: 2; }
   .ov-memo-line { margin-top: -7px; font: var(--type-caption); color: var(--text-sub); }
-  .ov-now.is-mid .ov-now-text { font: var(--type-section); }
-  .ov-modes { flex-direction: column; }
+  .ov-modes { flex-direction: column; gap: 8px; }
+  .ov-mode { margin-block: 0; }
   .ov-spark { width: 96px; height: 24px; margin-bottom: 4px; }
   .ov-actions > .ds-btn { width: 100%; }
 }
 
-/* Широкое окно: плитки по две; нечётная последняя — во всю ширину, дыр в ряду нет. */
 @media (min-width: 768px) and (min-height: 501px), (min-width: 768px) and (pointer: fine) {
   .ov-req { -webkit-line-clamp: 2; line-clamp: 2; }
-  .ov-seq { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-  .ov-seq > li:last-child:nth-child(odd) { grid-column: 1 / -1; }
-  .ds-card.ov-next { padding: 24px 32px 32px; }
-  .ov-now-text { -webkit-line-clamp: 3; line-clamp: 3; text-wrap: balance; }
+  .ov-now-text { -webkit-line-clamp: 3; line-clamp: 3; }
 }
 
-/* Уже 1100px блоки идут столбиком ритмом ds-page: обёртки для раскладки нет. */
-.ov-main { display: contents; }
-
-/* Широкий экран: сетка 8 + 4 и 4 + 4 + 4, швы рядов совпадают. Блок не шире своего содержания: растянутая заливка пуста. */
+/* Широкий экран: запрос в одну строку на всю колонку — слов столько же, что в двух, а плитки не едут. */
 @media (min-width: 1100px) and (min-height: 501px), (min-width: 1100px) and (pointer: fine) {
-  .ov-main { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
-  .ov-main > * { grid-column: 1 / -1; }
-  .ov-main > .ov-seq { display: contents; }
-  .ov-main > .ov-seq > li, .ov-main > .ov-seq > li:last-child:nth-child(odd) { grid-column: auto; }
-  .ov-main > .ov-next { grid-column: span 2; }
-  .ov-main:has(> .ov-seq > li:nth-child(2):last-child) > .ov-next { grid-row: span 2; }
-  /* Три плитки под полем: последняя (режимы в ряд) занимает две доли. */
-  .ov-main > .ov-next + .ov-seq > li:nth-child(3):last-child { grid-column: span 2; }
-  /* Ряд из трёх разной высоты и одинокая плитка у поля — по своему тексту. */
-  .ov-main > .ov-next + .ov-seq > li:only-child,
-  .ov-main > .ov-next + .ov-seq:has(> li:nth-child(4)) > li:not(:first-child) { align-self: start; }
-  .ds-card.ov-next { display: flex; flex-direction: column; justify-content: center; }
-  .ov-now-text { -webkit-line-clamp: 5; line-clamp: 5; }
-  .ov-next + .ov-seq > li:first-child:not(.ov-task) .ov-t { -webkit-line-clamp: 4; line-clamp: 4; }
-  .ov-main .ov-modes { row-gap: 24px; }
-  .ov-main > .ov-actions { margin-top: 12px; }
+  .ov-req { max-width: none; -webkit-line-clamp: 1; line-clamp: 1; }
+  .ov-modes { row-gap: 24px; }
 }

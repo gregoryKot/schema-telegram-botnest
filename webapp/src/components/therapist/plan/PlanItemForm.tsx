@@ -32,7 +32,7 @@ export function PlanItemForm({ initial = '', rubric, onRubric, busy, onSave, onC
       {rubric && onRubric && <PlanRubricPick label="Рубрика" value={rubric} onChange={onRubric} />}
       <div className="tb-actions pl-form-acts">
         <button type="button" className="ds-btn" disabled={!clean || busy} aria-busy={busy || undefined} onClick={save}>Сохранить</button>
-        <button type="button" className="ds-btn ds-btn--quiet" onClick={onClose}>Отмена</button>
+        <button type="button" className="ds-btn ds-btn--secondary" onClick={onClose}>Отмена</button>
       </div>
     </div>
   );

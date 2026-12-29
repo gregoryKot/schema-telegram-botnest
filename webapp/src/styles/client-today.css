@@ -66,9 +66,9 @@
 .ct-home .pp-square-foot .pp-meta { min-width: 0; text-wrap: balance; font-size: 0.875rem; font-weight: 500; letter-spacing: 0; color: var(--text-muted); }
 .ct-home .pp-arrow { flex-shrink: 0; }
 
-/* Следующий шаг пути: обводка внутрь (плитка не растёт) и метка над названием. */
-.ct-home .ct-tile.pp-paper.ct-tile--next { outline: 2px solid var(--accent); outline-offset: -2px; }
-.ct-next-chip { align-self: flex-start; padding: var(--space-4) var(--space-12); border-radius: var(--r-pill); background: var(--accent); color: var(--on-accent); font: var(--type-action); }
+/* Следующий шаг пути: мягкий акцент с кромкой внутрь (плитка не растёт) и метка над названием. */
+.ct-home .ct-tile.pp-paper.ct-tile--next { background: var(--accent-soft); outline: 1px solid var(--accent); outline-offset: -1px; }
+.ct-next-chip { align-self: flex-start; padding: 0 var(--space-8); border-radius: var(--r-pill); background: var(--accent); color: var(--on-accent); font: var(--type-action); }
 .ct-main .pp-hero-text.is-pending { visibility: hidden; }
 
 /* Телефон: «Сегодня» — один экран без прокрутки (владелец 2026-11-06). Страница уезжала на ~70px
@@ -103,9 +103,6 @@
   .ct-home.ct-home--path:not(.ct-home--task) .ct-main .ct-strokes { grid-column: 2; grid-row: 1 / 3; width: 56px; }
   .ct-home--path .ct-tile.pp-square { padding-top: 12px; padding-bottom: 8px; gap: 4px; }
   .ct-home--path .pp-art--square { height: calc(28px + var(--fit-size) * .2); }
-  /* Метка садится на обводку плитки и не отнимает высоты. */
-  .ct-home--path .ct-tile.pp-paper.ct-tile--next { position: relative; overflow: visible; }
-  .ct-home--path .ct-next-chip { position: absolute; top: -8px; left: var(--space-12); padding: 0 var(--space-8); }
   .ct-home.ct-home--path:not(.ct-home--task) .ct-main.pp-block { padding-top: 12px; padding-bottom: 12px; gap: 8px; }
   /* Низкий телефон: цель в карточке пути уступает место. Вложено в каноническое условие телефона. */
   @media (max-height: 700px) {

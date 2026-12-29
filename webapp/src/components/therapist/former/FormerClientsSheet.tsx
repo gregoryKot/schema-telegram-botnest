@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { PaperAlert } from '../../paper/PaperAlert';
+import { SheetHead } from '../../SheetHead';
 import { SkeletonLines } from '../../Skeleton';
 import { useHistorySheet } from '../../../hooks/useHistorySheet';
 import { useTr } from '../../../utils/addressForm';
@@ -23,12 +24,10 @@ export function FormerClientsSheet({ list, onRetry, onClose }: { list: FormerLis
     <>
       <div {...dialogA11y} className="fc-page" aria-label="Бывшие клиенты">
         <div className="ds-page gr-page tc-page">
-          <button type="button" className="ds-back fc-back" onClick={goBack}>← Все клиенты</button>
-          <div className="pp-block pp-block--head tc-hero"><div className="pp-hero-body">
-            <div className="ds-eyebrow">Архив</div>
-            <h1 className="pp-hero-title">Бывшие клиенты{count}</h1>
+          <div>
+            <SheetHead kind="page" title={`Бывшие клиенты${count}`} onBack={goBack} />
             <p className="pp-hero-text">{tr('Твои записи сохранены — только чтение, видны только тебе.', 'Ваши записи сохранены — только чтение, видны только вам.')}</p>
-          </div></div>
+          </div>
           {list.state === 'loading' && <div aria-hidden className="fc-skel"><SkeletonLines widths={['60%', '45%']} /><SkeletonLines widths={['55%', '40%']} /></div>}
           {list.state === 'failed' && <PaperAlert sign="cluster" onRetry={onRetry} title={tr('Не удалось загрузить список. Проверь соединение', 'Не удалось загрузить список. Проверьте соединение')} />}
           {list.state === 'ready' && list.clients.length === 0 && <p className="ds-sub fc-empty-note">Пока никого. Здесь окажутся клиенты, которые отключатся.</p>}

@@ -83,7 +83,7 @@ export function PathDraftSheet({ clientId, onOpen, onOpenConcept, onAdded, onClo
             {g.rows.map((r) => (
               <div key={r.address} className="pd-row">
                 <label className="pa-check">
-                  <input type="checkbox" checked={picked.includes(r.address)} onChange={() => toggle(r.address)} />
+                  <input type="checkbox" className="tk-box" checked={picked.includes(r.address)} onChange={() => toggle(r.address)} />
                   <span className="pd-text">
                     {r.title}
                     <span className="pd-why">{r.why}{r.typical ? ' · обычно в этой фазе' : ''}</span>

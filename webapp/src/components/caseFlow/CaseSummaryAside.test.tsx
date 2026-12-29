@@ -21,7 +21,7 @@ describe('CaseSummaryAside', () => {
   it('на итоге (signs={false}): ни знаков, ни колонки под них; ответы на месте', () => {
     const { container, getByText } = render(<CaseSummaryAside rows={ROWS} signs={false} />);
     expect(container.querySelector('.cq-row-sign')).toBeNull();
-    expect(container.querySelector('section')!.className).toBe('cq-summary cq-summary--nosign');
+    expect(container.querySelector('section')!.className).toBe('ds-card ds-card--tile cq-summary cq-summary--nosign');
     expect(getByText('Страшно, тревожно')).toBeTruthy();
   });
 

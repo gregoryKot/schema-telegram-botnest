@@ -8,7 +8,7 @@ import { sameId } from '../../../../shared/src/utils/sameId';
 import { useYsqRequest } from '../../../../shared/src/therapy/useYsqRequest';
 import { useConceptExport } from '../../../../shared/src/therapy/useConceptExport';
 import { reloadClientTasks } from '../../../../shared/src/therapy/reloadClientTasks';
-import { useConceptAutosave } from './useConceptAutosave';
+import { useConceptAutosave } from './useConceptAutosave'; import { loadClientPlan, NO_PLAN, useClientPlan } from './useClientPlan';
 import type { ClientTab } from './clientSheetTypes';
 interface Params {
   onOpenClient?: (code: string) => void;
@@ -37,7 +37,7 @@ export function useClientDetail({ onOpenClient, switchView, setClients }: Params
   }>>([]);
   const [clientTasks, setClientTasks] = useState<UserTask[]>([]);
   const notes = useNoteComposer(openClientIdRef, noteSenders());
-  const conceptSave = useConceptAutosave(openClientIdRef);
+  const conceptSave = useConceptAutosave(openClientIdRef); const { plan: clientPlan, setPlan, refreshPlan, keepPlanItems } = useClientPlan(isOpen);
   const { concept, localConcept, activeSchemaIds, activeModeIds } = conceptSave;
   const [clientData, setClientData] = useState<ClientData | null>(null);
   const [clientHistory, setClientHistory] = useState<{ date: string; index: number | null; ratings: Record<string, number> }[]>([]);
@@ -67,7 +67,7 @@ export function useClientDetail({ onOpenClient, switchView, setClients }: Params
 
   // UI
   const [tabLoading, setTabLoading] = useState(false); const [loadFailed, setLoadFailed] = useState(false); // сбой ≠ «данных нет»: экран «Повторить» (концептуализация — сама)
-  const [clientTab, setClientTab] = useState<ClientTab>('overview');
+  const [clientTab, setTab] = useState<ClientTab>('overview'); const setClientTab = (tab: ClientTab) => { if (tab === 'overview' && clientTab !== tab && selectedClient) void refreshPlan(selectedClient.urlCode); setTab(tab); };
   const [memoOpenedFor, setMemoOpenedFor] = useState<string | null>(null); // «О клиенте» раскрыта: общее для шапки и «Обзора» (useMemoOpen)
 
   // ── Derived ────────────────────────────────────────────────────────────────────
@@ -89,18 +89,18 @@ export function useClientDetail({ onOpenClient, switchView, setClients }: Params
     setMemoOpenedFor(null);
     setClientData(null);
     setClientHistory([]);
-    setClientDiary([]);
+    setClientDiary([]); setPlan(NO_PLAN);
     setExpandedSnapshot(null);
     resetYsq();
     sa.resetSessionAlias(client);
-    setDeleteError(''); setClientTab(tab); setLoadFailed(false);
+    setDeleteError(''); setTab(tab); setLoadFailed(false);
     setTabLoading(true);
     onOpenClient?.(clientId);
     switchView('client');
     // Ловим каждый источник отдельно (тест «не роняя остальные»); фолбэк [] неотличим от «данных нет» — копим упавшие, шлём одним отчётом.
     const failed: string[] = []; const causes: string[] = [];
     const fail = (what: string, e: unknown) => { failed.push(what); causes.push(`${what} ${describeFailure(e)}`); };
-    const [tasks, fetchedNotes, fetchedConcept, fetchedData, sn, mn, hist, diary] = await Promise.all([
+    const [tasks, fetchedNotes, fetchedConcept, fetchedData, sn, mn, hist, diary, plan] = await Promise.all([
       api.getTherapyTasksForClient(clientId).catch((e: unknown) => { fail('задачи', e); return []; }),
       api.getTherapistNotes(clientId).catch((e: unknown) => { fail('заметки', e); return null; }),
       api.getConceptualization(clientId).catch((e: unknown) => { fail('концептуализация', e); return null; }),
@@ -108,7 +108,7 @@ export function useClientDetail({ onOpenClient, switchView, setClients }: Params
       api.getClientSchemaNotes(clientId).catch((e: unknown) => { fail('карточки схем', e); return []; }),
       api.getClientModeNotes(clientId).catch((e: unknown) => { fail('карточки режимов', e); return []; }),
       api.getTherapyClientHistory(clientId).catch((e: unknown) => { fail('история', e); return []; }),
-      api.getClientDiary(clientId).catch((e: unknown) => { fail('дневник', e); return []; }),
+      api.getClientDiary(clientId).catch((e: unknown) => { fail('дневник', e); return []; }), loadClientPlan(clientId),
     ]); if (failed.length) reportClientError({ message: 'client detail partial load fail', section: 'therapist.clientDetail', cause: causes.join(', ') });
 
     if (!sameId(openClientIdRef.current, clientId)) return;
@@ -122,7 +122,7 @@ export function useClientDetail({ onOpenClient, switchView, setClients }: Params
     setClientSchemaNotesData(sn);
     setClientModeNotesData(mn);
     setClientHistory(hist);
-    setClientDiary(diary);
+    setClientDiary(diary); setPlan(plan);
   }
 
   // ── Delete ─────────────────────────────────────────────────────────────────────
@@ -160,7 +160,7 @@ export function useClientDetail({ onOpenClient, switchView, setClients }: Params
     clientSchemaNotesData, clientModeNotesData,
     clientTasks, setClientTasks,
     notes: notes.notesPage.notes, notesPage: notes.notesPage, noteError: notes.noteError,
-    concept, conceptLoad: conceptSave.load, reloadConcept: conceptSave.reloadConcept, clientData, clientHistory, clientDiary,
+    concept, conceptLoad: conceptSave.load, reloadConcept: conceptSave.reloadConcept, clientData, clientHistory, clientDiary, clientPlan, keepPlanItems,
     localConcept, conceptError: conceptSave.conceptError, expandedSnapshot, setExpandedSnapshot,
     saveStatus: conceptSave.saveStatus, savedAt: conceptSave.savedAt, retrySave: conceptSave.retrySave,
     newNoteText: notes.newNoteText, setNewNoteText: notes.setNewNoteText,

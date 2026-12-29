@@ -18,17 +18,18 @@ export function FcQuestionHead({ chapter, question, questions, doc, title, onToc
   const eyebrow = [chapter.title, question.group].filter(Boolean).join(' · ');
   return (
     <>
-      <button type="button" className="fc-eyebrow" onClick={onToc}>
-        <span aria-hidden="true">‹ </span>{eyebrow}{group.length > 1 ? ` · ${group.indexOf(question) + 1} из ${group.length}` : ''}
-      </button>
+      <div className="fc-eyebrow">
+        <span>{eyebrow}{group.length > 1 ? ` · ${group.indexOf(question) + 1} из ${group.length}` : ''}</span>
+        <button type="button" className="ds-link fc-to-toc" onClick={onToc}>Все главы</button>
+      </div>
       {group.length > 1 && (
         <div className="fc-segments" aria-hidden="true">
           {group.map((q) => <span key={q.id} className={q === question ? 'is-now' : questionFilled(q, doc) ? 'is-done' : ''} />)}
         </div>
       )}
       <div className="fc-head">
-        <span className="pp-row-art fc-sign"><SignArt sign={chapter.sign} size="row" /></span>
-        <h3 className="ds-h2 fc-title">{title}</h3>
+        <span className="sign-plate fc-sign"><SignArt sign={chapter.sign} size="row" /></span>
+        <h3 className="fc-title">{title}</h3>
       </div>
     </>
   );

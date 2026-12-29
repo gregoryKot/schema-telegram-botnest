@@ -13,7 +13,7 @@ export function GuideTips({ kind, close }: { kind: ModeMapKind; close?: ReactNod
     <div className="mm2-tips">
       <div className="mm2-tips-head">
         <span className="ds-label">Советы</span>
-        <span className="mm2-tips-acts"><button onClick={() => setReroll(r => r + 1)} title="Другие советы" aria-label="Другие советы">↻</button>{close}</span>
+        <span className="mm2-tips-acts"><button onClick={() => setReroll(r => r + 1)} title="Другие советы" aria-label="Другие советы" className="ds-btn ds-btn--icon">↻</button>{close}</span>
       </div>
       <div>
         {random.map((t, i) => (
