@@ -3,6 +3,7 @@ import { ANSWER_LABELS, QUESTIONS, TOTAL_PAGES } from '../../hooks/useYsqTest';
 import { ENTITY_LOOK } from '../../../../shared/src/theme/entityLook';
 import { glue } from '../../../../shared/src/utils/typo';
 import { sheetEnter } from '../../hooks/openSheets';
+import { StepProgress } from '../StepProgress';
 import { TaskName } from '../taskRun/TaskName';
 
 interface Props {
@@ -15,7 +16,6 @@ interface Props {
 
 /** Фаза вопросов. Название шкалы и домен не показываем: подсказывают, что измеряет вопрос (B-М11). */
 export function YsqQuestion({ page, answer, onSelect, onBack, onClose }: Props) {
-  const pct = ((page + 1) / TOTAL_PAGES) * 100;
   return (
     <div ref={sheetEnter} className="ss-test" style={{ '--h': ENTITY_LOOK.ysq.hue } as CSSProperties}>
       <div className="ss-test-head">
@@ -24,9 +24,7 @@ export function YsqQuestion({ page, answer, onSelect, onBack, onClose }: Props) 
           <button onClick={onClose} aria-label="Закрыть" className="ds-btn ds-btn--icon">×</button>
         </div>
         <TaskName />
-        <div className="ss-progress" role="progressbar" aria-label="Вопрос теста" aria-valuemin={1} aria-valuemax={TOTAL_PAGES} aria-valuenow={page + 1}>
-          <span style={{ width: `${pct}%` }} />
-        </div>
+        <StepProgress step={page + 1} total={TOTAL_PAGES} label="Вопрос теста" />
       </div>
       <div className="ss-test-body">
         {/* key: новый узел на каждый вопрос, фокус и наведение не переезжают на следующий */}

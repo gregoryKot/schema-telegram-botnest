@@ -1,3 +1,4 @@
+import { SpreadLayout } from '../paper/SpreadLayout';
 import { YsqDisclaimer } from '../../../../shared/src/components/YsqDisclaimer';
 import { YsqSyncNote } from './YsqSyncNote';
 import { TherapyCaution } from '../therapy/TherapyCaution';
@@ -18,7 +19,7 @@ interface Props {
   onCancel: () => void;
 }
 
-/** Интро теста YSQ: на ≥1024 разворот ds-spread — герой слева, остальное справа; герой со сценой (лист глины, веер вопросов с Layers), три факта одной карточкой, шкала,
+/** Интро теста YSQ: на ≥1024 разворот SpreadLayout — герой слева, остальное справа; герой со сценой (лист глины, веер вопросов с Layers), три факта одной карточкой, шкала,
  *  старт/продолжение — одна залитая кнопка; «самопомощь» наклейкой под кнопками (APP_2026-11.md, принцип 5). */
 export function YsqIntro({ tr, hasProgress, progressAnswered, resumeCheckFailed, retryResumeCheck, onContinue, onStartFresh, onCancel }: Props) {
   const facts = [
@@ -27,10 +28,9 @@ export function YsqIntro({ tr, hasProgress, progressAnswered, resumeCheckFailed,
     ['20 схем', 'Результат с описанием и советом для каждой'],
   ];
   return (
-    <div className="ss-intro ds-spread">
-      <div className="ds-spread__aside"><EntitySheet look="ysq" title="Тест на схемы" sub="Убеждения о себе и других вместе с их чувствами, сложившиеся в детстве"
-        art={<YsqQuizScene />} titleAs="h1" className="ss-hero ss-ysq-hero" /></div>
-      <div className="ss-intro-body ds-spread__body"><div className="ss-facts">
+    <SpreadLayout side={<EntitySheet look="ysq" title="Тест на схемы" sub="Убеждения о себе и других вместе с их чувствами, сложившиеся в детстве"
+        art={<YsqQuizScene />} titleAs="h1" className="ss-hero ss-ysq-hero" />}>
+      <div className="ss-intro-body"><div className="ss-facts">
         {facts.map(([title, desc]) => (
           <div key={title} className="ss-fact"><b>{title}</b><span>{desc}</span></div>
         ))}
@@ -60,6 +60,6 @@ export function YsqIntro({ tr, hasProgress, progressAnswered, resumeCheckFailed,
 
       <p className="ss-note">{tr('Ответы привязаны к аккаунту и не передаются третьим лицам. Исключение — подключённый тобой терапевт: он видит результат, если доступ открыт.', 'Ответы привязаны к аккаунту и не передаются третьим лицам. Исключение — подключённый вами терапевт: он видит результат, если доступ открыт.')}</p>
       <YsqDisclaimer mt={4} /></div>
-    </div>
+    </SpreadLayout>
   );
 }

@@ -7,16 +7,9 @@
 /* Счётчик «N/предел» (CharCounter) — под полем справа, с отступом от тени поля. */
 .sd-note-area + * { margin-top: -8px; align-self: flex-end; }
 .sd-note-tags { display: flex; flex-direction: column; gap: 12px; }
-.sd-note-tags > .ds-label { color: var(--text-sub); }
 .sd-note-chips { display: flex; flex-wrap: wrap; gap: 8px; }
 .pa-alert.sd-note-alert { margin-top: 20px; }
-.ds-btn.sd-note-save { width: 100%; margin-top: 24px; }
+.ds-btn.sd-note-save { align-self: flex-end; margin-top: 24px; }
+@media (max-width: 767px), (pointer: coarse) and (max-height: 500px) { .ds-btn.sd-note-save { align-self: stretch; } }
 .ds-link.sd-note-delete { align-self: center; min-height: 44px; margin-top: 12px; }
-/* «Зачем это?» — тихая строка-раскрывашка под листом (NoteWhy), без карточки. */
-/* Механика — общая ds-fold (Disclosure); здесь снят вид карточки и заголовок в строку с переносом. */
-.sd-why > .ds-fold-btn { align-items: baseline; justify-content: flex-start; flex-wrap: wrap; gap: 4px 12px; padding: 12px 4px; font: inherit; color: var(--text); }
-.sd-why > .ds-fold-btn > .ds-label { color: var(--text-sub); }
-.sd-why-title { font: var(--type-row); }
-.sd-why > .ds-fold-btn > .ds-fold-chev { margin-left: auto; align-self: center; }
-.sd-why > .ds-fold-body { padding: 0 4px; }
-.sd-why-body { margin: 0 0 16px; font-size: 0.875rem; line-height: 1.6; color: var(--text-sub); }
+.sd-why-body { margin: 0; font: var(--type-caption); color: var(--text-sub); }

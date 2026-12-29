@@ -5,10 +5,8 @@ export function YsqDisclaimer({ mt }: { mt: number }) {
     <div
       style={{
         marginTop: mt,
-        fontSize: '0.6875rem',
-        color: 'var(--text-faint)',
-        lineHeight: 1.7,
-        textAlign: 'center',
+        font: 'var(--type-caption)',
+        color: 'var(--text-muted)',
       }}
     >
       Тест на схемы — образовательный, для самонаблюдения по модели ранних

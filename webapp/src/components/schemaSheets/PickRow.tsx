@@ -25,7 +25,7 @@ export function PickRow({ name, desc, active, onToggle }: Props) {
 /** «Готово · N» в шапке листа выбора: закрывает (выбор сохраняется сразу), число — сколько выбрано. */
 export function PickDone({ count, onClick }: { count: number; onClick: () => void }) {
   return (
-    <button type="button" onClick={onClick} className="ds-btn ds-btn--sm ss-done-top">
+    <button type="button" onClick={onClick} className="ds-btn ss-done-top">
       Готово{count > 0 ? ` · ${count}` : ''}
     </button>
   );

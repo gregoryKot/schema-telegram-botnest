@@ -39,11 +39,7 @@
 .tk2-good { margin: 0; padding: 12px 16px; border-radius: var(--r-16); font-size: 0.875rem; font-weight: 600; line-height: 1.45; }
 .tk2-tags { display: flex; flex-wrap: wrap; gap: var(--space-8); }
 .ds-chip.tk2-tag { min-height: 28px; height: 28px; padding: 0 var(--space-12); border: 0; border-radius: var(--r-pill); background: var(--field-bg); color: var(--text); font: var(--type-action); }
-/* Складки — строки 52px с шевроном между тонкими линиями, раскрываются на бумаге страницы. */
 .tk2-folds { display: flex; flex-direction: column; }
-.tk2-folds .ds-fold-btn { min-height: 48px; }
-.tk2-folds .ds-fold-btn .ds-label { font: var(--type-row); letter-spacing: 0; text-transform: none; color: var(--text); }
-.tk2-folds .ds-fold-body { border-top-color: var(--line-strong); }
 .tk2-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
 /* Метка строки — короткая полоска цвета данных потребности (как полоска Strokes), а не глиф «›»/«?». */
 .tk2-li { position: relative; padding-left: 20px; font-size: 0.875rem; line-height: 1.55; color: var(--text-sub); }
@@ -77,7 +73,6 @@
 
 /* ── «Динамика потребности» (NeedHistorySheet, NeedDynamics) ─────────────── */
 .tk2-dyn { display: flex; flex-direction: column; gap: 4px; }
-.tk2-dyn > .ds-label { color: var(--text-sub); }
 .tk2-trend { margin-top: var(--space-4); font: var(--type-num); color: var(--text); }
 .tk2-trend-sub { margin-bottom: 16px; font-size: 0.875rem; color: var(--text-sub); }
 .tk2-chart-box { position: relative; margin: 8px 4px 16px 0; }
@@ -100,15 +95,13 @@
 .tk2-child { display: grid; grid-template-columns: 44px minmax(0, 1fr); column-gap: 16px; align-items: start; padding-top: 16px; border-top: 1px solid var(--paper-sunk); }
 .tk2-child .pp-row-art { margin-top: 4px; }
 .tk2-child-body { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
-.tk2-child-body > .ds-label { color: var(--text-sub); }
 .tk2-child-nums { display: flex; align-items: baseline; flex-wrap: wrap; gap: 8px; }
 .tk2-child-num { font: var(--type-num); color: var(--text); }
-.tk2-child-of, .tk2-child-now { font-size: 0.8125rem; color: var(--text-sub); }
-.tk2-child-note { margin: 4px 0 0; font-size: 0.8125rem; line-height: 1.55; color: var(--text-sub); }
+.tk2-child-of, .tk2-child-now { font: var(--type-caption); color: var(--text-sub); }
+.tk2-child-note { margin: 4px 0 0; font: var(--type-caption); color: var(--text-sub); }
 /* Совет — лист бумаги потребности со знаком, «?» с зоной 44 (hitboxStyle). */
 .tk2-tip-card { display: flex; flex-direction: column; gap: 12px; padding: 20px 20px 24px 24px; border-radius: var(--r-16); }
 .tk2-tip-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 28px; }
-.tk2-tip-card .ds-label { color: var(--text-sub); }
 .tk2-tip-text { margin: 0; font: 400 1.3125rem/1.35 var(--serif); color: var(--text); text-wrap: pretty; }
 .tk2-help { flex: none; margin: -12px -12px -12px 0; background: none; border: 0; cursor: pointer; }
 .tk2-help-in {
@@ -125,6 +118,6 @@
 
 /* ── «О советах» (NeedAdviceModal) ───────────────────────────────────────── */
 .tk2-adv-head { margin-bottom: 20px; }
-.tk2-adv-p { margin: 0 0 12px; font-size: 0.9375rem; line-height: 1.65; color: var(--text-sub); text-wrap: pretty; }
+.tk2-adv-p { margin: 0 0 12px; font: var(--type-text); color: var(--text-sub); text-wrap: pretty; }
 .ds-link.tk2-adv-link { display: inline-flex; align-items: center; min-height: 44px; margin-top: var(--space-8); text-decoration: none; }
-.ds-btn.tk2-adv-ok { width: 100%; height: auto; min-height: 48px; margin-top: 20px; font-size: 0.9375rem; }
+.ds-btn.tk2-adv-ok { width: 100%; height: auto; min-height: 48px; margin-top: 20px; font: var(--type-text); }

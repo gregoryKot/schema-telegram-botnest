@@ -24,20 +24,20 @@
 
 /* ── Первый экран: тёплый лист со сценой, телефоны, три вдоха ── */
 .sk-fc-hero { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; box-sizing: border-box; padding: 20px 24px 24px; }
-.pp-paper.sk-fc-hero { border-radius: var(--r-16); }
+.pp-paper.sk-fc-hero { border-radius: var(--r-24); }
 .sk-fc-hero-art { align-self: stretch; display: flex; justify-content: center; }
 .sk-fc-hero-art > .scn { width: min(100%, 220px); }
 .ds-label.sk-fc-hero-label { color: var(--text-sub); }
 .sk-fc-hero-title { margin: 0; font: var(--type-page); color: var(--text); }
 .sk-fc-lead { margin: 0; font-size: 1rem; line-height: 1.6; color: var(--text-sub); text-wrap: pretty; }
-.sk-fc-help { padding: 4px 4px 0; }
+.sk-fc-help { padding: 16px; border-radius: var(--r-24); background: var(--sos-bg); }
 .sk-fc-breath { padding: 16px 0 4px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
 .sk-fc-breath-head { display: flex; align-items: center; gap: 12px; margin-bottom: 4px; }
 .sk-fc-breath-title { font: var(--type-row); color: var(--text); }
 .sk-fc-breath-list { list-style: none; margin: 0; padding: 0; }
 .sk-fc-breath-row { display: flex; align-items: center; gap: 12px; min-height: 48px; }
 .sk-fc-breath-row + .sk-fc-breath-row { border-top: 1px solid var(--paper-sunk); }
-.sk-fc-breath-n { width: 44px; flex-shrink: 0; text-align: center; font: var(--type-row); color: var(--text-sub); }
+.sk-fc-breath-n { width: 44px; flex-shrink: 0; text-align: center; font: var(--type-section); color: var(--text-muted); }
 .sk-fc-breath-text { font-size: 0.9375rem; line-height: 1.4; color: var(--text); }
 .sk-fc-feet { margin: 4px 0 0; font: var(--type-text); color: var(--text-sub); text-wrap: pretty; }
 

@@ -1,6 +1,6 @@
 /* Листы «Зачем это всё» (components/WhySheet.tsx) и «Поговорить с кем-то»
    (components/therapy/TalkSheet.tsx). Префикс cw-. Кегли — ds-h1/ds-sub из cabinet.css. */
-.cw-sheet { --sheet-col: 560px; --sheet-pad: 20px; display: flex; flex-direction: column; align-items: center; }
+.cw-sheet { --sheet-pad: 20px; display: flex; flex-direction: column; align-items: center; }
 /* Шапка листа — ds-sheet-head во всю ширину; одинокий «← Закрыть» держит слева сам примитив. */
 .cw-head { width: 100%; }
 .cw-inner {
@@ -26,7 +26,7 @@
   }
 }
 
-/* Компьютер: кнопка листа — во всю колонку 560 (TalkSheet и «Зачем это всё» до 1024). */
+/* Компьютер: кнопка листа — во всю колонку (TalkSheet и «Зачем это всё» до 1024). */
 @media (min-width: 768px) and (min-height: 501px), (min-width: 768px) and (pointer: fine) {
   .cw-inner .ds-btn--lg { width: 100%; }
 }

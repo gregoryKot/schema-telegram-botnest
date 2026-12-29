@@ -93,21 +93,21 @@ export function NeedTodaySheet({ need, value, yesterdayValue, onChange, onClose,
         </section>
 
         <div className="tk2-folds">
-          <Disclosure classes={DS_FOLD} title="Как это выглядит в жизни">
+          <Disclosure classes={DS_FOLD} className="fold-card" title="Как это выглядит в жизни">
             <ul className="tk2-list">
               {examples.map((ex, i) => <li key={i} className="tk2-li">{glue(ex)}</li>)}
             </ul>
           </Disclosure>
 
           {data.reflection?.length > 0 && (
-            <Disclosure classes={DS_FOLD} title="Вопросы для рефлексии">
+            <Disclosure classes={DS_FOLD} className="fold-card" title="Вопросы для рефлексии">
               <ul className="tk2-list tk2-list--q">
                 {data.reflection.map((q, i) => <li key={i} className="tk2-li">{glue(q)}</li>)}
               </ul>
             </Disclosure>
           )}
 
-          <Disclosure classes={DS_FOLD} title="Как понять оценку">
+          <Disclosure classes={DS_FOLD} className="fold-card" title="Как понять оценку">
             <div className="tk2-opts">
               {data.ranges.map((range, i) => {
                 const active = i === rangeIdx;

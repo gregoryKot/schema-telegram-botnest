@@ -7,11 +7,11 @@
    (на ≥1024 — разворот слева), шаг — на бумаге страницы, подвал мастера в одну строку,
    режимы — знаком и бумагой группы, без цветных точек. */
 /* ── Мастер записи: прогресс, шаг, подвал ─────────────────────────────── */
-.sd-explainer { font-size: 0.8125rem; line-height: 1.55; margin: 0 0 16px; color: var(--text-sub); max-width: var(--measure); text-wrap: pretty; }
+.sd-explainer { font: var(--type-caption); margin: 0 0 16px; color: var(--text-sub); max-width: var(--measure); text-wrap: pretty; }
 .sd-ticks { display: flex; gap: 4px; margin-bottom: 16px; }
 /* Шаг-полоска прыгает на шаг: зона нажатия 44 по высоте, отрицательный margin держит прежние 24 в раскладке. */
 .sd-tick { flex: 1; min-height: 44px; margin-block: -10px; cursor: pointer; display: flex; align-items: center; }
-.sd-tick::before { content: ''; display: block; width: 100%; height: 4px; border-radius: var(--r-4); background: var(--line-strong); }
+.sd-tick::before { content: ''; display: block; width: 100%; height: 4px; border-radius: var(--r-4); background: var(--paper-sunk); }
 /* Пройденные и текущий — акцентом, без оттенка записи и без рамки. */
 .sd-tick:is(.is-filled, .is-active, :has(~ .is-active))::before { background: var(--accent); }
 .sd-step { display: flex; flex-direction: column; gap: 12px; margin-top: 8px; }
@@ -19,7 +19,7 @@
 .ds-label.sd-step-n { font: var(--type-caption); letter-spacing: 0; color: var(--text-muted); }
 .sd-step-flag { font: var(--type-caption); color: var(--text-muted); }
 .sd-step-count { margin-left: auto; font: var(--type-caption); color: var(--text-muted); }
-.sd-step-q { margin: 0; font: var(--type-page); letter-spacing: -0.04em; color: var(--text); text-wrap: balance; }
+.sd-step-q { margin: 0; font: var(--type-section); letter-spacing: -0.02em; color: var(--text); text-wrap: balance; }
 .sd-step-hint { margin-top: -2px; font-size: 0.875rem; line-height: 1.5; color: var(--text-sub); max-width: var(--measure); text-wrap: pretty; }
 /* Поле ростом от подсказки: обрезанный на середине плейсхолдер («…чем / требовала ситуация?»)
    читался сломанным полем. Не ниже четырёх строк; где браузер умеет field-sizing — растёт с текстом. */
@@ -33,13 +33,13 @@
 .ds-label.sd-aside-label { font: var(--type-caption); letter-spacing: 0; color: var(--text-muted); }
 .sd-aside-title { margin: 0; font: var(--type-section); letter-spacing: -0.02em; color: var(--text); }
 .sd-aside p { margin: 0; font-size: 0.875rem; line-height: 1.55; color: var(--text-sub); }
-.sd-aside-list { margin: 0; padding-left: 20px; font-size: 0.8125rem; color: var(--text-sub); line-height: 1.7; }
+.sd-aside-list { margin: 0; padding-left: 20px; font: var(--type-caption); color: var(--text-sub); }
 .sd-foot { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; margin-top: 20px; }
 .sd-spacer { flex: 1; }
 /* Перенос главной кнопки подвала (счётчик «3 / 3 заполнено» и «Сохранить запись ✓» не встают в строку,
    320) — она во всю ширину строки, а не по тексту у левого края. */
 .sd-foot > .ds-btn:last-child { margin-left: auto; }
-.sd-save-error { flex-basis: 100%; margin-top: 8px; font-size: 0.8125rem; line-height: 1.5; color: var(--err); }
+.sd-save-error { flex-basis: 100%; margin-top: 8px; font: var(--type-caption); color: var(--err); }
 /* Подвал мастера — одна строка: «Назад», ранний «Сохранить», главная на остаток (DiaryWizardFoot). */
 .sd-wfoot { display: flex; flex-wrap: nowrap; align-items: center; gap: 8px; margin-top: 24px; }
 .ds-btn.sd-wfoot-back, .ds-btn.sd-wfoot-save { flex: none; }
@@ -92,6 +92,12 @@
 }
 /* Планшет: камешки — размером знака листа, а не 64px в углу полосы. */
 @container pa-sheet (min-width: 441px) { .ex2-hero.pa-sheet:has(.sd-grat-pebbles) > .pa-sheet-art { width: 132px; } }
+/* Узкий лист: камешки — в правом верхнем углу у надписи, заголовок под ними во всю ширину. */
+@container pa-sheet (max-width: 440px) {
+  .ex2-hero.pa-sheet:has(.sd-grat-pebbles) > .pa-sheet-body > .pa-sheet-label { grid-column: 1; }
+  .ex2-hero.pa-sheet:has(.sd-grat-pebbles) > .pa-sheet-body > .pa-sheet-title { grid-column: 1 / -1; }
+  .ex2-hero.pa-sheet:has(.sd-grat-pebbles) > .pa-sheet-art { grid-row: 1; align-self: start; }
+}
 
 /* Палец (QA мобильной версии 2026-11, М1): сегмент шага был 32×24, чип чувства — 40 по высоте. Высота 44;
    по ширине десять шагов в 360px до 44 не дотянуть — сегменты стоят встык (зазор рисует отступ полоски),
@@ -107,6 +113,9 @@
     padding: 12px 16px calc(12px + var(--safe-bottom)); background: var(--bg);
   }
   .sd-step-count { display: none; }
+  /* «Сохранить запись» занимает остаток строки рядом со счётчиком. */
+  .sd-foot > .sd-spacer { display: none; }
+  .sd-foot > .ds-btn:last-child { flex: 1 1 auto; }
 }
 /* Узкий подвал: «Назад» — круг 44 со стрелкой, главная кнопка забирает остаток строки. */
 @media (max-width: 559px) {

@@ -21,7 +21,7 @@ export function DiaryWizardFoot({ onBack, backLabel = 'Назад', backDisabled
 }) {
   return (
     <div className="sd-wfoot">
-      <button className="ds-btn ds-btn--secondary sd-wfoot-back" aria-label={backLabel} disabled={backDisabled}
+      <button className="ds-btn ds-btn--quiet sd-wfoot-back" aria-label={backLabel} disabled={backDisabled}
         onClick={() => { haptic.tap(); onBack(); }}>
         <GlyphArrowLeft /> <span className="sd-wfoot-back-label" aria-hidden="true">{backLabel}</span>
       </button>

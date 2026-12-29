@@ -74,7 +74,6 @@ const LG: Record<string, ['own' | 'stretch' | 'content', string]> = {
   'components/plans/PlanConfirm.tsx': ['own', '.sk-ics'], // «Сохранить план» и календарь — во всю колонку разворота (b20)
   'components/TaskCreateSheet.tsx': ['own', '.sk-submit .ds-btn'], // полоса внизу листа: по ширине колонки
   'components/CelebrationDialog.tsx': ['own', '.sk-dialog-box .ds-btn.sk-wide'], // «Закрыть» во всю ширину окна
-  'components/NoteSheet.tsx': ['own', '.ds-btn.sd-note-save'], // «Сохранить» во всю колонку листа
   'components/WeeklyCardSheet.tsx': ['own', '.sd-foot.sd-foot--card > .ds-btn:last-child'], // единственная кнопка под карточкой
   'components/journey/WebJourneyHero.tsx': ['content', '.ds-btn.jr-hero-cta'], // пустой «Мой путь»: «Оценить день» по тексту на ≥768
   'journey/JourneyItemDetail.tsx': ['content', '.ds-btn.jr-share'], // shared: «Поделиться карточкой» — на телефоне во всю ширину, на ≥768 по тексту

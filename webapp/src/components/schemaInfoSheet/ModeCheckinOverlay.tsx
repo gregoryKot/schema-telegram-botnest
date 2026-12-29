@@ -6,13 +6,12 @@ import { SignArt } from '../art/SignArt';
 import { SsSheet, SsHead } from '../schemaSheets/SsSheet';
 import { TipHead } from '../schemaSheets/TipHead';
 import { buildModeCheckin, type ModeCheckinItem } from './data';
-import { checkinLook, checkinTiles } from './modesLook';
+import { checkinLook } from './modesLook';
 import { FocusTrap } from '../FocusTrap';
 
 // Чек-ин «Режим прямо сейчас»: выбор ощущения → режим и что помогает. Оба шага — один лист с одной записью
 // истории (один хук на весь поток): системная «Назад» и Escape закрывают чек-ин, справочник под ним остаётся;
-// «Назад» на результате закрывает весь чек-ин. Вид (2026-11): плитки бумаги группы со знаком (checkinLook), у плитки
-// без знака (серия, checkinTiles) подпись по центру — без пустого слота сверху; подпись склеена (glue); результат —
+// «Назад» на результате закрывает весь чек-ин. Вид (2026-11): плитки бумаги группы со знаком (checkinLook) у каждой; подпись склеена (glue); результат —
 // разворот: на ≥1024 лист-герой режима со знаком крупно слева, «Что помогает» (белый лист с Leaf) справа, а не узкая
 // колонка посреди пустоты (ревью g5 r1).
 export function ModeCheckinOverlay({ onClose }: { onClose: () => void }) {
@@ -39,9 +38,9 @@ export function ModeCheckinOverlay({ onClose }: { onClose: () => void }) {
         lede={tr('Выбери самое близкое ощущение', 'Выберите самое близкое ощущение')}
       />
       <div className="ss-checkin-grid">
-        {checkinTiles(buildModeCheckin(tr)).map(({ item, hue, sign }) => (
-          <button key={item.label} onClick={() => setMode(item)} className={sign ? 'pp-paper ss-checkin-btn' : 'pp-paper ss-checkin-btn ss-checkin-btn--bare'} style={{ '--h': hue } as CSSProperties}>
-            {sign && <span className="ss-checkin-tile-sign" aria-hidden="true"><SignArt sign={sign} size="square" /></span>}
+        {buildModeCheckin(tr).map((item) => ({ item, ...checkinLook(item) })).map(({ item, hue, sign }) => (
+          <button key={item.label} onClick={() => setMode(item)} className="pp-paper ss-checkin-btn" style={{ '--h': hue } as CSSProperties}>
+            <span className="ss-checkin-tile-sign" aria-hidden="true"><SignArt sign={sign} size="square" /></span>
             <span className="ss-checkin-label">{glue(item.label)}</span>
           </button>
         ))}

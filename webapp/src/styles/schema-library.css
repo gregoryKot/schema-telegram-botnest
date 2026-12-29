@@ -27,7 +27,7 @@
 .ss-ysq-tile:focus-visible, .ss-checkin-cta:focus-visible, .ss-checkin-btn:focus-visible, .ss-mode-head:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .ss-ysq-tile-art { display: flex; flex: none; width: 64px; }
 .ss-ysq-tile-label { color: var(--text-sub); }
-.ss-ysq-tile-sub { font-size: 0.8125rem; line-height: 1.4; color: var(--text-sub); }
+.ss-ysq-tile-sub { font: var(--type-caption); color: var(--text-sub); }
 .ss-ysq-tile-go { display: flex; flex: none; color: var(--accent); }
 .ss-ysq-tile-go svg { width: 18px; height: 18px; }
 .ss-cta-text { flex: 1; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
@@ -39,8 +39,8 @@
 .ss-need-head { display: flex; align-items: center; gap: 12px; margin: 0; font: inherit; }
 /* Шапка группы результата — SignGroupHead (sheet-schemas.css, sg-*); отступ до карточек держит gap листа. */
 .sg-head.ss-res-head { margin-bottom: 0; }
-.ss-need-title { margin: 0; font-family: var(--serif); font-weight: 400; font-size: 1.3125rem; line-height: 1.2; color: var(--text); }
-.ss-need-sub { margin-top: 4px; font-size: 0.8125rem; line-height: 1.35; color: var(--text-sub); }
+.ss-need-title { margin: 0; font: var(--type-section); letter-spacing: -0.02em; color: var(--text); }
+.ss-need-sub { margin-top: 4px; font: var(--type-caption); color: var(--text-sub); }
 .ss-need .ss-body { padding-left: 4px; }
 
 /* ── Режимы: чек-ин плиткой неба, группы — лист бумаги, режимы — белый список ── */
@@ -69,7 +69,7 @@
    не после « / »; на 320 Chrome рвал и влезающий «Разъярённый»). В узкой строке (320) — кегль 16: «Недисциплинированный»
    встаёт целиком (208 при колонке 208 — поле строки шире на 8). */
 @container ss-mode (max-width: 300px) { .ss-mode-head { padding-inline: 12px; } .ss-mode-name { font-size: 1rem; } }
-.ss-mode-feel { font-size: 0.8125rem; line-height: 1.45; color: var(--text-sub); }
+.ss-mode-feel { font: var(--type-caption); color: var(--text-sub); }
 .ss-mode-more { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; padding: 0 16px 4px; }
 
 /* Чек-ин: плитки бумаги группы, знак над подписью; «Что помогает» — белый лист с Leaf. */
@@ -80,11 +80,8 @@
   font: 600 0.875rem/1.3 var(--sans); color: var(--text); transition: background .12s;
 }
 .ss-checkin-tile-sign { display: flex; width: 60px; margin-left: -6px; }
-/* Подпись — внизу, под знаком. Плитка без знака (тот же знак у плитки перед ней, checkinTiles) — подпись по центру
-   плитки: пустой верхний слот читался недостающей картинкой (ревью g5 r3). */
+/* Подпись — внизу, под знаком. */
 .ss-checkin-label { margin-top: auto; }
-.ss-checkin-btn--bare { justify-content: center; }
-.ss-checkin-btn--bare > .ss-checkin-label { margin-top: 0; }
 .ss-checkin-tile-sign .pp-art--square { width: 60px; height: auto; }
 .ss-card-stack { display: flex; flex-direction: column; gap: 16px; }
 /* Шапка карточки совета (TipHead): Leaf строкой и подпись — чек-ин режима и лист потребности. */
@@ -105,13 +102,10 @@
 
 /* ── Тест YSQ ───────────────────────────────────────────────────────────── */
 .ss-test { position: fixed; inset: 0; z-index: 300; background: var(--bg); display: flex; flex-direction: column; }
-/* Шапка, колонка вопроса и «Назад» — одна колонка 760 (ревью g5 r2: шапка с отступом внутри max-width была уже
-   листа вопроса на 64px — на 1280 x=292 против 260). */
-.ss-test-head { flex-shrink: 0; padding: 12px clamp(16px, 4vw, 32px) 0; display: flex; flex-direction: column; gap: 12px; max-width: calc(760px + 2 * clamp(16px, 4vw, 32px)); width: 100%; margin: 0 auto; box-sizing: border-box; }
+/* Шапка, колонка вопроса и «Назад» — одна колонка листа: поле страницы — снаружи её ширины. */
+.ss-test-head { flex-shrink: 0; padding: 12px clamp(16px, 4vw, 32px) 0; display: flex; flex-direction: column; gap: 12px; max-width: calc(var(--sheet-col) + 2 * clamp(16px, 4vw, 32px)); width: 100%; margin: 0 auto; box-sizing: border-box; }
 .ss-test-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-.ss-test-count { font-variant-numeric: tabular-nums; }
-.ss-progress { height: 4px; border-radius: var(--r-4); background: var(--paper-sunk); overflow: hidden; }
-.ss-progress > span { display: block; height: 100%; background: var(--accent); border-radius: var(--r-4); transition: width .25s ease; }
+.ds-label.ss-test-count { font: var(--type-caption); letter-spacing: 0; font-variant-numeric: tabular-nums; color: var(--text-muted); }
 .ss-test-body { flex: 1; min-height: 0; overflow-y: auto; padding: 20px clamp(16px, 4vw, 32px) 24px; }
 .ss-test-col { max-width: var(--sheet-col); margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
 .ss-q { padding: 32px 32px 32px; display: flex; flex-direction: column; gap: 16px; }
@@ -128,7 +122,7 @@
 .ss-scale-btn.is-active { background: var(--accent-soft); border-color: var(--accent); color: var(--text); }
 .ss-scale-num { font: var(--type-row); font-weight: 600; }
 .ss-scale-lbl { font: var(--type-caption); text-align: center; overflow-wrap: anywhere; }
-.ss-test-nav { flex-shrink: 0; max-width: calc(760px + 2 * clamp(16px, 4vw, 32px)); width: 100%; margin: 0 auto; padding: 8px clamp(16px, 4vw, 32px) 24px; box-sizing: border-box; display: flex; }
+.ss-test-nav { flex-shrink: 0; max-width: calc(var(--sheet-col) + 2 * clamp(16px, 4vw, 32px)); width: 100%; margin: 0 auto; padding: 8px clamp(16px, 4vw, 32px) 24px; box-sizing: border-box; display: flex; }
 
 /* Вступление: сцена героя (веер вопросов с Layers), факты одной карточкой, шкала. */
 .ss-quiz-scene { position: relative; display: block; width: 100%; }
@@ -142,9 +136,8 @@
   .pa-sheet.pa-sheet--scene.ss-ysq-hero > .pa-sheet-art { grid-column: 1 / -1; grid-row: 1; justify-self: center; width: min(240px, 84%); margin-bottom: 4px; }
 }
 .ss-intro-body { display: flex; flex-direction: column; gap: 24px; min-width: 0; }
-@media (max-width: 1023px) { .ss-intro { display: flex; flex-direction: column; gap: 24px; } }
 .ss-facts { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; }
-.ss-fact { display: flex; flex-direction: column; gap: 4px; padding: 0 4px; }
+.ss-fact { display: flex; flex-direction: column; gap: 4px; }
 .ss-fact b { font: var(--type-row); color: var(--text); }
 .ss-fact span { font: var(--type-caption); color: var(--text-sub); }
 .ss-legend-card { padding: 20px 0 0; }
@@ -152,11 +145,11 @@
 .ss-legend-n { justify-self: center; width: min(44px, 100%); aspect-ratio: 1; display: flex; align-items: center; justify-content: center; border-radius: 50%; font: 600 1.125rem var(--serif); background: var(--field-bg); color: var(--text); }
 /* Подписи краёв шкалы — под краями ряда во всю его ширину (слева — по левому краю, справа — по правому), а не
    в ширину клетки: на 320–375 «Полностью / про / меня» шло в три строки и упиралось в рамку (ревью g5 r1). */
-.ss-legend-t { grid-column: 1 / 4; margin-top: 4px; font-size: 0.75rem; line-height: 1.3; text-align: left; color: var(--text-sub); }
+.ss-legend-t { grid-column: 1 / 4; margin-top: 4px; font: var(--type-caption); text-align: left; color: var(--text-sub); }
 .ss-legend-t + .ss-legend-t { grid-column: 4 / 7; text-align: right; }
 /* Компьютер: шкала по ширине кружков, подписи концов — под крайними. */
 @media (min-width: 768px) and (min-height: 501px), (min-width: 768px) and (pointer: fine) { .ss-legend { grid-template-columns: repeat(6, 44px); width: max-content; max-width: 100%; } }
-.ss-note { margin: 0; font-size: 0.75rem; line-height: 1.5; color: var(--text-muted); text-align: center; }
+.ss-note { margin: 0; font: var(--type-caption); color: var(--text-muted); }
 
 /* Результат: группа — бумага потребности (--h, --need-ink, --need-text), схемы — белые листы. */
 .ss-res { display: flex; flex-direction: column; gap: 12px; padding: 12px; border-radius: var(--r-16); }
@@ -178,7 +171,7 @@
 .ss-res-meta { font-size: 0.75rem; color: var(--text-sub); }
 .ss-res-desc { font-size: 0.875rem; line-height: 1.55; color: var(--text-sub); }
 .ss-res-tip { padding: 12px 16px; border-radius: var(--r-16); background: var(--surface); font-size: 0.875rem; line-height: 1.5; color: var(--text); }
-.ss-res-hint { display: flex; align-items: center; gap: 8px; padding: 8px 12px; border-radius: var(--r-16); font-size: 0.8125rem; line-height: 1.4; color: var(--text); }
+.ss-res-hint { display: flex; align-items: center; gap: 8px; padding: 8px 12px; border-radius: var(--r-16); font: var(--type-caption); color: var(--text); }
 .ss-res-hint-sign { display: inline-flex; flex: none; }
 .ss-res-link { display: flex; align-items: center; justify-content: space-between; min-height: 44px; cursor: pointer; }
 .ss-toggle { display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: 48px; }
@@ -192,7 +185,7 @@
 .ss-mini-track { height: 4px; border-radius: var(--r-4); background: var(--paper-sunk); overflow: hidden; }
 .ss-mini-track > span { display: block; height: 100%; border-radius: var(--r-4); background: var(--text-ghost); }
 .ss-mini.is-mid .ss-mini-track > span { background: var(--warn); }
-.ss-hist { display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-radius: var(--r-16); background: var(--surface); font-size: 0.8125rem; color: var(--text-sub); }
+.ss-hist { display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-radius: var(--r-16); background: var(--surface); font: var(--type-caption); color: var(--text-sub); }
 .ss-hist.is-now { color: var(--text); font-weight: 600; }
 .ss-hist .ds-dot { background: var(--line-strong); border-radius: 50%; }
 .ss-hist.is-now .ds-dot { background: var(--accent); }
@@ -222,7 +215,6 @@
   .ss-detail-row { flex: 1; justify-content: flex-start; gap: 20px; }
   .ss-facts { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .ss-checkin-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-  .ss-fact { padding: 0 4px; }
 }
 @media (max-width: 767px), (pointer: coarse) and (max-height: 500px) {
   .ss-test { padding-top: var(--safe-top); } /* статус-бар установленного приложения (#902) */

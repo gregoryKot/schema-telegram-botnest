@@ -97,7 +97,7 @@ export function GratitudeEntrySheet({ initialItem, onClose, date, existingItems,
             <div className="sd-grat-sheet">
               {items.map((item, i) => (
                 <div key={i} className={'sd-grat-row' + (item.trim() ? ' is-filled' : '')}>
-                  <span className="sd-grat-num" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+                  <span className="sd-grat-num" aria-hidden="true">{i + 1}</span>
                   <div className="sd-grat-field">
                     <LimitedTextarea max={DIARY_FIELD_MAX} ref={i === 0 ? firstItemRef : undefined} value={item} onChange={e => update(i, e.target.value)} rows={1} className="ds-textarea"
                       placeholder={PLACEHOLDERS[i] ?? PLACEHOLDERS[PLACEHOLDERS.length - 1]}

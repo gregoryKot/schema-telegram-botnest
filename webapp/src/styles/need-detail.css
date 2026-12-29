@@ -13,7 +13,7 @@
 .nd-row-desc { font-size: 0.875rem; line-height: 1.5; color: var(--text-sub); }
 .nd-tips { list-style: none; margin: 4px 0 0; padding: 0; display: flex; flex-direction: column; gap: 16px; }
 .nd-tips > li { display: flex; gap: 12px; }
-.nd-tip-n { flex-shrink: 0; min-width: 16px; padding-top: 4px; font: var(--type-row); color: var(--text-muted); }
+.nd-tip-n { flex-shrink: 0; min-width: 16px; font: var(--type-section); color: var(--text-muted); }
 .nd-tips p { margin: 0; padding-top: 4px; font: var(--type-text); color: var(--text-sub); }
 .nd-score { display: flex; flex-direction: column; gap: 8px; }
 .nd-score-nums { display: flex; align-items: baseline; gap: 8px; }
