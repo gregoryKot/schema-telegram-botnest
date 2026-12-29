@@ -1,6 +1,6 @@
 import { useEffect, type MutableRefObject, type ReactNode } from 'react';
 import { useHistorySheet } from '../../hooks/useHistorySheet';
-import { MMIcon } from '../modeMapIcons';
+import { ConceptSheetHead } from './ConceptSheetHead';
 import { SheetBackContext } from './sheetBackContext';
 import '../../styles/concept-panel.css';
 import { FocusTrap } from '../FocusTrap';
@@ -25,6 +25,8 @@ interface Props {
   panel?: boolean;
   /** Окно поверх экрана (схема случая): на компьютере ~920×640 по центру, на телефоне нижний лист 88%; закрытие — ✕. */
   floating?: boolean;
+  /** Полноэкранный лист кабинета: «Назад» и заголовок в одну строку вместо кнопки закрытия. */
+  page?: boolean;
   children: ReactNode;
 }
 
@@ -39,7 +41,7 @@ export const CONCEPT_SHEET_Z = 250;
  * и схема у клиента (MyConceptSheet). Закрывается кнопкой, затемнением, Escape или «Назад» браузера (useHistorySheet);
  * правки идут теми же обработчиками, что поля вкладки под листом.
  */
-export function ConceptFullscreenSheet({ title, closeLabel, onClose, backRef, toolbar, sub, column, label, panel, floating, children }: Props) {
+export function ConceptFullscreenSheet({ title, closeLabel, onClose, backRef, toolbar, sub, column, label, panel, floating, page, children }: Props) {
   const goBack = useHistorySheet(onClose);
   useEffect(() => {
     if (!backRef) return;
@@ -47,20 +49,9 @@ export function ConceptFullscreenSheet({ title, closeLabel, onClose, backRef, to
     return () => { backRef.current = null; };
   });
 
-  // Вид шапки — concept-panel.css; на телефоне закрытие в строке с заголовком, панель действий — строкой под ними.
   const content = (
     <>
-      <div className={`cfs-head${panel ? '' : ' cfs-head--full'}${sub || column ? '' : ' cfs-head--line'}`}>
-        <div className="cfs-head-row" style={column ? { maxWidth: column, margin: '0 auto' } : undefined}>
-          {label
-            ? <div className="ds-label cfs-title">{label}</div>
-            : <h2 className={`${floating ? 'ds-label' : 'ds-h2'} cfs-title`}>{title}</h2>}
-          {toolbar}
-          {floating
-            ? <button type="button" className="ds-btn ds-btn--icon cfs-x" aria-label={closeLabel} onClick={goBack}><MMIcon name="close" size={18} /></button>
-            : <button type="button" className="ds-btn ds-btn--secondary cfs-close" onClick={goBack}>{closeLabel}</button>}
-        </div>
-      </div>
+      <ConceptSheetHead {...{ title, closeLabel, toolbar, sub, column, label, panel, floating, page }} onBack={goBack} />
       {sub}
       <div className="cfs-body" style={{
         flex: 1, minHeight: 0, overflow: 'auto', overscrollBehavior: 'contain', padding: panel || floating ? undefined : 'var(--space-20)',

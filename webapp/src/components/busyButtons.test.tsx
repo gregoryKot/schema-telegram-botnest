@@ -39,9 +39,12 @@ describe('aria-busy у занятой контурной кнопки', () => {
 
   it('панель схемы: занята только та кнопка, чьё действие идёт', () => {
     const idle = { busy: false, failed: false };
-    render(<ConceptGraphToolbar image={{ ...idle, busy: true, download: vi.fn() }} canvas={{ ...idle, open: vi.fn() }} />);
+    const { unmount } = render(<ConceptGraphToolbar image={{ ...idle, busy: true, download: vi.fn() }} />);
     expect(button(/Готовлю картинку/).getAttribute('aria-busy')).toBe('true');
+    unmount();
+    render(<ConceptGraphToolbar image={{ ...idle, busy: true, download: vi.fn() }} canvas={{ ...idle, open: vi.fn() }} />);
     expect(button(/Открыть на холсте/).hasAttribute('aria-busy')).toBe(false);
+    expect(screen.getByRole('status').textContent).toBe('Готовлю картинку…');
   });
 
   it('контрольный образец: неактивная «← Назад» на первом вопросе простаивает — признака нет', () => {

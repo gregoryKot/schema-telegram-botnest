@@ -61,6 +61,7 @@ const LG: Record<string, ['own' | 'stretch' | 'content', string]> = {
   'components/path/CriticPhrase.tsx': ['own', '.ds-btn.pt-main'], // кнопка в поле колонки пути
   'components/path/NeedPersonLink.tsx': ['own', '.ds-btn.pt-person'], // во всю колонку листа «Мне нужен человек»
   'components/selfMap/MapActions.tsx': ['own', '.ds-btn.pt-main'], // колонка «Моей карты»
+  'components/therapist/concept/ConceptPicker.tsx': ['own', '.tcp-picker-foot > .ds-btn.tcp-picker-done'], // «Готово» во всю колонку листа выбора
   'sections/today/TrackerBlock.tsx': ['stretch', '.pp-block'], // блок трекера — колонка pp-block во всю ширину колонки
   'pages/subscribe/SubscribeForm.tsx': ['own', '.ap-main .ds-btn--lg'], // во всю колонку формы (PayLayout)
   'pages/subscribe/CancelControl.tsx': ['own', '.ap-main .ds-btn--lg'],

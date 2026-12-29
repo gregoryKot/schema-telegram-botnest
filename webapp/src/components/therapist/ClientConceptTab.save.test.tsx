@@ -8,6 +8,7 @@
 import { useEffect, useRef } from 'react';
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
 
 vi.mock('../../api', () => ({
   api: {
@@ -66,7 +67,7 @@ function Harness() {
 // включает фейковые: debounce автосохранения 700 мс и «не гаснет 3 с» отматываются явно.
 async function openTab() {
   mockApi.getConceptualization.mockResolvedValue(concept());
-  render(<Harness />);
+  render(<MemoryRouter><Harness /></MemoryRouter>);
   await screen.findByRole('button', { name: 'Добавить схему' });
   vi.useFakeTimers();
 }
