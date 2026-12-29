@@ -15,6 +15,8 @@ const SAVE_TEXT: Record<FcSaveState, string> = {
   idle: '', pending: 'Сохраняю…', saving: 'Сохраняю…', saved: 'Сохранено', error: 'Не сохранилось',
 };
 
+const COLUMN = 928; // оглавление 240, зазор 48 и вопрос 640 (.fc)
+
 interface Props { detail: ClientDetail; client: NonNullable<ClientDetail['selectedClient']>; onClose: () => void }
 
 export function FullConceptScreen({ detail, client, onClose }: Props) {
@@ -31,7 +33,7 @@ export function FullConceptScreen({ detail, client, onClose }: Props) {
   );
   return (
     <>
-    <ConceptFullscreenSheet title={name ? `${name} · ${short ? 'разбор' : 'полная концептуализация'}` : 'Полная концептуализация'} closeLabel="Назад" onClose={onClose} toolbar={status} page>
+    <ConceptFullscreenSheet title={name ? `${name} · ${short ? 'разбор' : 'полная концептуализация'}` : 'Полная концептуализация'} closeLabel="Назад" onClose={onClose} toolbar={status} column={COLUMN} page>
       {full.load === 'loading' && <div className="fc-plain" aria-busy="true"><Skeleton height={32} /><Skeleton height={56} /><Skeleton height={120} /></div>}
       {full.load === 'failed' && (
         <div className="fc-plain" role="alert">

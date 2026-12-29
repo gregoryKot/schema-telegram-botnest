@@ -1,6 +1,5 @@
 // Шапка вопроса: где он в главе, сегменты и заголовок.
 import { SignArt } from '../../art/SignArt';
-import { GlyphArrowLeft } from '../../exercises/ExGlyphs';
 import { questionFilled, siblings } from './fcModel';
 import type { FcChapter } from './fcChapters';
 import type { Doc, FcQuestion } from './fcTypes';
@@ -19,8 +18,10 @@ export function FcQuestionHead({ chapter, question, questions, doc, title, onToc
   const eyebrow = [chapter.title, question.group].filter(Boolean).join(' · ');
   return (
     <>
-      <button type="button" className="ds-back fc-eyebrow" onClick={onToc}>
-        <GlyphArrowLeft /> {eyebrow}{group.length > 1 ? ` · ${group.indexOf(question) + 1} из ${group.length}` : ''}</button>
+      <div className="fc-eyebrow">
+        <span>{eyebrow}{group.length > 1 ? ` · ${group.indexOf(question) + 1} из ${group.length}` : ''}</span>
+        <button type="button" className="ds-link fc-to-toc" onClick={onToc}>Все главы</button>
+      </div>
       {group.length > 1 && (
         <div className="fc-segments" aria-hidden="true">
           {group.map((q) => <span key={q.id} className={q === question ? 'is-now' : questionFilled(q, doc) ? 'is-done' : ''} />)}

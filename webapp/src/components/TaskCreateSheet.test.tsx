@@ -202,8 +202,8 @@ describe('TaskCreateSheet — назначение терапевтом (QA 2026
 
 // QA 2026-11: у терапевта подпись была «Назад к кабинету», а goBack ведёт туда,
 // откуда лист открыт — в карточку клиента; у клиента — на его же экран.
-describe('TaskCreateSheet — подпись «Назад» говорит, куда ведёт', () => {
-  it('терапевт (clientId задан) — «Назад к карточке», закрытие ведёт обратно', async () => {
+describe('TaskCreateSheet — шапка', () => {
+  it('терапевт (clientId задан) — «Назад» закрывает лист, закрытие ведёт обратно', async () => {
     const onClose = vi.fn();
     render(
       <MemoryRouter>
@@ -211,7 +211,7 @@ describe('TaskCreateSheet — подпись «Назад» говорит, ку
       </MemoryRouter>,
     );
     expect(screen.getByText('Задание · Ольга')).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', { name: 'Назад к карточке' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Назад' }));
     await waitFor(() => expect(onClose).toHaveBeenCalled());
     expect(screen.queryByText(/кабинет/i)).toBeNull();
   });

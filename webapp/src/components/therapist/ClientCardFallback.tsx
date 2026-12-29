@@ -3,6 +3,8 @@
 import { useTr } from '../../utils/addressForm';
 import { CardHeadSkeleton } from './CardSkeleton';
 import { ClientTabSkeleton } from './ClientTabSkeleton';
+import { Cup } from '../art/PaperArt';
+import { EmptyScene } from '../paper/EmptyScene';
 import { PaperOutcome } from '../paper/PaperOutcome';
 import type { ClientCardState } from './clientCardState';
 import '../../styles/therapist-card.css';
@@ -23,17 +25,22 @@ export function ClientCardFallback({ state, onBack, onRetry, tab }: Props) {
       </div>
     );
   }
+  if (!failed) {
+    return (
+      <div className="therapist-scroll therapist-scroll--client tk-missing" role="status">
+        <EmptyScene art={Cup} title="Клиент не найден" text="Карточку удалили, или ссылка ведёт не в этот кабинет" action={toList.label} onAction={onBack} />
+      </div>
+    );
+  }
   return (
     <div className="therapist-scroll therapist-scroll--client" role="status">
       <PaperOutcome
-        outcome={failed ? 'our_side' : 'wait'}
+        outcome="our_side"
         className="tk-outcome"
-        title={failed ? 'Карточка не открылась' : 'Клиент не найден'}
-        lead={failed
-          ? tr('Не удалось загрузить карточку клиента. Проверь соединение и попробуй ещё раз', 'Не удалось загрузить карточку клиента. Проверьте соединение и попробуйте ещё раз')
-          : 'Карточку удалили, или ссылка ведёт не в этот кабинет.'}
-        action={failed ? { label: 'Повторить', onClick: onRetry } : toList}
-        link={failed ? toList : undefined}
+        title="Карточка не открылась"
+        lead={tr('Не удалось загрузить карточку клиента. Проверь соединение и попробуй ещё раз', 'Не удалось загрузить карточку клиента. Проверьте соединение и попробуйте ещё раз')}
+        action={{ label: 'Повторить', onClick: onRetry }}
+        link={toList}
       />
     </div>
   );

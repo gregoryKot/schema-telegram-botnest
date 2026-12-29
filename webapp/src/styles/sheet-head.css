@@ -1,0 +1,23 @@
+/* Шапка листа (SheetHead): полный экран, нижний лист с окном и панель справа. Линии под шапкой нет ни у одной. */
+.cfs-head { flex: none; padding: 12px 20px; }
+.cfs-head-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.cfs-title { margin: 0 auto 0 0; }
+h2.cfs-title { font: var(--type-section); color: var(--text); overflow-wrap: anywhere; }
+/* Полный экран: «Назад» и статус строкой 56, под ними имя в одну строку. */
+.cfs-head--page { padding: 0 20px; }
+.cfs-head--page .cfs-head-row { gap: 4px 12px; justify-content: space-between; }
+.cfs-head--page .cfs-back { flex: none; order: 1; min-height: 56px; }
+.cfs-head--page .cfs-head-row > :not(.cfs-back, .cfs-title) { order: 2; }
+.cfs-head--page h2.cfs-title { order: 3; flex: 0 0 100%; min-width: 0; margin: 0 0 8px; overflow: hidden; font: var(--type-page); letter-spacing: -.035em; text-overflow: ellipsis; white-space: nowrap; }
+/* Нижний лист и окно: заголовок и «✕» видны, пока содержимое прокручивается. */
+.cfs-head--sheet { padding: 8px 16px 8px 24px; background: var(--bg); }
+.cfs-head--sheet .cfs-head-row { flex-wrap: nowrap; min-height: 44px; gap: 8px; }
+.cfs-head--sheet .cfs-title { min-width: 0; }
+.sheet-modal-box > .cfs-head { position: sticky; z-index: 1; top: -32px; margin: -32px -32px 0; padding: 16px 24px 8px 32px; }
+@media (max-width: 767px), (pointer: coarse) and (max-height: 500px) {
+  .cfs-head-row { gap: 8px; }
+  .cfs-head--page { padding-inline: 16px; }
+  .cfs-head--sheet { padding: 8px 12px 8px 16px; }
+  .sheet-modal-box:has(> .cfs-head) { padding-inline: 16px; }
+  .sheet-modal-box > .cfs-head { top: -24px; margin: -24px -16px 0; padding: 8px 12px 8px 16px; }
+}

@@ -83,7 +83,7 @@ async function walkSheet(
       if (!KNOWN.has(key)) found.push(key);
     }
   }
-  await page.locator('.cfs-close, .cfs-x').last().click();
+  await page.locator('.cfs-back, .cfs-close, .cfs-x').last().click();
   await expect(page.locator('.cfs-body')).toHaveCount(0);
 }
 

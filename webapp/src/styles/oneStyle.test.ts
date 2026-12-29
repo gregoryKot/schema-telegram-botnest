@@ -89,16 +89,19 @@ describe('один токен разделителя', () => {
   });
 });
 
+// Заголовок окна (dialogs.css) — меньшая роль section, осознанно не кегль .ds-h2.
+const DIALOG_TITLE = 'sk-dialog-title';
+
 describe('два кегля засечного', () => {
   it.each(cssFiles.filter((f) => f !== 'cabinet.css'))('%s: у правил ds-h1/h2/h3 нет font-size и font:', (f) => {
-    const bad = rules(cssText(f)).filter((r) => r.subjects.some((s) => /\.ds-h[123](?![\w-])/.test(s)) && declares(r.body, ['font-size', 'font']));
+    const bad = rules(cssText(f)).filter((r) => r.subjects.some((s) => /\.ds-h[123](?![\w-])/.test(s) && !hasClass(s, DIALOG_TITLE)) && declares(r.body, ['font-size', 'font']));
     expect(bad.map((r) => r.subjects.join(','))).toEqual([]);
   });
   it('в .tsx у соседа ds-h* по className нет своего кегля в css', () => {
     const bad = new Set<string>();
     for (const { f, l } of lists) {
       if (!l.some((c) => /^ds-h[123]$/.test(c))) continue;
-      for (const c of l.filter((x) => !/^ds-h[123]$/.test(x))) {
+      for (const c of l.filter((x) => x !== DIALOG_TITLE && !/^ds-h[123]$/.test(x))) {
         if (allRules.some((r) => r.subjects.some((s) => hasClass(s, c)) && declares(r.body, ['font-size', 'font']))) bad.add(`${f}: ${c}`);
       }
     }
