@@ -29,4 +29,5 @@
 .ph-start { display: grid; grid-template-columns: auto auto; justify-content: start; gap: 16px 12px; padding: 8px 0; }
 .ph-start > .ph-date { grid-column: 1 / -1; width: var(--menu-w); max-width: 100%; }
 .ph-ask { margin: 8px 0 0; padding-left: 20px; }
-.ph-saved { font: var(--type-caption); color: var(--text-sub); }
+.ph-name { display: flex; flex-direction: column; gap: 8px; margin-bottom: 16px; }
+.ds-label.ph-label { font: var(--type-caption); letter-spacing: 0; color: var(--text-muted); }

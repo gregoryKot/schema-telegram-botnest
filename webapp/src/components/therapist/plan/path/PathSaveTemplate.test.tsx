@@ -10,6 +10,8 @@ const h = vi.hoisted(() => ({
   reportClientError: vi.fn(),
 }));
 vi.mock('../../../../api', () => ({ api: h, reportClientError: h.reportClientError }));
+// Окно закрывается через историю (Router не поднимаем): goBack сразу зовёт onClose.
+vi.mock('../../../../hooks/useHistorySheet', () => ({ useHistorySheet: (onClose: () => void) => () => onClose() }));
 
 const path = (templateId: string | null): TherapyPath => ({
   id: 1, startDate: '2026-01-12', templateId, shownToClient: false, replaceable: true, createdAt: '', updatedAt: '',

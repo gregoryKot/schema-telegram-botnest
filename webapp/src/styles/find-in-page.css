@@ -1,21 +1,17 @@
 /* Найденное поиском: подсветка в выдаче, на открытом листе (components/findInPage) и полоса «2 из 5» над листами. */
-/* Совпадение в строке выдачи (commandPalette/Hit.tsx): палитра и список «Справочника». */
-.cmd-hit { background: color-mix(in srgb, var(--c-amber) 34%, transparent); color: inherit; border-radius: var(--r-4); }
-::highlight(find-hit) { background-color: color-mix(in srgb, var(--c-amber) 34%, transparent); }
-::highlight(find-current) { background-color: color-mix(in srgb, var(--c-amber) 70%, transparent); }
-/* В «Справочнике» (список и лист) — акцентом: жёлтая подсветка на цветных листах читается бежевой. */
-:is(.gr-ref, .gd-page) .cmd-hit { background: color-mix(in srgb, var(--accent) 22%, transparent); color: var(--text); }
-:is(.gr-ref, .gd-page) ::highlight(find-hit) { background-color: color-mix(in srgb, var(--accent) 22%, transparent); }
-:is(.gr-ref, .gd-page) ::highlight(find-current) { background-color: color-mix(in srgb, var(--accent) 40%, transparent); }
+/* Одна подсветка везде — акцентом: выдача палитры, «Справочник» и открытый лист. */
+.cmd-hit { background: color-mix(in srgb, var(--accent) 22%, transparent); color: var(--text); border-radius: var(--r-4); }
+::highlight(find-hit) { background-color: color-mix(in srgb, var(--accent) 22%, transparent); }
+::highlight(find-current) { background-color: color-mix(in srgb, var(--accent) 40%, transparent); }
 
 .find-bar {
   position: fixed; left: 50%; transform: translateX(-50%);
   bottom: calc(16px + env(safe-area-inset-bottom, 0px)); z-index: 500;
   display: flex; align-items: center; gap: 4px; width: max-content; max-width: calc(100vw - 32px); /* без width fixed у left:50% не шире половины экрана */
   padding: 4px 4px 4px 16px; border-radius: var(--r-16);
-  background: var(--surface); color: var(--text); border: 1px solid var(--paper-sunk);
+  background: var(--surface); color: var(--text); box-shadow: var(--shadow-float);
 }
-.find-bar-text { display: flex; gap: 0.35em; min-width: 0; font-size: 0.875rem; white-space: nowrap; margin-right: 4px; }
+.find-bar-text { display: flex; gap: 0.35em; min-width: 0; font: var(--type-caption); white-space: nowrap; margin-right: 4px; }
 .find-bar-query { overflow: hidden; text-overflow: ellipsis; } /* длинный запрос режется, счётчик цел */
 /* Кнопки — .ds-btn--icon (44 на телефоне); здесь только размер на компьютере и знак. */
 .find-bar-btn { min-width: 44px; min-height: 44px; font-size: 1.125rem; }

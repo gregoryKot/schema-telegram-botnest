@@ -73,6 +73,7 @@
 @media (hover: hover) and (pointer: fine) { .sw-sheet-head:hover .sw-sheet-title, .sw-sheet-row:hover { color: var(--accent); } }
 .sw-picker .sw-sheet-head + .sw-sheet-opts { columns: 2 220px; column-gap: 32px; }
 .ds-btn.sw-close { align-self: flex-start; }
+.sw-sheet .ds-input, .sw-picker .ds-input { height: 44px; padding-block: 0; border-radius: var(--r-16); }
 .sw-pick { display: flex; flex-direction: column; gap: 8px; }
 .sw-field { display: flex; flex-direction: column; gap: 4px; }
 /* Под записью: пункты тише текста заметки, поля — подпись и ответ. */

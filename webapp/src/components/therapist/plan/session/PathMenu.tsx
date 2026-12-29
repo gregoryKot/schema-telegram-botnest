@@ -60,12 +60,11 @@ export function PathMenu({ client, path, current, rows, items, work, onReopen, o
       </RowMenu>
       {print.node}
       {open === 'phases' && <PathPhasesSheet path={path} rows={rows} onClose={close} />}
-      {(open === 'start' || open === 'template') && (
-        <ConceptFullscreenSheet title={open === 'start' ? 'Изменить старт' : 'Сохранить как шаблон'} label="Путь клиента" column={680} closeLabel="Закрыть" onClose={close} backRef={back} panel>
+      {open === 'template' && <PathSaveTemplate clientId={client.urlCode} path={current} onClose={close} />}
+      {open === 'start' && (
+        <ConceptFullscreenSheet title="Изменить старт" label="Путь клиента" column={680} closeLabel="Закрыть" onClose={close} backRef={back} panel>
           <div className="ph-create">
-            {open === 'start'
-              ? <PathStartEdit startDate={current.startDate} busy={path.busy} onSave={path.setStartDate} onClose={done} />
-              : <PathSaveTemplate clientId={client.urlCode} path={current} onClose={done} />}
+            <PathStartEdit startDate={current.startDate} busy={path.busy} onSave={path.setStartDate} onClose={done} />
             {path.error && <div className="tb-error" role="alert">{path.error}</div>}
           </div>
         </ConceptFullscreenSheet>

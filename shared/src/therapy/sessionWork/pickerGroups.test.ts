@@ -14,10 +14,10 @@ const one = {
 };
 
 describe('isWorkGroupExpanded', () => {
-  it('свёрнута без поиска; раскрыта открытая, при поиске и из одного пункта', () => {
+  it('свёрнута без поиска; раскрыта открытая и при поиске; из одного пункта — как все', () => {
     expect(isWorkGroupExpanded(many, null, false)).toBe(false);
     expect(isWorkGroupExpanded(many, 'Техники', false)).toBe(true);
     expect(isWorkGroupExpanded(many, 'Своё', true)).toBe(true);
-    expect(isWorkGroupExpanded(one, null, false)).toBe(true);
+    expect(isWorkGroupExpanded(one, null, false)).toBe(false);
   });
 });

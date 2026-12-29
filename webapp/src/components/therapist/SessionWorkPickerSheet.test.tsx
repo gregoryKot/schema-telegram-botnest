@@ -22,12 +22,12 @@ describe('лист выбора «Что делали» (телефон)', () =>
     fireEvent.change(screen.getByLabelText('Поиск'), { target: { value: 'яяяя' } });
     expect(screen.getByText('Ничего не нашлось')).toBeTruthy();
   });
-  it('тап по заголовку группы раскрывает её; «Своё» без заголовка', () => {
+  it('тап по заголовку группы раскрывает её; «Своё» — такая же раскрывашка', () => {
     render(<MemoryRouter><SessionWorkPickerSheet onPick={vi.fn()} onClose={vi.fn()} /></MemoryRouter>);
     fireEvent.click(screen.getByRole('button', { name: /^Техники/ }));
     expect(screen.getByRole('button', { name: 'Рескриптинг в воображении' })).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'Своё' })).toBeTruthy();
-    expect(screen.queryByRole('button', { name: /^Своё\d/ })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: /^Своё/ }));
+    expect(screen.getByRole('button', { name: 'Добавить свой пункт' })).toBeTruthy();
   });
   it('телефон — лист, компьютер — панель в форме; у обоих поиск и свёрнутые группы', () => {
     const { unmount } = render(<MemoryRouter><SessionWorkPicker onPick={vi.fn()} onClose={vi.fn()} /></MemoryRouter>);

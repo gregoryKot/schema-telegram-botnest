@@ -4,10 +4,10 @@ export interface MenuSize { width: number; height: number }
 export const MENU_MARGIN = 8; // поле от краёв экрана; CSS .pl-menu вычитает из высоты два
 const GAP = 4;
 
-/** Место меню у якоря: под ним, прижато к краям экрана; не влезает вниз — над якорем, не влезает и туда — к нижнему краю.
+/** Место меню у якоря: под ним (align end — правым краем по кнопке), прижато к краям экрана; не влезает вниз — над якорем, не влезает и туда — к нижнему краю.
  *  origin — центр якоря в координатах меню (не дальше его краёв): из этой точки оно растёт. */
-export function placeMenu(anchor: AnchorBox, menu: MenuSize, viewport: MenuSize): { left: number; top: number; origin: string } {
-  const left = Math.max(MENU_MARGIN, Math.min(anchor.left, viewport.width - MENU_MARGIN - menu.width));
+export function placeMenu(anchor: AnchorBox, menu: MenuSize, viewport: MenuSize, align: 'start' | 'end' = 'start'): { left: number; top: number; origin: string } {
+  const left = Math.max(MENU_MARGIN, Math.min(align === 'end' && anchor.right !== undefined ? anchor.right - menu.width : anchor.left, viewport.width - MENU_MARGIN - menu.width));
   const below = anchor.bottom + GAP;
   const above = anchor.top - GAP - menu.height;
   const top = below + menu.height <= viewport.height - MENU_MARGIN ? below
