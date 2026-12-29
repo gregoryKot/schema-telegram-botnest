@@ -38,7 +38,7 @@ vi.mock('../api', () => ({
 }));
 
 const SCHEMA = getSchemaById('abandonment')!.name;
-const PLACEHOLDER = 'Клиент, задание, справочник…';
+const PLACEHOLDER = 'Клиент или задание';
 
 function Where() {
   const { pathname, state } = useLocation();

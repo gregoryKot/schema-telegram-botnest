@@ -18,8 +18,7 @@ import { avatarInitial } from '../../sections/profile/profileModel';
 // Части бокового меню, которые зависят от того, свёрнуто ли оно (sidebarCollapse.ts):
 // шапка с кнопкой «свернуть» и свёрнутая полоска со знаками; силуэт меню на загрузке — SidebarSkeleton.tsx.
 // Развёрнутое меню — Sidebar.tsx. На телефоне меню скрыто целиком (index.css), там MobileNav.
-// Ширину колонки задаёт .sidebar.is-collapsed через --sidebar-w (index.css): контент справа,
-// холст «Графических карт» в том числе, забирает освободившееся место сам.
+// Ширину колонки задаёт .sidebar.is-collapsed через --sidebar-w (index.css): освободившееся место забирает контент.
 
 /** Кнопка «свернуть / развернуть меню»: шеврон, тап-цель 44×44 (.sb-toggle). */
 export function SidebarToggle({ collapsed }: { collapsed: boolean }) {
@@ -71,7 +70,7 @@ interface RailProps {
   items: { id: Section; label: string }[];
   therapistMode: boolean;
   displayName: string | null;
-  /** Клиенты кабинета — бледными кружками под пунктами; в «Показе экрана» их нет. */
+  /** Клиенты кабинета — две буквы в кружке: имени рядом нет, одна буква путала бы тёзок; в «Показе экрана» их нет. */
   clients?: TherapyClientSummary[];
   /** Сколько клиентов ждём (как в SidebarClients); `wait` — имя ещё в пути; `inert` — силуэт загрузки. */
   waiting?: number;
@@ -101,7 +100,7 @@ export function SidebarRail({ items, therapistMode, displayName, clients = [], w
           const name = clientDisplayName(c);
           return (
             <NavLink key={c.urlCode} to={`/cabinet/${clientRef(c)}`} className={railClass} aria-label={name} title={name}>
-              <Avatar initials={clientAvatarInitials(c)} className="sb-client-av" />
+              <Avatar initials={clientAvatarInitials(c)} size="s" />
             </NavLink>
           );
         })}

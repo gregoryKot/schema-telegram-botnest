@@ -53,10 +53,10 @@
 }
 /* «←» · имя со встречей · действия; «←» и действия стоят по первой строке имени, а не посередине блока. */
 .tk-head-row { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; gap: 8px 16px; align-items: start; }
-/* «⋯» и «назад» карточки: круг 40 на --field-bg, один вид в шапке, концептуализации и листах. */
-:is(.tk-actions, .tcp-more, .cfs-head, .fc-case-top) .ds-btn--icon, .ds-btn--icon.tk-back, .ds-btn--icon.pl-more { background: var(--field-bg); color: var(--text); }
+/* «⋯» и «назад» карточки: круг 40 на --field-bg, один вид в шапке, концептуализации, листах, на «Картах» и в «Сессиях». */
+:is(.tk-actions, .tcp-more, .cfs-head, .fc-case-top, .mm2-top, .mm2-toolbar, .mm2-pal-search, .tsd-row-acts) .ds-btn--icon, .ds-btn--icon.tk-back, .ds-btn--icon.pl-more { background: var(--field-bg); color: var(--text); }
 .ds-btn--icon.tk-back { font: var(--type-section); }
-@media (hover: hover) and (pointer: fine) { .ds-btn--icon.tk-back:hover, :is(.tk-actions, .tcp-more, .cfs-head, .fc-case-top) .ds-btn--icon:hover { background: var(--paper-sunk); } }
+@media (hover: hover) and (pointer: fine) { .ds-btn--icon.tk-back:hover, :is(.tk-actions, .tcp-more, .cfs-head, .fc-case-top, .mm2-top, .mm2-toolbar, .mm2-pal-search, .tsd-row-acts) .ds-btn--icon:hover { background: var(--paper-sunk); } }
 .tk-ident { min-width: 0; min-height: 44px; display: flex; flex-wrap: wrap; align-items: baseline; align-content: center; column-gap: 20px; }
 .tk-head h1.tk-name { margin: 0; font: var(--type-page); letter-spacing: -.035em; }
 .tk-head .tk-when { margin-block: -6px; }

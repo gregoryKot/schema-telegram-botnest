@@ -3,15 +3,10 @@
 .sks-ghost > span { box-sizing: border-box; white-space: pre; }
 .sks-ghost-line { border: 1px solid var(--line-strong, var(--line)); }
 .sks-ghost-lift { box-shadow: var(--shadow-float); }
-.sks-words { display: flex; align-items: center; min-height: 24px; }
+.sks-words { display: flex; align-items: center; min-height: 20px; }
 .sks-neutral { display: flex; flex-direction: column; justify-content: center; gap: 12px; min-height: 104px; box-sizing: border-box; }
 .sks-hello.pp-block { gap: 12px; }
 .sks-hello-name { height: 58px; display: flex; align-items: center; }
-
-/* Шапка «Клиентов» — здесь, а не в therapist-clients.css: первый вход рисует её настоящей. */
-.tc-hero { gap: 10px; }
-.tc-hero-line { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
-.tc-hero-title { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
 
 .sks-guide { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
 .sks-tt-cq { container-type: inline-size; }

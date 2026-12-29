@@ -58,7 +58,7 @@ const overview = (
 ): SkeletonScreen => ({
   name: `«Обзор», ${title}`,
   path: `/cabinet/${OFFLINE_CLIENT.urlCode}`,
-  root: '.sks-ov, .tk-ov',
+  root: '.sks-ov, .sks-ov-ghost, .tk-ov',
   filled: kind !== 'empty',
   shell: (page) => page.getByRole('tab', { name: 'Обзор' }).first().waitFor(),
   setup: async (page, api) => {
@@ -84,7 +84,7 @@ const tab = (
 ): SkeletonScreen => ({
   name: `«${title}»${empty ? ', пусто' : ''}`,
   path: `/cabinet/${OFFLINE_CLIENT.urlCode}/${slug}`,
-  root: '.tk-canvas, .sks-ov, .tk-tab, .tcp-page',
+  root: '.tk-canvas, .sks-ov, .sks-ov-ghost, .tk-tab, .tcp-page',
   shell: (page) => page.getByRole('tab', { name: top }).first().waitFor(),
   setup: async (page, api) => {
     await asTherapist(page, api);

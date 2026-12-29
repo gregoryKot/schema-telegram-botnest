@@ -14,6 +14,8 @@ import { useOverlays } from './appShell/useOverlays';
 import { TODAY_REFRESH, PROFILE_REFRESH } from './appShell/openOverlays';
 import { AppOverlays } from './appShell/AppOverlays';
 import { EntryFlows } from './appShell/EntryFlows';
+import { useShellShortcuts } from './appShell/useShellShortcuts';
+import { useEntryGate } from './firstEntry/useEntryGate';
 import { AppSections } from './appShell/AppSections';
 import { AppShellSkeleton } from './appShell/AppShellSkeleton';
 import { Sidebar } from './appShell/Sidebar';
@@ -96,6 +98,7 @@ export function AppShell() {
     todayDate,
   } = useBootstrapLoad({ navigate, initialPathname: location.pathname });
 
+  const entry = useEntryGate(!loading && !error); // до решения о первом входе — силуэт, а не кабинет
   const isOffline = useIsOffline();
   useOutboxFlushOnOnline();
   const [helpTasksKey, setHelpTasksKey] = useState(0);
@@ -120,19 +123,7 @@ export function AppShell() {
   // Therapist cabinet navigation helpers (URL-based)
   const therapistBackHandlerRef = useRef<() => void>(() => navigate('/cabinet'));
 
-  // Global ⌘K + ⌘1–3 section shortcuts
-  useEffect(() => {
-    function onKey(e: KeyboardEvent) {
-      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); ov.setCmdOpen(true); return; }
-      if (!therapistMode && e.metaKey) {
-        const map: Record<string, Section> = { '1': 'today', '2': 'diary', '3': 'more' };
-        if (map[e.key]) { e.preventDefault(); setSection(map[e.key] as Section); }
-      }
-    }
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- ov.setCmdOpen стабилен (useOpenFlags); ov как объект не нужен в deps (не хотим переустанавливать обработчик на каждый чужой оверлей)
-  }, [therapistMode, setSection]);
+  useShellShortcuts(therapistMode, setSection, ov.setCmdOpen);
 
   // История трекера грузится, когда открыли вкладку; сбой ≠ пусто (useTrackerHistory).
   const hist = useTrackerHistory(ov.trackerTab, historyDays);
@@ -172,7 +163,7 @@ export function AppShell() {
     // eslint-disable-next-line react-hooks/exhaustive-deps -- ov.setCelebrationStreak — стабильный сеттер useState
   }, [setSaved, todayDate]);
 
-  if (loading) return <AppShellSkeleton section={section} therapistMode={therapistMode} pathname={location.pathname} />;
+  if (loading || (entry.hold && !error)) return <AppShellSkeleton section={section} therapistMode={therapistMode} pathname={location.pathname} />;
 
   if (error) return <LoadErrorScreen />;
 
@@ -273,7 +264,7 @@ export function AppShell() {
         )}
 
         {/* Согласия и ссылки-приглашения (EntryFlows), затем шторки (AppOverlays, правило №10) */}
-        <EntryFlows ov={ov} onDone={setEntryDone} />
+        <EntryFlows entry={entry} ov={ov} onDone={setEntryDone} />
         <AppOverlays
           ov={ov}
           userRole={userRole}

@@ -320,6 +320,16 @@
     "pending_login_ticket": {
       "owner": "webapp/src/auth/pendingLoginTicket.ts",
       "kind": "local"
+    },
+    "address_form_saved": {
+      "owner": "webapp/src/components/firstEntry/addressFormSaved.ts",
+      "kind": "mirror",
+      "source": "User.addressForm: заполнено ли поле по ответу getSettings, пишет useFirstEntry"
+    },
+    "consent_version_ok": {
+      "owner": "webapp/src/hooks/consentSeen.ts",
+      "kind": "mirror",
+      "source": "User.consentVersion: сервер подтвердил согласие на эту редакцию (getDisclaimer/acceptDisclaimer), пишет useConsentGate"
     }
   },
   "engines": {
