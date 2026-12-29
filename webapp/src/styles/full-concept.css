@@ -1,6 +1,7 @@
 /* «Полная концептуализация» (components/therapist/fullConcept): оглавление тихо и один вопрос крупно.
    Роли, цвета и радиусы — из Книги стиля (docs/STYLE.md). */
-.tcp-full-entry { margin-top: var(--space-32); cursor: pointer; }
+.tcp-full-entries { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: var(--space-16); margin-top: var(--space-32); }
+.tcp-full-entry { cursor: pointer; }
 .tcp-full-entry-text { display: flex; flex-direction: column; flex: 1; min-width: 0; }
 .tcp-full-entry-title { font: var(--type-section); }
 

@@ -9,6 +9,7 @@
 //                              карты типа «Концептуализация» в выборе типа «Графических карт» (#963).
 //   concept_save_retry       — «Повторить» после ошибки сохранения (SaveStatusLine, #879); три
 //                              места на обоих фронтах: вкладка сайта, холст, кнопка мини-аппа.
+//   concept_form_open        — открыл экран «Заполнить по вопросам»; PDF из него — sheet_download, лист case.
 //   concept_full_open        — открыл экран «Полная концептуализация» (кнопка внизу вкладки).
 //   concept_full_printed / concept_full_copied — из «Всего случая» того экрана: напечатал / скопировал текст.
 //   concept_full_example     — открыл на том экране «Пример заполнения» целиком (вымышленный случай).
@@ -35,6 +36,7 @@ export const CONCEPT_EVENTS = [
   'concept_canvas_open',
   'concept_save_retry',
   'concept_brief_open',
+  'concept_form_open',
   'concept_full_open',
   'concept_full_printed',
   'concept_full_copied',

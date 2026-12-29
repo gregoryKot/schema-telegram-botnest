@@ -18,6 +18,8 @@ export type SheetBlock =
   | { kind: 'lines'; lead?: string; text?: string }
   /** Колесо 0–10 и таблица оценок к нему. */
   | { kind: 'wheel'; sectors: WheelSector[] }
+  /** Заголовок раздела: остаётся на одной странице с началом следующего блока. */
+  | { kind: 'heading'; text: string }
   | { kind: 'note'; lead?: string; text: string };
 
 export interface WheelSector { title: string; hint: string; color: readonly [number, number, number]; value?: number }

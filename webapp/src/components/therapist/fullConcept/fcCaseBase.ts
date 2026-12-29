@@ -15,3 +15,5 @@ export function lines(...pairs: [string, string | undefined][]): FcLine[] {
 }
 /** Запись без единой строки и плашки не печатается. */
 export const filled = (items: FcItem[]) => items.filter((i) => i.tags?.length || i.lines?.length);
+
+export const CASE_NOTE = 'В записях могут быть личные подробности — стоит перечитать перед отправкой.';

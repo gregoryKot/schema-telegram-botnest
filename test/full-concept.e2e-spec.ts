@@ -90,6 +90,26 @@ describe('e2e smoke: полная концептуализация — ownership
     expect(res.status).toBe(400);
   });
 
+  it('супервизия: сохранил → нашёл; в базе шифротекст, клиенту не отдаётся', async () => {
+    const t1 = agentAs(T1);
+    const { version } = (await t1.get(url())).body;
+    const supervision = {
+      items: [{ id: 's1', date: '2026-12-29', advice: 'держать паузу' }],
+    };
+    const work = { hard: 'спешу с советами' };
+    const patch = { supervision, work };
+    await t1.put(url(), { baseVersion: version, patch }).expect(200);
+    expect((await t1.get(url())).body.data).toMatchObject(patch);
+    const row = await prisma.fullConcept.findFirst({
+      where: { therapistId: T1, clientId: C1 },
+    });
+    expect(row?.data).not.toContain('паузу');
+    for (const path of ['/api/therapy/my-concept', '/api/account/export']) {
+      const res = await agentAs(C1).get(path);
+      expect(JSON.stringify([path, res.body])).not.toMatch(/паузу|советами/);
+    }
+  });
+
   it('чужой терапевт и сам клиент не читают и не пишут', async () => {
     const before = (await agentAs(T1).get(url())).body;
     const body = { baseVersion: before.version, patch: { person: {} } };

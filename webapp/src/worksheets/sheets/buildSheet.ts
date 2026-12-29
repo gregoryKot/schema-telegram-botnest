@@ -2,6 +2,7 @@ import type { Sheet } from '../types';
 import type { SheetTr } from './day';
 import type { SheetRequest } from './request';
 import { flashcardSheet, modeSheet, schemaSheet } from './cards';
+import { caseSheet } from './case';
 import { beliefSheet, letterSheet, phraseSheet, safeSheet, warmSheet, wheelSheet } from './exercises';
 import { gratitudeSheet, modeDiarySheet, modeWeekSheet, ownTaskSheet, schemaDiarySheet, trackerWeekSheet } from './diaries';
 
@@ -22,6 +23,7 @@ export function buildSheet(r: SheetRequest, tr: SheetTr): Sheet {
     case 'mode_week': return modeWeekSheet(tr);
     case 'gratitude': return gratitudeSheet(r);
     case 'tracker_week': return trackerWeekSheet(tr);
+    case 'case': return caseSheet(r);
     case 'own_task': return ownTaskSheet(r);
   }
 }

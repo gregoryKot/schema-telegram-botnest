@@ -12,6 +12,7 @@ import { printClientName } from '../plan/path/pathPrintModel';
 import { CaseMoreMenu } from '../CaseMoreMenu';
 import { GlyphArrowLeft } from '../../exercises/ExGlyphs';
 import { fcCase } from './fcCase';
+import { CASE_NOTE } from './fcCaseBase';
 import { FcCaseParts } from './FcCaseChapters';
 import { FcCaseBrief } from './FcCaseParts';
 import { fcCaseText } from './fcCaseText';
@@ -76,7 +77,7 @@ export function FcCaseView({ doc, questions, client, allGaps, onAllGaps, openPar
         <>
           {copied && <p className="ds-sub fc-case-note" role="status">Скопировано</p>}
           <CopyFailedHint show={failed} />
-          <p className="ds-sub fc-case-note">В записях могут быть личные подробности — стоит перечитать перед отправкой.</p>
+          <p className="ds-sub fc-case-note">{CASE_NOTE}</p>
           <FcCaseBrief model={model} go={onGo} />
           <Gaps gaps={fcGaps(doc, questions)} all={allGaps} onAll={onAllGaps} onGo={onGo} />
           <FcCaseParts model={model} go={onGo} open={openParts} onOpen={onOpenParts} />

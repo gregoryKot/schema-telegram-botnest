@@ -2,7 +2,7 @@
 // пустой или заполненный и откуда нажали. Белый список — src/analytics/sheet-events.constants.ts.
 export const SHEET_DOWNLOAD_EVENT = 'sheet_download';
 
-export type SheetPlace = 'exercise' | 'diary' | 'task' | 'assign';
+export type SheetPlace = 'exercise' | 'diary' | 'task' | 'assign' | 'concept';
 
 export function trackSheetDownload(
   api: { trackEvent: (name: string, meta?: Record<string, unknown>) => void },

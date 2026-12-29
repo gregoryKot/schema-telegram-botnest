@@ -79,6 +79,14 @@ describe('печатные листы', () => {
     expect(lines.some((l) => l.text.endsWith('Конец'))).toBe(true);
   });
 
+  it('концептуализация: ответы на листе, заголовок раздела не висит один внизу страницы', () => {
+    const parts = Array.from({ length: 14 }, (_, n) => ({ title: `Глава ${n}`, items: [{ head: 'Запрос', lines: [{ label: 'Цель', text: 'Говорить прямо. '.repeat(12) }] }] }));
+    const lines = drawn({ id: 'case', answers: { name: null, facts: '5 месяцев, 18 сессий', parts } });
+    expect(lines.some((l) => l.text.includes('18 сессий'))).toBe(true);
+    expect(lines.filter((l) => l.text.startsWith('Цель: Говорить'))).toHaveLength(14);
+    expect(Math.max(...lines.filter((l) => l.text.startsWith('Глава ')).map((l) => l.y))).toBeLessThan(297 - 30);
+  });
+
   it('пустая запись благодарности не роняет лист', () => {
     expect(pages({ id: 'gratitude', answers: { id: 1, date: '2026-12-01', createdAt: '2026-12-01T10:00:00Z', items: [''] } })).toBe(1);
   });
