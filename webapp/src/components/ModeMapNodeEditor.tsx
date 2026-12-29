@@ -122,7 +122,7 @@ export function ModeMapNodeEditor({ node, onChange, onDelete, onClose, coupleMod
             (node.type === 'coping' ? node.data.copingSubtype === opt.copingSubtype : true);
           return (
             <button key={i} aria-pressed={isActive} onClick={() => patchShape(opt)} title={opt.full ?? opt.label}
-              className={`mm2-pick${isActive ? ' is-active' : ''}`}>
+              className={`mm2-pick${opt.wide ? ' is-wide' : ''}${isActive ? ' is-active' : ''}`}>
               <ShapePreview opt={opt} active={isActive} />
               <span>{opt.label}</span>
             </button>

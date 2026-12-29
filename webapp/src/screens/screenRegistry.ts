@@ -1,5 +1,4 @@
 // Реестр экранов (листы, диалоги, шаги, рамки): файл и как открыть. Сверка — scripts/check-screen-registry.mjs; порядок — по file.
-
 export type ScreenKind = 'sheet' | 'dialog' | 'frame' | 'step' | 'menu';
 
 export interface ScreenEntry {
@@ -119,6 +118,7 @@ export const SCREENS: readonly ScreenEntry[] = [
   { id: 'therapist-concept-picker', file: 'webapp/src/components/therapist/concept/ConceptPicker.tsx', kind: 'sheet', route: '/cabinet/:clientId/concept', open: 'Клиент → «Концептуализация» → «+ схема» или «+ режим»' },
   { id: 'therapist-full-concept-remove', file: 'webapp/src/components/therapist/fullConcept/FcPick.tsx', kind: 'dialog', route: '/cabinet/:clientId/concept', open: 'Клиент → «Концептуализация» → «Полная концептуализация» → «Главные схемы» → снять схему, про которую есть запись', steps: ['btn:Полная концептуализация', 'btn:Главные схемы', 'btn:Недоверие'], who: 'therapist' },
   { id: 'therapist-full-concept-delete', file: 'webapp/src/components/therapist/fullConcept/FcRemove.tsx', kind: 'dialog', route: '/cabinet/:clientId/concept', open: 'Клиент → «Концептуализация» → «Полная концептуализация» → «Цели» → цель → «Удалить цель»', steps: ['btn:Полная концептуализация', 'css:.fc-toc-item:has(.fc-toc-title:text-is("Цели"))', 'btn:говорить о своём', 'btn:Удалить цель'], who: 'therapist' },
+  { id: 'therapist-path-save-template', file: 'webapp/src/components/therapist/plan/path/PathSaveTemplate.tsx', kind: 'dialog', route: '/cabinet/:clientId/concept', open: 'Клиент → «План» → «Путь терапии» → «⋯» → «Сохранить как шаблон»', who: 'therapist' },
   { id: 'therapist-full-concept', file: 'webapp/src/components/therapist/fullConcept/FullConceptScreen.tsx', kind: 'sheet', route: '/cabinet/:clientId/concept', open: 'Клиент → «Концептуализация» → внизу «Полная концептуализация»', steps: ['btn:Полная концептуализация'], who: 'therapist' },
   { id: 'specialist-sheet', file: 'webapp/src/components/therapy/SpecialistSheet.tsx', kind: 'sheet', route: '/practice', open: 'Практики → карточка «Терапия» → «Специалист» (без терапевта)', steps: ['btn:Специалист'] },
   { id: 'talk-sheet', file: 'webapp/src/components/therapy/TalkSheet.tsx', kind: 'sheet', route: '/more', open: 'Ещё → «Поговорить с кем-то» (без терапевта)', steps: ['btn:Поговорить с кем-то Если'] },

@@ -17,8 +17,8 @@ export function MapKindPicker({ variant, concept, disabled, onPick }: {
   onPick: (kind: ModeMapKind) => void;
 }) {
   const tr = useTr();
-  const conceptHint: Partial<Record<typeof concept, string>> = { failed: 'Концептуализация не загрузилась — собрать карту из неё сейчас нельзя',
-    empty: tr('Заполни поля концептуализации, и карта соберётся сама', 'Заполните поля концептуализации, и карта соберётся сама') };
+  const conceptHint: Partial<Record<typeof concept, string>> = { failed: 'Концептуализация не загрузилась',
+    empty: tr('Сначала заполни концептуализацию', 'Сначала заполните концептуализацию') };
   return (
     <>
       {MAP_KINDS.map(k => (

@@ -36,7 +36,7 @@ vi.mock('./ModeMapEditor', () => ({
 const created = (id: number, title: string, kind: string) =>
   ({ id, title, kind, nodes: [], edges: [], createdAt: '', updatedAt: '' });
 const kindButton = (label: string) => screen.getByText(label).closest('button') as HTMLButtonElement;
-const FILL_HINT = 'Заполни поля концептуализации, и карта соберётся сама';
+const FILL_HINT = 'Сначала заполни концептуализацию';
 const LINK_NOTE = 'Карты связаны с концептуализацией клиента: режимы, схемы и линии схема — режим с карты дописываются в поля, а удаление с карты поля не трогает. Карта пары живёт отдельно.';
 
 async function renderEmpty(form: 'ty' | 'vy' = 'ty') {
@@ -91,14 +91,14 @@ describe('ModeMapSelector — типы графических карт', () => {
   it('«вы»: подсказка во множественном числе', async () => {
     getConceptualization.mockResolvedValue(null);
     await renderEmpty('vy');
-    expect(screen.getByText('Заполните поля концептуализации, и карта соберётся сама')).toBeTruthy();
+    expect(screen.getByText('Сначала заполните концептуализацию')).toBeTruthy();
   });
 
   it('концептуализация не загрузилась — тип недоступен со своей подсказкой, не «заполни поля»', async () => {
     getConceptualization.mockRejectedValue(new Error('500'));
     await renderEmpty();
     expect(kindButton('Концептуализация').disabled).toBe(true);
-    expect(screen.getByText('Концептуализация не загрузилась — собрать карту из неё сейчас нельзя')).toBeTruthy();
+    expect(screen.getByText('Концептуализация не загрузилась')).toBeTruthy();
     expect(screen.queryByText(FILL_HINT)).toBeNull();
   });
 
@@ -119,7 +119,7 @@ describe('ModeMapSelector — типы графических карт', () => {
     await renderEmpty();
     expect(kindButton('Концептуализация').disabled).toBe(true);
     expect(screen.queryByText(FILL_HINT)).toBeNull();
-    expect(screen.getByText(/Соберётся из полей концептуализации клиента/)).toBeTruthy();
+    expect(screen.getByText(/Из полей концептуализации/)).toBeTruthy();
   });
 
   it('есть режимы — тип доступен; создание: карта kind concept с фигурами из полей', async () => {

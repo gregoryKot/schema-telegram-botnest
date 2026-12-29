@@ -113,7 +113,7 @@ export function ModeMapSelector({ clientId, initialMapId, onPick }: Props) {
 
       {/* Тип новой карты: общее меню Dropdown прижимает себя к краям экрана (T-6) */}
       {pickKind && (
-        <Dropdown anchorRef={newBtnRef} className="mm2-kind-menu" onClose={() => setPickKind(false)}>
+        <Dropdown anchorRef={newBtnRef} className="mm2-kind-menu" width={300} onClose={() => setPickKind(false)}>
           <MapKindPicker variant="menu" concept={newMap.concept} onPick={createMap} />
         </Dropdown>
       )}

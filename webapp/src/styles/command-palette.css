@@ -61,4 +61,5 @@
   .cmd-search .cmd-cancel { display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; min-width: 44px; min-height: 44px; padding: 0 8px; }
   .cmd-list { flex: 1; min-height: 0; max-height: none; overflow-y: auto; padding-bottom: calc(24px + var(--safe-bottom)); }
   .cmd-row { min-height: 52px; }
+  .cmd-main { flex-direction: column; align-items: flex-start; }
 }

@@ -39,4 +39,11 @@ describe('useViewerFit', () => {
     expect(fitView).toHaveBeenCalledTimes(2);
     expect(fitView).toHaveBeenLastCalledWith({ padding: '12%' });
   });
+
+  it('fitAll: карта целиком и на узком холсте', () => {
+    fitView.mockClear();
+    renderHook(() => useViewerFit(true));
+    expect(fitView).toHaveBeenCalledTimes(1);
+    expect(setCenter).not.toHaveBeenCalled();
+  });
 });

@@ -34,7 +34,7 @@ describe('?map= на телефоне', () => {
   it('адрес открывает карту; «Все карты» снимает параметр, тап по карте пишет его', async () => {
     await renderAt(390, '/cabinet/abcdefgh/maps?map=2');
     expect(screen.getByTestId('viewer').textContent).toBe('Карта 2');
-    fireEvent.click(screen.getByText('← Все карты'));
+    fireEvent.click(screen.getByRole('button', { name: 'Все карты' }));
     expect(href()).toBe('/cabinet/abcdefgh/maps');
     await act(async () => { fireEvent.click(screen.getByText('Карта 1')); });
     expect(href()).toBe('/cabinet/abcdefgh/maps?map=1');

@@ -56,7 +56,9 @@
 - ⬜ **Карточка клиента: строки «Записей» и «Не выражены» нажимаются без знака** (дизайнер 2026-12-29) — нет шеврона раскрытия/перехода (`webapp/src/components/therapist/ClientNotesTab.tsx`, `YSQTable.tsx`).
 - ⬜ **Карточка клиента: плашка ошибки трёх видов** (дизайнер 2026-12-29) — высота 76 и 80; свести к одной (`webapp/src/components/paper/PaperAlert.tsx`, `ClientLoadFailed.tsx`, `ClientCardFallback.tsx`).
 - ⬜ **Силуэт «Карт» на 1440 не совпадает с экраном** (дизайнер 2026-12-29) — палитра уже настоящей примерно на 70px, панель инструментов выше на 40 (`webapp/src/components/modeMap/ModeMapEditorSkeleton.tsx`, `webapp/src/styles/client-tab-skeleton.css`).
-- ⬜ **Быстрый поиск ⌘K: бежевая подсветка** (из очереди кабинета 2026-12-29) — образец `webapp/src/styles/find-in-page.css`; поиск — `webapp/src/styles/command-palette.css`.
+- ⬜ **Карты: пустой экран на EmptyScene, когда появится** (`webapp/src/components/ModeMapSelector.tsx`)
+- ⬜ **Лист задания: белая плашка знака в шапке** (`webapp/src/components/TaskCreateSheet.tsx`, `paper/SignHero.tsx`)
+- ⬜ **Реестр экранов: окно «Сохранить как шаблон» стаб не открывает** — в `e2e-browser/support/therapistCabinet.ts` пути нет (`path: null`); запись в SKIP `screenRegistrySkip.ts`.
 - ⬜ **Форма элементов «Справочника» по Книге стиля** (из очереди 2026-12-29) — цвета не менять (`webapp/src/styles/guide-reference.css`, `therapist-guide.css`).
 - ⬜ **Книга стиля: запрет «настроечек»** (из очереди 2026-12-29) — категория `own` в `scripts/check-style-book.mjs`: класс экрана поверх `ds-*`, перекрывающий вид, и `style={{}}` с видом — красное (раскладка можно, модификаторы только из Книги, старое в бейслайн).
 - ⬜ **Книга стиля, долг: свои белые кнопки** (2026-12-28) — на `.ds-btn--on-accent`: `.pt-on-field` (`webapp/src/styles/path.css`), `.qb-main` (`breathing.css`), `.tq-fin-card-btn` (`tracker-done.css`), `.tk-go` (`today-task.css`), `.pp-cta` (`client-today.css`).
@@ -396,6 +398,8 @@
 из 12 пунктов и обоснования — в разделе «Что требует решения владельца» там же.
 
 ## Сделано
+- ✅ **Кабинет терапевта: «Карты», окна пути и быстрый поиск по Книге стиля** (2026-12-29) — ряд карт, палитра, панель свойств, меню и окна пути, ⌘K.
+- ✅ **Быстрый поиск ⌘K: бежевая подсветка** (2026-12-29) — подсветка акцентом, как в «Справочнике» (`webapp/src/styles/command-palette.css`).
 - ✅ **Кабинет терапевта: «Концептуализация» и полная по Книге стиля** (2026-12-29) — бланк случая, схема случая, «Главное», «Весь случай», меню и шапки листов, пустые экраны (`webapp/src/components/therapist/`).
 - ✅ **«Концептуализация»: длинные описания схем и режимов не сворачиваются** (проход по состояниям экранов 2026-12-27) — `webapp/src/components/therapist/concept/ConceptBlank.tsx`, `ConceptModeSheets.tsx` (обернуть в `FoldText`). Свёрнуты `FoldText` на вкладке и во «Всём случае».
 - ✅ **Силуэт «Концептуализации» на 390: «⋯» посреди строки** (дизайнер 2026-12-29) — в готовом экране он у правого края (`webapp/src/components/therapist/ConceptTabSkeleton.tsx`, `webapp/src/styles/shell-skeletons.css` `.sks-tcp-line`).

@@ -7,9 +7,9 @@ const FIT_VIEW_PADDING: `${number}%` = `${Math.round(FIT_PADDING * 100)}%`;
 
 /**
  * Вид карты у клиента: при открытии — целиком или читаемым фрагментом вокруг главной фигуры
- * (viewerFit.ts); `showAll` — кнопка «показать всё». Ждёт, пока холст измерит фигуры.
+ * (viewerFit.ts), с `fitAll` всегда целиком; `showAll` — кнопка «показать всё». Ждёт, пока холст измерит фигуры.
  */
-export function useViewerFit(): { showAll: () => void } {
+export function useViewerFit(fitAll = false): { showAll: () => void } {
   const { fitView, getNodes, getEdges, getNodesBounds, setCenter } = useReactFlow();
   const { optionsStore } = useReactFlowStoreApi();
   const ready = useNodesInitialized();
@@ -25,10 +25,10 @@ export function useViewerFit(): { showAll: () => void } {
     if (!pane || nodes.length === 0) return;
     const bounds = getNodesBounds(nodes);
     const main = nodes.find((n) => n.id === mainNodeId(nodes, getEdges()));
-    if (!main || viewerFitPlan({ w: pane.width, h: pane.height }, { w: bounds.width, h: bounds.height }) === 'all') { showAll(); return; }
+    if (fitAll || !main || viewerFitPlan({ w: pane.width, h: pane.height }, { w: bounds.width, h: bounds.height }) === 'all') { showAll(); return; }
     const box = getNodesBounds([main]);
     void setCenter(box.x + box.width / 2, box.y + box.height / 2, { zoom: READABLE_ZOOM });
-  }, [ready, getNodes, getEdges, getNodesBounds, setCenter, optionsStore, showAll]);
+  }, [ready, getNodes, getEdges, getNodesBounds, setCenter, optionsStore, showAll, fitAll]);
 
   return { showAll };
 }

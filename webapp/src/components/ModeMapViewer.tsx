@@ -16,9 +16,9 @@ import { PaperEmpty } from './art/PaperEmpty';
 import { useTr } from '../utils/addressForm';
 import '../styles/sheet-modemap.css';
 
-function Canvas({ map }: { map: ModeMapFull }) {
+function Canvas({ map, fitAll }: { map: ModeMapFull; fitAll?: boolean }) {
   const { zoomIn, zoomOut } = useReactFlow();
-  const { showAll } = useViewerFit();
+  const { showAll } = useViewerFit(fitAll);
   const [legend, setLegend] = useState(false);
   return (
     <ReactFlow
@@ -47,8 +47,8 @@ function ViewBtn({ children, onClick, active }: { children: React.ReactNode; onC
 }
 
 /** Карта только для чтения: раздел клиента и список карт терапевта на телефоне (ModeMapPhoneList). */
-export const ModeMapReadOnly = ({ map }: { map: ClientModeMap }) => (
-  <ReactFlowProvider><ClientWheelProvider ratings={map.needRatings}><Canvas map={map} /></ClientWheelProvider></ReactFlowProvider>);
+export const ModeMapReadOnly = ({ map, fitAll }: { map: ClientModeMap; fitAll?: boolean }) => (
+  <ReactFlowProvider><ClientWheelProvider ratings={map.needRatings}><Canvas map={map} fitAll={fitAll} /></ClientWheelProvider></ReactFlowProvider>);
 
 /** Read-only viewer of the client's own mode maps. */
 export function ModeMapViewer() {

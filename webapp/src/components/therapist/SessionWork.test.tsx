@@ -150,7 +150,8 @@ describe('«Что делали» в форме итогов', () => {
   it('несколько пунктов, «Своё» с названием, удаление пункта', async () => {
     render(<Tab modeIds={[]} />);
     click('+ Что делали на сессии');
-    click('Своё');
+    fireEvent.click(screen.getByRole('button', { name: /^Своё/ }));
+    click('Добавить свой пункт');
     fireEvent.change(screen.getByLabelText('Название'), {
       target: { value: 'Песочница' },
     });

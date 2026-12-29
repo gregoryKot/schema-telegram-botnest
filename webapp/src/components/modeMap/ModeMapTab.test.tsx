@@ -57,7 +57,7 @@ describe('ModeMapTab — телефон', () => {
     expect(getModeMap).toHaveBeenCalledWith(2);
     expect(screen.getByTestId('viewer').textContent).toBe('Ссора с начальником');
     expect(screen.getByRole('heading', { name: 'Ссора с начальником' })).toBeTruthy();
-    fireEvent.click(screen.getByText('← Все карты'));
+    fireEvent.click(screen.getByRole('button', { name: 'Все карты' }));
     expect(screen.queryByTestId('viewer')).toBeNull();
     expect(document.querySelectorAll('.mm2-sheet')).toHaveLength(2);
   });
@@ -71,7 +71,7 @@ describe('ModeMapTab — телефон', () => {
     getModeMap.mockRejectedValue(new Error('offline'));
     await renderAt(390, 1);
     expect(screen.getByRole('alert').textContent).toMatch(/Карты.не.загрузились/);
-    fireEvent.click(screen.getByText('← Все карты'));
+    fireEvent.click(screen.getByRole('button', { name: 'Все карты' }));
     expect(document.querySelectorAll('.mm2-sheet')).toHaveLength(2);
   });
 
