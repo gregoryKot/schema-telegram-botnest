@@ -4,11 +4,10 @@ import { usePathStep } from '../../components/path/usePathStep';
 import { PathScreen, PlanSheet } from '../../components/path/lazyPath';
 import { trackHomeTile } from './trackHomeTile';
 
-/** Карточка пути на «Сегодня» и то, что она открывает: «Мой путь», после плана — сам план. */
+/** Карточка пути на «Сегодня» и что она открывает. Без карточки (ведёт терапевт) сохранённый план — тихой ссылкой. */
 export function useTodayPath({ refreshKey, hidden, onTracker, onCase, onMap }: {
   refreshKey?: number;
-  /** Задание терапевта на экране (или не загрузилось) — путь ведёт терапевт: карточки нет. */
-  hidden: boolean;
+  hidden: boolean; // задание терапевта на экране (или не загрузилось): путь ведёт он, карточки нет
   onTracker: () => void;
   onCase: () => void;
   onMap: () => void;
@@ -23,8 +22,9 @@ export function useTodayPath({ refreshKey, hidden, onTracker, onCase, onMap }: {
   ) : undefined;
   const layer = (
     <Suspense fallback={null}>
+      {!shown && path.facts?.planSaved && <button type="button" className="ds-link pt-link" onClick={() => { trackHomeTile('path'); setOpen('plan'); }}>Мой план на трудный день</button>}
       {open === 'path' && <PathScreen onClose={close} actions={{ tracker: onTracker, case: onCase, map: onMap }} />}
-      {open === 'plan' && <PlanSheet onClose={close} />}
+      {open === 'plan' && <PlanSheet onClose={close} withTherapist={!path.own} />}
     </Suspense>
   );
   return { step: path.step, firstEver: path.firstEver, shown, card, layer, reload: path.reload };

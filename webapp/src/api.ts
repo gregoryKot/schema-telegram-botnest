@@ -155,10 +155,10 @@ export const api = {
   getConceptIndex: () => get<{ clients: { urlCode: string; modeIds: string[]; schemaIds: string[]; concernIds: string[]; planSources?: Pick<PlanSourceItem, 'sourceAddress' | 'source'>[] }[]; titles?: { urlCode: string; kind: 'plan' | 'task' | 'map'; id: number; title: string }[] }>('/api/therapy/concept-index'), // режимы, схемы, запросы случая и источники пунктов плана по клиентам терапевта (Справочник); заголовки пунктов, заданий, карт (⌘K)
   getMyConcept: () => get<ClientSharedConcept>('/api/therapy/my-concept'), // схема случая клиента; не показана — 404
   getTherapyClientHistory: (clientId: UserId) => get<{ date: string; index: number | null; ratings: Record<string, number> }[]>(`/api/therapy/client-history/${clientId}`),
-  // Разборы фразы («Критик или забота?») — на обоих фронтендах, с write-методами.
   // Случайная фраза Здорового Взрослого для карточки шаринга в мини-аппе (PhraseShareCard.tsx); на сайте карточку убрали вместе с главной (#872), метод остался для паритета, правило №16.
   getHealthyPhrase:     () => get<{ text: string | null }>('/api/healthy-phrase'),
   getPhraseChecks:      () => get<PhraseCheckEntry[]>('/api/phrase-checks'),
+  getPhraseCheck:       (id: number) => get<PhraseCheckEntry>(`/api/phrase-checks/${id}`),
   createPhraseCheck:    (body: { phrase: string; marks: PhraseMarkId[]; rewrite?: string; inWarmWords?: boolean }) => post('/api/phrase-checks', body),
   updatePhraseCheck:    (id: number, rewrite: string) => patchJson<{ id: number; rewrite: string | null }>(`/api/phrase-checks/${id}`, { rewrite }),
   deletePhraseCheck:    (id: number) => del(`/api/phrase-checks/${id}`),

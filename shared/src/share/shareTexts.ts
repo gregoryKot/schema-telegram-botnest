@@ -127,9 +127,8 @@ export function journeyShareText(
 }
 
 /**
- * Эмодзи в начале ТЕКСТА сообщения о шаге «Моего пути» (не картинки: карточка рисует знак
- * сущности, journeyLook.ts). Жил в JOURNEY_TYPE_META.emoji; карточки ушли на знаки (b23b),
- * а текст шаринга дизайн-партия не меняет — эмодзи переехали сюда, к тексту, без правки слов.
+ * Эмодзи в начале ТЕКСТА сообщения о шаге «Моего пути»; на самой карточке — знак сущности
+ * (journeyLook.ts).
  */
 export const JOURNEY_SHARE_EMOJI: Readonly<Record<JourneyItemType, string>> = {
   tracker_day: '📊',
@@ -142,6 +141,7 @@ export const JOURNEY_SHARE_EMOJI: Readonly<Record<JourneyItemType, string>> = {
   plan_done: '✅',
   ysq: '📋',
   belief_check: '⚖️',
+  phrase_check: '💬',
   letter: '✉️',
   flashcard: '🆘',
   safe_place: '🏝',

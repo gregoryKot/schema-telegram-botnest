@@ -14,7 +14,7 @@ import { phaseActions } from './planPhaseActions';
  * «Повторить» шлёт только отметку, второго задания не создаёт.
  * Вкладка монтируется с ключом клиента, поэтому поздний ответ прежнего клиента сюда не попадает (`alive`).
  */
-export function usePlanItems(clientId: UserId) {
+export function usePlanItems(clientId: UserId, onItems?: (items: readonly PlanItem[]) => void) {
   const fetcher = useCallback(async () => {
     try {
       return await api.getTherapyPlan(clientId);
@@ -24,14 +24,14 @@ export function usePlanItems(clientId: UserId) {
     }
   }, [clientId]);
   const { data: items, failed, retry, setData: setItems } = useAsyncData<PlanItem[] | null>(fetcher, null, clientId);
+  useEffect(() => { if (items) onItems?.(items); }, [items, onItems]); // «Обзор» покажет те же пункты сразу
   const [busyId, setBusyId] = useState<number | 'new' | null>(null);
   const [error, setError] = useState('');
   const [pendingLinks, setPendingLinks] = useState<Record<number, number>>({});
   const inFlight = useRef(false);
   const alive = useRef(true);
   useEffect(() => { alive.current = true; return () => { alive.current = false; }; }, []);
-  const [reloading, setReloading] = useState(false);
-  const reloads = useRef(0);
+  const [reloading, setReloading] = useState(false); const reloads = useRef(0);
   /** Перечитать план; пока ответ в пути, правки закрыты (иначе первые дела лягут дважды). */
   const reload = () => {
     reloads.current += 1;
