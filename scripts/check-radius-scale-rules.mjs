@@ -6,7 +6,7 @@ export const EXEMPT = [];
 export const PILL_SELECTOR = /chip|pill|[-.]tags?\b|btn(?![a-z])/i;
 export const PILL_ALLOW = new Set([
   '.lt-tab', '.lt-tab:focus-visible::after', // вкладка-пилюля и кольцо фокуса по её форме
-  '.sb-item', '.sb-mode-switch .lt-strip', 'input.sb-search', // боковое меню: пункт, переключатель, поиск
+  '.sb-item', '.sb-account', '.sb-mode-switch .lt-strip', 'input.sb-search', // боковое меню: пункт, строка профиля, переключатель, поиск
   '.mobile-nav-item', '.topbar-sos', // пункт нижнего меню и «Мне плохо»
   '.cd-tracker', '.ds-link.sd-mode-link', '.tk-actions .tk-quick > .ds-link', // чип трекера дня; ссылки-действия видом кнопки
   '.jr-filter.lt-q', '.ss-tabs .ds-tab', '.st-pick-opt', '.settings-sidenav-item', '.settings-sidenav-item:focus-visible::after', // чип, вкладка, вариант, пункт меню с кольцом

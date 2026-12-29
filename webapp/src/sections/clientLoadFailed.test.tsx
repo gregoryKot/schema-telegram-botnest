@@ -69,6 +69,13 @@ describe('сервер не отвечает', () => {
     expect(screen.queryByText(/Не удалось проверить связь/)).toBeNull();
   });
 
+  it('«Ещё»: строка «Задания» при сбое остаётся и не обещает заданий от терапевта', async () => {
+    more();
+    await screen.findByText(/Не удалось проверить связь/);
+    expect(screen.getByText('Задания')).toBeTruthy();
+    expect(screen.queryByText('От терапевта и свои цели')).toBeNull();
+  });
+
   it('«Ещё»: терапевт уже известен устройству — строка связи на месте, плашки нет', async () => {
     cacheClientRelation(RELATION);
     more('CLIENT');

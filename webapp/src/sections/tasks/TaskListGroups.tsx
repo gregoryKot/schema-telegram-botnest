@@ -31,7 +31,7 @@ export function TaskListGroups({ groups, today, phone, onOpen, onComplete }: Pro
   const [toggled, setToggled] = useState<boolean | null>(null);
   const doneOpen = toggled ?? active === 0;
   const kill = (t: UserTask) => <RemoveFormerTask id={t.id} />;
-  const row = (t: UserTask, cta: string) => (
+  const row = (t: UserTask, cta?: string) => (
     <div key={t.id} className="sk-task-slot">
       <TaskRow task={t} mark={t.assignedBy !== null} compact={phone} cta={cta}
         status={taskStatus(t, today)} onOpen={() => onOpen(t)} onComplete={() => onComplete(t)} />{kill(t)}
@@ -55,7 +55,7 @@ export function TaskListGroups({ groups, today, phone, onOpen, onComplete }: Pro
             <h2 className="sk-group-title">Мои цели</h2>
             <span className="ds-sub">{n} {plural(n, 'активная', 'активные', 'активных')}</span>
           </div>
-          <div className="sk-list">{groups.mine.map(t => row(t, 'открыть →'))}</div>
+          <div className="sk-list">{groups.mine.map(t => row(t))}</div>
         </section>
       )}
       {groups.done.length > 0 && (

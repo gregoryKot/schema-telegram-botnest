@@ -54,7 +54,7 @@ describe('SchemasSection: вкладки на телефоне', () => {
     render(<SchemasSection onOpenSchema={vi.fn()} onOpenTracker={vi.fn()} />, { wrapper: MemoryRouter });
     expect(ids()).toEqual(['hero', 'test-row', 'expressed', 'my-list']);
     expect(screen.getByRole('tab', { name: 'Схемы' }).getAttribute('aria-selected')).toBe('true');
-    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Паттерны');
+    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Мои паттерны');
   });
   it('карта схем свёрнута и раскрывается по «Все N схем»', () => {
     render(<SchemasSection onOpenSchema={vi.fn()} onOpenTracker={vi.fn()} />, { wrapper: MemoryRouter });

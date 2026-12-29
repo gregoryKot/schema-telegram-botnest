@@ -179,12 +179,12 @@ describe('DiarySection — сбой загрузки (сбой ≠ пусто)',
     expect(screen.getByRole('button', { name: 'Записать' })).toBeTruthy();
   });
 
-  it('«Обновить» перезапрашивает записи и убирает баннер при успехе', async () => {
+  it('«Повторить» перезапрашивает записи и убирает баннер при успехе', async () => {
     mockApi.getSchemaDiary.mockRejectedValueOnce(new Error('network down'));
     renderSection();
     await screen.findByRole('alert');
     mockApi.getSchemaDiary.mockResolvedValueOnce([schemaEntry({ trigger: 'Загрузилось после повтора' })]);
-    fireEvent.click(screen.getByText('Обновить'));
+    fireEvent.click(screen.getByText('Повторить'));
     await screen.findByText('Загрузилось после повтора');
     expect(screen.queryByRole('alert')).toBeNull();
   });
@@ -224,7 +224,7 @@ describe('DiarySection — сбой загрузки (сбой ≠ пусто)',
   });
 
   // Ревью g3 r3: трекер не загрузился, «Повторить» уронил и записи — над лентой вставали две одинаковые
-  // песочные плашки подряд. Сбой записей — одна строка: её «Обновить» перезапрашивает и трекер.
+  // песочные плашки подряд. Сбой записей — одна строка: её «Повторить» перезапрашивает и трекер.
   it('сбой трекера, затем сбой записей — одна строка сбоя над лентой, а не две', async () => {
     mockApi.history.mockRejectedValue(new Error('offline'));
     mockApi.getSchemaDiary.mockResolvedValue([schemaEntry({ trigger: 'Запись до сбоя' })]);

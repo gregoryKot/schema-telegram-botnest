@@ -64,7 +64,7 @@
 .cp-ex-art .scn-sign { width: 100%; }
 .cp-ex-time { grid-area: time; justify-self: end; font: var(--type-caption); color: var(--text-sub); white-space: nowrap; }
 .cp-ex-title { grid-area: title; font: var(--type-section); text-wrap: balance; }
-.cp-ex-desc { grid-area: desc; font-size: 0.875rem; line-height: 1.45; color: var(--text-sub); text-wrap: pretty; }
+.cp-ex-desc { grid-area: desc; font: var(--type-caption); color: var(--text-sub); text-wrap: pretty; }
 .cp-ex-foot { grid-area: foot; display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 12px; }
 .cp-ex-state { font: var(--type-caption); color: var(--text-sub); }
 .cp-ex-state > span { white-space: nowrap; } /* «3 дн. назад» не рвётся посередине — только после « ·» */
@@ -95,9 +95,13 @@
 .cp-page--phone .cp-here { gap: var(--space-12); }
 .cp-page--phone .cp-squares { gap: var(--space-12); }
 .cp-page--phone .cp-sq { padding: 20px 16px 16px; gap: 8px; }
-.cp-page--phone .cp-sq .pp-text { font-size: 0.875rem; line-height: 1.4; }
+/* 320: кегль тот же, поля 16, длинное слово (от 9 букв) — с дефисом; на 360 и шире все слова входят целиком. */
+@media (max-width: 359px) {
+  .main:not(.main--cabinet) .cp-page--phone .pp-paper.pp-square.cp-sq { padding: 16px; }
+  .cp-page--phone :is(.cp-sq > .pp-title, .cp-ex-title) { overflow-wrap: break-word; hyphens: auto; hyphenate-limit-chars: 9 3 3; }
+}
+.cp-page--phone .cp-sq .pp-text { font: var(--type-caption); }
 .cp-page--phone .cp-sq-art { width: 92px; margin-left: -6px; }
-.cp-page--phone .cp-sq .pp-meta { font-size: 0.8125rem; letter-spacing: 0; }
 /* Герой дыхания на телефоне — компактный: сцена 124px справа от надписи и заголовка, текст, кнопка и
    подвал во всю ширину. Сцена 248px над заголовком занимала первый экран: на 360×640 «Начать дыхание»
    уходило под нижнее меню, на 390×844 квадраты и строки «Мне плохо» — за сгиб (ревью g4). Крупная
@@ -106,7 +110,7 @@
 .cp-page--phone .qb-body { display: contents; }
 .cp-page--phone .qb-scene { grid-column: 2; grid-row: 1 / span 2; align-self: center; width: 100%; }
 .cp-page--phone .qb-label { grid-column: 1; grid-row: 1; align-self: end; }
-.cp-page--phone .qb-title { grid-column: 1; grid-row: 2; align-self: start; font: var(--type-section); }
+.cp-page--phone .qb-title { grid-column: 1; grid-row: 2; align-self: start; }
 .cp-page--phone .qb-body > :not(.qb-label):not(.qb-title) { grid-column: 1 / -1; }
 .cp-page--phone .qb-count { width: 40px; height: 40px; }
 
@@ -114,7 +118,6 @@
 /* Слово не рвётся посередине («недостаточ / но»): ломается только токен длиннее строки. Без hyphens: auto —
    Chrome рвал по слогам и влезающие слова (ревью g1). */
 .cp-page--phone .cp-task-title { overflow-wrap: break-word; }
-.cp-page--phone .cp-sq .pp-meta { white-space: nowrap; } /* «прошли 3 раза» — одной строкой */
 
 /* Плитки «Инструментов» */
 .cp-page--phone .cp-lib { gap: var(--space-12); }
@@ -128,7 +131,7 @@
 /* Описание — только у не начатой плитки (меты нет): ответ новичку «откуда это и зачем», поэтому целиком, без
    многоточия — с обрезкой в 2–3 строки на 390 «Тёплые слова» обрывались на «Слова поддержки — перечитать, когда…»,
    а в пустом разделе обрезались 5 описаний из 8; ряд и так вровень с более высокой соседкой (ревью g4 r3, r5). */
-.cp-page--phone .cp-ex-desc { margin-top: 4px; font-size: 0.8125rem; line-height: 1.4; }
+.cp-page--phone .cp-ex-desc { margin-top: 4px; }
 .cp-page--phone .cp-ex-foot { align-self: end; margin-top: 8px; justify-content: flex-end; }
 .cp-page--phone .cp-ex-state { margin-right: auto; }
 

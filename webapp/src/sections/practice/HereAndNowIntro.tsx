@@ -15,7 +15,7 @@ export function HereAndNowIntro({ compact, headless = false }: { compact: boolea
   }
   return (
     <>
-      {!headless && <div className="ds-head-row"><h3 className="ds-h2">Здесь и сейчас</h3></div>}
+      {!headless && <div className="ds-head-row"><h3 className="ds-label">Здесь и сейчас</h3></div>}
       <p className="ds-sub cp-here-text">
         {glue('Три коротких практики самопомощи из КПТ и ДБТ — на одну-три минуты, для момента, когда накрыло.')}
       </p>
