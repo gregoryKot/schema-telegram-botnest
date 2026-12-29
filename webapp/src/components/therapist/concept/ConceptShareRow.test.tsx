@@ -83,11 +83,11 @@ beforeEach(() => {
 afterEach(() => cleanup());
 
 describe('ConceptShareRow: «Показать клиенту»', () => {
-  it('по умолчанию выключен; подпись — что увидит клиент, истоков и задач терапии нет', async () => {
+  it('по умолчанию выключен; подпись одной строкой — чего клиент не увидит', async () => {
     await openTab(null);
     expect(toggle().getAttribute('aria-checked')).toBe('false');
     const hint = document.getElementById(toggle().getAttribute('aria-describedby')!)!;
-    expect(hint.textContent).toMatch(/Клиент увидит схему случая в «Мой терапевт», без истоков и задач терапии/);
+    expect(hint.textContent).toBe('Без истоков и задач');
     expect(line()).toBe('Клиент не видит схему');
   });
 

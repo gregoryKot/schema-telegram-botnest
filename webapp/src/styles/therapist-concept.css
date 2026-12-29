@@ -151,7 +151,21 @@ button.tcp-blank-need { width: 100%; min-height: 44px; border-left: 0; border-ri
 .tcp-col .tcp-status-line { font: var(--type-caption); color: var(--text-muted); }
 .tcp-col .tcp-status-saved > [role='status'] { font: var(--type-caption) !important; color: var(--text-muted) !important; }
 .tcp-col .ds-link.tcp-status-act { display: inline-flex; align-items: center; min-width: 44px; min-height: 44px; font: var(--type-action); }
-/* Пустая вкладка: сцена 248 без плитки. */
-.tcp-panel > .tk-empty { background: none; }
-.tcp-panel > .tk-empty .tk-empty-art svg { width: 248px; }
+/* Пустые вкладка, схема случая и «Главное»: сцена 248 без плитки. */
+:is(.tcp-panel, .tcp-graph, .tcp-brief-page) .tk-empty { background: none; }
+:is(.tcp-panel, .tcp-graph, .tcp-brief-page) .tk-empty-art svg { width: 248px; }
 .tcp-legacy .ds-textarea, .tcp-blank-edit .ds-textarea { border-radius: var(--r-16); }
+/* «Ещё N» плиток — действие, не заголовок. */
+.tcp-part .ds-fold-btn > .ds-label { font: var(--type-action); letter-spacing: 0; color: var(--accent); }
+/* «Главное»: названия групп и потребностей нажимаются — цель 44. */
+.tcp-brief-card :is(.tg-name, .cg-line) .cg-link { display: inline-flex; align-items: center; min-height: 44px; }
+/* Над «Готово» список уходит мягко, без обрезанного знака. */
+.tcp-picker-foot::before { content: ''; position: absolute; left: 0; right: 0; bottom: 100%; height: 32px; background: linear-gradient(to top, var(--bg), transparent); pointer-events: none; }
+/* Телефон: статус одной строкой — «видит ли клиент» говорит сама ссылка, слова остаются для ридера. */
+@media (max-width: 767px), (pointer: coarse) and (max-height: 500px) {
+  .tcp-col .tcp-status-info :is(.tcp-status-dot, .tcp-status-text) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .tcp-col .ds-link.tcp-status-act { min-width: 0; min-height: 0; font: var(--type-caption); font-weight: 600; }
+  .tcp-col .ds-link.tcp-status-act::before { inset: -14px -8px; }
+  .tcp-col .tcp-status-act::after { content: ' клиенту'; white-space: pre; }
+  .tcp-col .tcp-status-dot.is-on ~ .tcp-status-act::after { content: ' от клиента'; }
+}

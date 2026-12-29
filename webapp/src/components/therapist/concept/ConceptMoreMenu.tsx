@@ -33,7 +33,7 @@ export function ConceptMoreMenu({ onExport, exportEmpty, extras = [], onExtra, s
               disabled={share.busy} onClick={pick(() => void share.toggle())}>{CONCEPT_SHARE_TITLE}</MenuItem>
           )}
           {onSchema && <MenuItem icon="map" onClick={pick(onSchema)}>Схема случая</MenuItem>}
-          {onBrief && <MenuItem icon="grid" hint="Самое важное перед сессией" onClick={pick(onBrief)}>Главное на весь экран</MenuItem>}
+          {onBrief && <MenuItem icon="grid" onClick={pick(onBrief)}>Главное на весь экран</MenuItem>}
           <MenuItem icon="file" disabled={exportEmpty} hint={exportEmpty ? CONCEPT_EXPORT_EMPTY : undefined} onClick={pick(onExport)}>Экспорт текстом</MenuItem>
           {extras.map((x) => <MenuItem key={x.key} icon={x.key === 'ysq' ? 'check' : 'refresh'} onClick={pick(() => onExtra?.(x.key))}>{x.label}</MenuItem>)}
         </Dropdown>

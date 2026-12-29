@@ -88,6 +88,7 @@
 .tk-subtabs .lt-tab { justify-content: center; min-width: 44px; padding: 0 12px; }
 .tk-subtabs .lt-tab:not([aria-selected="true"]) { color: var(--text-muted); }
 .tk-subtabs .lt-tab[aria-selected="true"] { background: none; }
+@media (hover: hover) and (pointer: fine) { .tk-subtabs .lt-tab:not([aria-selected="true"]):hover:not(:disabled) { color: var(--text); } }
 .tk-subtabs .lt-tab[aria-selected="true"], .tk-subtabs .lt-tab[aria-selected="true"] .ds-count.lt-count { color: var(--text); }
 .tk-subtabs .lt-tab:disabled { cursor: default; }
 /* «—» шириной с цифру: ряд не сдвигается после «Повторить». */
