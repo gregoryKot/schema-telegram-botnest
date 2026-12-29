@@ -25,6 +25,10 @@ vi.mock('../api', () => ({
     getSchemaDiary: vi.fn().mockResolvedValue([]), getModeDiary: vi.fn().mockResolvedValue([]), getGratitudeDiary: vi.fn().mockResolvedValue([]), getDiaryCount: vi.fn().mockResolvedValue({ count: 0 }),
     history: vi.fn().mockResolvedValue([]), trackEvent: vi.fn(), updateSettings: vi.fn().mockResolvedValue(undefined),
     getTasks: vi.fn().mockResolvedValue([]),
+    // Сервер согласен с устройством: терапевт в кэше есть — есть и связь.
+    getTherapyRelation: vi.fn(() => Promise.resolve(localStorage.getItem('therapy_contact_name') === 'терапевту'
+      ? { role: 'client', status: 'active', partnerName: null, code: null, nextSession: null, therapistChatUrl: localStorage.getItem('therapy_contact_url') || null }
+      : null)),
   },
   reportClientError: vi.fn(),
 }));
