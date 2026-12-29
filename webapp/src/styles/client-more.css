@@ -8,6 +8,7 @@
 /* Подпись строки: последняя строка — не из одного слова. Знак продукта у «Зачем это всё» — без плитки, в габарите
    колонки знаков 44×24 (рисунок 36 выступает в поля строки, высоту строки не меняет). Строка моста внизу —
    зазор даёт колонка страницы, своего отступа сверху нет. */
+.cm-body .ds-list-title { font: var(--type-row); }
 .cm-group .ds-list-sub { font: var(--type-caption); text-wrap: pretty; }
 /* Группа строк: короткий заголовок над своим списком. */
 .cm-group { display: flex; flex-direction: column; gap: 8px; }
@@ -24,7 +25,6 @@ button.cm-crisis { width: 100%; min-height: 72px; box-sizing: border-box; paddin
 @media (hover: hover) and (pointer: fine) { .cm-crisis.ds-list-row--hover:hover { background: var(--sos-bg-hover); } }
 .cm-crisis .ds-list-title, .cm-crisis .ds-chev { color: inherit; }
 @media (min-width: 768px) and (min-height: 501px), (min-width: 768px) and (pointer: fine) {
-  .cm-group .ds-list-title { font-size: 1rem; }
   /* Список и кризисная кнопка — колонкой 720 у левого края рамки; на 1344 стрелка уезжала от текста (#925). */
   .cm-body { max-width: 720px; width: 100%; box-sizing: border-box; }
   .cm-body > .cm-group, .cm-body > .cm-crisis, .cm-body > .cm-service { max-width: 720px; width: 100%; box-sizing: border-box; }

@@ -640,10 +640,10 @@ input.sb-search {
 .find-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 /* Плашка «нет сети» (OfflineBanner, .nt-tile) со знаком Cup («подождём»): смысл текста — «всё
    сохранится», поэтому без красного. На компьютере — под верхней строкой, на телефоне — вверху.
-   Справа ещё 10px: столько .page держит под полосу прокрутки, и край плашки совпадает с краем колонки. */
+   Справа не меньше 10px: столько .page держит под полосу прокрутки; колонка по центру их не теряет. */
 .offline-banner {
   display: flex; align-items: center; gap: 12px; flex-shrink: 0; min-height: 40px; box-sizing: border-box;
-  margin: 12px calc(var(--tk-gutter) + var(--tk-center) + 10px) 0 calc(var(--tk-gutter) + var(--tk-center)); padding: 8px 16px; border-radius: var(--r-12);
+  margin: 12px calc(var(--tk-gutter) + max(var(--tk-center), 10px)) 0 calc(var(--tk-gutter) + var(--tk-center)); padding: 8px 16px; border-radius: var(--r-12);
   font: var(--type-caption);
 }
 /* Чашка — на лавандовой пластине: сама по себе на плитке сливалась в пятно. */

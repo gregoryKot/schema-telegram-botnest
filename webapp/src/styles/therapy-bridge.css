@@ -33,6 +33,8 @@
 @media (max-width: 1023px) { :root { --th-card-h: 194px; } }
 @media (max-width: 360px) { :root { --th-card-h: 183px; } }
 /* 320: две кнопки в ряд — у главной поле 16, у тихой 4; не вошли (длинная подпись) — тихая переносится под главную. */
+/* Телефон: все три действия — одной строкой; не вошли — «Специалист» слева под главной. */
+@media (max-width: 767px), (pointer: coarse) and (max-height: 500px) { .th-card-acts { column-gap: 8px; } .th-card .th-btn { padding: 0 16px; } .th-card .th-back { padding: 0 8px; } .th-card .th-back.th-spec-btn { margin-left: 0; } }
 @media (max-width: 340px) { :root { --th-card-h: 174px; } .th-card-acts { column-gap: 4px; } .th-card .th-btn { padding: 0 16px; } .th-card .th-back { padding: 0 4px; } }
 
 /* Кнопки карточки и листа */

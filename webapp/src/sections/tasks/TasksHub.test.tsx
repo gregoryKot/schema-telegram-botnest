@@ -72,7 +72,7 @@ function renderHub(overrides: Partial<{ onOpenTracker: () => void; onOpenChildho
 async function clickStart() {
   const overlay = (await screen.findByText('Задания', { selector: 'h1' })).closest('.sk-overlay') as HTMLElement;
   await act(async () => {});
-  fireEvent.click(within(overlay).getByText(/^(начать|открыть) →$/));
+  fireEvent.click(overlay.querySelector('.cp-task')!);
 }
 
 beforeEach(() => {
