@@ -37,7 +37,7 @@ export function FcTexts({ fields, folded, openId, onOpen, doc, onChange }: Props
           <div key={f.id} className="fc-field">
             <div className="fc-field-box">
               <label className="fc-row-label" htmlFor={`fc-${f.id}`}>{f.label}</label>
-              <LimitedTextarea id={`fc-${f.id}`} max={f.max} className="ds-textarea fc-area" rows={3} value={value}
+              <LimitedTextarea id={`fc-${f.id}`} max={f.max} className="ds-textarea fc-area" rows={1} value={value}
                 placeholder={f.placeholder} onChange={(e) => onChange(f.set(doc, e.target.value))} />
             </div>
             {detectCrisisAny(value) && <CrisisCard surface="note" compact />}

@@ -1,5 +1,6 @@
 import { useEffect, type MutableRefObject, type ReactNode } from 'react';
 import { useHistorySheet } from '../../hooks/useHistorySheet';
+import { isPhoneLayout } from '../../utils/phoneLayout';
 import { SheetHead } from '../SheetHead';
 import { SheetBackContext } from './sheetBackContext';
 import '../../styles/concept-panel.css';
@@ -47,9 +48,12 @@ export function ConceptFullscreenSheet({ title, closeLabel, onClose, backRef, to
     return () => { backRef.current = null; };
   });
 
+  // Панель на телефоне — полный экран: та же шапка, а имя с подписью рисует содержимое.
+  const full = page || (panel && isPhoneLayout());
+
   const content = (
     <>
-      <SheetHead {...{ title, closeLabel, toolbar, column, label }} kind={page ? 'page' : floating ? 'sheet' : 'panel'} onBack={goBack} />
+      <SheetHead {...{ closeLabel, toolbar, column, label }} title={full && label ? undefined : title} kind={full ? 'page' : floating ? 'sheet' : 'panel'} onBack={goBack} />
       <div className={column ? 'cfs-body cfs-body--col' : 'cfs-body'} style={{ flex: 1, minHeight: 0, overflow: 'auto', overscrollBehavior: 'contain' }}>
         <SheetBackContext.Provider value={goBack}>{children}</SheetBackContext.Provider>
       </div>

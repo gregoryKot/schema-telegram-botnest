@@ -9,7 +9,7 @@
   position: relative; flex: 1 1 auto; min-width: 0; height: 100%; box-sizing: border-box;
   display: flex; flex-direction: column; padding-top: var(--safe-top); background: var(--bg);
 }
-.cfs-panel .cfs-head { padding: var(--space-12) var(--space-20); }
+.cfs-panel .cfs-head--panel { padding: var(--space-12) var(--space-20); }
 .cfs-panel .cfs-body { padding: var(--space-20); }
 
 @media (min-width: 1024px) {
@@ -35,7 +35,7 @@
 :root { --cfs-pad: 20px; }
 .cfs-body { padding: var(--cfs-pad); }
 /* Колонка: полоса прокрутки резервируется с двух сторон и у шапки, левый край у них один. */
-@media (min-width: 768px) {
+@media (min-width: 768px) and (min-height: 501px), (min-width: 768px) and (pointer: fine) {
   .cfs-body--col { scrollbar-gutter: stable both-edges; }
   .cfs-head:has(+ .cfs-body--col) { overflow: hidden; scrollbar-gutter: stable both-edges; }
 }
@@ -43,6 +43,7 @@
 .cfs-tools-err { font-size: var(--fs-small); color: var(--err); }
 @media (max-width: 767px), (pointer: coarse) and (max-height: 500px) {
   :root { --cfs-pad: 16px; }
+  .cfs-panel .cfs-body { padding-inline: var(--cfs-pad); }
   .cfs-tools > .cfs-tools-err { flex: 1 0 100%; }
 }
 

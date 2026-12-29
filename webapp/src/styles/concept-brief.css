@@ -3,7 +3,6 @@
 .tcp-brief-pick { margin-bottom: var(--space-24); }
 .tcp-brief-opts { display: flex; flex-wrap: wrap; gap: var(--space-8); margin-top: var(--space-8); }
 .tcp-brief-opt.ds-chip--toggle { min-height: 44px; padding: var(--space-8) var(--space-16); font: var(--type-action); }
-.tcp-brief-opt.pa-chip--mark { padding-left: var(--space-8); }
 .tcp-brief-grid { display: flex; align-items: flex-start; gap: var(--space-16); }
 .tcp-brief-col { flex: 1 1 0; min-width: 0; max-width: var(--sheet-col); display: flex; flex-direction: column; gap: var(--space-16); }
 .tcp-brief-card { display: flex; flex-direction: column; gap: var(--space-12); min-width: 0; }

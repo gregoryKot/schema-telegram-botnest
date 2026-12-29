@@ -78,7 +78,7 @@
 /* Вкладки: пилюли, на компьютере край первой — по краю «←»; второй ряд «Схем и плана» — тихими словами по краю колонки. */
 .tk-tabs .lt-tab { padding: 0 20px; }
 /* Число и плашка загрузки — одной ширины и кегля: ряд не сдвигается, когда число приходит. Нуля нет — места тоже нет. */
-.tk-tabs .ds-count.lt-count, .tk-tabs .lt-count-wait { margin-left: 8px; min-width: 2ch; font: var(--type-action); font-variant-numeric: tabular-nums; }
+.tk-tabs .ds-count.lt-count, .tk-tabs .lt-count-wait { margin-left: 8px; min-width: 2ch; font: var(--type-action); }
 .tk-tabs .ds-count.lt-count { display: inline-block; color: var(--accent); }
 .tk-head .lt-strip--scroll { --lt-fade: 56px; } /* затухание у края видно: за ним ещё вкладки */
 .tk-subrow { display: flex; align-items: center; gap: 8px; }

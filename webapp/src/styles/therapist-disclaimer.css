@@ -22,6 +22,7 @@
 .sk-priv-item-sign { display: flex; min-height: 28px; align-items: center; margin-bottom: 4px; }
 .sk-priv-item-title { font: var(--type-row); overflow-wrap: break-word; hyphens: auto; }
 .sk-priv-item-text { font: var(--type-caption); color: var(--text-sub); overflow-wrap: break-word; }
+.sk-priv-col > .ds-btn.sk-wide-btn { min-height: 52px; font: var(--type-action-lg); }
 @media (max-width: 479px) { .sk-priv .sk-priv-list { grid-template-columns: minmax(0, 1fr); } }
 
 /* Телефон: корень листа не уходит под статус-бар установленного приложения (#902); плитки уже. */
