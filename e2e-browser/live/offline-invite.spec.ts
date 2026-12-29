@@ -1,6 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { USERS, login, apiAs, failOnPageError, openSettings } from './helpers';
 import { openCabinetDisclaimerFree } from './disclaimer';
+import { passFirstEntry } from './firstEntry';
 import { inviteOfflineClient } from '../support/offlineInvite';
 
 // Живой проход «офлайн-клиент → приглашение из карточки → одна карточка»:
@@ -89,6 +90,7 @@ test.describe.serial('офлайн-клиент: приглашение из к�
   test('13. клиент подключается по коду из карточки', async ({ page: c }) => {
     failOnPageError(c);
     await login(c, USERS.C2);
+    await passFirstEntry(c);
     await openSettings(c);
     await c.getByLabel('Код от терапевта').fill(code);
     await c.getByRole('button', { name: 'Подключиться' }).click();
