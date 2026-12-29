@@ -36,7 +36,7 @@ export function findMode(id: string | undefined): CardSubject | null {
 
 export const SCHEMA_PICK_GROUPS: PickGroup[] = SCHEMA_DOMAINS.map((d) => ({
   id: d.id, label: d.domain, look: schemaLook(d.id),
-  items: d.schemas.map((s) => ({ id: s.id, name: s.name, desc: s.libraryDesc })),
+  items: d.schemas.map((s) => ({ id: s.id, name: s.name, desc: s.desc })),
 }));
 
 export const MODE_PICK_GROUPS: PickGroup[] = MODE_GROUPS.map((g) => ({
