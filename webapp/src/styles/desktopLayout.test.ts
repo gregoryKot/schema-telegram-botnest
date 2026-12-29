@@ -48,7 +48,6 @@ const LG: Record<string, ['own' | 'stretch' | 'content', string]> = {
   'pages/SheetPage.tsx': ['content', '.shp > .ds-btn'], // бланк по ссылке: кнопка по тексту на ≥768
   'pages/service/TicketNotFound.tsx': ['own', '.ds-btn.pa-outcome-action'],
   'components/practice/BreathActions.tsx': ['stretch', '.qb-actions'], // лист дыхания: колонка, на широком листе — строкой
-  'components/practice/QuickStepBody.tsx': ['stretch', '.qs-actions'], // пошаговый лист: «Дальше» во всю ширину, как DoneSheet
   'components/therapy/TalkSheet.tsx': ['stretch', '.th-sheet-acts'],
   'sections/schemas/MineGroupsList.tsx': ['stretch', '.cs-block'],
   'sections/profile/ProfileStart.tsx': ['content', '.cpf-start-cta'], // пустой профиль: кнопка по тексту, на телефоне — во всю ширину

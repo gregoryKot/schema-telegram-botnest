@@ -5,7 +5,7 @@ import { useTr } from '../../utils/addressForm';
 import { CodeEntry } from '../../pages/login/CodeEntry';
 import { OTP_LENGTH } from '../../pages/login/otp';
 import { Dialog } from '../Dialog';
-import { StepUpTitle } from './StepUpTitle';
+import { WindowHead } from '../WindowHead';
 import '../../styles/auth-login.css';
 
 export interface StepUpView {
@@ -53,7 +53,7 @@ export function StepUpDialog({ view, onSubmit, onClosed }: {
   return (
     <div className="light-lock">
       <Dialog label={copy.title} onClose={view.busy ? undefined : goBack} closeOnEscape={!view.busy} zIndex={400}>
-        <StepUpTitle title={copy.title} />
+        <WindowHead sign="limits" title={copy.title} />
         <p className="sk-dialog-text">{recovery ? copy.leadRecovery : copy.lead}</p>
         <form onSubmit={submit} className="al-form">
           <CodeEntry recovery={recovery} onToggle={toggle} value={code} onChange={setCode} disabled={view.busy}

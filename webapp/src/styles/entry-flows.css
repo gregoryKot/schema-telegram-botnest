@@ -1,46 +1,15 @@
-/* Окна входа (редизайн 2026-11, docs/archive/APP_2026-11.md, b06-entry): приглашения терапевта и
-   пары, «Поддержать проект». Первый вход — first-entry.css. Каркас один —
-   окно (Dialog) с белой шапкой (EntryHead → EntitySheet surface="window"): лист во всю ширину окна,
-   знак в углу на лавандовой плашке, текст и кнопки под ним. Глубина — сплошным слоем, без blur.
-   Правила против классов pa- и ds- — на два класса и больше: paper-app.css может встать в сборке позже. */
+/* Окна входа и плитки «Держи под рукой» (EntryBrand): знак продукта и место у заголовка. Шапка окна —
+   WindowHead (dialogs.css). Правила против классов pa- и ds- — на два класса: paper-app.css может
+   встать в сборке позже. */
 
-/* ── Окно с шапкой-листом ────────────────────────────────────────────────── */
-/* Окно отдаёт шапке поле сверху и по бокам: лист встаёт от края до края, его надпись — по той же
-   левой линии, что текст окна (--ef-pad). */
-.sk-dialog-box:has(> .ef-head) { --ef-pad: 24px; padding: 0 var(--ef-pad) 24px; }
-.ef-head { margin: 0 calc(-1 * var(--ef-pad)); }
-.pa-sheet.pa-sheet--window { background: var(--surface); --strokes-edge: var(--surface); }
-.ef-head > .pa-sheet.ef-head-sheet { border-radius: 0; padding: 24px var(--ef-pad) 0; column-gap: 12px; }
-/* Заголовок → текст окна — 16–20: у шапки своего фона нет, нижнее поле даёт последняя строка. */
-.ef-head .pa-sheet.ef-head-sheet > .pa-sheet-body > :last-child { padding-bottom: 16px; }
-/* Лист без надписи (шапка окна, «Держи под рукой»): на узком листе заголовок — рядом со знаком, на
+/* Лист без надписи («Держи под рукой»): на узком листе заголовок — рядом со знаком, на
    его строке, а не под ним (иначе слева от знака пустая строка высотой в знак). */
 @container pa-sheet (max-width: 440px) {
   .pa-sheet.ef-bare:not(.pa-sheet--plain) > .pa-sheet-body > .pa-sheet-title { grid-column: 1; grid-row: 1; align-self: center; margin-top: 0; }
 }
-.ef-head .pa-sheet.ef-head-sheet .pa-sheet-sub { color: var(--text); font-weight: 600; font-size: 0.875rem; }
 
-/* Знак продукта («Поддержать проект», «Держи под рукой»). */
+/* Знак продукта. */
 .ef-brand { position: relative; display: inline-flex; }
 .ef-brand > svg { width: 100%; height: auto; max-width: 64px; }
-
-/* Картинка в углу листа — на одной для всех окон лавандовой плашке 72×72, знак целиком внутри. */
-.ef-head .pa-sheet.ef-art > .pa-sheet-art {
-  width: 72px; height: 72px; padding: 0; margin: 0; align-self: center; border-radius: var(--r-16);
-  background: var(--accent-soft); --strokes-edge: var(--accent-soft);
-}
-.ef-head .pa-sheet.ef-art .ef-brand > svg { max-width: 48px; }
-/* Заголовок без надписи: в строку он ниже плашки (разрыв до текста 20), в две — держит те же поля. */
-.ef-head .pa-sheet.ef-art.ef-bare > .pa-sheet-body > .pa-sheet-title:last-child { padding-block: 12px; }
-@container pa-sheet (max-width: 440px) {
-  /* Короткий заголовок под надписью стоит рядом с плашкой, а не под ней. */
-  .ef-head .pa-sheet.ef-art:not(.ef-bare, .ef-long) > .pa-sheet-art { grid-row: 1 / span 2; }
-  .ef-head .pa-sheet.ef-art:not(.ef-bare, .ef-long) > .pa-sheet-body > .pa-sheet-title { grid-column: 1; }
-}
-/* Слово длиннее колонки рядом с плашкой (ef-long): на 320 плашка встаёт строкой над заголовком. */
-@container pa-sheet (max-width: 270px) {
-  .ef-head .pa-sheet.ef-art.ef-bare.ef-long > .pa-sheet-art { grid-column: 1; grid-row: 1; justify-self: start; }
-  .ef-head .pa-sheet.ef-bare.ef-long:not(.pa-sheet--plain) > .pa-sheet-body > .pa-sheet-title { grid-column: 1 / -1; grid-row: 2; margin-top: 12px; }
-}
 
 .pa-alert.ef-alert { margin: 0 0 16px; }

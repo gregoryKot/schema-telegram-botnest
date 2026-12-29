@@ -116,7 +116,7 @@
 .cpf-ach:not(.is-earned) .cpf-ach-title { color: var(--text-sub); }
 .cpf-ach-progress { font: var(--type-mini); color: var(--accent); }
 .cpf-ach-more { display: none; }
-.cpf-ach--dlg { padding: 8px; margin: -2px; border-radius: var(--r-16); }
+.cpf-ach--dlg { padding: 8px; margin: -2px -8px; border-radius: var(--r-16); }
 .cpf-ach--dlg.is-earned { cursor: pointer; }
 @media (hover: hover) and (pointer: fine) { .cpf-ach--dlg.is-earned:hover { background: var(--paper-sunk); } }
 /* Значок — общая плашка .sign-plate--square; не получено — силуэт: тихая бумага, знак одним тоном. */
@@ -128,10 +128,10 @@
 .sk-dialog-title.cpf-dlg-title { margin: 0; }
 .cpf-dlg-count { margin-right: auto; }
 /* «Закрыть» на виду при любой длине списка: прилипает к низу окна поверх его поля. */
-.sk-dialog-box:has(> .cpf-dlg-foot) { scroll-padding-bottom: 92px; } /* плитка с фокусом — над кнопкой: 16 + 44 + 24 + просвет 8 */
-.cpf-dlg-foot { position: sticky; z-index: 1; bottom: -24px; margin: 8px -24px -24px; padding: 16px 24px 24px; background: var(--surface); }
+.sheet-modal-box:has(> .cpf-dlg-foot) { max-width: var(--sheet-col); scroll-padding-bottom: 92px; } /* плитка с фокусом — над кнопкой: 16 + 44 + 24 + просвет 8 */
+.cpf-dlg-foot { --foot: 24px; position: sticky; z-index: 1; bottom: calc(-1 * var(--foot)); margin: 8px -24px calc(-1 * var(--foot)); padding: 16px 24px var(--foot); background: var(--surface); }
+@media (max-width: 767px), (pointer: coarse) and (max-height: 500px) { .cpf-dlg-foot { --foot: calc(32px + var(--safe-bottom)); } } /* поле листа снизу */
 .sk-dialog-text.cpf-dlg-p { margin-bottom: 12px; }
-.cpf-ach-detail { display: flex; justify-content: center; }
 
 .cpf-vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 /* Паттерны: лучший день — шалфей, тяжелее — роза; бумага без обводки. Полоса — цвет данных потребности (--nd). */

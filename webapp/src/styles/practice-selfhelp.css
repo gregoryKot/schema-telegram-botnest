@@ -14,9 +14,6 @@
 .cp-selfhelp-sign > .pp-art { width: 28px; height: auto; }
 
 /* Лист: шапка — бумага шалфея со знаком (строка pp-head, paper.css), лид — Literata, остальное — текст. */
-.sh-head { margin-bottom: var(--space-16); padding: 20px 20px 20px 24px; } /* скругление — 20 у .pp-paper */
-.pp-head.sh-head > .scn-sign { flex: none; width: 92px; }
-.sh-title { margin: 0; font: var(--type-section); color: var(--text); text-wrap: balance; }
 .sh-lead { margin: 0 0 var(--space-16); font: var(--type-text); color: var(--text); text-wrap: pretty; }
 .sh-text { margin: 0 0 var(--space-12); font: var(--type-text); color: var(--text-sub); text-wrap: pretty; }
-.sh-actions { margin-top: var(--space-16); }
+.sh-actions { margin-top: var(--space-24); }

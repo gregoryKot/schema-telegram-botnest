@@ -1,4 +1,4 @@
-// Оверлей достижения: белое окно, знак значка (ACHIEVEMENT_LOOK) крупно, заголовок, пара «Закрыть» и залитая
+// Оверлей достижения: белое окно, знак значка (ACHIEVEMENT_LOOK) по центру на плашке окна, заголовок, пара «Закрыть» и залитая
 // «Поделиться» (share-карточка, shared/src/share), как у праздника серии. Без вида — окно без знака.
 import { useCallback, useState } from 'react';
 import { useHistorySheet } from '../hooks/useHistorySheet';
@@ -8,7 +8,7 @@ import type { AchievementLook } from '../../../shared/src/share/kit/cardLook';
 import { achievementShareText } from '../../../shared/src/share/shareTexts';
 import { botShortUrl } from '../utils/botConfig';
 import { Dialog } from './Dialog';
-import { SignHero } from './paper/SignHero';
+import { SignArt } from './art/SignArt';
 
 interface Props { id: string; meta: AchievementMeta; look?: AchievementLook | null; onClose: () => void }
 
@@ -20,7 +20,7 @@ export function AchievementDetail({ id, meta, look, onClose }: Props) {
   return (
     <>
       <Dialog label={meta.title} onClose={goBack} closeOnEscape zIndex={400} center>
-        {look && <div className="cpf-ach-detail"><SignHero sign={look.sign} count={look.n} className="nt-art" /></div>}
+        {look && <span className="sign-plate sign-plate--window is-center" aria-hidden="true"><SignArt sign={look.sign} count={look.n} size="row" plate="none" /></span>}
         <h2 className="sk-dialog-title">{meta.title}</h2>
         <p className="sk-dialog-text">{meta.desc}</p>
         <div className="sk-dialog-actions">
