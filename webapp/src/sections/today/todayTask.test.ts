@@ -74,7 +74,7 @@ describe('todayTaskMeta', () => {
 
 describe('подписи плиток рядом с заданием', () => {
   it('трекер «не отмечено», остальные состояния прежние', () => {
-    expect(trackerTileMeta({ filled: 0, total: 5, index: null }, true)).toBe('Ещё не отмечено · ≈1 мин');
+    expect(trackerTileMeta({ filled: 0, total: 5, index: null }, true)).toBe('Ещё не отмечено · ≈1\u00a0мин');
     expect(trackerTileMeta({ filled: 2, total: 5, index: 4 }, true)).toBe('Заполнено 2 из 5 · продолжить');
   });
 

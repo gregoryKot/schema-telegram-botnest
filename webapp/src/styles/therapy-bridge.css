@@ -25,7 +25,7 @@
 .th-card-body { display: flex; flex-direction: column; gap: 8px; flex: 1; min-width: 0; }
 @media (max-width: 1023px) { .th-card .th-card-body { display: contents; } }
 @media (min-width: 1024px) { .th-card > .pp-block-head { justify-content: flex-start; gap: 16px; } }
-.th-card .ds-eyebrow { color: var(--text-sub); text-wrap: balance; }
+.th-card .ds-eyebrow { font: var(--type-caption); color: var(--text-sub); text-wrap: balance; }
 .th-card-acts { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; margin-top: auto; padding-top: 8px; }
 /* Силуэт загрузки (TherapyCardSkeleton): заголовок и строка мерцают по своей форме, остальное невидимо. */
 .th-card--skel .pp-block-head, .th-card--skel .th-card-acts { visibility: hidden; }
@@ -79,7 +79,7 @@
 
 /* Вход «Специалист» на карточке и лист «Специалистам» (SpecialistEntry, SpecialistSheet). */
 .th-card .th-back.th-spec-btn { margin-left: auto; padding: 0 4px; font: var(--type-action); color: var(--accent); }
-@media (max-width: 767px), (pointer: coarse) and (max-height: 500px) { .th-card .th-back.th-spec-btn { margin-left: 0; } }
+@media (max-width: 767px), (pointer: coarse) and (max-height: 500px) { .th-card .th-back.th-spec-btn { margin-left: -4px; } }
 .th-spec-block { display: flex; flex-direction: column; gap: 12px; margin-top: 32px; }
 .th-spec-block .ds-btn.st-become-go { align-self: stretch; width: 100%; }
 .th-spec-points { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 16px; }

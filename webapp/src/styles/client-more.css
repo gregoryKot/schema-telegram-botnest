@@ -8,8 +8,7 @@
 /* Подпись строки: последняя строка — не из одного слова. Знак продукта у «Зачем это всё» — без плитки, в габарите
    колонки знаков 44×24 (рисунок 36 выступает в поля строки, высоту строки не меняет). Строка моста внизу —
    зазор даёт колонка страницы, своего отступа сверху нет. */
-.cm-body .ds-list-title { font: var(--type-row); }
-.cm-group .ds-list-sub { font: var(--type-caption); text-wrap: pretty; }
+.cm-group .ds-list-sub { text-wrap: pretty; }
 /* Группа строк: короткий заголовок над своим списком. */
 .cm-group { display: flex; flex-direction: column; gap: 8px; }
 .cm-group-head { margin: 0; }

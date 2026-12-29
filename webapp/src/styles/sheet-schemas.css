@@ -22,7 +22,7 @@
 /* Подсказка раскрытой группы без кнопки-шапки («Путь терапии»): строкой под подписью. */
 .sg-hint--line { margin: -6px 4px 12px; }
 .sg-fold-head[aria-expanded="false"] { margin-bottom: 4px; }
-.sg-aside { flex: none; font-size: 0.8125rem; font-weight: 600; color: var(--text-sub); font-variant-numeric: tabular-nums; }
+.sg-aside { flex: none; font: var(--type-caption); color: var(--text-sub); font-variant-numeric: tabular-nums; }
 .sg-rows { display: flex; flex-direction: column; }
 /* Тихая группа (SignGroup plain, пикеры концептуализации терапевта): ни листа, ни линий — шапка со знаком и
    содержимое на поверхности родителя. */

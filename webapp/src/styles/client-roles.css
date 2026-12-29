@@ -1,0 +1,4 @@
+/* Роли текста на экранах клиента: имя строки — row, надпись и подпись — caption. Общие классы без роли остались кабинету. */
+.main:not(.main--cabinet) .ds-page .ds-list-title { font: var(--type-row); }
+.main:not(.main--cabinet) .ds-page:not(.ct-page) .pp-meta { font: var(--type-caption); letter-spacing: 0; }
+.main:not(.main--cabinet) .ds-page :is(.ds-eyebrow, .ds-sub, .ds-list-sub, .ct-main .pp-meta) { font: var(--type-caption); letter-spacing: 0; }
