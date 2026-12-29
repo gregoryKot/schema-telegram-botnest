@@ -49,7 +49,8 @@ export function Sidebar({
     <aside className="sidebar">
       <SidebarBrand menu={{ therapistMode }} />
 
-      {userRole === 'THERAPIST' && (
+      {/* В режиме терапевта — сразу: роль приходит позже, и меню съезжало на высоту переключателя. */}
+      {(therapistMode || userRole === 'THERAPIST') && (
         <ModeSwitch variant="sidebar" value={therapistMode} onChange={onSwitchMode} />
       )}
 

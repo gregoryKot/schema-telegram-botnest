@@ -1,0 +1,67 @@
+/* Силуэты страниц кабинета терапевта: «Клиенты», «Сегодня», «Справочник» и пустой раздел (therapist/PageSkeletonParts.tsx).
+   Числа — замер экрана: его CSS к силуэту оболочки ещё не приехал. Разошлись — краснеет e2e-browser/skeleton-match.spec.ts. */
+.sks-ph { position: relative; display: flex; flex-direction: column; box-sizing: border-box; padding-top: 4px; }
+.sks-ph > .skel { flex-shrink: 0; }
+.sks-ph-title { min-height: 36px; margin: 12px 0; }
+.sks-ph > .sks-ph-add { position: absolute; top: 20px; right: 0; min-width: 97px; }
+.sks-ph--clients { height: 73px; }
+.sks-ph--clients.sks-ph--sub { height: 100px; }
+.sks-ph--today { height: 93px; }
+.sks-ph--today.sks-ph--sub { height: 129px; }
+.sks-ph--today .sks-ph-title { min-height: 40px; margin: 24px 0; }
+.sks-ph--guide { height: 74px; }
+.sks-ph-sub { display: flex; align-items: center; height: 24px; }
+.sks-clients { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.sks-tabs.sks-tabs--page { gap: 48px; }
+.sks-tabs--page > .skel { flex-shrink: 0; }
+.sks-legend { display: flex; flex-wrap: wrap; align-content: space-around; gap: 8px 16px; height: 21px; }
+
+.sks-tt-tile--client.sks-tt-tile--alert { min-height: 104px; }
+.sks-tt-h { display: flex; align-items: center; height: 26px; }
+.sks-tt-field .sks-tt-h { height: 30px; }
+.sks-tt-meets { display: flex; flex-wrap: wrap; gap: 12px; }
+
+.sks-empty { display: flex; flex-direction: column; align-items: center; gap: 12px; box-sizing: border-box; min-height: 320px; padding: 48px 32px; }
+.sks-empty-art { display: grid; place-items: center; width: 248px; height: 202px; margin-bottom: 12px; }
+.sks-empty-title { display: grid; place-items: center; min-height: 42px; max-width: 100%; }
+.sks-empty-text { display: flex; flex-direction: column; align-items: center; justify-content: space-evenly; width: min(100%, 440px); }
+.sks-empty-btn { margin-top: 16px; }
+.sks-empty-chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 12px; }
+.sks-tcp-full { min-height: 103px; margin-top: -16px; }
+.sks-gr-tile { min-height: 92px; }
+.sks-tcp-notes { display: flex; align-items: center; box-sizing: border-box; height: 50px; margin: 24px 0 32px; border-block: 1px solid var(--line); }
+.sks-tcp-notes + .sks-tcp-full { margin-top: 0; }
+.sks-map-none { padding-top: 24px; }
+.sks-empty--maps { padding-block: 24px; }
+.sks-empty--maps > .sks-empty-btn { display: none; }
+.sks-map-kinds { display: flex; flex-direction: column; gap: 8px; width: min(100%, 640px); margin-top: 8px; }
+
+.sks-add { display: flex; flex-direction: column; gap: 24px; padding-top: 8px; }
+.sks-add-opts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.sks-add-opts > .skel { min-height: 84px; }
+.sks-add-btn { align-self: flex-start; min-width: 162px; }
+
+@media (max-width: 767px), (pointer: coarse) and (max-height: 500px) {
+  .sks-ph-title { min-height: 28px; margin: 12px 0; }
+  .sks-ph > .sks-ph-add { min-width: 85px; }
+  .sks-ph--clients { height: 64px; }
+  .sks-ph--clients.sks-ph--sub { height: 91px; }
+  .sks-ph--today { height: 77px; }
+  .sks-ph--today.sks-ph--sub { height: 113px; }
+  .sks-ph--today .sks-ph-title { min-height: 36px; margin: 16px 0; }
+  .sks-ph--guide { height: 65px; }
+  .sks-legend { height: 48px; }
+  .sks-tt-tile--client.sks-tt-tile--alert { min-height: 96px; }
+  .sks-empty { padding: 32px; }
+  .sks-tcp-full { min-height: 155px; margin-top: 16px; }
+  .sks-empty-chips { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); width: min(358px, 100% + 64px); margin-inline: -32px; }
+  .sks-empty-chips > .skel { min-width: 0; }
+  .sks-map-none { padding: 16px; }
+  .sks-empty--maps { padding: 32px 0; }
+  .sks-empty--maps > .sks-empty-btn { display: block; }
+  .sks-map-kinds { display: none; }
+  .sks-empty-title { min-height: 33px; }
+  .sks-add-opts { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .sks-add-opts > .skel { min-height: 73px; }
+  .sks-add-btn { align-self: stretch; }
+}

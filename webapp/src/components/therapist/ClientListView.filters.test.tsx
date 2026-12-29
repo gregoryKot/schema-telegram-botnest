@@ -43,9 +43,9 @@ function Host({ failed = false }: { failed?: boolean }) {
 afterEach(cleanup);
 
 describe('ClientListView — фильтры', () => {
-  it('«Внимание» — молчащие с аккаунтом; «Без приложения» — карточки без аккаунта; число на вкладке', () => {
+  it('«Внимание» — молчащие с аккаунтом; «Без приложения» — карточки без аккаунта; число на вкладке', async () => {
     render(<Host />);
-    expect(screen.getByRole('tab', { name: /^Внимание/ }).textContent).toBe('Внимание1');
+    expect((await screen.findByRole('tab', { name: /^Внимание/ })).textContent).toBe('Внимание1');
     fireEvent.click(screen.getByRole('tab', { name: /^Внимание/ }));
     expect(screen.getByText('Тихий')).toBeTruthy();
     expect(screen.queryByText('Отмечалась')).toBeNull();

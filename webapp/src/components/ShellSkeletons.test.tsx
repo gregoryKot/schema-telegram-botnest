@@ -16,13 +16,14 @@ describe('SectionSkeleton', () => {
     ['/diary', false, 'diary-skeleton'],
     ['/practice', false, 'practice-skeleton'],
     ['/cabinet/today', true, 'therapist-today-skeleton'],
+    ['/cabinet/guide', true, 'guide-skeleton'],
     ['/cabinet/annapeka', true, 'client-card-skeleton'],
     ['/cabinet/annapeka/concept', true, 'client-card-skeleton'],
   ])('%s → %s', (path, therapist, testId) => {
     expect(shape(path, therapist).getAttribute('data-testid')).toBe(testId);
   });
 
-  it.each([['/profile', false], ['/cabinet/guide', true], ['/cabinet/tasks', true]])(
+  it.each([['/profile', false], ['/cabinet/tasks', true]])(
     '%s → общий силуэт раздела во всю ширину колонки', (path, therapist) => {
       const el = shape(path, therapist);
       expect(el.getAttribute('data-testid')).toBeNull();
@@ -60,9 +61,9 @@ describe('SectionSkeleton', () => {
 });
 
 describe('MobileNavSkeleton', () => {
-  it('три места у клиента, пять у терапевта — как у настоящей панели', () => {
+  it('три места у клиента, четыре у терапевта — как у настоящей панели', () => {
     expect(render(<MobileNavSkeleton therapist={false} />).container.querySelectorAll('.sks-mobile-nav-item')).toHaveLength(3);
-    expect(render(<MobileNavSkeleton therapist />).container.querySelectorAll('.sks-mobile-nav-item')).toHaveLength(5);
+    expect(render(<MobileNavSkeleton therapist />).container.querySelectorAll('.sks-mobile-nav-item')).toHaveLength(4);
   });
 });
 

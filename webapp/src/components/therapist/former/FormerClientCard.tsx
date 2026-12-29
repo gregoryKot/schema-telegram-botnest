@@ -23,9 +23,12 @@ export function FormerClientCard({ client, onClose }: { client: FormerClient; on
         'Клиент отключился. Твои записи сохранены и видны только тебе; данных самого клиента здесь нет.',
         'Клиент отключился. Ваши записи сохранены и видны только вам; данных самого клиента здесь нет.',
       )}</p>
+      {/* Место держится и без записей: окно не сжимается, когда ответ пустой. */}
+      <div className="fc-data">
       {data.state === 'loading' && <div aria-hidden className="fc-skel"><SkeletonLines widths={['40%', '85%', '70%']} /><SkeletonLines widths={['35%', '80%']} /></div>}
       {data.state === 'failed' && <PaperAlert sign="cluster" onRetry={retry} title={tr('Не удалось загрузить записи. Проверь соединение', 'Не удалось загрузить записи. Проверьте соединение')} />}
       {data.state === 'ready' && <FormerSections data={data.data} />}
+      </div>
     </BottomSheetShell>
   );
 }

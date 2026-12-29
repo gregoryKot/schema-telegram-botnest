@@ -22,6 +22,7 @@ import { ClientTasksTab } from './therapist/ClientTasksTab';
 import { useCabinetRouteActions } from './therapist/cabinetRouteActions';
 import { CONCEPT_SHEET_Z } from './therapist/ConceptFullscreenSheet';
 import { ClientCardFallback } from './therapist/ClientCardFallback';
+import { rememberShape } from './therapist/shapeMemory';
 import { clientCardState } from './therapist/clientCardState';
 import { useClientTabRoute } from './therapist/useClientTabRoute'; import { useOpenSession } from './therapist/sessionFocus'; import { useOpenCardObject } from './therapist/clientObjectParam';
 import { findClientByRef, matchesClientRef } from '../../../shared/src/utils/clientRef';
@@ -137,7 +138,7 @@ export function TherapistClientSheet({ view, openClientRef, onViewChange, onOpen
         <div className="therapist-scroll therapist-scroll--client" key={`client-${animKey}`}>
           <ClientHeader selectedClient={selectedClient} detail={detail} switchView={switchView} />
 
-          <div className="therapist-scroll therapist-scroll--tabs tk-tabs-body" key={clientTab}>
+          <div className="therapist-scroll therapist-scroll--tabs tk-tabs-body" key={clientTab} ref={rememberShape}>
             {tabLoading ? (
               <ClientTabSkeleton tab={clientTab} />
             ) : detail.loadFailed ? <ClientLoadFailed tab={clientTab} onRetry={detail.retryLoad} /> : <GuideTermScope detail={detail} onAssign={openAssign} onOpenJournal={openJournal}>

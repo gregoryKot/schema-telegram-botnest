@@ -1,5 +1,6 @@
 import { Skeleton } from '../../Skeleton';
-import { times, TextLine } from '../TabSkeletonParts';
+import { TextLine } from '../TabSkeletonParts';
+import { times } from '../shapeMemory';
 
 /** Силуэт «Плана»: лента фаз, лист сессии, «Ещё в этой фазе» и шаг к следующей, внизу цель и подсказки. */
 export function PlanSkeleton() {

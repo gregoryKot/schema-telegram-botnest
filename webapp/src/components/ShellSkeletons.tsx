@@ -13,6 +13,9 @@ import { DiaryFeedSkeleton } from '../sections/diary/DiaryFeedSkeleton';
 import { PracticeSkeleton } from '../sections/practice/PracticeSkeleton';
 import { TodaySkeletonBody } from './therapist/TodaySkeletonBody';
 import { ClientsSkeleton } from './therapist/ClientTilesSkeleton';
+import { PageHead } from './therapist/PageSkeletonParts';
+import { wasEmpty } from './therapist/shapeMemory';
+import { GuidePageSkeleton } from '../sections/guide/GuideReferenceSkeleton';
 import { CardHeadSkeleton } from './therapist/CardSkeleton';
 import { ClientTabSkeleton } from './therapist/ClientTabSkeleton';
 import { clientTabFromPath } from './therapist/clientTabRoute';
@@ -90,9 +93,7 @@ export function MoreSkeleton() {
 export function TherapistTodaySkeleton() {
   return (
     <div className="ds-page sks-page sks-wide" data-testid="therapist-today-skeleton">
-      <div className="pp-block pp-block--head">
-        <div className="sks-col"><Line kind="label" bars={[150]} h={12} /><Line kind="th-title" bars={['80%', '50%']} h={30} /></div>
-      </div>
+      <PageHead kind="today" w={320} sub={!wasEmpty()} />
       <TodaySkeletonBody />
     </div>
   );
@@ -113,7 +114,8 @@ export function SectionSkeleton({ pathname, therapistMode }: { pathname: string;
   if (therapistMode) {
     if (pathname === '/cabinet/today') return <TherapistTodaySkeleton />;
     if (pathname === '/cabinet') return <ClientsSkeleton />;
-    const card = /^\/cabinet\/(?!guide$|tasks$)[^/]+/.test(pathname);
+    if (pathname === '/cabinet/guide') return <GuidePageSkeleton />;
+    const card = /^\/cabinet\/(?!tasks$)[^/]+/.test(pathname);
     return card ? <ClientCardSkeleton tab={clientTabFromPath(pathname) ?? 'overview'} /> : <ScreenSkeleton />;
   }
   const seg = pathname.split('/')[1] || 'today';
@@ -123,11 +125,11 @@ export function SectionSkeleton({ pathname, therapistMode }: { pathname: string;
   return seg === 'diary' ? <DiaryFeedSkeleton /> : <ScreenSkeleton />;
 }
 
-/** Нижняя панель телефона в силуэте (на ≥768 скрыта правилом .mobile-nav): пять или три места, без прыжка. */
+/** Нижняя панель телефона в силуэте (на ≥768 скрыта правилом .mobile-nav): четыре или три места, без прыжка. */
 export function MobileNavSkeleton({ therapist }: { therapist: boolean }) {
   return (
     <div className="mobile-nav sks-mobile-nav" aria-hidden="true">
-      {Array.from({ length: therapist ? 5 : 3 }, (_, i) => (
+      {Array.from({ length: therapist ? 4 : 3 }, (_, i) => (
         <span key={i} className="sks-mobile-nav-item"><Skeleton width={30} height={18} radius="var(--r-8)" /><Skeleton width={44} height={9} /></span>
       ))}
     </div>

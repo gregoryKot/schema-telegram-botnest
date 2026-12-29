@@ -1,12 +1,23 @@
 // Силуэт «Карт»: на компьютере — полоса карт, палитра и холст с панелями; на телефоне — подсказка и листы карт.
 // Один на вкладку карточки, список карт и открытие карты (ModeMapSelector): вид меняется один раз.
 import { Skeleton } from '../Skeleton';
-import { TabHead, TextLine, times } from '../therapist/TabSkeletonParts';
+import { EmptySkeleton } from '../therapist/PageSkeletonParts';
+import { times, wasEmpty } from '../therapist/shapeMemory';
+import { TabHead, TextLine } from '../therapist/TabSkeletonParts';
 
 const Buttons = ({ n }: { n: number }) => times(n).map((i) => <Skeleton key={i} width={40} height={40} radius="var(--r-pill)" />);
 
 /** `top` — полоса карт: при смене карты на экране уже стоит настоящая. */
 export function ModeMapEditorSkeleton({ top = true }: { top?: boolean }) {
+  if (top && wasEmpty()) {
+    return (
+      <div className="sks-map-none tk-col" data-testid="mm-skeleton" aria-hidden>
+        <EmptySkeleton btn={262} className="sks-empty--maps">
+          <div className="sks-map-kinds">{times(5).map((i) => <Skeleton key={i} height={72} radius="var(--r-20)" />)}</div>
+        </EmptySkeleton>
+      </div>
+    );
+  }
   return (
     <div className="sks-map" data-testid="mm-skeleton" aria-hidden>
       {top && (

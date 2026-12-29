@@ -12,6 +12,7 @@
   .sheet-modal-box:has(> .fc-meta) { max-width: var(--dialog-max); }
 }
 .fc-meta { color: var(--text-muted); font-size: var(--fs-small); }
+.fc-data { min-height: 144px; }
 .fc-skel { display: grid; gap: 16px; margin-top: 16px; }
 .fc-note { margin: 12px 0 4px; color: var(--text-sub); font: var(--type-text); max-width: var(--measure); }
 .fc-sec { margin-top: 20px; }

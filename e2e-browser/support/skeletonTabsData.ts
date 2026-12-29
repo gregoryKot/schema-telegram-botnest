@@ -51,7 +51,12 @@ const ysq = (id: number, completedAt: string): YsqHistoryEntry => ({
 });
 
 const node = (id: string, type: string, x: number, y: number, label: string) =>
-  ({ id, type, position: { x, y }, data: { label } }) as ModeMapFull['nodes'][0];
+  ({
+    id,
+    type,
+    position: { x, y },
+    data: { label },
+  }) as ModeMapFull['nodes'][0];
 const map = {
   id: 1,
   title: 'Ссора вечером',

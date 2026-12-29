@@ -32,7 +32,7 @@ describe('.pp-paper: цвет только в «Справочнике»', () =>
   });
 
   // Панель из карточки клиента не имеет предка .gr-page: цвет держится на классе тела справочника.
-  it.each(['GuideReference', 'GuideReferenceSkeleton'])('%s несёт .gr-ref', (name) => {
+  it.each(['GuideReference'])('%s несёт .gr-ref', (name) => {
     expect(readFileSync(join(process.cwd(), `src/sections/guide/${name}.tsx`), 'utf8')).toContain('gr-column gr-ref');
   });
 

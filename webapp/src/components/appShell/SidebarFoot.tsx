@@ -61,14 +61,15 @@ export function SidebarFoot({ therapistMode, userRole, needs, ratings, displayNa
     <div className="sb-foot-wrap">
       {!therapistMode && !onToday && <SidebarToday needs={needs} ratings={ratings} onOpenTracker={onOpenTracker} />}
       {/* «Показ экрана» — над профилем, а не между подписью «Клиенты» и списком: список идёт сразу под ней. */}
-      {therapistMode && hasClients && <ScreenShareSwitch on={screenShare} />}
+      {/* Без клиентов (и пока они грузятся) строка держит место: низ меню не прыгает. */}
+      {therapistMode && (hasClients ? <ScreenShareSwitch on={screenShare} /> : <div className="sb-share-place" aria-hidden="true" />)}
       <div className="sb-foot">
         {/* Профиль, настройки и аккаунт — личное терапевта: на показе экрана их нет. */}
         <ScreenShareHidden>
           <NavLink to="/profile" className={({ isActive }) => `sb-account${isActive ? ' is-active' : ''}`}>
             <Avatar initials={avatarInitial(displayName)} size="s" />
             <div className="u-fill">
-              <div className="sb-acc-name">{displayName || 'Профиль'}</div>
+              <div className="sb-acc-name" title={displayName ?? undefined}>{displayName || 'Профиль'}</div>
               <div className="sb-acc-role">{userRole === 'THERAPIST' ? 'Терапевт' : therapistMode ? '' : 'Клиент'}</div>
             </div>
           </NavLink>

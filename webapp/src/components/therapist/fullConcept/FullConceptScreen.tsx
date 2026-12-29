@@ -3,12 +3,12 @@
 import { ConceptFullscreenSheet } from '../ConceptFullscreenSheet';
 import type { ClientDetail } from '../clientSheetTypes';
 import { conceptClientName } from '../concept/conceptClientName';
-import { Skeleton } from '../../Skeleton';
 import { useIsMobile } from '../../useIsMobile';
 import { useConceptGuide } from '../guide/useConceptGuide';
 import { guideMarkClient } from '../guide/marks/useClientGuideMarks';
 import { GuideClientContext } from '../guide/guideClientContext';
 import { FcBody } from './FcBody';
+import { FullConceptSkeleton } from './FullConceptSkeleton';
 import { useFullConcept, type FcSaveState } from './useFullConcept';
 
 const SAVE_TEXT: Record<FcSaveState, string> = {
@@ -34,7 +34,7 @@ export function FullConceptScreen({ detail, client, onClose }: Props) {
   return (
     <>
     <ConceptFullscreenSheet title={name ? `${name} · ${short ? 'разбор' : 'полная концептуализация'}` : 'Полная концептуализация'} closeLabel="Назад" onClose={onClose} toolbar={status} column={COLUMN} page>
-      {full.load === 'loading' && <div className="fc-plain" aria-busy="true"><Skeleton height={32} /><Skeleton height={56} /><Skeleton height={120} /></div>}
+      {full.load === 'loading' && <FullConceptSkeleton />}
       {full.load === 'failed' && (
         <div className="fc-plain" role="alert">
           <p>Не загрузилось. Записанное на месте.</p>

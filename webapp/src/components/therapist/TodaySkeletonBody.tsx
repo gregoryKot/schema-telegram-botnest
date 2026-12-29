@@ -1,30 +1,36 @@
 import { Skeleton } from '../Skeleton';
 import { ClientTilesSkeleton } from './ClientTilesSkeleton';
+import { EmptySkeleton } from './PageSkeletonParts';
+import { shapeRows, wasEmpty } from './shapeMemory';
 
-/** Группа плиток «Требуют внимания» / «Остальные клиенты». */
-const Group = ({ widths }: { widths: string[] }) => (
+/** Группа плиток «Требуют внимания» / «Остальные клиенты»; пустой группы нет. */
+const Group = ({ rows, alert }: { rows: (number | undefined)[]; alert?: boolean }) => rows.length === 0 ? null : (
   <div className="sks-tt-block">
-    <Skeleton width={180} height={20} />
-    <ClientTilesSkeleton widths={widths} />
+    <div className="sks-tt-h"><Skeleton width={180} height={20} /></div>
+    <ClientTilesSkeleton rows={rows} alert={alert} />
   </div>
 );
 
-/** Силуэт «Сегодня» терапевта по форме экрана: строка «N сессий сегодня», поле «Сессии сегодня» с плитками
- *  «время + имя», группы плиток клиентов. Одно на загрузку раздела (Suspense оболочки) и на загрузку клиентов самим экраном — под шапкой. */
+/** Силуэт «Сегодня» терапевта под шапкой: поле «Сессии сегодня» с плитками «время + имя» и группы плиток клиентов.
+ *  Один на загрузку раздела (Suspense оболочки) и на загрузку клиентов самим экраном. Поле тихое: акцент — у готового. */
 export function TodaySkeletonBody({ label }: { label?: string }) {
+  const meet = shapeRows('meet', 2);
   return (
     <div className="sks-today-th" role={label ? 'status' : undefined} aria-label={label}>
-      <Skeleton width={140} height={16} />
-      <div className="sks-tt-field">
-        <Skeleton width={180} height={24} />
-        <div className="sks-tt-tiles">
-          {['62%', '48%', '56%'].map((w) => (
-            <div key={w} className="sks-tt-tile sks-tt-tile--sess"><Skeleton width={72} height={32} /><Skeleton width={w} height={16} /></div>
-          ))}
-        </div>
-      </div>
-      <Group widths={['62%']} />
-      <Group widths={['56%', '48%', '52%']} />
+      {wasEmpty() ? <EmptySkeleton btn={182} /> : (
+        <>
+          {meet.length > 0 && (
+            <div className="sks-tt-field">
+              <div className="sks-tt-h"><Skeleton width={180} height={24} /></div>
+              <div className="sks-tt-meets">{meet.map((h, i) => (
+                <div key={i} className="sks-tt-tile sks-tt-tile--sess" style={{ minHeight: h }}><Skeleton width={72} height={28} /><Skeleton width="48%" height={16} /></div>
+              ))}</div>
+            </div>
+          )}
+          <Group rows={shapeRows('group1', 1)} alert />
+          <Group rows={shapeRows('group2', 3)} />
+        </>
+      )}
     </div>
   );
 }

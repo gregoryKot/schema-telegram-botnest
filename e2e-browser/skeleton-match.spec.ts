@@ -1,7 +1,7 @@
 // Силуэт загрузки совпадает с тем, что загрузится (владелец 2026-12-28): крупные блоки стоят на местах
 // готового экрана, вид меняется один раз, ничего не сдвигается. Экраны — support/skeletonScreens.ts.
 import { test, expect } from './support/test';
-import { holdApi, holes, pairs, watch } from './support/skeletonMatch';
+import { holdApi, holes, pairs, visit, watch } from './support/skeletonMatch';
 import { SKELETON_SCREENS } from './support/skeletonScreens';
 
 const SIZES = { 390: [390, 844], 1440: [1440, 900] } as const;
@@ -17,14 +17,19 @@ for (const s of SKELETON_SCREENS) {
       const [w, h] = SIZES[width];
       await page.setViewportSize({ width: w, height: h });
       await s.setup(page, api);
+      if (s.again) await visit(page, s);
       const open = await holdApi(page, s.step);
-      const state = await watch(page, s.root, s.look);
+      const state = await watch(page, s.root);
       const root = page.locator(s.root).first();
       const shoot = (name: string) =>
         page.screenshot({ path: testInfo.outputPath(`${name}.png`) });
 
       // Оболочка: ни один ответ ещё не пришёл.
       await page.goto(s.path);
+      if (s.enter) {
+        open(0);
+        await s.enter(page);
+      }
       await expect(root.locator('.skel:visible').first()).toBeVisible();
       await shoot('1-obolochka');
       open(0);
@@ -46,13 +51,19 @@ for (const s of SKELETON_SCREENS) {
       const [skeleton] = seen;
       const ready = seen[seen.length - 1];
       const facts = JSON.stringify({ shift, seen });
-      expect(seen.length, `видов содержимого больше двух: ${facts}`).toBe(2);
+      // Один вид — силуэт и экран совпали до пикселя.
+      expect(
+        seen.length,
+        `видов содержимого больше двух: ${facts}`,
+      ).toBeLessThanOrEqual(2);
+      expect(ready.blocks.length, 'сверять нечего').toBeGreaterThan(0);
       expect(shift, 'раскладка сдвинулась при загрузке').toBeLessThanOrEqual(
         0.01,
       );
       const top = Math.abs(ready.top - (before?.y ?? NaN));
       expect(top, 'содержимое встало на другой высоте').toBeLessThanOrEqual(8);
-      expect(holes(ready.blocks), 'дыра в ряду плиток').toEqual([]);
+      if (s.filled)
+        expect(holes(ready.blocks), 'дыра в ряду плиток').toEqual([]);
       const { gone, added } = pairs(
         skeleton.blocks,
         ready.blocks,

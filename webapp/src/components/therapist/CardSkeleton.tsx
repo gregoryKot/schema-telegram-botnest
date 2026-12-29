@@ -4,6 +4,7 @@
 // Стили — styles/shell-skeletons.css (главный чанк: CSS карточки к силуэту ещё не приехал).
 import { Skeleton } from '../Skeleton';
 import type { ClientTab } from './clientSheetTypes';
+import { shapeRows } from './shapeMemory';
 import { topTabOf } from './clientTabRoute';
 import '../../styles/shell-skeletons.css';
 import '../../styles/overview-grid.css';
@@ -24,14 +25,16 @@ export function CardHeadSkeleton({ tab = 'overview' }: { tab?: ClientTab }) {
   );
 }
 
-/** Тело «Обзора» в сетке самого экрана (overview-grid.css): запрос с «О клиенте» и первый ряд плиток. */
+/** Тело «Обзора» в сетке самого экрана (overview-grid.css): запрос с «О клиенте» и плитки прошлого раза, впервые — первый ряд. */
 export function OverviewSkeleton() {
+  const [who] = shapeRows('who', 0);
+  const tiles = shapeRows('tile', 0);
   return (
     <div className="sks-ov sks-ov--brief tk-col">
-      <div className="ov-who"><Skeleton width="min(100%, 360px)" height={24} /><Skeleton width="min(80%, 320px)" height={16} /></div>
-      <ul className="ov-seq ov-seq--skel">
-        {[0, 1, 2].map((i) => (
-          <li key={i} className="ds-card ds-card--tile"><Skeleton width={80} height={14} /><Skeleton width="88%" height={16} /><Skeleton width="56%" height={16} /></li>
+      <div className="ov-who" style={{ minHeight: who }}><Skeleton width="min(100%, 360px)" height={24} /><Skeleton width="min(80%, 320px)" height={16} /></div>
+      <ul className={tiles.length > 0 ? 'ov-seq' : 'ov-seq ov-seq--skel'}>
+        {(tiles.length > 0 ? tiles : [undefined, undefined, undefined]).map((h, i) => (
+          <li key={i} className="ds-card ds-card--tile sks-ov-tile" style={{ minHeight: h }}><Skeleton width={80} height={14} /><Skeleton width="88%" height={16} /><Skeleton width="56%" height={16} /></li>
         ))}
       </ul>
     </div>

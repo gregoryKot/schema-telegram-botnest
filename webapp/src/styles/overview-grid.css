@@ -8,7 +8,7 @@
 .ov-seq > li { min-height: var(--ov-tile-h); }
 
 /* Силуэт — первый ряд сетки: он есть почти у всех, остальное дописывается ниже и ничего не двигает. */
-.sks-ov .ov-who, .ov-seq--skel > li { display: flex; flex-direction: column; gap: 12px; }
+.sks-ov .ov-who, .sks-ov-tile { display: flex; flex-direction: column; gap: 12px; }
 .ov-seq--skel > li + li { min-height: calc(var(--ov-tile-h) + 8px); }
 .ov-seq--skel > li:nth-child(3) { display: none; }
 
@@ -23,6 +23,7 @@
 @media (min-width: 1100px) and (min-height: 501px), (min-width: 1100px) and (pointer: fine) {
   .ov-seq { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .ov-seq--skel > li:nth-child(3) { display: flex; }
+  .ov-seq--skel > li, .ov-seq--skel > li + li { min-height: calc(var(--ov-tile-h) + 32px); }
   .ov-seq > li:last-child:is(:nth-child(2), :nth-child(5)):not(:only-child) { grid-column: span 2; }
   .ov-seq > li:last-child:nth-child(3):not(:only-child) { grid-column: auto; }
   .ov-seq > li:last-child:nth-child(4) { grid-column: 1 / -1; }

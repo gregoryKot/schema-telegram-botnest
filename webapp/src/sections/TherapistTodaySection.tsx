@@ -12,6 +12,8 @@ import { momentTime, todayStr } from '../utils/format';
 import { pluralRu } from '../../../shared/src/utils/pluralRu';
 import '../styles/guide-reference.css';
 import { TodaySkeletonBody } from '../components/therapist/TodaySkeletonBody';
+import { Skeleton } from '../components/Skeleton';
+import { rememberShape, wasEmpty } from '../components/therapist/shapeMemory';
 import { CabinetEmpty, ClientsFailed } from '../components/therapist/CabinetEmpty';
 import { asArray } from './today/safeData';
 
@@ -34,7 +36,7 @@ export function TherapistTodaySection({ displayName, onOpenClient, onAddClient }
   if (clients === null && !failed) {
     return (
       <div className="ds-page tt-page">
-        <TherapistTodayHead displayName={displayName} />
+        <TherapistTodayHead displayName={displayName}>{!wasEmpty() && <div className="pp-hero-text sks-ph-sub"><Skeleton width={160} height={14} /></div>}</TherapistTodayHead>
         <TodaySkeletonBody label="Загружаются клиенты" />
       </div>
     );
@@ -54,7 +56,7 @@ export function TherapistTodaySection({ displayName, onOpenClient, onAddClient }
   const empty = clients.length === 0;
   const today = todayStr();
   return (
-    <div className="ds-page gr-page tt-page">
+    <div className="ds-page gr-page tt-page" ref={rememberShape}>
       <TherapistTodayHead displayName={displayName}>
         {!empty && <p className="pp-hero-text">{sessions.length > 0
           ? `${sessions.length} ${pluralRu(sessions.length, 'сессия', 'сессии', 'сессий')} сегодня` : 'Сегодня сессий нет'}</p>}

@@ -30,6 +30,10 @@
       "owner": "webapp/src/components/booking/useClientTimeZone.ts",
       "kind": "local"
     },
+    "cabinet_shapes": {
+      "owner": "webapp/src/components/therapist/shapeMemory.ts",
+      "kind": "local"
+    },
     "cabinet_screen_share": {
       "owner": "webapp/src/components/appShell/screenShareMode.ts",
       "kind": "local"

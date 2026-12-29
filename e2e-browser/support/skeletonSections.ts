@@ -29,6 +29,14 @@ export const CLIENTS: TherapyClientSummary[] = [
   ),
 ];
 
+/** Те же клиенты, и никто не молчит: плитки одной высоты. */
+export const CALM = CLIENTS.map((c) => ({
+  ...c,
+  offline: true,
+  lastActiveDate: null,
+  daysSinceActive: null,
+}));
+
 /** «Это тот же человек?» — плашка над списком. */
 export const CLAIM: CardClaim = {
   clientUrlCode: 'ghjkmnpc',

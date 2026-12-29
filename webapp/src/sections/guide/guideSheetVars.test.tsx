@@ -10,7 +10,6 @@ import { modeGroupLook } from '../../../../shared/src/theme/entityLook';
 import { GuidePage } from '../../components/therapist/guide/GuideSheet';
 import { REFERENCE_TABS, buildReference } from './guideReferenceModel';
 import { GuideReferenceList } from './GuideReferenceList';
-import { GuideReferenceSkeleton } from './GuideReferenceSkeleton';
 import { GuidePrepTiles, PREP_TILES } from './GuidePrepTiles';
 import { GuideSchemaTable } from './GuideSchemaTable';
 
@@ -65,12 +64,5 @@ describe('листы «Справочника»', () => {
       return group.items.find((i) => i.kind === t.kind && i.id === t.id)!.hue ?? group.look.hue;
     });
     expect(sheets(container, '.gr-row--paper').map(hueOf)).toEqual(sheetHue);
-  });
-
-  it('силуэт: карточки — цвета групп режимов по порядку', () => {
-    const cards = render(<GuideReferenceSkeleton />);
-    expect(sheets(cards.container).map(hueOf)).toEqual(ref.modes.slice(0, 6).map((g) => g.look.hue));
-    expect(bare(sheets(cards.container))).toEqual([]);
-    expect(sheets(cards.container)[0].style.background).toBe('var(--sheet)');
   });
 });

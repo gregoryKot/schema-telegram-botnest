@@ -1,16 +1,20 @@
 import { Skeleton } from '../../components/Skeleton';
-import { modeGroupLook } from '../../../../shared/src/theme/entityLook'; import { sheetVars } from '../../../../shared/src/theme/paperSheet';
-const MODE_HUES = (['child', 'coping_surrender', 'coping_avoidance', 'coping_overcompensation', 'critic', 'healthy'] as const).map((id) => modeGroupLook(id).hue);
-/** Силуэт «Справочника»: поиск, переключатель и сетка карточек — одна на все вкладки. */
+import { PageHead, PageTabs } from '../../components/therapist/PageSkeletonParts';
+
+/** Тело «Справочника»: поиск, вкладки и плитки «Перед сессией». Одно у раздела и у оболочки. */
 export function GuideReferenceSkeleton() {
-  const plates = MODE_HUES.map((hue, i) => <Skeleton key={i} className="pp-paper" height={96} radius={16} style={{ ...sheetVars(hue), background: 'var(--sheet)' }} />);
   return (
-    <div aria-hidden className="gr-column gr-ref">
-      <Skeleton height={44} radius={12} />
-      <Skeleton width={300} height={34} radius={16} style={{ maxWidth: '100%' }} />
-      <div className="gr-wrap">
-        <div className="gr-list gr-list--cards"><div className="gr-rows">{plates}</div></div>
+    <div aria-hidden className="sks-clients">
+      <Skeleton height={44} radius="var(--r-16)" />
+      <PageTabs first={132} rest={[48, 38, 47, 82, 110, 85, 92]} />
+      <div className="sks-tt-cq">
+        <div className="sks-tt-tiles">{[0, 1, 2, 3, 4, 5].map((i) => <Skeleton key={i} className="sks-gr-tile" height="auto" radius="var(--r-16)" />)}</div>
       </div>
     </div>
   );
 }
+
+/** Силуэт раздела в оболочке: шапка и то же тело. */
+export const GuidePageSkeleton = () => (
+  <div className="ds-page sks-page" data-testid="guide-skeleton"><PageHead kind="guide" w={237} /><GuideReferenceSkeleton /></div>
+);

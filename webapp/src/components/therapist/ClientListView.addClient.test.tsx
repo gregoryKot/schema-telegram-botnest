@@ -49,6 +49,7 @@ afterEach(cleanup);
 describe('ClientListView — добавление клиента', () => {
   it('первый клиент из пустого списка → «Добавить ещё» оставляет форму открытой', async () => {
     render(<Host />);
+    await screen.findByText('Создать карточку');
     fireEvent.change(nameInput()!, { target: { value: 'Анна К.' } });
     await act(async () => { fireEvent.click(screen.getByText('Создать карточку')); });
     expect(screen.getByText('Клиент добавлен')).toBeTruthy();
@@ -68,6 +69,7 @@ describe('ClientListView — добавление клиента', () => {
     let resolve!: (v: TherapyClientSummary[]) => void;
     mockApi.addVirtualClient.mockReturnValue(new Promise(r => { resolve = r; }));
     render(<Host />);
+    await screen.findByText('Создать карточку');
     fireEvent.change(nameInput()!, { target: { value: 'Анна К.' } });
     fireEvent.keyDown(nameInput()!, { key: 'Enter' });
     fireEvent.keyDown(nameInput()!, { key: 'Enter' });

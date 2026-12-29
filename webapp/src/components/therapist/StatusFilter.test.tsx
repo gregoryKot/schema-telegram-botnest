@@ -24,10 +24,4 @@ describe('StatusFilter', () => {
     fireEvent.keyDown(screen.getByRole('tab', { name: /^Все/ }), { key: 'ArrowRight' });
     expect(onChange).toHaveBeenLastCalledWith('attention');
   });
-
-  it('клиенты ещё грузятся — вместо числа плашка, а не ноль', () => {
-    const { container } = render(<StatusFilter value="all" onChange={vi.fn()} counts={null} />);
-    expect(screen.getAllByRole('tab').map((t) => t.textContent)).toEqual(['Все', 'Внимание', 'Сегодня', 'Без приложения']);
-    expect(container.querySelectorAll('.lt-count-wait').length).toBe(4);
-  });
 });

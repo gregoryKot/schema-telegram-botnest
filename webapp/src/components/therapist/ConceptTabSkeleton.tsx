@@ -8,7 +8,7 @@ const Part = ({ part, rows }: { part: string; rows: string[] }) => (
   </div>
 );
 
-/** Силуэт «Концептуализации»: строка статуса, «+ Цикл режимов», запрос крупно и плитки разделов в две колонки. */
+/** Силуэт «Концептуализации»: строка статуса, «+ Цикл режимов», запрос крупно плитки разделов в две колонки, «Заметки» и «Полная». */
 export function ConceptTabSkeleton() {
   return (
     <div className="sks-tcp">
@@ -26,6 +26,8 @@ export function ConceptTabSkeleton() {
           <Part part="modes" rows={['32%', '60%', '28%', '56%', '32%', '64%']} />
         </div>
       </div>
+      <div className="sks-tcp-notes"><Skeleton width={64} height={14} /></div>
+      <Skeleton className="sks-tcp-full" height="auto" radius="var(--r-24)" />
     </div>
   );
 }
