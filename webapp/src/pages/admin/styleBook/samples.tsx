@@ -1,39 +1,12 @@
 // Живые образцы элементов — настоящие классы и компоненты. Только те, чей CSS есть в общих стилях.
-import { useState, type ReactNode } from 'react';
-import { Avatar } from '../../../components/Avatar';
-import { FullSheet } from '../../../components/FullSheet';
-import { PageHeader } from '../../../components/PageHeader';
-import { SignArt } from '../../../components/art/SignArt';
+import type { ReactNode } from 'react';
 import { PaperAlert } from '../../../components/paper/PaperAlert';
 import { Disclosure, DS_FOLD } from '../../../../../shared/src/components/Disclosure';
 import { SkeletonLines } from '../../../components/Skeleton';
+import { PART_SAMPLES } from './partSamples';
 import { Switch, Tabs } from './sampleControls';
 
-const button = (mod: string, text: string, onClick?: () => void) => <button type="button" onClick={onClick} className={`ds-btn${mod}`}>{text}</button>;
-const rows = (
-  <div className="ds-rows stb-wide">
-    <div className="ds-list-row">Дневник схем</div>
-    <div className="ds-list-row">Дневник режимов</div>
-  </div>
-);
-const flushRows = (
-  <div className="ds-card ds-card--tile stb-wide">
-    {['Дневник схем', 'Дневник режимов'].map((t) => (
-      <button key={t} type="button" className="ds-list-row ds-list-row--nav ds-list-row--flush ds-list-row--hover">
-        <span className="ds-list-title">{t}</span><span className="ds-chev" aria-hidden="true" />
-      </button>
-    ))}
-  </div>
-);
-
-// Лист целиком в плитку не помещается — открывается кнопкой, как в жизни.
-function SheetSample() {
-  const [open, setOpen] = useState(false);
-  return <>
-    {button(' ds-btn--secondary', 'Открыть лист', () => setOpen(true))}
-    {open && <FullSheet label="Образец листа" title="Полный лист" onClose={() => setOpen(false)}><p>Поток или чтение поверх экрана.</p></FullSheet>}
-  </>;
-}
+const button = (mod: string, text: string) => <button type="button" className={`ds-btn${mod}`}>{text}</button>;
 
 export const SAMPLES: Record<string, ReactNode> = {
   'btn-primary': button('', 'Сохранить'),
@@ -50,12 +23,8 @@ export const SAMPLES: Record<string, ReactNode> = {
   tabs: <Tabs look="scroll" />,
   subtabs: <Tabs look="quiet" />,
   tile: <div className="ds-card ds-card--tile stb-wide">Карта режимов</div>,
-  row: rows,
-  'row-flush': flushRows,
-  'page-header': <div className="stb-wide"><PageHeader eyebrow="Дневники" title="Записи" actions={<button type="button" className="ds-link">Настроить</button>} main={button('', 'Записать')} /></div>,
-  'full-sheet': <SheetSample />,
-  avatar: <><Avatar initials="А" size="s" /><Avatar initials="А" size="m" /><Avatar initials="А" size="l" /></>,
-  'sign-plate': <><span className="sign-plate sign-plate--sunk"><SignArt sign="cluster" size="nav" /></span><span className="sign-plate sign-plate--square sign-plate--sunk"><SignArt sign="cluster" size="row" /></span></>,
+  row: <div className="ds-rows stb-wide">{['Дневник схем', 'Дневник режимов'].map((t) => <div key={t} className="ds-list-row">{t}</div>)}</div>,
+  ...PART_SAMPLES,
   fold: <Disclosure title="Зачем это" classes={DS_FOLD} className="stb-wide">Через несколько дней виден повтор.</Disclosure>,
   alert: <PaperAlert role="status" title="Не получилось загрузить" text="Записи на месте." onRetry={() => undefined} />,
   chip: <><button type="button" className="ds-chip ds-chip--toggle">Тревога</button><button type="button" className="ds-chip ds-chip--toggle is-on" aria-pressed="true">Стыд</button></>,

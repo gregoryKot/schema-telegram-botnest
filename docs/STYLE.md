@@ -172,8 +172,8 @@ booking/Chip — чип визитки, не трогать. Компонент�
 
 | Код | Категория | Что | Почему | Где |
 |---|---|---|---|---|
-| E1 | кегль | --type-mini: нижнее меню, бейдж, счётчик, буква в аватаре | 0.875rem не помещается на 390 | `shared/src/theme/type.css` `--type-mini` |
-| E2 | кегль | --type-num и --type-num-big: крупное число | рисунок из цифр | `shared/src/theme/type.css` `--type-num`; `shared/src/theme/type.css` `--type-num-big`; `webapp/src/styles/therapist-ysq.css` `.ty-num` |
+| E1 | кегль | --type-mini: нижнее меню, бейдж, счётчик, буква в аватаре | 0.875rem не помещается на 390 | `shared/src/theme/type.css` `--type-mini`; `webapp/src/styles/ds-parts.css` `.ds-avatar--s` |
+| E2 | кегль | --type-num и --type-num-big: крупное число и буква аватара 80 | рисунок из цифр | `shared/src/theme/type.css` `--type-num`; `shared/src/theme/type.css` `--type-num-big`; `webapp/src/styles/therapist-ysq.css` `.ty-num`; `webapp/src/styles/ds-parts.css` `.ds-avatar--l` |
 | E3 | кегль | кегль под длину слова и крупный заголовок посадочной | зависит от ширины | `webapp/src/styles/client-schemas.css` `.cs-hero--long .pa-sheet-title`; `webapp/src/styles/product-landing.css` `.pl2-h1` |
 | E4 | геометрия | холст: карта режимов, схема случая | посчитанная геометрия | `webapp/src/styles/sheet-modemap.css` `.mm2-canvas`; `shared/src/therapy/conceptGraph/diagram/DiagramShape.tsx` `DiagramShape` |
 | E5 | своя среда | печать (pt) и картинки «Поделиться» | своя среда | `webapp/src/styles/path-print.css` `.prt-sheet`; `shared/src/share/kit/ink.ts` `INK` |
