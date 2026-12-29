@@ -218,6 +218,18 @@ describe('первый вход: замок кабинета, форма, пов
     expect(screen.queryByText(PATH_STEP_NAMES[0])).toBeNull();
   });
 
+  it('пришёл по коду терапевта: согласие код не теряет — сразу после «Начать» вопрос о доступе', async () => {
+    startParam = 'therapy_ABC';
+    setup();
+    const start = await startButton();
+    expect(m.previewTherapyInvite).not.toHaveBeenCalled();
+    tickBoth();
+    fireEvent.click(start);
+    await waitFor(() => expect(m.previewTherapyInvite).toHaveBeenCalledWith('ABC'));
+    expect(screen.queryByRole('button', { name: 'Начать' })).toBeNull();
+    expect(m.acceptDisclaimer).toHaveBeenCalledTimes(1);
+  });
+
   it('данные пути дошли позже — отметки галочек на месте', async () => {
     let arrive: (v: { items: never[] }) => void = () => {};
     m.getJourney.mockReturnValue(new Promise((r) => { arrive = r; }));

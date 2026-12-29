@@ -6,12 +6,11 @@
 
 /* ── Окно с шапкой-листом ────────────────────────────────────────────────── */
 /* Окно отдаёт шапке поле сверху и по бокам: лист встаёт от края до края, его надпись — по той же
-   левой линии, что текст окна (--ef-pad). Подложка на телефоне уже — окну 358px, а не 342. */
-.sk-dialog-backdrop:has(> .sk-dialog-box > .ef-head) { padding: 16px; }
-.sk-dialog-box:has(> .ef-head) { --ef-pad: 22px; padding: 0 var(--ef-pad) 20px; }
+   левой линии, что текст окна (--ef-pad). */
+.sk-dialog-box:has(> .ef-head) { --ef-pad: 24px; padding: 0 var(--ef-pad) 24px; }
 .ef-head { margin: 0 calc(-1 * var(--ef-pad)); }
 .pa-sheet.pa-sheet--window { background: var(--surface); --strokes-edge: var(--surface); }
-.ef-head > .pa-sheet.ef-head-sheet { border-radius: 0; padding: 20px var(--ef-pad) 0; column-gap: 12px; }
+.ef-head > .pa-sheet.ef-head-sheet { border-radius: 0; padding: 24px var(--ef-pad) 0; column-gap: 12px; }
 /* Заголовок → текст окна — 16–20: у шапки своего фона нет, нижнее поле даёт последняя строка. */
 .ef-head .pa-sheet.ef-head-sheet > .pa-sheet-body > :last-child { padding-bottom: 16px; }
 /* Лист без надписи (шапка окна, «Держи под рукой»): на узком листе заголовок — рядом со знаком, на
@@ -20,14 +19,6 @@
   .pa-sheet.ef-bare:not(.pa-sheet--plain) > .pa-sheet-body > .pa-sheet-title { grid-column: 1; grid-row: 1; align-self: center; margin-top: 0; }
 }
 .ef-head .pa-sheet.ef-head-sheet .pa-sheet-sub { color: var(--text); font-weight: 600; font-size: 0.875rem; }
-/* Две кнопки не влезают в строку (320: «Присоединиться») — главная встаёт сверху во всю ширину,
-   вторая под ней, а не вылезает за край окна. */
-.sk-dialog-box:has(> .ef-head) > .sk-dialog-actions { flex-wrap: wrap-reverse; }
-@media (min-width: 768px) and (min-height: 501px), (min-width: 768px) and (pointer: fine) {
-  .sk-dialog-backdrop:has(> .sk-dialog-box > .ef-head) { padding: 24px; }
-  .sk-dialog-box:has(> .ef-head) { --ef-pad: 30px; padding-bottom: 24px; }
-  .ef-head > .pa-sheet.ef-head-sheet { padding: 24px var(--ef-pad) 0; }
-}
 
 /* Знак продукта («Поддержать проект», «Держи под рукой»). */
 .ef-brand { position: relative; display: inline-flex; }
@@ -35,7 +26,7 @@
 
 /* Картинка в углу листа — на одной для всех окон лавандовой плашке 72×72, знак целиком внутри. */
 .ef-head .pa-sheet.ef-art > .pa-sheet-art {
-  width: 72px; height: 72px; padding: 0; margin: 0; align-self: center; border-radius: var(--r-24);
+  width: 72px; height: 72px; padding: 0; margin: 0; align-self: center; border-radius: var(--r-16);
   background: var(--accent-soft); --strokes-edge: var(--accent-soft);
 }
 .ef-head .pa-sheet.ef-art .ef-brand > svg { max-width: 48px; }
@@ -46,12 +37,10 @@
   .ef-head .pa-sheet.ef-art:not(.ef-bare, .ef-long) > .pa-sheet-art { grid-row: 1 / span 2; }
   .ef-head .pa-sheet.ef-art:not(.ef-bare, .ef-long) > .pa-sheet-body > .pa-sheet-title { grid-column: 1; }
 }
-/* Слово длиннее колонки рядом с плашкой (ef-long): на 320 плашка встаёт строкой над заголовком. Перенос
-   по слогам не включаем: Chrome с hyphens: auto рвал и слова, которые влезают целиком. */
+/* Слово длиннее колонки рядом с плашкой (ef-long): на 320 плашка встаёт строкой над заголовком. */
 @container pa-sheet (max-width: 270px) {
   .ef-head .pa-sheet.ef-art.ef-bare.ef-long > .pa-sheet-art { grid-column: 1; grid-row: 1; justify-self: start; }
   .ef-head .pa-sheet.ef-bare.ef-long:not(.pa-sheet--plain) > .pa-sheet-body > .pa-sheet-title { grid-column: 1 / -1; grid-row: 2; margin-top: 12px; }
 }
 
 .pa-alert.ef-alert { margin: 0 0 16px; }
-.ef-later.ds-link { display: block; width: 100%; min-height: 44px; justify-content: center; color: var(--accent); font-weight: 600; }

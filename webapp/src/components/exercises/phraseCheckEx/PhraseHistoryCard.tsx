@@ -49,7 +49,7 @@ export function PhraseHistoryCard({ entry, onClose, onUpdated, onDeleted, tr }: 
 
   return (
     <BottomSheetShell goBack={goBack} zIndex={320} label="Разбор фразы">
-      <h2 className="ds-h3 ex2-sheet-h">Разбор фразы</h2>
+      <h2 className="sk-dialog-title">Разбор фразы</h2>
       <PhraseSaid label="Было" text={entry.phrase} />
       <PhraseMarkPills labels={markLabels} />
 
@@ -76,9 +76,9 @@ export function PhraseHistoryCard({ entry, onClose, onUpdated, onDeleted, tr }: 
         )} />
       )}
 
-      <div className="ex2-foot">
-        <span className="ex2-spacer" />
-        <button className="ds-btn" onClick={() => void handleSave()} disabled={saving}>
+      <div className="sk-dialog-actions ex2-sheet-actions">
+        <button type="button" className="ds-btn ds-btn--secondary" onClick={() => goBack()} disabled={saving}>Закрыть</button>
+        <button type="button" className="ds-btn" onClick={() => void handleSave()} disabled={saving}>
           {saving ? 'Сохраняю…' : 'Сохранить ответ'}
         </button>
       </div>
