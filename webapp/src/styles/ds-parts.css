@@ -13,7 +13,7 @@
 @media (min-width: 768px) and (min-height: 501px), (min-width: 768px) and (pointer: fine) {
   .ds-page-head-row { flex-direction: row; align-items: center; justify-content: space-between; gap: var(--space-24); }
   .ds-page-head-row > .ds-btn { flex: none; width: auto; margin-block: -4px; }
-  .ds-page-head-sign { display: block; flex: none; }
+  .ds-page-head-sign { display: block; flex: none; margin-right: -18px; } /* поля внутри рисунка: край — по колонке */
 }
 
 /* Строка с чертой: список внутри плитки или листа, без своей плитки. */
