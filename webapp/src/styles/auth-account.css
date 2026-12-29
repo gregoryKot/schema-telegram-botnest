@@ -129,12 +129,12 @@ details[open] > .aa-summary .aa-summary-chev { transform: rotate(180deg); }
 /* Колонка знака — ширины «!», чтобы тексты соседних плашек стояли на одной вертикали. */
 .am-warn-sign { flex-shrink: 0; display: inline-flex; justify-content: center; width: 24px; padding-top: 4px; }
 .am-warn-sign > .pp-art { flex-shrink: 0; width: 32px; height: auto; }
-.am-warn-text { margin: 0; font-size: 0.875rem; line-height: 1.55; color: var(--text); }
+.am-warn-text { margin: 0; font: var(--type-caption); color: var(--text); }
 .am-rows { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; border-top: 1px solid var(--line); }
-.am-row { display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 4px 0; border-bottom: 1px solid var(--line); font-size: 0.875rem; }
+.am-row { display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 4px 0; border-bottom: 1px solid var(--line); font: var(--type-caption); }
 .am-row-sign { flex-shrink: 0; width: 44px; display: inline-flex; }
 .am-row-label { flex: 1; min-width: 0; }
-.am-row-n { font-family: var(--serif); font-size: 1rem; }
+.am-row-n { font: var(--type-row); font-weight: 600; }
 .am-field { display: flex; flex-direction: column; gap: 12px; }
 /* Абзац — на ширину колонки формы (контрольное ревью: был сжат до ~270px), ячейки кода и ошибка — своей ширины. */
 .am-field > :not(.am-lead):not(.al-linkbtn) { max-width: 360px; }

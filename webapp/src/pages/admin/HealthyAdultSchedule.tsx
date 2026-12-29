@@ -77,7 +77,7 @@ export function HealthyAdultSchedule({ adminKey }: { adminKey: string }) {
         </div>
       ))}
       {times.length < MAX_TIMES && (
-        <button className="ds-btn ds-btn--secondary" style={{ marginBottom: 12 }} onClick={() => setTimes((cur) => [...cur, '12:00'])}>Добавить время</button>
+        <button className="ds-btn ds-btn--secondary u-mb12" onClick={() => setTimes((cur) => [...cur, '12:00'])}>Добавить время</button>
       )}
       <label style={{ display: 'flex', gap: 'var(--space-8)', alignItems: 'center', minHeight: 44, fontSize: '0.875rem', color: 'var(--text)' }}>
         <input type="checkbox" checked={exact} onChange={(e) => setExact(e.target.checked)} />

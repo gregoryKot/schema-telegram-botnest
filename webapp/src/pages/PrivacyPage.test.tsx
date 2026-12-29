@@ -17,7 +17,7 @@ afterEach(() => {
 describe('PrivacyPage', () => {
   it('рендерит заголовок и вступление со ссылкой на веб-приложение', () => {
     render(<PrivacyPage />);
-    expect(screen.getByText('Политика конфиденциальности')).toBeTruthy();
+    expect(screen.getByText('Политика конфиден\u00ADциальности')).toBeTruthy();
     expect(screen.getAllByText(/веб-приложение «Всё по схеме»/).length).toBeGreaterThan(0);
   });
 

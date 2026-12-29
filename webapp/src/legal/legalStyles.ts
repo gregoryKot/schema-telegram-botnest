@@ -15,5 +15,5 @@ export const backLink: CSSProperties = { font: 'var(--type-caption)', color: 'va
 export const eyebrow: CSSProperties = { fontSize: '0.875rem', fontWeight: 600, color: 'var(--text-faint)', margin: '0 0 12px' };
 // «Конфиденциальности» в 32px шире 310px — перенос один, мягкий, в самом заголовке. Кегль — styles/legal.css, у визитки plaque-pages.css.
 export const h1: CSSProperties = { overflowWrap: 'anywhere', margin: '0 0 20px' };
-export const lead: CSSProperties = { fontSize: '1rem', color: 'var(--text-sub)', lineHeight: 1.8, margin: 0, maxWidth: 'var(--lg-lead, 680px)' };
+export const lead: CSSProperties = { fontSize: '1rem', color: 'var(--text-sub)', lineHeight: 1.8, margin: 0, maxWidth: 'var(--lg-lead)' };
 export const inlineLink: CSSProperties = { color: 'var(--accent)', textDecoration: 'none' };

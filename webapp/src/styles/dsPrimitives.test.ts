@@ -394,6 +394,7 @@ describe('поля ввода: тихая плитка', () => {
   const OWN_FILL: Record<string, string> = {
     '.sw-item .ds-input, .sw-item .ds-textarea': 'var(--surface)', // белые поля в мягкой карточке «Что делали»
     '.st-form--become :is(.ds-input, .ds-textarea)': 'var(--surface)', // белые поля на тихом листе настроек
+    '.aa-methods .as-code-input.ds-input': 'var(--surface)', // поле кода на серой плитке «Почта» в аккаунте
   };
   const values = (body: string, prop: RegExp) => [...body.matchAll(new RegExp(`(?:^|;)\\s*(?:${prop.source})\\s*:\\s*([^;]+)`, 'g'))].map((m) => m[1].trim());
   const ownField = (rules: { sel: string; body: string }[]) => rules.filter(({ sel, body }) =>

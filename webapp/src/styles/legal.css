@@ -3,7 +3,7 @@
    чтения 780 по центру; на ≥1100 рядом с текстом — липкое оглавление (колонка 240), уже — свёрнутое под
    вводной частью, раскрывается кнопкой. Типографика текста — инлайн-стили legalStyles/LegalLayout (как была). */
 .lg-root { flex: 1; align-self: flex-start; width: 100%; min-width: 0; box-sizing: border-box; min-height: 100dvh; background: var(--bg); color: var(--text); }
-.lg-col { --lg-text: 720px; max-width: 780px; }
+.lg-col { --lg-text: 720px; --lg-lead: 680px; max-width: 780px; }
 /* Мягкий перенос заголовка нужен только телефону: на широком слово помещается целиком. */
 .lg-h1 { hyphens: manual; }
 @media (min-width: 768px) { .lg-h1 { hyphens: none; } }
