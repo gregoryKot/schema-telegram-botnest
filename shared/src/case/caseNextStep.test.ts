@@ -44,7 +44,9 @@ describe('caseNextStep — восемь веток', () => {
     const v = caseNextStep(input({ caseCount: 0 }), tyTr);
     expect(v.id).toBe('first_case');
     expect(v.label).toBe('Разобрать случай');
-    expect(v.hint).toBe('Разборов пока нет. Первый поставит первую метку на карте.');
+    expect(v.hint).toBe(
+      'Разборов пока нет. Первый поставит первую метку на карте.',
+    );
   });
 
   it('2. один режим и один случай → «Разобрать ещё один случай»', () => {
