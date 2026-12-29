@@ -51,9 +51,8 @@ describe('«Сегодня»: ряд «трекер | квадраты» с 1024
 describe('«Записи»: шапка в строку и компактная дата', () => {
   const F = 'client-diary.css';
   it('шапка: герой слева и «Записать» справа в одну строку — только под ≥768', () => {
-    expect(at(F, '.pp-block.cd-head', 768)).toMatch(/flex-direction:\s*row/);
-    expect(at(F, '.pp-block.cd-head', 768)).toMatch(/justify-content:\s*space-between/);
-    expect(phoneSees(F, '.pp-block.cd-head', /flex-direction:\s*row/)).toEqual([]);
+    expect(at('ds-parts.css', '.ds-page-head-row', 768)).toMatch(/flex-direction:\s*row/);
+    expect(phoneSees('ds-parts.css', '.ds-page-head-row', /flex-direction:\s*row/)).toEqual([]);
   });
   // b11 (редизайн 2026-11, аудит diary-feed): дата — ролью section (Книга стиля) и на компьютере, колонкой
   // слева — по ширине самой страницы (container cd-page), а не окна: лист «Дневники» идёт без бокового меню.

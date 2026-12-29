@@ -88,7 +88,7 @@
   "webapp/src/styles/all-tasks.css": 4,
   "webapp/src/styles/article-body.css": 27,
   "webapp/src/styles/article-card.css": 6,
-  "webapp/src/styles/auth-account.css": 15,
+  "webapp/src/styles/auth-account.css": 1,
   "webapp/src/styles/auth-login.css": 7,
   "webapp/src/styles/auth-pay.css": 14,
   "webapp/src/styles/auth-service.css": 7,

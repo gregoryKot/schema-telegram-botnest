@@ -151,7 +151,7 @@ describe('диалоги (dialogs.css)', () => {
   it('фокус белой кнопки виден и на фиолетовом поле, и на плитке: кольцо двойное', () => {
     const ring = decls(buttons, '.ds-btn.ds-btn--on-accent:focus-visible');
     expect(ring).toMatch(/outline: 2px solid var\(--on-accent\)/);
-    expect(ring).toMatch(/box-shadow: 0 0 0 2px var\(--accent\)/);
+    expect(ring).toMatch(/box-shadow: 0 0 0 4px var\(--accent\)/);
   });
 
   it('своих копий опасной кнопки в стилях нет', () => {
@@ -274,10 +274,10 @@ describe('paper-app.css — стили заготовок', () => {
 describe('заметка между линиями (.pp-block--note)', () => {
   const paper = rules('paper.css');
   const cssAll = [...readdirSync(__dirname).filter((n) => n.endsWith('.css')), '../index.css'].flatMap((n) => rules(n));
-  const NOTES = ['sb-today', 'th-card', 'tk-goal', 'tk-meet', 'aa-head-sign'];
+  const NOTES = ['sb-today', 'th-card', 'tk-goal', 'tk-meet'];
   const FILES = [
     'components/therapy/TherapyCardFrame.tsx', 'components/appShell/SidebarFoot.tsx',
-    'pages/AccountPage.tsx', 'sections/profile/ShelfTile.tsx',
+    'sections/profile/ShelfTile.tsx',
   ];
   /** Плашка из списка нарисована цветной бумагой: в одном className с её классом стоит pp-paper. */
   const paperPlate = (tsx: string) => NOTES.some((c) => new RegExp(`className="[^"]*\\bpp-paper\\b[^"]*\\b${c}\\b`).test(tsx));

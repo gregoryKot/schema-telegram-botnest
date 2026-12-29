@@ -1,23 +1,14 @@
 // @vitest-environment node
-// К19/К20 (#1674): на телефоне действия шапки встают в строку надписи, вкладки не сжимаются. CSS в jsdom не исполняется — сверяем исходники.
+// К20 (#1674): ряд надписи не растёт от действий, вкладки не сжимаются. CSS в jsdom не исполняется — сверяем исходник.
 import { describe, expect, it } from 'vitest';
-import { parseRules, readCss, type Rule } from './cssRules.test-helpers';
+import { readCss, type Rule } from './cssRules.test-helpers';
 
 const decl = (rules: Rule[], sel: string): string => rules.filter((r) => r.selectors.includes(sel)).map((r) => r.body).join(' ');
-/** Действия шапки лежат в строке надписи (строка 1), а не своей строкой. */
-const inEyebrowRow = (body: string): boolean => /grid-row:\s*1\b/.test(body);
-
-describe('шапка раздела на телефоне: действия в строке надписи', () => {
-  it('«Паттерны» (К26): «Библиотека» и «Настроить экран» — одной строкой под заголовком (строка 3)', () => {
-    const rules = readCss('client-schemas.css');
-    expect(decl(rules, '.cs-head-actions')).toMatch(/grid-row:\s*3/);
-    expect(inEyebrowRow(decl(rules, '.cs-head-tools'))).toBe(false);
-  });
-  it('«Мой профиль»: действия — в строке надписи', () => {
-    expect(inEyebrowRow(decl(readCss('client-profile-mobile.css'), '.cpf-head-actions'))).toBe(true);
-  });
-  it('красный образец: действия без строки сетки не считаются лежащими в строке надписи', () => {
-    expect(inEyebrowRow(decl(parseRules('.cs-head-tools { display: flex; }'), '.cs-head-tools'))).toBe(false);
+describe('шапка страницы (PageHeader): имя на одной высоте', () => {
+  const rules = readCss('ds-parts.css');
+  it('зона нажатия 44 не раздвигает ряд надписи: 44 − 12 − 12 = 20', () => {
+    expect(decl(rules, '.ds-page-head-top')).toMatch(/min-height:\s*20px/);
+    expect(decl(rules, '.ds-page-head-actions')).toMatch(/margin:\s*-12px 0 -12px auto/);
   });
 });
 

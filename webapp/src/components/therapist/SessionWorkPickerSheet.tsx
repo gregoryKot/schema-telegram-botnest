@@ -6,6 +6,7 @@ import { SheetHead } from '../SheetHead';
 import { WORK_OPTION_GROUPS, type WorkOption } from '../../../../shared/src/therapy/sessionWork/names';
 import { filterWorkGroups } from '../../../../shared/src/therapy/sessionWork/pickerFilter';
 import { isWorkGroupExpanded } from '../../../../shared/src/therapy/sessionWork/pickerGroups';
+import { SearchEmpty } from '../art/PaperEmpty';
 
 /** Поиск и свёрнутые группы видов «Что делали» — общие для листа телефона и панели компьютера. */
 function SessionWorkPickerList({ onPick }: { onPick: (o: WorkOption) => void }) {
@@ -17,7 +18,7 @@ function SessionWorkPickerList({ onPick }: { onPick: (o: WorkOption) => void }) 
     <>
       <input className="ds-input" type="search" value={q} onChange={e => setQ(e.target.value)}
              placeholder="Найти технику или упражнение" aria-label="Поиск" />
-      {groups.length === 0 && <div className="tb-meta">Ничего не нашлось</div>}
+      {groups.length === 0 && <SearchEmpty />}
       {groups.map(group => {
         const expanded = isWorkGroupExpanded(group, open, searching);
         const options = expanded && group.options.map(o => (
