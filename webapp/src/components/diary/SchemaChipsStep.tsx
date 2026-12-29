@@ -1,6 +1,7 @@
 import { SCHEMA_DOMAINS } from '../../schemaTherapyData';
 import { SignChip } from '../paper/SignChip';
 import { SignArt } from '../art/SignArt';
+import { UnknownSchemasLink } from '../ysq/UnknownSchemasLink';
 import { GlyphChevron } from '../exercises/ExGlyphs'; // не через ExScreen: шаг есть и в быстрой записи, без ExScreen
 import { domainLook } from '../../../../shared/src/theme/entityLook';
 import { glue } from '../../../../shared/src/utils/typo';
@@ -11,13 +12,7 @@ import '../../styles/sheet-diary.css';
 // Свободный текст («откуда это знакомо») рендерит РОДИТЕЛЬ: правило №7 —
 // поле свободного текста живёт в файле, который прогоняет detectCrisisAny
 // (инвариант src/security/crisis-path.invariants.spec.ts).
-export function SchemaChipsStep({
-  schemaIds,
-  onToggle,
-  activeSchemaIds,
-  showAllSchemas,
-  onToggleShowAll,
-}: {
+export function SchemaChipsStep({ schemaIds, onToggle, activeSchemaIds, showAllSchemas, onToggleShowAll }: {
   schemaIds: string[];
   onToggle: (id: string) => void;
   activeSchemaIds?: string[];
@@ -29,6 +24,7 @@ export function SchemaChipsStep({
 
   return (
     <>
+      {!hasPersonalSchemas && <UnknownSchemasLink />}
       {SCHEMA_DOMAINS.map((domain) => {
         const schemas = useFiltered ? domain.schemas.filter((s) => activeSchemaIds?.includes(s.id) ?? false) : domain.schemas;
         if (schemas.length === 0) return null;
@@ -41,7 +37,7 @@ export function SchemaChipsStep({
             </div>
             <div className="sd-chips">
               {schemas.map((s) => (
-                <SignChip key={s.id} label={s.name} hue={look?.hue} on={schemaIds.includes(s.id)} onToggle={() => onToggle(s.id)} />
+                <SignChip key={s.id} label={<>{s.name}<span className="sd-chip-gist">{glue(s.desc)}</span></>} hue={look?.hue} on={schemaIds.includes(s.id)} onToggle={() => onToggle(s.id)} />
               ))}
             </div>
           </div>

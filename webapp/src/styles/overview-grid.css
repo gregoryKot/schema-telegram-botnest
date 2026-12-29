@@ -1,0 +1,29 @@
+/* Каркас «Обзора»: место запроса и сетка плиток. Общий у экрана (OverviewFilled) и силуэта (OverviewSkeleton):
+   грузится с оболочкой, поэтому силуэт стоит на местах готового экрана. Содержимое плиток — client-overview.css. */
+.tk-ov, .sks-ov--brief { --ov-who-h: 52px; --ov-tile-h: 120px; }
+/* Запрос и «О клиенте» — две строки. Место держится и с одной: плитки ниже не едут. */
+.ov-who { box-sizing: border-box; min-width: 0; min-height: var(--ov-who-h); }
+.ov-who[hidden] { display: none; }
+.ov-seq { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; margin: 0; padding: 0; list-style: none; }
+.ov-seq > li { min-height: var(--ov-tile-h); }
+
+/* Силуэт — первый ряд сетки: он есть почти у всех, остальное дописывается ниже и ничего не двигает. */
+.sks-ov .ov-who, .ov-seq--skel > li { display: flex; flex-direction: column; gap: 12px; }
+.ov-seq--skel > li + li { min-height: calc(var(--ov-tile-h) + 8px); }
+.ov-seq--skel > li:nth-child(3) { display: none; }
+
+/* Последняя плитка добирает ряд: дыр нет. Одна плитка — в свою колонку, а не во весь экран. */
+@media (min-width: 768px) and (min-height: 501px), (min-width: 768px) and (pointer: fine) {
+  .tk-ov, .sks-ov--brief { --ov-who-h: 56px; --ov-tile-h: 144px; }
+  .ov-seq { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .ov-seq > li:last-child:nth-child(odd):not(:only-child) { grid-column: 1 / -1; }
+  /* Высота ряда — между плиткой в строку и плиткой с графиком. */
+  .ov-seq--skel > li, .ov-seq--skel > li + li { min-height: calc(var(--ov-tile-h) + 16px); }
+}
+@media (min-width: 1100px) and (min-height: 501px), (min-width: 1100px) and (pointer: fine) {
+  .ov-seq { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .ov-seq--skel > li:nth-child(3) { display: flex; }
+  .ov-seq > li:last-child:is(:nth-child(2), :nth-child(5)):not(:only-child) { grid-column: span 2; }
+  .ov-seq > li:last-child:nth-child(3):not(:only-child) { grid-column: auto; }
+  .ov-seq > li:last-child:nth-child(4) { grid-column: 1 / -1; }
+}

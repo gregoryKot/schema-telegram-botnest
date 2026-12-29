@@ -30,6 +30,8 @@ describe('cardEntities', () => {
   it('группы выбора — все домены и группы со знаком', () => {
     expect(SCHEMA_PICK_GROUPS.map((g) => g.id)).toEqual(SCHEMA_DOMAINS.map((d) => d.id));
     expect(SCHEMA_PICK_GROUPS.every((g) => g.look.sign?.startsWith('domain_'))).toBe(true);
+    // В списке выбора — суть одной фразой, а не определение из справочника.
+    expect(SCHEMA_PICK_GROUPS[0].items[0].desc).toBe(SCHEMA_DOMAINS[0].schemas[0].desc);
     expect(MODE_PICK_GROUPS.map((g) => g.items.length)).toEqual(MODE_GROUPS.map((g) => g.items.length));
     expect(MODE_PICK_GROUPS.every((g) => g.look.sign)).toBe(true);
     expect(ENTITY_LOOK.schema_card.sign).toBe('layers');
