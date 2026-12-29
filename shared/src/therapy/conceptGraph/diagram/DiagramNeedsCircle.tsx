@@ -1,35 +1,36 @@
 import type { DiagramCircle } from './diagramTypes';
 
-/** Круг базовых потребностей и его подпись: слой SVG под фигурами и линиями. */
+/** Круг потребностей и подпись в две строки (titleY — середина первой): слой SVG под фигурами. */
 export function DiagramNeedsCircle({
-  circle,
+  circle: { cx, cy, r, title },
   titleY,
 }: {
   circle: DiagramCircle;
-  /** Высота середины подписи. */
   titleY: number;
 }) {
+  const last = title.slice(title.lastIndexOf(' ') + 1);
   return (
     <>
       <circle
         data-needs-circle
-        cx={circle.cx}
-        cy={circle.cy}
-        r={circle.r}
+        cx={cx}
+        cy={cy}
+        r={r}
         fill="var(--surface)"
         stroke="var(--line-strong)"
         strokeWidth={1.5}
       />
       <text
-        x={circle.cx}
+        x={cx}
         y={titleY}
         textAnchor="middle"
         dominantBaseline="central"
-        fontSize={12}
-        fontWeight={700}
-        fill="var(--text)"
+        style={{ font: 'var(--type-action)', fill: 'var(--text)' }}
       >
-        {circle.title}
+        <tspan>{title.slice(0, -last.length)}</tspan>
+        <tspan x={cx} dy="1.3em">
+          {last}
+        </tspan>
       </text>
     </>
   );

@@ -159,7 +159,13 @@ describe('ConceptGraph: общий вид', () => {
       expect(screen.getByRole('button', { name: text })).toBeTruthy();
     }
     expect(document.querySelector('[data-needs-circle]')).toBeTruthy();
-    expect(screen.getByText('Базовые эмоциональные потребности')).toBeTruthy();
+    expect(
+      screen.getByText(
+        (_, el) =>
+          el?.tagName === 'text' &&
+          el.textContent === 'Базовые эмоциональные потребности',
+      ),
+    ).toBeTruthy();
     for (const name of [
       'Привязанность',
       'Автономия',
