@@ -70,6 +70,7 @@ const LG: Record<string, ['own' | 'stretch' | 'content', string]> = {
   'pages/DonatePage.tsx': ['own', '.ap-main .ds-btn--lg'],
   'pages/firstLogin/FirstLogin.tsx': ['own', '.as-choice .ds-btn'],
   'pages/install/SiteLoginStep.tsx': ['own', '.ds-btn.ip-cta'],
+  'pages/install/MessengerScreen.tsx': ['own', '.ds-btn.ip-cta'],
   'pages/InstallPage.tsx': ['own', '.ds-btn.ip-cta'], // во всю колонку шагов /install
   'sections/today/TaskCard.tsx': ['own', '.tk-card .tk-go'], // «Начать» во всю ширину карточки задания и на компьютере
   'sections/today/AllTasksOverlay.tsx': ['own', '.sk-wide-btn'], // «+ Поставить цель» во всю колонку листа «задания» (b20)
