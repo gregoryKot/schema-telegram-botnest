@@ -1,23 +1,18 @@
 import type { CSSProperties } from 'react';
 import { EntitySheet } from '../paper/EntitySheet';
 import { ENTITY_LOOK } from '../../../../shared/src/theme/entityLook';
-import { useHistorySheet } from '../../hooks/useHistorySheet';
-import { useDialogA11y } from '../../../../shared/src/utils/dialogA11y';
 import { glue } from '../../../../shared/src/utils/typo';
 import { TherapistRequestFlow } from '../settingsSheet/TherapistRequestFlow';
 import { useSpecialistTexts } from './useSpecialistTexts';
-import { TherapySheetHead } from './TherapySheetHead';
+import { FullSheet } from '../FullSheet';
 import '../../styles/client-why.css';
 import '../../styles/therapy-bridge.css';
 
 /** Лист «Специалистам»: что даёт кабинет, сколько стоит сейчас, и та же заявка, что в настройках. */
 export function SpecialistSheet({ onClose }: { onClose: () => void }) {
-  const goBack = useHistorySheet(onClose);
-  const dialogA11y = useDialogA11y();
   const t = useSpecialistTexts();
   return (
-    <div {...dialogA11y} className="u-sheet cw-sheet" aria-label={t.sheetEyebrow}>
-      <TherapySheetHead goBack={goBack} label={t.sheetBack} />
+    <FullSheet label={t.sheetEyebrow} onClose={onClose}>
       <div className="cw-inner th-spec" style={{ '--h': ENTITY_LOOK.therapist.hue } as CSSProperties}>
         <EntitySheet look="therapist" titleAs="h1" label={t.sheetEyebrow} title={t.sheetTitle} sub={t.sheetLead} />
         <section className="th-spec-block" aria-labelledby="th-spec-points">
@@ -37,6 +32,6 @@ export function SpecialistSheet({ onClose }: { onClose: () => void }) {
           <TherapistRequestFlow />
         </section>
       </div>
-    </div>
+    </FullSheet>
   );
 }

@@ -1,12 +1,9 @@
 /* Запись клиента из приложения (#546): лист «Запись на сессию» (ClientBookingSheet) и строки
    записи в карточке «Терапевт» профиля (ClientBookingBlock). Колонка листа — как у WhySheet:
    шапка ds-sheet-head во всю ширину, содержимое — колонка до 560px. Цвета — токены. */
-.cbk-sheet { --sheet-col: 560px; --sheet-pad: 20px; display: flex; flex-direction: column; align-items: center; } /* «← Закрыть» над краем колонки (.cbk-inner) */
-.cbk-head { width: 100%; }
 /* --h: небо (ENTITY_LOOK.therapist) — бумага выбранных чипов и тень билета. */
 .cbk-inner {
-  --h: 240; --cbk-cut: var(--bg); box-sizing: border-box; width: 100%; max-width: 560px;
-  padding: 24px 20px calc(32px + env(safe-area-inset-bottom));
+  --h: 240; --cbk-cut: var(--bg); box-sizing: border-box; width: 100%; 
   display: flex; flex-direction: column; gap: 20px;
 }
 .cbk-note { margin: 0; font-size: 0.875rem; line-height: 1.6; color: var(--text-sub); text-wrap: pretty; }

@@ -1,6 +1,6 @@
+import { SheetHead } from '../../components/SheetHead';
 import { lazy, Suspense } from 'react';
 import { useHistorySheet } from '../../hooks/useHistorySheet';
-import { GlyphArrowLeft } from '../../components/exercises/ExScreen';
 import { hueStyle } from '../../lib/tone';
 import { ENTITY_LOOK } from '../../../../shared/src/theme/entityLook';
 import { SignHero } from '../../components/paper/SignHero';
@@ -30,10 +30,7 @@ export function MyModeMapSheet({ onClose }: { onClose: () => void }) {
   const goBack = useHistorySheet(onClose);
   return (
     <FocusTrap label="Карта режимов"><div className="cs-sheet mmv" style={hueStyle(MODES.hue)}>
-      <div className="ds-sheet-head">
-        <button type="button" onClick={goBack} className="ds-back"><GlyphArrowLeft /> Назад</button>
-        <h2 className="ds-h2">{glue('Графические карты')}</h2><Cluster size="row" />
-      </div>
+      <SheetHead kind="page" title={glue('Графические карты')} onBack={() => goBack()} toolbar={<Cluster size="row" />} />
       <div className="cs-sheet-body">
         <Suspense fallback={null}><ModeMapViewer /></Suspense>
       </div>

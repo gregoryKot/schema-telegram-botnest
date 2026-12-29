@@ -1,5 +1,5 @@
+import { SheetHead } from '../SheetHead';
 import { useHistorySheet } from '../../hooks/useHistorySheet';
-import { GlyphArrowLeft } from '../exercises/ExScreen';
 import { SignArt } from '../art/SignArt';
 import { hueStyle } from '../../lib/tone';
 import '../../styles/sheet-diary.css';
@@ -35,11 +35,7 @@ export function ModeDoubtSheet({ modeId, onSwitch, onClose }: {
 
   return (
     <FocusTrap label="Сомнение в режиме"><div className="ex-screen">
-      <div className="ds-sheet-head sd-top">
-        <button type="button" className="ds-back" onClick={goBack}>
-          <GlyphArrowLeft /> Назад
-        </button>
-      </div>
+      <SheetHead kind="page" onBack={() => goBack()} />
       <div className="page">
         <div className="sd-doubt">
           <div className="ds-card ds-card--tile sd-doubt-now" style={hueStyle(now.hue)}>

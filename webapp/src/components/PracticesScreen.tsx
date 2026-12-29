@@ -1,3 +1,4 @@
+import { SheetHead } from './SheetHead';
 import { buildPracticesIntro } from '../../../shared/src/onboarding/onboardingExplainers';
 import { PRACTICE_TEXT_MAX } from '../../../shared/src/limits/textLimits';
 import { useState, useCallback } from 'react';
@@ -18,7 +19,6 @@ import { PaperEmpty } from './art/PaperEmpty';
 import { NeedArt } from './art/NeedArt';
 import { EntitySheet } from './paper/EntitySheet';
 import { PaperAlert } from './paper/PaperAlert';
-import { GlyphArrowLeft } from './exercises/ExGlyphs';
 import { NeedTiles } from './plans/NeedTiles';
 import { NourishRow, NeedScore } from './plans/NourishParts';
 import { Leaf } from './art/PaperArtSigns';
@@ -99,11 +99,10 @@ export function PracticesScreen({ onClose, onOpenTracker }: Props) {
 
   return (
     <FocusTrap label="Практики"><div data-testid="practices-screen" className="u-sheet-grid sk-feeds">
-      <div className="ds-sheet-head">
-        <button type="button" className="ds-back" onClick={goBack}><GlyphArrowLeft /> Закрыть</button>
+      <SheetHead kind="page" onBack={() => goBack()} toolbar={<>
         <FlashNote on={errorToast} tone="err" className="sk-error">Ошибка сохранения</FlashNote>
         <FlashNote on={addedToast} className="sk-ok">Добавлено</FlashNote>
-      </div>
+      </>} />
       <div className="sk-scroll">
         <div className="sk-page sk-page--wide">
           <EntitySheet look="nourish" label="Пять потребностей" title="Что меня питает" titleAs="h1" sub={<>

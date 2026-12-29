@@ -1,3 +1,4 @@
+import { SheetHead } from './SheetHead';
 import { useCallback, useState } from 'react';
 import { api } from '../api';
 import type { PracticePlan } from '../api';
@@ -12,7 +13,6 @@ import { NewPlan } from './plans/NewPlan';
 import { PlanCard } from './plans/PlanCard';
 import { EntitySheet } from './paper/EntitySheet';
 import { PaperAlert } from './paper/PaperAlert';
-import { GlyphArrowLeft } from './exercises/ExGlyphs';
 import { spotKey, useSpotlight } from '../hooks/useSpotlight';
 import { todayStr } from '../../../shared/src/utils/format';
 import { planHistoryDays, type PlanFocus } from './plans/planFocus';
@@ -52,9 +52,7 @@ export function PlansScreen({ onClose, onOpenTracker, focus }: Props) {
 
   return (
     <FocusTrap label="Планы"><div className="u-sheet-grid sk-plans-sheet">
-      <div className="ds-sheet-head">
-        <button type="button" className="ds-back" onClick={goBack}><GlyphArrowLeft /> Закрыть</button>
-      </div>
+      <SheetHead kind="page" onBack={() => goBack()} />
       <div className="sk-scroll">
         <div className="sk-page sk-page--wide">
           {empty ? (

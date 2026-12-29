@@ -1,13 +1,6 @@
 /* Листы «Зачем это всё» (components/WhySheet.tsx) и «Поговорить с кем-то»
    (components/therapy/TalkSheet.tsx). Префикс cw-. Кегли — ds-h1/ds-sub из cabinet.css. */
-.cw-sheet { --sheet-pad: 20px; display: flex; flex-direction: column; align-items: center; }
-/* Шапка листа — ds-sheet-head во всю ширину; одинокий «← Закрыть» держит слева сам примитив. */
-.cw-head { width: 100%; }
-.cw-inner {
-  box-sizing: border-box; width: 100%; max-width: var(--sheet-col);
-  padding: 24px 20px calc(32px + env(safe-area-inset-bottom));
-  display: flex; flex-direction: column; gap: 16px;
-}
+.cw-inner { display: flex; flex-direction: column; gap: 16px; }
 /* Заголовок прямо в колонке с gap (TalkSheet): без верхнего отступа ds-h1. */
 .cw-lead { margin: 0; font: var(--type-text); color: var(--text-sub); }
 /* Ободряющая фраза перед кнопкой. Не .cw-note: это имя занято колесом детства (sheet-childhood.css). */
@@ -17,7 +10,6 @@
 .cw-why-head > .ds-eyebrow { font: var(--type-caption); }
 
 @media (max-width: 767px), (pointer: coarse) and (max-height: 500px) {
-  .cw-inner { padding: 20px 16px calc(24px + env(safe-area-inset-bottom)); }
   /* «Понятно, начнём» прилипает к низу листа: на реальной высоте телефона (390×664, 360×640) кнопка стояла за
      краем (QA мобильной версии 2026-11, М4). Сплошной фон под ней — текст за кнопкой не просвечивает.
      Только телефон: на компьютере кнопка стоит под карточками, как до волн (инцидент 2026-11-04). */
@@ -72,9 +64,9 @@
   .pp-text.cw-thing-text { grid-column: 1; align-self: start; }
 }
 @media (min-width: 1024px) and (min-height: 501px), (min-width: 1024px) and (pointer: fine) {
-  /* Шапка листа (ds-sheet-head--page) встаёт по той же колонке: «← Закрыть» над краем текста. */
-  .cw-sheet.cw-why { --sheet-col: 1040px; --sheet-pad: 48px; }
-  .cw-why .cw-inner { max-width: var(--page-max); padding: 32px 48px 48px; gap: 20px; }
+  /* Три листа в ряд — колонка страницы; шапка FullSheet встаёт по ней же. */
+  .cw-why { --sheet-col: var(--page-max); }
+  .cw-why .cw-inner { gap: 20px; }
   .cw-why-head { column-gap: 32px; margin-bottom: 8px; }
   .cw-why-head > .cw-lead { max-width: var(--measure); }
   .cw-why-mark { margin: 8px 8px 0 0; }

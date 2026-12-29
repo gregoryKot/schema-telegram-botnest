@@ -7,11 +7,9 @@ import { EntitySheet } from '../paper/EntitySheet';
 import { ENTITY_LOOK } from '../../../../shared/src/theme/entityLook';
 import { glue } from '../../../../shared/src/utils/typo';
 import { ExternalLink } from '../../host/ExternalLink';
-import { useHistorySheet } from '../../hooks/useHistorySheet';
 import type { CSSProperties } from 'react';
-import { useDialogA11y } from '../../../../shared/src/utils/dialogA11y';
 import { trackTherapyNudge } from './trackTherapyNudge';
-import { TherapySheetHead } from './TherapySheetHead';
+import { FullSheet } from '../FullSheet';
 import { useTherapyBridgeTexts } from './useTherapyBridgeTexts';
 import { api } from '../../api';
 import { cacheClientRelation } from '../../../../shared/src/utils/therapistContact';
@@ -31,8 +29,6 @@ interface Props { place: TherapyNudgePlace; trigger?: TherapyNudgeTrigger; onClo
  *  встрече (профиль: карточка терапевта, следующая сессия, запись): лист без действия был тупиком.
  *  Без терапевта здесь же ввод кода от него — терапевт в одном месте, та же форма, что в настройках. */
 export function TalkSheet({ place, trigger, onClose }: Props) {
-  const goBack = useHistorySheet(onClose);
-  const dialogA11y = useDialogA11y(); // фокус на «Назад», Tab внутри, возврат к вызвавшей строке
   const navigate = useNavigate();
   const t = useTherapyBridgeTexts();
   const contact = getTherapistContact();
@@ -40,14 +36,13 @@ export function TalkSheet({ place, trigger, onClose }: Props) {
   const tr = useTr();
   // Кэш контакта обновляется сразу: лист перерисуется в вид «свой терапевт».
   const join = useTherapyCodeJoin(api, cacheClientRelation);
-  const toMeeting = () => {
+  const toMeeting = (goBack: (then?: () => void) => void) => {
     trackTherapyNudge(place, 'session', trigger);
     goBack(() => navigate('/profile'));
   };
 
   return (
-    <div {...dialogA11y} className="u-sheet cw-sheet" aria-label={t.sheetEyebrow}>
-      <TherapySheetHead goBack={goBack} label={t.sheetBack} />
+    <FullSheet label={t.sheetEyebrow} onClose={onClose}>{(goBack) => (
       <div className="cw-inner th-talk">
         {hasTherapist ? (
           // Свой терапевт: лист неба со знаком Talk — без фото автора, это не его клиент.
@@ -74,7 +69,7 @@ export function TalkSheet({ place, trigger, onClose }: Props) {
                 onClick={() => trackTherapyNudge(place, 'write', trigger)}>{t.sheetWriteTherapist}</ExternalLink>
             ) : (
               // Терапевт с веб-аккаунтом: написать из приложения некуда (З6) — ведём к встрече.
-              <button type="button" className="ds-btn ds-btn--lg" onClick={toMeeting}>{t.sheetNextMeeting}</button>
+              <button type="button" className="ds-btn ds-btn--lg" onClick={() => toMeeting(goBack)}>{t.sheetNextMeeting}</button>
             )
           ) : (
             <>
@@ -102,6 +97,6 @@ export function TalkSheet({ place, trigger, onClose }: Props) {
           </section>
         )}
       </div>
-    </div>
+    )}</FullSheet>
   );
 }

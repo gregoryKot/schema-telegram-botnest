@@ -1,3 +1,4 @@
+import { SheetHead } from './SheetHead';
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import '../styles/sheet-settings.css';
@@ -94,10 +95,7 @@ export function SettingsSheet({ onClose, userRole, displayName, onNameChanged, o
           </SettingsSubScreen>
         ) : (<>
           {/* Шапка: «назад» и статус сохранения; заголовок вида — в теле (в шапке на 320–390 он резался) */}
-          <div className="ds-sheet-head">
-            <button type="button" className="ds-back" onClick={goBack}>← Закрыть</button>
-            {badge}
-          </div>
+          <SheetHead kind="page" onBack={() => goBack()} toolbar={badge} />
           {!settings && !failed ? <SettingsSkeleton navRows={navItems.length} lead={isTherapist} /> : (
             <div className="st-body">
               <SettingsSideNav items={navItems} onPick={scrollTo} scrollRef={scrollRef} />

@@ -1,3 +1,4 @@
+import { SheetHead } from './SheetHead';
 import { lazy, Suspense, useState } from 'react';
 import type { PracticePlan, StreakData } from '../api';
 import { api } from '../api';
@@ -5,7 +6,6 @@ import type { Need, DayHistory } from '../types';
 import { HistorySheetSkeleton } from './HistorySheetSkeleton';
 import { CheckInSheet } from './CheckInSheet';
 import { useHistorySheet } from '../hooks/useHistorySheet';
-import { GlyphArrowLeft } from './exercises/ExScreen';
 import { useDialogA11y } from '../../../shared/src/utils/dialogA11y';
 import { fillHistoryGaps } from './appShell/navigation';
 import { useTr } from '../utils/addressForm';
@@ -53,17 +53,11 @@ export function HistorySheet({
 
   return (
     <div {...dialogA11y} aria-label="История потребностей" className="u-sheet-grid">
-      {/* Шапка листа — ds-sheet-head/ds-back, «Оценить →» в правом слоте (#906) */}
-      <div className="ds-sheet-head">
-        <button type="button" className="ds-back" onClick={goBack}>
-          <GlyphArrowLeft /> Назад к трекеру
-        </button>
-        {!empty && (
+      <SheetHead kind="page" onBack={() => goBack()} toolbar={!empty && (
           <button type="button" onClick={() => goBack(onOpenTracker)} className="ds-btn ds-btn--sm">
             Оценить →
           </button>
-        )}
-      </div>
+        )} />
 
       <div className="page">
         <div className="sd-head">

@@ -11,6 +11,8 @@ interface Props {
   title?: string;
   onBack: () => void;
   closeLabel?: string;
+  /** Своё слово у стрелки, когда «Назад» путается с кнопкой шага («Закрыть») или нужно назвать место. */
+  backLabel?: ReactNode;
   toolbar?: ReactNode;
   /** Колонка содержимого: шапка стоит по её левому краю. */
   column?: number;
@@ -18,11 +20,11 @@ interface Props {
   label?: string;
 }
 
-export function SheetHead({ kind, title, onBack, closeLabel = 'Закрыть', toolbar, column, label }: Props) {
+export function SheetHead({ kind, title, onBack, closeLabel = 'Закрыть', backLabel = 'Назад', toolbar, column, label }: Props) {
   return (
     <div className={`cfs-head cfs-head--${kind}`}>
       <div className="cfs-head-row" style={column ? { maxWidth: column, margin: '0 auto' } : undefined}>
-        {kind === 'page' && <button type="button" className="ds-back cfs-back" onClick={onBack}><GlyphArrowLeft /> Назад</button>}
+        {kind === 'page' && <button type="button" className="ds-back cfs-back" onClick={onBack}><GlyphArrowLeft /> {backLabel}</button>}
         {label && kind !== 'page' ? <div className="ds-label cfs-title">{label}</div> : title && <h2 className="cfs-title">{title}</h2>}
         {toolbar}
         {kind === 'sheet' && <button type="button" className="ds-btn ds-btn--icon cfs-x" aria-label={closeLabel} onClick={onBack}><MMIcon name="close" size={18} /></button>}

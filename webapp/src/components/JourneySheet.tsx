@@ -1,4 +1,5 @@
 // «Мой путь» (webapp) — обёртка над общими useJourney/JourneyView (правило №3): оверлей с useHistorySheet, шаринг.
+import { SheetHead } from './SheetHead';
 import '../styles/sheet-diary.css';
 import { useRef } from 'react';
 import { useHistorySheet } from '../hooks/useHistorySheet';
@@ -39,7 +40,7 @@ export function JourneySheet({ onClose, onOpenTracker, zIndex }: { onClose: () =
 
   return (
     <div {...dialogA11y} aria-label="Мой путь" className="u-sheet sd-journey" style={zIndex ? { zIndex } : undefined}>
-      {!detail.item && <div className="ds-sheet-head sd-top"><button type="button" className="ds-back" onClick={goBack}>← Назад</button></div>}
+      {!detail.item && <SheetHead kind="page" onBack={() => goBack()} column={640} />}
       <div className="sd-journey-inner">
         {detail.item ? (
           <JourneyDetailLayer

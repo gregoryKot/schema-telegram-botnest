@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { GlyphArrowLeft } from './ExGlyphs';
+import { SheetHead } from '../SheetHead';
 import { TaskName } from '../taskRun/TaskName';
 import { SheetButton } from '../../worksheets/SheetButton';
 import type { SheetOption } from '../../worksheets/taskSheets';
@@ -12,11 +12,6 @@ export interface ExSheets { sheets?: SheetOption[]; sheetPlace?: SheetPlace }
 // прокручиваемого .ex2-screen (отступ под статус-бар, safeTop.test.ts); у флешкарт его даёт грид.
 
 export function ExBar({ onBack, label, sticky = false, sheets = [], sheetPlace = 'exercise' }: { onBack: () => void; label: ReactNode; sticky?: boolean } & ExSheets) {
-  return (
-    <div className={sticky ? 'ds-sheet-head ex2-top' : 'ds-sheet-head'}>
-      <button type="button" className="ds-back" onClick={onBack}><GlyphArrowLeft />{label}</button>
-      <SheetButton sheets={sheets} place={sheetPlace} />
-      <TaskName />
-    </div>
-  );
+  const head = <SheetHead kind="page" onBack={onBack} backLabel={label} toolbar={<><SheetButton sheets={sheets} place={sheetPlace} /><TaskName /></>} />;
+  return sticky ? <div className="ex2-top">{head}</div> : head;
 }

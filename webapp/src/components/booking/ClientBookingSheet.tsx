@@ -1,3 +1,4 @@
+import { FullSheet } from '../FullSheet';
 import { useEffect, useState } from 'react';
 import { api, type BookingSlot, type ClientBookResult } from '../../api';
 import { useHistorySheet } from '../../hooks/useHistorySheet';
@@ -115,15 +116,12 @@ export function ClientBookingSheet({ onClose, onBooked }: {
   }
 
   return (
-    <div {...dialogA11y} className="u-sheet cbk-sheet" aria-label={copy.title}>
-      <div className="ds-sheet-head ds-sheet-head--page cbk-head">
-        <button type="button" className="ds-back" onClick={goBack}>{copy.close}</button>
-      </div>
+    <FullSheet label={copy.title} onClose={onClose} className="cbk-sheet">
       <div className="cbk-inner">
         <EntitySheet look="therapist" compact titleAs="h1" label="Мой терапевт" title={copy.title} sub={copy.lede} />
         {body}
       </div>
-    </div>
+    </FullSheet>
   );
 }
 
