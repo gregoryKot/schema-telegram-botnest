@@ -79,7 +79,7 @@ export function ModeMapNodeEditor({ node, onChange, onDelete, onClose, coupleMod
       {coupleMode && (
         <>
           <div className="ds-label">Чей режим</div>
-          <div className="mm2-partners">
+          <div className="mm2-chips mm2-eq">
             {([
               { v: 'A' as const, label: 'Партнёр А', color: 'var(--accent-blue)' },
               { v: 'B' as const, label: 'Партнёр Б', color: 'var(--accent-orange)' },
@@ -87,7 +87,7 @@ export function ModeMapNodeEditor({ node, onChange, onDelete, onClose, coupleMod
               const active = node.data.side === opt.v;
               return (
                 <button key={opt.v} aria-pressed={active} onClick={() => patchData({ side: active ? undefined : opt.v })}
-                  className={`mm2-partner${active ? ' is-active' : ''}`} style={{ '--pc': opt.color } as React.CSSProperties}>
+                  className={`ds-chip ds-chip--toggle mm2-chip mm2-partner${active ? ' is-on' : ''}`} style={{ '--pc': opt.color } as React.CSSProperties}>
                   <i />
                   {opt.label}
                 </button>
@@ -160,7 +160,7 @@ export function ModeMapNodeEditor({ node, onChange, onDelete, onClose, coupleMod
         onPick: () => patchData({ display: opt.v }),
       }))} /></>}
 
-      <button onClick={onDelete} className="ds-btn ds-btn--secondary mm2-del">Удалить фигуру</button>
+      <button onClick={onDelete} className="ds-btn ds-btn--danger mm2-del">Удалить фигуру</button>
     </div>
   );
 }

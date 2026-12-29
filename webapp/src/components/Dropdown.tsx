@@ -9,14 +9,14 @@ import { lastInputWasKeyboard } from '../hooks/useQuietFocus';
 // мышью или касанием растёт от якоря (.ds-menu--in), с клавиатуры появляется сразу.
 // portal — меню и подложка в body: якорь в своём контексте наложения (тулбар холста в
 // .react-flow) иначе оставляет меню ПОД соседями холста — статусом, «ушком» палитры.
-export function Dropdown({ children, onClose, anchorRef, role, label, className, width = 220, portal = false }: {
+export function Dropdown({ children, onClose, anchorRef, role, label, className, width = 220, portal = false, align }: {
   children: ReactNode;
   onClose: () => void;
   anchorRef: RefObject<HTMLElement | null>;
   role?: 'menu';
   label?: string;
   className?: string;
-  width?: number; portal?: boolean; // ширина в px — для прижатия к краю экрана
+  width?: number; portal?: boolean; align?: 'end'; // ширина для прижатия к краю экрана; end — правый край по краю «⋯»
 }) {
   const [pos, setPos] = useState<ReturnType<typeof placeMenu> | null>(null);
   const [byKeyboard] = useState(lastInputWasKeyboard);
@@ -26,8 +26,8 @@ export function Dropdown({ children, onClose, anchorRef, role, label, className,
     if (!r) return;
     // Размер — живой, после раскладки: меню с шириной по содержимому; в jsdom замер нулевой — берём width.
     const m = dropRef.current?.getBoundingClientRect();
-    setPos(placeMenu(r, { width: m?.width || Math.min(width, window.innerWidth - 16), height: m?.height ?? 0 }, { width: window.innerWidth, height: window.innerHeight }));
-  }, [anchorRef, width]);
+    setPos(placeMenu(r, { width: m?.width || Math.min(width, window.innerWidth - 16), height: m?.height ?? 0 }, { width: window.innerWidth, height: window.innerHeight }, align));
+  }, [anchorRef, width, align]);
   useEffect(() => {
     const onKey = (e: globalThis.KeyboardEvent) => {
       if (e.key !== 'Escape') return;

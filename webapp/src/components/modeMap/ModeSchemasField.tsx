@@ -44,11 +44,11 @@ export function ModeSchemasField({ data, patchData }: { data: Data; patchData: (
         <div className="mm2-chips mm2-dot-chips">
           {own.map(id => (
             <button key={id} onClick={() => setOwn(own.filter(x => x !== id))}
-              aria-label={`Убрать схему «${getSchemaById(id)?.name}»`} title="Убрать с фигуры" className="mm2-chip is-sm">
+              aria-label={`Убрать схему «${getSchemaById(id)?.name}»`} title="Убрать с фигуры" className="ds-chip ds-chip--toggle mm2-chip">
               {chip(id)}<MMIcon name="close" size={10} className="mm2-chip-x" />
             </button>
           ))}
-          {linked.map(id => <span key={id} title={FROM_CONCEPT} className="mm2-chip is-sm is-locked">{chip(id)}</span>)}
+          {linked.map(id => <span key={id} title={FROM_CONCEPT} className="ds-chip ds-chip--toggle mm2-chip is-locked">{chip(id)}</span>)}
         </div>
       )}
       <select id="mm-node-schemas" className="ds-input" value=""

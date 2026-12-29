@@ -25,7 +25,7 @@ export function RowMenu({ label, menuLabel, busy, children }: Props) {
         <span aria-hidden>⋯</span>
       </button>
       {open && (
-        <Dropdown anchorRef={wrapRef} onClose={() => setOpen(false)} role="menu" label={menuLabel} className="pl-menu" portal>
+        <Dropdown anchorRef={wrapRef} align="end" onClose={() => setOpen(false)} role="menu" label={menuLabel} className="pl-menu" portal>
           {children(pick)}
         </Dropdown>
       )}
@@ -40,7 +40,7 @@ export function RowMenuItem({ onClick, checked, children }: { onClick: () => voi
       type="button" role={checked === undefined ? 'menuitem' : 'menuitemcheckbox'} aria-checked={checked}
       className={`ds-menu-item pl-menu-item${checked ? ' is-current' : ''}`} onClick={onClick}
     >
-      <span className="pl-menu-mark" aria-hidden>{checked ? '✓' : ''}</span>{children}
+      {checked !== undefined && <span className="pl-menu-mark" aria-hidden>{checked ? '✓' : ''}</span>}{children}
     </button>
   );
 }

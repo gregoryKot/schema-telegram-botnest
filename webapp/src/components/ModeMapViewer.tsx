@@ -90,7 +90,7 @@ export function ModeMapViewer() {
         </p>
       )}
       <div className="mm2-view-body">
-        {loading && <div className="mm2-view-load"><ModeMapSkeleton /></div>}
+        {loading && <div className="mm2-view-load"><ModeMapSkeleton tools={4} /></div>}
         {active && <ModeMapReadOnly key={active.id} map={active} />}
       </div>
     </div>

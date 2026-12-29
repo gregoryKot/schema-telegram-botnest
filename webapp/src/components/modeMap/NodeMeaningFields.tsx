@@ -53,7 +53,7 @@ export function NodeIdentityField({ node, patchData, clientId, onToWheel }: {
       <div className="mm2-chips mm2-dot-chips" role="group" aria-labelledby="mm-need-pick">
         {NEED_ORDER.map(id => (
           <button key={id} onClick={() => patchData(pickNeed(d, id))} aria-pressed={d.needId === id}
-            className={`mm2-chip is-sm${d.needId === id ? ' is-active' : ''}`}>
+            className={`ds-chip ds-chip--toggle mm2-chip${d.needId === id ? ' is-on' : ''}`}>
             <IdentityDot id={id} size={7} /> {NEEDS[id]?.name}
           </button>
         ))}

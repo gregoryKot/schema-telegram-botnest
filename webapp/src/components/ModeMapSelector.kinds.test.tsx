@@ -102,7 +102,7 @@ describe('ModeMapSelector — типы графических карт', () => {
     expect(screen.queryByText(FILL_HINT)).toBeNull();
   });
 
-  it('до первой карты сказано, что карты связаны с концептуализацией: на пустом экране и в меню «Новая карта»', async () => {
+  it('до первой карты сказано, что карты связаны с концептуализацией: на пустом экране, а в меню «Новая карта» абзаца нет', async () => {
     getConceptualization.mockResolvedValue(null);
     await renderEmpty();
     expect(document.querySelector('.mm2-kinds .mm2-kinds-note')?.textContent).toBe(LINK_NOTE);
@@ -111,7 +111,7 @@ describe('ModeMapSelector — типы графических карт', () => {
     getModeMap.mockResolvedValue(created(1, 'А', 'problem'));
     await act(async () => { render(<ModeMapSelector clientId={4} />); });
     fireEvent.click(screen.getByRole('button', { name: /Новая карта/ }));
-    expect(document.querySelector('.mm2-kind-menu .mm2-kinds-note')?.textContent).toBe(LINK_NOTE);
+    expect(document.querySelector('.mm2-kind-menu .mm2-kinds-note')).toBeNull(); // абзацу не место в меню
   });
 
   it('пока поля грузятся — тип недоступен без спиннера и без подсказки «заполни»', async () => {

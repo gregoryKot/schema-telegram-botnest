@@ -23,4 +23,8 @@ describe('placeMenu', () => {
     expect(placeMenu({ left: 300, right: 344, top: 100, bottom: 144 }, { width: 220, height: 280 }, phone).origin).toBe('160px 0px');
     expect(placeMenu({ left: 20, right: 64, top: 700, bottom: 744 }, { width: 220, height: 280 }, phone).origin).toBe('22px 280px');
   });
+  it('align end: правый край меню по краю кнопки; в узком окне — не левее поля', () => {
+    expect(placeMenu({ left: 300, right: 340, top: 100, bottom: 144 }, { width: 220, height: 100 }, phone, 'end').left).toBe(120);
+    expect(placeMenu({ left: 20, right: 60, top: 100, bottom: 144 }, { width: 220, height: 100 }, phone, 'end').left).toBe(8);
+  });
 });

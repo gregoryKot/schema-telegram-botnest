@@ -42,7 +42,7 @@ describe.each(Object.entries(THEMES))('контраст листов «Спра�
   });
 
   // Подсветка найденного (find-in-page.css): акцент поверх листа.
-  const tint = num2(/:is\(\.gr-ref, \.gd-page\) \.cmd-hit \{[^}]*var\(--accent\) (\d+)%/) / 100;
+  const tint = num2(/\.cmd-hit \{[^}]*var\(--accent\) (\d+)%/) / 100;
   const current = num2(/::highlight\(find-current\) \{ background-color: color-mix\(in srgb, var\(--accent\) (\d+)%/) / 100;
 
   it.each(Object.entries(PAPER_SHEET))('лист %s: найденное слово читается', (name, [own, c]) => {

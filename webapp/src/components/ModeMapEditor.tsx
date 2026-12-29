@@ -159,8 +159,7 @@ function EditorBody({ mapId, clientId, kind, initialNodes, initialEdges, updated
 
   const paletteCol = (
     <div className="mm2-pal-col">
-      <ModeMapPalette onAdd={handleAddNode} onAddMany={handleAddMany} />
-      <PaletteEar open onToggle={() => setPalette(false)} />
+      <ModeMapPalette onAdd={handleAddNode} onAddMany={handleAddMany} ear={<PaletteEar open onToggle={() => setPalette(false)} />} />
     </div>
   );
 

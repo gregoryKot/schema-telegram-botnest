@@ -8,7 +8,7 @@ const LINK_NOTE = 'Карты связаны с концептуализацие
 /**
  * Пять типов графической карты (#963) — один список на меню «Новая карта» (строка со знаком типа) и плитки бумаги экрана
  * «нет карт» (знак и оттенок — kindLook.ts). «Концептуализация» недоступна, пока поля грузятся, когда собирать не из чего
- * и когда поля не загрузились: подсказка говорит это прямо. Под типами — строка о связи карт с полями.
+ * и когда поля не загрузились: подсказка говорит это прямо. Под типами на пустом экране — строка о связи карт с полями.
  */
 export function MapKindPicker({ variant, concept, disabled, onPick }: {
   variant: 'menu' | 'cards';
@@ -25,7 +25,7 @@ export function MapKindPicker({ variant, concept, disabled, onPick }: {
         <MapKindButton key={k} kind={k} variant={variant} onPick={onPick} disabled={disabled || (k === 'concept' && concept !== 'ready')}
           hint={(k === 'concept' && conceptHint[concept]) || KIND_META[k].hint} />
       ))}
-      <p className="mm2-kind-hint mm2-kinds-note">{LINK_NOTE}</p>
+      {variant === 'cards' && <p className="mm2-kinds-note">{LINK_NOTE}</p>}
     </>
   );
 }

@@ -21,7 +21,7 @@ export function RenameDeleteMenu({ label, deleteLabel, onRename, onDelete, delet
     <div ref={wrapRef}>
       <button ref={btnRef} type="button" className="ds-btn ds-btn--icon" aria-label={label} aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen(o => !o)}>⋯</button>
       {open && (
-        <Dropdown anchorRef={wrapRef} onClose={() => setOpen(false)} role="menu" label={label}>
+        <Dropdown anchorRef={wrapRef} align="end" onClose={() => setOpen(false)} role="menu" label={label}>
           {extraItems?.map(it => <button key={it.label} type="button" role="menuitem" className="ds-menu-item" onClick={pick(it.onClick)}>{it.label}</button>)}
           {extraItems && extraItems.length > 0 && <div role="separator" className="ds-menu-sep" />}
           <button type="button" role="menuitem" className="ds-menu-item" onClick={pick(onRename)}>Переименовать</button>
