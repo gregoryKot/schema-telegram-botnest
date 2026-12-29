@@ -7,4 +7,4 @@
   .ds-btn.ds-btn--on-accent:hover:not(:disabled) { background: color-mix(in srgb, var(--on-accent) 88%, var(--accent)); }
 }
 /* Кольцо двойное: на фиолетовом поле видно внешнее, в плашке — внутреннее. */
-.ds-btn.ds-btn--on-accent:focus-visible { outline: 2px solid var(--on-accent); outline-offset: 2px; box-shadow: 0 0 0 2px var(--accent); }
+.ds-btn.ds-btn--on-accent:focus-visible { outline: 2px solid var(--on-accent); outline-offset: 4px; box-shadow: 0 0 0 4px var(--accent); }
