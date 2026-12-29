@@ -44,6 +44,12 @@ describe('taskRowState', () => {
 });
 
 describe('TaskRow', () => {
+  it('без cta — шеврон, а не ссылка словом', () => {
+    const { container } = render(<TaskRow task={task({ type: 'belief_check' })} onOpen={() => {}} />);
+    expect(container.querySelector('.ds-chev')).not.toBeNull();
+    expect(container.querySelector('.ds-link')).toBeNull();
+  });
+
   it('compact: шеврон вместо текста cta, клик по строке открывает задание', () => {
     const onOpen = vi.fn();
     const { container } = render(<TaskRow task={task({ type: 'belief_check' })} cta="начать →" compact onOpen={onOpen} />);

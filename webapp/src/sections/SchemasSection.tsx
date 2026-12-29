@@ -55,7 +55,7 @@ export function SchemasSection({ onOpenSchema, childhoodRatings = {}, onOpenChil
   const allSchemaIds = [...new Set([...d.ysqSchemaIds, ...d.manualSchemaIds])];
   const hero = pat.entriesFailed ? { kind: 'none' as const } : patternsHero({ ready: !d.loading && pat.entriesReady, top: pat.top, hasSchemas: allSchemaIds.length > 0 || d.ysqCompletedAt !== null, hasModes: d.myModeIds.length > 0, hasEntries: pat.hasEntries });
   const ysqEntry = ysqEntryLook(hero, blocks.isHidden('heroes'), d.ysqCompletedAt !== null && d.ysqProgressAnswered === null);
-  const top = patternsTop({ mobile, hero, ysqEntry, blocks, d, schemaIds: allSchemaIds, modeTop: pat.modeTop });
+  const top = patternsTop({ ysqEntry, blocks, d, schemaIds: allSchemaIds });
   // Сбой сохранения — у блока, где сделан выбор (схемы или режимы), а не над героем.
   const noteFor = (kind: 'schemas' | 'modes', s = kind === 'schemas' ? d.schemasSave : d.modesSave) => (
     <SelectionSaveNote failed={s.failed} blocked={s.blocked} sign={ENTITY_LOOK[kind].sign} onRetry={s.retry} />
@@ -72,7 +72,7 @@ export function SchemasSection({ onOpenSchema, childhoodRatings = {}, onOpenChil
           <PatternsTopStack
             blocks={blocks} mobile={mobile} ysqEntry={top.ysqEntry} ysqProgressAnswered={d.ysqProgressAnswered} ysqCompletedAt={d.ysqCompletedAt} onStartTest={startTest}
             hero={
-              <PatternsTopCards blocks={blocks} hero={hero} top={pat.top} testProgress={d.ysqProgressAnswered} white={top.heroWhite}
+              <PatternsTopCards blocks={blocks} hero={hero} top={pat.top} testProgress={d.ysqProgressAnswered}
                 onOpenPattern={pat.openPattern} onOpenModeEx={pat.openModeEx} onStartTest={startTest} />
             }
           />
@@ -87,7 +87,7 @@ export function SchemasSection({ onOpenSchema, childhoodRatings = {}, onOpenChil
         )}
         {show.modesHero && !pat.entriesFailed && (
           <ModesTopCards
-            blocks={blocks} ready={!d.loading && pat.entriesReady} hasModes={d.myModeIds.length > 0} summary={pat.modeTop} white={top.modesHeroWhite}
+            blocks={blocks} ready={!d.loading && pat.entriesReady} hasModes={d.myModeIds.length > 0} summary={pat.modeTop}
             onMeetCritic={() => pat.openModeEx(INTRO_MODE_ID)} onOpenLibrary={() => onOpenSchema({ tab: 'modes' })}
             onPickManually={() => setShowModePicker(true)} onOpenMode={(id) => pat.openPattern('mode', id)}
           />

@@ -8,7 +8,7 @@
 .pt-card { display: flex; flex-direction: column; gap: var(--space-8); width: 100%; box-sizing: border-box; padding: var(--space-16); border: 0; border-radius: var(--r-24); background: var(--field-bg); text-align: left; cursor: pointer; font: inherit; color: var(--text); }
 .pt-card:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 .pt-card-eyebrow, .pt-card-goal { font: var(--type-caption); color: var(--text-muted); }
-.pt-card-name { font: var(--type-row); font-weight: 600; }
+.pt-card-name { font: var(--type-row); }
 .pt-seg { display: flex; gap: var(--space-8); }
 .pt-seg > span { flex: 1; height: 6px; border-radius: var(--r-4); background: color-mix(in srgb, var(--accent) 16%, var(--bg)); }
 .pt-seg > span.is-on { background: var(--accent); }
