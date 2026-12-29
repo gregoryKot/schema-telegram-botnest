@@ -13,8 +13,8 @@
 }
 .find-bar-text { display: flex; gap: 0.35em; min-width: 0; font: var(--type-caption); white-space: nowrap; margin-right: 4px; }
 .find-bar-query { overflow: hidden; text-overflow: ellipsis; } /* длинный запрос режется, счётчик цел */
-/* Кнопки — .ds-btn--icon (44 на телефоне); здесь только размер на компьютере и знак. */
-.find-bar-btn { min-width: 44px; min-height: 44px; font-size: 1.125rem; }
+/* Кнопки — .ds-btn--icon; здесь только кегль знака. */
+.find-bar-btn { font-size: 1.125rem; }
 .find-bar-jump { min-height: 44px; flex: none; }
 /* На широком экране лист — панель 600px у правого края (concept-panel.css): полоса встаёт по центру листа, а не окна. */
 @media (min-width: 1024px) {
