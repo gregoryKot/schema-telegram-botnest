@@ -1,7 +1,6 @@
 import { useCallback } from 'react';
 import { useAsyncData } from '../hooks/useAsyncData';
 import { api, type TherapyClientSummary } from '../api';
-import { useTr } from '../utils/addressForm';
 import '../styles/therapist-clients.css';
 import '../styles/therapist-today.css';
 import { ClientGroup } from './TherapistTodayLists';
@@ -13,8 +12,7 @@ import { momentTime, todayStr } from '../utils/format';
 import { pluralRu } from '../../../shared/src/utils/pluralRu';
 import '../styles/guide-reference.css';
 import { TodaySkeletonBody } from '../components/therapist/TodaySkeletonBody';
-import { PaperAlert } from '../components/paper/PaperAlert';
-import { CabinetEmpty } from '../components/therapist/CabinetEmpty';
+import { CabinetEmpty, ClientsFailed } from '../components/therapist/CabinetEmpty';
 import { asArray } from './today/safeData';
 
 interface Props {
@@ -30,7 +28,6 @@ interface Props {
 // (TodaySkeletonBody под шапкой), пустой кабинет — одна сцена SceneCabinet и «Добавить клиента» (b29:
 // было три чашки подряд); пустые подсписки — тихой строкой без своих картинок.
 export function TherapistTodaySection({ displayName, onOpenClient, onAddClient }: Props) {
-  const tr = useTr();
   const fetchClients = useCallback(async () => asArray(await api.getTherapyClients()), []);
   const { data: clients, failed, retry } = useAsyncData<TherapyClientSummary[] | null>(fetchClients, null);
 
@@ -47,8 +44,7 @@ export function TherapistTodaySection({ displayName, onOpenClient, onAddClient }
     return (
       <div className="ds-page tt-page">
         <TherapistTodayHead displayName={displayName} />
-        <PaperAlert sign="cluster" onRetry={() => void retry()}
-          title={tr('Клиенты не загрузились. Проверь связь и попробуй ещё раз.', 'Клиенты не загрузились. Проверьте связь и попробуйте ещё раз.')} />
+        <ClientsFailed onRetry={() => void retry()} />
       </div>
     );
   }
@@ -65,9 +61,8 @@ export function TherapistTodaySection({ displayName, onOpenClient, onAddClient }
       </TherapistTodayHead>
 
       {empty ? (
-        <CabinetEmpty title="Клиентов пока нет"
-          text={tr('Добавь первого: карточку для своих записей или приглашение в приложение', 'Добавьте первого: карточку для своих записей или приглашение в приложение')}>
-          {onAddClient && <button type="button" className="ds-btn" onClick={onAddClient}>Добавить клиента</button>}
+        <CabinetEmpty>
+          {onAddClient && <button type="button" className="ds-btn ds-btn--lg" onClick={onAddClient}>Добавить клиента</button>}
         </CabinetEmpty>
       ) : (
         <div className="gr-column">

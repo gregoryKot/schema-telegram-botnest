@@ -13,8 +13,11 @@ describe('therapist-today.css', () => {
     expect(css).not.toMatch(/--on-panel-/);
     expect(css).not.toMatch(/color:\s*var\(--c-/);
   });
-  it('длинное имя терапевта в заголовке переносится, а не обрезается', () => {
-    expect(rule('.tt-page .tt-head h1.pp-hero-title')).toContain('overflow-wrap: anywhere');
+  it('длинное имя — до двух строк и многоточие, в приветствии и в плитке сессии', () => {
+    for (const sel of ['.tt-page .tt-head h1.pp-hero-title', '.tt-sess .ds-list-title']) {
+      expect(rule(sel)).toContain('-webkit-line-clamp: 2');
+      expect(rule(sel)).toContain('overflow-wrap: break-word');
+    }
   });
   it('поле акцентное; плитка сессии: время слева, имя справа; ближайшая — на белом', () => {
     expect(rule('.tt-sess-wrap')).toContain('background: var(--accent)');

@@ -3,6 +3,7 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import { cleanup, render } from '@testing-library/react';
 import { ClientCardFallback } from './ClientCardFallback';
+import { ClientLoadFailed } from './ClientLoadFailed';
 
 afterEach(cleanup);
 const loading = (tab?: string) => render(<ClientCardFallback state="loading" tab={tab} onBack={vi.fn()} onRetry={vi.fn()} />).container;
@@ -22,5 +23,18 @@ describe('ClientCardFallback: загрузка', () => {
     const c = loading(tab);
     expect(c.querySelector('.sks-brief-who')).toBeNull();
     expect(c.querySelector(mark)).toBeTruthy();
+  });
+});
+
+describe('ClientLoadFailed', () => {
+  it('у «Записей» ряд отбора остаётся: «—» вместо чисел, «Все» выбрана, вкладки не нажимаются', () => {
+    const c = render(<ClientLoadFailed tab="client_notes" onRetry={vi.fn()} />).container;
+    const tabs = [...c.querySelectorAll<HTMLButtonElement>('[role="tab"]')];
+    expect(tabs[0].textContent).toBe('Все—');
+    expect(tabs[0].getAttribute('aria-selected')).toBe('true');
+    expect(tabs.every((t) => t.disabled)).toBe(true);
+  });
+  it('на других вкладках ряда нет', () => {
+    expect(render(<ClientLoadFailed tab="overview" onRetry={vi.fn()} />).container.querySelector('[role="tab"]')).toBeNull();
   });
 });

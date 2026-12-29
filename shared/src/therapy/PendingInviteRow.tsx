@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import { useTr } from '../utils/addressForm';
 import { useCopyToClipboard } from '../utils/useCopyToClipboard';
 import { CopyFailedHint } from '../components/CopyFailedHint';
@@ -7,11 +6,21 @@ import type { TherapyInvite } from './therapyInvites';
 import { formatMoment } from '../utils/dateText';
 
 // Строка блока «Ждут подключения» (PendingInvitesList): кто приглашён, код,
-// до какого дня он действует, копирование кода и ссылки, отзыв с
-// подтверждением прямо в строке — отозванный код перестаёт работать, и
-// случайный тап по нему не должен ломать приглашение, отправленное клиенту.
-const muted = { fontSize: '0.75rem', color: 'var(--text-sub)' } as const;
-const quiet = 'ds-btn ds-btn--sm ds-btn--secondary'; // кнопки — ds-btn сайта, не своя плашка
+// до какого дня он действует, копирование кода и ссылки, «Отозвать» (спрашивает окно сайта).
+const muted = {
+  font: 'var(--type-caption)',
+  color: 'var(--text-sub)',
+} as const;
+const name = {
+  font: 'var(--type-row)',
+  color: 'var(--text)',
+  display: '-webkit-box',
+  WebkitBoxOrient: 'vertical',
+  WebkitLineClamp: 2,
+  overflow: 'hidden',
+  overflowWrap: 'anywhere',
+} as const;
+const quiet = 'ds-btn ds-btn--secondary'; // кнопки — ds-btn сайта, не своя плашка
 const failedStyle = { ...muted, color: 'var(--accent-red)', marginTop: 6 };
 
 /** Момент окончания — в зоне читателя (правило №25): «до 2 ноября». */
@@ -25,88 +34,52 @@ export function inviteExpiryLabel(expiresAt: string): string {
 
 export function PendingInviteRow({
   invite,
-  onRevoke,
+  onAskRevoke,
   revokeFailed,
 }: {
   invite: TherapyInvite;
-  onRevoke: () => void;
+  onAskRevoke: () => void;
   revokeFailed: boolean;
 }) {
   const tr = useTr();
-  const [confirming, setConfirming] = useState(false);
   const code = useCopyToClipboard();
   const link = useCopyToClipboard();
   return (
     <li
       style={{
         listStyle: 'none',
+        minWidth: 0,
         padding: '12px 0',
-        borderTop: '1px solid rgba(var(--fg-rgb),0.08)',
+        borderTop: '1px solid var(--line)',
       }}
     >
-      <div
-        style={{ fontSize: '0.9375rem', fontWeight: 600, color: 'var(--text)' }}
-      >
-        {invite.alias ?? 'Приглашение без имени'}
-      </div>
+      <div style={name}>{invite.alias ?? 'Приглашение без имени'}</div>
       <div style={{ ...muted, marginTop: 2 }}>
         {invite.attachToId != null && 'Офлайн-карточка · '}
-        <code style={{ ...inviteCodeStyle, fontSize: '0.8125rem' }}>
+        <code style={{ ...inviteCodeStyle, font: 'var(--type-caption)' }}>
           {invite.code}
         </code>
         {' · '}
         {inviteExpiryLabel(invite.expiresAt)}
       </div>
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 8 }}>
-        {confirming ? (
-          <>
-            <span style={{ ...muted, alignSelf: 'center' }}>
-              Код перестанет действовать.
-            </span>
-            <button
-              type="button"
-              className={quiet}
-              style={{ color: 'var(--accent-red)' }}
-              onClick={() => {
-                setConfirming(false);
-                onRevoke();
-              }}
-            >
-              Отозвать
-            </button>
-            <button
-              type="button"
-              className={quiet}
-              onClick={() => setConfirming(false)}
-            >
-              Оставить
-            </button>
-          </>
-        ) : (
-          <>
-            <button
-              type="button"
-              className={quiet}
-              onClick={() => void code.copy(invite.code)}
-            >
-              {code.copied ? 'Код скопирован' : 'Скопировать код'}
-            </button>
-            <button
-              type="button"
-              className={quiet}
-              onClick={() => void link.copy(invite.url)}
-            >
-              {link.copied ? 'Ссылка скопирована' : 'Скопировать ссылку'}
-            </button>
-            <button
-              type="button"
-              className="ds-link"
-              onClick={() => setConfirming(true)}
-            >
-              Отозвать
-            </button>
-          </>
-        )}
+        <button
+          type="button"
+          className={quiet}
+          onClick={() => void code.copy(invite.code)}
+        >
+          {code.copied ? 'Код скопирован' : 'Скопировать код'}
+        </button>
+        <button
+          type="button"
+          className={quiet}
+          onClick={() => void link.copy(invite.url)}
+        >
+          {link.copied ? 'Ссылка скопирована' : 'Скопировать ссылку'}
+        </button>
+        <button type="button" className="ds-link" onClick={onAskRevoke}>
+          Отозвать
+        </button>
       </div>
       <CopyFailedHint show={code.failed || link.failed} />
       {revokeFailed && (

@@ -36,7 +36,7 @@ export function AddClientForm({ addClient, cancelable = false }: Props) {
     <section className="tc-add" aria-label="Новый клиент">
       <div className="ds-eyebrow">Новый клиент</div>
       <input
-        className="tc-add-name"
+        className="ds-input tc-add-name"
         id="add-client-name" ref={inputRef}
         aria-label="Имя клиента"
         value={name}

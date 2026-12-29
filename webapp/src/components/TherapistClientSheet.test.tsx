@@ -129,21 +129,21 @@ describe('TherapistClientSheet — список клиентов: загрузк
     const { container } = renderSheet();
 
     expect(container.querySelectorAll('.skel').length).toBeGreaterThan(0);
-    expect(screen.queryByText(/Введи имя клиента выше/)).toBeNull();
+    expect(screen.queryByText(/Добавь первого/)).toBeNull();
     resolve([]);
-    await screen.findByText(/Введи имя клиента выше/);
+    await screen.findByText(/Добавь первого/);
   });
 
   it('на чистом аккаунте (0 клиентов) — пустое состояние, а не выдуманные карточки', async () => {
     mockApi.getTherapyClients.mockResolvedValue([]);
     renderSheet();
 
-    await screen.findByText(/Введи имя клиента выше — появится первая карточка/);
+    await screen.findByText(/Добавь первого/);
     // Счётчик в заголовке берётся из ответа api: при 0 клиентов его нет, а не
     // «зависшее» число из другого места (правило CLAUDE.md про хардкод-заглушки).
     expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Клиенты');
     // Ложная тревога хуже молчания: настоящая пустота — не ошибка загрузки.
-    expect(screen.queryByText(/Не удалось загрузить клиентов/)).toBeNull();
+    expect(screen.queryByText(/Клиенты не загрузились/)).toBeNull();
   });
 
   // РЕГРЕССИЯ: сбой getTherapyClients раньше оставлял clients = [] с loading
@@ -155,8 +155,8 @@ describe('TherapistClientSheet — список клиентов: загрузк
 
     await act(async () => {});
 
-    expect(screen.getByText(/Не удалось загрузить клиентов/)).toBeTruthy();
-    expect(screen.queryByText(/Введи имя клиента выше/)).toBeNull();
+    expect(screen.getByText(/Клиенты не загрузились/)).toBeTruthy();
+    expect(screen.queryByText(/Добавь первого/)).toBeNull();
     expect(mockReportClientError).toHaveBeenCalledWith(
       expect.objectContaining({ section: 'therapist.clients' }),
     );
@@ -745,7 +745,7 @@ describe('TherapistClientSheet — удаление клиента', () => {
     fireEvent.click(within(screen.getByRole('dialog')).getByText('Удалить'));
 
     await waitFor(() => expect(mockApi.removeClient).toHaveBeenCalledWith('aaaaaaah'));
-    await screen.findByText(/Введи имя клиента выше/);
+    await screen.findByText(/Добавь первого/);
   });
 
   it('отмена в диалоге не вызывает api', async () => {

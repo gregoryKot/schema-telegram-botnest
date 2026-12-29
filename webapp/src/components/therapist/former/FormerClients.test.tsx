@@ -57,11 +57,11 @@ describe('бывшие клиенты', () => {
     expect(names.some(n => /Сохранить|Добавить|Удалить|Изменить/.test(n ?? ''))).toBe(false);
   });
 
-  it('страница архива: заголовок с числом, «← Все клиенты» закрывает её', async () => {
+  it('страница архива: заголовок с числом, «← Назад» закрывает её', async () => {
     mount();
     fireEvent.click(await screen.findByRole('button', { name: /Бывшие клиенты/ }));
     expect(await screen.findByRole('heading', { name: 'Бывшие клиенты\u00a0· 1' })).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', { name: '← Все клиенты' }));
+    fireEvent.click(screen.getByRole('button', { name: '← Назад' }));
     await waitFor(() => expect(screen.queryByRole('heading', { name: /Бывшие клиенты/ })).toBeNull());
   });
 

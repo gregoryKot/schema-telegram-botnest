@@ -1,15 +1,15 @@
-import { useTr } from '../../utils/addressForm';
 import type { TherapyClientSummary } from '../../api';
 // Местный день — для nextSession; активность клиента — по его календарю.
 import { todayStr } from '../../utils/format';
-import { SkeletonLines } from '../Skeleton';
+import { ClientTilesSkeleton } from './ClientTilesSkeleton';
 import { AddClientForm } from './AddClientForm';
 import { CardClaimBanner } from '../../../../shared/src/therapy/CardClaimBanner';
 import { ClientCard } from './ClientCard';
 import { todayCounts } from '../../sections/therapistTodayModel';
-import { PaperEmpty } from '../art/PaperEmpty'; import { PaperAlert } from '../paper/PaperAlert';
+import { PaperEmpty } from '../art/PaperEmpty';
+import { PaperAlert } from '../paper/PaperAlert';
+import { CabinetEmpty, ClientsFailed } from './CabinetEmpty';
 import { SignArt } from '../art/SignArt';
-import { Sheets } from '../art/PaperArt';
 import { ClientListHero } from './ClientListHero';
 import { ClientStateLegend } from './ClientStateLegend';
 import { InvitesArchive } from './InvitesArchive';
@@ -42,7 +42,6 @@ export function ClientListView({
   animKey, clients, loading, loadFailed, onRetry, searchQuery, setSearchQuery,
   filterStatus, setFilterStatus, openClient, addClient,
 }: Props) {
-  const tr = useTr();
   // Пустой список — онбординг (форма сразу); созданного клиента не прячем, пока не увидена ссылка (created).
   const noClients = !loading && !loadFailed && clients.length === 0;
   const formVisible = addClient.open || noClients || addClient.created !== null;
@@ -56,6 +55,7 @@ export function ClientListView({
       <div className="ds-page gr-page tc-page">
         <ClientListHero counts={{ total: clients.length, sessions }} formVisible={formVisible} onToggle={() => addClient.setOpen(v => !v)} />
         <CardClaimBanner claims={addClient.claims} rowClassName="pp-block tc-claim" art={signOf(CLAIM_SIGN)} failure={blockAlert(CLAIM_SIGN)} />
+        {noClients && !addClient.created && <CabinetEmpty />}
         {formVisible && <AddClientForm addClient={addClient} cancelable={!noClients} />}
         <div className="gr-column">
           {!noClients && !loadFailed && ( // сбой — не ноль: «Все 0» было бы неправдой
@@ -67,17 +67,11 @@ export function ClientListView({
             </>
           )}
           {loading ? (
-            <div className="tc-papers" aria-hidden>
-              {[0, 1, 2, 3].map(i => <div key={i} className="tc-paper-skel"><SkeletonLines widths={['35%', '55%']} /></div>)}
-            </div>
+            <ClientTilesSkeleton />
           ) : loadFailed ? (
             // Сбой ≠ пусто: полный ростер не должен выглядеть как «клиентов нет».
-            <PaperAlert sign="cluster" className="tc-error" onRetry={onRetry}
-              title={tr('Не удалось загрузить клиентов. Проверь соединение и попробуй ещё раз', 'Не удалось загрузить клиентов. Проверьте соединение и попробуйте ещё раз')} />
-          ) : clients.length === 0 ? (
-            // Пустой список — пустое состояние на бумаге (К18); главное действие — открытая форма выше.
-            <PaperEmpty art={Sheets} title="Клиентов пока нет">{tr('Введи имя клиента выше — появится первая карточка', 'Введите имя клиента выше — появится первая карточка')}</PaperEmpty>
-          ) : filtered.length === 0 ? (
+            <ClientsFailed onRetry={onRetry} />
+          ) : clients.length === 0 ? null : filtered.length === 0 ? ( // пустой раздел — CabinetEmpty выше, над формой
             <PaperEmpty>Ничего не найдено</PaperEmpty>
           ) : (
             <div className="gr-wrap"><div className="gr-list gr-list--cards"><div className="gr-rows">
