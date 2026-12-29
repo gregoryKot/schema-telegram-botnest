@@ -1,4 +1,4 @@
-// Shared inline style objects for all admin panel sections.
-export const card: React.CSSProperties = {
-  background: 'var(--bg-rail)', border: '1px solid var(--line)', borderRadius: 'var(--r-14)', padding: 20, marginBottom: 16,
-};
+import type { CSSProperties } from 'react';
+
+/** Плитка админки по Книге стиля: тихая заливка без рамки, скругление 24. */
+export const card: CSSProperties = { background: 'var(--field-bg)', borderRadius: 'var(--r-24)', padding: 20, marginBottom: 16 };

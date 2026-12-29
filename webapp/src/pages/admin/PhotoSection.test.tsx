@@ -72,6 +72,13 @@ describe('PhotoSection — текущее фото (не заглушка)', () 
 });
 
 describe('PhotoSection — загрузка и сохранение', () => {
+  it('поле файла подписано «Выбрать фото» и остаётся в порядке Tab', async () => {
+    await renderSettled(null);
+    const input = screen.getByLabelText('Выбрать фото') as HTMLInputElement;
+    expect(input.type).toBe('file');
+    expect(input.hidden || input.tabIndex < 0).toBe(false);
+  });
+
   it('выбор файла показывает превью, кнопка сохранить появляется', async () => {
     mockCompress.mockResolvedValue('data:image/jpeg;base64,NEW');
     render(<PhotoSection adminKey="k" />);

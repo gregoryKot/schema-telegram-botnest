@@ -2,6 +2,7 @@ import { useState, useEffect, useRef } from 'react';
 import { api } from '../../api';
 import type { HealthyAdultPhrase } from '../../api';
 import { card } from './shared';
+import { StatusChip } from './StatusChip';
 import { HealthyAdultImport } from './HealthyAdultImport';
 import { HealthyAdultCheck } from './HealthyAdultCheck';
 import { HealthyAdultSchedule } from './HealthyAdultSchedule';
@@ -68,10 +69,10 @@ export function HealthyAdultSection({ adminKey }: { adminKey: string }) {
   return (
     <>
       <section style={card}>
-        <h2 style={{ fontFamily: 'var(--serif)', fontSize: '1.625rem', fontWeight: 400, letterSpacing: '-0.01em', color: 'var(--text)', marginTop: 0, marginBottom: 8 }}>
+        <h2 className="adm-h">
           Канал «Здоровый Взрослый»
         </h2>
-        <p style={{ color: 'var(--text-sub)', fontSize: '0.875rem', margin: '0 0 14px', lineHeight: 1.5 }}>
+        <p style={{ color: 'var(--text-sub)', font: 'var(--type-caption)', margin: '0 0 14px' }}>
           Сообщения голосом «Здорового Взрослого» уходят в Telegram-канал
           автоматически по расписанию ниже (по умолчанию 09:00 и 18:00 МСК, в
           случайную минуту, чтобы не выглядеть ботом). Публикуется фраза из
@@ -85,12 +86,12 @@ export function HealthyAdultSection({ adminKey }: { adminKey: string }) {
           <button className="ds-btn ds-btn--secondary" onClick={() => testPost()} disabled={testing}>
             {testing ? 'Отправка…' : 'Проверить: отправить сейчас'}
           </button>
-          <span style={{ color: 'var(--text-sub)', fontSize: '0.8125rem' }}>
+          <span style={{ color: 'var(--text-sub)', font: 'var(--type-caption)' }}>
             Активных фраз: {enabledCount} / {phrases.length}
           </span>
         </div>
         {testMsg && (
-          <p style={{ whiteSpace: 'pre-wrap', fontSize: '0.8125rem', margin: '10px 0 0', color: 'var(--text)', background: 'rgba(var(--fg-rgb),0.04)', padding: 10, borderRadius: 'var(--r-8)' }}>
+          <p className="adm-report">
             {testMsg}
           </p>
         )}
@@ -99,19 +100,19 @@ export function HealthyAdultSection({ adminKey }: { adminKey: string }) {
       <HealthyAdultSchedule adminKey={adminKey} />
 
       <section style={card}>
-        <h3 style={{ fontSize: '0.9375rem', fontWeight: 600, color: 'var(--text)', marginTop: 0, marginBottom: 12 }}>
+        <h3 className="adm-h">
           Добавить фразу
         </h3>
-        <div style={{ display: 'flex', gap: 'var(--space-8)', alignItems: 'flex-start' }}>
+        <div className="u-col12">
           <textarea aria-label="Новая фраза"
-            className="ds-textarea" style={{ flex: 1, resize: 'vertical' }}
+            className="ds-textarea" style={{ resize: 'vertical' }}
             placeholder="Безличная поддерживающая фраза (без «ты/вы»)…"
             value={draft}
             onChange={(e) => setDraft(e.target.value)}
           />
-          <button className="ds-btn" onClick={add} disabled={!draft.trim()}>Добавить</button>
+          <button className="ds-btn u-self-start" onClick={add} disabled={!draft.trim()}>Добавить</button>
         </div>
-        {error && <p style={{ color: 'var(--accent-red)', fontSize: '0.8125rem', margin: '10px 0 0' }}>{error}</p>}
+        {error && <p style={{ color: 'var(--accent-red)', font: 'var(--type-caption)', margin: '10px 0 0' }}>{error}</p>}
       </section>
 
       <HealthyAdultCheck adminKey={adminKey} />
@@ -122,7 +123,7 @@ export function HealthyAdultSection({ adminKey }: { adminKey: string }) {
       />
 
       {loading ? (
-        <p style={{ color: 'var(--text-sub)', fontSize: '0.875rem' }}>Загрузка…</p>
+        <p style={{ color: 'var(--text-sub)', font: 'var(--type-caption)' }}>Загрузка…</p>
       ) : (
         phrases.map((p) => (
           <PhraseRow key={p.id} adminKey={adminKey} row={p} onPatch={patch} onDrop={drop} />
@@ -173,26 +174,25 @@ function PhraseRow({ adminKey, row, onPatch, onDrop }: {
 
   return (
     <>
-      <section style={{ ...card, marginBottom: 10, opacity: row.enabled ? 1 : 0.55 }}>
+      <section style={card}>
         <textarea
           className="ds-textarea" style={{ resize: 'vertical' }}
           value={text}
           onChange={(e) => setText(e.target.value)}
         />
         <div style={{ display: 'flex', gap: 'var(--space-8)', marginTop: 10, flexWrap: 'wrap', alignItems: 'center' }}>
-          <button className="ds-btn" onClick={save} disabled={busy || !dirty}>Сохранить</button>
+          <button className="ds-btn ds-btn--secondary" onClick={save} disabled={busy || !dirty}>Сохранить</button>
           <button className="ds-btn ds-btn--secondary" onClick={toggle} disabled={busy}>
             {row.enabled ? 'Выключить' : 'Включить'}
           </button>
           <button className="ds-btn ds-btn--secondary" style={{ color: 'var(--accent-red)' }} onClick={ask} disabled={busy}>
             Удалить
           </button>
-          {saved && <span style={{ color: 'var(--accent-green)', fontSize: '0.8125rem' }}>Сохранено ✓</span>}
-          {!row.enabled && <span style={{ color: 'var(--text-sub)', fontSize: '0.75rem' }}>выключена</span>}
-          {error && <span style={{ color: 'var(--accent-red)', fontSize: '0.8125rem' }}>{error}</span>}
+          {saved && <span style={{ color: 'var(--accent-green)', font: 'var(--type-caption)' }}>Сохранено ✓</span>}
+          {!row.enabled && <StatusChip>выключена</StatusChip>}
+          {error && <span style={{ color: 'var(--accent-red)', font: 'var(--type-caption)' }}>{error}</span>}
         </div>
       </section>
-      {/* Вне section: opacity выключенной фразы иначе легла бы и на диалог. */}
       {asking && (
         <HistoryConfirmDialog
           title="Удалить фразу?" confirmLabel="Удалить" busyLabel="Удаляю…"

@@ -42,7 +42,7 @@ describe('SearchEnginesTab', () => {
     expect(container.querySelector('.skel')).toBeTruthy();
     expect(await screen.findByText('Из поиска за 7 дней')).toBeTruthy();
     expect(load).toHaveBeenCalledWith('k');
-    const text = container.textContent ?? '';
+    const text = (container.textContent ?? '').replace(/\u00a0/g, ' ');
     expect(text).toContain('Снимок от 4 декабря, 07:40 (Мск)');
     expect(text).toContain('40переходов на сайты');
     expect(text).toContain('Яндекс 30 · 75%');

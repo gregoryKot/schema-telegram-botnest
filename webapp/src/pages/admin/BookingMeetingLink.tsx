@@ -11,7 +11,7 @@ export function BookingMeetingLink({ meetingUrl }: { meetingUrl: string | null }
   const { copy, status } = useCopyText();
   if (!meetingUrl) return null;
   return (
-    <div className="ym-hide-content" style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-10)', flexWrap: 'wrap', fontSize: '0.8125rem', marginTop: 6 }}>
+    <div className="ym-hide-content" style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-10)', flexWrap: 'wrap', font: 'var(--type-caption)', marginTop: 6 }}>
       <span className="u-fg">Ссылка на встречу:</span>
       <a href={meetingUrl} target="_blank" rel="noreferrer" className="u-link" style={{ wordBreak: 'break-all' }}>{meetingUrl}</a>
       <button type="button" className="ds-btn ds-btn--secondary" onClick={() => void copy(meetingUrl)}>Скопировать ссылку</button>

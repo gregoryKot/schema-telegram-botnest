@@ -52,39 +52,39 @@ export function CalendarWeek({ adminKey }: { adminKey: string }) {
   return (
     <div>
       <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-8)', marginBottom: 6, flexWrap: 'wrap' }}>
-        <button type="button" aria-label="Предыдущая неделя" className="ds-btn ds-btn--secondary" onClick={() => setRange(shiftWeek(from, -1))}>‹</button>
+        <button type="button" aria-label="Предыдущая неделя" className="ds-btn ds-btn--icon" onClick={() => setRange(shiftWeek(from, -1))}>‹</button>
         <button type="button" className="ds-btn ds-btn--secondary" onClick={() => setRange(weekOf(todayIn(timezone)))}>Сегодня</button>
-        <button type="button" aria-label="Следующая неделя" className="ds-btn ds-btn--secondary" onClick={() => setRange(shiftWeek(from, 1))}>›</button>
-        <strong style={{ fontSize: '0.875rem', color: 'var(--text)', marginLeft: 'var(--space-4)' }}>{fmtWeekTitle(from, to)}</strong>
+        <button type="button" aria-label="Следующая неделя" className="ds-btn ds-btn--icon" onClick={() => setRange(shiftWeek(from, 1))}>›</button>
+        <strong style={{ font: 'var(--type-action)', color: 'var(--text)', marginLeft: 'var(--space-4)' }}>{fmtWeekTitle(from, to)}</strong>
       </div>
       {data && (
-        <p style={{ fontSize: '0.75rem', color: 'var(--text-sub)', margin: '0 0 4px' }}>Время окон — по поясу: {timezoneLabel(data.timezone)}</p>
+        <p style={{ font: 'var(--type-caption)', color: 'var(--text-sub)', margin: '0 0 4px' }}>Время окон — по поясу: {timezoneLabel(data.timezone)}</p>
       )}
-      <p style={{ fontSize: '0.75rem', color: 'var(--text-faint)', margin: '0 0 10px' }}>
+      <p style={{ font: 'var(--type-caption)', color: 'var(--text-muted)', margin: '0 0 10px' }}>
         Нажмите на время, чтобы закрыть или открыть его. Брони и встречи из календаря закрывают время сами.
       </p>
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--space-10)', marginBottom: 12 }}>
         {LEGEND_STATES.map((s) => (
-          <span key={s} style={{ display: 'inline-flex', alignItems: 'center', gap: 'var(--space-4)', fontSize: '0.75rem', color: 'var(--text-faint)' }}>
-            <span aria-hidden style={{ width: 12, height: 12, borderRadius: 'var(--r-4)', ...chipStyles(s) }} />
+          <span key={s} style={{ display: 'inline-flex', alignItems: 'center', gap: 'var(--space-4)', font: 'var(--type-caption)', color: 'var(--text-muted)' }}>
+            <span aria-hidden style={{ width: 12, height: 12, borderRadius: '50%', ...chipStyles(s) }} />
             {stateLabel(s)}
           </span>
         ))}
       </div>
 
       {data?.calendarReadError && (
-        <p role="alert" style={{ color: 'var(--accent-red)', fontSize: '0.8125rem', margin: '0 0 10px' }}>
+        <p role="alert" style={{ color: 'var(--accent-red)', font: 'var(--type-caption)', margin: '0 0 10px' }}>
           Занятость из календаря не прочиталась: {data.calendarReadError}. Встречи могли не показаться.
         </p>
       )}
       {data && data.calendarConnected && !data.calendarBlocking && (
-        <p style={{ color: 'var(--text-faint)', fontSize: '0.75rem', margin: '0 0 10px' }}>
+        <p style={{ color: 'var(--text-muted)', font: 'var(--type-caption)', margin: '0 0 10px' }}>
           Встречи из календаря видны, но запись поверх них открыта. Закрывайте их нажатием — или включите CALENDAR_BLOCK_SLOTS, чтобы это происходило само.
         </p>
       )}
-      {mutateError && <p role="alert" style={{ color: 'var(--accent-red)', fontSize: '0.8125rem', margin: '0 0 10px' }}>Не удалось сохранить: {mutateError}</p>}
+      {mutateError && <p role="alert" style={{ color: 'var(--accent-red)', font: 'var(--type-caption)', margin: '0 0 10px' }}>Не удалось сохранить: {mutateError}</p>}
 
-      {failed && <p role="alert" style={{ color: 'var(--accent-red)', fontSize: '0.875rem' }}>Не удалось загрузить календарь — проверьте ключ или соединение.</p>}
+      {failed && <p role="alert" style={{ color: 'var(--accent-red)', font: 'var(--type-caption)' }}>Не удалось загрузить календарь — проверьте ключ или соединение.</p>}
       {!failed && data === null && <CalendarSkeleton />}
       {!failed && data && data.days.map((day) => (
         <DayCard key={day.date} day={day} timezone={timezone} today={today} pending={pending} onToggleCell={onToggleCell} onDayAction={onDayAction} />
@@ -102,7 +102,7 @@ function CalendarSkeleton() {
           <Skeleton width={120} height={16} style={{ marginBottom: 8 }} />
           <div style={{ display: 'flex', gap: 'var(--space-8)' }}>
             {Array.from({ length: 6 }).map((_, j) => (
-              <Skeleton key={j} width={64} height={44} radius={10} />
+              <Skeleton key={j} width={64} height={44} radius={22} />
             ))}
           </div>
         </div>

@@ -24,7 +24,7 @@ const KIND_LABEL: Record<string, string> = {
 
 function IssueList({ issues }: { issues: PhraseIssue[] }) {
   return (
-    <ul style={{ margin: '8px 0 0', paddingLeft: 18, fontSize: '0.875rem', lineHeight: 1.7 }}>
+    <ul style={{ margin: '8px 0 0', paddingLeft: 18, font: 'var(--type-caption)' }}>
       {issues.map((i, n) => (
         <li key={n} style={{ color: i.severity === 'block' ? 'var(--accent-red)' : 'var(--text-sub)' }}>
           <b>{KIND_LABEL[i.kind] ?? i.kind}</b>: «{i.fragment}»
@@ -71,8 +71,8 @@ export function HealthyAdultCheck({ adminKey }: { adminKey: string }) {
 
   return (
     <div style={card}>
-      <h3 style={{ margin: '0 0 4px', fontSize: '0.9375rem' }}>Проверка текста</h3>
-      <p style={{ margin: '0 0 12px', fontSize: '0.8125rem', color: 'var(--text-sub)' }}>
+      <h3 className="adm-h">Проверка текста</h3>
+      <p style={{ margin: '0 0 12px', font: 'var(--type-caption)', color: 'var(--text-sub)' }}>
         Мужской род, штампы вроде «это не X, это Y», выдуманные слова. Та же
         планка, что стоит на сохранении, — можно посмотреть заранее.
       </p>
@@ -90,7 +90,7 @@ export function HealthyAdultCheck({ adminKey }: { adminKey: string }) {
 
       <div style={{ display: 'flex', gap: 'var(--space-8)', flexWrap: 'wrap' }}>
         <button
-          className="ds-btn"
+          className="ds-btn ds-btn--secondary"
           disabled={busy || draft.trim() === ''}
           onClick={check}
         >
@@ -102,13 +102,13 @@ export function HealthyAdultCheck({ adminKey }: { adminKey: string }) {
       </div>
 
       {error && (
-        <p role="alert" style={{ marginTop: 10, fontSize: '0.8125rem', color: 'var(--accent-red)' }}>
+        <p role="alert" style={{ marginTop: 10, font: 'var(--type-caption)', color: 'var(--accent-red)' }}>
           {error}
         </p>
       )}
 
       {issues !== null && (
-        <div role="status" style={{ marginTop: 12, fontSize: '0.875rem' }}>
+        <div role="status" style={{ marginTop: 12, font: 'var(--type-caption)' }}>
           {issues.length === 0 ? (
             <span style={{ color: 'var(--accent-green)' }}>Чисто — придраться не к чему.</span>
           ) : (
@@ -125,7 +125,7 @@ export function HealthyAdultCheck({ adminKey }: { adminKey: string }) {
       )}
 
       {pool !== null && (
-        <div role="status" style={{ marginTop: 12, fontSize: '0.875rem' }}>
+        <div role="status" style={{ marginTop: 12, font: 'var(--type-caption)' }}>
           {pool.length === 0 ? (
             <span style={{ color: 'var(--accent-green)' }}>Весь пул чист.</span>
           ) : (
@@ -140,7 +140,7 @@ export function HealthyAdultCheck({ adminKey }: { adminKey: string }) {
                     borderTop: '1px solid var(--line)',
                   }}
                 >
-                  <div style={{ fontSize: '0.875rem', color: 'var(--text)' }}>
+                  <div style={{ font: 'var(--type-caption)', color: 'var(--text)' }}>
                     #{row.id}
                     {!row.enabled && ' (выключена)'}: {row.text}
                   </div>

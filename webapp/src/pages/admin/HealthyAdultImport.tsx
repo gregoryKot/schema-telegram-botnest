@@ -48,10 +48,10 @@ export function HealthyAdultImport({
 
   return (
     <section style={card}>
-      <h3 style={{ fontSize: '0.9375rem', fontWeight: 600, color: 'var(--text)', marginTop: 0, marginBottom: 6 }}>
+      <h3 className="adm-h">
         Добавить списком
       </h3>
-      <p style={{ color: 'var(--text-sub)', fontSize: '0.8125rem', margin: '0 0 12px', lineHeight: 1.5 }}>
+      <p style={{ color: 'var(--text-sub)', font: 'var(--type-caption)', margin: '0 0 12px' }}>
         По одной фразе на строку. Пачка генерируется через Claude Code по
         брифу из <code>HEALTHY_ADULT.md</code> — удачные фразы можно вставить
         сюда. Дубли и повторы зачинов отсеются сами, отчёт будет ниже.
@@ -68,13 +68,13 @@ export function HealthyAdultImport({
         onChange={(e) => setDraft(e.target.value)}
       />
       <div style={{ display: 'flex', gap: 'var(--space-10)', marginTop: 10, alignItems: 'center', flexWrap: 'wrap' }}>
-        <button className="ds-btn" onClick={submit} disabled={busy || lineCount === 0}>
+        <button className="ds-btn ds-btn--secondary" onClick={submit} disabled={busy || lineCount === 0}>
           {busy ? 'Добавляю…' : `Добавить (${lineCount})`}
         </button>
       </div>
 
       {report && (
-        <p style={{ whiteSpace: 'pre-wrap', fontSize: '0.8125rem', margin: '12px 0 0', color: 'var(--text)', background: 'rgba(var(--fg-rgb),0.04)', padding: 10, borderRadius: 'var(--r-8)', lineHeight: 1.6 }}>
+        <p className="adm-report">
           {report}
         </p>
       )}
@@ -87,25 +87,11 @@ function PoolMeter({ status }: { status: HealthyAdultPoolStatus | null }) {
   if (status === null) {
     // Скелетон по форме будущей строки, а не спиннер (правило про загрузку).
     return (
-      <div style={{ height: 34, borderRadius: 'var(--r-8)', background: 'rgba(var(--fg-rgb),0.06)' }} />
+      <div style={{ height: 80, borderRadius: 'var(--r-16)', background: 'var(--surface)' }} />
     );
   }
   const low = status.daysLeft < 7;
-  return (
-    <div
-      style={{
-        fontSize: '0.8125rem',
-        lineHeight: 1.5,
-        padding: '8px 10px',
-        borderRadius: 'var(--r-8)',
-        color: low ? 'var(--accent-red)' : 'var(--text-sub)',
-        background: low ? 'color-mix(in srgb, var(--accent-red) 8%, transparent)' : 'rgba(var(--fg-rgb),0.04)',
-      }}
-    >
-      {status.enabled === 0
-        ? 'Пул пуст — канал сейчас публиковать нечего.'
-        : `Ещё не звучали: ${status.unused} из ${status.enabled}. Хватит примерно на ${status.daysLeft} дн.`}
-      {low && status.enabled > 0 && ' Пора пополнить.'}
-    </div>
-  );
+  const left = `Ещё не звучали: ${status.unused} из ${status.enabled}. Хватит примерно на ${status.daysLeft} дн.`;
+  if (status.enabled === 0) return <PaperAlert title="Пул пуст — канал сейчас публиковать нечего." />;
+  return low ? <PaperAlert title={left} text="Пора пополнить." /> : <p className="adm-cap u-sub">{left}</p>;
 }

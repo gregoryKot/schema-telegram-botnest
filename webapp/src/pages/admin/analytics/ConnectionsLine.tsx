@@ -7,7 +7,7 @@ import { faint } from './searchStyles';
 export function ConnectionsLine({ data }: { data: AdminSearchEngines }) {
   const v = connectionsView(data);
   return (
-    <section aria-label="Подключения" style={{ borderTop: '1px solid var(--line)', paddingTop: 14 }}>
+    <section aria-label="Подключения" className="u-pt4">
       {v.fails.map((f) => (
         <Plate key={f.label}><b>{f.label} не отвечает.</b>{f.detail && <span style={faint}> {f.detail}</span>}</Plate>
       ))}

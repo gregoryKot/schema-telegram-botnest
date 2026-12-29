@@ -36,21 +36,21 @@ export function ArticlesSection({ adminKey }: { adminKey: string }) {
 
   return (
     <section style={card}>
-      <div style={{ display: 'flex', alignItems: 'center', marginBottom: 14 }}>
-        <h2 style={{ fontFamily: 'var(--serif)', fontSize: '1.625rem', fontWeight: 400, letterSpacing: '-0.01em', color: 'var(--text)', margin: 0, flex: 1 }}>Статьи</h2>
+      <div className="adm-form u-mb12">
+        <h2 className="adm-h u-flex1" style={{ margin: 0 }}>Статьи</h2>
         <button className="ds-btn" onClick={() => setEditing('new')}>+ Новая статья</button>
       </div>
       {/* Сбой ≠ пусто: неверный ключ или обрыв сети раньше выглядел как «статей нет». */}
-      {failed && <p role="alert" style={{ color: 'var(--accent-red)', fontSize: '0.875rem' }}>Не удалось загрузить статьи — возможно, неверный админ-ключ или нет соединения.</p>}
+      {failed && <p role="alert" style={{ color: 'var(--accent-red)', font: 'var(--type-caption)' }}>Не удалось загрузить статьи — возможно, неверный админ-ключ или нет соединения.</p>}
       {!failed && articles.length === 0 && <p className="u-faint14">Пока нет статей.</p>}
       {articles.map(a => (
-        <div key={a.id} style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 'var(--space-12)', padding: '10px 0', borderBottom: '1px solid var(--line)' }}>
+        <div key={a.id} className="adm-line adm-form">
           <div style={{ flex: '1 1 240px', minWidth: 0 }}>
-            <div style={{ color: 'var(--text)', fontSize: '0.875rem', fontWeight: 600 }}>{a.title}</div>
-            <div style={{ color: 'var(--text-faint)', fontSize: '0.75rem' }}>/{a.slug} · {a.readMin} мин · {formatMoment(new Date(a.date), {}, 'ru')}</div>
+            <div style={{ color: 'var(--text)', font: 'var(--type-action)' }}>{a.title}</div>
+            <div style={{ color: 'var(--text-muted)', font: 'var(--type-caption)' }}>/{a.slug} · {a.readMin} мин · {formatMoment(new Date(a.date), {}, 'ru')}</div>
           </div>
           <button className="ds-btn ds-btn--secondary" onClick={() => setEditing(a)}>Редактировать</button>
-          <button aria-label="Удалить статью" className="ds-btn ds-btn--secondary" style={{ color: 'var(--accent-red)' }}
+          <button aria-label="Удалить статью" className="ds-btn ds-btn--icon"
             onClick={() => askDelete(a)}>
             ✕
           </button>

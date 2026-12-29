@@ -47,7 +47,7 @@ export function ArticleEditor({ adminKey, article, onDone, onCancel }: {
 
   return (
     <section style={card}>
-      <h2 style={{ fontFamily: 'var(--serif)', fontSize: '1.625rem', fontWeight: 400, letterSpacing: '-0.01em', color: 'var(--text)', marginTop: 0, marginBottom: 16 }}>
+      <h2 className="adm-h">
         {article ? 'Редактировать статью' : 'Новая статья'}
       </h2>
 
@@ -64,7 +64,7 @@ export function ArticleEditor({ adminKey, article, onDone, onCancel }: {
       {/* Фото-обложек больше нет: обложка — иллюстрация стиля сайта по slug (articleCoverModel.ts);
           у статьи без своей — листы веером. Превью показывает, что увидит читатель. */}
       <Field label="Обложка — иллюстрация по slug, фото не загружаются">
-        <div style={{ width: 240, borderRadius: 'var(--r-10)', overflow: 'hidden' }}>
+        <div style={{ width: 240, borderRadius: 'var(--r-24)', overflow: 'hidden' }}>
           <ArticleCover slug={slug.trim()} className="ac-cover" />
         </div>
       </Field>
@@ -77,7 +77,7 @@ export function ArticleEditor({ adminKey, article, onDone, onCancel }: {
       </Field>
 
       <Field label="Текст статьи">
-        <div style={{ border: '1.5px solid var(--line)', borderRadius: 'var(--r-8)', overflow: 'hidden' }}>
+        <div style={{ background: 'var(--surface)', borderRadius: 'var(--r-16)', overflow: 'hidden' }}>
           <EditorToolbar editor={editor} />
           <div style={{ padding: '12px 14px', maxHeight: 480, overflowY: 'auto' }}>
             <EditorContent editor={editor} />
@@ -85,7 +85,7 @@ export function ArticleEditor({ adminKey, article, onDone, onCancel }: {
         </div>
       </Field>
 
-      {error && <p style={{ color: 'var(--accent-red)', fontSize: '0.8125rem', margin: '8px 0' }}>{error}</p>}
+      {error && <p style={{ color: 'var(--accent-red)', font: 'var(--type-caption)', margin: '8px 0' }}>{error}</p>}
 
       <div style={{ display: 'flex', gap: 'var(--space-10)', marginTop: 16 }}>
         <button className="ds-btn" onClick={save} disabled={saving}>{saving ? 'Сохранение…' : 'Сохранить'}</button>
@@ -93,9 +93,9 @@ export function ArticleEditor({ adminKey, article, onDone, onCancel }: {
       </div>
 
       <style>{`
-        .ProseMirror { outline: none; font-size: 0.9375rem; line-height: 1.7; color: var(--text); min-height: 200px; }
-        .ProseMirror h2 { font-family: var(--serif); font-size: 1.375rem; font-weight: 400; margin: 20px 0 8px; }
-        .ProseMirror h3 { font-family: var(--serif); font-size: 1.125rem; font-weight: 400; margin: 16px 0 6px; }
+        .ProseMirror { outline: none; font: var(--type-text); color: var(--text); min-height: 200px; }
+        .ProseMirror h2 { font: var(--type-section); margin: 20px 0 8px; }
+        .ProseMirror h3 { font: var(--type-row); margin: 16px 0 6px; }
         .ProseMirror p { margin: 0 0 10px; }
         .ProseMirror ul, .ProseMirror ol { padding-left: 20px; margin: 0 0 10px; }
       `}</style>
@@ -106,21 +106,21 @@ export function ArticleEditor({ adminKey, article, onDone, onCancel }: {
 function EditorToolbar({ editor }: { editor: ReturnType<typeof useEditor> }) {
   if (!editor) return null;
   const tbBtn = (active: boolean): React.CSSProperties => ({
-    padding: '6px 10px', fontSize: '0.8125rem', fontWeight: 600, fontFamily: 'inherit', cursor: 'pointer',
-    background: active ? 'var(--accent)' : 'transparent', color: active ? 'var(--on-accent)' : 'var(--text-sub)',
-    border: 'none', borderRadius: 'var(--r-6)',
+    minHeight: 44, minWidth: 44, padding: '0 12px', cursor: 'pointer',
+    background: active ? 'var(--accent-soft)' : 'transparent', color: active ? 'var(--accent)' : 'var(--text-sub)',
+    border: 'none',
   });
   return (
-    <div style={{ display: 'flex', gap: 'var(--space-4)', flexWrap: 'wrap', padding: '8px 10px', borderBottom: '1.5px solid var(--line)', background: 'rgba(var(--fg-rgb),0.02)' }}>
-      <button type="button" aria-label="Жирный" style={tbBtn(editor.isActive('bold'))} onClick={() => editor.chain().focus().toggleBold().run()}>Ж</button>
-      <button type="button" aria-label="Курсив" style={tbBtn(editor.isActive('italic'))} onClick={() => editor.chain().focus().toggleItalic().run()}><i>К</i></button>
-      <button type="button" aria-label="Заголовок 2" style={tbBtn(editor.isActive('heading', { level: 2 }))} onClick={() => editor.chain().focus().toggleHeading({ level: 2 }).run()}>H2</button>
-      <button type="button" aria-label="Заголовок 3" style={tbBtn(editor.isActive('heading', { level: 3 }))} onClick={() => editor.chain().focus().toggleHeading({ level: 3 }).run()}>H3</button>
-      <button type="button" style={tbBtn(editor.isActive('bulletList'))} onClick={() => editor.chain().focus().toggleBulletList().run()}>• Список</button>
-      <button type="button" style={tbBtn(editor.isActive('orderedList'))} onClick={() => editor.chain().focus().toggleOrderedList().run()}>1. Список</button>
-      <button type="button" aria-label="Разделитель" style={tbBtn(false)} onClick={() => editor.chain().focus().setHorizontalRule().run()}>―</button>
-      <button type="button" aria-label="Отменить" style={tbBtn(false)} onClick={() => editor.chain().focus().undo().run()}>↶</button>
-      <button type="button" aria-label="Повторить" style={tbBtn(false)} onClick={() => editor.chain().focus().redo().run()}>↷</button>
+    <div style={{ display: 'flex', gap: 'var(--space-4)', flexWrap: 'wrap', padding: '8px 10px', borderBottom: '1px solid var(--line)' }}>
+      <button type="button" className="adm-tool-btn" aria-label="Жирный" style={tbBtn(editor.isActive('bold'))} onClick={() => editor.chain().focus().toggleBold().run()}>Ж</button>
+      <button type="button" className="adm-tool-btn" aria-label="Курсив" style={tbBtn(editor.isActive('italic'))} onClick={() => editor.chain().focus().toggleItalic().run()}><i>К</i></button>
+      <button type="button" className="adm-tool-btn" aria-label="Заголовок 2" style={tbBtn(editor.isActive('heading', { level: 2 }))} onClick={() => editor.chain().focus().toggleHeading({ level: 2 }).run()}>H2</button>
+      <button type="button" className="adm-tool-btn" aria-label="Заголовок 3" style={tbBtn(editor.isActive('heading', { level: 3 }))} onClick={() => editor.chain().focus().toggleHeading({ level: 3 }).run()}>H3</button>
+      <button type="button" className="adm-tool-btn" style={tbBtn(editor.isActive('bulletList'))} onClick={() => editor.chain().focus().toggleBulletList().run()}>• Список</button>
+      <button type="button" className="adm-tool-btn" style={tbBtn(editor.isActive('orderedList'))} onClick={() => editor.chain().focus().toggleOrderedList().run()}>1. Список</button>
+      <button type="button" className="adm-tool-btn" aria-label="Разделитель" style={tbBtn(false)} onClick={() => editor.chain().focus().setHorizontalRule().run()}>―</button>
+      <button type="button" className="adm-tool-btn" aria-label="Отменить" style={tbBtn(false)} onClick={() => editor.chain().focus().undo().run()}>↶</button>
+      <button type="button" className="adm-tool-btn" aria-label="Повторить" style={tbBtn(false)} onClick={() => editor.chain().focus().redo().run()}>↷</button>
     </div>
   );
 }
@@ -128,7 +128,7 @@ function EditorToolbar({ editor }: { editor: ReturnType<typeof useEditor> }) {
 function Field({ label, children, style }: { label: string; children: React.ReactNode; style?: React.CSSProperties }) {
   return (
     <div style={{ marginBottom: 14, ...style }}>
-      <label style={{ display: 'block', fontSize: '0.75rem', color: 'var(--text-faint)', marginBottom: 6 }}>{label}</label>
+      <label style={{ display: 'block', font: 'var(--type-caption)', color: 'var(--text-muted)', marginBottom: 6 }}>{label}</label>
       {children}
     </div>
   );

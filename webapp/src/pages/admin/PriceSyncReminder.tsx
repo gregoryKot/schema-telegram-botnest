@@ -8,11 +8,11 @@ export function PriceSyncReminder({ price, platforms, onDone }: {
 }) {
   if (platforms.length === 0) return null;
   return (
-    <div role="status" style={{ marginTop: 12, padding: '12px 14px', border: '1px solid var(--line-strong)', borderRadius: 'var(--r-10)' }}>
-      <p style={{ margin: '0 0 8px', fontSize: '0.875rem', color: 'var(--text)' }}>
+    <div role="status" className="adm-report">
+      <p style={{ margin: '0 0 8px', font: 'var(--type-caption)', color: 'var(--text)' }}>
         На сайте теперь {price}. На этих площадках цена вписана вручную — её нужно поменять и там:
       </p>
-      <ul style={{ margin: 0, paddingLeft: 'var(--space-20)', fontSize: '0.875rem', lineHeight: 1.5 }}>
+      <ul style={{ margin: 0, paddingLeft: 'var(--space-20)', font: 'var(--type-caption)' }}>
         {platforms.map((p) => (
           <li key={p.url}>
             <a href={p.url} target="_blank" rel="noreferrer" className="u-link">{p.name}</a>
@@ -20,8 +20,7 @@ export function PriceSyncReminder({ price, platforms, onDone }: {
           </li>
         ))}
       </ul>
-      <button type="button" onClick={onDone} className="u-link"
-        style={{ minHeight: 44, marginTop: 2, background: 'none', border: 'none', padding: 0, fontFamily: 'inherit', fontSize: '0.8125rem', cursor: 'pointer' }}>
+      <button type="button" onClick={onDone} className="ds-btn ds-btn--secondary u-mt12">
         Готово, поменяно
       </button>
     </div>

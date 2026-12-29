@@ -1,13 +1,15 @@
 import type { ReactNode } from 'react';
 import type { Trend } from './searchSummaryView';
-import { eb, faint } from './searchStyles';
+import { PaperAlert } from '../../../components/paper/PaperAlert';
+import { card } from '../shared';
+import { faint } from './searchStyles';
 
-// Общие куски вкладки «Поиск и роботы»: секция с линией, свёртка, плашка, тренд, стили таблиц.
+// Общие куски вкладки «Поиск и роботы»: плитка-секция, свёртка, плашка, тренд, стили таблиц.
 
-export function Section({ title, first, children }: { title: string; first?: boolean; children: ReactNode }) {
+export function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <section style={{ padding: first ? '0 0 18px' : '18px 0', borderTop: first ? 'none' : '1px solid var(--line)' }}>
-      <p style={eb}>{title}</p>
+    <section style={card}>
+      <h2 className="adm-h">{title}</h2>
       {children}
     </section>
   );
@@ -16,8 +18,8 @@ export function Section({ title, first, children }: { title: string; first?: boo
 /** Свёртка: тап-цель ≥44, раскрывается нажатием (не только наведением). */
 export function Fold({ label, children }: { label: string; children: ReactNode }) {
   return (
-    <details style={{ borderBlock: '1px solid var(--line)', marginTop: 10 }}>
-      <summary style={{ minHeight: 44, display: 'flex', alignItems: 'center', justifyContent: 'space-between', cursor: 'pointer', fontSize: '0.875rem', color: 'var(--text-sub)' }}>
+    <details style={{ borderTop: '1px solid var(--line)', marginTop: 12 }}>
+      <summary style={{ minHeight: 44, display: 'flex', alignItems: 'center', justifyContent: 'space-between', cursor: 'pointer', font: 'var(--type-caption)', color: 'var(--text-sub)' }}>
         {label}<span aria-hidden>▾</span>
       </summary>
       <div style={{ padding: '6px 0 12px' }}>{children}</div>
@@ -25,17 +27,9 @@ export function Fold({ label, children }: { label: string; children: ReactNode }
   );
 }
 
-/** Плашка-предупреждение: красная рамка, текст обычным цветом. */
+/** Плашка-предупреждение — общая PaperAlert. */
 export function Plate({ children }: { children: ReactNode }) {
-  return (
-    <div role="alert" style={{
-      display: 'flex', gap: 10, alignItems: 'flex-start', padding: '10px 12px', marginTop: 12, fontSize: '0.875rem', color: 'var(--text)',
-      border: '1px solid color-mix(in srgb, var(--accent-red) 40%, transparent)', borderRadius: 'var(--r-12)',
-    }}>
-      <span aria-hidden style={{ color: 'var(--accent-red)', fontWeight: 700 }}>!</span>
-      <span>{children}</span>
-    </div>
-  );
+  return <PaperAlert className="adm-alert" title={children} />;
 }
 
 const TREND_COLOR = { up: 'var(--accent-green)', down: 'var(--accent-red)', flat: 'var(--text-sub)' };

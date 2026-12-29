@@ -11,15 +11,15 @@ export function PriceRow({ label, value, min, unit = '₽', onChange, onSave }: 
 }) {
   const price = parsePriceInput(value, min);
   return (
-    <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-10)', padding: '6px 0', flexWrap: 'wrap' }}>
-      <span style={{ flex: 1, color: 'var(--text)', fontSize: '0.875rem' }}>{label}</span>
+    <div className="adm-form u-mb8">
+      <span style={{ flex: '1 1 240px', color: 'var(--text)', font: 'var(--type-caption)' }}>{label}</span>
       <input type="number" min={min} max={PRICE_MAX} value={value} aria-invalid={price === null}
-        onChange={(e) => onChange(e.target.value)} className="ds-input ds-input--sm" style={{ width: 110 }} />
+        onChange={(e) => onChange(e.target.value)} className="ds-input ds-input--sm adm-num" />
       <span className="u-faint">{unit}</span>
-      <button className="ds-btn" disabled={price === null}
+      <button className="ds-btn ds-btn--secondary" disabled={price === null}
         onClick={() => price !== null && onSave(price)}>Сохранить</button>
       {price === null && (
-        <span style={{ width: '100%', fontSize: '0.75rem', color: 'var(--accent-red)' }}>
+        <span style={{ width: '100%', font: 'var(--type-caption)', color: 'var(--accent-red)' }}>
           Сумма — от {min} до {PRICE_MAX.toLocaleString('ru-RU')} {unit}
         </span>
       )}

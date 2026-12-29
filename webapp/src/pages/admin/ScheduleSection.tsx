@@ -1,5 +1,4 @@
-// Вкладка «Запись» → «Расписание»: пояс, шаг слотов, календарь дней (точечные
-// правки) и недельные правила (когда открыта запись); вынесено из BookingSection.tsx.
+// Вкладка «Запись»: плитка «Расписание» (пояс, шаг, календарь) и плитка «Недельные правила».
 import { useState } from 'react';
 import { api } from '../../api';
 import type { AvailabilityRule } from '../../api';
@@ -12,9 +11,7 @@ import { pad } from '../../../../shared/src/settings/constants';
 const DAYS = ['Вс', 'Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб'];
 const DAYS_FULL = ['Воскресенье', 'Понедельник', 'Вторник', 'Среда', 'Четверг', 'Пятница', 'Суббота'];
 
-export function ScheduleSection({
-  rules, rulesFailed, onChange, adminKey,
-}: {
+export function ScheduleSection({ rules, rulesFailed, onChange, adminKey }: {
   rules: AvailabilityRule[];
   rulesFailed: boolean;
   onChange: () => void;
@@ -37,41 +34,44 @@ export function ScheduleSection({
     onChange();
   };
 
-  return (
+  return (<>
     <section style={card}>
-      <h2 style={{ fontFamily: 'var(--serif)', fontSize: '1.625rem', fontWeight: 400, letterSpacing: '-0.01em', color: 'var(--text)', marginTop: 0, marginBottom: 6 }}>Расписание</h2>
-      <p style={{ fontSize: '0.8125rem', color: 'var(--text-sub)', marginTop: 0, marginBottom: 16 }}>
+      <h2 className="adm-h">Расписание</h2>
+      <p className="adm-cap u-sub u-mb16">
         Недельные правила задают базовое расписание, календарь ниже — точечные правки по дням.
       </p>
       <ScheduleTimezonePicker adminKey={adminKey} onSaved={() => { setTzVersion(v => v + 1); onChange(); }} />
       <ScheduleSlotStepPicker adminKey={adminKey} onSaved={() => setTzVersion(v => v + 1)} />
       <CalendarWeek key={tzVersion} adminKey={adminKey} />
-      <h3 style={{ fontSize: '0.9375rem', fontWeight: 600, color: 'var(--text)', marginTop: 24, marginBottom: 12 }}>Недельные правила</h3>
+    </section>
+    <section style={card}>
+      <h2 className="adm-h">Недельные правила</h2>
       {/* Сбой ≠ пусто: «правил нет» на отказе загрузки провоцирует пересоздать расписание. */}
-      {rulesFailed && <p role="alert" style={{ color: 'var(--accent-red)', fontSize: '0.875rem' }}>Не удалось загрузить расписание — возможно, неверный админ-ключ или нет соединения.</p>}
+      {rulesFailed && <p role="alert" style={{ color: 'var(--accent-red)', font: 'var(--type-caption)' }}>Не удалось загрузить расписание — возможно, неверный админ-ключ или нет соединения.</p>}
       {!rulesFailed && rules.length === 0 && <p className="u-faint14">Пока нет правил. Добавьте слоты ниже.</p>}
       {rules.map(r => (
-        <div key={r.id} style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-12)', padding: '8px 0', borderBottom: '1px solid var(--line)', opacity: r.isActive ? 1 : 0.45 }}>
-          <strong style={{ width: 36, color: 'var(--text)' }}>{DAYS[r.dayOfWeek]}</strong>
-          <span style={{ flex: 1, color: 'var(--text-sub)', fontSize: '0.875rem' }}>
-            {pad(r.startHour)}:{pad(r.startMinute)}–{pad(r.endHour)}:{pad(r.endMinute)} · {r.sessionDuration} мин
+        <div key={r.id} className={r.isActive ? 'adm-line adm-row' : 'adm-line adm-row is-off'}>
+          <strong>{DAYS[r.dayOfWeek]}</strong>
+          <span className="adm-cap u-flex1">
+            <span className="adm-nb">{pad(r.startHour)}:{pad(r.startMinute)}–{pad(r.endHour)}:{pad(r.endMinute)}</span> · <span className="adm-nb">{r.sessionDuration} мин</span>
           </span>
           <button className="ds-btn ds-btn--secondary" onClick={() => api.adminToggleRule(adminKey, r.id, !r.isActive).then(onChange)}>
             {r.isActive ? 'Выкл' : 'Вкл'}
           </button>
-          <button aria-label="Удалить правило" className="ds-btn ds-btn--secondary" style={{ color: 'var(--accent-red)' }} onClick={() => api.adminDeleteRule(adminKey, r.id).then(onChange)}>✕</button>
+          <button aria-label="Удалить правило" className="ds-btn ds-btn--icon" onClick={() => api.adminDeleteRule(adminKey, r.id).then(onChange)}>✕</button>
         </div>
       ))}
-      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--space-8)', alignItems: 'center', marginTop: 16 }}>
-        <select className="ds-input ds-input--sm" value={day} onChange={e => setDay(Number(e.target.value))}>
+      <div className="adm-form u-mt16">
+        <select aria-label="День недели" className="ds-input ds-input--sm" value={day} onChange={e => setDay(Number(e.target.value))}>
           {DAYS_FULL.map((d, i) => <option key={i} value={i}>{d}</option>)}
         </select>
-        <input className="ds-input ds-input--sm" type="time" value={start} onChange={e => setStart(e.target.value)} />
-        <span className="u-faint">–</span>
-        <input className="ds-input ds-input--sm" type="time" value={end} onChange={e => setEnd(e.target.value)} />
-        <label className="u-faint13">сессия<input className="ds-input ds-input--sm" style={{ width: 56, marginLeft: 4 }} type="number" value={duration} onChange={e => setDuration(Number(e.target.value))} /></label>
-        <button className="ds-btn" onClick={add}>Добавить</button>
+        <span className="adm-pair">
+          <input aria-label="Начало" className="ds-input ds-input--sm" type="time" value={start} onChange={e => setStart(e.target.value)} />–
+          <input aria-label="Конец" className="ds-input ds-input--sm" type="time" value={end} onChange={e => setEnd(e.target.value)} />
+        </span>
+        <label className="adm-pair adm-cap">сессия, мин<input className="ds-input ds-input--sm adm-num" type="number" value={duration} onChange={e => setDuration(Number(e.target.value))} /></label>
+        <button className="ds-btn ds-btn--secondary" onClick={add}>Добавить</button>
       </div>
     </section>
-  );
+  </>);
 }

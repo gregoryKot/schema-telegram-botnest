@@ -1,0 +1,35 @@
+/* Админка (/admin): тихие плитки (pages/admin/shared.ts), внутри — белые поля. Вкладка «Стиль» обёртки .adm не получает. */
+.adm-tabs { margin-bottom: 24px; }
+.adm .ds-input, .adm .ds-textarea { background: var(--surface); max-width: 100%; }
+.adm .ds-textarea { field-sizing: content; }
+.adm .ds-chip--toggle { min-height: 44px; padding: 0 16px; font: var(--type-action); }
+.adm .ds-chip--toggle:not(.is-on), .adm .pa-alert { background: var(--surface); }
+/* Подвкладок бывает на несколько строк: точка между ними повисала бы в конце строки. */
+.adm .lt-quiet--mark { column-gap: 12px; }
+.adm .lt-sep { display: none; }
+.adm-h { margin: 0 0 12px; font: var(--type-section); color: var(--text); }
+.adm-cap { font: var(--type-caption); }
+.adm-nb { white-space: nowrap; }
+/* Строки списка в плитке: черта между соседями, после последней её нет. */
+.adm-line { padding: 12px 0; }
+.adm-line + .adm-line { border-top: 1px solid var(--line); }
+.adm-row { display: flex; align-items: center; gap: 12px; }
+/* Правило выключено: приглушено цветом, без прозрачности. */
+.adm-row > strong { min-width: 24px; }
+.adm-row.is-off, .adm-row.is-off strong { color: var(--text-muted); }
+/* Поле внутри строки не сжимается до нечитаемого: пара времён держится вместе. */
+.adm-form { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.adm-pair { display: inline-flex; align-items: center; gap: 8px; }
+.adm-num.ds-input { width: 7em; }
+.adm-switch { display: flex; align-items: center; gap: 12px; min-height: 44px; font: var(--type-text); color: var(--text); cursor: pointer; }
+.adm-chip { padding: 4px 12px; border-radius: var(--r-pill); font: var(--type-caption); background: var(--surface); color: var(--text-muted); }
+.adm-chip--ok { background: var(--ok-bg); color: var(--ok-ink); }
+.adm-chip--warn { background: var(--warn-bg); color: var(--warn-ink); }
+.adm-slot-chip, .adm-tool-btn { border-radius: var(--r-pill); font: var(--type-action); }
+.adm-report { margin: 12px 0 0; padding: 12px 16px; border-radius: var(--r-16); background: var(--surface); font: var(--type-caption); color: var(--text); white-space: pre-wrap; }
+.adm-alert { margin-top: 12px; }
+/* Выбор файла: сам input скрыт, но в порядке Tab; фокус виден на кнопке-подписи. */
+.adm-file { position: relative; }
+.adm-file > input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+.adm-file > input::file-selector-button { cursor: pointer; }
+.adm-file:focus-within { outline: 2px solid var(--accent); outline-offset: 4px; }

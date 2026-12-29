@@ -8,14 +8,14 @@ import { bookingContactLine } from './bookingContactLine';
 import { BookingMeetingLink } from './BookingMeetingLink';
 import { needsConfirmFinish } from './confirmFinish';
 import { card } from './shared';
+import { StatusChip } from './StatusChip';
 import { useSaveFeedback } from './useSaveFeedback';
 import { formatMoment } from '../../../../shared/src/utils/dateText';
 const fmtTime = (at: Date) => formatMoment(at, { timeZone: 'Europe/Moscow', weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
 
 type Filter = 'upcoming' | 'cancelled' | 'past' | 'all';
 const FILTERS: { id: Filter; label: string }[] = [
-  { id: 'upcoming', label: 'Будущие' },
-  { id: 'cancelled', label: 'Отменённые' },
+  { id: 'upcoming', label: 'Будущие' }, { id: 'cancelled', label: 'Отменённые' },
   { id: 'past', label: 'Прошедшие' },
   { id: 'all', label: 'Все' },
 ];
@@ -35,11 +35,11 @@ export function BookingsManager({ adminKey }: { adminKey: string }) {
 
   return (
     <section style={card}>
-      <h2 style={{ fontFamily: 'var(--serif)', fontSize: '1.625rem', fontWeight: 400, letterSpacing: '-0.01em', color: 'var(--text)', marginTop: 0, marginBottom: 14 }}>Записи</h2>
-      <div style={{ display: 'flex', gap: 6, marginBottom: 16, flexWrap: 'wrap' }}>
+      <h2 className="adm-h">Записи</h2>
+      <div role="group" aria-label="Отбор записей" className="u-wrap8 u-mb16">
         {FILTERS.map(f => (
-          <button key={f.id} onClick={() => setFilter(f.id)}
-            className={`ds-btn${filter === f.id ? '' : ' ds-btn--secondary'}`}>{f.label}</button>
+          <button key={f.id} type="button" aria-pressed={filter === f.id} onClick={() => setFilter(f.id)}
+            className={`ds-chip ds-chip--toggle${filter === f.id ? ' is-on' : ''}`}>{f.label}</button>
         ))}
       </div>
       {feedback}
@@ -48,17 +48,17 @@ export function BookingsManager({ adminKey }: { adminKey: string }) {
       {!failed && !bookings && <SkeletonLines widths={['60%', '90%', '75%']} />}
       {!failed && bookings?.length === 0 && <p className="u-faint14">Записей нет.</p>}
       {!failed && bookings?.map(b => (
-        <div key={b.id} style={{ padding: '12px 0', borderBottom: '1px solid var(--line)' }}>
+        <div key={b.id} className="adm-line">
           <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-10)', flexWrap: 'wrap' }}>
-            <strong style={{ color: 'var(--text)', fontSize: '0.875rem' }}>{fmtTime(new Date(b.startsAt))} МСК</strong>
-            <span style={{ fontSize: '0.75rem', padding: '2px 8px', borderRadius: 'var(--r-4)', background: statusBg(b.status), color: '#fff' }}>{statusLabel(b.status)}</span>
+            <strong style={{ color: 'var(--text)', font: 'var(--type-action)' }}>{fmtTime(new Date(b.startsAt))} МСК</strong>
+            <StatusChip tone={statusTone(b.status)}>{statusLabel(b.status)}</StatusChip>
             <span className="u-flex1" />
-            {b.status === 'HELD' && <button className="ds-btn" onClick={() => act('Не удалось подтвердить запись', () => api.adminConfirm(adminKey, b.id))}>Подтвердить</button>}
-            {needsConfirmFinish(b) && <button className="ds-btn" onClick={() => act('Не удалось доделать запись', () => api.adminConfirm(adminKey, b.id))}>Доделать</button>}
+            {b.status === 'HELD' && <button className="ds-btn ds-btn--secondary" onClick={() => act('Не удалось подтвердить запись', () => api.adminConfirm(adminKey, b.id))}>Подтвердить</button>}
+            {needsConfirmFinish(b) && <button className="ds-btn ds-btn--secondary" onClick={() => act('Не удалось доделать запись', () => api.adminConfirm(adminKey, b.id))}>Доделать</button>}
             {b.status !== 'CANCELLED' && b.status !== 'COMPLETED' && <button className="ds-btn ds-btn--secondary" style={{ color: 'var(--accent-red)' }} onClick={() => act('Не удалось отменить запись', () => api.adminCancel(adminKey, b.id))}>Отменить</button>}
           </div>
-          <div style={{ fontSize: '0.875rem', color: 'var(--text-sub)', marginTop: 6 }}>{bookingContactLine(b)}</div>
-          {needsConfirmFinish(b) && <div style={{ fontSize: '0.8125rem', color: 'var(--accent-red)', marginTop: 6 }}>Подтверждена, но ссылка на встречу и календарь ещё не готовы. «Доделать» повторит только то, что не прошло; клиенту ничего не уйдёт.</div>}
+          <div style={{ font: 'var(--type-caption)', color: 'var(--text-sub)', marginTop: 6 }}>{bookingContactLine(b)}</div>
+          {needsConfirmFinish(b) && <div style={{ font: 'var(--type-caption)', color: 'var(--accent-red)', marginTop: 6 }}>Подтверждена, но ссылка на встречу и календарь ещё не готовы. «Доделать» повторит только то, что не прошло; клиенту ничего не уйдёт.</div>}
           <BookingMeetingLink meetingUrl={b.meetingUrl} />
         </div>
       ))}
@@ -67,4 +67,4 @@ export function BookingsManager({ adminKey }: { adminKey: string }) {
 }
 
 function statusLabel(s: string) { return { HELD: 'Ожидает', CONFIRMED: 'Подтверждена', CANCELLED: 'Отменена', COMPLETED: 'Завершена' }[s] ?? s; }
-function statusBg(s: string) { return { HELD: 'var(--c-amber)', CONFIRMED: 'var(--accent)', CANCELLED: '#999', COMPLETED: 'var(--accent-green)' }[s] ?? '#999'; }
+const statusTone = (s: string) => s === 'HELD' ? 'warn' : s === 'CONFIRMED' || s === 'COMPLETED' ? 'ok' : undefined;

@@ -34,7 +34,7 @@ describe('OverviewTab', () => {
     overview.mockResolvedValue(DATA);
     render(<OverviewTab adminKey="k" days={30} />);
     await screen.findByText('Сегодня заходили');
-    fireEvent.click(screen.getByRole('button', { name: 'Действия' }));
+    fireEvent.click(screen.getByRole('tab', { name: 'Действия' }));
     expect(screen.getByText(/действий 22/)).toBeTruthy();
     fireEvent.keyDown(screen.getByRole('slider'), { key: 'ArrowLeft' });
     expect(screen.getByText(/действий 10/)).toBeTruthy();

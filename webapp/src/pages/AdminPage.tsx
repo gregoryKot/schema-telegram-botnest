@@ -7,6 +7,8 @@ import { HealthyAdultSection } from './admin/HealthyAdultSection';
 import { AnalyticsSection } from './admin/analytics/AnalyticsSection';
 import { StyleBookTab } from './admin/styleBook/StyleBookTab';
 import { TABS, type Tab } from './admin/tabs';
+import { LineTabs } from '../components/LineTabs';
+import '../styles/admin.css';
 
 // L7 (аудит 2026-08): ключ админа в sessionStorage, не localStorage — XSS не
 // утащит его из закрытой вкладки и он не переживает браузер (вводится раз в сессию).
@@ -53,19 +55,15 @@ export function AdminPage() {
     <div className="ym-hide-content" style={{ width: '100%', boxSizing: 'border-box', maxWidth: 760, margin: '40px auto', padding: '0 20px 80px', fontFamily: 'var(--sans)' }}>
       <h1 style={{ font: 'var(--type-page)', color: 'var(--text)', marginBottom: 20 }}>Админка</h1>
 
-      <div style={{ display: 'flex', gap: 8, marginBottom: 24, flexWrap: 'wrap' }}>
-        {TABS.map(t => (
-          <button key={t.id} onClick={() => setTab(t.id)}
-            className={`ds-btn${tab === t.id ? '' : ' ds-btn--secondary'}`}>{t.label}</button>
-        ))}
-      </div>
-
+      <LineTabs className="adm-tabs" look="scroll" label="Разделы админки" tabs={TABS} value={tab} onPick={setTab} />
+      <div className={tab === 'style' ? undefined : 'adm'}>
       {tab === 'analytics' && <AnalyticsSection adminKey={key} />}
       {tab === 'booking' && <BookingSection adminKey={key} />}
       {tab === 'articles' && <ArticlesSection adminKey={key} />}
       {tab === 'photo' && <PhotoSection adminKey={key} />}
       {tab === 'healthyAdult' && <HealthyAdultSection adminKey={key} />}
       {tab === 'style' && <StyleBookTab />}
+      </div>
     </div>
   );
 }

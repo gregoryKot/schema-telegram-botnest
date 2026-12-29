@@ -217,6 +217,16 @@ describe('HealthyAdultSection — массовый импорт (HealthyAdultImp
     await screen.findByText(/Ещё не звучали: 3 из 5/);
   });
 
+  it('запаса меньше недели — плашка «внимание», хватает — обычная строка', async () => {
+    mockApi.adminPhrasePoolStatus.mockResolvedValue({ enabled: 5, unused: 1, daysLeft: 2 });
+    render(<MemoryRouter><HealthyAdultSection adminKey="k" /></MemoryRouter>);
+    expect((await screen.findByText('Пора пополнить.')).closest('.pa-alert')).toBeTruthy();
+    cleanup();
+    mockApi.adminPhrasePoolStatus.mockResolvedValue({ enabled: 5, unused: 5, daysLeft: 20 });
+    render(<MemoryRouter><HealthyAdultSection adminKey="k" /></MemoryRouter>);
+    expect((await screen.findByText(/Ещё не звучали: 5 из 5/)).closest('.pa-alert')).toBeNull();
+  });
+
   it('пустая строка не считается — кнопка показывает 0 и задизейблена', async () => {
     render(<MemoryRouter><HealthyAdultSection adminKey="k" /></MemoryRouter>);
     await screen.findByDisplayValue('Устал – значит устал.');

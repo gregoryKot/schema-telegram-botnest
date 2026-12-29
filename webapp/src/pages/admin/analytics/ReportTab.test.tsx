@@ -20,7 +20,7 @@ describe('ReportTab', () => {
     expect(await screen.findByText('Всего')).toBeTruthy();
     expect(container.textContent).toContain('1 < 2');
     expect(section).toHaveBeenCalledWith('k', 'a');
-    fireEvent.click(screen.getByRole('button', { name: 'Деньги' }));
+    fireEvent.click(screen.getByRole('tab', { name: 'Деньги' }));
     expect(await screen.findByText('второй')).toBeTruthy();
   });
   it('нет разделов — «Пока нет данных»', async () => {

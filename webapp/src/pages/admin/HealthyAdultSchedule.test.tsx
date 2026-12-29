@@ -40,7 +40,8 @@ describe('HealthyAdultSchedule', () => {
     await screen.findByText(/Следующий пост/);
     fireEvent.click(screen.getByRole('button', { name: 'вс' }));
     fireEvent.click(screen.getByRole('button', { name: 'Добавить время' }));
-    fireEvent.click(screen.getByLabelText('Ровно в указанное время'));
+    fireEvent.click(screen.getByText('Ровно в указанное время')); // нажимается вся строка, не только галочка
+    expect(screen.getByRole('switch', { name: 'Ровно в указанное время' }).getAttribute('aria-checked')).toBe('true');
     fireEvent.click(screen.getByRole('button', { name: 'Сохранить' }));
     await waitFor(() => expect(m.adminPutSchedule).toHaveBeenCalled());
     expect(m.adminPutSchedule).toHaveBeenCalledWith('k', {

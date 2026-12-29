@@ -15,20 +15,20 @@ import type { AdminCalendarCellState } from '../../../api';
  */
 export function chipStyles(state: AdminCalendarCellState, past = false): CSSProperties {
   if (past && state !== 'booked') {
-    return { background: 'transparent', border: '1.5px solid var(--line)', color: 'var(--text-ghost)' };
+    return { background: 'transparent', border: '1px solid var(--line)', color: 'var(--text-muted)' };
   }
   switch (state) {
     case 'free':
-      return { background: 'color-mix(in srgb, var(--accent-green) 16%, transparent)', border: '1.5px solid var(--accent-green)', color: 'var(--text)' };
+      return { background: 'var(--ok-bg)', border: '1px solid transparent', color: 'var(--ok-ink)' };
     case 'extra':
-      return { background: 'color-mix(in srgb, var(--accent-green) 16%, transparent)', border: '1.5px dashed var(--accent-green)', color: 'var(--text)' };
+      return { background: 'var(--ok-bg)', border: '1px dashed var(--line-control)', color: 'var(--ok-ink)' };
     case 'busy':
-      return { background: 'color-mix(in srgb, var(--accent-yellow) 18%, transparent)', border: '1.5px solid var(--accent-yellow)', color: 'var(--text-sub)' };
+      return { background: 'var(--warn-bg)', border: '1px solid transparent', color: 'var(--warn-ink)' };
     case 'blocked':
-      return { background: 'var(--surface-3)', border: '1.5px solid transparent', color: 'var(--text-faint)', textDecoration: 'line-through' };
+      return { background: 'var(--surface-3)', border: '1px solid transparent', color: 'var(--text-muted)', textDecoration: 'line-through' };
     case 'booked':
-      return { background: 'var(--accent)', border: '1.5px solid var(--accent)', color: 'var(--on-accent)' };
+      return { background: 'var(--accent)', border: '1px solid var(--accent)', color: 'var(--on-accent)' };
     case 'off':
-      return { background: 'transparent', border: '1.5px dashed var(--line-strong)', color: 'var(--text-ghost)' };
+      return { background: 'transparent', border: '1px dashed var(--line-control)', color: 'var(--text-muted)' };
   }
 }

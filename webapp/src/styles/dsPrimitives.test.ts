@@ -393,6 +393,7 @@ describe('поля ввода: тихая плитка', () => {
   /** Поле на подложке того же --field-bg: своя заливка, иначе плитки не видно. */
   const OWN_FILL: Record<string, string> = {
     '.sw-item .ds-input, .sw-item .ds-textarea': 'var(--surface)', // белые поля в мягкой карточке «Что делали»
+    '.adm .ds-input, .adm .ds-textarea': 'var(--surface)', // белые поля в плитках админки
     '.st-form--become :is(.ds-input, .ds-textarea)': 'var(--surface)', // белые поля на тихом листе настроек
   };
   const values = (body: string, prop: RegExp) => [...body.matchAll(new RegExp(`(?:^|;)\\s*(?:${prop.source})\\s*:\\s*([^;]+)`, 'g'))].map((m) => m[1].trim());

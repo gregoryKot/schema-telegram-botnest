@@ -48,28 +48,28 @@ export function PhotoSection({ adminKey }: { adminKey: string }) {
 
   return (
     <section style={card}>
-      <h2 style={{ fontFamily: 'var(--serif)', fontSize: '1.625rem', fontWeight: 400, letterSpacing: '-0.01em', color: 'var(--text)', marginTop: 0, marginBottom: 14 }}>Фото на сайте</h2>
-      <p style={{ fontSize: '0.8125rem', color: 'var(--text-faint)', marginBottom: 16 }}>Используется в блоке «Обо мне» и в шапке. Загрузите новое фото — оно автоматически сожмётся под нужный размер.</p>
+      <h2 className="adm-h">Фото на сайте</h2>
+      <p style={{ font: 'var(--type-caption)', color: 'var(--text-muted)', marginBottom: 16 }}>Используется в блоке «Обо мне» и в шапке. Загрузите новое фото — оно автоматически сожмётся под нужный размер.</p>
 
       <div style={{ display: 'flex', gap: 20, alignItems: 'flex-start', flexWrap: 'wrap' }}>
         <div>
-          <p style={{ fontSize: '0.75rem', color: 'var(--text-faint)', margin: '0 0 8px' }}>Сейчас на сайте</p>
-          <img src={current ?? '/gregory.jpg'} alt="Текущее фото" style={{ width: 140, height: 140, objectFit: 'cover', borderRadius: 'var(--r-14)', border: '1px solid var(--line)' }} />
+          <p style={{ font: 'var(--type-caption)', color: 'var(--text-muted)', margin: '0 0 8px' }}>Сейчас на сайте</p>
+          <img src={current ?? '/gregory.jpg'} alt="Текущее фото" style={{ width: 140, height: 140, objectFit: 'cover', borderRadius: 'var(--r-16)' }} />
         </div>
         {preview && (
           <div>
-            <p style={{ fontSize: '0.75rem', color: 'var(--text-faint)', margin: '0 0 8px' }}>Новое (превью)</p>
-            <img src={preview} alt="Новое фото" style={{ width: 140, height: 140, objectFit: 'cover', borderRadius: 'var(--r-14)', border: '1px solid var(--accent)' }} />
+            <p style={{ font: 'var(--type-caption)', color: 'var(--text-muted)', margin: '0 0 8px' }}>Новое (превью)</p>
+            <img src={preview} alt="Новое фото" style={{ width: 140, height: 140, objectFit: 'cover', borderRadius: 'var(--r-16)' }} />
           </div>
         )}
       </div>
 
       <div className="u-mt16">
-        <input type="file" accept="image/*" onChange={onFile} />
+        <label className="ds-btn ds-btn--secondary adm-file">Выбрать фото<input type="file" accept="image/*" onChange={onFile} /></label>
       </div>
 
-      {error && <p style={{ color: 'var(--accent-red)', fontSize: '0.8125rem', margin: '10px 0 0' }}>{error}</p>}
-      {saved && <p style={{ color: 'var(--accent-green)', fontSize: '0.8125rem', margin: '10px 0 0' }}>Фото сохранено ✓</p>}
+      {error && <p style={{ color: 'var(--accent-red)', font: 'var(--type-caption)', margin: '10px 0 0' }}>{error}</p>}
+      {saved && <p style={{ color: 'var(--accent-green)', font: 'var(--type-caption)', margin: '10px 0 0' }}>Фото сохранено ✓</p>}
 
       {preview && (
         <div className="u-mt16">

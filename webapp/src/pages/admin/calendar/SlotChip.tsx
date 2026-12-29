@@ -45,6 +45,7 @@ export function SlotChip({
   return (
     <button
       type="button"
+      className="adm-slot-chip"
       disabled={!clickable}
       aria-label={`${time} — ${label}`}
       title={title}
@@ -53,11 +54,7 @@ export function SlotChip({
         position: 'relative',
         minHeight: 44,
         minWidth: 64,
-        padding: '0 10px',
-        borderRadius: 'var(--r-10)',
-        fontSize: '0.875rem',
-        fontWeight: 600,
-        fontFamily: 'inherit',
+        padding: '0 12px',
         fontVariantNumeric: 'tabular-nums',
         cursor: clickable ? 'pointer' : 'default',
         opacity,

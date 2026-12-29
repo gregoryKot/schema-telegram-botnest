@@ -1,58 +1,48 @@
-import type { CSSProperties, ReactNode } from 'react';
+import type { ReactNode } from 'react';
+import { LineTabs } from '../../../components/LineTabs';
 import { card } from '../shared';
 import { Skeleton } from '../../../components/Skeleton';
 
 /** Одна строка вверху вкладки: что здесь видно. */
 export function Hint({ children }: { children: ReactNode }) {
-  return <p style={{ margin: '0 0 16px', fontSize: '0.875rem', color: 'var(--text-sub)', lineHeight: 1.5 }}>{children}</p>;
+  return <p style={{ margin: '0 0 16px', font: 'var(--type-caption)', color: 'var(--text-sub)' }}>{children}</p>;
 }
 
 export function ErrorRetry({ message, onRetry }: { message: string; onRetry: () => void }) {
   return (
     <div role="alert" style={{ ...card, display: 'flex', flexDirection: 'column', gap: 12, alignItems: 'flex-start' }}>
-      <span style={{ color: 'var(--accent-red)', fontSize: '0.875rem' }}>{message}</span>
+      <span style={{ color: 'var(--accent-red)', font: 'var(--type-caption)' }}>{message}</span>
       <button type="button" className="ds-btn" onClick={onRetry}>Повторить</button>
     </div>
   );
 }
 
 export const EmptyNote = ({ children = 'Пока нет данных' }: { children?: ReactNode }) => (
-  <p style={{ color: 'var(--text-sub)', fontSize: '0.875rem', margin: '8px 0' }}>{children}</p>
+  <p style={{ color: 'var(--text-sub)', font: 'var(--type-caption)', margin: '8px 0' }}>{children}</p>
 );
 
 export function Title({ children }: { children: ReactNode }) {
-  return <h3 style={{ margin: '0 0 12px', fontSize: '1rem', fontWeight: 600, color: 'var(--text)' }}>{children}</h3>;
+  return <h3 className="adm-h">{children}</h3>;
 }
 
-interface PillsProps<T extends string | number> {
+interface SubTabsProps<T extends string | number> {
   items: readonly { id: T; label: string }[];
   value: T;
   onChange: (v: T) => void;
   label: string;
 }
 
-/** Переключатель-«таблетки»: тап-цель ≥44, выбранная отмечена aria-pressed. */
-export function Pills<T extends string | number>({ items, value, onChange, label }: PillsProps<T>) {
-  return (
-    <div role="group" aria-label={label} style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
-      {items.map((it) => {
-        const on = it.id === value;
-        const style: CSSProperties = {
-          minHeight: 44, minWidth: 44, padding: '0 14px', fontSize: '0.8125rem', fontWeight: 600, fontFamily: 'inherit', cursor: 'pointer',
-          borderRadius: 'var(--r-8)', background: on ? 'var(--accent)' : 'transparent', color: on ? 'var(--on-accent)' : 'var(--text-sub)',
-          border: `1.5px solid ${on ? 'var(--accent)' : 'var(--line-strong)'}`,
-        };
-        return <button key={it.id} type="button" aria-pressed={on} style={style} onClick={() => onChange(it.id)}>{it.label}</button>;
-      })}
-    </div>
-  );
+/** Выбор внутри раздела — тихие вкладки; числовой id (период) идёт в них строкой. */
+export function SubTabs<T extends string | number>({ items, value, onChange, label }: SubTabsProps<T>) {
+  const pick = (id: string) => { const it = items.find((x) => String(x.id) === id); if (it) onChange(it.id); };
+  return <LineTabs look="quiet" className="lt-quiet--mark" label={label} value={String(value)} onPick={pick} tabs={items.map((it) => ({ id: String(it.id), label: it.label }))} />;
 }
 
 /** Горизонтальная полоса: ширина — доля от максимума. */
 export function Bar({ pct, muted }: { pct: number; muted?: boolean }) {
   return (
-    <div aria-hidden style={{ height: 8, borderRadius: 4, background: 'color-mix(in srgb, var(--text-sub) 14%, transparent)', overflow: 'hidden' }}>
-      <div style={{ width: `${pct}%`, height: '100%', borderRadius: 4, background: muted ? 'var(--line-strong)' : 'var(--accent)' }} />
+    <div aria-hidden style={{ height: 8, borderRadius: 'var(--r-4)', background: 'color-mix(in srgb, var(--text-sub) 14%, transparent)', overflow: 'hidden' }}>
+      <div style={{ width: `${pct}%`, height: '100%', borderRadius: 'var(--r-4)', background: muted ? 'var(--line-strong)' : 'var(--accent)' }} />
     </div>
   );
 }
@@ -61,7 +51,7 @@ export function Bar({ pct, muted }: { pct: number; muted?: boolean }) {
 export function CardsSkeleton({ count = 3, height = 120 }: { count?: number; height?: number }) {
   return (
     <div aria-hidden className="u-col12">
-      {Array.from({ length: count }, (_, i) => <Skeleton key={i} height={height} radius={14} />)}
+      {Array.from({ length: count }, (_, i) => <Skeleton key={i} height={height} radius={24} />)}
     </div>
   );
 }

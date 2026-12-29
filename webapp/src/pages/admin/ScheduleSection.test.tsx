@@ -58,8 +58,16 @@ describe('ScheduleSection — недельные правила', () => {
 
   it('показывает существующее правило человеческим текстом', async () => {
     render(<ScheduleSection rules={[rule()]} rulesFailed={false} onChange={() => {}} adminKey="k" />);
-    await screen.findByText(/10:00–19:00 · 50 мин$/);
+    const time = await screen.findByText('10:00–19:00');
+    expect(time.parentElement?.textContent).toBe('10:00–19:00 · 50 мин');
     expect(screen.queryByText(/\(\+10\)/)).toBeNull();
+  });
+
+  it('выключенное правило приглушено цветом, а не прозрачностью', async () => {
+    render(<ScheduleSection rules={[rule({ isActive: false })]} rulesFailed={false} onChange={() => {}} adminKey="k" />);
+    const row = (await screen.findByText('10:00–19:00')).closest('.adm-line') as HTMLElement;
+    expect(row.classList.contains('is-off')).toBe(true);
+    expect(row.style.opacity).toBe('');
   });
 
   it('добавление правила вызывает API с введёнными параметрами', async () => {

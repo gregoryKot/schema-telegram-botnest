@@ -38,7 +38,7 @@ describe('TherapistsTab', () => {
     therapists.mockResolvedValue([ROWS[0], { ...ROWS[2], lastActive: '2020-01-01T00:00:00Z' }]);
     render(<TherapistsTab adminKey="k" days={30} />);
     await screen.findByText(/2 терапевта/);
-    fireEvent.click(screen.getByRole('button', { name: 'По давности захода' }));
+    fireEvent.click(screen.getByRole('tab', { name: 'По давности захода' }));
     expect(screen.getAllByText(/^(Анна|Вера)$/).map((n) => n.textContent)).toEqual(['Анна', 'Вера']);
   });
   it('пустой список и ошибка', async () => {
