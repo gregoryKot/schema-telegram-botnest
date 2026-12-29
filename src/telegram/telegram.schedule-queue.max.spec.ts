@@ -81,7 +81,7 @@ describe('очередь: канал MAX', () => {
     await runProcessQueue(t.d);
     expect(t.max).toHaveBeenCalledWith(
       '9001',
-      expect.stringContaining('«Карте себя»'),
+      expect.stringContaining('«Моей карте»'),
     );
     expect(t.max.mock.calls[0][1]).not.toContain('Уязвимый');
     expect(t.notificationService.markSent).toHaveBeenCalledWith(1);

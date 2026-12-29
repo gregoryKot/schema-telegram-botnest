@@ -22,6 +22,7 @@ function stubApi(overrides: Partial<JourneyContentApi>): JourneyContentApi {
     'getModeDiaryEntry',
     'getGratitudeDiaryEntry',
     'getBeliefCheck',
+    'getPhraseCheck',
     'getLetter',
     'getFlashcard',
     'getSafePlace',
@@ -244,6 +245,28 @@ describe('fetchJourneyResult — сохранил → нашёл по id', () =>
       { title: 'Напоминание себе', text: 'Это пройдёт' },
       { title: 'Что делать', text: 'Подышать' },
     ]);
+  });
+
+  it('phrase_check: по id — фраза, приметы подписями и ответ себе', async () => {
+    const api = stubApi({
+      getPhraseCheck: byId({
+        9: { phrase: 'ничего не выходит', marks: ['goal'], rewrite: 'я учусь' },
+      }),
+    });
+    const item = { type: 'phrase_check', at: '2026-07-01', id: 9 };
+
+    const parts = await fetchJourneyDetail(api, item);
+    expect(parts.map((p) => p.title)).toEqual([
+      'Было',
+      'Приметы критика',
+      'Ответ себе',
+    ]);
+    expect(parts[1].text).toBeTruthy();
+    expect(parts[1].text).not.toContain('goal');
+    expect(parts[2]).toMatchObject({ text: 'я учусь', healthy: true });
+    // На карточке — две реплики, без списка примет.
+    const card = await fetchJourneyResult(api, item);
+    expect(card?.parts.map((p) => p.title)).toEqual(['Было', 'Ответ себе']);
   });
 
   it('safe_place: своя запись без id-списка, читается целиком', async () => {
