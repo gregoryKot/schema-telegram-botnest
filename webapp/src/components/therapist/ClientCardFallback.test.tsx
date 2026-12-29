@@ -34,6 +34,13 @@ describe('ClientLoadFailed', () => {
     expect(tabs[0].getAttribute('aria-selected')).toBe('true');
     expect(tabs.every((t) => t.disabled)).toBe(true);
   });
+  it('плашка называет открытый раздел', () => {
+    for (const [tab, title] of [['client_notes', 'Записи клиента не загрузились.'], ['ysq', 'Тест не загрузился.'], ['overview', 'Карточка клиента не загрузилась.']] as const) {
+      const { container, unmount } = render(<ClientLoadFailed tab={tab} onRetry={vi.fn()} />);
+      expect(container.querySelector('[role="alert"]')?.textContent?.replace(/\s/g, ' ')).toContain(title);
+      unmount();
+    }
+  });
   it('на других вкладках ряда нет', () => {
     expect(render(<ClientLoadFailed tab="overview" onRetry={vi.fn()} />).container.querySelector('[role="tab"]')).toBeNull();
   });

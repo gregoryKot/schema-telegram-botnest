@@ -22,7 +22,7 @@ const requestTasksOpen = vi.hoisted(() => vi.fn());
 vi.mock('../../sections/tasks/tasksLaunch', () => ({ requestTasksOpen }));
 import { api } from '../../api';
 import { cacheClientRelation } from '../../utils/therapistContact';
-import { EntryFlows } from './EntryFlows';
+import { EntryHost } from './EntryFlows.test-helpers';
 
 const m = api as unknown as Record<string, ReturnType<typeof vi.fn>>;
 
@@ -30,7 +30,7 @@ function setup(onDone = vi.fn()) {
   const ov = { setTrackerNeedId: vi.fn(), setShowTrackerOverlay: vi.fn(), openSchema: vi.fn() };
   render(
     <MemoryRouter initialEntries={['/today?startapp=x']}>
-      <EntryFlows ov={ov as never} onDone={onDone} />
+      <EntryHost ov={ov as never} onDone={onDone} />
     </MemoryRouter>,
   );
   return Object.assign(ov, { onDone });
@@ -63,9 +63,9 @@ describe('EntryFlows', () => {
     await waitFor(() => expect(m.joinTherapy).toHaveBeenCalledWith('ABC'));
     await waitFor(() => expect(cacheClientRelation).toHaveBeenCalledTimes(1));
     // Инцидент 2026-10-26: окно молча закрывалось — теперь «Доступ открыт»
-    // с именем терапевта, закрывается по «Понятно».
+    // с именем терапевта, закрывается по «Закрыть».
     expect(await screen.findByText(/Терапевт Анна видит/)).toBeTruthy();
-    fireEvent.click(screen.getByText('Понятно'));
+    fireEvent.click(screen.getByText('Закрыть'));
     await waitFor(() => expect(screen.queryByText('Доступ открыт')).toBeNull());
   });
 
@@ -103,7 +103,7 @@ describe('EntryFlows', () => {
     }],
     ['присоединение', async () => {
       fireEvent.click(screen.getByText('Присоединиться'));
-      await screen.findByText('Доступ открыт'); // «Понятно» не нажато: доступ уже есть
+      await screen.findByText('Доступ открыт'); // «Закрыть» не нажато: доступ уже есть
     }],
   ])('после ответа (%s) вопрос не возвращается', async (_n, answer) => {
     startParam = 'therapy_ABC';
@@ -164,7 +164,7 @@ describe('EntryFlows — подсказка о напоминании и дис�
     m.getSettings.mockResolvedValue({ addressForm: 'ty', notifyEnabled: true, notifyReminderEnabled: true });
     const ov = { setTrackerNeedId: vi.fn(), setShowTrackerOverlay: vi.fn(), openSchema: vi.fn(), showTherapistDisclaimer: true };
     const ui = (o: typeof ov) => (
-      <MemoryRouter initialEntries={['/today?startapp=x']}><EntryFlows ov={o as never} onDone={vi.fn()} /></MemoryRouter>
+      <MemoryRouter initialEntries={['/today?startapp=x']}><EntryHost ov={o as never} onDone={vi.fn()} /></MemoryRouter>
     );
     const { rerender } = render(ui(ov));
     await act(async () => {});

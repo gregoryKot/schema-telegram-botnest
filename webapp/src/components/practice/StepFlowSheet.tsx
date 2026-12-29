@@ -9,7 +9,7 @@ import type { StepFlowProps } from '../../../../shared/src/practices/stepFlowTyp
 export function StepFlowSheet({ onClose, ...rest }: StepFlowProps) {
   const goBack = useHistorySheet(onClose);
   return (
-    <BottomSheetShell goBack={goBack} zIndex={300} maxWidth={560} label={rest.title}>
+    <BottomSheetShell goBack={goBack} zIndex={300} label={rest.title}>
       {/* «Закрыть» внутри тела ведёт через goBack, а не onClose — иначе лист закрылся бы,
           а запись в истории осталась. */}
       <QuickStepBody {...rest} onClose={goBack} />

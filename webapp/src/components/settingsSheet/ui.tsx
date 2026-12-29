@@ -91,7 +91,8 @@ export function Toggle({ on, onClick, label, describedBy, busy }: { on: boolean;
 
 export const ChevronVal = ({ text }: { text: string }) => <div className="st-row-right"><span className="ds-sub">{text}</span><Arrow /></div>;
 
-export function InfoModal({ title, children, onClose }: { title: string; children: React.ReactNode; onClose: () => void }) {
+/** action — главная кнопка окна: встаёт справа от «Закрыть». */
+export function InfoModal({ title, children, action, onClose }: { title: string; children: React.ReactNode; action?: React.ReactNode; onClose: () => void }) {
   // Вложенный уровень над листом настроек: «Назад» закрывает только окно (QA 2026-11, C-З2).
   const goBack = useHistorySheet(onClose);
   // Окно — диалог: фокус внутрь, Tab не уходит в лист под ним, при закрытии фокус возвращается на вызвавшую кнопку.
@@ -104,12 +105,11 @@ export function InfoModal({ title, children, onClose }: { title: string; childre
     <div className="sheet-modal" style={viewport} role="presentation" onClick={e => { if (onBackdrop(e)) close(); }}>
       <div {...a11y} aria-labelledby={titleId} className="sheet-modal-box">
         {/* glue: предлог не висит в конце строки («Данные и / конфиденциальность») */}
-        <h2 id={titleId} className="dialog-title st-modal-title">{glue(title)}</h2>
+        <h2 id={titleId} className="sk-dialog-title">{glue(title)}</h2>
         {children}
-        {/* Кнопка обязательна: без неё у пояснений оставались только клик мимо и Escape. */}
-        <button type="button" className="ds-link st-act st-modal-close" onClick={close}>
-          Закрыть
-        </button>
+        <div className="sk-dialog-actions st-modal-close">
+          <button type="button" className="ds-btn ds-btn--secondary" onClick={close}>Закрыть</button>{action}
+        </div>
       </div>
     </div>
   );

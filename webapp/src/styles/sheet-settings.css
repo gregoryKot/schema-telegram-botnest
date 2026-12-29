@@ -120,7 +120,7 @@
 
 /* Подвиды выбора: часы — сетка чипов (.ds-chip--toggle), списки — плоские строки */
 .st-hours { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-8); }
-.ds-chip.st-hours-cell { justify-content: center; gap: 4px; min-height: 48px; padding: 0 4px; font: var(--type-row); font-variant-numeric: tabular-nums; }
+.ds-chip.st-hours-cell { justify-content: center; gap: 4px; min-height: 44px; padding: 0 4px; font: var(--type-action); font-variant-numeric: tabular-nums; }
 .st-hours-tick { display: inline-flex; color: var(--accent); }
 .st-hours-tick > .st-tick { width: 12px; height: 12px; }
 .st-sub { display: flex; flex-direction: column; gap: 12px; }
@@ -132,11 +132,9 @@
 .st-pause { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 16px 0; border-bottom: 1px solid var(--line); }
 
 /* Модалки (InfoModal): плоско на бумаге окна — блоки через линию, без «коробки в коробке» */
-.st-modal-title { margin: 0 0 16px; font: var(--type-section); text-wrap: balance; overflow-wrap: break-word; }
 @media (max-width: 360px) {
   .st-invite .ds-btn--sm { padding: 0 12px; } /* «Скопировать ссылку» и «Ввести код» — в один ряд и на 320 */
 }
-.st-modal-title--danger { color: var(--accent-red); margin-bottom: 8px; }
 .st-info { padding: 16px 0; border-top: 1px solid var(--line); }
 .st-info:last-of-type { border-bottom: 1px solid var(--line); margin-bottom: 16px; }
 .st-info b { display: block; font-size: 0.875rem; margin-bottom: 4px; }
@@ -144,10 +142,8 @@
   font: 0.8125rem/1.6 var(--sans); color: var(--text); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line);
   padding: 16px 0; overflow-x: auto; white-space: pre-wrap; word-break: break-word; margin: 0 0 16px; user-select: all;
 }
-.st-modal-actions { display: flex; gap: 12px; }
-.st-modal-actions > * { flex: 1; }
 .st-form { display: flex; flex-direction: column; gap: 12px; }
-.sheet-modal-box > .ds-btn > .st-tick { margin-right: 8px; vertical-align: -2px; }
+.st-modal-close > .ds-btn > .st-tick { margin-right: 8px; vertical-align: -2px; }
 
 @media (max-width: 767px), (pointer: coarse) and (max-height: 500px) {
   .ds-input.st-code--center { font-size: 1rem; } /* iOS не увеличивает экран при фокусе (#906) */
@@ -157,7 +153,7 @@
   .st-inner--sub { gap: 16px; }
 }
 /* Раскладка на компьютере (разворот секций, оглавление, ширина колонки) — settings-nav.css. */
-.st-modal-close { margin-top: 12px; }
+.st-modal-close { margin-top: 16px; }
 .st-center { text-align: center; }
 .st-mb10 { margin-bottom: 12px; }
 .st-body-block > .ds-link, .st-body-block > .ds-btn--sm, .st-invite > .st-act { align-self: flex-start; }

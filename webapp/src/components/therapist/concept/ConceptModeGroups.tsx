@@ -3,7 +3,6 @@ import { SignArt } from '../../art/SignArt';
 import { FoldText } from '../FoldText';
 import type { ModeSheet } from './conceptBlankModel';
 import type { RecordRef } from './conceptTabModel';
-import '../../../styles/therapist-clients.css'; // .sign-plate
 
 // Группы режимов внутри плитки: знак группы из справочника в круге, под ним режимы строками.
 export function ConceptModeGroups({ sheets, onOpen }: { sheets: ModeSheet[]; onOpen: (ref: RecordRef) => void }) {

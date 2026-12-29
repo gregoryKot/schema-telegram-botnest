@@ -1,6 +1,6 @@
 // Единый центрированный диалог сайта (бэкдроп + окно) — единственная копия (правило «одна механика —
-// один компонент»). Вид — классы .dialog-* из sheet-tasks.css (ds-card r20); содержимое — .dialog-title /
-// .dialog-text / .dialog-actions + ds-btn. Фокус-ловушка, role="dialog", aria-modal — useDialogA11y.
+// один компонент»). Вид — классы .sk-dialog-* (dialogs.css): --dialog-max, r16; содержимое — .sk-dialog-title /
+// .sk-dialog-text / .sk-dialog-actions + ds-btn. Фокус-ловушка, role="dialog", aria-modal — useDialogA11y.
 // onClose — клик по бэкдропу. Не задан — окно закрывается только своими
 // кнопками (выбор «ты/вы», операция «в процессе»). Escape — через общий стек
 // диалогов (useDialogA11y): onEscape или closeOnEscape (тогда onClose) закрывают
@@ -22,7 +22,8 @@ interface Props {
   /** Escape без закрытия по фону (выбор формы обращения: «Позже» — тот же goBack). */
   onEscape?: () => void;
   zIndex?: number;
-  maxWidth?: number;
+  /** Содержимому тесно в 440 (сетка) — ширина листа, --sheet-col. */
+  wide?: boolean;
   center?: boolean;
   /** Слой под окном, поверх затемнения (конфетти). */
   underlay?: ReactNode;
@@ -35,7 +36,7 @@ export function Dialog({
   closeOnEscape = false,
   onEscape,
   zIndex,
-  maxWidth,
+  wide = false,
   center = false,
   underlay,
   children,
@@ -60,8 +61,7 @@ export function Dialog({
       <div
         {...dialogA11y}
         aria-label={label}
-        className={center ? 'ds-card sk-dialog-box sk-dialog-box--center' : 'ds-card sk-dialog-box'}
-        style={maxWidth ? { maxWidth } : undefined}
+        className={`ds-card sk-dialog-box${center ? ' sk-dialog-box--center' : ''}${wide ? ' sk-dialog-box--wide' : ''}`}
         data-focus={quietFocus['data-focus']}
         onKeyDown={quietFocus.onKeyDown}
         onClick={(e) => e.stopPropagation()}

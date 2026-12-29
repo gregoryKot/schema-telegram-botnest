@@ -6,7 +6,7 @@
 
 /* Тихая строка под действием: мелко, ссылка акцентом. Тап-зона 44px растянута
    псевдоэлементом — высота строки не меняется. */
-.th-line { margin: 12px 0 0; font-size: 0.8125rem; line-height: 1.5; color: var(--text-muted); text-align: center; }
+.th-line { margin: 12px 0 0; font: var(--type-caption); color: var(--text-muted); text-align: center; }
 .th-link {
   position: relative; display: inline; padding: 0; background: none; border: 0; cursor: pointer;
   font: 600 0.8125rem/1.5 var(--sans); color: var(--accent); text-decoration: none; white-space: nowrap;
