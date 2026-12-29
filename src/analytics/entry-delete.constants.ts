@@ -8,8 +8,7 @@
 //   diary        — запись дневника схем/режимов/благодарности («Записи»,
 //                  экран паттерна; shared/src/diary/diaryDelete.ts);
 //   rating       — оценка потребности за день (трекер, «Убрать оценку»).
-// Первые три удаляются из «Моего пути» (JourneyDeletableType), остальные — на
-// своих экранах. Парный тип фронта — EntryDeleteType в
+// Первые четыре удаляются из «Моего пути» (JourneyDeletableType). Парный тип фронта — EntryDeleteType в
 // shared/src/share/analytics.ts, сверка — analytics-sync.invariants.spec.ts.
 export const ENTRY_DELETE_TYPES = [
   'belief_check',

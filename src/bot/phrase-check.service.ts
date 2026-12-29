@@ -2,7 +2,7 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import type { UserPhraseCheck } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { createOnce } from '../utils/create-once';
-import { deleteOwned } from '../utils/require-affected';
+import { deleteOwned, requireFound } from '../utils/require-affected';
 import { encrypt, decrypt } from '../utils/crypto';
 import { isPhraseMarkId, type PhraseMarkId } from './phrase-check.constants';
 
@@ -21,14 +21,8 @@ const readPhraseCheck = (r: UserPhraseCheck) => ({
   rewrite: decrypt(r.rewrite),
 });
 
-// Упражнение «Разобрать фразу»: пользователь записывает реплику внутреннего
-// голоса, отмечает приметы самокритики и переписывает фразу в самокоррекцию.
-// Свой файл, а не метод в exercises.service.ts — правило №10 («один сервис =
-// один файл» не означает «один файл на 13 доменов»).
-//
-// Свободный текст (phrase/rewrite) шифруется, как в остальных упражнениях.
-// marks — перечисление id примет: типы-перечисления не шифруются, поэтому
-// /stats умеет показать, что люди в своих фразах замечают чаще.
+// «Разобрать фразу». phrase/rewrite шифруются; marks — id примет (перечисление
+// не шифруется: /stats показывает, что люди замечают чаще).
 @Injectable()
 export class PhraseCheckService {
   constructor(private readonly prisma: PrismaService) {}
@@ -40,6 +34,12 @@ export class PhraseCheckService {
       take: 30,
     });
     return rows.map(readPhraseCheck);
+  }
+
+  async getPhraseCheck(userId: bigint, id: number) {
+    const where = { id, userId };
+    const row = this.prisma.userPhraseCheck.findFirst({ where });
+    return readPhraseCheck(await requireFound(row));
   }
 
   async createPhraseCheck(

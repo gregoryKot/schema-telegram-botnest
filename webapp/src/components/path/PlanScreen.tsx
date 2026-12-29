@@ -26,7 +26,7 @@ import '../../styles/path.css';
 const loadPlan = (): Promise<HardDayPlan | null | undefined> => api.getHardDayPlan();
 
 /** «Мой план на трудный день»: фраза себе, кто выходит, чего не хватает (из карты) и что сделать. */
-export function PlanSheet({ onClose, fromPath }: { onClose: () => void; fromPath?: boolean }) {
+export function PlanSheet({ onClose, fromPath, withTherapist }: { onClose: () => void; fromPath?: boolean; withTherapist?: boolean }) {
   const goBack = useHistorySheet(onClose);
   const plan = useReportedData('hardDayPlan', loadPlan, undefined);
   const { focus, failed: mapFailed } = useSelfMapData();
@@ -72,7 +72,7 @@ export function PlanSheet({ onClose, fromPath }: { onClose: () => void; fromPath
     <FocusTrap label="Мой план на трудный день">
       <div ref={sheetEnter} className="ex2-screen">
         <div className="pt-page">
-          <PathHeader onBack={() => goBack()} step={5} busy={busy} fromPlan
+          <PathHeader onBack={() => goBack()} step={withTherapist ? null : 5} busy={busy} fromPlan
             right={fromPath ? <span className="pt-head-step">Мой путь · 5 из 5</span> : undefined} />
           <h1 className="pt-title">Мой план на трудный день</h1>
           {plan.failed && <PaperAlert title="Не удалось загрузить план" sign="cup" onRetry={() => void plan.retry()} />}
@@ -120,7 +120,7 @@ export function PlanSheet({ onClose, fromPath }: { onClose: () => void; fromPath
               <>
                 <button type="button" className="ds-btn ds-btn--lg pt-main pt-save" disabled={!phrase.trim() || busy}
                   onClick={() => { void save(); }}>{busy ? 'Сохраняю…' : 'Сохранить план'}</button>
-                <PlanReminders />
+                {!withTherapist && <PlanReminders />}
                 {plan.data && <PlanRemove onRemoved={removed} />}
               </>
             )}
