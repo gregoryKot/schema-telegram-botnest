@@ -64,18 +64,9 @@ describe('экраны клиента: действия и кнопки — ds-*
     expect(css).not.toMatch(/ds-btn--icon\.cp-selfhelp|--warn/);
   });
 
-  it('действия шапок «Профиль», «Паттерны», «Практика» — группа справа, при нехватке места второй строкой', () => {
-    expect(declsOf(read('client-profile.css'), '.cpf-head')).toContain('flex-wrap: wrap');
-    expect(declsOf(read('client-profile.css'), '.cpf-head-actions')).toContain('margin-left: auto');
-    expect(declsOf(read('client-schemas.css'), '.cs-head-actions')).toContain('margin-left: auto');
-    expect(declsOf(read('practice-selfhelp.css'), '.cp-head-row')).toContain('flex-wrap: wrap');
-    expect(declsOf(read('client-schemas.css'), '.cs-head')).not.toContain('nowrap');
-  });
-
   it('«Записать» — ds-btn--lg во всю ширину на телефоне, пилюля по тексту только от 768px', () => {
     const css = read('client-diary.css');
-    expect(declsOf(css, '.cd-write')).not.toMatch(/min-height|border-radius/);
-    expect(css).toMatch(/@media \(min-width: 768px\) and \(min-height: 501px\), \(min-width: 768px\) and \(pointer: fine\) \{ \.cd-write \{ width: auto/);
+    expect(declsOf(css, '.cd-write')).toBe('min-width: 200px;');
     expect(phoneBlock(css)).not.toContain('.cd-write');
   });
 

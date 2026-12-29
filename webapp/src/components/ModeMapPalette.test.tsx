@@ -219,10 +219,10 @@ describe('ModeMapPalette — поиск по всему, плоским спис
     expect(rowMark('Поведение')).toBe('behavior');
   });
 
-  it('без совпадений — «Ничего не найдено» и ни одного заголовка', async () => {
+  it('без совпадений — «Ничего не нашлось» и ни одного заголовка', async () => {
     await renderPalette();
     search('зюзюзюкод');
-    expect(screen.getByText('Ничего не найдено')).toBeTruthy();
+    expect(screen.getByText('Ничего не нашлось')).toBeTruthy();
     expect(screen.queryAllByRole('heading')).toHaveLength(0);
   });
 });

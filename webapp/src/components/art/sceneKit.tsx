@@ -8,8 +8,8 @@
 // Всё лежит внутри холста 320×260 с равными полями слева и справа (сдвинутый слой
 // тоже): на телефоне сцена не режется краем экрана. Декор: aria-hidden, смысл несёт
 // текст рядом. Цвета — scenePaper.ts.
-import type { CSSProperties, ReactNode } from 'react';
-import { SCENE_BOX } from './scenePaper';
+import { createContext, useContext, type CSSProperties, type ReactNode } from 'react';
+import { INK, SCENE_BOX } from './scenePaper';
 import '../../styles/paper-scenes.css';
 
 /** Сдвиг нижнего листа под подложкой (единицы холста). */
@@ -54,7 +54,21 @@ function Sheet({ x, y, w, h, deg, rx, cls }: { x: number; y: number; w: number; 
   );
 }
 
+/** Подложку уже нарисовал экран (EmptyScene): сцена внутри отдаёт только свои фигуры. */
+const OnStage = createContext(false);
+
+/** Общая подложка пустых разделов: лист, квадратик и земля; `children` — знак раздела. */
+export function SceneStage({ hue, children }: { hue: number; children: ReactNode }) {
+  return (
+    <SceneSvg hue={hue} patch={hue} patchAt="tr" sheet="b">
+      <path d="M36 212 H284" stroke={INK.sage} strokeWidth="7" strokeLinecap="round" />
+      <OnStage.Provider value>{children}</OnStage.Provider>
+    </SceneSvg>
+  );
+}
+
 export function SceneSvg({ hue, patch, patchAt = 'tr', sheet = 'a', box = SCENE_BOX, className, children }: SceneProps) {
+  if (useContext(OnStage)) return <>{children}</>;
   const style = { '--h': hue, '--h2': patch ?? hue } as CSSProperties;
   const p = PATCH[patchAt];
   return (

@@ -1,0 +1,38 @@
+/* Элементы Книги стиля (docs/STYLE.md): шапка страницы, строка с чертой, аватар, плашка под знаком. */
+
+/* Шапка страницы (PageHeader). Ряд надписи — 20 при любых действиях: зона 44 его не раздвигает. */
+.ds-page-head { display: flex; align-items: center; gap: var(--space-20); min-width: 0; }
+.ds-page-head-body { flex: 1; min-width: 0; }
+.ds-page-head-top { display: flex; align-items: center; gap: var(--space-12); min-height: 20px; margin-bottom: var(--space-8); }
+.ds-page-head .ds-eyebrow { font: var(--type-caption); }
+.ds-page-head-actions { display: flex; align-items: center; justify-content: flex-end; column-gap: var(--space-24); margin: -12px 0 -12px auto; }
+.ds-page-head-row { display: flex; flex-direction: column; gap: var(--space-16); }
+.ds-page-head .ds-h1 { min-width: 0; margin: 0; overflow-wrap: break-word; }
+.ds-page-head .ds-sub { margin: var(--space-8) 0 0; overflow-wrap: anywhere; }
+.ds-page-head-sign { display: none; }
+@media (min-width: 768px) and (min-height: 501px), (min-width: 768px) and (pointer: fine) {
+  .ds-page-head-row { flex-direction: row; align-items: center; justify-content: space-between; gap: var(--space-24); }
+  .ds-page-head-row > .ds-btn { flex: none; width: auto; margin-block: -4px; }
+  .ds-page-head-sign { display: block; flex: none; margin-right: -18px; } /* поля внутри рисунка: край — по колонке */
+}
+
+/* Строка с чертой: список внутри плитки или листа, без своей плитки. */
+.ds-list-row.ds-list-row--flush { padding-inline: 0; border-radius: 0; background: none; border-bottom: 1px solid var(--line); }
+.ds-list-row.ds-list-row--flush:last-child { border-bottom: none; }
+@media (hover: hover) and (pointer: fine) { .ds-list-row--flush.ds-list-row--hover:hover .ds-list-title { color: var(--accent); } }
+
+/* Аватар: размеров три. */
+.ds-avatar--s { border-radius: 50%; width: 32px; height: 32px; font: var(--type-mini); }
+.ds-avatar--m { border-radius: 50%; width: 48px; height: 48px; font: var(--type-section); }
+.ds-avatar--l { border-radius: 50%; width: 80px; height: 80px; font: var(--type-num); }
+
+/* В шапке страницы на телефоне — 48: рядом с именем помещается и на 320. */
+@media (max-width: 767px), (pointer: coarse) and (max-height: 500px) {
+  .ds-page-head { gap: var(--space-12); }
+  .ds-page-head > .ds-avatar--l { flex: none; width: 48px; height: 48px; font: var(--type-section); }
+}
+
+/* Плашка под знаком: белая на серой плитке; на белом листе — --sunk. */
+.sign-plate { flex: none; display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; width: 40px; height: 40px; border-radius: 50%; background: var(--surface); }
+.sign-plate--square { width: 56px; height: 56px; border-radius: var(--r-16); }
+.sign-plate--sunk { background: var(--field-bg); }
