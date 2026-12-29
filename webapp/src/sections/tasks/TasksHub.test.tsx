@@ -3,7 +3,7 @@
 // заданий, каждый тип «начать →» открывает свой экран, «Готово» закрывает задание,
 // «+ Поставить цель» открывает создание; узел закрывается, когда закрыто всё.
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { render, screen, fireEvent, cleanup, waitFor, within, act } from '@testing-library/react';
+import { render, screen, fireEvent, cleanup, waitFor, act } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { AddressFormContext } from '../../utils/addressForm';
 import { TasksHub } from './TasksHub';
@@ -72,7 +72,7 @@ function renderHub(overrides: Partial<{ onOpenTracker: () => void; onOpenChildho
 async function clickStart() {
   const overlay = (await screen.findByText('Задания', { selector: 'h1' })).closest('.sk-overlay') as HTMLElement;
   await act(async () => {});
-  fireEvent.click(within(overlay).getByText(/^(начать|открыть) →$/));
+  fireEvent.click(overlay.querySelector('.cp-task')!);
 }
 
 beforeEach(() => {
