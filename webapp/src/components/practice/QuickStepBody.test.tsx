@@ -29,11 +29,11 @@ function renderBody(id: Exclude<QuickPracticeId, 'breathing'>, onClose = vi.fn()
 }
 
 describe('QuickStepBody', () => {
-  it('лист — бумага практики из ENTITY_LOOK, знак практики в шапке', () => {
+  it('карточка — бумага практики из ENTITY_LOOK, знак практики в шапке окна', () => {
     const { container } = renderBody('grounding');
     const sheet = container.querySelector<HTMLElement>('.qs-sheet');
     expect(sheet?.style.getPropertyValue('--h')).toBe(String(ENTITY_LOOK.grounding.hue));
-    expect(container.querySelector('.qs-sign .scn-sign')).not.toBeNull();
+    expect(container.querySelector('.sk-dialog-head svg')).not.toBeNull();
   });
 
   it('заземление: число шага крупно и пять камешков — текущий первый, остальные впереди', () => {
@@ -62,7 +62,7 @@ describe('QuickStepBody', () => {
   it('предупреждение — под кнопками на каждом шаге, тот же узел (лист не меняет высоту)', () => {
     renderBody('stop');
     const first = screen.getByText('предупреждение');
-    expect(first.previousElementSibling?.className).toBe('qs-actions');
+    expect(first.previousElementSibling?.className).toBe('sk-dialog-actions');
     fireEvent.click(screen.getByText('Дальше'));
     expect(screen.getByText('предупреждение')).toBe(first);
   });

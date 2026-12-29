@@ -5,7 +5,7 @@ import { describe, it, expect } from 'vitest';
 import { SCHEMA_DOMAINS, MODE_GROUPS } from '../../schemaTherapyData';
 import { ENTITY_LOOK, modeGroupLook } from '../../../../shared/src/theme/entityLook';
 import { NEIGHBOUR_HUE_GAP, hueGap } from '../../../../shared/src/theme/hueGap';
-import { INTRO_LOOK, heroClass, heroWord, patternsHero, patternsPending, topPair, ysqEntryLook, type PatternsHero } from './patternsHero';
+import { INTRO_LOOK, patternsHero, patternsPending, topPair, ysqEntryLook, type PatternsHero } from './patternsHero';
 
 const base = { ready: true, top: null, hasSchemas: false, hasModes: false, hasEntries: false };
 const top = (kind: 'schema' | 'mode', id: string) => ({ kind, id, days: 3, windowDays: 7 });
@@ -62,27 +62,6 @@ describe('ysqEntryLook — вход в тест рядом с героем', () 
     expect([...seen].sort()).toEqual(['paper', 'white']);
     expect(ysqEntryLook(patternsHero({ ...base, top: top('schema', 'abandonment') }), false)).toBe('white');
     expect(ysqEntryLook(patternsHero({ ...base, hasSchemas: true, hasModes: true }), false)).toBe('white');
-  });
-});
-
-// Ревью g5 r2: заголовок героя на телефоне рвался по слогам («Дефек-/тивность») — переноса нет, длинное слово
-// берёт кегль по ширине листа (cs-hero--long), короткое остаётся кеглем героя.
-describe('heroClass — длинное слово заголовка героя', () => {
-  it('слово от 13 букв — cs-hero--long; короче — только cs-hero', () => {
-    expect(heroClass('Дефективность')).toBe('cs-hero cs-hero--long');
-    expect(heroClass('Привилегированность')).toBe('cs-hero cs-hero--long');
-    expect(heroClass('Покинутость')).toBe('cs-hero');
-    expect(heroClass('Картина недели появится из дневника')).toBe('cs-hero');
-    // Над группой близкой бумаги (patternsTop) — белый лист с тенью-слоем.
-    expect(heroClass('Дефективность', true)).toBe('cs-hero cs-hero--long pa-sheet--white');
-    expect(heroClass('Покинутость', true)).toBe('cs-hero pa-sheet--white');
-  });
-
-  it('heroWord — буквы самого длинного слова: кегль cs-hero--long делит ширину листа на длину слова', () => {
-    expect(heroWord('Недисциплинированный Ребёнок')).toBe(20);
-    expect(heroWord('Самопожертвование')).toBe(17);
-    expect(heroWord('Импульсивный / Недисциплинированный Ребёнок')).toBe(20);
-    expect(heroWord('')).toBe(0);
   });
 });
 

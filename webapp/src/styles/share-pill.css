@@ -1,10 +1,5 @@
-/* Компактная «Поделиться» (SharePillButton): квадрат ds-btn 44×44 на тихой подложке акцента. */
-.ds-btn.share-pill { width: 44px; padding: 0; flex-shrink: 0; }
-.ds-btn.share-pill:not(:disabled) {
-  background: color-mix(in srgb, var(--accent) 12%, transparent);
-  border: 1px solid color-mix(in srgb, var(--accent) 28%, transparent);
-  color: var(--accent);
-}
+/* Компактная «Поделиться» (SharePillButton): круг .ds-btn--icon на тихой подложке акцента. */
+.ds-btn.share-pill:not(:disabled) { background: var(--accent-soft); color: var(--accent); }
 @media (hover: hover) and (pointer: fine) { .ds-btn.share-pill:hover:not(:disabled) { background: color-mix(in srgb, var(--accent) 18%, transparent); } }
 
 
@@ -16,4 +11,5 @@
   .ds-list-row.share-pick-row.ds-list-row--hover:hover { background: var(--paper-sunk); }
   .ds-list-row.share-pick-row.ds-list-row--hover:hover .ds-list-title { color: var(--text); }
 }
-.share-pick-close { margin-top: var(--space-16); }
+.share-pick-close { margin-top: var(--space-24); }
+.share-pick-row .ds-list-sub { font: var(--type-caption); }

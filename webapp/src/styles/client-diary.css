@@ -50,17 +50,23 @@
   min-height: 44px; padding: 0 12px; font-size: 0.875rem; line-height: 1.25rem;
 }
 
-/* Сегмент и мета под ним: серия дней подряд — строкой под фильтром, а не под длинной лентой; справа в той
-   же строке — «Поделиться дневником» тихой ссылкой со знаком «Записей». */
+/* Сегмент, под ним серия дней подряд; «Поделиться дневником» — справа в строке вкладок, на узкой странице —
+   в строке серии. Ссылка 44 не выше своей строки (отрицательные поля): лента под ней не сдвигается. */
 .cd-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px 12px; flex-wrap: wrap; }
-.cd-bar > .lt { flex: 1 1 auto; }
-.cd-bar-meta { flex-basis: 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 0 16px; min-width: 0; min-height: calc(13px * 1.5); }
+.cd-bar > .lt { flex: 1 1 100%; }
+.cd-bar-meta { flex: 1 1 0; display: flex; align-items: center; min-width: 0; min-height: 20px; }
+.cd-bar:has(> .cd-share-link) .cd-streak-calm { display: none; }
+@container cd-page (min-width: 600px) {
+  .cd-bar > .lt { flex: 1 1 0; }
+  .cd-bar-meta { order: 1; flex-basis: 100%; }
+  .cd-bar:has(> .cd-share-link) .cd-streak-calm { display: inline; }
+}
 /* Слот числа — две цифры и пока грузится, и после: подписи вкладок не сдвигаются. */
 .cd-bar .lt-count { display: inline-block; min-width: 2ch; }
 /* Телефон: зазор уже, иначе со слотами четвёртая вкладка на 375 уезжает под затухание. */
 @media (max-width: 767px), (pointer: coarse) and (max-height: 500px) { .cd-bar .lt-strip--scroll { gap: 16px; } }
 .cd-streak { margin: 0; font: var(--type-caption); color: var(--text-muted); }
-.ds-link.cd-share-link { margin-left: auto; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; font-size: 0.875rem; }
+.ds-link.cd-share-link { flex: none; margin: -12px 0 -12px auto; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; font-size: 0.875rem; }
 .cd-share-sign { display: inline-flex; }
 
 /* Лента и «Эта неделя»: на широкой странице сводка — липкой колонкой справа; на узкой — полосой над лентой:
@@ -86,18 +92,12 @@
 /* Дни: строка даты (DayHead) — дата Literata, «сегодня · понедельник», справа трекер дня полосками. */
 .cd-timeline { display: flex; flex-direction: column; gap: 24px; }
 .cd-day { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
-/* День только с трекером — строка-плитка; соседние — через зазор 8. */
-.cd-day--bare { min-height: 72px; box-sizing: border-box; justify-content: center; padding: 8px 16px; border-radius: var(--r-20); background: var(--field-bg); --strokes-edge: var(--field-bg); }
-.cd-day--bare + .cd-day--bare { margin-top: -16px; }
-.cd-day--bare .cd-tracker { --strokes-edge: var(--field-bg); }
-/* Узкая страница: дата слева, трекер справа; не помещаются рядом (320: «Трекер — индекс 6,0» ~210px против
-   колонки даты) — трекер переносится строкой под дату, а не наезжает на неё (ревью g3 r3). Колонка даты —
-   по самой длинной строке без переноса: дата и подпись дня nowrap — «·» не повисает в конце строки («вчера · /
-   понедельник» на 375–390), чип уходит строкой под дату (ревью g3 r5). */
+/* Узкая страница: дата слева, трекер справа — одинаково у дня с записями и без. Подпись дня переносится, чтобы
+   трекер стоял рядом; строкой ниже он уходит только на 320, где не помещается сама дата. */
 .cd-day-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; min-height: 44px; }
-.cd-day-when { display: flex; flex-direction: column; gap: 4px; flex: 1 1 0; min-width: min-content; }
+.cd-day-when { display: flex; flex-direction: column; gap: 4px; flex: 1 1 0; min-width: 7.5rem; }
 .cd-day-date { font: var(--type-section); letter-spacing: -0.02em; color: var(--text); white-space: nowrap; }
-.cd-day-rel { font: var(--type-caption); color: var(--text-muted); white-space: nowrap; }
+.cd-day-rel { font: var(--type-caption); color: var(--text-muted); }
 .cd-day-items { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
 
 /* Трекер дня: полоски дня (Strokes values) и индекс на бумаге трекера — чип, а не карточка. */
@@ -120,7 +120,11 @@ button.cd-tracker:focus-visible { outline: 2px solid var(--accent); outline-offs
   .cd-day { display: grid; grid-template-columns: 156px minmax(0, 1fr); column-gap: 24px; row-gap: 12px; }
   .cd-day-head { display: contents; }
   .cd-day-when { grid-column: 1; grid-row: 1 / span 2; align-self: start; padding-top: 8px; }
-  .cd-day--bare { align-content: center; }
+  .cd-day-rel { white-space: nowrap; }
+  /* День только с трекером — строка-плитка; соседние — через зазор 8. */
+  .cd-day--bare { min-height: 72px; box-sizing: border-box; align-content: center; padding: 8px 16px; border-radius: var(--r-20); background: var(--field-bg); }
+  .cd-day--bare + .cd-day--bare { margin-top: -16px; }
+  .cd-day--bare .cd-tracker { --strokes-edge: var(--field-bg); }
   .cd-day .cd-tracker { grid-column: 2; justify-self: start; }
   /* День только с трекером: стрелка у правого края плитки, а не посреди неё. */
   .cd-day--bare .cd-tracker { justify-self: stretch; }
@@ -135,7 +139,7 @@ button.cd-tracker:focus-visible { outline: 2px solid var(--accent); outline-offs
 /* Месяц над днями ленты: eyebrow без линии. */
 .cd-month { padding-top: 12px; margin-top: 4px; }
 /* Тихая строка трекера дня: без плашки, мелким текстом, чтобы разборы и режимы читались первыми. */
-.cd-tracker { --strokes-edge: var(--bg); background: none; font: 400 0.8125rem/1 var(--sans); color: var(--text-sub); }
+.cd-tracker { --strokes-edge: var(--bg); background: none; font: var(--type-caption); color: var(--text-sub); }
 button.cd-tracker { transition: color .12s ease; }
 @media (hover: hover) and (pointer: fine) { button.cd-tracker:hover { background: none; color: var(--text); } }
 /* Черновик: бумага карточки с тонкой линией, без цветной подложки и рваного края. */

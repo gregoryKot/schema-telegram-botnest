@@ -124,7 +124,6 @@
 .tk2-info .tk2-para { font-size: 1rem; line-height: 1.65; color: var(--text); }
 
 /* ── «О советах» (NeedAdviceModal) ───────────────────────────────────────── */
-.tk2-adv-head { margin-bottom: 20px; }
 .tk2-adv-p { margin: 0 0 12px; font: var(--type-text); color: var(--text-sub); text-wrap: pretty; }
 .ds-link.tk2-adv-link { display: inline-flex; align-items: center; min-height: 44px; margin-top: var(--space-8); text-decoration: none; }
-.tk2-adv-ok { margin-top: 20px; }
+.tk2-adv-ok { margin-top: 24px; }

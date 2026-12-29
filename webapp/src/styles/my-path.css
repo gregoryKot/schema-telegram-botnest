@@ -1,7 +1,5 @@
 /* Лист «Путь терапии» клиента (MyPathSheet): этапы по порядку, текущий выделен. */
-.mp-head { display: flex; align-items: center; gap: var(--space-12); margin-bottom: var(--space-8); }
-.mp-title { margin: 0; font: var(--type-section); color: var(--text); }
-.mp-lede { margin: 0 0 var(--space-16); max-width: var(--measure); font: var(--type-caption); color: var(--text-sub); text-wrap: pretty; }
+.mp-lede { margin: 0 0 var(--space-16); max-width: var(--measure); font: var(--type-text); color: var(--text-sub); text-wrap: pretty; }
 .mp-week { margin: 0 0 var(--space-8); font: var(--type-caption); color: var(--text-muted); }
 .mp-steps { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-8); }
 .mp-step { display: flex; align-items: center; gap: var(--space-12); padding: var(--space-12); border: 1px solid transparent; border-radius: var(--r-16); background: var(--field-bg); }
@@ -9,5 +7,5 @@
 .mp-step-num { flex: none; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; font: var(--type-caption); color: var(--text-sub); background: var(--line); }
 .mp-step.is-current .mp-step-num { background: var(--accent); color: var(--on-accent); }
 .mp-step-body { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
-.mp-step-name { color: var(--text); overflow-wrap: anywhere; }
-.mp-close { margin-top: var(--space-16); width: 100%; min-height: 44px; }
+.mp-step-name { font: var(--type-row); color: var(--text); overflow-wrap: anywhere; }
+.mp-close { margin-top: var(--space-24); }

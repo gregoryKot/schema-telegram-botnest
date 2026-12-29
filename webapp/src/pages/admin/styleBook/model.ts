@@ -1,9 +1,10 @@
 // Что показывает вкладка «Стиль»: имена — из style-book.json, значения — из CSS (virtual:style-book-values).
 import values from 'virtual:style-book-values';
-import bookJson from '../../../../../shared/src/theme/style-book.json';
+import * as book from '../../../../../shared/src/theme/style-book.json';
 
-export const book = bookJson;
-export type Book = typeof bookJson;
+// Пространством имён, а не default: разделы Книги, которых вкладка не показывает, в бандл не едут.
+export { book };
+export type Book = typeof book;
 export type BookElement = Book['elements'][number];
 
 export const light = (token: string) => values[token]?.light ?? '—';

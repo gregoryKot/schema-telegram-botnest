@@ -37,11 +37,13 @@ describe('CrisisBlock — постоянный «спасательный кру
     expect(document.querySelector('.cr-line')?.textContent).toBe('Если есть угроза жизни —\u00a0112');
   });
 
-  it('на листе (onSheet) — без своей бумаги, но сердце остаётся; inset — без сердца', () => {
+  it('на листе (onSheet) — без своей бумаги, заголовок окна h2 с надписью и сердцем; inset — без сердца', () => {
     render(<CrisisBlock onSheet />);
     const card = document.querySelector('[data-crisis-card]');
     expect(card?.classList.contains('pp-paper')).toBe(false);
     expect(card?.querySelector('svg')).toBeTruthy();
+    expect(screen.getByRole('heading', { level: 2, name: /^Если станет\s+совсем тяжело$/ })).toBeTruthy();
+    expect(screen.getByText(/^Помощь\s+рядом$/)).toBeTruthy();
     cleanup();
     render(<CrisisBlock inset />);
     expect(document.querySelector('[data-crisis-card] [aria-hidden="true"] svg')).toBeNull();

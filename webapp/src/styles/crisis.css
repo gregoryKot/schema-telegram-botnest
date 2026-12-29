@@ -9,10 +9,11 @@
   display: flex; flex-direction: column; gap: 4px; margin-top: 16px; padding-top: 12px;
   border-top: 1px solid var(--line);
 }
+[data-crisis-card] .ds-label { font: var(--type-caption); letter-spacing: 0; } /* надпись над заголовком, не второй заголовок */
 .cr-line { margin: 0; font-size: 0.875rem; line-height: 2.75rem; color: var(--text); }
 .cr-112 {
-  display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px;
-  box-sizing: border-box; padding: 0 4px; margin-left: 4px; vertical-align: middle;
+  display: inline-flex; align-items: center; min-width: 44px; min-height: 44px;
+  box-sizing: border-box; vertical-align: middle;
   color: var(--accent); font: var(--type-row);
 }
 .cr-text { margin: 0; max-width: var(--measure); font-size: 0.875rem; line-height: 1.55; color: var(--text-sub); }
@@ -21,7 +22,7 @@
    самопомощи» (cr-sheet--fill) на телефоне лист не ниже родителя (~78% высоты), иначе его край торчал
    над шторкой; отдельный лист (из «Ещё») — по содержимому, без пустоты над «Закрыть». */
 .cr-sheet { display: flex; flex-direction: column; }
-.sh-close { margin-top: var(--space-16); }
+.sh-close { margin-top: var(--space-24); }
 .ds-btn.sh-close { width: 100%; }
 @media (max-width: 767px), (pointer: coarse) and (max-height: 500px) {
   .cr-sheet--fill { min-height: 78vh; }
@@ -36,11 +37,10 @@
 @media (max-width: 767px), (pointer: coarse) and (max-height: 500px) {
   .sheet-modal:has(+ .sheet-modal .cr-sheet--fill) > .sheet-modal-box { transition: visibility var(--dur-sheet); }
 }
-/* Лист контактов белый в любой теме (внутри — light-lock); роза — только у шапки, тоном строки «Мне очень плохо». */
+/* Лист контактов белый в любой теме (внутри — light-lock); роза — только у плашки знака. */
 .sheet-modal-box:has(> .cr-sheet) { background: white; }
 .cr-sheet .cr-text { font: var(--type-text); }
 .cr-sheet .cr-line { font: var(--type-text); line-height: 2.75rem; }
-.cr-sheet [data-crisis-card] > :first-child { padding: var(--space-16); border-radius: var(--r-16); background: var(--sos-bg); }
 
 /* ── Кризисные строки «Практики» на телефоне: один лист розы, знак Heart — колонкой слева на высоту
    обеих строк (пустой слот у второй строки читался незагрузившейся иконкой), но на уровне первой строки:

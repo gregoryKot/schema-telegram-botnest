@@ -2,22 +2,18 @@
    Без оттенка: различают знак и слова. Свой радиус плашка задаёт в своём файле на два класса. */
 .nt-tile { background: var(--field-bg); --strokes-edge: var(--field-bg); color: var(--text); border-radius: var(--r-16); }
 
-/* Плашка под крупным знаком праздничных окон; листы прошлых дней на ней — в палитре вида, без слоя тени. */
-.nt-art { box-sizing: border-box; width: 168px; margin: 0 auto 16px; padding: 24px 20px; border-radius: var(--r-24); background: var(--accent-soft); --strokes-edge: var(--accent-soft); }
-.sk-dialog-box .nt-art { border-radius: var(--r-16); }
-.nt-art .scn { --scn-sky: color-mix(in srgb, var(--accent) 28%, var(--surface)); }
-:is(.nt-art, .qs-pebbles) .scn-shade { display: none; }
+.qs-pebbles .scn-shade { display: none; }
 
 /* Значки и сцены окон, плашек и первых входов — те же цвета, что в кабинете (paper.css их сюда не достаёт). */
-:is(.sk-dialog-box, .sheet-modal-box, .nt-tile, .pa-sheet--window, .sk-priv, .am-root) :is(.pp-art:not([data-art="sos"]), .tc-letter, .scn, .qs-pebbles) {
+:is(.sk-dialog-box, .sheet-modal-box, .nt-tile, .sk-priv, .am-root) :is(.pp-art:not([data-art="sos"]), .tc-letter, .scn, .qs-pebbles) {
   --c-moss: var(--accent); --c-clay: var(--art-coral); --c-slate: var(--text-sub);
   --c-amber: var(--accent-hot); --c-amber-strong: var(--accent); --c-plum: var(--accent-hot); --c-teal: var(--accent-hot);
 }
 :is(.sk-priv, .am-root) .scn { --scn-sky: var(--accent-soft); }
 :is(.sk-priv, .am-root) .scn :is(.scn-sheet, .scn-patch) { fill: var(--accent-soft); }
 :is(.sk-priv, .am-root) .scn :is(.scn-sheet-under, .scn-patch-under, .scn-shade) { display: none; }
-/* У окна и плитки нет оттенка --h: слой тени под знаком рисовался чёрным. */
-:is(.pa-sheet--window, .nt-tile.pa-sheet, .cpf-ach-detail) .scn-sign > .pp-art:first-child { visibility: hidden; }
+/* У плитки нет оттенка --h: слой тени под знаком рисовался чёрным. */
+.nt-tile.pa-sheet .scn-sign > .pp-art:first-child { visibility: hidden; }
 /* Сбой — один знак: «!» вторым цветом в полную силу (знак рисует CSS — в текст плашки он не попадает). */
 .pa-alert-sign.is-error {
   opacity: 1; width: 24px; height: 24px; border-radius: 50%; align-items: center; justify-content: center;

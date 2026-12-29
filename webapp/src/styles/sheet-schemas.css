@@ -22,7 +22,7 @@
 /* Подсказка раскрытой группы без кнопки-шапки («Путь терапии»): строкой под подписью. */
 .sg-hint--line { margin: -6px 4px 12px; }
 .sg-fold-head[aria-expanded="false"] { margin-bottom: 4px; }
-.sg-aside { flex: none; font-size: 0.8125rem; font-weight: 600; color: var(--text-sub); font-variant-numeric: tabular-nums; }
+.sg-aside { flex: none; font: var(--type-caption); color: var(--text-sub); font-variant-numeric: tabular-nums; }
 .sg-rows { display: flex; flex-direction: column; }
 /* Тихая группа (SignGroup plain, пикеры концептуализации терапевта): ни листа, ни линий — шапка со знаком и
    содержимое на поверхности родителя. */
@@ -70,8 +70,8 @@
 .cs-mapfold-text { display: flex; flex-direction: column; gap: 4px; flex: 1 1 auto; min-width: 0; }
 /* Длинное слово («Сверхбдительность», «Гиперкомпенсация») не выходит за колонку; перенос по слогам — только на узком
    листе (≤340), шире Literata с дефисом посреди слова смотрится неряшливо (ревью g5 r2). */
-.cs-mapfold-name { font-family: var(--serif); font-size: 1.25rem; line-height: 1.2; overflow-wrap: anywhere; }
-.cs-mapfold-meta { font-size: 0.8125rem; color: var(--text-sub); }
+.cs-mapfold-name { font: var(--type-section); overflow-wrap: anywhere; }
+.cs-mapfold-meta { font: var(--type-caption); color: var(--text-sub); }
 .cs-mapfold-head .ds-fold-chev { flex: none; color: var(--text-sub); }
 .cs-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr)); gap: 8px; padding: 4px 8px 12px; }
 .cs-tile {

@@ -5,7 +5,7 @@ import { useHistorySheet } from '../hooks/useHistorySheet';
 import { TherapyLine } from '../components/therapy/TherapyLine';
 import { useTherapyBridgeTexts } from '../components/therapy/useTherapyBridgeTexts';
 import { BottomSheetShell } from '../components/BottomSheetShell';
-import { CheckIcon, ShareIcon } from '../../../shared/src/share/ShareIcon';
+import { CheckIcon } from '../../../shared/src/share/ShareIcon';
 import { useShareCard } from '../../../shared/src/share/useShareCard';
 import type { ShareCardKind } from '../../../shared/src/share/analytics';
 import { api } from '../api';
@@ -51,7 +51,7 @@ export function ShareCardSheet({
   return (
     <BottomSheetShell goBack={goBack} zIndex={zIndex} label={title}>
         <h2 className="sk-dialog-title sd-share-title">{title}</h2>
-        <div className="ds-sub sd-share-sub">Картинка уйдёт вместе со ссылкой</div>
+        <div className="sk-dialog-note sd-share-sub">Картинка уйдёт вместе со ссылкой</div>
 
         <div className="sd-canvas">
           <canvas ref={canvasRef} className="sd-canvas-el" />
@@ -69,11 +69,11 @@ export function ShareCardSheet({
             {s.copied ? 'Текст скопирован' : s.failed ? 'Не получилось' : 'Скопировать текст'}
           </button>
           <button type="button" onClick={() => void s.share()} disabled={s.sharing} className="ds-btn sd-wide">
-            {s.saved ? <CheckIcon size={17} /> : <ShareIcon size={17} />}
+            {s.saved && <CheckIcon size={17} />}
             {s.shareLabel}
           </button>
         </div>
-        <button type="button" className="ds-link pa-quiet sk-dialog-link" onClick={goBack}>Закрыть</button>
+        <button type="button" className="ds-btn ds-btn--secondary sk-wide" onClick={goBack}>Закрыть</button>
         {therapyNote && <TherapyLine place="share" text={bridge.lineHome} />}
     </BottomSheetShell>
   );

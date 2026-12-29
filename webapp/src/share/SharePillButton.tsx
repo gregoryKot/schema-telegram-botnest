@@ -6,7 +6,7 @@ import '../styles/share-pill.css';
 
 export function SharePillButton({ onClick, label }: { onClick: () => void; label: string }) {
   return (
-    <button className="ds-btn share-pill" onClick={onClick} aria-label={label}>
+    <button className="ds-btn ds-btn--icon share-pill" onClick={onClick} aria-label={label}>
       <ShareIcon />
     </button>
   );
