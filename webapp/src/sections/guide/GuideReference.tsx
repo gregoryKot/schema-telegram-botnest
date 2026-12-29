@@ -19,6 +19,7 @@ import { useReferenceSheets } from './useReferenceSheets';
 import { useReferenceClient } from './useReferenceClient';
 import type { GuideMarkClient } from '../../components/therapist/guide/marks/useClientGuideMarks';
 import { CABINET_GUIDE_TABLE_EVENT } from '../../../../shared/src/share/analyticsCabinetGuide';
+import { SearchEmpty } from '../../components/art/PaperEmpty';
 /**
  * Тело «Справочника»: пока чанк текстов грузится — силуэт списка, не
  * загрузился — плашка сбоя (PaperAlert) и «Повторить» (родитель монтирует тело заново).
@@ -81,7 +82,7 @@ function GuideReferenceLoaded({ texts, client: fixedClient, openAddress, view }:
       {schemaTable && <GuideSchemaTable groups={ref.schemas} guides={schemaGuides} onOpen={open} onMark={markCoping} />}
       {tiles && <GuidePrepTiles data={ref} onOpen={open} />}
       {!schemaTable && !tiles && (searching && found.length === 0
-        ? <p className="ds-empty">{emptySearchText(query, tr)}</p>
+        ? <SearchEmpty title={emptySearchText(query, tr)} />
         : <GuideReferenceList key={searching ? 'search' : tab} groups={searching ? top : ref[section]} layout={referenceLayout(section, searching)}
             openKey={openKey} onToggle={toggleGroup} highlight={searching ? query : undefined} onOpen={searching ? (item) => { requestFind(query); open(item); } : open} />)}
       {searching && rest > 0 && <button type="button" className="ds-btn ds-btn--secondary gr-more" onClick={showAll}>Ещё {rest}</button>}

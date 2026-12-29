@@ -25,7 +25,7 @@ export function SessionRow({ item, deps, onRemove }: Props) {
           : <span className="ps-text">{item.text}</span>}
         <ItemNotes item={item} deps={deps} />
       </span>
-      {!done && <button type="button" className="ps-x" disabled={busy} aria-label={`Убрать с сессии: ${item.text}`} onClick={onRemove}>×</button>}
+      {!done && <button type="button" className="ds-btn ds-btn--icon ps-x" disabled={busy} aria-label={`Убрать с сессии: ${item.text}`} onClick={onRemove}>×</button>}
     </li>
   );
 }

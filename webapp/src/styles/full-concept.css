@@ -52,12 +52,12 @@
 
 .fc-field { display: flex; flex-direction: column; gap: var(--space-8); padding-bottom: var(--space-8); }
 /* Открытое поле — та же плитка, что закрытое: подпись внутри, фокус — кромкой всей плитки. */
-.fc-field-box { display: flex; flex-direction: column; gap: var(--space-4); padding: 11px 15px; border: 1px solid transparent; border-radius: var(--r-16); background: var(--field-bg); }
+.fc-field-box { display: flex; flex-direction: column; gap: var(--space-4); padding: 11px 15px; border: 1px solid transparent; border-radius: var(--r-20); background: var(--field-bg); }
 .fc-field-box:focus-within { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
 @supports not (field-sizing: content) { .fc-field-box > .ds-textarea.fc-area { height: 72px; } }
 .fc-field-box > .ds-textarea.fc-area { min-height: 24px; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; }
 .ds-textarea.fc-area { box-sizing: border-box; width: 100%; min-height: 96px; font: var(--type-text); field-sizing: content; }
-.fc-row { display: flex; flex-direction: column; justify-content: center; gap: var(--space-4); min-height: 56px; padding: var(--space-12) var(--space-16); border: 0; border-radius: var(--r-16); background: var(--field-bg); color: var(--text); font: var(--type-row); text-align: left; cursor: pointer; }
+.fc-row { display: flex; flex-direction: column; justify-content: center; gap: var(--space-4); min-height: 56px; padding: var(--space-12) var(--space-16); border: 0; border-radius: var(--r-20); background: var(--field-bg); color: var(--text); font: var(--type-row); text-align: left; cursor: pointer; }
 .fc-row:has(.fc-row-add) { flex-direction: row; justify-content: space-between; align-items: center; }
 @media (hover: hover) and (pointer: fine) { .fc-row:hover, .fc-goal:hover, .fc-add:hover { background: var(--paper-sunk); } }
 .fc-row-label { font: var(--type-caption); color: var(--text-muted); }
@@ -65,12 +65,12 @@
 .fc-row-value { min-width: 0; font: var(--type-text); overflow-wrap: anywhere; }
 .fc-row-clamp { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 3; }
 .fc-fold { align-self: flex-start; min-height: 44px; margin-top: var(--space-16); }
-.fc-add { align-self: stretch; min-height: 56px; padding: 0 var(--space-16); border: 0; border-radius: var(--r-16); background: var(--field-bg); color: var(--accent); text-align: left; cursor: pointer; font: var(--type-action); }
+.fc-add { align-self: stretch; min-height: 56px; padding: 0 var(--space-16); border: 0; border-radius: var(--r-20); background: var(--field-bg); color: var(--accent); text-align: left; cursor: pointer; font: var(--type-action); }
 .fc-problem { display: flex; flex-direction: column; align-items: flex-end; }
 .fc-remove { min-height: 44px; }
 
 .fc-quotes { display: flex; flex-direction: column; gap: var(--space-8); margin: var(--space-4) 0 0; padding: 0; list-style: none; }
-.fc-quote { display: flex; align-items: center; gap: var(--space-12); padding: var(--space-12) var(--space-16); border-radius: var(--r-16); background: var(--field-bg); }
+.fc-quote { display: flex; align-items: center; gap: var(--space-12); padding: var(--space-12) var(--space-16); border-radius: var(--r-20); background: var(--field-bg); }
 .fc-quote-body { flex: 1; min-width: 0; }
 .fc-quote-text { display: -webkit-box; margin: 0; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 4; font: var(--type-caption); overflow-wrap: anywhere; white-space: pre-line; }
 .fc-quote-body .ds-sub { margin: var(--space-4) 0 0; }
@@ -128,7 +128,7 @@
 .fc-step::before { content: ""; position: absolute; top: 24px; left: 2px; box-sizing: border-box; width: 11px; height: 11px; border: 1px solid var(--accent); border-radius: 50%; background: var(--bg); }
 .fc-step.is-filled::before { background: var(--accent); }
 .fc-step:not(:last-child)::after { content: ""; position: absolute; top: 39px; bottom: -28px; left: 7px; width: 1px; background: var(--line); }
-.fc-step-head { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-4); width: 100%; min-height: 56px; padding: var(--space-12) var(--space-16); border: 0; border-radius: var(--r-16); background: var(--field-bg); color: var(--text); font: var(--type-row); text-align: left; cursor: pointer; }
+.fc-step-head { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-4); width: 100%; min-height: 56px; padding: var(--space-12) var(--space-16); border: 0; border-radius: var(--r-20); background: var(--field-bg); color: var(--text); font: var(--type-row); text-align: left; cursor: pointer; }
 .fc-step-label { font: var(--type-caption); color: var(--text-muted); }
 .fc-step.is-open .fc-step-label { font: var(--type-row); color: var(--text); }
 .fc-step-values { display: flex; flex-wrap: wrap; gap: var(--space-4) var(--space-12); max-width: 100%; min-width: 0; }
@@ -144,6 +144,6 @@
 .fc-step-note { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--space-8); margin: 0 0 var(--space-4); }
 .fc-step.is-open .fc-step-body { padding-top: var(--space-12); }
 
-.fc-goal { display: flex; flex-direction: column; gap: var(--space-4); min-height: 56px; padding: var(--space-12) var(--space-16); border: 0; border-radius: var(--r-16); background: var(--field-bg); color: var(--text); text-align: left; cursor: pointer; }
+.fc-goal { display: flex; flex-direction: column; gap: var(--space-4); min-height: 56px; padding: var(--space-12) var(--space-16); border: 0; border-radius: var(--r-20); background: var(--field-bg); color: var(--text); text-align: left; cursor: pointer; }
 .fc-goal-title { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 3; font: var(--type-row); overflow-wrap: anywhere; }
 .fc-goal-tags { font: var(--type-caption); color: var(--text-muted); }

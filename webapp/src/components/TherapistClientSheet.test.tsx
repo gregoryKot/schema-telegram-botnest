@@ -764,7 +764,7 @@ describe('TherapistClientSheet — удаление клиента', () => {
 });
 
 describe('TherapistClientSheet — поиск и фильтр в списке клиентов', () => {
-  it('поиск по имени сужает список до совпадений, "Ничего не найдено" на нулевой выдаче', async () => {
+  it('поиск по имени сужает список до совпадений, "Ничего не нашлось" на нулевой выдаче', async () => {
     mockApi.getTherapyClients.mockResolvedValue([
       client({ urlCode: 'aaaaaaab', name: 'Анна' }),
       client({ urlCode: 'aaaaaaac', name: 'Борис' }),
@@ -778,7 +778,7 @@ describe('TherapistClientSheet — поиск и фильтр в списке к
     expect(screen.queryByText('Борис')).toBeNull();
 
     fireEvent.change(screen.getByPlaceholderText('Найти клиента'), { target: { value: 'zzz' } });
-    expect(screen.getByText('Ничего не найдено')).toBeTruthy();
+    expect(screen.getByText('Ничего не нашлось')).toBeTruthy();
   });
 
   it('фильтр «Без приложения» показывает только клиентов без Telegram (name: null)', async () => {
