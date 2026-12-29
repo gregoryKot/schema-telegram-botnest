@@ -4,8 +4,14 @@ import { useConceptSkin } from '../conceptSkin';
 
 // Зона кнопки 44 — инлайном: у ds-link отступов нет; вид — классом skin.link (сайт: ds-link).
 const BOX = { flexShrink: 0, minHeight: 44, padding: '0 12px' } as const;
-const ROLE = { title: { font: 'var(--type-action)' }, hint: { font: 'var(--type-caption)' } };
-const PLAIN = { title: { fontSize: 13, fontWeight: 700 }, hint: { fontSize: 11, lineHeight: 1.3 } };
+const ROLE = {
+  title: { font: 'var(--type-action)' },
+  hint: { font: 'var(--type-caption)' },
+};
+const PLAIN = {
+  title: { fontSize: 13, fontWeight: 700 },
+  hint: { fontSize: 11, lineHeight: 1.3 },
+};
 
 /**
  * Заголовок секции: название, подсказка «о чём это» и своя кнопка добавления
@@ -42,10 +48,20 @@ export function DiagramSectionHeader({
       }}
     >
       <div style={{ minWidth: 0 }}>
-        <div style={{ ...(onAdd ? ROLE.title : PLAIN.title), color: 'var(--text)' }}>
+        <div
+          style={{
+            ...(onAdd ? ROLE.title : PLAIN.title),
+            color: 'var(--text)',
+          }}
+        >
           {section.title}
         </div>
-        <div style={{ ...(onAdd ? ROLE.hint : PLAIN.hint), color: 'var(--text-sub)' }}>
+        <div
+          style={{
+            ...(onAdd ? ROLE.hint : PLAIN.hint),
+            color: 'var(--text-sub)',
+          }}
+        >
           {section.hint}
         </div>
       </div>
