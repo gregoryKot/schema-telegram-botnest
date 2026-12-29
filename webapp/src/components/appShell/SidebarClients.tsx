@@ -1,6 +1,6 @@
 // Клиенты в сайдбаре кабинета. Порядок и поиск — те же, что у «Все клиенты»
 // (therapist/rosterOrder: сначала ближайшие встречи, «е» находит «ё»),
-// подпись и инициалы — общие clientDisplayName/clientAvatarInitials. QA 2026-11: сайдбар шёл в порядке сервера,
+// подпись и знак — общие clientDisplayName и ClientLetter. QA 2026-11: сайдбар шёл в порядке сервера,
 // искал по точной подстроке и резал имя slice(0, 2) («Анна Крылова» → «АН»).
 // «Показ экрана» (screenShareMode) прячет имена и поиск; без клиентов прятать нечего — блока нет.
 // Тумблер «Показа экрана» — в подвале меню (SidebarFoot): список идёт сразу под подписью «Клиенты».
@@ -9,10 +9,10 @@ import { NavLink } from 'react-router-dom';
 import type { TherapyClientSummary } from '../../api';
 import { todayStr } from '../../utils/format';
 import { matchesRosterSearch, sortRoster } from '../therapist/rosterOrder';
-import { clientAvatarInitials, clientDisplayName } from '../../../../shared/src/therapy/clientInitials';
+import { clientDisplayName, clientOwnName } from '../../../../shared/src/therapy/clientInitials';
 import { clientRef } from '../../../../shared/src/utils/clientRef';
 import { useScreenShare } from './screenShareMode';
-import { Avatar } from '../Avatar';
+import { ClientLetter } from '../art/ClientLetter';
 
 /** С какого числа клиентов в сайдбаре появляется поиск. */
 const SEARCH_FROM = 5;
@@ -36,7 +36,7 @@ export function SidebarClients({ clients }: { clients: TherapyClientSummary[] })
         return (
           <NavLink key={c.urlCode} to={`/cabinet/${clientRef(c)}`}
                    className={({ isActive }) => `sb-item sb-client-item${isActive ? ' is-active' : ''}`}>
-            <Avatar initials={clientAvatarInitials(c)} className="sb-client-av" />
+            <ClientLetter name={clientOwnName(c) ?? ''} />
             <span className="sb-client-name">{name}</span>
             {c.todayIndex != null && <span className="sb-active-dot" />}
           </NavLink>

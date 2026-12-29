@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { idle, useAsyncData } from '../../hooks/useAsyncData';
 import { api, reportClientError } from '../../api';
 import type { ConsentState } from '../../hooks/useConsentGate';
@@ -6,6 +6,7 @@ import { shouldAskAddressForm } from '../../../../shared/src/settings/addressFor
 import { showInvite } from '../../../../shared/src/host/pendingLaunch';
 import { parseStartParam } from '../../../../shared/src/host/startParam';
 import { ownTherapistRelation } from '../../../../shared/src/therapy/ownTherapist';
+import { setAddressFormSaved } from './addressFormSaved';
 import { isWhySeen, markWhySeen } from '../../sections/today/whySeen';
 
 /** Что показать на экране первого входа. */
@@ -32,8 +33,7 @@ const loaded = <T>(request: Promise<T>, what: string): Promise<{ value: T } | nu
 const consentOnly = (consent: FirstEntryPlan['consent']): FirstEntryPlan | null =>
   consent ? { name: '', path: false, askForm: false, consent, settled: false } : null;
 
-async function loadPlan(consent: FirstEntryPlan['consent']): Promise<FirstEntryPlan | null> {
-  const settings = await loaded(api.getSettings(), 'настройки');
+async function loadPlan(consent: FirstEntryPlan['consent'], settings: { value: { addressForm?: string | null } } | null): Promise<FirstEntryPlan | null> {
   const askForm = !!settings && shouldAskAddressForm(settings.value.addressForm);
   const seen = isWhySeen();
   if (!consent && !askForm && seen) return null;
@@ -56,8 +56,12 @@ async function loadPlan(consent: FirstEntryPlan['consent']): Promise<FirstEntryP
   return { name: profile?.value.name?.split(' ')[0] ?? '', path, askForm, consent, settled: path || never };
 }
 
-/** Один раз за жизнь страницы решает, нужен ли экран первого входа и что на нём. */
-export function useFirstEntry(consent: ConsentState): { state: FirstEntryState; plan: FirstEntryPlan | null; finish: () => void } {
+/** formSaved — форма обращения на сервере; null — настройки не загрузились. */
+interface Decision { plan: FirstEntryPlan | null; formSaved: boolean | null }
+
+// Один раз за жизнь страницы решает, нужен ли экран первого входа и что на нём. `open` — кабинет уже
+// открыт без ответа: поверх него встаёт только согласие, остальное — в другой раз.
+export function useFirstEntry(consent: ConsentState, open: boolean): { state: FirstEntryState; plan: FirstEntryPlan | null; finish: () => void } {
   // Первый ответ о согласиях фиксируется: принятие на самом экране не пересчитывает план.
   const [initial, setInitial] = useState<ConsentState | null>(null);
   if (initial === null && consent !== 'checking') setInitial(consent);
@@ -65,22 +69,27 @@ export function useFirstEntry(consent: ConsentState): { state: FirstEntryState; 
 
   const needed = initial === 'needed' || initial === 'renew' ? initial : null;
 
-  const fetcher = useCallback(async (): Promise<{ plan: FirstEntryPlan | null }> => {
+  const fetcher = useCallback(async (): Promise<Decision> => {
     if (initial === null) return idle();
+    const settings = await loaded(api.getSettings(), 'настройки');
+    const formSaved = settings && !!settings.value?.addressForm;
     try {
-      return { plan: await loadPlan(needed) };
+      return { formSaved, plan: await loadPlan(needed, settings) };
     } catch (error) {
       reportClientError({ message: 'first entry: экран не собрался', section: 'appshell.bootstrap', error });
-      return { plan: consentOnly(needed) };
+      return { formSaved, plan: consentOnly(needed) };
     }
   }, [initial, needed]);
-  const { data } = useAsyncData<{ plan: FirstEntryPlan | null } | null>(fetcher, null);
+  const { data } = useAsyncData<Decision | null>(fetcher, null);
+  const formSaved = data?.formSaved ?? null;
+  useEffect(() => { if (formSaved !== null) setAddressFormSaved(formSaved); }, [formSaved]);
 
-  const plan = data ? data.plan : consentOnly(needed);
+  const plan = data && !open ? data.plan : consentOnly(needed);
   const finish = useCallback(() => {
-    if (data?.plan?.settled) markWhySeen();
+    if (plan?.settled) markWhySeen();
     setFinished(true);
-  }, [data]);
-  const state: FirstEntryState = finished || (data && !data.plan) ? 'done' : plan ? 'show' : 'checking';
+  }, [plan]);
+  const nothing = initial !== null && ((open && !needed) || (data !== null && !data.plan));
+  const state: FirstEntryState = finished || nothing ? 'done' : plan ? 'show' : 'checking';
   return { state, plan, finish };
 }

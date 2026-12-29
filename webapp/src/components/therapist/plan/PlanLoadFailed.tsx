@@ -7,11 +7,9 @@ type Source = { failed: boolean; reload: () => void };
 export function PlanLoadFailed({ path, plan }: { path: Source; plan: Source }) {
   const tr = useTr();
   if (!path.failed && !plan.failed) return null;
-  const title = plan.failed
-    ? tr('Не удалось загрузить план. Проверь соединение и повтори', 'Не удалось загрузить план. Проверьте соединение и повторите')
-    : tr('Не удалось загрузить путь. Проверь соединение и повтори', 'Не удалось загрузить путь. Проверьте соединение и повторите');
   return (
-    <PaperAlert sign="layers" title={title}
+    <PaperAlert sign="layers" title={plan.failed ? 'План не загрузился.' : 'Путь не загрузился.'}
+      text={tr('Проверь соединение и повтори', 'Проверьте соединение и повторите')}
       onRetry={() => { if (path.failed) path.reload(); if (plan.failed) plan.reload(); }} />
   );
 }

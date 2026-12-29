@@ -22,7 +22,7 @@ const requestTasksOpen = vi.hoisted(() => vi.fn());
 vi.mock('../../sections/tasks/tasksLaunch', () => ({ requestTasksOpen }));
 import { api } from '../../api';
 import { cacheClientRelation } from '../../utils/therapistContact';
-import { EntryFlows } from './EntryFlows';
+import { EntryHost } from './EntryFlows.test-helpers';
 
 const m = api as unknown as Record<string, ReturnType<typeof vi.fn>>;
 
@@ -30,7 +30,7 @@ function setup(onDone = vi.fn()) {
   const ov = { setTrackerNeedId: vi.fn(), setShowTrackerOverlay: vi.fn(), openSchema: vi.fn() };
   render(
     <MemoryRouter initialEntries={['/today?startapp=x']}>
-      <EntryFlows ov={ov as never} onDone={onDone} />
+      <EntryHost ov={ov as never} onDone={onDone} />
     </MemoryRouter>,
   );
   return Object.assign(ov, { onDone });
@@ -164,7 +164,7 @@ describe('EntryFlows — подсказка о напоминании и дис�
     m.getSettings.mockResolvedValue({ addressForm: 'ty', notifyEnabled: true, notifyReminderEnabled: true });
     const ov = { setTrackerNeedId: vi.fn(), setShowTrackerOverlay: vi.fn(), openSchema: vi.fn(), showTherapistDisclaimer: true };
     const ui = (o: typeof ov) => (
-      <MemoryRouter initialEntries={['/today?startapp=x']}><EntryFlows ov={o as never} onDone={vi.fn()} /></MemoryRouter>
+      <MemoryRouter initialEntries={['/today?startapp=x']}><EntryHost ov={o as never} onDone={vi.fn()} /></MemoryRouter>
     );
     const { rerender } = render(ui(ov));
     await act(async () => {});
