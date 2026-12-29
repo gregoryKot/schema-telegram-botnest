@@ -1,8 +1,6 @@
 import { FullSheet } from '../FullSheet';
 import { useEffect, useState } from 'react';
 import { api, type BookingSlot, type ClientBookResult } from '../../api';
-import { useHistorySheet } from '../../hooks/useHistorySheet';
-import { useDialogA11y } from '../../../../shared/src/utils/dialogA11y';
 import { glue } from '../../../../shared/src/utils/typo';
 import { useTr } from '../../utils/addressForm';
 import { ExternalLink } from '../../host/ExternalLink';
@@ -44,8 +42,6 @@ export function ClientBookingSheet({ onClose, onBooked }: {
   /** Бронь создана — карточка терапевта перечитывает «Ближайшая сессия». */
   onBooked: () => void;
 }) {
-  const goBack = useHistorySheet(onClose);
-  const dialogA11y = useDialogA11y(); // фокус на «Закрыть», Tab внутри листа, возврат к кнопке записи
   const tr = useTr();
   const copy = buildClientBookingCopy(tr);
   const [tz, setTz] = useClientTimeZone();

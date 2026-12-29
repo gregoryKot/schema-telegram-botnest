@@ -98,19 +98,19 @@ describe('JourneySheet — список', () => {
     expect(shareSummary).toHaveBeenCalled();
   });
 
-  it('«Назад» зовёт onClose (через useHistorySheet); кнопка — ds-back в шапке ds-sheet-head (#906)', () => {
+  it('«Назад» зовёт onClose (через useHistorySheet); кнопка — ds-back общей SheetHead', () => {
     const onClose = vi.fn();
     renderSheet(onClose);
-    const back = screen.getByText('← Назад');
-    expect(back.className).toBe('ds-back');
-    expect(back.parentElement!.classList.contains('ds-sheet-head')).toBe(true);
+    const back = screen.getByRole('button', { name: 'Назад' });
+    expect(back.classList.contains('ds-back')).toBe(true);
+    expect(back.closest('.cfs-head--page')).toBeTruthy();
     fireEvent.click(back);
     expect(onClose).toHaveBeenCalled();
   });
   it('лист — диалог «Мой путь» для диктора, фокус на «Назад»', () => {
     renderSheet();
     expect(screen.getByRole('dialog', { name: 'Мой путь' })).toBeTruthy();
-    expect(document.activeElement?.textContent).toBe('← Назад');
+    expect(document.activeElement?.textContent?.trim()).toBe('Назад');
   });
 });
 

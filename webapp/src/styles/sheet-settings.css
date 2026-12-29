@@ -5,7 +5,7 @@
    живут в settings-nav.css под классами settings-overlay / settings-sidenav — здесь только вид.
    Журнальный вид, не iOS: переход — стрелка «→», второстепенное действие — текст акцента (.st-act),
    выбор — варианты на линии (.st-pick), отметка — общий .ds-switch (квадрат с галкой, cabinet.css).
-   Шапка листа — общие .ds-sheet-head/.ds-back (#906); заголовок вида — в теле (.st-h). */
+   Шапка листа — общая SheetHead; заголовок вида — в теле (.st-h). */
 .st-overlay {
   position: fixed; inset: 0; z-index: 80; background: var(--bg);
   display: flex; flex-direction: column; overflow: hidden;

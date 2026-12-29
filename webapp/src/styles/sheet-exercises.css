@@ -24,14 +24,13 @@
 }
 /* Мягкий вход (hooks/openSheets: sheetEnter); backwards — transform не остаётся и не ломает fixed внутри. */
 .ex2-screen[data-enter] { animation: slide-up var(--dur-fade) var(--ease-out) backwards; }
-/* Шапка — общая .ds-sheet-head/.ds-back из cabinet.css (#906); здесь только
-   липкость и отступ под статус-бар. */
-.ex2-top { position: sticky; top: 0; z-index: 2; }
+/* Шапка — общая SheetHead; здесь только липкость со сплошным фоном и отступ под статус-бар. */
+.ex2-top { position: sticky; top: 0; z-index: 2; background: var(--bg); }
 /* Телефон: отступ под статус-бар установленного приложения (#902) — на самой
    липкой шапке, а не на корне .ex2-screen: sticky считает top: 0 от края
    скролл-контейнера, и padding корня уезжает при первом же скролле. Бар
    остаётся 56 поверх отступа. */
-@media (max-width: 767px), (pointer: coarse) and (max-height: 500px) { .ex2-top { padding-top: var(--safe-top); min-height: calc(56px + var(--safe-top)); } }
+@media (max-width: 767px), (pointer: coarse) and (max-height: 500px) { .ex2-top { padding-top: var(--safe-top); } }
 .ex2-body {
   display: grid; grid-template-columns: minmax(0, var(--sheet-col)) 300px; gap: 48px;
   align-items: start; justify-content: center; box-sizing: border-box;
@@ -42,7 +41,7 @@
 .ex2-skel { display: flex; flex-direction: column; gap: 16px; } /* силуэт загрузки (ExScreenSkeleton) */
 .ex2-aside { position: sticky; top: 80px; min-width: 0; }
 .ds-h1.ex2-title { margin: 8px 0 12px; }
-.ds-eyebrow:has(+ .ex2-title) { font: var(--type-caption); }
+.ds-eyebrow.ex2-eyebrow { font: var(--type-caption); }
 /* Курсив хвоста заголовка (.it) — и в заголовке-тексте, и в листе-герое ExScreen look (NeedDetailSheet,
    NoteSheet «Заметка к дню»; до сведения g5 правило жило в need-detail.css и работало, только если тот загружен). */
 .ex2-title .it, .ex2-hero .pa-sheet-title .it { font-style: normal; }

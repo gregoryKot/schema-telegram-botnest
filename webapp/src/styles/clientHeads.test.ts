@@ -77,10 +77,8 @@ describe('экраны клиента: действия и кнопки — ds-*
 
 describe('лист «Зачем это всё» (client-why.css)', () => {
   const css = read('client-why.css');
-  it('шапка листа — ds-sheet-head во всю ширину; одинокий «← Закрыть» держит примитив, локального правила нет', () => {
-    expect(declsOf(css, '.cw-head')).toContain('width: 100%');
-    expect(css).not.toMatch(/\.cw-head > \.ds-back/);
-    expect(declsOf(css, '.cw-sheet')).toContain('flex-direction: column');
+  it('шапка и колонка листа — у FullSheet, своих правил нет', () => {
+    expect(css).not.toMatch(/\.cw-head|\.cw-sheet/);
   });
   it('отступ на --safe-top даёт .u-sheet (shared/theme/utilities.css), своего padding-top у .cw-sheet нет', () => {
     expect(css).not.toMatch(/\.cw-sheet \{[^}]*padding-top/);

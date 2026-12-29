@@ -24,7 +24,7 @@ test('«Настройки»: ввели имя, закрыли лист — н�
   // пока лист не уберёт его из DOM, и focusout WebKit не шлёт.
   await page
     .locator('.st-overlay')
-    .getByRole('button', { name: /Закрыть/ })
+    .getByRole('button', { name: /Назад/ })
     .first()
     .evaluate((b) => (b as HTMLButtonElement).click());
   await expect(page.locator('.st-overlay')).toHaveCount(0);

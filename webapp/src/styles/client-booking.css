@@ -1,6 +1,6 @@
 /* Запись клиента из приложения (#546): лист «Запись на сессию» (ClientBookingSheet) и строки
    записи в карточке «Терапевт» профиля (ClientBookingBlock). Колонка листа — как у WhySheet:
-   шапка ds-sheet-head во всю ширину, содержимое — колонка до 560px. Цвета — токены. */
+   FullSheet. Цвета — токены. */
 /* --h: небо (ENTITY_LOOK.therapist) — бумага выбранных чипов и тень билета. */
 .cbk-inner {
   --h: 240; --cbk-cut: var(--bg); box-sizing: border-box; width: 100%; 

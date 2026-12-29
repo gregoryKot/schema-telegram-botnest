@@ -233,7 +233,7 @@ describe('ClientBookingSheet — фокус клавиатуры', () => {
     );
     const dialog = screen.getByRole('dialog', { name: 'Запись на сессию' });
     expect(dialog.getAttribute('aria-modal')).toBe('true');
-    const close = screen.getByRole('button', { name: '← Закрыть' });
+    const close = screen.getByRole('button', { name: 'Назад' });
     expect(document.activeElement).toBe(close);
     await screen.findByRole('button', { name: '16:00' });
     const all = [...dialog.querySelectorAll<HTMLElement>('button, a[href]')];

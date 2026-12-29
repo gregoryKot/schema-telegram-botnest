@@ -14,25 +14,23 @@ import { allCssRules, readCss, SPREAD_COLUMN_MEDIA } from '../../styles/cssRules
 afterEach(cleanup);
 
 describe('ExScreen — шапка листа (#906)', () => {
-  it('«Назад к упражнениям» — ds-back внутри липкой .ds-sheet-head.ex2-top, зовёт onBack', () => {
+  it('«Назад к упражнениям» — ds-back в липкой SheetHead (.ex2-top), зовёт onBack', () => {
     const onBack = vi.fn();
     render(<ExScreen onBack={onBack} eyebrow="Упражнение" title="Письмо">тело</ExScreen>);
     const back = screen.getByRole('button', { name: 'Назад к упражнениям' });
-    expect(back.className).toBe('ds-back');
-    const head = back.parentElement!;
-    expect(head.classList.contains('ds-sheet-head')).toBe(true);
-    expect(head.classList.contains('ex2-top')).toBe(true);
+    expect(back.classList.contains('ds-back')).toBe(true);
+    expect(back.closest('.ex2-top > .cfs-head--page')).toBeTruthy();
     fireEvent.click(back);
     expect(onBack).toHaveBeenCalledTimes(1);
   });
 
   it('backLabel подменяет подпись; заголовок — ds-h1 без локального кегля, eyebrow и lede на месте', () => {
     render(<ExScreen onBack={() => {}} backLabel="Закрыть" eyebrow="Разбор" title="Фраза" lede="Подсказка" />);
-    expect(screen.getByRole('button', { name: 'Закрыть' }).className).toBe('ds-back');
+    expect(screen.getByRole('button', { name: 'Закрыть' }).className).toContain('ds-back');
     const h1 = screen.getByRole('heading', { level: 1 });
     expect(h1.textContent).toBe('Фраза');
     expect(h1.classList.contains('ds-h1')).toBe(true);
-    expect(screen.getByText('Разбор').className).toBe('ds-eyebrow');
+    expect(screen.getByText('Разбор').className).toContain('ds-eyebrow');
     expect(screen.getByText('Подсказка').className).toContain('ds-sub');
   });
 });
@@ -189,7 +187,7 @@ describe('ExScreenSkeleton', () => {
   it('рамка упражнения с живым «Назад» хоста, тело — плашки без спиннера', () => {
     const onBack = vi.fn();
     const { container } = render(<ExScreenSkeleton onBack={onBack} />);
-    expect(container.querySelector('.ex2-screen .ds-sheet-head.ex2-top')).toBeTruthy();
+    expect(container.querySelector('.ex2-screen .ex2-top > .cfs-head')).toBeTruthy();
     expect(container.querySelector('.ex2-body[aria-hidden] .skel')).toBeTruthy();
     expect(container.querySelector('.spinner')).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Назад к упражнениям' }));

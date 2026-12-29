@@ -3,10 +3,9 @@
    64, без тени-слоя; плитки счётчиков 2×3 и знак строки — бумага своей сущности (journeyLook.ts); фильтры —
    тихий текст (JourneyFilter, .lt-q), лента — строки на линиях без подложки. На ≥1024 герой слева липнет, лента справа (pa-spread, paper-app.css). */
 .sd-journey { --pa-sticky-top: 24px; }
-.sd-journey-inner { max-width: var(--sheet-col); margin: 0 auto; padding: 24px clamp(16px, 4vw, 20px) 80px; box-sizing: border-box; }
+.sd-journey-inner { max-width: calc(var(--sheet-col) + 40px); margin: 0 auto; padding: 24px clamp(16px, 4vw, 20px) 80px; box-sizing: border-box; }
 .sd-journey-head { align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
 .sd-journey-title { margin: 0; } /* кегль — ds-h1, без локального (#906) */
-/* Шапка листа («Мой путь», сомнение в режиме) — общая .ds-sheet-head/.ds-back из cabinet.css. */
 .jr-skel { display: flex; flex-direction: column; gap: 16px; }
 .jr-note { margin: 12px 0 0; font: var(--type-caption); color: var(--text-sub); }
 .jr-note--hint { margin-top: 4px; }

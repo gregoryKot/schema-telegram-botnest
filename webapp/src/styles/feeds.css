@@ -1,7 +1,7 @@
 /* «Что меня питает» (PracticesScreen, plans/NourishParts). Подключается сборником sheet-tasks.css.
    b20: шапка — лист «Что питает», выбор потребности — плитки (NeedTiles, plans.css), открытая потребность —
    знак и название Literata, подсказка по оценке — строкой, действия — строки с Leaf, «удалить» — тихо. */
-.sk-feeds .ds-sheet-head > .sk-error, .sk-feeds .ds-sheet-head > .sk-ok { margin-left: auto; }
+.sk-feeds .cfs-head-row > .sk-error, .sk-feeds .cfs-head-row > .sk-ok { margin-left: auto; }
 .sk-ok { font-size: 0.8125rem; font-weight: 600; color: var(--ok-ink); }
 .sk-feed-head { display: flex; align-items: center; gap: 12px; min-width: 0; }
 .sk-feed-head > .ds-sub { flex: none; margin-left: auto; white-space: nowrap; }

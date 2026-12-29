@@ -74,7 +74,6 @@
 .mm2-pills.is-light > .mm2-pill { background: color-mix(in oklch, var(--surface) 18%, transparent); color: var(--surface); }
 
 /* ── Карта у клиента (MyModeMapSheet + ModeMapViewer): белая шапка, черта — одна, под выбором карты ── */
-.mmv:has(.mm2-bar) > .ds-sheet-head { border-bottom: 0; }
 .mm2-view-body { flex: 1; min-height: 0; position: relative; }
 .mm2-view-load { position: absolute; inset: 0; }
 /* Карту у клиента не редактируют: ручек связи нет (на касании они видны всегда, modemap-handles.css). */

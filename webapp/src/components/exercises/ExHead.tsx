@@ -38,7 +38,7 @@ export function ExHead({ eyebrow, art, heroArt, title, lede, look, compact, hero
   }
   return (
     <>
-      {art}<div className="ds-eyebrow">{eyebrow}</div>
+      {art}<div className="ds-eyebrow ex2-eyebrow">{eyebrow}</div>
       <h1 className="ds-h1 ex2-title">{title}</h1>
       {lede && <p className="ds-sub ex2-lede">{lede}</p>}
       {warn}

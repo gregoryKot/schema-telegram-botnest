@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 // «Зачем это всё»: подпись по способу открытия, три действия строками одной карточки,
-// короткое вступление про пять потребностей, «← Закрыть» в шапке и «Понятно, начнём»
+// короткое вступление про пять потребностей, «← Назад» в шапке и «Понятно, начнём»
 // закрывают лист; кнопка стоит выше оговорки про самопомощь (#906: видна на телефоне).
 // Оговорка внизу — строка моста (TherapyLine): без терапевта — «не замена терапии» и «Поговорить →»,
 // клиенту со своим терапевтом — про встречи и «Написать терапевту →», самому терапевту — ничего;
@@ -27,31 +27,31 @@ function renderSheet(props: { onClose?: () => void } = {}) {
 
 describe('WhySheet', () => {
   // QA 2026-11: фокус оставался на строке «Ещё» под листом, Tab ходил по невидимой странице.
-  it('забирает фокус на «← Закрыть», держит Tab внутри и возвращает фокус вызвавшей строке', () => {
+  it('забирает фокус на «← Назад», держит Tab внутри и возвращает фокус вызвавшей строке', () => {
     const opener = document.createElement('button');
     opener.textContent = 'Зачем это всё';
     document.body.appendChild(opener);
     opener.focus();
     const { unmount } = render(<MemoryRouter><WhySheet onClose={vi.fn()} /></MemoryRouter>);
-    expect(document.activeElement).toBe(screen.getByRole('button', { name: '← Закрыть' }));
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Назад' }));
     const sheet = screen.getByRole('dialog', { name: 'Зачем это всё' });
     const last = [...sheet.querySelectorAll<HTMLElement>('button, a[href]')].at(-1)!;
     last.focus();
     fireEvent.keyDown(document, { key: 'Tab' });
-    expect(document.activeElement).toBe(screen.getByRole('button', { name: '← Закрыть' }));
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Назад' }));
     unmount();
     expect(document.activeElement).toBe(opener);
     opener.remove();
   });
 
-  // Ревью g1: открывшийся сам лист показывал толстое кольцо у «← Закрыть» (Chrome даёт :focus-visible
+  // Ревью g1: открывшийся сам лист показывал толстое кольцо у «← Назад» (Chrome даёт :focus-visible
   // программному фокусу) — та же «тихая» схема, что у Dialog (hooks/useQuietFocus.ts).
-  it('открыт касанием или сам: лист тихий, фокус всё равно на «← Закрыть»; Tab возвращает кольцо', () => {
+  it('открыт касанием или сам: лист тихий, фокус всё равно на «← Назад»; Tab возвращает кольцо', () => {
     fireEvent.pointerDown(document.body);
     renderSheet();
     const sheet = screen.getByRole('dialog', { name: 'Зачем это всё' });
     expect(sheet.getAttribute('data-focus')).toBe('quiet');
-    expect(document.activeElement).toBe(screen.getByRole('button', { name: '← Закрыть' }));
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Назад' }));
     fireEvent.keyDown(document.activeElement!, { key: 'Tab' });
     expect(sheet.hasAttribute('data-focus')).toBe(false);
   });
@@ -111,7 +111,7 @@ describe('WhySheet', () => {
     const dlg = screen.getByRole('dialog');
     expect(dlg.className).toContain('u-sheet');
     expect(dlg.getAttribute('aria-modal')).toBe('true');
-    expect(dlg.querySelector('.ds-sheet-head .ds-back')?.textContent).toBe('← Закрыть');
+    expect(dlg.querySelector('.cfs-head .ds-back')?.textContent?.trim()).toBe('Назад');
   });
 
   it('«Понятно, начнём» стоит выше оговорки про самопомощь и закрывает лист', async () => {
@@ -125,10 +125,10 @@ describe('WhySheet', () => {
     await vi.waitFor(() => expect(onClose).toHaveBeenCalled());
   });
 
-  it('«← Закрыть» в шапке закрывает лист', async () => {
+  it('«← Назад» в шапке закрывает лист', async () => {
     const onClose = renderSheet();
     await act(async () => { await Promise.resolve(); });
-    fireEvent.click(screen.getByRole('button', { name: '← Закрыть' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Назад' }));
     await vi.waitFor(() => expect(onClose).toHaveBeenCalled());
   });
 });

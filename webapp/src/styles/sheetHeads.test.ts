@@ -62,9 +62,9 @@ describe('шапки листов и страниц — только ds-sheet-he
     expect(css['auth-pay.css']).toContain('@media (min-width: 768px)');
   });
 
-  it('экран упражнения: .ex2-top несёт только липкость и --safe-top, вид шапки — у .ds-sheet-head', () => {
+  it('экран упражнения: .ex2-top несёт только липкость и --safe-top, вид шапки — у SheetHead', () => {
     const top = rules(css['sheet-exercises.css']).filter((r) => r.selectors.includes('.ex2-top'));
     expect(top.length).toBeGreaterThan(0);
-    for (const r of top) expect(r.body, r.selectors.join(', ')).not.toMatch(/border|background|display|padding: 0/);
+    for (const r of top) expect(r.body, r.selectors.join(', ')).not.toMatch(/border|display|padding: 0/);
   });
 });

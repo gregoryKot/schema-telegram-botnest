@@ -546,7 +546,7 @@ describe('TrackerOverlay — «Готово» → «История» → «Ди�
       await act(() => new Promise((r) => setTimeout(r, 50))); // пришли все отложенные переходы
       expect(dynamics()).toBeTruthy();
       expect(depth()).toBe(2); // запись истории и запись листа потребности
-      fireEvent.click(screen.getByRole('button', { name: 'Назад' }));
+      fireEvent.click(screen.getAllByRole('button', { name: 'Назад' }).at(-1)!); // верхний лист
       await waitFor(() => expect(dynamics()).toBeNull());
       expect(screen.getByRole('heading', { name: /^История/ })).toBeTruthy();
       expect(depth()).toBe(1);
