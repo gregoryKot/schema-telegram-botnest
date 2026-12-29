@@ -303,6 +303,16 @@ describe('ProfileSection — сбой части загрузки (регрес�
     expect(screen.getByText('Первый шаг')).toBeTruthy();
   });
 
+  it('серия и история теста не пришли — в «Прогрессе» «—», а не ноль; пришедшее на месте', async () => {
+    activeMocks();
+    mockApi.getStreak.mockRejectedValue(new Error('500'));
+    mockApi.getYsqHistory.mockRejectedValue(new Error('500'));
+    mockApi.getDiaryCount.mockResolvedValue({ count: 7 });
+    let container!: HTMLElement;
+    await act(async () => { ({ container } = renderSection()); });
+    expect([...container.querySelectorAll('.cpf-counter-num')].map((n) => n.textContent)).toEqual(['—', '—', '7', '—']);
+  });
+
   it('«Повторить» перечитывает профиль: баннер уходит, данные на месте', async () => {
     activeMocks();
     mockApi.getStreak.mockRejectedValueOnce(new Error('network down'));

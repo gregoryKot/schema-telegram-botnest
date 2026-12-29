@@ -9,8 +9,7 @@ export const HEAT_WEEKS = 18;
 export const PHONE_MAX_WIDTH = 767;
 const HEAT_MIN_WEEKS = 8;
 const HEAT_MAX_PHONE_WEEKS = 16;
-const HEAT_MIN_CELL = 18;
-const HEAT_GAP = 3;
+const HEAT_MIN_CELL = 18, HEAT_GAP = 3;
 // Поля вокруг сетки на телефоне: поля страницы 2×16 + карточка 2×16 + рамка 2 + колонка подписей дней 22.
 const HEAT_PHONE_CHROME = 88;
 
@@ -74,13 +73,14 @@ export function daysWord(n: number): string {
   return pluralRu(n, 'день', 'дня', 'дней');
 }
 
-/** Счётчики «Прогресса» со склонением: «1 день стрика», а не «1 дней» (QA 2026-11-03). */
-export function counterItems(c: { streak: number; totalDays: number; diaryCount: number | null; ysqCount: number }): [number | string, string][] {
+export type Counters = Record<'streak' | 'totalDays' | 'diaryCount' | 'ysqCount', number | null>;
+/** Счётчики «Прогресса» со склонением: «1 день стрика», а не «1 дней»; null — источник не ответил: «—», не ноль. */
+export function counterItems(c: Counters): [number | string, string][] {
   return [
-    [c.streak, `${daysWord(c.streak)} стрика`],
-    [c.totalDays, `${daysWord(c.totalDays)} всего`],
+    [c.streak ?? '—', `${daysWord(c.streak ?? 0)} стрика`],
+    [c.totalDays ?? '—', `${daysWord(c.totalDays ?? 0)} всего`],
     [c.diaryCount ?? '—', `${pluralRu(c.diaryCount ?? 0, 'запись', 'записи', 'записей')} дневника`],
-    [c.ysqCount, `${pluralRu(c.ysqCount, 'прохождение', 'прохождения', 'прохождений')} теста`],
+    [c.ysqCount ?? '—', `${pluralRu(c.ysqCount ?? 0, 'прохождение', 'прохождения', 'прохождений')} теста`],
   ];
 }
 

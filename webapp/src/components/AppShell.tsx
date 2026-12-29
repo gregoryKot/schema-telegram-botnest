@@ -6,7 +6,7 @@ import { useCabinetLightTheme } from '../utils/useCabinetLightTheme';
 import { syncMotionAttr } from '../utils/reducedMotion';
 import { shouldShowChildhoodWheel } from '../utils/storageKeys';
 import { PaletteChunk } from './appShell/paletteChunk'; // ⌘K — по требованию
-import { cacheTherapistMode } from './appShell/therapistModeCache';
+import { cachedTherapistMode, cacheTherapistMode } from './appShell/therapistModeCache';
 import { isTherapistDisclaimerSeen } from './therapistDisclaimerSeen';
 import { useBootstrapLoad } from './appShell/useBootstrapLoad';
 import { isCelebrated, markCelebrated } from '../../../shared/src/utils/todayConstants';
@@ -59,19 +59,20 @@ export function AppShell() {
   const section: Section = useMemo(() => sectionFromPath(location.pathname), [location.pathname]);
   const setSection = useCallback((s: Section) => { navigate('/' + s); }, [navigate]);
 
-  const therapistMode = location.pathname.startsWith('/cabinet');
-  // «Вход и защита» — своя страница в той же оболочке: данных раздела не ждёт и их сбоем не закрывается.
+  // «Вход и защита» — своя страница в той же оболочке: данных раздела не ждёт и их сбоем не закрывается; меню — сохранённого режима.
   const accountOpen = isAccountPath(location.pathname);
+  const cabinetOpen = location.pathname.startsWith('/cabinet');
+  const therapistMode = accountOpen ? cachedTherapistMode() : cabinetOpen;
   const outlet = useOutlet();
   const openClientRef = parseClientRef(clientIdParam); // код карточки или старый числовой id
 
   // Remember last path per mode so the toggle returns user to where they were
   useEffect(() => {
-    if (therapistMode) writeLocal('last_cabinet_path', location.pathname);
+    if (cabinetOpen) writeLocal('last_cabinet_path', location.pathname);
     else if (location.pathname !== '/' && !isAccountPath(location.pathname)) {
       writeLocal('last_client_path', location.pathname);
     }
-  }, [location.pathname, therapistMode]);
+  }, [location.pathname, cabinetOpen]);
 
   const switchTherapistMode = useCallback((on: boolean, persist = true) => {
     cacheTherapistMode(on);
@@ -92,13 +93,14 @@ export function AppShell() {
   const {
     needs, ratings, setRatings, setSaved, yesterdayRatings,
     loading, error,
-    userRole, setUserRole,
+    userRole: loadedRole, setUserRole,
     displayName, setDisplayName,
     pendingPlans, setPendingPlans,
     childhoodRatings, setChildhoodRatings,
     therapistClients, setTherapistClients,
     todayDate,
   } = useBootstrapLoad({ navigate, initialPathname: location.pathname });
+  const userRole = loadedRole ?? 'CLIENT';
 
   const isOffline = useIsOffline();
   useOutboxFlushOnOnline();
@@ -114,12 +116,12 @@ export function AppShell() {
 
   // First entry into the cabinet as a therapist → one-time privacy disclaimer
   useEffect(() => {
-    if (therapistMode && userRole === 'THERAPIST'
+    if (cabinetOpen && userRole === 'THERAPIST'
         && !isTherapistDisclaimerSeen()) {
       ov.setShowTherapistDisclaimer(true);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps -- ov.setShowTherapistDisclaimer стабилен (useOpenFlags); сам объект ov — новый на каждый рендер, добавление его в deps перезапускало бы эффект от любого несвязанного оверлея
-  }, [therapistMode, userRole]);
+  }, [cabinetOpen, userRole]);
 
   // Therapist cabinet navigation helpers (URL-based)
   const therapistBackHandlerRef = useRef<() => void>(() => navigate('/cabinet'));
@@ -173,7 +175,7 @@ export function AppShell() {
       <Sidebar
         items={DESKTOP_NAV_ITEMS}
         therapistMode={therapistMode}
-        userRole={userRole}
+        userRole={loadedRole}
         onSwitchMode={(on) => switchTherapistMode(on)}
         therapistClients={therapistClients}
         needs={needs}
@@ -202,7 +204,7 @@ export function AppShell() {
         */}
         <AppSections
           inert={ov.anyOpen} account={accountOpen ? outlet : null}
-          therapistMode={therapistMode}
+          therapistMode={cabinetOpen}
           pathname={location.pathname}
           section={section}
           needs={needs}

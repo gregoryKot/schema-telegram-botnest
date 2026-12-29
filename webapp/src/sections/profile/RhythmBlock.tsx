@@ -17,7 +17,7 @@ interface Props {
   levels: Map<string, number>;
   activeDates: Set<string>;
   diaryCount: number | null;
-  ysqCount: number;
+  ysqCount: number | null;
   onOpenTracker?: () => void;
 }
 
@@ -30,7 +30,7 @@ export function RhythmBlock({ blocks, streak, levels, activeDates, diaryCount, y
   const cls = `pp-block cpf-rhythm cpf-blk${ids.length === 0 ? ' cpf-rhythm--bare' : ''}${ids.length === 2 ? ' cpf-rhythm--two' : ''}`;
   return (
     <section className={cls} style={{ '--blk-o': groupOrder(ids, blocks) } as CSSProperties}>
-      <ProfileCounters streak={streak?.currentStreak ?? 0} totalDays={totalDays} diaryCount={diaryCount} ysqCount={ysqCount} />
+      <ProfileCounters streak={streak?.currentStreak ?? null} totalDays={streak?.totalDays ?? null} diaryCount={diaryCount} ysqCount={ysqCount} />
       {ids.length > 0 && (
         <div className="cpf-rhythm-row">
           {streak && <ScreenBlock id="streak" blocks={blocks} className="cpf-rhythm-item"><StreakCard streak={streak} onOpenTracker={onOpenTracker} /></ScreenBlock>}

@@ -1,9 +1,7 @@
-import { counterItems } from './profileModel';
-
-interface Props { streak: number; totalDays: number; diaryCount: number | null; ysqCount: number }
+import { type Counters, counterItems } from './profileModel';
 
 /** Счётчики «Прогресса» строкой чисел Literata в блоке «ритм дней»: без плашек, между ними — волосяная линия. */
-export function ProfileCounters(props: Props) {
+export function ProfileCounters(props: Counters) {
   return (
     <div className="cpf-progress">
       <div className="ds-label cpf-label">Прогресс</div>

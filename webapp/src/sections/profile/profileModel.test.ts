@@ -80,6 +80,11 @@ describe('мелкие функции', () => {
     ]);
   });
 
+  it('counterItems: источник не ответил — «—», настоящий ноль остаётся нулём', () => {
+    expect(counterItems({ streak: null, totalDays: null, diaryCount: null, ysqCount: null }).map(([n]) => n)).toEqual(['—', '—', '—', '—']);
+    expect(counterItems({ streak: 0, totalDays: 0, diaryCount: 0, ysqCount: 0 }).map(([n]) => n)).toEqual([0, 0, 0, 0]);
+  });
+
   it('daysWord', () => {
     expect([1, 2, 5, 11, 21, 12].map(daysWord)).toEqual(['день', 'дня', 'дней', 'дней', 'день', 'дней']);
   });

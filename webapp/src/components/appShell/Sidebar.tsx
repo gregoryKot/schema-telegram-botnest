@@ -21,7 +21,7 @@ const therapistLink = (i: TherapistNavItem) => (
 interface Props {
   items: { id: Section; label: string }[];
   therapistMode: boolean;
-  userRole: 'CLIENT' | 'THERAPIST';
+  userRole: 'CLIENT' | 'THERAPIST' | null;
   onSwitchMode: (on: boolean) => void;
   therapistClients: TherapyClientSummary[];
   needs: Need[];

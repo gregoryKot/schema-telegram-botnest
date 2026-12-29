@@ -19,7 +19,7 @@ import { avatarInitial } from '../../sections/profile/profileModel';
 
 interface Props {
   therapistMode: boolean;
-  userRole: 'CLIENT' | 'THERAPIST';
+  userRole: 'CLIENT' | 'THERAPIST' | null;
   needs: Need[];
   ratings: Record<string, number>;
   displayName: string | null;
@@ -59,7 +59,7 @@ export function SidebarFoot({ therapistMode, userRole, needs, ratings, displayNa
   const onToday = sectionFromPath(pathname) === 'today' && !isAccountPath(pathname);
   return (
     <div className="sb-foot-wrap">
-      {!therapistMode && !onToday && needs.length > 0 && <SidebarToday needs={needs} ratings={ratings} onOpenTracker={onOpenTracker} />}
+      {!therapistMode && !screenShare && !onToday && needs.length > 0 && <SidebarToday needs={needs} ratings={ratings} onOpenTracker={onOpenTracker} />}
       {/* «Показ экрана» — над профилем, а не между подписью «Клиенты» и списком: список идёт сразу под ней. */}
       {therapistMode && hasClients && <ScreenShareSwitch on={screenShare} />}
       <div className="sb-foot">
@@ -69,7 +69,7 @@ export function SidebarFoot({ therapistMode, userRole, needs, ratings, displayNa
             <Avatar initials={avatarInitial(displayName)} size="s" />
             <div className="u-fill">
               <div className="sb-acc-name">{displayName || 'Профиль'}</div>
-              <div className="sb-acc-role">{userRole === 'THERAPIST' ? 'Терапевт' : therapistMode ? '' : 'Клиент'}</div>
+              <div className="sb-acc-role">{userRole === 'THERAPIST' ? 'Терапевт' : userRole === 'CLIENT' && !therapistMode ? 'Клиент' : ''}</div>
             </div>
           </NavLink>
           <div className="sb-links">

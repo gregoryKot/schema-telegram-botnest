@@ -97,7 +97,7 @@ export function ProfileSection({ onOpenSettings, onOpenTracker, refreshKey: oute
       {shown && !fresh && (
         <>
           <ProfileShelf aboutMe={aboutMe} blocks={blocks} onOpenJourney={() => setJourneyOpen(true)} onTakeTest={onTakeTest} />
-          <RhythmBlock blocks={blocks} streak={streak} levels={levels} activeDates={activeDates} diaryCount={diaryCount} ysqCount={ysqCount} onOpenTracker={onOpenTracker} />
+          <RhythmBlock blocks={blocks} streak={streak} levels={levels} activeDates={activeDates} diaryCount={diaryCount} ysqCount={aboutMe.ysqHistoryFailed ? null : ysqCount} onOpenTracker={onOpenTracker} />
           {(hasAchievementsCard || showInsights) && (
             <div className="cpf-duo">
               {hasAchievementsCard && achievements && (

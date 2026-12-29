@@ -52,7 +52,7 @@ export function useBootstrapLoad({ navigate, initialPathname }: Params) {
       dayLoad.resolve(describeFailure(e));
     },
   });
-  const [userRole, setUserRole] = useState<'CLIENT' | 'THERAPIST'>('CLIENT');
+  const [userRole, setUserRole] = useState<'CLIENT' | 'THERAPIST' | null>(null); // null — профиль не пришёл
   const [displayName, setDisplayName] = useState<string | null>(null);
   const [pendingPlans, setPendingPlans] = useState<PracticePlan[]>([]);
   const [childhoodRatings, setChildhoodRatings] = useState<Record<string, number>>({});
