@@ -2,7 +2,7 @@
 // Строка «самопомощь, не замена терапии»: ветки (терапевт сам / подключён с каналом и без / не подключён).
 // Клиенту со своим терапевтом — строка про встречи вместо «если нужна терапия».
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { render, screen, fireEvent, cleanup } from '@testing-library/react';
+import { render, screen, fireEvent, cleanup, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { TherapyLine } from './TherapyLine';
 
@@ -11,8 +11,8 @@ vi.mock('./trackTherapyNudge', () => ({ trackTherapyNudge: track }));
 
 const TEXT = 'Дневник — самопомощь, не замена терапии.';
 const BETWEEN = /^Приложение — для дней между встречами\. Что всплыло, можно принести на встречу\./;
-const renderLine = (className?: string) =>
-  render(<MemoryRouter><TherapyLine place="diary_done" text={TEXT} className={className} /></MemoryRouter>);
+const renderLine = (className?: string, block?: boolean) =>
+  render(<MemoryRouter><TherapyLine place="diary_done" text={TEXT} className={className} block={block} /></MemoryRouter>);
 
 beforeEach(() => { localStorage.clear(); track.mockClear(); });
 afterEach(cleanup);
@@ -61,6 +61,26 @@ describe('TherapyLine', () => {
     cleanup();
     renderLine();
     expect(screen.getByText(/Дневник — самопомощь/).className).toBe('th-line');
+  });
+
+  it('block — врезка со знаком: фраза и «Поговорить →», которая открывает лист', () => {
+    renderLine('cw-foot', true);
+    const note = screen.getByRole('note');
+    expect(note.className).toBe('ds-aside th-caution th-caution--compact cw-foot');
+    expect(note.querySelector('.ds-aside-lead')?.textContent?.replace(/\u00a0/g, ' ')).toBe(TEXT);
+    expect(note.querySelector('.th-caution-sign')).not.toBeNull();
+    fireEvent.click(within(note).getByRole('button', { name: 'Поговорить →' }));
+    expect(screen.getByRole('dialog')).toBeTruthy();
+  });
+
+  it('block клиенту с терапевтом: строка про встречи и ссылка на его контакт', () => {
+    localStorage.setItem('therapy_contact_url', 'tg://user?id=42');
+    localStorage.setItem('therapy_contact_name', 'терапевту');
+    renderLine(undefined, true);
+    const note = screen.getByRole('note');
+    expect(within(note).getByText(BETWEEN)).toBeTruthy();
+    expect(within(note).queryByText(/не замена терапии/)).toBeNull();
+    expect(within(note).getByRole('link', { name: 'Написать терапевту →' }).getAttribute('href')).toBe('tg://user?id=42');
   });
 
   it('пользователь сам терапевт: ничего не показываем и не считаем', () => {

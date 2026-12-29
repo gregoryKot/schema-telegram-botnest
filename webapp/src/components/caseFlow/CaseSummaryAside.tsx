@@ -13,7 +13,7 @@ export function CaseSummaryAside({ rows, className, signs = true }: { rows: Quic
   const cls = ['ds-card ds-card--tile cq-summary', !signs && 'cq-summary--nosign', className].filter(Boolean).join(' ');
   return (
     <section className={cls} aria-label="Что собрали">
-      <div className="ds-label cq-summary-label">Что собрали</div>
+      <div className="ds-label">Что собрали</div>
       {rows.map((r) => {
         const sign = rowSign(r.label);
         return (

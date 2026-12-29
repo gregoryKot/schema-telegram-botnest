@@ -19,7 +19,7 @@ export function ExNext({ entity, label, title, text, onOpen, className }: {
   const body = (
     <>
       <span className="ex2-next-body">
-        <span className="ds-label ex2-next-label">{glue(label)}</span>
+        <span className="ds-label">{glue(label)}</span>
         <span className="ex2-next-title">{glue(title)}</span>
         <span className="ex2-next-text">{glue(text)}</span>
       </span>
