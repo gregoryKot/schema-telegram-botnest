@@ -30,10 +30,9 @@ export function MapKindButton({ kind, variant, hint, disabled, onPick }: Props) 
   );
   return (
     <button type="button" onClick={() => onPick(kind)} disabled={disabled}
-      className="ds-list-row ds-list-row--nav ds-list-row--inset ds-list-row--hover mm2-kind-row">
+      className="ds-list-row ds-list-row--nav ds-list-row--hover mm2-kind-row">
       <span className="pp-row-art mm2-kind-sign" style={hueStyle(look.hue)} aria-hidden="true"><SignArt sign={look.sign} size="row" /></span>
       {text}
-      <span className="ds-chev" aria-hidden="true" />
     </button>
   );
 }

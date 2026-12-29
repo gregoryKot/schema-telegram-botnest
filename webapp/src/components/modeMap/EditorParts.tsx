@@ -9,7 +9,7 @@ export function EditorHead({ title, onClose }: { title: string; onClose: () => v
   return (
     <div className="mm2-panel-head">
       <div className="mm2-panel-title">{title}</div>
-      <button onClick={onClose} title="Закрыть" aria-label="Закрыть" className="mm2-x"><MMIcon name="close" size={15} /></button>
+      <button onClick={onClose} title="Закрыть" aria-label="Закрыть" className="ds-btn ds-btn--icon mm2-x"><MMIcon name="close" size={15} /></button>
     </div>
   );
 }
@@ -29,10 +29,10 @@ export interface SegItem {
 
 export function SegRow({ items }: { items: SegItem[] }) {
   return (
-    <div className="mm2-chips" role="group">
+    <div className="mm2-chips mm2-eq" role="group">
       {items.map(it => (
         <button key={it.key} type="button" onClick={it.onPick} style={it.style} title={it.hint} aria-label={it.hint} aria-pressed={it.active}
-          className={`ds-chip ds-chip--toggle${it.lead ? ' is-icon' : ''}${it.active ? ' is-on' : ''}${it.className ? ` ${it.className}` : ''}`}>
+          className={`ds-chip ds-chip--toggle mm2-chip${it.lead ? ' is-icon' : ''}${it.active ? ' is-on' : ''}${it.className ? ` ${it.className}` : ''}`}>
           {it.lead}{it.label}
         </button>
       ))}
@@ -49,7 +49,7 @@ export function Swatches({ colors, current, onPick, onReset, resetLabel }: {
         <button key={c} aria-pressed={current === c} onClick={() => onPick(c)} aria-label={colorPresetLabel(c)} title={colorPresetLabel(c)}
           className={`mm2-swatch${current === c ? ' is-active' : ''}`} style={{ background: c }} />
       ))}
-      <button onClick={onReset} title={resetLabel} aria-label={resetLabel} className="mm2-swatch is-reset"><MMIcon name="close" size={11} /></button>
+      <button onClick={onReset} title={resetLabel} aria-label={resetLabel} className="ds-btn ds-btn--icon mm2-reset"><MMIcon name="close" size={14} /></button>
     </div>
   );
 }

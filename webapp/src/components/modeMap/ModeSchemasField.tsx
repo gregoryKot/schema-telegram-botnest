@@ -4,6 +4,7 @@ import { DOMAIN_HUE, hueStyle } from '../../lib/tone';
 import { MMIcon } from '../modeMapIcons';
 import { useModeMapConcept, useSchemasOnCanvas } from './clientConceptContext';
 import { linkedSchemaIds, ownSchemaIds } from './nodeSchemaIds';
+import { PanelSelect } from './PanelSelect';
 
 type Data = ModeMapNode['data'];
 
@@ -28,8 +29,7 @@ const FROM_CONCEPT = 'Связь из концептуализации клие�
 /**
  * «Схемы режима»: таблетки под названием фигуры. Свои — добавляются и убираются
  * здесь; из концептуализации — видны, но правятся в самой концептуализации.
- * Связь режима из справочника со схемой дописывается в поля (conceptSync), как
- * линия между фигурами схемы и режима.
+ * Связь режима из справочника со схемой дописывается в поля (conceptSync).
  */
 export function ModeSchemasField({ data, patchData }: { data: Data; patchData: (d: Partial<Data>) => void }) {
   const own = ownSchemaIds(data);
@@ -44,18 +44,18 @@ export function ModeSchemasField({ data, patchData }: { data: Data; patchData: (
         <div className="mm2-chips mm2-dot-chips">
           {own.map(id => (
             <button key={id} onClick={() => setOwn(own.filter(x => x !== id))}
-              aria-label={`Убрать схему «${getSchemaById(id)?.name}»`} title="Убрать с фигуры" className="mm2-chip is-sm">
+              aria-label={`Убрать схему «${getSchemaById(id)?.name}»`} title="Убрать с фигуры" className="ds-chip ds-chip--toggle mm2-chip">
               {chip(id)}<MMIcon name="close" size={10} className="mm2-chip-x" />
             </button>
           ))}
-          {linked.map(id => <span key={id} title={FROM_CONCEPT} className="mm2-chip is-sm is-locked">{chip(id)}</span>)}
+          {linked.map(id => <span key={id} title={FROM_CONCEPT} className="ds-chip ds-chip--toggle mm2-chip is-locked">{chip(id)}</span>)}
         </div>
       )}
-      <select id="mm-node-schemas" className="ds-input" value=""
+      <PanelSelect id="mm-node-schemas" value=""
         onChange={e => { if (e.target.value) setOwn([...own, e.target.value]); }}>
         <option value="">+ Добавить схему</option>
         <SchemaOptions exclude={new Set([...own, ...linked])} />
-      </select>
+      </PanelSelect>
     </>
   );
 }

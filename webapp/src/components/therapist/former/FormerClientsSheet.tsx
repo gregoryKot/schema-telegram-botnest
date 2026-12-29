@@ -23,7 +23,7 @@ export function FormerClientsSheet({ list, onRetry, onClose }: { list: FormerLis
     <>
       <div {...dialogA11y} className="fc-page" aria-label="Бывшие клиенты">
         <div className="ds-page gr-page tc-page">
-          <button type="button" className="ds-back fc-back" onClick={goBack}>← Все клиенты</button>
+          <button type="button" className="ds-back fc-back" onClick={goBack}>← Назад</button>
           <div className="pp-block pp-block--head tc-hero"><div className="pp-hero-body">
             <div className="ds-eyebrow">Архив</div>
             <h1 className="pp-hero-title">Бывшие клиенты{count}</h1>

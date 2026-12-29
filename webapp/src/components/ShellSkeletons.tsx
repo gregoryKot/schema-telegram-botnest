@@ -5,17 +5,17 @@
 // наложением снимков: допуск 8px); «Ещё» — заголовок, лист и строки со знаком; терапевт — «Сегодня»
 // (шапка и тело экрана TodaySkeletonBody: плитки сессий и группы плиток клиентов) и
 // карточка клиента (шапка, вкладки, две колонки «Обзора»). TherapistTodaySkeleton и ClientCardSkeleton
-// берут и сами экраны терапевта (b29, b30).
-// Стили — styles/shell-skeletons.css: «Сегодня» живёт в ленивом чанке, его CSS к силуэту ещё не приехал.
+// берут и сами экраны терапевта (b29, b30). Стили — styles/shell-skeletons.css: CSS экрана к силуэту ещё не приехал.
 import { hueStyle } from '../lib/tone';
 import { Strokes } from './art/PaperArt';
 import { Skeleton, ScreenSkeleton } from './Skeleton';
 import { DiaryFeedSkeleton } from '../sections/diary/DiaryFeedSkeleton';
 import { PracticeSkeleton } from '../sections/practice/PracticeSkeleton';
 import { TodaySkeletonBody } from './therapist/TodaySkeletonBody';
+import { ClientsSkeleton } from './therapist/ClientTilesSkeleton';
 import { CardHeadSkeleton, OverviewSkeleton } from './therapist/CardSkeleton';
 import '../styles/shell-skeletons.css';
-/** Знак трекера без данных: пять пустых мест, как у неоценённого дня главной (правило .pp-strokes-values). */
+/** Знак трекера без данных: пять пустых мест, как у неоценённого дня (.pp-strokes-values). */
 const EMPTY_DAY = [null, null, null, null, null];
 
 function Head({ title = '60%' }: { title?: string }) {
@@ -38,7 +38,6 @@ function Rows({ n }: { n: number }) {
     </div>
   );
 }
-/** «Сегодня» клиента: шапка (дата в строке «Зачем это?», приветствие), блок трекера и два квадрата бумаги. */
 export function ClientTodaySkeleton() {
   return (
     <div className="ds-page sks-page sks-today" data-testid="today-skeleton">
@@ -85,7 +84,6 @@ export function MoreSkeleton() {
   );
 }
 
-/** «Сегодня» терапевта: приветствие и место сцены Talk, три счётчика, колонки «Сессии», «Внимание», «Активность». */
 export function TherapistTodaySkeleton() {
   return (
     <div className="ds-page sks-page sks-wide" data-testid="therapist-today-skeleton">
@@ -111,6 +109,7 @@ export function ClientCardSkeleton() {
 export function SectionSkeleton({ pathname, therapistMode }: { pathname: string; therapistMode: boolean }) {
   if (therapistMode) {
     if (pathname === '/cabinet/today') return <TherapistTodaySkeleton />;
+    if (pathname === '/cabinet') return <ClientsSkeleton />;
     const card = /^\/cabinet\/(?!guide$|tasks$)[^/]+/.test(pathname);
     return card ? <ClientCardSkeleton /> : <ScreenSkeleton />;
   }

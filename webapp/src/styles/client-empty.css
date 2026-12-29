@@ -30,4 +30,4 @@
 }
 /* Широкий экран: блок во всю колонку без подложки — серая заливка вокруг трёх строк читалась пустым прямоугольником. */
 /* Без заливки блока белые таблетки пропадали бы: там они серые, как тихая кнопка. */
-@media (min-width: 1100px) and (min-height: 501px), (min-width: 1100px) and (pointer: fine) { .tk-empty { background: none; } .tk-empty-chips > button, .tk-empty .ds-list-row.mm2-kind-row { background: var(--field-bg); } }
+@media (min-width: 1100px) and (min-height: 501px), (min-width: 1100px) and (pointer: fine) { .tk-empty { background: none; } .tk-empty-chips > button { background: var(--field-bg); } }

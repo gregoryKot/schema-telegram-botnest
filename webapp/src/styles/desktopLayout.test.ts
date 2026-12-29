@@ -61,6 +61,8 @@ const LG: Record<string, ['own' | 'stretch' | 'content', string]> = {
   'components/path/CriticPhrase.tsx': ['own', '.ds-btn.pt-main'], // кнопка в поле колонки пути
   'components/path/NeedPersonLink.tsx': ['own', '.ds-btn.pt-person'], // во всю колонку листа «Мне нужен человек»
   'components/selfMap/MapActions.tsx': ['own', '.ds-btn.pt-main'], // колонка «Моей карты»
+  'components/therapist/fullConcept/FcAside.tsx': ['own', '.fc-resume .ds-btn'], // только уже 900, во всю колонку
+  'components/therapist/concept/ConceptPicker.tsx': ['own', '.tcp-picker-foot > .ds-btn.tcp-picker-done'], // «Готово» во всю колонку листа выбора
   'sections/today/TrackerBlock.tsx': ['stretch', '.pp-block'], // блок трекера — колонка pp-block во всю ширину колонки
   'pages/subscribe/SubscribeForm.tsx': ['own', '.ap-main .ds-btn--lg'], // во всю колонку формы (PayLayout)
   'pages/subscribe/CancelControl.tsx': ['own', '.ap-main .ds-btn--lg'],
@@ -75,6 +77,7 @@ const LG: Record<string, ['own' | 'stretch' | 'content', string]> = {
   'components/NoteSheet.tsx': ['own', '.ds-btn.sd-note-save'], // «Сохранить» во всю колонку листа
   'components/WeeklyCardSheet.tsx': ['own', '.sd-foot.sd-foot--card > .ds-btn:last-child'], // единственная кнопка под карточкой
   'components/journey/WebJourneyHero.tsx': ['content', '.ds-btn.jr-hero-cta'], // пустой «Мой путь»: «Оценить день» по тексту на ≥768
+  'sections/TherapistTodaySection.tsx': ['content', '.ce-empty-body > .ds-btn'], // пустой кабинет: «Добавить клиента»
   'journey/JourneyItemDetail.tsx': ['content', '.ds-btn.jr-share'], // shared: «Поделиться карточкой» — на телефоне во всю ширину, на ≥768 по тексту
 };
 function lgDecisionOk(rules: Rule[], kind: 'own' | 'stretch' | 'content', sel: string): boolean {

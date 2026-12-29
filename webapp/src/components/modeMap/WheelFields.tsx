@@ -48,7 +48,7 @@ export function WheelFields({ data, patchData, clientId }: { data: Data; patchDa
       <SegRow items={PERIODS.map(x => ({ key: x.id, label: x.label, active: period === x.id, onPick: () => patchData({ wheel: { ...view, period: x.id } }) }))} />
       {period !== 'child' && (
         <label className="mm2-check">
-          <input type="checkbox" checked={!!view.compare} onChange={e => patchData({ wheel: { ...view, compare: e.target.checked || undefined } })} />
+          <input type="checkbox" className="tk-box" checked={!!view.compare} onChange={e => patchData({ wheel: { ...view, compare: e.target.checked || undefined } })} />
           Контур детства поверх
         </label>
       )}

@@ -163,10 +163,10 @@ export function AppShell() {
   const handleSaved = useCallback((needId: string, streak?: StreakData) => {
     setSaved(prev => ({ ...prev, [needId]: true }));
     // День праздника — живой день устройства (todayDate сменяется в полночь), а не день загрузки бандла.
-    // Заметка дня — ссылкой на «Готово» (2026-11-06); первый день не празднуем: человек смотрит итог и шаг пути.
+    // Первый и третий день не празднуем: человек смотрит итог и шаг пути, второе окно его перебивает.
     if (streak && !isCelebrated(todayDate)) {
       markCelebrated(todayDate);
-      if (streak.currentStreak > 0 && streak.totalDays > 1) ov.setCelebrationStreak(streak.currentStreak);
+      if (streak.currentStreak > 0 && streak.currentStreak !== 3 && streak.totalDays > 1) ov.setCelebrationStreak(streak.currentStreak);
       if (streak.totalDays >= 5 && shouldShowChildhoodWheel()) setChildhoodWheelPending(true);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps -- ov.setCelebrationStreak — стабильный сеттер useState

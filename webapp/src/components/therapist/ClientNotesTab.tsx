@@ -53,3 +53,6 @@ export function ClientNotesTab({ clientSchemaNotesData, clientModeNotesData, cli
     </div>
   );
 }
+
+/** Ряд отбора при сбое загрузки: на месте, «—» держит место чисел. */
+export const NotesFilterStub = () => <LineTabs look="scroll" className="tk-subtabs" label="Тип записей" value="all" onPick={() => {}} disabled tabs={FILTERS.map(f => ({ ...f, count: '—' as const }))} />;

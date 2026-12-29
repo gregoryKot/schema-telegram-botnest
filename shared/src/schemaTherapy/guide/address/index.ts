@@ -38,7 +38,7 @@ export function listAddresses(kind?: GuideArticleKind): string[] {
   );
 }
 
-/** Заголовок раздела, как на листе; неизвестный путь — сам путь. */
+/** Заголовок раздела, как на листе; неизвестный путь — общее название, не имя поля. */
 export function sectionTitle(kind: GuideArticleKind, path: string): string {
-  return SECTION_TITLES[kind][path] ?? path;
+  return SECTION_TITLES[kind][path] ?? 'Раздел справочника';
 }

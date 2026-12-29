@@ -343,7 +343,7 @@ describe('buildWhereIAm', () => {
       }),
       tyTr,
     );
-    expect(text).toContain('Одна запись');
+    expect(text).toContain('Один разобранный момент');
     expect(text).not.toContain('punitive_critic');
   });
 
@@ -404,15 +404,15 @@ describe('buildWhereIAm', () => {
       tyTr,
     );
     expect(text).toBe(
-      '2 записи. Пока без повторов — каждая запись на своей метке.',
+      '2 разобранных момента. Пока без повторов — каждый на своей метке.',
     );
   });
 
-  it('согласование: 11 записей — «записей» (11-14 — особый диапазон согласования)', () => {
+  it('согласование: 11 записей — «моментов» (11-14 — особый диапазон согласования)', () => {
     const text = buildWhereIAm(
       input({ caseCount: 11, modeStats: [mode({ count: 1 })] }),
       tyTr,
     );
-    expect(text).toContain('11 записей.');
+    expect(text).toContain('11 разобранных моментов.');
   });
 });

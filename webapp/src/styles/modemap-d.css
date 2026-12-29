@@ -5,71 +5,54 @@
 /* ── Палитра ── */
 .mm2-pal .mm2-pal-mark, .mm2-pal .mm2-fig .mm2-mark { filter: grayscale(1); opacity: .7; }
 .mm2-pal-mark:empty { display: none; }
-.mm2-pal-scroll > .mm2-sec, .mm2-pal-scroll > .mm2-cat { border-bottom: 1px solid var(--paper-sunk); }
+.mm2-pal-scroll > .mm2-sec, .mm2-pal-scroll > .mm2-cat { border-bottom: 1px solid var(--line); }
 .mm2-sec + .mm2-sec { margin-top: 0; }
 .mm2-sec > .mm2-pal-head, .mm2-sec > div > .mm2-pal-head, .mm2-sec > div > .mm2-pal-headrow > .mm2-pal-head { min-height: 48px; }
 .mm2-sec > .mm2-pal-head .mm2-pal-head-name, .mm2-sec > div > .mm2-pal-head .mm2-pal-head-name,
-.mm2-sec > div > .mm2-pal-headrow .mm2-pal-head-name { font: 500 var(--fs-body)/1.2 var(--serif); }
+.mm2-sec > div > .mm2-pal-headrow .mm2-pal-head-name { font: var(--type-row); }
 
 /* ── Подсказки: чипы и панель над ними ── */
 .mm2-guide-dock { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
 .mm2-guide-chips { display: flex; gap: 8px; }
-.mm2-guide-chip {
-  min-height: 44px; padding: 0 14px; border: 1px solid var(--line); border-radius: var(--r-pill);
-  background: var(--bg-elev); color: var(--text-sub); font: 400 var(--fs-small) var(--sans); white-space: nowrap; cursor: pointer;
-}
-.mm2-guide-chip.is-on { border-color: var(--line-strong); color: var(--text); }
-@media (hover: hover) and (pointer: fine) { .mm2-guide-chip:hover { color: var(--text); } }
+.ds-btn.mm2-guide-chip { padding: 0 16px; }
+.ds-btn.ds-btn--quiet.mm2-guide-chip.is-on:not(:disabled) { background: var(--accent-soft); color: var(--accent); }
 .mm2-tips-acts { display: flex; align-items: center; gap: 4px; }
 
-/* ── Листы карт («Бланк случая»): сетка в 3 колонки, на телефоне в одну; открытая карта — рамка токеном ── */
-.mm2-top { flex: none; padding-top: 28px; }
-.mm2-sheets { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-bottom: 28px; }
-.mm2-sheet { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; min-height: 124px; padding: 16px 18px; border: 0; font: inherit; text-align: left; cursor: pointer; }
-.mm2-sheet[aria-current="true"] { box-shadow: 0 0 0 2px var(--line-strong); }
-.mm2-sheet-eye { display: flex; align-items: center; gap: 10px; font: 600 var(--fs-caption) var(--sans); color: var(--text-muted); }
+/* ── Ряд карт компьютера: LineTabs (MapTabs.tsx), «Новая карта» и меню открытой — одной строкой над холстом ── */
+.mm2-top { flex: none; display: flex; align-items: center; gap: 8px; padding-block: 8px; }
+.mm2-top > .lt { flex: 0 1 auto; }
+.mm2-top .lt-strip--scroll { --lt-fade: 64px; } /* обрезок соседней карты гаснет целиком, не виден знаком */
+.mm2-top > .ds-btn { flex: none; }
+.mm2-tab-name { display: block; max-width: 240px; overflow: hidden; text-overflow: ellipsis; margin-left: 8px; }
+.mm2-tab-date { margin-left: 8px; font: var(--type-caption); color: var(--text-muted); }
+.lt-tab[aria-selected="true"] .mm2-tab-date { color: var(--accent); }
+.mm2-open-h { flex: none; margin: 0 0 0 auto; padding: 0; border: 0; }
+.mm2-open-h > :is(.pp-art, small) { display: none; }
+.mm2-open-h > h3 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.mm2-open-h .mm2-rename { width: 280px; }
+
+/* ── Листы карт телефона («Бланк случая»): по одному в ряд ── */
+.mm2-sheets { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; margin-bottom: 20px; }
+.mm2-sheet { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; min-height: 96px; padding: 16px; border: 0; font: inherit; text-align: left; cursor: pointer; }
+.mm2-sheet-eye { display: flex; align-items: center; gap: 12px; font: var(--type-caption); color: var(--text-muted); }
 .mm2-sheet-eye .pp-art { width: 34px; height: auto; flex: none; }
-/* Кружок знака на чипе — акцентом, а не оттенком типа (сильнее правила paper.css). */
+/* Кружок знака — акцентом, а не оттенком типа (сильнее правила paper.css). */
 .mm2-sheets > .mm2-sheet .mm2-sheet-eye .pp-art.pp-art--row { background: var(--accent-soft); }
-.mm2-sheet b { font: 400 var(--fs-heading)/1.25 var(--serif); color: var(--text); overflow-wrap: anywhere; }
-.mm2-sheet small { font-size: var(--fs-small); color: var(--text-sub); }
-.mm2-sheet--new { flex-direction: row; gap: 6px; align-items: center; justify-content: center; border: 1px dashed var(--line-strong); border-radius: var(--r-16); background: none; color: var(--text); font: 500 var(--fs-small) var(--sans); }
-.mm2-sheet--new.is-active { background: var(--paper-tint); }
-.mm2-open-h { margin-bottom: 0; }
-.mm2-open-h h3 { min-width: 0; overflow-wrap: anywhere; }
-.mm2-open-h .mm2-rename { flex: 1; max-width: 360px; }
-.mm2-open-h > small + div { flex: none; }
-@media (max-width: 767px), (pointer: coarse) and (max-height: 500px) {
-  .mm2-top { padding-inline: 16px; }
-  .mm2-sheets { grid-template-columns: minmax(0, 1fr); margin-bottom: 20px; }
-  .mm2-sheet { min-height: 96px; }
-}
+.mm2-sheet b { font: var(--type-row); color: var(--text); overflow-wrap: anywhere; }
+.mm2-sheet small { font: var(--type-caption); color: var(--text-sub); }
 
 /* ── Телефон: список карт ── */
 .mmd-phone { padding: 4px 16px 24px; }
 .mmd-phone-note { margin: 0; padding: 16px; font-size: var(--fs-small); line-height: 1.45; color: var(--text-sub); }
-.mmd-phone > .mmd-phone-note { padding: 12px 0 8px; }
+.mmd-phone > .mmd-phone-note { padding: 12px 0 16px; }
 .mmd-phone-note.is-err { color: var(--err); }
 .mmd-phone-head { display: flex; flex-direction: column; align-items: stretch; padding: 0 16px; }
-.mmd-phone-head > .tcp-blank-h { margin-bottom: 12px; }
+.mmd-phone > .tk-empty { min-height: 0; background: none; }
 .mmd-phone-note:only-child { margin: 8px 16px 0; padding: 24px; border-radius: var(--r-24); background: var(--paper-tint); } /* пустые карты на телефоне */
-.mmd-phone-back { align-self: flex-start; min-height: 44px; padding: 0; border: 0; background: none; color: var(--accent); font: 500 var(--fs-small) var(--sans); cursor: pointer; }
+.mmd-phone > .ds-back, .mmd-phone-head > .ds-back { align-self: flex-start; }
+.mmd-phone-name { margin: 0 0 12px; font: var(--type-section); color: var(--text); overflow-wrap: anywhere; }
 .mmd-phone-canvas { height: 100%; }
 
-/* Компьютер: карты — одной строкой над холстом, высота достаётся холсту. Имя открытой карты уже на её листе. */
-@media (min-width: 768px) and (min-height: 501px), (min-width: 768px) and (pointer: fine) {
-  .mm2-top { display: flex; align-items: flex-start; gap: 8px; padding-block: 8px; }
-  .mm2-top > :first-child { min-width: 0; }
-  .mm2-top > :first-child > .tcp-blank-h { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-  /* Десятки карт — два ряда и край третьего с прокруткой: холст остаётся на экране. */
-  .mm2-sheets { display: flex; flex-wrap: wrap; gap: 8px; margin: -4px; padding: 4px; max-height: 122px; overflow-y: auto; }
-  .mm2-sheet { flex-direction: row; align-items: center; gap: 10px; min-height: 44px; padding: 0 14px; border-radius: var(--r-12); }
-  .mm2-sheet b { font-size: var(--fs-body); }
-  .mm2-sheet-eye { font-size: 0; gap: 0; }
-  .mm2-open-h { flex: none; padding: 0; border: 0; }
-  .mm2-open-h > :is(.pp-art, small) { display: none; }
-  .mm2-open-h > h3 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-}
 /* Плашка «Карты не загрузились»: холст без полей, а ей поля нужны — как у шапки карточки. */
 .mm2-body > .pa-alert { margin: 16px; }
 .mmd-phone > .pa-alert { margin-top: 12px; }

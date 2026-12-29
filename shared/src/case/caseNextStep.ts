@@ -20,6 +20,7 @@ import type { Tr } from './caseTypes';
 import { modeDisplayName } from '../mode/modeDisplayName';
 import { findTestGroupByModeId } from '../mode/modeTest';
 import { pluralRu } from '../utils/pluralRu';
+import { MOMENT_FORMS } from '../path/moments';
 
 export type NextStepId =
   | 'first_case'
@@ -187,11 +188,10 @@ export function buildWhereIAm(input: NextStepInput, tr: Tr): string {
   const top = caseCount === 0 ? undefined : pickTop(modeStats);
   if (!top) return '';
   const name = modeName(top);
-  // «Запись», а не «разбор»: в счёт идёт и дневник режимов, а «Мой путь» считает только разборы.
-  const word = pluralRu(caseCount, 'запись', 'записи', 'записей');
+  const word = pluralRu(caseCount, ...MOMENT_FORMS);
 
   if (caseCount === 1) {
-    return `Одна запись. ${name} — первая метка на карте.`;
+    return `Один разобранный момент. ${name} — первая метка на карте.`;
   }
 
   if (top.count >= 2) {
@@ -201,5 +201,5 @@ export function buildWhereIAm(input: NextStepInput, tr: Tr): string {
     );
   }
 
-  return `${caseCount} ${word}. Пока без повторов — каждая запись на своей метке.`;
+  return `${caseCount} ${word}. Пока без повторов — каждый на своей метке.`;
 }

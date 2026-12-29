@@ -1,0 +1,26 @@
+/* ── «Главное на весь экран» (ConceptBriefSheet): чипы выбора и тихие плитки колонками (раскладка — briefColumns.ts). ── */
+.tcp-brief-page { margin: 0 auto; } /* ширина — COLUMN в ConceptBriefSheet, та же, что у шапки */
+.tcp-brief-pick { margin-bottom: var(--space-24); }
+.tcp-brief-opts { display: flex; flex-wrap: wrap; gap: var(--space-8); margin-top: var(--space-8); }
+.tcp-brief-opt.ds-chip--toggle { min-height: 44px; padding: var(--space-8) var(--space-16); font: var(--type-action); }
+.tcp-brief-grid { display: flex; align-items: flex-start; gap: var(--space-16); }
+.tcp-brief-col { flex: 1 1 0; min-width: 0; max-width: var(--sheet-col); display: flex; flex-direction: column; gap: var(--space-16); }
+.tcp-brief-card { display: flex; flex-direction: column; gap: var(--space-12); min-width: 0; }
+.ds-label.tcp-brief-label { margin: 0; }
+.tcp-brief-text { font: var(--type-text); white-space: pre-wrap; overflow-wrap: anywhere; }
+.tcp-brief-none, .tcp-brief-quiet { margin: 0; color: var(--text-sub); }
+.tcp-brief-grid + .tcp-brief-quiet { margin-top: var(--space-32); }
+.tcp-brief-card .cg-line { font: var(--type-text); }
+.tcp-brief-card .cg-caption { font: var(--type-caption); }
+.tcp-brief-card .cg-link { text-decoration-color: transparent; }
+/* Группы схем: без полосы слева, имя — строкой-переходом с шевроном. */
+.tcp-brief-card .tg-row { padding: 0; border-left: 0; font: var(--type-row); }
+.tcp-brief-card .tg-name { font: var(--type-caption); }
+.tcp-brief-card .tg-items { gap: 0; }
+.tcp-brief-card .tg-items .cg-link, .tcp-brief-mode-name > .cg-link { display: flex; align-items: center; justify-content: space-between; gap: var(--space-8); width: 100%; min-height: 44px; text-align: left; }
+.tcp-brief-card .tg-items .cg-link::after, .tcp-brief-mode-name > .cg-link::after { content: ""; flex: none; width: 16px; height: 16px; background: var(--text-muted); -webkit-mask: var(--chev-mask) center / contain no-repeat; mask: var(--chev-mask) center / contain no-repeat; }
+.tcp-brief-modes { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-16); }
+.tcp-brief-mode { display: flex; flex-direction: column; gap: var(--space-4); font: var(--type-text); min-width: 0; overflow-wrap: anywhere; }
+.tcp-brief-mode-name { font: var(--type-row); }
+.tcp-brief-mode-text { color: var(--text-sub); }
+.tcp-brief-mode .ds-sub { font: var(--type-caption); color: var(--text-muted); }

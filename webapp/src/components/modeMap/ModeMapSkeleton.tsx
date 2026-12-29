@@ -12,11 +12,11 @@ const NODES: { left: string; top: string; width: number }[] = [
   { left: '20%', top: '66%', width: 150 },
 ];
 
-export function ModeMapSkeleton() {
+export function ModeMapSkeleton({ tools = 9 }: { tools?: number }) {
   return (
     <div className="mm2-skel" data-testid="mm-skeleton" aria-hidden>
       <div className="mm2-skel-bar">
-        {Array.from({ length: 6 }, (_, i) => <Skeleton key={i} width={36} height={36} radius={10} />)}
+        {Array.from({ length: tools }, (_, i) => <Skeleton key={i} width={40} height={40} radius="var(--r-pill)" />)}
       </div>
       {NODES.map((n) => (
         <Skeleton key={n.left + n.top} width={n.width} height={56} radius={14} style={{ position: 'absolute', left: n.left, top: n.top }} />

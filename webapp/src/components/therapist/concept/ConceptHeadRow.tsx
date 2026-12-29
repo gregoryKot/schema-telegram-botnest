@@ -4,10 +4,8 @@ import { CASE_ROW_END } from '../clientTabModel';
 
 const noSubscribe = () => () => {};
 const findSlot = () => document.getElementById(CASE_ROW_END); // React перечитывает после коммита — шапка уже в DOM
-
-/** Над пустым бланком строки нет: «⋯» уходит в ряд подвкладок — блок не съезжает, «Главное» и «Схема» доступны. */
-export function ConceptHeadRow({ bare, actions, children }: { bare: boolean; actions: ReactNode; children: ReactNode }) {
+/** «⋯» всегда в ряду подвкладок (пустой и заполненный бланк одинаково); без ряда — в строке статуса. */
+export function ConceptHeadRow({ bare, actions, children }: { bare: boolean; actions: ReactNode; children: (inline: ReactNode) => ReactNode }) {
   const slot = useSyncExternalStore(noSubscribe, findSlot);
-  if (!bare) return children;
-  return slot ? createPortal(actions, slot) : actions;
+  return <>{slot && createPortal(actions, slot)}{bare ? !slot && actions : children(slot ? null : actions)}</>;
 }

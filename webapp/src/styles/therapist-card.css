@@ -26,7 +26,9 @@
 .pa-outcome.tk-outcome { min-height: 0; align-items: flex-start; padding: 48px var(--tk-gutter); background: transparent; }
 .pa-outcome.tk-outcome > .pa-outcome-card { margin-block: 0; } /* у верха колонки: .pa-outcome-card центрирует margin-block: auto */
 @media (min-width: 768px) and (min-height: 501px), (min-width: 768px) and (pointer: fine) {
-  .therapist-scroll--list > .ds-page { margin-left: var(--tk-center); max-width: var(--tk-max); padding-inline: var(--tk-gutter); }
+  .therapist-scroll--list, .fc-page { scrollbar-gutter: stable; } /* та же ширина, что у «Сегодня» (.page) */
+  .therapist-scroll--list > .ds-page, .fc-page > .ds-page { margin-left: var(--tk-center); max-width: var(--tk-max); padding-inline: var(--tk-gutter); }
+  .tk-subtabs .ds-count.lt-count { display: inline-block; min-width: 2ch; } /* место на две цифры */
   /* «Карты»: холст во всю ширину; поле поиска палитры, чипы справа и панель свойств — по краям колонки. */
   .tk-canvas { --tk-edge: calc(var(--tk-center) + var(--tk-gutter)); }
   .tk-canvas .mm2-pal-col { padding-left: var(--tk-edge); }
@@ -86,7 +88,11 @@
 .tk-subtabs .lt-tab { justify-content: center; min-width: 44px; padding: 0 12px; }
 .tk-subtabs .lt-tab:not([aria-selected="true"]) { color: var(--text-muted); }
 .tk-subtabs .lt-tab[aria-selected="true"] { background: none; }
+@media (hover: hover) and (pointer: fine) { .tk-subtabs .lt-tab:not([aria-selected="true"]):hover:not(:disabled) { color: var(--text); } }
 .tk-subtabs .lt-tab[aria-selected="true"], .tk-subtabs .lt-tab[aria-selected="true"] .ds-count.lt-count { color: var(--text); }
+.tk-subtabs .lt-tab:disabled { cursor: default; }
+/* «—» шириной с цифру: ряд не сдвигается после «Повторить». */
+.tk-subtabs .ds-count.lt-count--none { display: inline-block; width: 1ch; }
 /* Шапка одна на все вкладки и не меняет поле: иначе при переходе она прыгает вбок. */
 
 /* ── Обзор ───────────────────────────────────────────────────────────────── */

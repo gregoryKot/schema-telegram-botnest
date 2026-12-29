@@ -2,6 +2,7 @@
 // две недели трекера (оценка «Привязанности» раз в день) и один разбор «Критик или забота?».
 // Сверку держит test/browser-stub-contract.e2e-spec.ts: те же записи заводятся настоящими ручками
 // (clientDataSeed), время и производное от дня недели сравниваются по типу.
+import { EMPTY_JOURNEY_COUNTS } from '../../shared/src/journey/journeyCounts.fixture';
 import type { StubApiHandle } from './stubApi';
 import { dayBack, ratingReply } from './stubRating';
 import { allFixtures, allVolatile, type DataPart } from './clientDataPart';
@@ -30,29 +31,7 @@ export function clientDataRatings(): {
 }
 
 // journey.controller.ts: счётчики «Моего пути» нового аккаунта.
-export const JOURNEY_COUNTS_ZERO = {
-  trackerDays: 0,
-  notes: 0,
-  schemaDiary: 0,
-  modeDiary: 0,
-  cases: 0,
-  gratitudeDays: 0,
-  practices: 0,
-  plansDone: 0,
-  ysqTests: 0,
-  childhoodDone: false,
-  beliefChecks: 0,
-  letters: 0,
-  flashcards: 0,
-  safePlace: false,
-  schemaNotes: 0,
-  modeNotes: 0,
-  breathingSessions: 0,
-  groundingSessions: 0,
-  stopSessions: 0,
-  selfAnswers: 0,
-  hardDayPlan: false,
-};
+export const JOURNEY_COUNTS_ZERO = { ...EMPTY_JOURNEY_COUNTS, moments: 0 };
 
 const PHRASE = {
   phrase: 'Опять ничего не получается',

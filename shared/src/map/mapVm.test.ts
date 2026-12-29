@@ -152,6 +152,16 @@ describe('buildMapLanes', () => {
     expect(lanes.find((l) => l.id === 'healthy')!.visible).toBe(true);
   });
 
+  it('полосы зовутся словами сводки; без копинга детская часть — сама впереди', () => {
+    const title = (modeId: string) =>
+      buildMapLanes(input({ cases: [{ modeId, at: daysAgo(1) }] })).find(
+        (l) => l.id === 'backstage',
+      )!.title;
+    expect(title('detached_protector')).toBe('Кого прикрывает');
+    expect(title('vulnerable_child')).toBe('Кто выходит вперёд');
+    expect(title('punitive_critic')).toBe('Кто ещё выходит вперёд');
+  });
+
   it('кулисы открываются, как только на сцене кто-то есть', () => {
     const lanes = buildMapLanes(
       input({ cases: [{ modeId: 'detached_protector', at: daysAgo(1) }] }),

@@ -64,7 +64,7 @@ export function ModeMapNodeEditor({ node, onChange, onDelete, onClose, coupleMod
   const fontOpts = [{ v: 'sm' as const, fs: '0.6875rem' }, { v: 'md' as const, fs: '0.875rem' }, { v: 'lg' as const, fs: '1.125rem' }];
   const displayOpts = [
     { v: 'name' as const, label: 'Имя' },
-    { v: 'note' as const, label: '+ Заметка' },
+    { v: 'note' as const, label: '+ Заметка', cls: 'is-long' },
     { v: 'full' as const, label: 'Всё' },
   ];
 
@@ -79,7 +79,7 @@ export function ModeMapNodeEditor({ node, onChange, onDelete, onClose, coupleMod
       {coupleMode && (
         <>
           <div className="ds-label">Чей режим</div>
-          <div className="mm2-partners">
+          <div className="mm2-chips mm2-eq">
             {([
               { v: 'A' as const, label: 'Партнёр А', color: 'var(--accent-blue)' },
               { v: 'B' as const, label: 'Партнёр Б', color: 'var(--accent-orange)' },
@@ -87,7 +87,7 @@ export function ModeMapNodeEditor({ node, onChange, onDelete, onClose, coupleMod
               const active = node.data.side === opt.v;
               return (
                 <button key={opt.v} aria-pressed={active} onClick={() => patchData({ side: active ? undefined : opt.v })}
-                  className={`mm2-partner${active ? ' is-active' : ''}`} style={{ '--pc': opt.color } as React.CSSProperties}>
+                  className={`ds-chip ds-chip--toggle mm2-chip mm2-partner${active ? ' is-on' : ''}`} style={{ '--pc': opt.color } as React.CSSProperties}>
                   <i />
                   {opt.label}
                 </button>
@@ -122,7 +122,7 @@ export function ModeMapNodeEditor({ node, onChange, onDelete, onClose, coupleMod
             (node.type === 'coping' ? node.data.copingSubtype === opt.copingSubtype : true);
           return (
             <button key={i} aria-pressed={isActive} onClick={() => patchShape(opt)} title={opt.full ?? opt.label}
-              className={`mm2-pick${isActive ? ' is-active' : ''}`}>
+              className={`mm2-pick${opt.wide ? ' is-wide' : ''}${isActive ? ' is-active' : ''}`}>
               <ShapePreview opt={opt} active={isActive} />
               <span>{opt.label}</span>
             </button>
@@ -155,12 +155,12 @@ export function ModeMapNodeEditor({ node, onChange, onDelete, onClose, coupleMod
       }))} />
 
       <div className="ds-label">Что показывать на фигуре</div>
-      <SegRow items={displayOpts.map(opt => ({
+      <SegRow items={displayOpts.map(opt => ({ className: 'cls' in opt ? opt.cls : undefined,
         key: opt.v, label: opt.label, active: (node.data.display ?? 'full') === opt.v,
         onPick: () => patchData({ display: opt.v }),
       }))} /></>}
 
-      <button onClick={onDelete} className="ds-btn ds-btn--secondary mm2-del">Удалить фигуру</button>
+      <button onClick={onDelete} className="ds-btn ds-btn--danger mm2-del">Удалить фигуру</button>
     </div>
   );
 }

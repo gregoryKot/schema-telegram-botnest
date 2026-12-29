@@ -101,7 +101,7 @@ export function ModeMapGuide({ nodes, kind, onAdd, onOpenNeed }: Props) {
     alerts.push({ text: 'За копингом обычно прячется боль Уязвимого Ребёнка. Какую эмоцию он транслирует?', level: 'info' });
   if (kind === 'problem' && hasChild && hasCoping && !hasNeed)
     alerts.push({ text: tr('Назови потребность ребёнка — именно она становится целью терапии.', 'Назовите потребность ребёнка — именно она становится целью терапии.'), level: 'info' });
-  const close = <button onClick={() => setPane(null)} aria-label="Закрыть" className="mm2-x"><MMIcon name="close" size={14} /></button>;
+  const close = <button onClick={() => setPane(null)} aria-label="Закрыть" className="ds-btn ds-btn--icon mm2-x"><MMIcon name="close" size={14} /></button>;
   const stepsPane = (
     <>
       <div className="mm2-guide-head"><span className="ds-label">{title}</span>{close}</div>
@@ -142,7 +142,7 @@ export function ModeMapGuide({ nodes, kind, onAdd, onOpenNeed }: Props) {
   );
   const done = steps.filter(s => s.ok).length;
   const chip = (p: Pane, label: string, hint: string) => (
-    <button type="button" aria-expanded={pane === p} onClick={() => pick(p)} title={hint} className={`mm2-guide-chip${pane === p ? ' is-on' : ''}`}>{label}</button>
+    <button type="button" aria-expanded={pane === p} onClick={() => pick(p)} title={hint} className={`ds-btn ds-btn--quiet mm2-guide-chip${pane === p ? ' is-on' : ''}`}>{label}</button>
   );
   return (
     <div className="mm2-guide-dock">

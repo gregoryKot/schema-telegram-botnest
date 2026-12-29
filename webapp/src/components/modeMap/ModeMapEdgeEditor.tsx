@@ -48,7 +48,7 @@ export function ModeMapEdgeEditor({ edge, onChange, onDelete, onSwap, onClose }:
       <div className="ds-label">Тип связи (вставит подпись)</div>
       <div className="mm2-chips">
         {Object.entries(EDGE_TYPE_LABELS).map(([k, v]) => (
-          <button key={k} aria-pressed={edgeType === k} onClick={() => chooseType(k)} className={`mm2-chip${edgeType === k ? ' is-active' : ''}`}>
+          <button key={k} aria-pressed={edgeType === k} onClick={() => chooseType(k)} className={`ds-chip ds-chip--toggle mm2-chip${edgeType === k ? ' is-on' : ''}`}>
             <span aria-hidden="true">{EDGE_TYPE_MARK[k as EdgeType] ?? '→'} </span>{v}
           </button>
         ))}
@@ -58,12 +58,12 @@ export function ModeMapEdgeEditor({ edge, onChange, onDelete, onSwap, onClose }:
       <div className="mm2-sugg">
         <div className="mm2-sugg-head">
           <span className="ds-label">Варианты подписи</span>
-          <button onClick={() => setSuggestions(pickPhrases(suggestType, 4))} title="Другие варианты" aria-label="Другие варианты">↻</button>
+          <button onClick={() => setSuggestions(pickPhrases(suggestType, 4))} title="Другие варианты" aria-label="Другие варианты" className="ds-btn ds-btn--icon">↻</button>
         </div>
         <div className="mm2-chips is-tight">
           {suggestions.map(p => (
             <button key={p} aria-pressed={edge.label === p} onClick={() => onChange({ ...edge, label: p })}
-              className={`mm2-chip is-sm${edge.label === p ? ' is-active' : ''}`}>
+              className={`ds-chip ds-chip--toggle mm2-chip${edge.label === p ? ' is-on' : ''}`}>
               {p}
             </button>
           ))}
@@ -108,7 +108,7 @@ export function ModeMapEdgeEditor({ edge, onChange, onDelete, onSwap, onClose }:
         current={edge.data?.color} onPick={c => patchData({ color: c })}
         onReset={() => patchData({ color: undefined })} resetLabel="Нейтральный (по умолчанию)" />
 
-      <button onClick={onDelete} className="ds-btn ds-btn--secondary mm2-del">Удалить связь</button>
+      <button onClick={onDelete} className="ds-btn ds-btn--danger mm2-del">Удалить связь</button>
     </div>
   );
 }

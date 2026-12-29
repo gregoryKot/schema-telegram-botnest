@@ -145,9 +145,9 @@ describe('SelfMapOverlay — действия карты', () => {
     expect(mockApi.deleteSelfAnswer).toHaveBeenCalledWith(9);
   });
 
-  it('Критик: фраза сказана себе → после закрытия карта показывает её (сохранил → нашёл)', async () => {
+  it.each(['punitive_critic', 'lonely_child'])('%s: фраза сказана себе → после закрытия карта показывает её (сохранил → нашёл)', async (modeId) => {
     const saved: Array<{ id: number; modeId: string; text: string; createdAt: string }> = [];
-    mockApi.getModeDiary.mockResolvedValue([entry('punitive_critic')]);
+    mockApi.getModeDiary.mockResolvedValue([entry(modeId)]);
     mockApi.getSelfAnswers.mockImplementation(async () => [...saved]);
     mockApi.createSelfAnswer.mockImplementation(async (body: { modeId: string; text: string }) => {
       saved.push({ ...body, id: 3, createdAt: isoDaysAgo(0) });

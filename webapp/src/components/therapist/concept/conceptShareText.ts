@@ -6,9 +6,8 @@ import { momentDayKey } from '../../../../../shared/src/utils/momentDate';
 export const CONCEPT_SHARE_TITLE = 'Показать клиенту';
 /** Подпись под тумблером; `sharedAt` — момент показа (ISO) или null. */
 export function conceptShareHint(sharedAt: string | null): string {
-  if (!sharedAt) return 'Клиент увидит схему случая в «Мой терапевт», без истоков и задач терапии.';
-  const day = momentDayKey(sharedAt);
-  return `Клиент видит схему случая${day ? ` с ${fmtDate(day)}` : ''}, без истоков и задач терапии.`;
+  const day = sharedAt ? momentDayKey(sharedAt) : null;
+  return day ? `Видит с ${fmtDate(day)}` : 'Без истоков и задач';
 }
 
 /** Строка статуса над вкладками: видит ли клиент (`who` — его имя) схему случая сейчас. */

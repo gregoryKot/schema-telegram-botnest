@@ -40,7 +40,7 @@ export function ModeMapLegend({ onClose }: { onClose: () => void }) {
     <div className="ds-card mm2-legend">
       <div className="mm2-legend-head">
         <span className="ds-label">Легенда</span>
-        <button onClick={onClose} title="Скрыть" aria-label="Скрыть" className="mm2-x"><MMIcon name="close" size={14} /></button>
+        <button onClick={onClose} title="Скрыть" aria-label="Скрыть" className="ds-btn ds-btn--icon mm2-x"><MMIcon name="close" size={14} /></button>
       </div>
       <div className="mm2-legend-list">
         {ITEMS.map(it => (

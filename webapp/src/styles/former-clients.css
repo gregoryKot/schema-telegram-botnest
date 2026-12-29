@@ -6,6 +6,11 @@
 }
 .ds-back.fc-back { align-self: flex-start; min-height: 44px; }
 .fc-empty-note { margin: 0; }
+/* Карточка бывшего — окно: заголовок прямо в нём, без плитки внутри. */
+.fc-gone-name { margin: 0 0 4px; font: var(--type-section); overflow-wrap: anywhere; }
+@media (min-width: 768px) and (min-height: 501px), (min-width: 768px) and (pointer: fine) {
+  .sheet-modal-box:has(> .fc-gone-name) { max-width: var(--dialog-max); padding: 32px; }
+}
 .fc-meta { color: var(--text-muted); font-size: var(--fs-small); }
 .fc-skel { display: grid; gap: 16px; margin-top: 16px; }
 .fc-note { margin: 12px 0 4px; color: var(--text-sub); font-size: var(--fs-small); line-height: 1.5; max-width: 65ch; }

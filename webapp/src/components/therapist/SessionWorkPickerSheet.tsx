@@ -20,17 +20,15 @@ function SessionWorkPickerList({ onPick }: { onPick: (o: WorkOption) => void }) 
       {groups.map(group => {
         const expanded = isWorkGroupExpanded(group, open, searching);
         const options = expanded && group.options.map(o => (
-          <button key={o.refId ?? o.kind} type="button" onClick={() => onPick(o)} className="sw-sheet-row">{o.name}</button>
+          <button key={o.refId ?? o.kind} type="button" onClick={() => onPick(o)} className="sw-sheet-row">{o.kind === 'custom' ? 'Добавить свой пункт' : o.name}</button>
         ));
         return (
           <div key={group.title} role="group" aria-label={group.title} className="sw-sheet-group">
-            {group.options.length > 1 && (
-              <button type="button" className="sw-sheet-head" aria-expanded={expanded} disabled={searching}
-                      onClick={() => setOpen(open === group.title ? null : group.title)}>
-                <span className="sw-sheet-title">{group.title}</span><span className="tb-meta">{group.options.length}</span>
-                <span className="ds-fold-chev" aria-hidden="true" />
-              </button>
-            )}
+            <button type="button" className="sw-sheet-head" aria-expanded={expanded} disabled={searching}
+                    onClick={() => setOpen(open === group.title ? null : group.title)}>
+              <span className="sw-sheet-title">{group.title}</span><span className="tb-meta">{group.options.length}</span>
+              <span className="ds-fold-chev" aria-hidden="true" />
+            </button>
             {options && <div className="sw-sheet-opts">{options}</div>}
           </div>
         );
@@ -47,7 +45,7 @@ export function SessionWorkPickerSheet({ onPick, onClose }: { onPick: (o: WorkOp
       <div className="sw-sheet">
         <div className="ds-label">Что делали</div>
         <SessionWorkPickerList onPick={onPick} />
-        <button type="button" className="ds-btn ds-btn--secondary sw-close" onClick={goBack}>Закрыть</button>
+        <button type="button" className="ds-btn ds-btn--quiet sw-close" onClick={goBack}>Закрыть</button>
       </div>
     </BottomSheetShell>
   );
@@ -59,7 +57,7 @@ export function SessionWorkPicker({ onPick, onClose }: { onPick: (o: WorkOption)
   return (
     <div className="sw-picker" role="group" aria-label="Что делали: выбор">
       <SessionWorkPickerList onPick={onPick} />
-      <button type="button" className="ds-btn ds-btn--secondary sw-close" onClick={() => onClose()}>Закрыть</button>
+      <button type="button" className="ds-btn ds-btn--quiet sw-close" onClick={() => onClose()}>Закрыть</button>
     </div>
   );
 }

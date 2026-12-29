@@ -1,5 +1,4 @@
-// Реестр экранов: каждый полноэкранный лист, диалог, шаг потока и рамка сайта — файл и как
-// открыть (маршрут + действие). Сверку держит scripts/check-screen-registry.mjs; порядок — по file.
+// Реестр экранов (листы, диалоги, шаги, рамки): файл и как открыть. Сверка — scripts/check-screen-registry.mjs; порядок — по file.
 
 export type ScreenKind = 'sheet' | 'dialog' | 'frame' | 'step' | 'menu';
 
@@ -26,7 +25,7 @@ export type OpenStep = `${'btn' | 'link' | 'tab' | 'text' | 'tid' | 'css' | 'rcl
 export const SCREENS: readonly ScreenEntry[] = [
   { id: 'achievement-detail', file: 'webapp/src/components/AchievementDetail.tsx', kind: 'dialog', route: '/profile', open: 'Профиль → «Достижения» → выбрать значок', steps: ['btn:Достижения', 'css:.cpf-dlg-grid > *'], see: 'css:[aria-label="Первый шаг"]' },
   { id: 'bottom-sheet-shell', file: 'webapp/src/components/BottomSheetShell.tsx', kind: 'frame', route: '*', open: 'рамка: открывается потребителями' },
-  { id: 'celebration-dialog', file: 'webapp/src/components/CelebrationDialog.tsx', kind: 'dialog', route: '/today', open: 'Сегодня → «Трекер» → оценить все пять потребностей (первый раз за день, не в самый первый день) → «Назад» с экрана итога: окно праздника серии', steps: ['btn:ТРЕКЕР', 'btn:Наполовину', 'btn:Назад'], see: 'css:[aria-label$=" подряд"]' },
+  { id: 'celebration-dialog', file: 'webapp/src/components/CelebrationDialog.tsx', kind: 'dialog', route: '/today', open: 'Сегодня → «Трекер» → оценить все пять потребностей (первый раз за день, не в первый и не в третий день) → «Назад» с экрана итога: окно праздника серии', steps: ['btn:ТРЕКЕР', 'btn:Наполовину', 'btn:Назад'], see: 'css:[aria-label$=" подряд"]' },
   { id: 'check-in-sheet', file: 'webapp/src/components/CheckInSheet.tsx', kind: 'dialog', route: '/diary', open: 'История потребностей при просроченном плане: окно «как прошёл шаг»', steps: ['btn:Трекер:'], see: 'text:Получилось?' },
   { id: 'command-palette', file: 'webapp/src/components/CommandPalette.tsx', kind: 'menu', route: '/today', open: 'Верхняя панель → «Поиск» или ⌘K / Ctrl+K', steps: ['btn:Перейти к'], stepsPhone: ['btn:Поиск'] },
   { id: 'confirm-dialog', file: 'webapp/src/components/ConfirmDialog.tsx', kind: 'frame', route: '*', open: 'рамка: открывается потребителями' },
@@ -114,11 +113,13 @@ export const SCREENS: readonly ScreenEntry[] = [
   { id: 'settings-ui', file: 'webapp/src/components/settingsSheet/ui.tsx', kind: 'frame', route: '*', open: 'рамка: открывается потребителями' },
   { id: 'step-up-dialog', file: 'webapp/src/components/stepUp/StepUpDialog.tsx', kind: 'dialog', route: '/account', open: 'Аккаунт с 2FA: привязка способа входа → запрос кода', steps: ['btn:Привязать'], see: 'css:.su-head' },
   { id: 'concept-fullscreen-sheet', file: 'webapp/src/components/therapist/ConceptFullscreenSheet.tsx', kind: 'frame', route: '*', open: 'рамка: открывается потребителями' },
-  { id: 'session-work-picker-sheet', file: 'webapp/src/components/therapist/SessionWorkPickerSheet.tsx', kind: 'sheet', route: '/cabinet/:clientId/sessions', open: 'Клиент → «Сессии» → «+ что делали на сессии» (телефон)', steps: ['size:390x844', 'btn:+ что делали на сессии'], who: 'therapist' },
+  { id: 'session-work-picker-sheet', file: 'webapp/src/components/therapist/SessionWorkPickerSheet.tsx', kind: 'sheet', route: '/cabinet/:clientId/sessions', open: 'Клиент → «Сессии» → «+ Что делали на сессии» (телефон)', steps: ['size:390x844', 'btn:+ Что делали на сессии'], who: 'therapist' },
   { id: 'former-client-card', file: 'webapp/src/components/therapist/former/FormerClientCard.tsx', kind: 'step', route: '/cabinet', open: 'Кабинет → «Бывшие клиенты» → карточка клиента в списке', steps: ['btn:Бывшие клиенты', 'css:.fc-page .tc-tile'], who: 'therapist' },
   { id: 'former-clients-sheet', file: 'webapp/src/components/therapist/former/FormerClientsSheet.tsx', kind: 'sheet', route: '/cabinet', open: 'Кабинет терапевта → «Бывшие клиенты»', steps: ['btn:Бывшие клиенты'], who: 'therapist', see: 'css:.fc-page' },
+  { id: 'therapist-concept-picker', file: 'webapp/src/components/therapist/concept/ConceptPicker.tsx', kind: 'sheet', route: '/cabinet/:clientId/concept', open: 'Клиент → «Концептуализация» → «Добавить схему»', steps: ['btn:Добавить схему'], who: 'therapist' },
   { id: 'therapist-full-concept-remove', file: 'webapp/src/components/therapist/fullConcept/FcPick.tsx', kind: 'dialog', route: '/cabinet/:clientId/concept', open: 'Клиент → «Концептуализация» → «Полная концептуализация» → «Главные схемы» → снять схему, про которую есть запись', steps: ['btn:Полная концептуализация', 'btn:Главные схемы', 'btn:Недоверие'], who: 'therapist' },
   { id: 'therapist-full-concept-delete', file: 'webapp/src/components/therapist/fullConcept/FcRemove.tsx', kind: 'dialog', route: '/cabinet/:clientId/concept', open: 'Клиент → «Концептуализация» → «Полная концептуализация» → «Цели» → цель → «Удалить цель»', steps: ['btn:Полная концептуализация', 'css:.fc-toc-item:has(.fc-toc-title:text-is("Цели"))', 'btn:говорить о своём', 'btn:Удалить цель'], who: 'therapist' },
+  { id: 'therapist-path-save-template', file: 'webapp/src/components/therapist/plan/path/PathSaveTemplate.tsx', kind: 'dialog', route: '/cabinet/:clientId/concept', open: 'Клиент → «План» → «Путь терапии» → «⋯» → «Сохранить как шаблон»', who: 'therapist' },
   { id: 'therapist-full-concept', file: 'webapp/src/components/therapist/fullConcept/FullConceptScreen.tsx', kind: 'sheet', route: '/cabinet/:clientId/concept', open: 'Клиент → «Концептуализация» → внизу «Полная концептуализация»', steps: ['btn:Полная концептуализация'], who: 'therapist' },
   { id: 'specialist-sheet', file: 'webapp/src/components/therapy/SpecialistSheet.tsx', kind: 'sheet', route: '/practice', open: 'Практики → карточка «Терапия» → «Специалист» (без терапевта)', steps: ['btn:Специалист'] },
   { id: 'talk-sheet', file: 'webapp/src/components/therapy/TalkSheet.tsx', kind: 'sheet', route: '/more', open: 'Ещё → «Поговорить с кем-то» (без терапевта)', steps: ['btn:Поговорить с кем-то Если'] },

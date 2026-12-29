@@ -1,12 +1,15 @@
 import { useId, useState } from 'react';
-import { api, reportClientError, type UserId } from '../../../../api';
+import type { UserId } from '../../../../api';
 import { LimitedInput } from '../../../../../../shared/src/components/LimitedTextarea';
 import { OWN_TEMPLATE_NAME_MAX } from '../../../../../../shared/src/therapy/path/ownTemplate';
 import { defaultOwnTemplateName } from '../../../../../../shared/src/therapy/path/ownTemplateName';
 import type { TherapyPath } from '../../../../../../shared/src/therapy/path/pathModel';
 import { pathTemplate } from '../../../../../../shared/src/therapy/path/templates';
-import { trackPathTemplateSaved } from '../../../../../../shared/src/share/pathAnalytics';
+import { useSaveTemplate } from './useSaveTemplate';
 import { useTr } from '../../../../utils/addressForm';
+import { useHistorySheet } from '../../../../hooks/useHistorySheet';
+import { Dialog } from '../../../Dialog';
+import '../../../../styles/therapist-path.css';
 
 interface Props {
   clientId: UserId;
@@ -19,44 +22,32 @@ export function PathSaveTemplate({ clientId, path, onClose }: Props) {
   const tr = useTr();
   const id = useId();
   const [name, setName] = useState(() => defaultOwnTemplateName(path.templateId ? pathTemplate(tr, path.templateId)?.name : null));
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState('');
-  const [saved, setSaved] = useState(false);
+  const { busy, error, saved, save } = useSaveTemplate(clientId, path.phases.length);
+  const goBack = useHistorySheet(onClose);
+  const close = () => goBack();
 
-  const save = async () => {
-    const clean = name.trim();
-    if (!clean || busy) return;
-    setBusy(true);
-    setError('');
-    try {
-      await api.savePathAsTemplate(clientId, clean);
-      trackPathTemplateSaved(api, path.phases.length);
-      setSaved(true);
-    } catch (e) {
-      reportClientError({ message: 'path template save failed', section: 'therapist.path', error: e });
-      setError('Не удалось сохранить шаблон');
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  if (saved) {
-    return (
-      <div className="ph-start">
-        <span role="status" className="ph-saved">Шаблон сохранён</span>
-        <button type="button" className="ds-btn ds-btn--quiet" onClick={onClose}>Готово</button>
-      </div>
-    );
-  }
+  const title = 'Сохранить как шаблон';
   return (
-    <div className="ph-start">
-      <div className="ph-date">
-        <label className="ds-label" htmlFor={`${id}-name`}>Название шаблона</label>
-        <LimitedInput id={`${id}-name`} max={OWN_TEMPLATE_NAME_MAX} className="ds-input" value={name} onChange={(e) => setName(e.target.value)} />
-      </div>
-      <button type="button" className="ds-btn" disabled={!name.trim() || busy} aria-busy={busy || undefined} onClick={() => void save()}>Сохранить</button>
-      <button type="button" className="ds-btn ds-btn--secondary" disabled={busy} onClick={onClose}>Отмена</button>
-      {error && <span className="tb-error" role="alert">{error}</span>}
-    </div>
+    <Dialog label={title} onClose={busy ? undefined : close} closeOnEscape>
+      <h2 className="ds-h2 sk-dialog-title">{title}</h2>
+      {saved ? (
+        <>
+          <p role="status" className="sk-dialog-text">Шаблон сохранён</p>
+          <div className="sk-dialog-actions"><button type="button" className="ds-btn ds-btn--quiet" onClick={close}>Готово</button></div>
+        </>
+      ) : (
+        <>
+          <div className="ph-name">
+            <label className="ds-label ph-label" htmlFor={`${id}-name`}>Название шаблона</label>
+            <LimitedInput id={`${id}-name`} max={OWN_TEMPLATE_NAME_MAX} className="ds-input" value={name} onChange={(e) => setName(e.target.value)} />
+          </div>
+          {error && <div className="sk-error sk-dialog-error" role="alert">{error}</div>}
+          <div className="sk-dialog-actions">
+            <button type="button" className="ds-btn ds-btn--secondary" disabled={busy} onClick={close}>Отмена</button>
+            <button type="button" className="ds-btn" disabled={!name.trim() || busy} aria-busy={busy || undefined} onClick={() => void save(name)}>Сохранить</button>
+          </div>
+        </>
+      )}
+    </Dialog>
   );
 }
