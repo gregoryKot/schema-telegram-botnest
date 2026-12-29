@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { describe, it, expect, vi, afterEach } from 'vitest';
-import { render, screen, cleanup } from '@testing-library/react';
+import { render, screen, cleanup, fireEvent } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { InvitesArchive } from './InvitesArchive';
 import type { PendingInvites, TherapyInvite } from '../../../../shared/src/therapy/therapyInvites';
@@ -28,6 +28,19 @@ describe('InvitesArchive — «Приглашения и архив»', () => {
     expect(screen.getByText('Приглашения и архив')).toBeTruthy();
     expect(screen.getByRole('region', { name: 'Ждут подключения' })).toBeTruthy();
     expect(screen.queryByRole('button', { name: /Бывшие клиенты/ })).toBeNull();
+  });
+  it('«Отозвать» спрашивает окном с красной кнопкой; «Оставить» — без отзыва', async () => {
+    listFormer.mockReturnValue(new Promise(() => {}));
+    const p = pending([invite]);
+    mount(p);
+    fireEvent.click(screen.getByRole('button', { name: 'Отозвать' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Оставить' }));
+    await vi.waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    expect(p.revoke).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('button', { name: 'Отозвать' }));
+    const confirm = screen.getByRole('dialog').querySelector('.ds-btn--danger') as HTMLElement;
+    fireEvent.click(confirm);
+    await vi.waitFor(() => expect(p.revoke).toHaveBeenCalledWith(1));
   });
   it('только бывшие — группа с плиткой «Бывшие клиенты»', async () => {
     listFormer.mockResolvedValue({ clients: [{ telegramId: 2, urlCode: 'x', name: 'Ирина', clientAlias: null, endedAt: null }] });

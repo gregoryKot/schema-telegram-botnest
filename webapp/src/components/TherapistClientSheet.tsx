@@ -140,7 +140,7 @@ export function TherapistClientSheet({ view, openClientRef, onViewChange, onOpen
           <div className="therapist-scroll therapist-scroll--tabs tk-tabs-body" key={clientTab}>
             {tabLoading ? (
               <div aria-hidden><ClientTabSkeleton tab={clientTab} /></div>
-            ) : detail.loadFailed ? <ClientLoadFailed onRetry={detail.retryLoad} /> : <GuideTermScope detail={detail} onAssign={openAssign} onOpenJournal={openJournal}>
+            ) : detail.loadFailed ? <ClientLoadFailed tab={clientTab} onRetry={detail.retryLoad} /> : <GuideTermScope detail={detail} onAssign={openAssign} onOpenJournal={openJournal}>
 
             {/* ── OVERVIEW ─────────────────────────────────────────────────────── */}
             {clientTab === 'overview' && (

@@ -11,12 +11,16 @@ const Head = ({ w }: { w: number }) => <div className="sks-tab-head"><Skeleton w
 
 const Sessions = () => (
   <div className="sks-tab sks-tab--sessions">
-    <Head w={200} />
-    <Skeleton width="100%" height={188} radius="var(--r-16)" />
-    <Skeleton width="100%" height={48} radius="var(--r-16)" />
-    <div className="sks-tab-foot"><Skeleton width={104} height={14} /><Skeleton width={180} height={52} radius="var(--r-pill)" /></div>
-    <Head w={180} />
-    {times(2).map((i) => <div key={i} className="sks-tab-row"><Skeleton width={56} height={16} /><Skeleton width={i ? '36%' : '64%'} height={16} /></div>)}
+    <div className="sks-tab-col">
+      <Head w={200} />
+      <Skeleton width="100%" height={188} radius="var(--r-16)" />
+      <Skeleton width="100%" height={48} radius="var(--r-16)" />
+      <div className="sks-tab-foot"><Skeleton width={104} height={14} /><Skeleton width={180} height={52} radius="var(--r-pill)" /></div>
+    </div>
+    <div className="sks-tab-col">
+      <Head w={180} />
+      {times(2).map((i) => <div key={i} className="sks-tab-row"><Skeleton width={56} height={16} /><Skeleton width={i ? '36%' : '64%'} height={16} /></div>)}
+    </div>
   </div>
 );
 

@@ -96,11 +96,6 @@ html[data-theme="dark"] { --sheet-day: 0; }
 :is(.tt-page, .tk-ov, .main:where(:not(.main--cabinet))) .pp-paper:not(.cpf-pill, .sd-chain-chip, .tcp-chip, .offline-banner) { border-radius: var(--r-24); }
 .main:not(.main--cabinet) .pp-paper .scn-sign > .pp-art:first-child { visibility: hidden; }
 .main:not(.main--cabinet) .pp-paper:is(.pp-square, .cs-banner, .jr-hero, .ty-card, .cpf-therapist):not(.ct-tile) { padding: 28px; }
-.tt-page .gr-row.gr-row--paper, .tt-page .gr-list .gr-rows > .gr-row.gr-row--paper { background: var(--paper-tint); border: 0; border-radius: var(--r-24); }
-@media (hover: hover) and (pointer: fine) {
-  .tt-page .gr-list .gr-rows > .gr-row.gr-row--paper:hover { background: var(--paper-sunk); }
-}
-.tt-page .gr-list .gr-rows > .gr-row.gr-row--paper.tc-tile:has(.tc-alert) { background: color-mix(in srgb, var(--accent-red) 10%, var(--bg)); }
 /* «Схемы» и «Карты» кабинета: цвет домена и типа карты — только в круге знака. */
 .pp-paper:is(.ty-card, .mm2-sheet) :is(.ty-eye, .mm2-sheet-eye) .pp-art { box-sizing: border-box; width: 40px; height: 40px; padding: 6px; border-radius: 50%; background: oklch(0.9 0.07 var(--h)); }
 .pp-paper.mm2-sheet[aria-current="true"] { background: var(--accent-soft); box-shadow: none; }

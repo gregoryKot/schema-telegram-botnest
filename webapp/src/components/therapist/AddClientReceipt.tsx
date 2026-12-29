@@ -1,4 +1,5 @@
 import { TherapistInviteShare } from '../../share/TherapistInviteShare';
+import { Disclosure, DS_FOLD } from '../../../../shared/src/components/Disclosure';
 import { CopyFailedHint } from '../../../../shared/src/components/CopyFailedHint';
 import { useCopyToClipboard } from '../../../../shared/src/utils/useCopyToClipboard';
 import { INVITE_CODE_HINT } from '../../../../shared/src/therapy/therapistLinkCopy';
@@ -10,7 +11,7 @@ import { INVITE_SIGN, INVITES_LOOK } from './cabinetLook';
 import { CLIENT_STATE_HUE } from './clientStateLook';
 
 // Квитанция «Новый клиент»: лист соломы (приглашение, знак Talk) или «без приложения» (карточка, BrandMark).
-// У приглашения главное действие одно — «Отправить клиенту»; копирование ссылки и кода — тихие ссылки.
+// Главное действие — «Отправить клиенту», рядом копия ссылки; код и подсказка — под раскрывашкой.
 export function AddClientReceipt({ addClient }: { addClient: ReturnType<typeof useAddClient> }) {
   const { created, copied, copyFailed, copyInvite, reset, close } = addClient;
   const code = useCopyToClipboard();
@@ -20,7 +21,7 @@ export function AddClientReceipt({ addClient }: { addClient: ReturnType<typeof u
     <section className="pp-paper tc-receipt" style={hueStyle(invite ? INVITES_LOOK.hue : CLIENT_STATE_HUE.offline)}
       aria-label={invite ? 'Приглашение создано' : 'Клиент добавлен'}>
       <span className="gr-mark tc-receipt-sign" aria-hidden="true">
-        {invite ? <SignArt sign={INVITE_SIGN} size="row" /> : <BrandMark size={60} bare />}
+        {invite ? <SignArt sign={INVITE_SIGN} size="row" /> : <BrandMark size={44} bare />}
       </span>
       <div className="ds-eyebrow">{invite ? 'Приглашение создано' : 'Клиент добавлен'}</div>
       <h2 className="tc-receipt-name">{created.name}</h2>
@@ -32,15 +33,14 @@ export function AddClientReceipt({ addClient }: { addClient: ReturnType<typeof u
               <code className="tc-code">{invite.code}</code>
               <span className="ds-sub tc-code-url">{invite.url}</span>
             </div>
-            <TherapistInviteShare invite={invite} label="Отправить клиенту" className="ds-btn tc-receipt-send" />
-            <div className="tc-receipt-links">
-              <button type="button" className="ds-link" onClick={copyInvite}>{copied ? '✓ Ссылка скопирована' : 'Скопировать ссылку'}</button>
-              <button type="button" className="ds-link" onClick={() => void code.copy(invite.code)}>{code.copied ? '✓ Код скопирован' : 'Скопировать код'}</button>
-            </div>
-            <CopyFailedHint show={copyFailed || code.failed} />
+            <div className="tc-receipt-main">
+              <TherapistInviteShare invite={invite} label="Отправить клиенту" className="ds-btn" />
+              <button type="button" className="ds-btn ds-btn--secondary" onClick={copyInvite}>{copied ? '✓ Ссылка скопирована' : 'Скопировать ссылку'}</button>
+            </div><CopyFailedHint show={copyFailed || code.failed} />
             <p className="ds-sub tc-receipt-note">Карточка появится в списке, когда клиент подключится. До этого — в блоке «Ждут подключения».</p>
-            <p className="ds-sub tc-receipt-note">{INVITE_CODE_HINT}</p>
-          </>
+            <Disclosure classes={DS_FOLD} className="tc-receipt-more" title="Как подключиться по коду">
+              <p className="ds-sub tc-receipt-note">{INVITE_CODE_HINT}</p><button type="button" className="ds-link" onClick={() => void code.copy(invite.code)}>{code.copied ? '✓ Код скопирован' : 'Скопировать код'}</button>
+            </Disclosure></>
         ) : (
           <p className="ds-sub tc-receipt-note">Добавлен как офлайн-клиент — записи и концептуализация без аккаунта в приложении.</p>
         )}

@@ -50,11 +50,11 @@ describe('TherapistClientSheet: повтор загрузки ростера', (
     render(<MemoryRouter><Wrapper /></MemoryRouter>);
     await act(async () => {});
 
-    expect(screen.getByText(/Не удалось загрузить клиентов/)).toBeTruthy();
+    expect(screen.getByText(/Клиенты не загрузились/)).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Повторить' }));
 
     await waitFor(() => expect(screen.getByText('Анна')).toBeTruthy());
-    expect(screen.queryByText(/Не удалось загрузить клиентов/)).toBeNull();
+    expect(screen.queryByText(/Клиенты не загрузились/)).toBeNull();
     expect(mockApi.getTherapyClients).toHaveBeenCalledTimes(2);
   });
 });

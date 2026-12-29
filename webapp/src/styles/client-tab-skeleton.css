@@ -9,6 +9,9 @@
 .sks-tab-tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 .sks-tab--tasks { display: grid; grid-template-columns: minmax(0, 1fr); gap: 32px; align-items: start; }
 .sks-tab--tasks > .sks-tab-col > .sks-tab-head { margin-top: 0; }
+.sks-tab.sks-tab--sessions { gap: 48px; }
+/* «Сессии» в широком окне — две колонки, как готовый экран (.tsd-split). */
+@media (min-width: 1680px) { .sks-tab.sks-tab--sessions { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); align-items: start; } }
 .sks-tab--test > .sks-tab-head ~ .sks-tab-head { margin-top: 16px; }
 .sks-tab-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; }
 .sks-tab-card { min-height: 264px; }

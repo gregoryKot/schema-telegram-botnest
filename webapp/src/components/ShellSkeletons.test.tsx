@@ -22,12 +22,18 @@ describe('SectionSkeleton', () => {
     expect(shape(path, therapist).getAttribute('data-testid')).toBe(testId);
   });
 
-  it.each([['/profile', false], ['/cabinet', true], ['/cabinet/guide', true], ['/cabinet/tasks', true]])(
+  it.each([['/profile', false], ['/cabinet/guide', true], ['/cabinet/tasks', true]])(
     '%s → общий силуэт раздела во всю ширину колонки', (path, therapist) => {
       const el = shape(path, therapist);
       expect(el.getAttribute('data-testid')).toBeNull();
       expect(el.classList.contains('sks-screen')).toBe(true);
     });
+
+  it('«Клиенты» — шапка и плитки по форме списка', () => {
+    const el = shape('/cabinet', true);
+    expect(el.getAttribute('data-testid')).toBe('clients-skeleton');
+    expect(el.querySelectorAll('.sks-tt-tile--client').length).toBeGreaterThan(0);
+  });
 
   it('«Практики»: герой дыхания на бумаге дыхания, квадраты по порядку раздела, бенто без оттенка', () => {
     const el = shape('/practice');

@@ -89,13 +89,14 @@ describe('AddClientForm — приглашение: код отдельно, о�
 
     expect(await screen.findByText('Приглашение создано')).toBeTruthy();
     expect(screen.getByText('7F3A9C21B04E')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: /Как подключиться по коду/ }));
     expect(screen.getByText('Скопировать код')).toBeTruthy();
     expect(screen.getByText(/«Мой терапевт»/)).toBeTruthy();
     expect(mockApi.createTherapyInvite).toHaveBeenCalledWith('Мария К.');
     expect(mockApi.addVirtualClient).not.toHaveBeenCalled();
   });
 
-  // Главное после приглашения — отдать его клиенту: залитая кнопка одна — «Отправить клиенту», остальное — тихие ссылки.
+  // Главное после приглашения — отдать его клиенту: залитая кнопка одна — «Отправить клиенту», остальное — тише.
   it('квитанция приглашения: залитая кнопка одна — «Отправить клиенту»', async () => {
     mockApi.createTherapyInvite.mockResolvedValue({ code: 'C0DE', url: 'https://example.com/invite' });
     render(<Host />);
@@ -103,7 +104,7 @@ describe('AddClientForm — приглашение: код отдельно, о�
     fireEvent.click(screen.getByRole('radio', { name: /Пригласить в приложение/ }));
     await act(async () => { fireEvent.click(screen.getByText('Создать приглашение')); });
     await screen.findByText('Приглашение создано');
-    const filled = screen.getAllByRole('button').filter((b) => b.classList.contains('ds-btn'));
+    const filled = screen.getAllByRole('button').filter((b) => b.classList.contains('ds-btn') && !b.classList.contains('ds-btn--secondary'));
     expect(filled.map((b) => b.textContent)).toEqual(['Отправить клиенту']);
   });
 
