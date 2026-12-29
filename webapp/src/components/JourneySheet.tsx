@@ -40,7 +40,7 @@ export function JourneySheet({ onClose, onOpenTracker, zIndex }: { onClose: () =
 
   return (
     <div {...dialogA11y} aria-label="Мой путь" className="u-sheet sd-journey" style={zIndex ? { zIndex } : undefined}>
-      {!detail.item && <SheetHead kind="page" onBack={() => goBack()} column={640} />}
+      {!detail.item && <SheetHead kind="page" onBack={() => goBack()} />}
       <div className="sd-journey-inner">
         {detail.item ? (
           <JourneyDetailLayer
