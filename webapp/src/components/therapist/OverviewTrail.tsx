@@ -1,4 +1,3 @@
-import type { ReactNode } from 'react';
 import type { ClientTab } from './clientSheetTypes';
 import { SPARK, type Since } from './overviewRecallModel';
 
@@ -17,14 +16,12 @@ interface Props {
   past: string;
   since: Since | null;
   onTab: (tab: ClientTab) => void;
-  /** Остальные плитки («Задание», «Режимы»): пустые сами не рисуются. */
-  children?: ReactNode;
 }
 
-/** Плитки «В прошлый раз», «С тех пор» и соседи; плитка без данных не рисуется. */
-export function OverviewTrail({ past, since, onTab, children }: Props) {
+/** Плитки «В прошлый раз», «С тех пор» общего ряда; плитка без данных не рисуется. */
+export function OverviewTrail({ past, since, onTab }: Props) {
   return (
-    <ul className="ov-seq">
+    <>
       {past && (
         <li className="ds-card ds-card--tile">
           <h2>В прошлый раз</h2>
@@ -40,7 +37,6 @@ export function OverviewTrail({ past, since, onTab, children }: Props) {
           </button>
         </li>
       )}
-      {children}
-    </ul>
+    </>
   );
 }

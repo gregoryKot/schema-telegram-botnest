@@ -74,8 +74,8 @@ export function TherapistClientSheet({ view, openClientRef, onViewChange, onOpen
 
   // ─── Sync sidebar when clients list changes (e.g. after adding a client) ──────
   useEffect(() => {
-    _onClientsChange?.(clients);
-  }, [clients]); // eslint-disable-line react-hooks/exhaustive-deps
+    if (!loading && !loadFailed) _onClientsChange?.(clients); // до ответа и при сбое список меню остаётся прежним
+  }, [clients, loading, loadFailed]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // ─── React to URL-driven client navigation ────────────────────────────────────
   useEffect(() => {
