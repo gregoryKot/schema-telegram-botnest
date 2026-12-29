@@ -4,7 +4,7 @@ import StarterKit from '@tiptap/starter-kit';
 import { api, type Article, type ArticleDto } from '../../api';
 import { card } from './shared';
 import { DIAGRAM_OPTIONS } from '../articleDiagrams';
-import { ArticleCover } from '../../components/art/ArticleCover';
+import { ArticleCover } from '../../components/art/ArticleCover'; import { MMIcon } from '../../components/modeMapIcons';
 import { DateField } from '../../components/DateField';
 
 /** Create/edit form for a single article, with a TipTap WYSIWYG editor for the body. */
@@ -57,7 +57,7 @@ export function ArticleEditor({ adminKey, article, onDone, onCancel }: {
         <textarea className="ds-textarea" style={{ resize: 'vertical' }} value={description} onChange={e => setDescription(e.target.value)} />
       </Field>
       <div style={{ display: 'flex', gap: 'var(--space-12)', marginBottom: 14 }}>
-        <Field label="Дата" style={{ flex: 1 }}><DateField label="Дата" value={date} onChange={setDate} /></Field>
+        <Field label="Дата" className="adm-date" style={{ flex: 1 }}><DateField label="Дата" value={date} onChange={setDate} /></Field>
         <Field label="Время чтения (мин)" style={{ width: 140 }}><input className="ds-input" type="number" min={1} value={readMin} onChange={e => setReadMin(Number(e.target.value))} /></Field>
       </div>
 
@@ -119,15 +119,15 @@ function EditorToolbar({ editor }: { editor: ReturnType<typeof useEditor> }) {
       <button type="button" className="adm-tool-btn" style={tbBtn(editor.isActive('bulletList'))} onClick={() => editor.chain().focus().toggleBulletList().run()}>• Список</button>
       <button type="button" className="adm-tool-btn" style={tbBtn(editor.isActive('orderedList'))} onClick={() => editor.chain().focus().toggleOrderedList().run()}>1. Список</button>
       <button type="button" className="adm-tool-btn" aria-label="Разделитель" style={tbBtn(false)} onClick={() => editor.chain().focus().setHorizontalRule().run()}>―</button>
-      <button type="button" className="adm-tool-btn" aria-label="Отменить" style={tbBtn(false)} onClick={() => editor.chain().focus().undo().run()}>↶</button>
-      <button type="button" className="adm-tool-btn" aria-label="Повторить" style={tbBtn(false)} onClick={() => editor.chain().focus().redo().run()}>↷</button>
+      <button type="button" className="adm-tool-btn" aria-label="Отменить" style={tbBtn(false)} onClick={() => editor.chain().focus().undo().run()}><MMIcon name="undo" size={16} stroke={2.2} /></button>
+      <button type="button" className="adm-tool-btn" aria-label="Повторить" style={tbBtn(false)} onClick={() => editor.chain().focus().redo().run()}><MMIcon name="redo" size={16} stroke={2.2} /></button>
     </div>
   );
 }
 
-function Field({ label, children, style }: { label: string; children: React.ReactNode; style?: React.CSSProperties }) {
+function Field({ label, children, style, className }: { label: string; children: React.ReactNode; style?: React.CSSProperties; className?: string }) {
   return (
-    <div style={{ marginBottom: 14, ...style }}>
+    <div className={className} style={{ marginBottom: 14, ...style }}>
       <label style={{ display: 'block', font: 'var(--type-caption)', color: 'var(--text-muted)', marginBottom: 6 }}>{label}</label>
       {children}
     </div>

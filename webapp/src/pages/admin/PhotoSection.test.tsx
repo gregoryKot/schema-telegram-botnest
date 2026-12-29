@@ -55,6 +55,23 @@ async function renderSettled(heroPhoto: string | null) {
   await act(async () => { await response; });
 }
 
+describe('PhotoSection — фото, которое сейчас на сайте', () => {
+  it('пока грузится — силуэт, загрузилось — картинка', () => {
+    const { container } = render(<PhotoSection adminKey="k" />);
+    expect(container.querySelector('.adm-photo > .skel')).toBeTruthy();
+    fireEvent.load(screen.getByAltText('Текущее фото'));
+    expect(container.querySelector('.adm-photo > .skel')).toBeNull();
+    expect((screen.getByAltText('Текущее фото') as HTMLImageElement).hidden).toBe(false);
+  });
+
+  it('не загрузилось — строка текста, а не пустое место', () => {
+    render(<PhotoSection adminKey="k" />);
+    fireEvent.error(screen.getByAltText('Текущее фото'));
+    expect(screen.getByRole('alert').textContent).toBe('Фото не загрузилось.');
+    expect(screen.queryByAltText('Текущее фото')).toBeNull();
+  });
+});
+
 describe('PhotoSection — текущее фото (не заглушка)', () => {
   it('на чистом контенте — фолбэк-картинка сайта, не выдуманный путь', async () => {
     // Фолбэк на экране и до ответа API, так что проверка на первом кадре зелёная

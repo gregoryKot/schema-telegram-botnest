@@ -39,8 +39,8 @@ export function SlotChip({
   const text = cell.state === 'booked' && cell.booking
     ? `${time} · ${cell.booking.clientName}`
     : withTitle ? `${time} · ${cell.busyTitle}` : time;
-  // booked не тускнеет намеренно — это факт («у вас встреча»), а не выключенный контрол.
-  const opacity = cell.state === 'booked' ? 1 : cell.past ? 0.45 : pending ? 0.6 : 1;
+  // Прошедшее приглушает цвет (chipStyles), не прозрачность: в тёмной теме время должно читаться.
+  const opacity = pending && cell.state !== 'booked' && !cell.past ? 0.6 : 1;
 
   return (
     <button

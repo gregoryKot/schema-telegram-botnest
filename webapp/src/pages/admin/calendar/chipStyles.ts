@@ -10,8 +10,7 @@ import type { AdminCalendarCellState } from '../../../api';
  * `past` — чипу больше не про что говорить цветом состояния: слот уже
  * прошёл, «свободно»/«встреча» клиенту ничего не предлагают, а сетка —
  * инструмент про будущее. Booked остаётся в своём стиле и в прошлом — имя
- * клиента полезно как история дня; приглушение даёт только opacity
- * (SlotChip), не смена палитры.
+ * клиента полезно как история дня.
  */
 export function chipStyles(state: AdminCalendarCellState, past = false): CSSProperties {
   if (past && state !== 'booked') {

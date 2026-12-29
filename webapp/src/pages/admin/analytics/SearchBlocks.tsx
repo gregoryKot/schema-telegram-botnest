@@ -9,7 +9,7 @@ function QueryList({ items }: { items: MergedQuery[] }) {
   return (
     <ul style={{ listStyle: 'none', margin: 0, padding: 0 }}>
       {items.map((q) => (
-        <li key={q.query} className="adm-line adm-cap u-fg" style={{ display: 'flex', justifyContent: 'space-between', gap: 12 }}>
+        <li key={q.query} className="adm-line adm-cap u-fg adm-query">
           <span>{q.query}</span>
           <span style={{ color: 'var(--text-sub)', whiteSpace: 'nowrap' }}>{q.showsText} · <b className="u-fg">{q.clicksText}</b></span>
         </li>

@@ -1,7 +1,7 @@
 import { useState, useCallback } from 'react';
 import { useAsyncData } from '../../hooks/useAsyncData';
 import { api } from '../../api';
-import { card } from './shared';
+import { card } from './shared'; import { CurrentPhoto } from './CurrentPhoto';
 import { compressImage } from './imageCompress';
 import { useTimedFlag } from '../../../../shared/src/hooks/useTimedFlag';
 
@@ -54,12 +54,12 @@ export function PhotoSection({ adminKey }: { adminKey: string }) {
       <div style={{ display: 'flex', gap: 20, alignItems: 'flex-start', flexWrap: 'wrap' }}>
         <div>
           <p style={{ font: 'var(--type-caption)', color: 'var(--text-muted)', margin: '0 0 8px' }}>Сейчас на сайте</p>
-          <img src={current ?? '/gregory.jpg'} alt="Текущее фото" style={{ width: 140, height: 140, objectFit: 'cover', borderRadius: 'var(--r-16)' }} />
+          <CurrentPhoto key={current} src={current ?? '/gregory.jpg'} />
         </div>
         {preview && (
           <div>
             <p style={{ font: 'var(--type-caption)', color: 'var(--text-muted)', margin: '0 0 8px' }}>Новое (превью)</p>
-            <img src={preview} alt="Новое фото" style={{ width: 140, height: 140, objectFit: 'cover', borderRadius: 'var(--r-16)' }} />
+            <div className="adm-photo"><img src={preview} alt="Новое фото" /></div>
           </div>
         )}
       </div>
