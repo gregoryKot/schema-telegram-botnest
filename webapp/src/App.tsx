@@ -116,6 +116,7 @@ const appRoutes = [
   { path: '/login',          element: <LoginRoute /> },
   { path: '/auth/callback',  element: <AuthCallback /> },
   { path: '/auth/confirm',   lazy: authConfirmRoute },
+  { path: '/code',           element: <Navigate to="/auth/confirm" replace /> }, // короткий адрес: его набирают с экрана приложения (CabinetLogin)
   { path: '/auth/2fa',       element: <TwoFactorChallengePage /> },
   { path: '/auth/error',     lazy: authErrorRoute },
   { path: '/link',           lazy: linkRoute },

@@ -5,6 +5,7 @@ import { TicketDenied } from './service/TicketDenied';
 import { TicketNotFound, TicketUnanswered, ToAppLink } from './service/TicketNotFound';
 import { TicketCodeField } from './service/TicketCodeField';
 import { OwnTicketConfirm } from './service/OwnTicketConfirm';
+import { CabinetCodeConfirm } from './service/CabinetCodeConfirm';
 import { useTicketAction } from './service/useTicketAction';
 import { normalizeUserCode, userCodesMatch } from '../../../shared/src/auth/userCodeEntry';
 import { isTimeoutError } from '../../../shared/src/api/humanizeError';
@@ -19,11 +20,11 @@ import { trackConfirmOpen, trackConfirmResult } from './service/loginConfirmTrac
 // сессией. Код из ссылки не подставляется (S9) — его набирают с экрана
 // приложения. Исключение — билет, выписанный приложением этого же браузера
 // (OwnTicketConfirm): чужой код в наш localStorage не подставить.
+// Без кода в адресе сюда ведёт «Аккаунт»: код вводят из приложения (CabinetCodeConfirm).
 type Phase = 'ask' | 'busy' | 'notfound' | 'unanswered' | 'denied';
 
 export function AuthConfirmPage() {
   const [params] = useSearchParams();
-  const navigate = useNavigate();
   const code = params.get('code') ?? '';
   const [own] = useState(() => isOwnPendingTicket(code));
 
@@ -32,10 +33,9 @@ export function AuthConfirmPage() {
     // `#access_token=` одобрил бы билет ЧУЖОЙ сессией. Только стираем.
     dropUrlFragment();
     if (code) trackConfirmOpen(own ? 'own' : 'manual');
-    else navigate('/today', { replace: true });
-  }, [code, own, navigate]);
+  }, [code, own]);
 
-  if (!code) return null;
+  if (!code) return <CabinetCodeConfirm />;
   return own ? <OwnTicketConfirm code={code} /> : <ManualConfirm code={code} />;
 }
 

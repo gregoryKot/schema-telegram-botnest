@@ -16,7 +16,7 @@ const PRIVATE = [
   '/auth/error', '/link', '/sheet/:id', '/account', '/account/merge',
   '/today', '/diary', '/more', '/schemas', '/profile', '/practice', '/cabinet', '/cabinet/:clientId', '/cabinet/:clientId/:tab',
 ];
-const REDIRECTS = ['/booking-admin', '/articles-admin', ...LINKS_PAGE_ALIASES, '/help', '/exercises', '*'];
+const REDIRECTS = ['/code', '/booking-admin', '/articles-admin', ...LINKS_PAGE_ALIASES, '/help', '/exercises', '*'];
 
 function appRoutePaths(): string[] {
   const src = readFileSync(resolve(__dirname, '../App.tsx'), 'utf8');

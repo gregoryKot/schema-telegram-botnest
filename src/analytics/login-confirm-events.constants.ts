@@ -8,8 +8,8 @@ export const LOGIN_CONFIRM_EVENTS = [
   'login_confirm_result',
 ] as const;
 
-/** meta.via у login_confirm_open: код набирают руками или билет выписал этот же браузер. */
-export const LOGIN_CONFIRM_VIAS = ['manual', 'own'] as const;
+/** meta.via у login_confirm_open: код набирают руками, билет выписал этот же браузер или код вводят в кабинете. */
+export const LOGIN_CONFIRM_VIAS = ['manual', 'own', 'cabinet'] as const;
 
 /** meta.outcome у login_confirm_result. */
 export const LOGIN_CONFIRM_OUTCOMES = [

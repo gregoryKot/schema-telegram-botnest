@@ -288,3 +288,46 @@ describe('MAX', () => {
   });
 });
 
+
+// Установленное приложение: вход подтверждают в кабинете, уже открытом в браузере (CabinetLogin).
+describe('открытый кабинет', () => {
+  const CABINET = /Войти через открытый кабинет/;
+  const button = () => screen.getByRole('button', { name: CABINET }) as HTMLButtonElement;
+
+  it('во вкладке браузера кнопки нет', () => {
+    render(<LoginProviderButtons onSession={vi.fn()} />);
+    expect(screen.queryByRole('button', { name: CABINET })).toBeNull();
+  });
+
+  it('без согласия на ПДн кнопка неактивна', async () => {
+    standalone();
+    render(<LoginProviderButtons onSession={vi.fn()} consented={false} />);
+    await waitFor(() => expect(startMock).toHaveBeenCalled());
+    expect(button().disabled).toBe(true);
+  });
+
+  it('нажатие выписывает свежий билет под кабинет, показывает код и где его ввести', async () => {
+    standalone();
+    render(<LoginProviderButtons onSession={vi.fn()} />);
+    await waitFor(() => expect(button().disabled).toBe(false));
+    expect(screen.queryByText('K7M2-QX94')).toBeNull();
+    fireEvent.click(button());
+    expect(await screen.findByText('K7M2-QX94')).toBeTruthy();
+    expect(startMock).toHaveBeenLastCalledWith({ intent: 'login', provider: 'cabinet', hostId: 'web' });
+    expect(screen.getByText('schemehappens.ru/code')).toBeTruthy();
+    fireEvent.click(button());
+    expect(startMock).toHaveBeenCalledTimes(2); // билет экрана и билет кабинета, третьего нет
+  });
+
+  it('вход отклонили — лист сбоя, повтор снова выписывает билет под кабинет', async () => {
+    standalone();
+    startMock.mockResolvedValue({ deviceCode: 'd'.repeat(64), userCode: 'K7M2QX94', expiresIn: 300, interval: 1 });
+    render(<LoginProviderButtons onSession={vi.fn()} />);
+    await waitFor(() => expect(button().disabled).toBe(false));
+    pollMock.mockResolvedValue({ status: 'denied' });
+    fireEvent.click(button());
+    fireEvent.click(await screen.findByRole('button', { name: 'Попробовать снова' }, { timeout: 3000 }));
+    await waitFor(() => expect(startMock).toHaveBeenCalledTimes(3));
+    expect(startMock).toHaveBeenLastCalledWith(expect.objectContaining({ provider: 'cabinet' }));
+  });
+});

@@ -35,6 +35,8 @@ describe('LoginTicketMetricsService.getMetrics', () => {
         denied: 1n,
         max_issued: 9n,
         max_taken: 6n,
+        cabinet_issued: 5n,
+        cabinet_taken: 4n,
       },
     ]);
     await expect(service.getMetrics()).resolves.toEqual({
@@ -46,6 +48,8 @@ describe('LoginTicketMetricsService.getMetrics', () => {
       denied: 1,
       maxIssued: 9,
       maxTaken: 6,
+      cabinetIssued: 5,
+      cabinetTaken: 4,
     });
   });
 
@@ -60,6 +64,8 @@ describe('LoginTicketMetricsService.getMetrics', () => {
       denied: 0,
       maxIssued: 0,
       maxTaken: 0,
+      cabinetIssued: 0,
+      cabinetTaken: 0,
     });
   });
 

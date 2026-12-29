@@ -33,6 +33,11 @@
 .as-field { display: flex; flex-direction: column; gap: 8px; }
 .as-code-input { font-size: 1.25rem; letter-spacing: .15em; text-align: center; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; min-height: 52px; }
 .as-field-err { font-size: 0.8125rem; line-height: 1.5; color: var(--err); }
+/* Кто просит вход (CabinetCodeConfirm): устройство — роль row, время и предостережение тише. */
+.as-device { padding: 16px; border-radius: var(--r-20); background: var(--field-bg); display: flex; flex-direction: column; gap: 4px; }
+.as-card .as-device, .as-card .as-warn.pa-alert, .as-card .as-code-input { background: var(--surface); }
+.as-device-name { font: var(--type-section); color: var(--text); margin: 0; }
+.as-device-sub { font: var(--type-caption); color: var(--text-sub); margin: 0; }
 
 /* Лист исхода /auth/error: под залитой кнопкой — тихие ссылки строкой (PaperOutcome children). */
 .as-quiet-links { display: flex; flex-wrap: wrap; justify-content: center; column-gap: 12px; align-self: stretch; }
