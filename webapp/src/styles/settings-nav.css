@@ -31,7 +31,7 @@
     flex-direction: column; gap: 4px; width: 220px; padding: 48px 16px 24px 32px; overflow-x: visible; overflow-y: auto;
   }
   .settings-sidenav-item {
-    display: flex; flex-shrink: 0; width: 100%; min-height: 36px; padding: var(--space-8) var(--space-8) var(--space-8) 16px; margin: 0; text-align: left;
+    display: flex; flex-shrink: 0; width: 100%; padding: var(--space-8) var(--space-8) var(--space-8) 16px; margin: 0; text-align: left;
     white-space: normal; /* длинный пункт («Стать специалистом») — в две строки, не под кольцо */
   }
   .st-nav-mark { display: inline-block; }

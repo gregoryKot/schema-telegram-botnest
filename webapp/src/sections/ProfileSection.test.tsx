@@ -303,11 +303,16 @@ describe('ProfileSection — сбой части загрузки (регрес�
     expect(screen.getByText('Первый шаг')).toBeTruthy();
   });
 
-  it('на «вы» баннер звучит в форме «вы»', async () => {
-    mockApi.getInsights.mockRejectedValue(new Error('network down'));
-    await act(async () => { renderSection({}, 'vy'); });
-    const alert = await screen.findByRole('alert');
-    expect(plainText(alert)).toBe('Не удалось загрузить часть данных. Обновите страницу.');
+  it('«Повторить» перечитывает профиль: баннер уходит, данные на месте', async () => {
+    activeMocks();
+    mockApi.getStreak.mockRejectedValueOnce(new Error('network down'));
+    mockApi.getYsqHistory.mockRejectedValueOnce(new Error('network down'));
+    await act(async () => { renderSection(); });
+    await screen.findByRole('alert');
+    await act(async () => { fireEvent.click(screen.getByRole('button', { name: 'Повторить' })); });
+    expect(screen.queryByRole('alert')).toBeNull();
+    expect(mockApi.getStreak).toHaveBeenCalledTimes(2);
+    expect(mockApi.getYsqHistory).toHaveBeenCalledTimes(2);
   });
 
   it('все фетчи успешны — баннера нет', async () => {

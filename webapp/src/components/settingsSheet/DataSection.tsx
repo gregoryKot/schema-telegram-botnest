@@ -33,7 +33,7 @@ export function DataSection({ onResign }: { onResign?: () => Promise<void> | voi
         onClick={dataExport.status === 'loading' ? undefined : () => void dataExport.exportData()}
       />
       {dataExport.status === 'done' && (
-        <div role="status" className="st-text st-text--faint">
+        <div role="status" className="st-text">
           {tr('Файл ушёл в загрузки. Если его там нет — открой schemehappens.ru в браузере и попробуй оттуда', 'Файл ушёл в загрузки. Если его там нет — откройте schemehappens.ru в браузере и попробуйте оттуда')}
         </div>
       )}
@@ -43,7 +43,7 @@ export function DataSection({ onResign }: { onResign?: () => Promise<void> | voi
         </div>
       )}
       {dataExport.status === 'unsupported' && (
-        <div role="alert" className="st-text st-text--faint">
+        <div role="alert" className="st-text">
           {tr('Тут скачать не получится — открой schemehappens.ru в браузере и попробуй там', 'Тут скачать не получится — откройте schemehappens.ru в браузере и попробуйте там')}
         </div>
       )}

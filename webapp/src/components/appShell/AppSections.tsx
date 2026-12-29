@@ -1,12 +1,7 @@
-// «Секции» AppShell (обычные разделы + кабинет терапевта) — вынесено из
-// AppShell.tsx (правило №10, файл рос над потолком 300 строк). Рендерится
-// внутри canvas как контейнер, соседний с оверлеями (Tracker/History/
-// Diaries/AppOverlays/Celebration) — проп `inert` (выставляет AppShell, пока
-// открыт хоть один из них) прячет весь этот блок от таба и скринридера:
-// иначе фон читается сквозь оверлей (аудит 2026-09, находка — постоянный
-// блок «Помощь рядом» в PracticeSection оставался доступным под каталогом
-// практик). Сами оверлеи — вне этого компонента, поэтому inert их не трогает.
-import { lazy, Suspense, type MutableRefObject } from 'react';
+// «Секции» AppShell: разделы клиента, кабинет терапевта и «Вход и защита» — внутри canvas рядом с оверлеями.
+// Пока открыт любой оверлей, AppShell ставит `inert`: блок уходит от таба и скринридера, иначе читается
+// сквозь оверлей. Сами оверлеи — вне этого компонента.
+import { lazy, Suspense, type MutableRefObject, type ReactNode } from 'react';
 import { useLocation, type NavigateFunction } from 'react-router-dom';
 import { ErrorBoundary } from '../ErrorBoundary';
 import { SectionSkeleton } from '../ShellSkeletons';
@@ -30,6 +25,7 @@ const CABINET_PAGES = ['/cabinet/today', '/cabinet/guide'];
 
 interface Props {
   inert: boolean;
+  account: ReactNode; // «Вход и защита» вместо раздела; на «Показе экрана» прячет себя сам
   therapistMode: boolean;
   pathname: string;
   section: Section;
@@ -53,7 +49,7 @@ interface Props {
 }
 
 export function AppSections({
-  inert, therapistMode, pathname, section, needs, ratings,
+  inert, account, therapistMode, pathname, section, needs, ratings,
   displayName, navigate, openClientRef, switchTherapistMode, therapistBackHandlerRef,
   setTherapistClients, setSection, ov, todayRefreshKey, userRole, profileRefreshKey,
   childhoodRatings, helpTasksKey, setHelpTasksKey,
@@ -70,7 +66,8 @@ export function AppSections({
     // существует только как узел DOM для inert.
     <div style={{ display: 'contents' }} inert={inert}>
     <Suspense fallback={<div className="page"><SectionSkeleton pathname={pathname} therapistMode={therapistMode} /></div>}>
-    {hidden && <div className="page" key="screen-share"><ScreenShareStub /></div>}
+    {account && <div className="page" key="account">{account}</div>}
+    {!account && hidden && <div className="page" key="screen-share"><ScreenShareStub /></div>}
     {/* Therapist mode */}
     {!hidden && therapistMode && pathname === '/cabinet/today' && (
       <ErrorBoundary section="Кабинет" key="cabinet-today-boundary">
@@ -100,7 +97,7 @@ export function AppSections({
     )}
 
     {/* Regular sections */}
-    {!hidden && !therapistMode && (
+    {!account && !hidden && !therapistMode && (
       <div className="page" key={section}>
         {section === 'today' && (
           <ErrorBoundary section="Сегодня" key="today-boundary">

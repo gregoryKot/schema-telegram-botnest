@@ -15,7 +15,7 @@ export function TherapistCodeForm({ join }: { join: TherapyCodeJoin }) {
       <p className="st-text">
         {tr('Код или ссылку от терапевта вставь в поле ниже.', 'Код или ссылку от терапевта вставьте в поле ниже.')}
       </p>
-      <p className="st-text st-text--faint">{therapistJoinExplain(tr)}</p>
+      <p className="st-text">{therapistJoinExplain(tr)}</p>
       <div className="st-actions">
         <input className={`ds-input st-grow st-code${join.error ? ' st-input-err' : ''}`}
           aria-label="Код от терапевта"

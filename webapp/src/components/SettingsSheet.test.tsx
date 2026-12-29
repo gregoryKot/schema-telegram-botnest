@@ -1233,9 +1233,9 @@ describe('SettingsSheet — удаление аккаунта: закрытие 
 // #906: шапка — общая ds-sheet-head/ds-back, своих .st-head/.st-title нет. b25: заголовок вида (ds-h2) —
 // первым в теле, а не в шапке: «Время уведомления» рядом с «← Назад» на 320–390 резалось.
 describe('SettingsSheet — шапка листа (#906)', () => {
-  it('«← Закрыть» — ds-back в ds-sheet-head; заголовок ds-h1 (page) — первым в теле листа', async () => {
+  it('«← Назад» — ds-back в ds-sheet-head; заголовок ds-h1 (page) — первым в теле листа', async () => {
     await renderSheet();
-    const back = screen.getByRole('button', { name: '← Закрыть' });
+    const back = screen.getByRole('button', { name: '← Назад' });
     expect(back.className).toBe('ds-back');
     const head = back.parentElement!;
     expect(head.className).toBe('ds-sheet-head');
@@ -1247,12 +1247,12 @@ describe('SettingsSheet — шапка листа (#906)', () => {
 
 // Ревью b25: корень и шапка листа — одни узлы до и после загрузки, подэкран — свой уровень истории.
 describe('SettingsSheet — фокус и уровни', () => {
-  it('фокус на «← Закрыть» переживает смену силуэта содержимым', async () => {
+  it('фокус на «← Назад» переживает смену силуэта содержимым', async () => {
     render(<MemoryRouter><SettingsSheet onClose={vi.fn()} /></MemoryRouter>);
-    const before = screen.getByRole('button', { name: '← Закрыть' });
+    const before = screen.getByRole('button', { name: '← Назад' });
     expect(document.activeElement).toBe(before);
     await screen.findByText('Настройки');
-    expect(screen.getByRole('button', { name: '← Закрыть' })).toBe(before);
+    expect(screen.getByRole('button', { name: '← Назад' })).toBe(before);
     expect(document.activeElement).toBe(before);
   });
   it('Escape в подэкране возвращает на главный вид: лист открыт, фокус на строке, открывшей подэкран', async () => {
@@ -1270,13 +1270,13 @@ describe('SettingsSheet — фокус и уровни', () => {
 
 // ── Загрузка: силуэт по форме, а не спиннер (правило скелетонов; docs/open/backend.md) ──
 describe('SettingsSheet — пока настройки грузятся', () => {
-  it('силуэт листа без спиннера; «Закрыть» уже работает', async () => {
+  it('силуэт листа без спиннера; «Назад» уже работает', async () => {
     mockApi.getSettings.mockReturnValueOnce(new Promise(() => {}));
     const onClose = vi.fn();
     const { container } = render(<MemoryRouter><SettingsSheet onClose={onClose} /></MemoryRouter>);
     expect(container.querySelector('[data-skeleton="settings"] .skel')).toBeTruthy();
     expect(container.querySelector('.spinner')).toBeNull();
-    fireEvent.click(screen.getByRole('button', { name: '← Закрыть' }));
+    fireEvent.click(screen.getByRole('button', { name: '← Назад' }));
     await waitFor(() => expect(onClose).toHaveBeenCalledTimes(1));
   });
 });

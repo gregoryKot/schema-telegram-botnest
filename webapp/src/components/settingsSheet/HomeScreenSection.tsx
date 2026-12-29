@@ -30,7 +30,7 @@ function MessengerBody() {
       <div className="st-actions">
         <AddHomeScreenButton href={href} className="ds-btn ds-btn--sm">Установить приложение</AddHomeScreenButton>
       </div>
-      <p className="st-text st-text--faint">{buildHomeScreenHint(platform)}</p>
+      <p className="st-text">{buildHomeScreenHint(platform)}</p>
     </>
   );
 }
@@ -54,7 +54,7 @@ function BrowserBody() {
         </div>
       ) : (
         <div>
-          <div className="st-text st-text--faint">{guide.title}. {guide.browser}</div>
+          <div className="st-text">{guide.title}. {guide.browser}</div>
           <ol className="st-steps">
             {guide.steps.map(s => <li key={s}>{glue(s)}</li>)}
           </ol>

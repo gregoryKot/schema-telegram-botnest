@@ -5,7 +5,6 @@ import { useTherapyBridgeTexts } from '../components/therapy/useTherapyBridgeTex
 import { JourneySheet } from '../components/JourneySheet';
 import { PaperAlert } from '../components/paper/PaperAlert';
 import { OUTCOME_LOOK } from '../../../shared/src/theme/entityLook';
-import { useTr } from '../utils/addressForm';
 import { useAsyncData } from '../hooks/useAsyncData';
 import { loadProfileData, NOTHING, type ProfileData } from './profile/loadProfileData';
 import { AchievementDetail } from '../components/AchievementDetail';
@@ -39,10 +38,11 @@ interface Props {
   refreshKey?: number; displayName?: string | null;
 }
 
-export function ProfileSection({ onOpenSettings, onOpenTracker, refreshKey, displayName, onTakeTest }: Props) {
-  const tr = useTr();
+export function ProfileSection({ onOpenSettings, onOpenTracker, refreshKey: outerKey = 0, displayName, onTakeTest }: Props) {
   const bridge = useTherapyBridgeTexts();
   const blocks = useScreenBlocks('profile');
+  const [attempt, setAttempt] = useState(0); // «Повторить» перечитывает оба источника
+  const refreshKey = outerKey + attempt;
   // Дневники схем и режимов и историю теста читает только useAboutMe — счётчики, портрет и его лист берут их оттуда.
   const aboutMe = useAboutMe(api, { refreshKey, reportError: (message, error) => reportClientError({ message, section: 'profile-about', error }) });
 
@@ -82,7 +82,7 @@ export function ProfileSection({ onOpenSettings, onOpenTracker, refreshKey, disp
 
       {shown && failed && (
         <PaperAlert className="cpf-error" sign={OUR_SIDE.sign}
-          title={tr('Не удалось загрузить часть данных. Обнови страницу.', 'Не удалось загрузить часть данных. Обновите страницу.')} />
+          title="Не удалось загрузить часть данных." onRetry={() => setAttempt((n) => n + 1)} />
       )}
 
       {shown && fresh && (

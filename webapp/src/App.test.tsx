@@ -8,9 +8,10 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, screen, cleanup, waitFor } from '@testing-library/react';
 import App from './App';
 
-vi.mock('../../shared/src/host', () => ({
-  getHost: () => ({ sessionExchange: () => null }),
-}));
+vi.mock('../../shared/src/host', async (original) => {
+  const real = await original<typeof import('../../shared/src/host')>();
+  return { ...real, getHost: () => ({ ...real.getHost(), sessionExchange: () => null }) };
+});
 
 // jsdom не реализует IntersectionObserver (LandingPage → useLandingGoals) — тот же
 // минимальный мок, что в LandingPage.test.tsx.
@@ -217,7 +218,8 @@ describe('App — защищённые маршруты (RequireAuth)', () => {
     const App = await loadApp();
     render(<App />);
 
-    await screen.findByText('Аккаунт');
+    // Страница грузится вслед за оболочкой: два ленивых чанка подряд.
+    await screen.findByRole('heading', { name: /Вход и.защита/ }, { timeout: 5_000 });
     expect(screen.queryByText(/Войти через ВКонтакте/)).toBeNull();
   });
 

@@ -1,6 +1,6 @@
 import { readLocal, writeLocal } from '../../../shared/src/utils/safeLocalStorage';
 import { lazy, Suspense, useEffect, useState, useCallback, useRef, useMemo } from 'react';
-import { useLocation, useNavigate, useParams } from 'react-router-dom';
+import { useLocation, useNavigate, useOutlet, useParams } from 'react-router-dom';
 import { api, type StreakData } from '../api';
 import { useCabinetLightTheme } from '../utils/useCabinetLightTheme';
 import { syncMotionAttr } from '../utils/reducedMotion';
@@ -17,7 +17,8 @@ import { EntryFlows } from './appShell/EntryFlows';
 import { AppSections } from './appShell/AppSections';
 import { AppShellSkeleton } from './appShell/AppShellSkeleton';
 import { Sidebar } from './appShell/Sidebar';
-import { type Section, sectionFromPath } from './appShell/navigation';
+import { isAccountPath, type Section, sectionFromPath } from './appShell/navigation';
+import { useShellHotkeys } from './appShell/useShellHotkeys';
 import { historyWindow, useTrackerHistory } from './appShell/useTrackerHistory';
 import { MOBILE_NAV_ITEMS, DESKTOP_NAV_ITEMS } from './appShell/navItems';
 import '../styles/client-frame.css'; // рамка клиентских страниц на ≥768 (#925)
@@ -59,12 +60,15 @@ export function AppShell() {
   const setSection = useCallback((s: Section) => { navigate('/' + s); }, [navigate]);
 
   const therapistMode = location.pathname.startsWith('/cabinet');
+  // «Вход и защита» — своя страница в той же оболочке: данных раздела не ждёт и их сбоем не закрывается.
+  const accountOpen = isAccountPath(location.pathname);
+  const outlet = useOutlet();
   const openClientRef = parseClientRef(clientIdParam); // код карточки или старый числовой id
 
   // Remember last path per mode so the toggle returns user to where they were
   useEffect(() => {
     if (therapistMode) writeLocal('last_cabinet_path', location.pathname);
-    else if (location.pathname !== '/' && !location.pathname.startsWith('/cabinet')) {
+    else if (location.pathname !== '/' && !isAccountPath(location.pathname)) {
       writeLocal('last_client_path', location.pathname);
     }
   }, [location.pathname, therapistMode]);
@@ -120,19 +124,7 @@ export function AppShell() {
   // Therapist cabinet navigation helpers (URL-based)
   const therapistBackHandlerRef = useRef<() => void>(() => navigate('/cabinet'));
 
-  // Global ⌘K + ⌘1–3 section shortcuts
-  useEffect(() => {
-    function onKey(e: KeyboardEvent) {
-      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); ov.setCmdOpen(true); return; }
-      if (!therapistMode && e.metaKey) {
-        const map: Record<string, Section> = { '1': 'today', '2': 'diary', '3': 'more' };
-        if (map[e.key]) { e.preventDefault(); setSection(map[e.key] as Section); }
-      }
-    }
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- ov.setCmdOpen стабилен (useOpenFlags); ov как объект не нужен в deps (не хотим переустанавливать обработчик на каждый чужой оверлей)
-  }, [therapistMode, setSection]);
+  useShellHotkeys({ therapistMode, setSection, openPalette: ov.setCmdOpen });
 
   // История трекера грузится, когда открыли вкладку; сбой ≠ пусто (useTrackerHistory).
   const hist = useTrackerHistory(ov.trackerTab, historyDays);
@@ -172,9 +164,9 @@ export function AppShell() {
     // eslint-disable-next-line react-hooks/exhaustive-deps -- ov.setCelebrationStreak — стабильный сеттер useState
   }, [setSaved, todayDate]);
 
-  if (loading) return <AppShellSkeleton section={section} therapistMode={therapistMode} pathname={location.pathname} />;
+  if (loading && !accountOpen) return <AppShellSkeleton section={section} therapistMode={therapistMode} pathname={location.pathname} />;
 
-  if (error) return <LoadErrorScreen />;
+  if (error && !accountOpen) return <LoadErrorScreen />;
 
   return (
     <div className="app-shell light-lock">
@@ -194,7 +186,7 @@ export function AppShell() {
       {/* ── Main ─────────────────────────────────────────────────────────────── */}
       <div className={`main${therapistMode ? ' main--cabinet' : ''}`}>
         <ShellTopbar therapistMode={therapistMode} onSearch={() => ov.setCmdOpen(true)} onSos={() => ov.setShowSosCard(true)} />
-        <OfflineBanner offline={isOffline} />
+        {!accountOpen && <OfflineBanner offline={isOffline} />}
 
         {/* Canvas */}
         <div className="canvas">
@@ -209,7 +201,7 @@ export function AppShell() {
           (любой оверлей, палитра тоже).
         */}
         <AppSections
-          inert={ov.anyOpen}
+          inert={ov.anyOpen} account={accountOpen ? outlet : null}
           therapistMode={therapistMode}
           pathname={location.pathname}
           section={section}
@@ -300,9 +292,9 @@ export function AppShell() {
       </div>{/* end main */}
 
       {/* ── Mobile bottom nav ──────────────────────────────────────────────── */}
-      <MobileNav items={MOBILE_NAV_ITEMS} therapist={therapistMode} onProfile={() => ov.setShowSettings(true)} />
+      {!accountOpen && <MobileNav items={MOBILE_NAV_ITEMS} therapist={therapistMode} onProfile={() => ov.setShowSettings(true)} />}
 
-      <QuickActions ov={ov} />
+      {!accountOpen && <QuickActions ov={ov} />}
       {/* ── Command palette ─────────────────────────────────────────────────── */}
       {ov.cmdOpen && (<Suspense fallback={null}>
         <PaletteChunk
@@ -317,7 +309,7 @@ export function AppShell() {
       </Suspense>)}
 
       {/* Periodic donate nudge (once ~monthly, dismissible) */}
-      <DonateNudge blocked={donateNudgeBlocked({ section, anyOverlayOpen: ov.anySheetOpen, entryDone })} />
+      <DonateNudge blocked={donateNudgeBlocked({ section, anyOverlayOpen: ov.anySheetOpen || accountOpen, entryDone })} />
     </div>
   );
 }

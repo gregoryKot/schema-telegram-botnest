@@ -1,8 +1,4 @@
-// Чистые утилиты навигации/истории AppShell — вынесены из AppShell.tsx
-// (правило №10). sectionFromPath — своя (по разделам конкретно этого
-// фронтенда); fillHistoryGaps — ре-экспорт единственной реализации из
-// shared (правило №3, jscpd-свип 2026-08: копия здесь и в удалённом
-// мини-аппе была найдена храповиком дублей).
+// Чистые утилиты навигации AppShell (правило №10); fillHistoryGaps — общая из shared.
 export { fillHistoryGaps } from '../../../../shared/src/utils/todayConstants';
 import { clientPath, isClientCardOpen } from '../../../../shared/src/utils/clientRef';
 import { isClientListPath } from '../therapist/clientTabRoute';
@@ -16,6 +12,9 @@ export function sectionFromPath(path: string): Section {
   if (seg === 'help' || seg === 'exercises') return 'practice';
   return 'today';
 }
+
+/** «Вход и защита» — не раздел: без нижней панели, и последним путём клиента не запоминается. */
+export const isAccountPath = (path: string) => path.replace(/\/+$/, '') === '/account';
 
 /** Пункт нижней навигации, под которым лежит раздел: «Практики», «Паттерны» и
  *  «Профиль» открываются из «Ещё», поэтому горит «Ещё» (QA 2026-11, C-З8). */

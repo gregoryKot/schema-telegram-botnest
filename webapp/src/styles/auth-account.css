@@ -1,13 +1,12 @@
 /* Аккаунт (/account), привязка мессенджера (/link) и объединение (/account/merge). Префиксы aa-, am-,
    alc- (карточка AccountLinkCard из shared: shared CSS не импортирует, классы живут здесь).
-   Примитивы ds-* и токены — cabinet.css / index.css. Страницы живут вне AppShell, корни сами держат
+   Примитивы ds-* и токены — cabinet.css / index.css. /link и /merge живут вне AppShell, корни сами держат
    светлую тему и растягиваются на всю ширину ряда #root (flex: 1). Язык — docs/archive/APP_2026-11.md,
    b27: /account — рабочая форма без картинок, плоские группы с --panel-line, одна залитая кнопка
    (карточка «Данные из Telegram»); /link и /merge — лист-герой со сценой SceneMerge + форма. */
-.aa-root { --sheet-col: 880px; --sheet-pad: 32px; flex: 1 1 auto; align-self: flex-start; min-width: 0; padding-top: var(--safe-top); min-height: 100vh; min-height: 100dvh; background: var(--bg); color: var(--text); width: 100%; box-sizing: border-box; }
-.aa-page { max-width: var(--sheet-col); margin: 0 auto; padding: 32px 32px 48px; display: flex; flex-direction: column; gap: 32px; box-sizing: border-box; }
+.aa-root { flex: 1 1 auto; align-self: flex-start; min-width: 0; padding-top: var(--safe-top); min-height: 100vh; min-height: 100dvh; background: var(--bg); color: var(--text); width: 100%; box-sizing: border-box; }
 /* Поля плашки «нет сети» заданы под оболочку приложения — здесь их держит сама колонка. */
-.aa-page > .offline-banner { margin: 0; }
+.aa-root .offline-banner { margin: 0; }
 .aa-head { display: flex; align-items: center; gap: 20px; min-width: 0; }
 .aa-head-text { flex: 1; min-width: 0; }
 .aa-avatar { width: 72px; height: 72px; font-size: 1.625rem; flex-shrink: 0; }
@@ -16,7 +15,7 @@
 .aa-alert { margin: -8px 0 0; }
 
 /* Плоские группы на бумаге страницы: линия --panel-line сверху, без белых карточек. */
-.aa-cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(380px, 100%), 1fr)); gap: 0 32px; align-items: start; }
+.aa-cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(380px, 100%), 1fr)); gap: 12px 32px; align-items: start; }
 .aa-col { display: flex; flex-direction: column; min-width: 0; }
 .aa-group { display: flex; flex-direction: column; gap: 12px; padding: 12px 0 0; min-width: 0; }
 .aa-group-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 32px; }
@@ -55,11 +54,14 @@
 .aa-quiet { min-height: 44px; padding: 0 8px; }
 
 /* Двухфакторная защита */
+/* Включатель, роль и подписка — плитками, как способы входа рядом. */
+.aa-tfa, .aa-role { padding: 20px 24px; border-radius: var(--r-24); background: var(--field-bg); }
+.aa-group + .aa-tfa, .aa-tfa + .aa-role, .aa-group + .aa-role { margin-top: 12px; }
 .aa-scope { font: var(--type-text); color: var(--text-sub); }
 .aa-tfa-text { font: var(--type-text); color: var(--text-sub); }
 .aa-recovery-row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 12px; padding: 12px 0 0; font: var(--type-caption); color: var(--text-sub); }
 .aa-on { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; color: var(--ok-ink); }
-.aa-codes { font-family: monospace; font-size: 0.875rem; line-height: 2; padding: 16px 20px; background: var(--field-bg); border-radius: var(--r-16); letter-spacing: .05em; column-count: 2; column-gap: 24px; }
+.aa-codes { font-family: monospace; font-size: 0.875rem; line-height: 2; padding: 16px 20px; background: var(--surface); border-radius: var(--r-16); letter-spacing: .05em; column-count: 2; column-gap: 24px; }
 .aa-qr { display: flex; justify-content: center; padding: 12px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-16); align-self: flex-start; }
 .aa-code { display: flex; flex-direction: column; gap: 8px; max-width: 340px; }
 .aa-stack { display: flex; flex-direction: column; gap: 12px; }
@@ -73,17 +75,13 @@
 .aa-summary-chev { display: inline-flex; width: 12px; height: 12px; flex-shrink: 0; }
 .aa-summary-chev svg { width: 100%; height: 100%; }
 details[open] > .aa-summary .aa-summary-chev { transform: rotate(180deg); }
-.aa-secret { margin-top: 8px; padding: 12px; background: var(--field-bg); border-radius: var(--r-8); word-break: break-all; font-family: monospace; font-size: 0.875rem; }
+.aa-secret { margin-top: 8px; padding: 12px; background: var(--surface); border-radius: var(--r-8); word-break: break-all; font-family: monospace; font-size: 0.875rem; }
 
 /* Роль психолога — та же плоская группа, знак Talk строкой у подписи. */
 .aa-role-q { font: var(--type-row); color: var(--text); }
 .aa-role-note { font: var(--type-caption); color: var(--text-sub); }
 .aa-role > .ds-btn { align-self: flex-start; }
 .aa-role-form { display: flex; flex-direction: column; gap: 8px; }
-
-/* Подписка — строка-переход в своей группе, шеврон общий (.ds-chev). */
-.aa-nav { display: flex; align-items: center; gap: 12px; min-height: 44px; color: inherit; text-decoration: none; }
-.aa-nav-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
 
 /* Карточка «Данные из Telegram» (AccountLinkSection + AccountLinkCard) — тихая плитка, единственное залитое действие. */
 .aa-link { padding: 20px 24px; }
@@ -101,13 +99,15 @@ details[open] > .aa-summary .aa-summary-chev { transform: rotate(180deg); }
 .aa-foot { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; padding-top: 20px; }
 
 @media (max-width: 767px), (pointer: coarse) and (max-height: 500px) {
-  .aa-page { padding: 20px 16px 32px; gap: 24px; }
   .aa-avatar { width: 56px; height: 56px; font-size: 1.25rem; }
   .aa-head { gap: 16px; }
   .aa-head-sign { width: 72px; height: 56px; }
   .aa-head-sign .pp-art { width: 64px; height: auto; }
   .aa-row { gap: 12px; }
-  .aa-link { padding: 16px 20px; }
+  .aa-link, .aa-tfa, .aa-role { padding: 16px 20px; }
+  /* В оболочке вырез держит .app-shell, а нижней панели у страницы нет. */
+  .page > .aa-root { padding-top: 0; }
+  .canvas:has(.aa-root) { padding-bottom: 0; }
   .aa-foot { flex-direction: column; align-items: stretch; padding-top: 20px; }
   .aa-foot .ds-link { align-self: center; }
 }
@@ -205,4 +205,11 @@ details[open] > .aa-summary .aa-summary-chev { transform: rotate(180deg); }
 /* Без аватара (вход ещё грузится) пустая колонка с зазором сдвигала надпись на 12px от заголовка. */
 @media (max-width: 479px) {
   .aa-head:not(:has(.aa-avatar)) { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: 'eyebrow sign' 'title title' 'lead lead'; }
+}
+/* На компьютере «Вход и защита» — страница оболочки: колонка та же, что у «Профиля»
+   (client-frame.css), «Назад» не нужен — слева меню. */
+@media (min-width: 768px) and (min-height: 501px), (min-width: 768px) and (pointer: fine) {
+  .page > .aa-root { min-height: 0; }
+  .page > .aa-root > .ds-sheet-head { display: none; }
+  .page > .aa-root > .ds-page { margin-left: var(--tk-center); max-width: var(--tk-max); padding-inline: var(--tk-gutter); }
 }

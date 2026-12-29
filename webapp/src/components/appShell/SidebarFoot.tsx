@@ -3,8 +3,7 @@
 // Карточка дня — заметка между линиями (pp-block--note) со знаком трекера по оценкам дня (Strokes values):
 // высота полоски — оценка, без оценки — пустой тон, ничего выдуманного. День оценён целиком — знак шалфея
 // с индексом (как лист «Готово» трекера, ENTITY_LOOK), иначе солома трекера и вход в него.
-// На открытой «Сегодня» карточки нет: там тот же трекер листом с полосками, индексом в мете и входом
-// (b05) — второй индекс и вторые полоски рядом были бы дублем.
+// На открытой «Сегодня» карточки нет: там тот же трекер листом — вторые полоски рядом были бы дублем.
 import { NavLink, useLocation } from 'react-router-dom';
 import { useAuth } from '../../auth/authContext';
 import type { Need } from '../../types';
@@ -14,7 +13,7 @@ import { ScreenShareSwitch } from './ScreenShareSwitch';
 import { useScreenShare } from './screenShareMode';
 import { ScreenShareHidden } from './ScreenShareHidden';
 import { sidebarDay } from './sidebarDay';
-import { sectionFromPath } from './navigation';
+import { isAccountPath, sectionFromPath } from './navigation';
 import { Avatar } from '../Avatar';
 import { avatarInitial } from '../../sections/profile/profileModel';
 
@@ -56,10 +55,11 @@ function SidebarToday({ needs, ratings, onOpenTracker }: Pick<Props, 'needs' | '
 export function SidebarFoot({ therapistMode, userRole, needs, ratings, displayName, hasClients, onOpenTracker, onOpenSettings }: Props) {
   const { logout } = useAuth();
   const screenShare = useScreenShare();
-  const onToday = sectionFromPath(useLocation().pathname) === 'today';
+  const { pathname } = useLocation();
+  const onToday = sectionFromPath(pathname) === 'today' && !isAccountPath(pathname);
   return (
     <div className="sb-foot-wrap">
-      {!therapistMode && !onToday && <SidebarToday needs={needs} ratings={ratings} onOpenTracker={onOpenTracker} />}
+      {!therapistMode && !onToday && needs.length > 0 && <SidebarToday needs={needs} ratings={ratings} onOpenTracker={onOpenTracker} />}
       {/* «Показ экрана» — над профилем, а не между подписью «Клиенты» и списком: список идёт сразу под ней. */}
       {therapistMode && hasClients && <ScreenShareSwitch on={screenShare} />}
       <div className="sb-foot">
@@ -74,7 +74,7 @@ export function SidebarFoot({ therapistMode, userRole, needs, ratings, displayNa
           </NavLink>
           <div className="sb-links">
             <button type="button" className="sb-item" onClick={onOpenSettings}>Настройки</button>
-            <NavLink to="/account" className="sb-item">Аккаунт</NavLink>
+            <NavLink to="/account" className={({ isActive }) => `sb-item${isActive ? ' is-active' : ''}`}>Аккаунт</NavLink>
             <button type="button" className="sb-item" onClick={() => logout()}>Выйти</button>
           </div>
         </ScreenShareHidden>

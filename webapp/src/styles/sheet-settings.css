@@ -5,7 +5,8 @@
    живут в settings-nav.css под классами settings-overlay / settings-sidenav — здесь только вид.
    Журнальный вид, не iOS: переход — стрелка «→», второстепенное действие — текст акцента (.st-act),
    выбор — варианты на линии (.st-pick), отметка — общий .ds-switch (квадрат с галкой, cabinet.css).
-   Шапка листа — общие .ds-sheet-head/.ds-back (#906); заголовок вида — в теле (.st-h). */
+   Шапка листа — общие .ds-sheet-head/.ds-back (#906); заголовок вида — в теле (.st-h); линии под шапкой нет. */
+.st-overlay .ds-sheet-head, .st-about > .ds-sheet-head { border-bottom: 0; }
 .st-overlay {
   position: fixed; inset: 0; z-index: 80; background: var(--bg);
   display: flex; flex-direction: column; overflow: hidden;
@@ -50,20 +51,23 @@
 .st-field { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, auto); align-items: center; gap: 16px; min-height: 56px; padding: 12px 0; }
 .st-field-ctl { min-width: 0; }
 .st-field-ctl .st-row-name { padding: 0; justify-content: flex-end; }
-.st-field-ctl .st-row-name .ds-input { width: 280px; flex: 0 1 280px; text-align: right; background: transparent; }
+.st-field-ctl .st-row-name .ds-input { width: 280px; flex: 0 1 280px; }
+.st-field-ctl .st-row-name { --field-bg: var(--surface); } /* поле на серой карточке — белое */
 .st-field-ctl .st-pick { border-bottom: 0; }
 .st-field-ctl .lt { min-width: 220px; }
+/* Выбранный режим — тем же видом, что и обращение: заливка и кромка. */
+.st-field-ctl .lt-tab[aria-selected='true'] { box-shadow: inset 0 0 0 1px var(--accent); }
 /* Опасные действия — тихими ссылками под листами */
 .st-danger { display: flex; flex-direction: column; align-items: flex-start; margin-top: 8px; padding-top: 12px; border-top: 1px solid var(--paper-sunk); }
 .st-danger > .st-body-block { align-self: stretch; }
 .st-cab .st-actions { gap: 8px 24px; }
-/* «что это?» — вид ссылки-действия (.ds-link) в шапке листа, без кружка-рамки; зона 44 по высоте. */
+/* «Что это?» — вид ссылки-действия (.ds-link) в шапке листа, без кружка-рамки; зона 44 по высоте. */
 .st-help {
   grid-column: 3; min-height: 44px; margin: -12px 0; padding: 0 4px; border: none; background: none; cursor: pointer;
   font: var(--type-action); color: var(--accent);
 }
 @media (hover: hover) and (pointer: fine) { .st-help:hover { color: var(--accent-hi); } }
-.st-hint { font-size: 0.8125rem; color: var(--text-sub); margin-top: 4px; line-height: 1.5; text-wrap: pretty; }
+.st-hint { font: var(--type-caption); color: var(--text-sub); margin-top: 4px; text-wrap: pretty; }
 .st-hint-line { display: block; }
 .st-rows { display: flex; flex-direction: column; }
 .st-body-block { padding: 16px 0; display: flex; flex-direction: column; gap: 12px; }
@@ -83,24 +87,23 @@
 .st-go::after { content: '→'; content: '→' / ''; font-weight: 400; transition: transform .15s; }
 @media (hover: hover) and (pointer: fine) { .st-go:not(:disabled):hover::after { transform: translateX(2px); } }
 .st-text { font-size: 0.875rem; color: var(--text-sub); line-height: 1.6; margin: 0; text-wrap: pretty; max-width: var(--measure); }
-.st-text--faint { font-size: 0.8125rem; color: var(--text-sub); }
 .st-text--ok { color: var(--ok-ink); }
-.st-text--warn { font-size: 0.8125rem; color: var(--warn-ink); line-height: 1.5; padding: 8px 0; }
-.st-err { font-size: 0.8125rem; color: var(--accent-red); line-height: 1.5; }
+.st-text--warn { color: var(--warn-ink); padding: 8px 0; }
+.st-err { font: var(--type-caption); color: var(--accent-red); }
 .st-copied { display: flex; align-items: center; gap: 8px; }
 .st-actions { display: flex; flex-wrap: wrap; gap: 8px 20px; align-items: center; }
 .st-actions > .st-grow { flex: 1 1 180px; min-width: 0; }
 .st-code { font-family: monospace; letter-spacing: 3px; }
-.st-code--center { text-align: center; letter-spacing: 4px; font-size: 0.9375rem; }
+.st-code--center { text-align: center; letter-spacing: 4px; font-size: 1rem; }
 .st-input-err { border-color: var(--accent-red); }
-.st-fine { font-size: 0.75rem; color: var(--text-sub); line-height: 1.5; }
+.st-fine { font: var(--type-caption); color: var(--text-sub); }
 
 /* Строка: заголовок/подпись | контрол — общий ds-list-row (cabinet.css); здесь — мера листа:
-   высота ≥52, заголовок 15, линия --panel-line. Строки без фона и при наведении: отвечает стрелка
+   высота ≥52, заголовок 16, линия --panel-line. Строки без фона и при наведении: отвечает стрелка
    (акцент у заголовка читался как ошибка: «Время» красным). */
 .st-overlay .ds-list-row, .st-about .ds-list-row { min-height: 52px; padding-top: 12px; padding-bottom: 12px; border-bottom-color: var(--line); }
-.st-overlay .ds-list-title, .st-about .ds-list-title { font-size: 0.9375rem; }
-.st-overlay .ds-list-sub { color: var(--text-sub); line-height: 1.45; text-wrap: pretty; }
+.st-overlay .ds-list-title, .st-about .ds-list-title { font-size: 1rem; }
+.st-overlay .ds-list-sub { font: var(--type-caption); color: var(--text-sub); text-wrap: pretty; }
 .st-arrow { flex-shrink: 0; font-size: 1rem; line-height: 1; color: var(--text-sub); transition: transform .15s, color .15s; }
 /* Только у мыши: на телефоне :hover залипал после тапа. */
 @media (hover: hover) and (pointer: fine) { .ds-list-row--hover:hover .st-arrow { color: var(--accent); transform: translateX(2px); } }
@@ -141,7 +144,7 @@
 .st-info:last-of-type { border-bottom: 1px solid var(--line); margin-bottom: 16px; }
 .st-info b { display: block; font-size: 0.875rem; margin-bottom: 4px; }
 .st-pre {
-  font: 0.8125rem/1.6 var(--sans); color: var(--text); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line);
+  font: var(--type-caption); color: var(--text); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line);
   padding: 16px 0; overflow-x: auto; white-space: pre-wrap; word-break: break-word; margin: 0 0 16px; user-select: all;
 }
 .st-modal-actions { display: flex; gap: 12px; }
@@ -182,14 +185,14 @@
 .st-pc-top { display: flex; align-items: center; gap: 12px; }
 .st-pc-top > div { flex: 1; min-width: 0; }
 .st-pair-num { font-family: var(--serif); font-size: 2.5rem; letter-spacing: -0.02em; line-height: 1.1; }
-.st-pair-num small { font-size: 0.9375rem; color: var(--text-sub); }
+.st-pair-num small { font-size: 0.875rem; color: var(--text-sub); }
 .st-pc-week { display: flex; flex-direction: column; gap: 4px; }
 /* Поле графика 40px (PARTNER_BAR_MAX_PX = 36); столбик не шире 28 — на широкой карточке не плашка. Пустой день —
    бумага темнее листа (1.7:1): полоска видна, но не спорит с данными. */
 .st-pc-bars { display: flex; gap: 8px; align-items: flex-end; height: 40px; }
 .st-pc-bar { display: block; flex: 1; max-width: 28px; border-radius: var(--r-4); background: var(--line-strong); }
 .st-pc-days { display: flex; gap: 8px; }
-.st-pc-day { flex: 1; max-width: 28px; min-height: 14px; text-align: center; font-size: 0.6875rem; line-height: 0.875rem; color: var(--text-sub); }
+.st-pc-day { flex: 1; max-width: 28px; min-height: 14px; text-align: center; font-size: 0.75rem; line-height: 0.875rem; color: var(--text-sub); }
 .st-pc-tone--good { color: var(--ok-ink); }
 .st-pc-tone--mid { color: var(--warn-ink); }
 .st-pc-tone--low { color: var(--accent-red); }
@@ -254,8 +257,8 @@
 }
 
 /* «Стать специалистом»: линия шагов — кружки на бумаге своего оттенка со знаком (BecomeSteps.tsx) */
-.st-text--lead { color: var(--text); font-size: 0.9375rem; line-height: 1.5; max-width: var(--measure); }
-.st-steps-line { display: flex; align-items: center; list-style: none; margin: 8px 0 8px; padding: 0; font-size: 0.9375rem; color: var(--text-sub); }
+.st-text--lead { color: var(--text); font: var(--type-text); max-width: var(--measure); }
+.st-steps-line { display: flex; align-items: center; list-style: none; margin: 8px 0 8px; padding: 0; font: var(--type-caption); color: var(--text-sub); }
 .st-steps-line > li { display: flex; align-items: center; gap: 12px; white-space: nowrap; }
 .st-steps-line > li + li::before { content: ''; width: 44px; height: 2px; border-radius: var(--r-4); margin: 0 12px; background: color-mix(in oklch, var(--text) 16%, transparent); }
 .st-steps-line > li.is-done + li::before { background: var(--accent); }
@@ -284,10 +287,10 @@
   .st-section--lead .st-sec-head > .pp-art--row { width: 52px; }
   .st-eyebrow { margin-bottom: -8px; }
   .st-field { grid-template-columns: minmax(0, 1fr); gap: 8px; }
-  .st-field-ctl .st-row-name .ds-input { width: 100%; flex: 1 1 200px; text-align: left; }
+  .st-field-ctl .st-row-name .ds-input { width: 100%; flex: 1 1 200px; }
   .st-field-ctl .lt { min-width: 0; }
-  .st-cab .ds-btn, .st-form--become .ds-btn, .st-become-go { width: 100%; min-height: 48px; }
-  .st-steps-line { align-items: flex-start; font-size: 0.8125rem; }
+  .st-cab .ds-btn, .st-form--become .ds-btn, .st-become-go { width: 100%; }
+  .st-steps-line { align-items: flex-start; }
   .st-steps-line > li { position: relative; flex: 1; flex-direction: column; gap: 8px; white-space: normal; text-align: center; }
   .st-steps-line > li + li::before { position: absolute; top: 23px; right: calc(50% + 30px); width: calc(100% - 60px); margin: 0; }
   .st-step-dot { width: 46px; height: 46px; }

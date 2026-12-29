@@ -13,10 +13,10 @@ export function ProfileLinks({ onOpenSettings, onDeleteAccount }: Props) {
           <button type="button" className="ds-list-row ds-list-row--nav ds-list-row--hover" onClick={onOpenSettings}><span className="pp-row-art"><Beads size="row" /></span><span className="ds-list-title">Настройки</span><span className="ds-chev" aria-hidden="true" /></button>
         )}
         <button type="button" className="ds-list-row ds-list-row--nav ds-list-row--hover" onClick={() => navigate('/account')}><span className="ds-list-title">Аккаунт и привязки</span><span className="ds-chev" aria-hidden="true" /></button>
-        <button type="button" className="ds-list-row ds-list-row--nav ds-list-row--hover ds-list-row--danger" onClick={() => logout()}><span className="ds-list-title">Выйти</span></button>
       </div>
       <div className="cpf-delete">
-        <button type="button" className="ds-link ds-link--danger" onClick={onDeleteAccount}>Удалить аккаунт</button>
+        <button type="button" className="mobile-only ds-btn ds-btn--quiet" onClick={() => logout()}>Выйти</button>
+        <button type="button" className="ds-btn ds-btn--quiet" onClick={onDeleteAccount}>Удалить аккаунт</button>
       </div>
     </>
   );

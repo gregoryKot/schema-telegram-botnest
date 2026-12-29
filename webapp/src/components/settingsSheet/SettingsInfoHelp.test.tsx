@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-// Тихая ссылка «что это?» у заголовка раздела настроек и лист «Зачем это».
+// Тихая ссылка «Что это?» у заголовка раздела настроек и лист «Зачем это».
 import { describe, it, expect, afterEach } from 'vitest';
 import { render as rtlRender, screen, fireEvent, cleanup, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
@@ -9,7 +9,7 @@ import { SSection } from './ui';
 import { SettingsInfoHelp } from './SettingsInfoHelp';
 
 afterEach(cleanup);
-const help = () => screen.getByRole('button', { name: 'что это?' });
+const help = () => screen.getByRole('button', { name: 'Что это?' });
 const render = (ui: React.ReactElement) => rtlRender(<MemoryRouter>{ui}</MemoryRouter>);
 
 const withForm = (form: 'ty' | 'vy', node: React.ReactNode) => (
@@ -17,7 +17,7 @@ const withForm = (form: 'ty' | 'vy', node: React.ReactNode) => (
 );
 
 describe('SettingsInfoHelp', () => {
-  it('лист закрыт, пока не нажали «что это?»; нажатие открывает объяснение, фон закрывает', async () => {
+  it('лист закрыт, пока не нажали «Что это?»; нажатие открывает объяснение, фон закрывает', async () => {
     render(<SettingsInfoHelp infoKey="notify" />);
     expect(screen.queryByText('Зачем уведомления')).toBeNull();
     fireEvent.click(help());
@@ -27,7 +27,7 @@ describe('SettingsInfoHelp', () => {
     await waitFor(() => expect(screen.queryByText('Зачем уведомления')).toBeNull());
   });
 
-  it('кнопка — текст «что это?» с классом st-help (зона 44 — в sheet-settings.css, paperPrimitives.test.ts)', () => {
+  it('кнопка — текст «Что это?» с классом st-help (зона 44 — в sheet-settings.css, paperPrimitives.test.ts)', () => {
     render(<SettingsInfoHelp infoKey="pair" />);
     expect(help().className).toBe('st-help');
   });
@@ -49,13 +49,13 @@ describe('SettingsInfoHelp', () => {
 });
 
 describe('SSection — слот help', () => {
-  it('«что это?» стоит рядом с названием раздела', () => {
+  it('«Что это?» стоит рядом с названием раздела', () => {
     render(<SSection id="s-x" label="Раздел" help={<SettingsInfoHelp infoKey="notify" />}>тело</SSection>);
     expect(screen.getByText('Раздел')).toBeTruthy();
     expect(help()).toBeTruthy();
   });
   it('без help кнопки нет', () => {
     render(<SSection id="s-x" label="Раздел">тело</SSection>);
-    expect(screen.queryByRole('button', { name: 'что это?' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Что это?' })).toBeNull();
   });
 });

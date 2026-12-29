@@ -4,7 +4,7 @@ import { InfoParts } from '../../../../shared/src/settings/InfoParts';
 import { settingsInfoTexts, type SettingsInfoKey } from '../../../../shared/src/settings/infoTexts';
 import { InfoModal } from './ui';
 
-// Тихая ссылка «что это?» у заголовка раздела настроек (не кружок «?») и лист «Зачем это».
+// Тихая ссылка «Что это?» у заголовка раздела настроек (не кружок «?») и лист «Зачем это».
 // Тексты общие: shared/src/settings/infoTexts.ts.
 export function SettingsInfoHelp({ infoKey }: { infoKey: SettingsInfoKey }) {
   const tr = useTr();
@@ -12,7 +12,7 @@ export function SettingsInfoHelp({ infoKey }: { infoKey: SettingsInfoKey }) {
   const { title, paragraphs } = settingsInfoTexts(tr)[infoKey];
   return (
     <>
-      <button type="button" className="st-help" onClick={() => setOpen(true)}>что это?</button>
+      <button type="button" className="st-help" onClick={() => setOpen(true)}>Что это?</button>
       {open && (
         <InfoModal title={title} onClose={() => setOpen(false)}>
           {paragraphs.map((p, i) => (

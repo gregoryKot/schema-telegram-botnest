@@ -3,7 +3,7 @@
 // косвенно через AppShell.overlays.test.tsx — здесь дополнены граничные
 // случаи (пустая история, отсутствие «сегодня», дырка длиной больше суток).
 import { describe, it, expect } from 'vitest';
-import { sectionFromPath, fillHistoryGaps, navItemOf, openClientRoute, leaveClientTarget } from './navigation';
+import { isAccountPath, sectionFromPath, fillHistoryGaps, navItemOf, openClientRoute, leaveClientTarget } from './navigation';
 import { TODAY_DATE } from './useBootstrapLoad';
 
 function addDays(dateStr: string, delta: number): string {
@@ -11,6 +11,14 @@ function addDays(dateStr: string, delta: number): string {
   const date = new Date(y, m - 1, d + delta);
   return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
 }
+
+describe('isAccountPath', () => {
+  it('только сама страница аккаунта, не объединение и не разделы', () => {
+    expect(isAccountPath('/account')).toBe(true);
+    expect(isAccountPath('/account/')).toBe(true);
+    for (const p of ['/account/merge', '/accounts', '/today', '/']) expect(isAccountPath(p)).toBe(false);
+  });
+});
 
 describe('sectionFromPath', () => {
   it('распознаёт известные разделы, включая вложенный путь', () => {

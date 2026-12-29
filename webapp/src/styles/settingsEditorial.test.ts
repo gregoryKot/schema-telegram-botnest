@@ -45,7 +45,7 @@ describe('лист «Настройки» на компьютере — коло
     expect(body(css, '.settings-sidenav-item[aria-current]')).toContain('var(--accent)');
     expect(css).not.toMatch(/settings-sidenav-item[^{]*:hover\s*\{[^}]*background:\s*var/);
   });
-  it('«что это?» — зона 44 по высоте, без кружка-рамки', () => {
+  it('«Что это?» — зона 44 по высоте, без кружка-рамки', () => {
     const help = body(css, '.st-help');
     expect(help).toContain('min-height: 44px');
     expect(help).not.toMatch(/border-radius|border: 1px/);

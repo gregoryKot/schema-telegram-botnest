@@ -45,7 +45,7 @@ export function AccountPage() {
       <div className="ds-sheet-head ds-sheet-head--page">
         <button type="button" className="ds-back" onClick={() => navigate(accountBackPathFromStorage())}><BackLabel>Назад</BackLabel></button>
       </div>
-      <div className="aa-page">
+      <div className="ds-page">
         <OfflineBanner offline={isOffline} />
         <div className="aa-head">
           {initials
@@ -76,7 +76,7 @@ export function AccountPage() {
           <div className="aa-col">
             {!loadedOnce ? <GroupSkeleton /> : <TwoFactorSection accessToken={accessToken} totp={totp} onChanged={refresh} />}
             <TherapistRoleGroup />
-            <section className="aa-group"><Link to="/subscribe" className="aa-nav"><span className="aa-nav-body"><span className="aa-row-title">Подписка</span><span className="ds-sub">Регулярная поддержка проекта</span></span><span className="ds-chev" aria-hidden="true" /></Link></section>
+            <section className="aa-group"><div className="ds-rows"><Link to="/subscribe" className="ds-list-row ds-list-row--nav ds-list-row--hover"><span className="ds-list-body"><span className="aa-row-title">Подписка</span><span className="aa-row-sub">Регулярная поддержка проекта</span></span><span className="ds-chev" aria-hidden="true" /></Link></div></section>
           </div>
         </div>
         <AccountFooter logout={logout} />

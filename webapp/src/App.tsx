@@ -124,7 +124,6 @@ const appRoutes = [
   {
     element: <RequireAuth />,
     children: [
-      { path: '/account',       element: <ScreenShareHidden stub><AccountPage /></ScreenShareHidden> },
       { path: '/account/merge', lazy: mergeRoute },
       {
         element: <AppShell />,
@@ -135,6 +134,7 @@ const appRoutes = [
           { path: '/schemas',           element: null },
           { path: '/profile',           element: null },
           { path: '/practice',          element: null },
+          { path: '/account',           element: <ScreenShareHidden stub><AccountPage /></ScreenShareHidden> },
           { path: '/help',              element: <KeepStateRedirect to="/practice" /> },
           { path: '/exercises',         element: <KeepStateRedirect to="/practice" /> },
           { path: '/cabinet',           element: null },
