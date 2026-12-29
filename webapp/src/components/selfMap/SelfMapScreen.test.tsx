@@ -128,9 +128,9 @@ describe('SelfMapScreen — «Подробнее о карте»', () => {
   it('свёрнуто по умолчанию; внутри объяснение и режим под своим именем', () => {
     const map = { ...caseOf('detached_protector'), notes: [{ modeId: 'detached_protector', alias: 'Стена', hasCard: false }] };
     const props = renderMap(map);
-    expect(screen.queryByText(/Черновик/)).toBeNull();
+    expect(screen.queryByText(/не окончательная/)).toBeNull();
     details();
-    expect(screen.getByText(/Черновик/)).toBeTruthy();
+    expect(screen.getByText(/не окончательная/)).toBeTruthy();
     fireEvent.click(document.querySelector('.sm-list .ds-list-title')!);
     expect(props.onPickMode).toHaveBeenCalledWith('detached_protector');
   });
@@ -141,10 +141,10 @@ describe('SelfMapScreen — «Подробнее о карте»', () => {
     expect(screen.getByText(/Не появлялся в записях 45/)).toBeTruthy();
   });
 
-  it('карточка примет без единого разбора — «Приметы собраны, разборов пока нет»', () => {
+  it('карточка примет без единого разбора — «Карточка режима заполнена, в записях пока нет»', () => {
     renderMap({ ...emptyMap, notes: [{ modeId: 'detached_protector', alias: 'Стена', hasCard: true }] });
     details();
-    expect(screen.getByText('Приметы собраны, в записях пока нет')).toBeTruthy();
+    expect(screen.getByText('Карточка режима заполнена, в записях пока нет')).toBeTruthy();
   });
 
   it('лишний шаг «что дальше» — тихой ссылкой; повторяющий главную кнопку не показан', () => {
@@ -153,7 +153,7 @@ describe('SelfMapScreen — «Подробнее о карте»', () => {
     details();
     // «Где я сейчас» через glue: «в 2 из 2» не рвётся на предлоге и числе
     expect(document.body.textContent).toContain('в\u00a02\u00a0из\u00a02');
-    fireEvent.click(screen.getByRole('button', { name: /Собрать приметы/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Заполнить карточку/ }));
     expect(props.onNextStep).toHaveBeenCalledWith('build_card');
     cleanup();
     renderMap(caseOf('detached_protector'), { ...emptyNext, caseCount: 1, modeStats: [{ ...stat, count: 1 }] });
