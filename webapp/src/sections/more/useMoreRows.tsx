@@ -21,6 +21,8 @@ export interface MoreRowsDeps {
   onOpenTasks: () => void;
   userRole?: 'CLIENT' | 'THERAPIST';
   onOpenTherapistCabinet?: () => void;
+  /** Связь с терапевтом не загрузилась: строки «поговорить» нет, вместо неё плашка в MoreSection. */
+  linkUnknown?: boolean;
 }
 
 const sign = (key: SignKey) => <SignArt sign={key} size="row" />;
@@ -35,7 +37,7 @@ export function useMoreRows(d: MoreRowsDeps): { rows: Row[]; sheet: ReactNode; c
   const newTasks = useNewTasksCount();
   // Терапевту строка «поговорить» не нужна. Подключён терапевт с каналом — сразу ссылка на него;
   // без канала — лист «Терапевт рядом» (подпись про своего терапевта, не про автора, U4); нет терапевта — «Поговорить с кем-то».
-  const talkRow: Row[] = d.userRole === 'THERAPIST' || target.hidden
+  const talkRow: Row[] = d.userRole === 'THERAPIST' || target.hidden || d.linkUnknown
     ? []
     : target.write
       ? [{ id: 'talk', art: TALK, title: bridge.moreWriteTitle, sub: bridge.moreWriteSub, href: target.write.url, onClick: target.write.onClick }]

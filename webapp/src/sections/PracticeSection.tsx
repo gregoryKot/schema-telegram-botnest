@@ -1,7 +1,8 @@
 import { readLocal } from '../../../shared/src/utils/safeLocalStorage';
-import { useCallback, useState, lazy, Suspense } from 'react';
-import { useAsyncData } from '../hooks/useAsyncData';
-import { api, type TherapyRelationInfo, type UserTask } from '../api';
+import { useState, lazy, Suspense } from 'react';
+import type { UserTask } from '../api';
+import { useTherapistLink } from '../components/therapy/useTherapistLink';
+import { PracticeLoadFailed } from './practice/PracticeLoadFailed';
 import { CHILDHOOD_DONE_KEY } from '../utils/storageKeys';
 import { useTr } from '../utils/addressForm';
 import { useTaskActions } from './today/useTaskActions';
@@ -48,7 +49,7 @@ export function PracticeSection({ onOpenChildhoodWheel, onOpenPractices, onOpenP
   const stats = useExerciseStats();
   const catalog = useCatalogCounts();
   const [showTasks, setShowTasks] = useState(false);
-  const { tasks, completeTask } = useTaskActions(refreshKey, 'practice.tasks');
+  const { tasks, completeTask, loadFailed: tasksFailed, reload: reloadTasks } = useTaskActions(refreshKey, 'practice.tasks');
   // Задание открывает своё упражнение — маршрут общий с «Сегодня» (useTaskLauncher).
   const launcher = useTaskLauncher({ onOpenTracker, onOpenChildhoodWheel, onTaskDone: id => completeTask(id, onTasksChanged) });
   const openFlashcard = () => launcher.openExercise({ ex: 'flashcard' });
@@ -63,13 +64,8 @@ export function PracticeSection({ onOpenChildhoodWheel, onOpenPractices, onOpenP
   // Состояние маршрута: упражнение или «Мои планы» из общего поиска.
   useRoutePractice({ exercise: openLibrary, plans: onOpenPlans });
 
-  const fetchRelation = useCallback(() => api.getTherapyRelation(),
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- refreshKey: перечитать после изменения
-    [refreshKey]);
-  const { data: relationData, failed: relationFailed } = useAsyncData<TherapyRelationInfo | null | undefined>(fetchRelation, undefined);
-  const relation = relationFailed ? null : relationData;
-
-  const sessionBanner = sessionBannerOf(relation);
+  const link = useTherapistLink(refreshKey);
+  const sessionBanner = sessionBannerOf(link.relation);
 
   // Открытое упражнение — на весь экран вместо страницы.
   if (launcher.open) {
@@ -91,11 +87,12 @@ export function PracticeSection({ onOpenChildhoodWheel, onOpenPractices, onOpenP
       {!phone && <div className="cp-block"><CrisisBlock heading signless={!!onSos} /></div>}
 
       {/* Мост к терапевту — после быстрых практик и кризисного входа, перед «Инструментами»: кризисный путь остаётся первым. */}
-      <TherapyBridgeCard place="practice" />
+      {!link.unknown && <TherapyBridgeCard place="practice" />}
 
       {sessionBanner && <SessionLine banner={sessionBanner} />}
 
-      {(tools.isShown('tasks') || therapistTasks.length > 0) && (
+      <PracticeLoadFailed tasks={tasksFailed} link={link.loadFailed} onRetry={() => { void reloadTasks(); void link.reload(); }} />
+      {!tasksFailed && (tools.isShown('tasks') || therapistTasks.length > 0) && (
         <section className="cp-block">
           <div className="ds-rows">
             <button type="button" className="ds-list-row ds-list-row--nav ds-list-row--hover" onClick={() => setShowTasks(true)}>

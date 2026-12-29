@@ -25,6 +25,7 @@ vi.mock('../api', () => ({
     getSchemaDiary: vi.fn().mockResolvedValue([]), getModeDiary: vi.fn().mockResolvedValue([]), getGratitudeDiary: vi.fn().mockResolvedValue([]), getDiaryCount: vi.fn().mockResolvedValue({ count: 0 }),
     history: vi.fn().mockResolvedValue([]), trackEvent: vi.fn(), updateSettings: vi.fn().mockResolvedValue(undefined),
     getTasks: vi.fn().mockResolvedValue([]),
+    getTherapyRelation: vi.fn().mockResolvedValue(null),
   },
   reportClientError: vi.fn(),
 }));
