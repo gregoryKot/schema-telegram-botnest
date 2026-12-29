@@ -19,7 +19,7 @@ import { DetailGuideScope } from '../guide/GuideClientScope';
 import { planSeed } from '../clientPath'; import { usePlanItems } from './usePlanItems'; import { usePlanWork } from './usePlanWork'; import { usePlanItemFocus } from './usePlanItemFocus';
 import { PaperAlert } from '../../paper/PaperAlert';
 import { PlanLoadFailed } from './PlanLoadFailed';
-import { PlanSkeleton } from './PlanSkeleton'; import { PlanGuide } from './PlanGuide'; import { PlanSide } from './PlanSide';
+import { ClientTabSkeleton } from '../ClientTabSkeleton'; import { PlanGuide } from './PlanGuide'; import { PlanSide } from './PlanSide';
 import type { PlanSourceLink } from './planSource';
 import { PathDraftEntry } from './path/PathDraftEntry';
 import { usePath } from './path/usePath'; import { useQuickBuild } from './path/useQuickBuild';
@@ -69,12 +69,13 @@ export function ClientPlanTab({ selectedClient, detail, onOpenSession }: Props) 
     <button type="button" className="ds-btn ps-build" disabled={path.busy} aria-busy={path.busy || undefined} onClick={() => void build()}>Собрать путь</button>
   );
 
+  if (!plan.failed && loading) return <ClientTabSkeleton tab="plan" />;
   return (
     <DetailGuideScope detail={detail}>
     <div className="ds-page tk-tab tk-col">
       <div className="tcp-blank-col pl-stack">
         <PlanLoadFailed path={path} plan={plan} />
-        {plan.failed ? null : loading ? <PlanSkeleton /> : path.path === null && items.length === 0 ? (
+        {plan.failed || items === null ? null : path.path === null && items.length === 0 ? (
           <>
             <PlanStart busy={path.busy || plan.busyId !== null} onBuild={() => void build()} onAdd={(text) => plan.addToPhase(null, 'custom', text, 'active')} />
             {path.error && <PaperAlert title={path.error} />}
@@ -87,7 +88,7 @@ export function ClientPlanTab({ selectedClient, detail, onOpenSession }: Props) 
           />
         )}
         {plan.error && !confirmDelete && <PaperAlert title={plan.error} />}
-        {ready && !loading && (
+        {ready && (
           <div className="ps-foot">
             <PlanGoalLine detail={detail} />
             <PlanGuide

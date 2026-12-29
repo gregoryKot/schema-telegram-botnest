@@ -11,9 +11,8 @@ import { todayRest } from '../components/therapist/clientTileModel';
 import { momentTime, todayStr } from '../utils/format';
 import { pluralRu } from '../../../shared/src/utils/pluralRu';
 import '../styles/guide-reference.css';
-import { TodaySkeletonBody } from '../components/therapist/TodaySkeletonBody';
-import { Skeleton } from '../components/Skeleton';
-import { rememberShape, wasEmpty } from '../components/therapist/shapeMemory';
+import { SessionsLineSkeleton, TodaySkeletonBody } from '../components/therapist/TodaySkeletonBody';
+import { rememberShape } from '../components/therapist/shapeMemory';
 import { CabinetEmpty, ClientsFailed } from '../components/therapist/CabinetEmpty';
 import { asArray } from './today/safeData';
 
@@ -36,7 +35,7 @@ export function TherapistTodaySection({ displayName, onOpenClient, onAddClient }
   if (clients === null && !failed) {
     return (
       <div className="ds-page tt-page">
-        <TherapistTodayHead displayName={displayName}>{!wasEmpty() && <div className="pp-hero-text sks-ph-sub"><Skeleton width={160} height={14} /></div>}</TherapistTodayHead>
+        <TherapistTodayHead displayName={displayName}><SessionsLineSkeleton /></TherapistTodayHead>
         <TodaySkeletonBody label="Загружаются клиенты" />
       </div>
     );

@@ -73,24 +73,30 @@ interface RailProps {
   displayName: string | null;
   /** Клиенты кабинета — бледными кружками под пунктами; в «Показе экрана» их нет. */
   clients?: TherapyClientSummary[];
+  /** Сколько клиентов ждём (как в SidebarClients); `wait` — имя ещё в пути; `inert` — силуэт загрузки. */
+  waiting?: number;
+  wait?: boolean;
+  inert?: boolean;
   onSearch?: () => void;
 }
 
 /** Свёрнутое меню: полоска со знаками разделов (те же, что в развёрнутом, navLook.ts) и аватаром профиля. */
-export function SidebarRail({ items, therapistMode, displayName, clients = [], onSearch }: RailProps) {
+export function SidebarRail({ items, therapistMode, displayName, clients = [], waiting = 0, wait, inert, onSearch }: RailProps) {
   const account = displayName || 'Профиль';
   const screenShare = useScreenShare();
   const { today, guide, clients: all } = THERAPIST_NAV;
   const shown = therapistMode && !screenShare ? sortRoster(clients, todayStr()).slice(0, RAIL_CLIENTS) : [];
+  const blanks = therapistMode && !screenShare && clients.length === 0 ? Math.min(waiting, RAIL_CLIENTS) : 0;
   return (
-    <aside className="sidebar is-collapsed">
+    <aside className="sidebar is-collapsed" inert={inert}>
       <RailHead menu={{ therapistMode }} />
       <nav className="sb-nav">
         {therapistMode && onSearch && <SidebarSearch rail onSearch={onSearch} />}
         {therapistMode
           ? [today, guide, all].map(railLink)
           : items.map((i) => railLink({ to: '/' + i.id, sign: SECTION_LOOK[i.id].sign, label: i.label }))}
-        {shown.length > 0 && <span className="sb-rail-rule" aria-hidden="true" />}
+        {shown.length + blanks > 0 && <span className="sb-rail-rule" aria-hidden="true" />}
+        {Array.from({ length: blanks }, (_, i) => <span key={i} className="sb-item sb-rail-item" aria-hidden="true"><span className="skel sb-skel sb-client-av sb-skel-av" /></span>)}
         {shown.map(c => {
           const name = clientDisplayName(c);
           return (
@@ -103,7 +109,7 @@ export function SidebarRail({ items, therapistMode, displayName, clients = [], o
       {!screenShare && <div className="sb-foot-wrap">
         <NavLink to="/profile" className={({ isActive }) => `sb-account sb-rail-account${isActive ? ' is-active' : ''}`}
                  aria-label={account} title={account}>
-          <Avatar initials={avatarInitial(account)} size="s" />
+          {wait && therapistMode && !displayName ? <span className="skel sb-skel sb-skel-avatar" /> : <Avatar initials={avatarInitial(account)} size="s" />}
         </NavLink>
       </div>}
     </aside>

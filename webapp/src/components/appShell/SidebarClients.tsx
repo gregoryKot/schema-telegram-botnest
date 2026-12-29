@@ -13,24 +13,30 @@ import { clientAvatarInitials, clientDisplayName } from '../../../../shared/src/
 import { clientRef } from '../../../../shared/src/utils/clientRef';
 import { useScreenShare } from './screenShareMode';
 import { Avatar } from '../Avatar';
+import { SkelName } from './SkelName';
 
 /** С какого числа клиентов в сайдбаре появляется поиск. */
 const SEARCH_FROM = 5;
 
-export function SidebarClients({ clients }: { clients: TherapyClientSummary[] }) {
+/** `waiting` — клиенты ещё в пути: столько строк было в прошлый раз. */
+export function SidebarClients({ clients, waiting = 0 }: { clients: TherapyClientSummary[]; waiting?: number }) {
   const [search, setSearch] = useState('');
   const screenShare = useScreenShare();
   // В «Показе экрана» блока нет совсем: ни имён, ни подписи над пустым местом.
-  if (clients.length === 0 || screenShare) return null;
+  const count = clients.length || waiting;
+  if (count === 0 || screenShare) return null;
   // Местный день терапевта: с ним sortRoster сравнивает nextSession (его настенное время).
   const shown = sortRoster(clients.filter(c => matchesRosterSearch(c, search)), todayStr());
   return (
     <div className="sb-clients">
       <div className="sb-section-label">Клиенты</div>
-      {clients.length >= SEARCH_FROM && (
+      {count >= SEARCH_FROM && (
         <input className="sb-search" value={search} placeholder="Поиск клиента…" aria-label="Поиск клиента"
                onChange={e => setSearch(e.target.value)} />
       )}
+      {clients.length === 0 && Array.from({ length: waiting }, (_, i) => (
+        <div key={i} className="sb-item sb-client-item" aria-hidden="true"><span className="skel sb-skel sb-client-av sb-skel-av" /><SkelName w={[88, 48, 80, 40][i % 4]} /></div>
+      ))}
       {shown.map(c => {
         const name = clientDisplayName(c);
         return (

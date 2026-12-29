@@ -1,115 +1,24 @@
-/* Силуэты вкладок карточки клиента (ClientTabSkeleton, ModeMapEditorSkeleton) на местах готовых экранов. Числа — замер
-   экрана: его CSS к силуэту оболочки ещё не приехал. Разошлись — краснеет e2e-browser/skeleton-match.spec.ts. */
-.sks-ov.sks-ov--records { padding-top: 12px; }
-.sks-tab, .sks-tab-col, .sks-tab-text { display: flex; flex-direction: column; min-width: 0; }
-.sks-tab { gap: 48px; }
-.sks-tab-col { gap: 16px; }
-.sks-tab-text { flex: 1; gap: 12px; }
-.sks-tab-line { display: flex; align-items: center; min-width: 0; }
-.sks-tab-head { display: flex; justify-content: space-between; align-items: center; gap: 16px; height: 26px; }
-.sks-tab-row { display: flex; align-items: center; gap: 16px; box-sizing: border-box; }
-.sks-tab-row + .sks-tab-row { border-top: 1px solid var(--line); }
-
-/* «Сессии» */
-.sks-note { display: flex; flex-direction: column; }
-.sks-note-field { min-height: 190px; margin-bottom: 12px; }
-.sks-note-done { display: flex; flex-direction: column; gap: 8px; margin-bottom: 8px; }
-.sks-tab-foot { display: flex; justify-content: flex-end; align-items: center; gap: 20px; margin-top: 16px; }
-.sks-note-save { flex: 0 0 180px; }
-.sks-tab-row--past { min-height: 66px; }
-
-/* «Задания» и «Записи»: верх строки — по квадрату и дате, поле сверху и черта — со второй строки. */
-.sks-tab-row--task, .sks-tab-row--note { align-items: flex-start; }
-.sks-tab-row--task { min-height: 55px; }
-.sks-tab-row--task > .sks-tab-text { padding-top: 4px; }
-.sks-tab-row--note { gap: 48px; min-height: 55px; }
-.sks-tab-row + :is(.sks-tab-row--task, .sks-tab-row--note) { min-height: 67px; padding-top: 12px; }
-.sks-tab.sks-tab--tasks { flex-direction: row; flex-wrap: wrap; gap: 32px 48px; }
-.sks-tab--tasks > .sks-tab-col { flex: 3 1 380px; }
-.sks-tab--tasks > .sks-tab-new { box-sizing: border-box; flex: 2 1 288px; padding-left: 8px; }
-.sks-tab-tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-.sks-tab-tiles > .skel { min-height: 73px; }
-.sks-tab.sks-tab--records { gap: 24px; }
-.sks-tab-filters { display: flex; align-items: center; gap: 24px; height: 44px; overflow: hidden; }
-
-/* «Тест» */
-.sks-tab.sks-tab--test { gap: 32px; }
-.sks-tab-status { display: flex; justify-content: space-between; align-items: center; gap: 12px; height: 48px; padding-bottom: 4px; box-sizing: border-box; }
-.sks-tab-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px; }
-.sks-tab-card { min-height: 238px; }
-
-/* «Концептуализация» */
-.sks-tcp, .sks-tcp-col, .sks-tcp-lead { display: flex; flex-direction: column; min-width: 0; }
-.sks-tcp-line { display: flex; align-items: center; height: 44px; margin-bottom: 12px; }
-.sks-tcp-blank { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); align-items: start; gap: 12px 24px; margin-top: 24px; }
-.sks-tcp-col { gap: 12px; }
-.sks-tcp-lead { box-sizing: border-box; height: 119px; gap: 20px; }
-.sks-tcp-part { display: flex; flex-direction: column; gap: 12px; box-sizing: border-box; height: 102px; }
-.sks-tcp-part--schemas { height: 185px; }
-.sks-tcp-part--modes { height: 356px; gap: 32px; }
-
-/* «План» */
-.sks-plan { display: flex; flex-direction: column; gap: 24px; }
-.sks-plan-strip { display: flex; gap: 8px; height: 44px; margin: -4px 48px 0 0; padding-top: 4px; box-sizing: border-box; }
-.sks-plan-strip > div { flex: 1; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
-.sks-plan-where { display: none; }
-.sks-plan-sheet { min-height: 189px; }
-.sks-plan-cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 408px), 1fr)); gap: 32px 48px; }
-.sks-plan-foot { margin-top: 4px; }
-
-/* В широком окне подписи встают в одну строку: плитки ниже. */
-@media (min-width: 1680px) { .sks-tab-tiles > .skel { min-height: 64px; } .sks-gr-tile:nth-child(n + 4) { min-height: 71px; } }
-/* «Сессии» в широком окне — две колонки, как готовый экран (.tsd-split). */
-@media (min-width: 1680px) { .sks-tab.sks-tab--sessions { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); align-items: start; } }
-@media (max-width: 767px), (pointer: coarse) and (max-height: 500px) {
-  .sks-ov.sks-ov--records { padding-top: 8px; }
-  .sks-note-field { min-height: 169px; }
-  .sks-tab-foot { flex-direction: column-reverse; align-items: stretch; gap: 8px; }
-  .sks-tab-foot > .sks-tab-line { justify-content: center; }
-  .sks-note-save { flex: none; }
-  .sks-tab-row--past { min-height: 93px; }
-  .sks-tab-row--task { min-height: 83px; }
-  .sks-tab-row + .sks-tab-row--task { min-height: 95px; }
-  .sks-tab--tasks > .sks-tab-new { padding-left: 0; }
-  .sks-tab-tiles { grid-template-columns: minmax(0, 1fr); }
-  .sks-tab-tiles > .skel { min-height: 64px; }
-  .sks-tab-row--note { min-height: 78px; }
-  .sks-tab-row + .sks-tab-row--note { min-height: 91px; }
-  .sks-tab.sks-tab--records { gap: 16px; }
-  .sks-tab.sks-tab--test { gap: 24px; }
-  .sks-tab-status { flex-direction: column; align-items: flex-start; justify-content: center; height: 62px; }
-  .sks-tab-cards { grid-template-columns: minmax(0, 1fr); }
-  .sks-tab-card { min-height: 212px; }
-  .sks-tcp-blank { grid-template-columns: minmax(0, 1fr); }
-  .sks-tcp-lead { height: 126px; }
-  .sks-tcp-part--goal { height: 114px; }
-  .sks-plan-strip { align-items: center; margin-top: -18px; padding-top: 0; }
-  .sks-plan-name { display: none; }
-  .sks-plan-where { display: flex; align-items: center; height: 18px; margin: -20px 0 -10px; }
-  .sks-plan-sheet { min-height: 211px; }
-  .sks-plan-cols { gap: 24px; }
-}
-@media (min-width: 768px) and (min-height: 501px), (min-width: 768px) and (pointer: fine) { .sks-tcp-part--goal { height: 102px; } }
-
-/* «Карты»: полоса карт, палитра и холст во всю ширину; колонка — как у .tk-canvas (therapist-card.css). */
+/* «Карты» первого входа (ModeMapEditorSkeleton): полоса карт, палитра и холст во всю ширину; колонка — как у .tk-canvas
+   (therapist-card.css). Числа — замер экрана: его CSS к силуэту оболочки ещё не приехал. */
 .sks-map-tab { height: 100%; min-height: 0; display: flex; flex-direction: column; }
-.sks-map { --tk-edge: calc(var(--tk-center) + var(--tk-gutter)); display: flex; flex-direction: column; flex: 1; min-height: 100%; height: 100%; box-sizing: border-box; }
+.sks-map { --tk-edge: calc(var(--tk-center) + var(--tk-gutter)); display: flex; flex-direction: column; flex: 1; min-width: 0; min-height: 100%; height: 100%; box-sizing: border-box; }
+.sks-map-was { flex: none; }
 .sks-map-top { flex: none; display: flex; align-items: center; gap: 8px; padding: 24px var(--tk-edge) 8px; }
-.sks-map-top > :last-child { margin-left: auto; }
 .sks-map-work { display: flex; flex: 1; min-height: 420px; background: var(--bg); }
-.sks-map-pal { box-sizing: content-box; width: 239px; padding-left: var(--tk-edge); border-right: 1px solid var(--line); }
-.sks-map-find { display: flex; align-items: center; justify-content: space-between; height: 44px; padding: 12px 12px 12px 0; }
-.sks-map-row { display: flex; align-items: center; height: 48px; padding: 0 12px; border-top: 1px solid var(--line); }
-.sks-map-row--mode { height: 44px; padding-left: 48px; border-top: 0; }
+.sks-map-pal { box-sizing: content-box; flex: none; width: 239px; padding-left: var(--tk-edge); border-right: 1px solid var(--line); }
+.sks-map-find { display: flex; align-items: center; gap: 8px; height: 44px; padding: 12px 12px 12px 0; }
+.sks-map-find > .ds-input { flex: 1; min-width: 0; }
+.sks-map-row { display: flex; align-items: center; height: 48px; padding: 0 12px; border-top: 1px solid var(--line); font-weight: 500; }
+.sks-map-row:last-child { height: 46px; margin-top: 4px; font: var(--type-action); }
 .sks-map-canvas { position: relative; flex: 1; min-width: 0; }
 .sks-map-status { display: flex; align-items: center; height: 44px; padding-left: 16px; box-sizing: border-box; border-bottom: 1px solid var(--line); }
 .sks-map-bar { position: absolute; top: 60px; left: 16px; display: flex; gap: 4px; padding: 4px; border-radius: var(--r-16); background: var(--surface); box-shadow: var(--shadow-float); }
 .sks-map-bar--zoom { top: auto; bottom: 16px; }
+.sks-map-sep { width: 1px; margin: 8px 4px; background: var(--line); }
 .sks-map-phone { display: none; }
 @media (max-width: 767px), (pointer: coarse) and (max-height: 500px) {
   .sks-map-tab, .sks-map { height: auto; min-height: 0; }
   .sks-map { padding: 16px 16px 24px; }
   .sks-map-top, .sks-map-work { display: none; }
-  .sks-map-phone { display: flex; flex-direction: column; gap: 16px; }
-  .sks-map-note { height: 40px; }
+  .sks-map-phone { display: block; }
 }

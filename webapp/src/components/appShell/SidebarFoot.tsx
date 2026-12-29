@@ -16,6 +16,7 @@ import { ScreenShareHidden } from './ScreenShareHidden';
 import { sidebarDay } from './sidebarDay';
 import { sectionFromPath } from './navigation';
 import { Avatar } from '../Avatar';
+import { SkelName } from './SkelName';
 import { avatarInitial } from '../../sections/profile/profileModel';
 
 interface Props {
@@ -24,6 +25,8 @@ interface Props {
   needs: Need[];
   ratings: Record<string, number>;
   displayName: string | null;
+  /** Имя ещё в пути: на его месте плашка. */
+  wait?: boolean;
   /** Есть ли клиенты: без них прятать нечего — «Показа экрана» нет. */
   hasClients: boolean;
   onOpenTracker: () => void;
@@ -53,9 +56,10 @@ function SidebarToday({ needs, ratings, onOpenTracker }: Pick<Props, 'needs' | '
   );
 }
 
-export function SidebarFoot({ therapistMode, userRole, needs, ratings, displayName, hasClients, onOpenTracker, onOpenSettings }: Props) {
+export function SidebarFoot({ therapistMode, userRole, needs, ratings, displayName, wait, hasClients, onOpenTracker, onOpenSettings }: Props) {
   const { logout } = useAuth();
   const screenShare = useScreenShare();
+  const noName = wait && therapistMode && !displayName;
   const onToday = sectionFromPath(useLocation().pathname) === 'today';
   return (
     <div className="sb-foot-wrap">
@@ -67,9 +71,9 @@ export function SidebarFoot({ therapistMode, userRole, needs, ratings, displayNa
         {/* Профиль, настройки и аккаунт — личное терапевта: на показе экрана их нет. */}
         <ScreenShareHidden>
           <NavLink to="/profile" className={({ isActive }) => `sb-account${isActive ? ' is-active' : ''}`}>
-            <Avatar initials={avatarInitial(displayName)} size="s" />
+            {noName ? <span className="skel sb-skel sb-skel-avatar" /> : <Avatar initials={avatarInitial(displayName)} size="s" />}
             <div className="u-fill">
-              <div className="sb-acc-name" title={displayName ?? undefined}>{displayName || 'Профиль'}</div>
+              <div className="sb-acc-name" title={displayName ?? undefined}>{noName ? <SkelName w={64} /> : displayName || 'Профиль'}</div>
               <div className="sb-acc-role">{userRole === 'THERAPIST' ? 'Терапевт' : therapistMode ? '' : 'Клиент'}</div>
             </div>
           </NavLink>

@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { NavLink } from 'react-router-dom';
 import type { TherapyClientSummary } from '../../api';
 import type { Need } from '../../types';
@@ -12,6 +13,9 @@ import { NavSign } from './NavSign';
 import { SECTION_LOOK, THERAPIST_NAV, type TherapistNavItem } from './navLook';
 import { SidebarFoot } from './SidebarFoot';
 import { SidebarSearch } from './SidebarSearch';
+import { readLocal } from '../../../../shared/src/utils/safeLocalStorage';
+import { THERAPIST_MODE_KEY } from '../../utils/storageKeys';
+import { menuClients, rememberMenu } from '../therapist/shapeMemory';
 
 const itemClass = ({ isActive }: { isActive: boolean }) => `sb-item${isActive ? ' is-active' : ''}`;
 const therapistLink = (i: TherapistNavItem) => (
@@ -29,6 +33,10 @@ interface Props {
   displayName: string | null;
   onOpenTracker: () => void;
   onOpenSettings: () => void;
+  /** Роль и клиенты ещё в пути: их места держат плашки по прошлому разу. */
+  wait?: boolean;
+  /** Силуэт загрузки: то же меню, но не нажимается (SidebarSkeleton). */
+  inert?: boolean;
   onSearch?: () => void; // «Перейти к…»: в кабинете терапевта поиск стоит в меню, верхней строки там нет
 }
 
@@ -38,21 +46,24 @@ interface Props {
 // в полную силу на плашке --panel-3. Карточка дня и подвал — SidebarFoot.
 export function Sidebar({
   items, therapistMode, userRole, onSwitchMode, therapistClients,
-  needs, ratings, displayName, onOpenTracker, onOpenSettings, onSearch,
+  needs, ratings, displayName, onOpenTracker, onOpenSettings, onSearch, wait = false, inert,
 }: Props) {
   const screenShare = useScreenShare();
   const collapsed = useSidebarCollapsed();
   const newTasks = useNewTasksCount(!therapistMode); // «Задания» лежат в «Ещё» (U2)
-  if (collapsed) return <SidebarRail items={items} therapistMode={therapistMode} displayName={displayName} clients={therapistClients} onSearch={onSearch} />;
+  const count = therapistClients.length;
+  useEffect(() => { if (count > 0) rememberMenu(count); }, [count]);
+  const waiting = wait && therapistMode ? menuClients() : 0;
+  // Кто открыл кабинет, до профиля знает только прошлый вход: клиент переключателя не видит, место под него есть.
+  const therapist = userRole === 'THERAPIST' || (wait && therapistMode && readLocal(THERAPIST_MODE_KEY) === '1');
+  if (collapsed) return <SidebarRail items={items} therapistMode={therapistMode} displayName={displayName} clients={therapistClients} waiting={waiting} wait={wait} inert={inert} onSearch={onSearch} />;
   const { today, guide, clients } = THERAPIST_NAV;
   return (
-    <aside className="sidebar">
+    <aside className="sidebar" inert={inert}>
       <SidebarBrand menu={{ therapistMode }} />
 
-      {/* В режиме терапевта — сразу: роль приходит позже, и меню съезжало на высоту переключателя. */}
-      {(therapistMode || userRole === 'THERAPIST') && (
-        <ModeSwitch variant="sidebar" value={therapistMode} onChange={onSwitchMode} />
-      )}
+      {therapist ? <ModeSwitch variant="sidebar" value={therapistMode} onChange={onSwitchMode} />
+        : therapistMode && <div className="sb-mode-place" aria-hidden="true" />}
 
       <nav className="sb-nav">
         {therapistMode && onSearch && <SidebarSearch onSearch={onSearch} />}
@@ -70,12 +81,12 @@ export function Sidebar({
             <span className="badge">{screenShare ? '' : therapistClients.length || ''}</span>
           </NavLink>
           {/* Клиенты — порядок, поиск и инициалы как в «Все клиенты» (appShell/SidebarClients). */}
-          <SidebarClients clients={therapistClients} />
+          <SidebarClients clients={therapistClients} waiting={waiting} />
         </>)}
       </nav>
 
-      <SidebarFoot therapistMode={therapistMode} userRole={userRole} needs={needs} ratings={ratings}
-                   displayName={displayName} hasClients={therapistClients.length > 0}
+      <SidebarFoot therapistMode={therapistMode} userRole={therapist ? 'THERAPIST' : userRole} wait={wait} needs={needs} ratings={ratings}
+                   displayName={displayName} hasClients={count > 0 || waiting > 0}
                    onOpenTracker={onOpenTracker} onOpenSettings={onOpenSettings} />
     </aside>
   );

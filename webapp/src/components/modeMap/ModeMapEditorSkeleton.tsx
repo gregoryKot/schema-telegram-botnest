@@ -1,50 +1,38 @@
-// Силуэт «Карт»: на компьютере — полоса карт, палитра и холст с панелями; на телефоне — подсказка и листы карт.
+// Силуэт «Карт»: полоса карт, палитра и холст прошлого раза; впервые — то, что на экране есть всегда. На телефоне — тихая плитка.
 // Один на вкладку карточки, список карт и открытие карты (ModeMapSelector): вид меняется один раз.
 import { Skeleton } from '../Skeleton';
-import { EmptySkeleton } from '../therapist/PageSkeletonParts';
-import { times, wasEmpty } from '../therapist/shapeMemory';
-import { TabHead, TextLine } from '../therapist/TabSkeletonParts';
+import { Ghost } from '../therapist/Ghost';
+import { NeutralTile } from '../therapist/PageSkeletonParts';
+import '../../styles/client-tab-skeleton.css';
 
-const Buttons = ({ n }: { n: number }) => times(n).map((i) => <Skeleton key={i} width={40} height={40} radius="var(--r-pill)" />);
+const TOOLS = [40, 40, 0, 40, 40, 40, 40, 0, 40, 0, 40, 40];
+const ZOOM = [40, 56, 40, 40];
+/** Ряд кнопок панели; 0 — черта между группами. */
+const Buttons = ({ widths }: { widths: number[] }) => widths.map((w, i) => (w ? <Skeleton key={i} width={w} height={40} radius="var(--r-pill)" /> : <i key={i} className="sks-map-sep" />));
 
 /** `top` — полоса карт: при смене карты на экране уже стоит настоящая. */
 export function ModeMapEditorSkeleton({ top = true }: { top?: boolean }) {
-  if (top && wasEmpty()) {
-    return (
-      <div className="sks-map-none tk-col" data-testid="mm-skeleton" aria-hidden>
-        <EmptySkeleton btn={262} className="sks-empty--maps">
-          <div className="sks-map-kinds">{times(5).map((i) => <Skeleton key={i} height={72} radius="var(--r-20)" />)}</div>
-        </EmptySkeleton>
-      </div>
-    );
-  }
   return (
-    <div className="sks-map" data-testid="mm-skeleton" aria-hidden>
+    <div className="sks-map" data-testid="mm-skeleton" aria-hidden inert>
       {top && (
-        <div className="sks-map-top">
-          <Skeleton width={278} height={44} radius="var(--r-pill)" />
-          <Skeleton width={139} height={44} radius="var(--r-pill)" />
-          <Skeleton width={40} height={40} radius="var(--r-pill)" />
-        </div>
+        <Ghost part="mapTop" className="sks-map-was">
+          <div className="sks-map-top"><Skeleton width={278} height={44} radius="var(--r-pill)" /><span className="ds-btn ds-btn--quiet">+ Новая карта</span></div>
+        </Ghost>
       )}
-      <div className="sks-map-work">
-        <div className="sks-map-pal">
-          <div className="sks-map-find"><Skeleton width={179} height={44} radius="var(--r-16)" /><Skeleton width={40} height={40} radius="var(--r-pill)" /></div>
-          <div className="sks-map-row"><Skeleton width={72} height={16} /></div>
-          {[128, 112, 144].map((w) => <div key={w} className="sks-map-row sks-map-row--mode"><Skeleton width={w} height={14} /></div>)}
-          {[60, 68, 148].map((w) => <div key={w} className="sks-map-row"><Skeleton width={w} height={16} /></div>)}
+      <Ghost part="map" className="sks-map-was">
+        <div className="sks-map-work">
+          <div className="sks-map-pal">
+            <div className="sks-map-find"><input className="ds-input ds-input--search" readOnly placeholder="Режим или схема…" /><Skeleton width={40} height={40} radius="var(--r-pill)" /></div>
+            {['Режимы', 'Схемы', 'Фигуры', 'Все режимы и схемы'].map((name) => <div key={name} className="sks-map-row">{name}</div>)}
+          </div>
+          <div className="sks-map-canvas">
+            <div className="sks-map-status"><Skeleton width={140} height={12} /></div>
+            <div className="sks-map-bar"><Buttons widths={TOOLS} /></div>
+            <div className="sks-map-bar sks-map-bar--zoom"><Buttons widths={ZOOM} /></div>
+          </div>
         </div>
-        <div className="sks-map-canvas">
-          <div className="sks-map-status"><Skeleton width={140} height={14} /></div>
-          <div className="sks-map-bar"><Buttons n={9} /></div>
-          <div className="sks-map-bar sks-map-bar--zoom"><Buttons n={4} /></div>
-        </div>
-      </div>
-      <div className="sks-map-phone">
-        <div className="sks-map-note"><TextLine w="92%" h={20} /><TextLine w="56%" h={20} /></div>
-        <TabHead w={64} />
-        <Skeleton height={130} radius="var(--r-20)" />
-      </div>
+      </Ghost>
+      <div className="sks-map-phone"><NeutralTile /></div>
     </div>
   );
 }

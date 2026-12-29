@@ -3,10 +3,11 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import { cleanup, render } from '@testing-library/react';
 import { ClientCardFallback } from './ClientCardFallback';
+import type { ClientTab } from './clientSheetTypes';
 import { ClientLoadFailed } from './ClientLoadFailed';
 
 afterEach(cleanup);
-const loading = (tab?: string) => render(<ClientCardFallback state="loading" tab={tab} onBack={vi.fn()} onRetry={vi.fn()} />).container;
+const loading = (tab?: ClientTab) => render(<ClientCardFallback state="loading" tab={tab} onBack={vi.fn()} onRetry={vi.fn()} />).container;
 
 describe('ClientCardFallback: загрузка', () => {
   it('«Обзор» — свой силуэт', () => {

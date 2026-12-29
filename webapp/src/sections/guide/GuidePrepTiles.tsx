@@ -1,18 +1,9 @@
 import { api } from '../../api';
 import { CABINET_GUIDE_PREP_EVENT } from '../../../../shared/src/share/analyticsCabinetGuide';
 import { ReferenceRows } from './GuideReferenceList';
-import { findReferenceEntry, type GuideSheetTarget } from './guideSheetRoute';
+import { findReferenceEntry } from './guideSheetRoute';
+import { PREP_TILES } from './guideTabs';
 import type { Reference, ReferenceItem } from './guideReferenceModel';
-
-/** Частые случаи перед сессией: название и суть карточки словами терапевта и лист, который она открывает. */
-export const PREP_TILES: (GuideSheetTarget & { title: string; sub: string })[] = [
-  { kind: 'note', id: 'first_session', title: 'Первая встреча', sub: 'Клиент уходит с опытом, что его услышали' },
-  { kind: 'note', id: 'silent_client', title: 'Клиент молчит', sub: 'Чаще всего это Отстранённый или Избегающий Защитник' },
-  { kind: 'note', id: 'angry_client', title: 'Клиент злится', sub: 'Сначала прояснить злость и признать её понятной' },
-  { kind: 'note', id: 'advice_seeking', title: 'Клиент просит совета', sub: 'Просьба ещё не говорит о схеме Зависимости' },
-  { kind: 'technique', id: 'chairwork', title: 'Работа со стульями', sub: 'Каждой части клиента — свой стул и голос' },
-  { kind: 'phase', id: 'overview', title: 'Что дальше в терапии', sub: 'Фазы показывают направление работы' },
-];
 
 /** Карточки «Перед сессией» — те же, что на остальных вкладках: оттенок и знак берутся у листа и его группы. Листа нет — карточки нет. */
 function prepItems(data: Reference): ReferenceItem[] {

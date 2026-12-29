@@ -10,7 +10,8 @@ import { modeGroupLook } from '../../../../shared/src/theme/entityLook';
 import { GuidePage } from '../../components/therapist/guide/GuideSheet';
 import { REFERENCE_TABS, buildReference } from './guideReferenceModel';
 import { GuideReferenceList } from './GuideReferenceList';
-import { GuidePrepTiles, PREP_TILES } from './GuidePrepTiles';
+import { GuidePrepTiles } from './GuidePrepTiles';
+import { PREP_TILES } from './guideTabs';
 import { GuideSchemaTable } from './GuideSchemaTable';
 
 const tr = (ty: string) => ty;

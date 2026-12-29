@@ -1,7 +1,7 @@
 import type { TherapyClientSummary } from '../../api';
 // Местный день — для nextSession; активность клиента — по его календарю.
 import { todayStr } from '../../utils/format';
-import { ClientsSkeleton } from './ClientTilesSkeleton';
+import { ClientsSkeleton } from './ClientsSkeleton';
 import { rememberShape } from './shapeMemory';
 import { useWaitLimit } from '../../hooks/useWaitLimit';
 import { AddClientForm } from './AddClientForm';

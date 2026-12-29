@@ -5,7 +5,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { TherapistGuideSection } from '../TherapistGuideSection';
-import { PREP_TILES } from './GuidePrepTiles';
+import { PREP_TILES } from './guideTabs';
 import { GuideReference } from './GuideReference';
 import { CABINET_GUIDE_PREP_EVENT, CABINET_GUIDE_SHEET_EVENTS } from '../../../../shared/src/share/analyticsCabinetGuide';
 

@@ -1,21 +1,19 @@
-// Память формы экранов кабинета: сколько плиток и строк какой высоты было на экране в прошлый раз. Силуэт рисует
-// их же, поэтому пустой экран загружается пустым, а полный — полным. Имён и текстов здесь нет; ключ — адрес экрана.
+// Память формы экранов кабинета: где в прошлый раз стояли плитки и строки (shapeBars.ts). Силуэт рисует их же
+// (Ghost.tsx). Имён и записей клиента здесь нет — только прямоугольники и подписи интерфейса; ключ — адрес экрана.
 import { readLocal, writeLocal } from '../../../../shared/src/utils/safeLocalStorage';
+import { barsOf, type Bar } from './shapeBars';
 
 const KEY = 'cabinet_shapes';
 const SCREENS = 60; // адресов в памяти: старые вытесняются
-const ROWS = 12; // дальше первого экрана силуэт не нужен
 
+/** Блоки экрана, которые силуэт ставит отдельно; `null` — весь экран. */
 const PARTS = {
-  empty: '.tk-empty:not(.tk-empty--block)', emptyTitle: '.tk-empty > h2', emptyText: '.tk-empty > p',
-  who: '.tk-ov .ov-who', tile: '.ov-seq > li',
-  claim: '.tc-claim', client: '.tc-page .tc-tile',
-  meet: '.tt-sess > button', group1: '.tt-page .sg-group:first-child .tc-tile', group2: '.tt-page .sg-group:nth-child(2) .tc-tile',
-  done: '.tsd-done-item', past: '.tsd-split > .tcp-blank-col > section:last-child .tcp-rows > div',
-  task: '.tk-tab--tasks .tcp-blank-col:first-child .tcp-row--acts', note: '.tn-note', card: '.ty-card',
+  page: null, head: '.tk-head-bar', hello: '.tt-head h1', sessions: '.tt-head .pp-hero-text', today: '.tt-head + *',
+  mapTop: '.mm2-top', map: '.mm2-editor',
 } as const;
 export type ShapePart = keyof typeof PARTS;
-interface Shape { w: number; p: Partial<Record<ShapePart, number[]>> }
+export interface GhostShape { h: number; b: Bar[] }
+interface Shape { w: number; h: number; p: Partial<Record<ShapePart, GhostShape>> }
 
 /** Номера 0…n−1 — плашки силуэта, число которых не зависит от данных. */
 export const times = (n: number) => Array.from({ length: n }, (_, i) => i);
@@ -29,36 +27,57 @@ function readAll(): Record<string, Shape> {
   } catch { return {}; } // испорченная запись — первая загрузка заново
 }
 
-/** Высоты блоков прошлого раза; ширина окна другая — только число (`undefined`); экран ещё не открывали — `usual` штук. */
-export function shapeRows(part: ShapePart, usual: number): (number | undefined)[] {
+/** Блок прошлого раза; экран не открывали или окно другой ширины — нет. Карта тянется по высоте окна: другая высота — тоже нет. */
+export function shapeOf(part: ShapePart): GhostShape | undefined {
   const s = readAll()[pathKey()];
-  if (!s?.p) return Array.from({ length: usual }, () => undefined);
-  const rows = Array.isArray(s.p[part]) ? s.p[part] : [];
-  return s.w === window.innerWidth ? rows : rows.map(() => undefined);
+  if (!s || s.w !== window.innerWidth || (part === 'map' && s.h !== window.innerHeight)) return undefined;
+  const shape = s.p?.[part];
+  return Array.isArray(shape?.b) ? shape : undefined;
 }
 
-/** В прошлый раз на экране был пустой раздел. */
-export const wasEmpty = (): boolean => shapeRows('empty', 0).length > 0;
+function put(key: string, shape: Shape) {
+  const { [key]: _old, ...rest } = readAll();
+  writeLocal(KEY, JSON.stringify(Object.fromEntries([...Object.entries(rest).slice(1 - SCREENS), [key, shape]])));
+}
 
-function save(root: HTMLElement) {
+const opened = (root: HTMLElement) => root.querySelectorAll('[aria-expanded="true"]').length;
+
+function save(root: HTMLElement): boolean {
   // Сбой загрузки — не форма экрана; без высоты экран скрыт.
-  if (!root.offsetHeight || root.querySelector('.skel, [role="alert"], .pa-outcome')) return;
+  if (!root.offsetHeight || root.querySelector('.skel, [role="alert"], .pa-outcome')) return false;
+  const card = root.closest('.therapist-scroll--client') ?? root;
   const p: Shape['p'] = {};
   for (const [part, selector] of Object.entries(PARTS)) {
-    const rows = [...root.querySelectorAll(selector)].slice(0, ROWS)
-      .map((el) => Math.round(el.getBoundingClientRect().height)).filter((h) => h > 0);
-    if (rows.length > 0) p[part as ShapePart] = rows;
+    const el = selector ? card.querySelector(selector) : root;
+    if (!el || (part === 'page' && root.querySelector('.tt-head, .mm2-editor'))) continue;
+    const limit = window.innerHeight * 1.2; // дальше первого экрана силуэт не нужен
+    const h = Math.round(selector ? el.getBoundingClientRect().height : root.scrollHeight);
+    if (h > 0) p[part as ShapePart] = { h, b: barsOf(el).filter((b) => b.y < limit) };
   }
-  const { [pathKey()]: _old, ...rest } = readAll();
-  const kept = Object.entries(rest).slice(1 - SCREENS);
-  writeLocal(KEY, JSON.stringify(Object.fromEntries([...kept, [pathKey(), { w: window.innerWidth, p }]])));
+  put(pathKey(), { w: window.innerWidth, h: window.innerHeight, p });
+  return true;
 }
 
-/** `ref` готового экрана: форма запоминается, когда содержимое улеглось. */
+/** Меню: сколько в нём клиентов; ни разу не открывали — 0. */
+const MENU = 'menu';
+export const rememberMenu = (clients: number) => put(MENU, { w: clients, h: 0, p: {} });
+export const menuClients = (): number => readAll()[MENU]?.w ?? 0;
+
+/** Клиента удалили — его адресов в памяти не остаётся. */
+export function forgetShapes(ref: string) {
+  writeLocal(KEY, JSON.stringify(Object.fromEntries(Object.entries(readAll()).filter(([path]) => !path.split('/').includes(ref)))));
+}
+
+/** `ref` готового экрана: форма запоминается, когда содержимое улеглось. Раскрытое и набираемое — не она: в другой раз их нет. */
 export function rememberShape(root: HTMLElement | null) {
   if (!root) return;
   let timer: ReturnType<typeof setTimeout>;
-  const later = () => { clearTimeout(timer); timer = setTimeout(() => save(root), 400); };
+  let usual: number | null = null;
+  const settle = () => {
+    const busy = usual !== null && (opened(root) > usual || root.scrollTop > 0 || (root.contains(document.activeElement) && document.activeElement?.matches('input, textarea')));
+    if (!busy && save(root)) usual ??= opened(root);
+  };
+  const later = () => { clearTimeout(timer); timer = setTimeout(settle, 400); };
   const changes = new MutationObserver(later);
   changes.observe(root, { childList: true, subtree: true });
   later();

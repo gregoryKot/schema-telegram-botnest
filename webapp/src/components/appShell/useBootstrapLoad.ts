@@ -1,3 +1,4 @@
+import { rememberMenu } from '../therapist/shapeMemory';
 import { readLocal, readSession, removeLocal, writeLocal, writeSession } from '../../../../shared/src/utils/safeLocalStorage';
 import { useEffect, useState } from 'react';
 import type { NavigateFunction } from 'react-router-dom';
@@ -57,6 +58,7 @@ export function useBootstrapLoad({ navigate, initialPathname }: Params) {
   const [pendingPlans, setPendingPlans] = useState<PracticePlan[]>([]);
   const [childhoodRatings, setChildhoodRatings] = useState<Record<string, number>>({});
   const [therapistClients, setTherapistClients] = useState<TherapyClientSummary[]>([]);
+  const [menuWait, setMenuWait] = useState(true); // роль и клиенты ещё не пришли: меню кабинета держит их места
 
   useEffect(() => {
     const failed: string[] = [];
@@ -134,11 +136,11 @@ export function useBootstrapLoad({ navigate, initialPathname }: Params) {
       // отработают, и их сбой не попадёт во флаш отчёта ниже.
       if (p.role === 'THERAPIST') {
         cacheTherapistContact({ role: 'THERAPIST', partnerName: null, myId: null, myName: p.name });
-        return api.getTherapyClients().then(setTherapistClients).catch(fail('клиенты терапевта'));
+        return api.getTherapyClients().then((list) => { setTherapistClients(list); rememberMenu(list.length); }).catch(fail('клиенты терапевта'));
       } else {
         return api.getTherapyRelation().then(cacheClientRelation).catch(fail('связь с терапевтом'));
       }
-    }).catch(fail('профиль'));
+    }).catch(fail('профиль')).finally(() => setMenuWait(false));
 
     void Promise.allSettled([initPromise, activityPromise, outboxPromise, needsRatingsPromise, plansPromise, childhoodPromise, ysqPromise, profilePromise])
       .then(() => { // allSettled не отклоняется, источники пойманы выше; отчёт сам не бросает
@@ -158,6 +160,6 @@ export function useBootstrapLoad({ navigate, initialPathname }: Params) {
     displayName, setDisplayName,
     pendingPlans, setPendingPlans,
     childhoodRatings, setChildhoodRatings,
-    therapistClients, setTherapistClients,
+    therapistClients, setTherapistClients, menuWait,
   };
 }

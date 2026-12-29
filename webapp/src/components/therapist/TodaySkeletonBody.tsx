@@ -1,36 +1,16 @@
 import { Skeleton } from '../Skeleton';
-import { ClientTilesSkeleton } from './ClientTilesSkeleton';
-import { EmptySkeleton } from './PageSkeletonParts';
-import { shapeRows, wasEmpty } from './shapeMemory';
+import { Ghost } from './Ghost';
+import { NeutralTile } from './PageSkeletonParts';
+import { shapeOf } from './shapeMemory';
 
-/** Группа плиток «Требуют внимания» / «Остальные клиенты»; пустой группы нет. */
-const Group = ({ rows, alert }: { rows: (number | undefined)[]; alert?: boolean }) => rows.length === 0 ? null : (
-  <div className="sks-tt-block">
-    <div className="sks-tt-h"><Skeleton width={180} height={20} /></div>
-    <ClientTilesSkeleton rows={rows} alert={alert} />
-  </div>
-);
-
-/** Силуэт «Сегодня» терапевта под шапкой: поле «Сессии сегодня» с плитками «время + имя» и группы плиток клиентов.
- *  Один на загрузку раздела (Suspense оболочки) и на загрузку клиентов самим экраном. Поле тихое: акцент — у готового. */
-export function TodaySkeletonBody({ label }: { label?: string }) {
-  const meet = shapeRows('meet', 2);
-  return (
-    <div className="sks-today-th" role={label ? 'status' : undefined} aria-label={label}>
-      {wasEmpty() ? <EmptySkeleton btn={182} /> : (
-        <>
-          {meet.length > 0 && (
-            <div className="sks-tt-field">
-              <div className="sks-tt-h"><Skeleton width={180} height={24} /></div>
-              <div className="sks-tt-meets">{meet.map((h, i) => (
-                <div key={i} className="sks-tt-tile sks-tt-tile--sess" style={{ minHeight: h }}><Skeleton width={72} height={28} /><Skeleton width="48%" height={16} /></div>
-              ))}</div>
-            </div>
-          )}
-          <Group rows={shapeRows('group1', 1)} alert />
-          <Group rows={shapeRows('group2', 3)} />
-        </>
-      )}
-    </div>
-  );
+/** «N сессий сегодня» под приветствием: место строки держим всегда, полоса — если в прошлый раз строка была. */
+export function SessionsLineSkeleton() {
+  const shape = shapeOf('today') && shapeOf('sessions');
+  if (shapeOf('today') && !shape) return null; // пустой кабинет: строки нет
+  return <p className="pp-hero-text sks-words">{shape ? <Skeleton width={shape.b[0]?.w} height={14} /> : '\u00a0'}</p>;
 }
+
+/** Силуэт «Сегодня» терапевта под шапкой; один на загрузку раздела (Suspense оболочки) и клиентов самим экраном. */
+export const TodaySkeletonBody = ({ label }: { label?: string }) => (
+  <div role={label ? 'status' : undefined} aria-label={label}><Ghost part="today"><NeutralTile /></Ghost></div>
+);

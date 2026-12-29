@@ -9,7 +9,7 @@ import { useYsqRequest } from '../../../../shared/src/therapy/useYsqRequest';
 import { useConceptExport } from '../../../../shared/src/therapy/useConceptExport';
 import { reloadClientTasks } from '../../../../shared/src/therapy/reloadClientTasks';
 import { useConceptAutosave } from './useConceptAutosave'; import { loadClientPlan, NO_PLAN, useClientPlan } from './useClientPlan';
-import type { ClientTab } from './clientSheetTypes';
+import type { ClientTab } from './clientSheetTypes'; import { forgetShapes } from './shapeMemory';
 interface Params {
   onOpenClient?: (code: string) => void;
   switchView: (v: 'list' | 'client') => void;
@@ -140,7 +140,7 @@ export function useClientDetail({ onOpenClient, switchView, setClients }: Params
     setDeleteError('');
     try {
       await api.removeClient(selectedClient.urlCode);
-      setClients(prev => prev.filter(c => !sameId(c.urlCode, selectedClient.urlCode)));
+      setClients(prev => prev.filter(c => !sameId(c.urlCode, selectedClient.urlCode))); forgetShapes(selectedClient.urlCode);
       // Удалённый — тот, что открыт: сбрасываем выбранного, иначе «Назад» в
       // браузере возвращал на /cabinet/<id> полную карточку удалённого (QA 2026-10-26).
       if (isOpen(selectedClient.urlCode)) { openClientIdRef.current = null; setSelectedClient(null); switchView('list'); }

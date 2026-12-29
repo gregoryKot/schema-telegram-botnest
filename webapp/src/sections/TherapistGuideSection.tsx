@@ -1,9 +1,7 @@
 import { useEffect, useState } from 'react';
 import { api } from '../api';
 import { GuideReference } from './guide/GuideReference';
-import { useHostId } from '../host/useHostId';
-import { useTr } from '../../../shared/src/utils/addressForm';
-import { supportContact } from '../../../shared/src/utils/supportContact';
+import { GuideNote } from './guide/GuideNote';
 import { CABINET_GUIDE_OPEN_EVENT } from '../../../shared/src/share/analyticsCabinetGuide';
 import { PageHeader } from '../components/PageHeader';
 /**
@@ -18,19 +16,11 @@ import { PageHeader } from '../components/PageHeader';
  */
 export function TherapistGuideSection() {
   const [attempt, setAttempt] = useState(0);
-  const tr = useTr();
-  const contact = supportContact(useHostId());
   useEffect(() => { api.trackEvent(CABINET_GUIDE_OPEN_EVENT); }, []);
   return (
     <div className="ds-page gr-page">
       <PageHeader eyebrow="Практика" title="Справочник" />
-      <p className="ds-sub gr-note">
-        {tr(
-          'Тексты собраны из книг и статей по схема-терапии и могут содержать ошибки. Нашлась ошибка или неточность — обязательно напиши: ',
-          'Тексты собраны из книг и статей по схема-терапии и могут содержать ошибки. Нашлась ошибка или неточность — обязательно напишите: ',
-        )}
-        <a href={contact.url} target="_blank" rel="noopener noreferrer" className="u-accent">{contact.label}</a>
-      </p>
+      <GuideNote />
       <GuideReference key={attempt} onRetry={() => setAttempt((a) => a + 1)} home />
     </div>
   );

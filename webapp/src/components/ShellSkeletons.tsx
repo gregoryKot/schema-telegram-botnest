@@ -11,13 +11,14 @@ import { Strokes } from './art/PaperArt';
 import { Skeleton, ScreenSkeleton } from './Skeleton';
 import { DiaryFeedSkeleton } from '../sections/diary/DiaryFeedSkeleton';
 import { PracticeSkeleton } from '../sections/practice/PracticeSkeleton';
-import { TodaySkeletonBody } from './therapist/TodaySkeletonBody';
-import { ClientsSkeleton } from './therapist/ClientTilesSkeleton';
-import { PageHead } from './therapist/PageSkeletonParts';
-import { wasEmpty } from './therapist/shapeMemory';
+import { SessionsLineSkeleton, TodaySkeletonBody } from './therapist/TodaySkeletonBody';
+import { ClientsSkeleton } from './therapist/ClientsSkeleton';
+import { Ghost } from './therapist/Ghost';
+import { formatGreetingDate } from '../sections/today/greetingDate';
 import { GuidePageSkeleton } from '../sections/guide/GuideReferenceSkeleton';
 import { CardHeadSkeleton } from './therapist/CardSkeleton';
 import { ClientTabSkeleton } from './therapist/ClientTabSkeleton';
+import { MobileNav } from './appShell/MobileNav';
 import { clientTabFromPath } from './therapist/clientTabRoute';
 import type { ClientTab } from './therapist/clientSheetTypes';
 import '../styles/shell-skeletons.css';
@@ -93,7 +94,13 @@ export function MoreSkeleton() {
 export function TherapistTodaySkeleton() {
   return (
     <div className="ds-page sks-page sks-wide" data-testid="therapist-today-skeleton">
-      <PageHead kind="today" w="clamp(250px, 40%, 440px)" sub={!wasEmpty()} />
+      <div className="pp-block pp-block--head sks-hello" aria-hidden="true">
+        <div className="pp-hero-body">
+          <div className="ds-eyebrow">{formatGreetingDate()}</div>
+          <Ghost part="hello"><div className="sks-hello-name"><Skeleton width="min(280px, 80%)" height="66%" /></div></Ghost>
+        </div>
+        <SessionsLineSkeleton />
+      </div>
       <TodaySkeletonBody />
     </div>
   );
@@ -125,11 +132,13 @@ export function SectionSkeleton({ pathname, therapistMode }: { pathname: string;
   return seg === 'diary' ? <DiaryFeedSkeleton /> : <ScreenSkeleton />;
 }
 
-/** Нижняя панель телефона в силуэте (на ≥768 скрыта правилом .mobile-nav): четыре или три места, без прыжка. */
+/** Нижняя панель телефона в силуэте (на ≥768 скрыта правилом .mobile-nav): у терапевта — сама панель, она не
+ *  нажимается; у клиента — три места. */
 export function MobileNavSkeleton({ therapist }: { therapist: boolean }) {
+  if (therapist) return <div className="sks-nav-still" inert><MobileNav items={[]} therapist onProfile={() => undefined} /></div>;
   return (
     <div className="mobile-nav sks-mobile-nav" aria-hidden="true">
-      {Array.from({ length: therapist ? 4 : 3 }, (_, i) => (
+      {[0, 1, 2].map((i) => (
         <span key={i} className="sks-mobile-nav-item"><Skeleton width={30} height={18} radius="var(--r-8)" /><Skeleton width={44} height={9} /></span>
       ))}
     </div>

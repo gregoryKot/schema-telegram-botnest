@@ -1,7 +1,7 @@
 // Вкладка и раскрытая группа «Справочника». Странице кабинета (`remember`) они переживают уход в карточку клиента
 // (sessionStorage — пока открыта вкладка браузера); панели из карточки — только пока она открыта.
 import { useState } from 'react';
-import { REFERENCE_TABS, type ReferenceTab } from './guideReferenceModel';
+import { REFERENCE_TABS, type ReferenceTab } from './guideTabs';
 
 /** «Перед сессией» — плитки частых случаев (GuidePrepTiles), остальные вкладки — разделы справочника. */
 export type GuideTab = 'prep' | ReferenceTab;

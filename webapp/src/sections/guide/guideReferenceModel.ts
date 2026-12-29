@@ -10,6 +10,7 @@ import { domainNeedId } from '../../../../shared/src/schemaTherapy/schemaNeed';
 import type { TechniqueId } from '../../../../shared/src/schemaTherapy/guide';
 import { SCHEMA_DOMAINS } from '../../../../shared/src/schemaTherapy/content/schemaDomains';
 import { domainLook, type PaperHue, type SheetLook, type SignKey } from '../../../../shared/src/theme/entityLook';
+import type { ReferenceTab } from './guideTabs';
 import { schemaGuideLook, TECHNIQUES_HUE } from '../../components/therapist/guide/guideLook';
 import { practiceGroups, techniqueGroups } from './guideReferenceTechniques';
 import { buildNeedGuides, needGroups } from './guideReferenceNeeds';
@@ -17,17 +18,7 @@ import { concernGroups } from './guideReferenceConcerns';
 import { phaseGroups } from './guideReferencePhases';
 import { modeGroups, proposedSchemaGroup } from './guideReferenceModes';
 
-export type ReferenceTab = 'modes' | 'schemas' | 'needs' | 'techniques' | 'concerns' | 'path' | 'practice';
-
-export const REFERENCE_TABS: { id: ReferenceTab; label: string }[] = [
-  { id: 'modes', label: 'Режимы' },
-  { id: 'schemas', label: 'Схемы' },
-  { id: 'techniques', label: 'Техники' },
-  { id: 'needs', label: 'Потребности' },
-  { id: 'concerns', label: 'Диагнозы и темы' },
-  { id: 'path', label: 'Путь терапии' },
-  { id: 'practice', label: 'Для терапевта' },
-];
+export { REFERENCE_TABS, type ReferenceTab } from './guideTabs';
 
 /** Строка списка: открывает лист своего вида (режим, схема, потребность, техника, запрос, фаза, «Для терапевта»). */
 export type ReferenceItem = {

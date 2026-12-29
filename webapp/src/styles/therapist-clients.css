@@ -1,9 +1,6 @@
 /* Экран «Все клиенты» кабинета терапевта (префикс tc-). Цвета — токены. Клиенты — плитки Справочника,
    форма и сверка — блоки .pp-block между линиями. */
 /* Шапка: eyebrow, serif-заголовок и строка «6 в работе · 3 встречи сегодня» слева, компактная акцентная «+ Новый» справа. */
-.tc-hero { gap: 10px; }
-.tc-hero-line { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
-.tc-hero-title { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
 .ds-btn.tc-hero-add { flex: none; width: auto; margin-top: 20px; } /* на строке заголовка: счёта под ним может не быть */
 /* Знак блока сверки — строчный 44×24 у заголовка. */
 .tc-block-sign { display: flex; flex: none; }

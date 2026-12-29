@@ -92,7 +92,7 @@ export function AppShell() {
     displayName, setDisplayName,
     pendingPlans, setPendingPlans,
     childhoodRatings, setChildhoodRatings,
-    therapistClients, setTherapistClients,
+    therapistClients, setTherapistClients, menuWait,
     todayDate,
   } = useBootstrapLoad({ navigate, initialPathname: location.pathname });
 
@@ -183,7 +183,7 @@ export function AppShell() {
         therapistMode={therapistMode}
         userRole={userRole}
         onSwitchMode={(on) => switchTherapistMode(on)}
-        therapistClients={therapistClients}
+        therapistClients={therapistClients} wait={menuWait}
         needs={needs}
         ratings={ratings}
         displayName={displayName}
