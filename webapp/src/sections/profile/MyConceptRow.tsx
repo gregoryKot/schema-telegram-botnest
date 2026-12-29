@@ -8,7 +8,7 @@ export function MyConceptRow() {
   const [open, setOpen] = useState(false);
   return (
     <>
-      <button type="button" className="ds-list-row ds-list-row--nav ds-list-row--inset ds-list-row--hover cpf-therapist-concept" onClick={() => setOpen(true)}>
+      <button type="button" className="ds-list-row ds-list-row--nav ds-list-row--flush ds-list-row--hover cpf-therapist-concept" onClick={() => setOpen(true)}>
         <span className="pp-row-art" aria-hidden="true"><SignArt sign="layers" size="row" /></span>
         <span className="ds-list-body">
           <span className="ds-list-title">Схема случая</span>

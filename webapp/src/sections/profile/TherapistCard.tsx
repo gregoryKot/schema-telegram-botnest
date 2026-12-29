@@ -34,7 +34,7 @@ function ClientTherapistCard({ relation, partnerName }: { relation: TherapyRelat
   return (
     <section className="pp-paper cpf-therapist">
       <div className="cpf-therapist-head">
-        <Avatar initials={avatarInitial(partnerName)} className="cpf-therapist-ava" />
+        <Avatar initials={avatarInitial(partnerName)} size="m" />
         <div className="cpf-therapist-body">
           <div className="ds-label cpf-therapist-label">Терапевт</div>
           <div className="cpf-therapist-name">{partnerName}</div>
