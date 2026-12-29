@@ -10,6 +10,7 @@ import { buildTaskCatalog, customTaskText, searchTaskCatalog } from '../../../..
 import type { CatalogSource } from '../../../../shared/src/tasks/catalog/catalogSources';
 import { useConceptGuide } from '../therapist/guide/useConceptGuide';
 import { CatalogRow } from './TaskCatalogRow';
+import { SearchEmpty } from '../art/PaperEmpty';
 
 export function TaskCatalogSection({ onTake }: { onTake: (text: string, catalogId: string) => void }) {
   const form = useAddressForm();
@@ -31,7 +32,7 @@ export function TaskCatalogSection({ onTake }: { onTake: (text: string, catalogI
     ? <div className="ds-sub" role="status">Загружаем справочник…</div>
     : texts === null
       ? <p className="ds-empty" role="status">Справочник не загрузился — задания появятся после перезагрузки страницы.</p>
-      : <p className="ds-empty">Ничего не нашлось</p>;
+      : <SearchEmpty />;
 
   return (
     <section className="sk-field sk-cat" aria-label="Задания из справочника">

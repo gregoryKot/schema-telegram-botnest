@@ -4,7 +4,7 @@ import { Skeleton } from '../Skeleton';
 const GROUPS: ('field' | 'pick' | number)[][] = [['field', 'pick'], [4], [1]];
 
 const Row = ({ odd }: { odd: boolean }) => (
-  <div className="ds-list-row ds-list-row--nav ds-list-row--inset">
+  <div className="ds-list-row ds-list-row--nav ds-list-row--flush">
     <div className="ds-list-body"><Skeleton width={odd ? '46%' : '58%'} height={14} /><Skeleton width="72%" height={11} /></div>
     <Skeleton width={22} height={22} radius="var(--r-4)" />
   </div>

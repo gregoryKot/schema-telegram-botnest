@@ -54,10 +54,10 @@ describe('CmdList', () => {
     expect(screen.getByRole('button', { name: 'Недоверие' })).toBeTruthy();
   });
 
-  it('пусто — чашка и «Ничего не нашлось»; с пояснением «Показа экрана» — только оно', () => {
+  it('пусто — плитка «Ничего не нашлось»; с пояснением «Показа экрана» — только оно', () => {
     const { container, rerender } = render(<CmdList rows={[]} sel={0} onSelect={vi.fn()} onRun={vi.fn()} />);
     expect(screen.getByText('Ничего не нашлось')).toBeTruthy();
-    expect(container.querySelector('.cmd-empty svg')).toBeTruthy();
+    expect(container.querySelector('.cmd-empty .search-empty')).toBeTruthy();
     rerender(<CmdList rows={[]} sel={0} onSelect={vi.fn()} onRun={vi.fn()} note="Клиенты скрыты" />);
     expect(screen.getByText('Клиенты скрыты')).toBeTruthy();
     expect(screen.queryByText('Ничего не нашлось')).toBeNull();

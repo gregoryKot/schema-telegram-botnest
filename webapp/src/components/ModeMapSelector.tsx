@@ -12,7 +12,7 @@ import { RenameDeleteMenu } from './RenameDeleteMenu';
 import { MODE_MAP_TITLE_MAX } from '../../../shared/src/limits/textLimits';
 import { KIND_META } from './modeMap/mapKinds';
 import { MapKindPicker } from './modeMap/MapKindPicker';
-import { SceneConceptStart } from './art/AppScenesMore';
+import { SceneMap } from './art/SceneMap';
 import { EmptyScene } from './paper/EmptyScene';
 import { OpenMapHead } from './modeMap/MapSheets';
 import { MapTabs } from './modeMap/MapTabs';
@@ -22,7 +22,7 @@ import { PaperAlert } from './paper/PaperAlert';
 
 interface Props { clientId: UserId; initialMapId?: number; onPick?: (id: number | null) => void }  // initialMapId: открыть первой (иначе первая в списке); onPick: открытая сменилась
 
-const MapArt = () => <SceneConceptStart />;
+const MapArt = () => <SceneMap />;
 
 export function ModeMapSelector({ clientId, initialMapId, onPick }: Props) {
   const tr = useTr();

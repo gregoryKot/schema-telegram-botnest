@@ -65,7 +65,7 @@ export function SRow({ title, sub, right, onClick, danger, opens }: {
   /** Подэкран, который открывает строка: по этой метке лист возвращает на неё фокус (useSubViewNav). */
   opens?: string;
 }) {
-  const cls = `ds-list-row ds-list-row--nav ds-list-row--inset${onClick ? ' ds-list-row--hover' : ''}${danger ? ' ds-list-row--danger' : ''}`;
+  const cls = `ds-list-row ds-list-row--nav ds-list-row--flush${onClick ? ' ds-list-row--hover' : ''}${danger ? ' ds-list-row--danger' : ''}`;
   return (
     <div className={cls} onClick={onClick} role={onClick ? 'button' : undefined} tabIndex={onClick ? 0 : undefined} data-opens={opens}
       onKeyDown={onClick ? onKeyActivate(onClick) : undefined}>
