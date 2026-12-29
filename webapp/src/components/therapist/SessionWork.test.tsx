@@ -69,7 +69,7 @@ describe('«Что делали» в форме итогов', () => {
       screen.getByRole<HTMLButtonElement>('button', { name: 'Сохранить' })
         .disabled,
     ).toBe(true);
-    click('+ что делали на сессии');
+    click('+ Что делали на сессии');
     const picker = screen.getByRole('group', { name: 'Что делали: выбор' });
     const options = (title: string) =>
       within(within(picker).getByRole('group', { name: title })).getAllByRole('button');
@@ -83,7 +83,7 @@ describe('«Что делали» в форме итогов', () => {
 
   it('пункт с режимом и полем сохраняется без текста и встаёт под записью', async () => {
     render(<Tab />);
-    click('+ что делали на сессии');
+    click('+ Что делали на сессии');
     pick('Рескриптинг в воображении');
     const item = screen.getByRole('group', {
       name: 'Рескриптинг в воображении',
@@ -136,7 +136,7 @@ describe('«Что делали» в форме итогов', () => {
 
   it('режимы, схемы и потребности — кнопки; открыт один выбор, выбранное видно в кнопке', () => {
     render(<Tab />);
-    click('+ что делали на сессии');
+    click('+ Что делали на сессии');
     pick('Безопасное место');
     const item = within(screen.getByRole('group', { name: 'Безопасное место' }));
     expect(item.queryByRole('button', { name: /Привязанность/ })).toBeNull();
@@ -149,12 +149,13 @@ describe('«Что делали» в форме итогов', () => {
 
   it('несколько пунктов, «Своё» с названием, удаление пункта', async () => {
     render(<Tab modeIds={[]} />);
-    click('+ что делали на сессии');
-    click('Своё');
+    click('+ Что делали на сессии');
+    fireEvent.click(screen.getByRole('button', { name: /^Своё/ }));
+    click('Добавить свой пункт');
     fireEvent.change(screen.getByLabelText('Название'), {
       target: { value: 'Песочница' },
     });
-    click('+ добавить ещё');
+    click('+ Добавить ещё');
     pick('Безопасное место');
     click('Убрать пункт «Безопасное место»');
     expect(
@@ -190,7 +191,7 @@ describe('«Что делали» в форме итогов', () => {
   it('свой режим терапевта: под «Все» отдельной группой, после сохранения — метка под записью', async () => {
     render(<Tab />);
     expect(listCustomModes).not.toHaveBeenCalled(); // пока пунктов нет, свои режимы не грузятся
-    click('+ что делали на сессии');
+    click('+ Что делали на сессии');
     pick('Работа со стульями');
     const item = screen.getByRole('group', { name: 'Работа со стульями' });
     fireEvent.click(within(item).getByRole('button', { name: /Режимы/ }));

@@ -213,7 +213,7 @@ button.ds-list-row, a.ds-list-row { width: 100%; box-sizing: border-box; border:
 /* ── Меню «⋯» и подложка ─────────────────────────────────────────────────── */
 /* Подложка ловит тап мимо меню; z-index ставит потребитель. */
 .ds-backdrop { position: fixed; inset: 0; }
-.ds-menu { position: fixed; z-index: 40; width: 220px; box-sizing: border-box; padding: 4px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-12); box-shadow: var(--shadow-2); }
+.ds-menu { position: fixed; z-index: 40; width: 220px; box-sizing: border-box; padding: 4px; background: var(--surface); border-radius: var(--r-16); box-shadow: var(--shadow-2); }
 .ds-menu--in { animation: ds-menu-in 140ms var(--ease-out); }
 @keyframes ds-menu-in { from { opacity: 0; transform: scale(.97); } }
 /* Гаснущее сообщение (FlashNote): вход кадрами, выход переходом — повторный показ разворачивает его с места. */
