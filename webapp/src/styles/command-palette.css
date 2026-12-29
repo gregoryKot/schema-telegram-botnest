@@ -37,7 +37,7 @@
 .ds-sub.cmd-sub { min-width: 0; font: var(--type-caption); color: var(--text-sub); text-wrap: pretty; }
 /* Совпадение с запросом: заливка без жирного — ширина строки не прыгает; читается и на выбранной строке. */
 .ds-sub.cmd-hint { flex-shrink: 0; font: var(--type-caption); }
-.cmd-note { margin: 0; padding: 16px 16px 8px; }
+.ds-sub.cmd-note { margin: 0; font: var(--type-caption); padding: 16px 16px 8px; }
 /* Карточка помощи над строками: без вводной — над клавиатурой телефона видны номера и строка под ними. */
 .cmd-crisis { padding: 8px 8px 4px; }
 .cmd-empty { padding: 16px 16px 8px; }

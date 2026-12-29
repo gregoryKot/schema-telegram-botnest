@@ -15,10 +15,19 @@ type Track = (name: string, meta?: Record<string, unknown>) => void;
 
 const role = ({ margin, color }: CSSProperties, name: string) =>
   ({ margin, color, font: `var(--type-${name})` }) as CSSProperties;
+// font — одним свойством: раздельные fontSize/fontWeight карточки его перебили бы.
+const NUM = {
+  fontSize: undefined,
+  fontWeight: undefined,
+  letterSpacing: 0,
+  whiteSpace: 'nowrap' as const,
+  font: 'var(--type-num)',
+};
 const WINDOW = {
-  label: { ...role(S.label, 'caption'), display: 'block' },
-  title: { ...role(S.title, 'section'), textWrap: 'balance' as const },
-  lead: role(S.lead, 'text'),
+  lead: { ...role(S.lead, 'text'), margin: 0 },
+  line: { ...S.line, padding: '8px 0' },
+  main: { ...S.main, ...NUM },
+  sub: { ...S.sub, ...NUM, font: 'var(--type-section)' },
   note: role(S.note, 'caption'),
   foot: role(S.foot, 'caption'),
 };
@@ -30,6 +39,7 @@ export function CrisisCardView({
   scrollIntoView,
   flat,
   art,
+  head,
   label,
   labelAs: Label = 'span',
   children,
@@ -45,6 +55,8 @@ export function CrisisCardView({
   scrollIntoView?: boolean;
   flat?: boolean;
   art?: ReactNode;
+  /** Шапка окна вместо своего заголовка (окно контактов): тогда и кегли — ролями окна. */
+  head?: ReactNode;
   /** Надпись над заголовком (постоянный блок «Помощь рядом»). */
   label?: ReactNode;
   /** Роль надписи: блок раздела «Помощь рядом» — заголовок (h3), его находят навигацией по заголовкам. */
@@ -59,9 +71,7 @@ export function CrisisCardView({
   useEffect(() => {
     if (scrollIntoView ?? !standing) revealAboveKeyboard(ref.current);
   }, [scrollIntoView, standing]);
-  // Окно контактов (без своей бумаги, но со знаком): заголовок окна — настоящий h2, кегли — ролями окна.
-  const [Title, T] =
-    flat && art ? (['h2', WINDOW] as const) : (['p', S] as const);
+  const T = head ? WINDOW : S;
   const box: CSSProperties = flat
     ? ({ margin: 0, '--crisis-card-art': 'inline-flex' } as CSSProperties) // и у flat: без значения display знака невалиден
     : ({
@@ -78,21 +88,23 @@ export function CrisisCardView({
       data-crisis-card=""
       style={box}
     >
-      <div style={S.head}>
-        {art && (
-          <span aria-hidden="true" style={S.art}>
-            {art}
-          </span>
-        )}
-        <div style={{ minWidth: 0 }}>
-          {label && (
-            <Label className="ds-label" style={T.label}>
-              {label}
-            </Label>
+      {head ?? (
+        <div style={S.head}>
+          {art && (
+            <span aria-hidden="true" style={S.art}>
+              {art}
+            </span>
           )}
-          <Title style={T.title}>{glue(copy.title)}</Title>
+          <div style={{ minWidth: 0 }}>
+            {label && (
+              <Label className="ds-label" style={S.label}>
+                {label}
+              </Label>
+            )}
+            <p style={S.title}>{glue(copy.title)}</p>
+          </div>
         </div>
-      </div>
+      )}
       {!compact && <p style={T.lead}>{glue(copy.lead)}</p>}
       <div style={S.lines}>
         {CRISIS_HOTLINES.map((hotline, i) => (
@@ -102,7 +114,7 @@ export function CrisisCardView({
             onClick={onHotlineTap}
             aria-label={`Позвонить на телефон доверия ${hotline.display}`}
             // Номер — текстом самой ссылки (getByText находит ссылку), подпись аудитории — рядом.
-            style={{ ...S.line, ...(i === 0 ? S.main : S.sub) }}
+            style={{ ...T.line, ...(i === 0 ? T.main : T.sub) }}
           >
             {hotline.display}
             {hotline.audienceNote && (

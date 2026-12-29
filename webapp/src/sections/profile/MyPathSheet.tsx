@@ -3,7 +3,7 @@ import { useTr } from '../../utils/addressForm';
 import { useHistorySheet } from '../../hooks/useHistorySheet';
 import { BottomSheetShell } from '../../components/BottomSheetShell';
 import { Skeleton } from '../../components/Skeleton';
-import { SignArt } from '../../components/art/SignArt';
+import { WindowHead } from '../../components/WindowHead';
 import type { ClientPathView } from '../../../../shared/src/therapy/path/pathModel';
 import { myPathStates, myPathWeek, useMyPath } from './useMyPath';
 
@@ -19,7 +19,7 @@ function PathSteps({ path }: { path: ClientPathView }) {
             <span className="mp-step-num" aria-hidden="true">{i + 1}</span>
             <span className="mp-step-body">
               <span className="mp-step-name">{name}</span>
-              {states[i] && <span className="ds-sub">{states[i]}</span>}
+              {states[i] && <span className="sk-dialog-note">{states[i]}</span>}
             </span>
           </li>
         ))}
@@ -36,10 +36,7 @@ export function MyPathSheet({ onClose }: { onClose: () => void }) {
   const state = useMyPath();
   return (
     <BottomSheetShell goBack={goBack} zIndex={300} label="Путь терапии">
-      <div className="mp-head">
-        <SignArt sign="pattern_steps" size="row" />
-        <h2 className="mp-title">Путь терапии</h2>
-      </div>
+      <WindowHead sign="pattern_steps" title="Путь терапии" />
       <p className="mp-lede">Этапы, которые наметил терапевт. Отметка показывает, на каком этапе работа сейчас. Сроки примерные и могут сдвигаться — это нормально.</p>
       {state.status === 'loading' && <Skeleton height={220} radius={16} />}
       {state.status === 'ready' && <PathSteps path={state.path} />}
@@ -49,7 +46,7 @@ export function MyPathSheet({ onClose }: { onClose: () => void }) {
           {tr('Не получилось загрузить путь. Проверь интернет и открой его ещё раз.', 'Не получилось загрузить путь. Проверьте интернет и откройте его ещё раз.')}
         </p>
       )}
-      <button type="button" className="ds-btn ds-btn--secondary mp-close" onClick={goBack}>Закрыть</button>
+      <button type="button" className="ds-btn ds-btn--secondary sk-wide mp-close" onClick={goBack}>Закрыть</button>
     </BottomSheetShell>
   );
 }

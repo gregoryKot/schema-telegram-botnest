@@ -17,7 +17,7 @@ export interface EntitySheetProps {
   /** Сущность из ENTITY_LOOK или готовый вид (domainLook, modeGroupLook, needLook, `{ hue, sign? }`);
    *  без знака и без art лист стоит без картинки. */
   look: EntityId | { sign?: SignKey; hue?: PaperHue };
-  surface?: 'window' | 'tile'; // без цветной бумаги: белая шапка окна или тихая плитка (.nt-tile)
+  surface?: 'tile'; // без цветной бумаги: тихая плитка (.nt-tile)
   label?: ReactNode;
   title: ReactNode;
   sub?: ReactNode;
@@ -34,7 +34,7 @@ export interface EntitySheetProps {
 export function EntitySheet({ look, surface, label, title, sub, meta, art, compact, titleAs: Title = 'h2', className, children }: EntitySheetProps) {
   const { hue, sign }: { sign?: SignKey; hue?: PaperHue } = typeof look === 'string' ? ENTITY_LOOK[look] : look;
   const picture = art ?? (sign ? <SignHero sign={sign} /> : null);
-  const cls = [surface === 'window' ? 'pa-sheet--window' : surface === 'tile' ? 'nt-tile' : 'pp-paper', 'pa-sheet', compact && 'pa-sheet--compact', art ? 'pa-sheet--scene' : !picture && 'pa-sheet--plain', className]
+  const cls = [surface === 'tile' ? 'nt-tile' : 'pp-paper', 'pa-sheet', compact && 'pa-sheet--compact', art ? 'pa-sheet--scene' : !picture && 'pa-sheet--plain', className]
     .filter(Boolean).join(' ');
   return (
     <div className={cls} style={surface ? undefined : ({ '--h': hue } as CSSProperties)} data-sign={art ? undefined : sign}>

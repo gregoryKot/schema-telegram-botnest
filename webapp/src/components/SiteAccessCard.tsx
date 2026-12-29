@@ -12,7 +12,7 @@ import { useAuth } from '../auth/authContext';
 import { useAccountData } from '../pages/account/useAccountData';
 import { useTr } from '../utils/addressForm';
 import { EntitySheet } from './paper/EntitySheet';
-import { EntryBrand } from './paper/EntryHead';
+import { EntryBrand } from './paper/EntryBrand';
 import '../styles/sheet-tasks.css';
 
 // Приглашение добавить VK ID или Яндекс ID внутри Telegram — тому, у кого нечем попасть

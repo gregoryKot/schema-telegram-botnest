@@ -7,7 +7,7 @@ import type { NeedId } from '../../../shared/src/needs/types';
 import { glueSpaces } from '../../../shared/src/utils/typo';
 import '../styles/sheet-tracker.css';
 import { BottomSheetShell } from './BottomSheetShell';
-import { EntitySheet } from './paper/EntitySheet';
+import { WindowHead } from './WindowHead';
 import { GlyphCheck } from './exercises/ExGlyphs';
 
 interface Props {
@@ -16,7 +16,7 @@ interface Props {
   onDone: () => void;
 }
 
-// «Вчера в планах было» (b20): шапка — лист потребности плана (бумага NEED_HUE + NeedArt вместо точки-квадратика),
+// «Вчера в планах было» (b20): в шапке знак потребности плана,
 // сам шаг — Literata без коробки с цветной полосой, две равные кнопки, «Да, получилось» — залитая с галочкой-SVG.
 export function CheckInSheet({ plan, needLabel, onDone }: Props) {
   const tr = useTr();
@@ -41,8 +41,8 @@ export function CheckInSheet({ plan, needLabel, onDone }: Props) {
   return (
     // Клик по фону = «Пропустить»; пока идёт сохранение — не закрываем.
     <BottomSheetShell goBack={() => { if (!saving) goBack(); }} zIndex={250} label="Вчерашний план">
-        <EntitySheet look={needLook(plan.needId as NeedId)} label={needLabel} compact
-          title={tr('Вчера в планах было', 'Вчера вы планировали')} className="tk2-ci-q" />
+        <WindowHead sign={needLook(plan.needId as NeedId).sign} label={needLabel}
+          title={tr('Вчера в планах было', 'Вчера вы планировали')} />
 
         <p className="tk2-ci-plan">{glueSpaces(plan.practiceText)}</p>
 
@@ -67,7 +67,7 @@ export function CheckInSheet({ plan, needLabel, onDone }: Props) {
             {saving ? 'Сохранение…' : <>Да, получилось <GlyphCheck /></>}
           </button>
         </div>
-        <button onClick={goBack} disabled={saving} className="ds-link pa-quiet sk-dialog-link">
+        <button onClick={goBack} disabled={saving} className="ds-btn ds-btn--secondary sk-wide">
           Пропустить
         </button>
     </BottomSheetShell>

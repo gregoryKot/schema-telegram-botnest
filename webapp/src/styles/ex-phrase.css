@@ -75,9 +75,9 @@
 .ex2-sheet-actions { margin-top: 24px; }
 .sheet-modal-box > :is(.ex2-said, .ex2-now) { margin-right: 0; }
 .sheet-modal-box .ex2-said-label { font: var(--type-caption); }
-.sheet-modal-box > .ex2-share { margin-top: 8px; }
+.sheet-modal-box > .ex2-share { margin-top: 8px; padding: 0; }
 .sheet-modal-box > .ex2-said { background: var(--field-bg); box-shadow: none; }
-.ex2-sheet-delete { margin-top: 8px; }
+.ex2-sheet-delete { margin: 4px -4px 0; } /* поле 4 у ссылки: слово по краю окна */
 @media (max-width: 767px), (pointer: coarse) and (max-height: 500px) {
   /* Узкий лист вердикта: знаки — строкой над надписью, текст — на всю ширину. */
   .ex2-verdict { grid-template-columns: minmax(0, 1fr); }

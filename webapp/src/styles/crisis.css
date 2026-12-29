@@ -21,7 +21,7 @@
    самопомощи» (cr-sheet--fill) на телефоне лист не ниже родителя (~78% высоты), иначе его край торчал
    над шторкой; отдельный лист (из «Ещё») — по содержимому, без пустоты над «Закрыть». */
 .cr-sheet { display: flex; flex-direction: column; }
-.sh-close { margin-top: var(--space-16); }
+.sh-close { margin-top: var(--space-24); }
 .ds-btn.sh-close { width: 100%; }
 @media (max-width: 767px), (pointer: coarse) and (max-height: 500px) {
   .cr-sheet--fill { min-height: 78vh; }
@@ -36,11 +36,10 @@
 @media (max-width: 767px), (pointer: coarse) and (max-height: 500px) {
   .sheet-modal:has(+ .sheet-modal .cr-sheet--fill) > .sheet-modal-box { transition: visibility var(--dur-sheet); }
 }
-/* Лист контактов белый в любой теме (внутри — light-lock); роза — только у шапки, тоном строки «Мне очень плохо». */
+/* Лист контактов белый в любой теме (внутри — light-lock); роза — только у плашки знака. */
 .sheet-modal-box:has(> .cr-sheet) { background: white; }
 .cr-sheet .cr-text { font: var(--type-text); }
 .cr-sheet .cr-line { font: var(--type-text); line-height: 2.75rem; }
-.cr-sheet [data-crisis-card] > :first-child { padding: var(--space-16); border-radius: var(--r-16); background: var(--sos-bg); }
 
 /* ── Кризисные строки «Практики» на телефоне: один лист розы, знак Heart — колонкой слева на высоту
    обеих строк (пустой слот у второй строки читался незагрузившейся иконкой), но на уровне первой строки:

@@ -7,19 +7,27 @@
    (.ds-card, --line), без тени-подложки и без размытия. */
 .sk-dialog-backdrop { position: fixed; inset: 0; top: var(--vvt, 0px); bottom: var(--kb, 0px); z-index: 300; background: var(--scrim); display: flex; align-items: center; justify-content: center; padding: 16px; box-sizing: border-box; animation: scrim-in var(--dur-fade) var(--ease-out) backwards; }
 .sk-dialog-box { position: relative; color: var(--text); width: 100%; max-width: var(--dialog-max); max-height: min(calc(var(--vvh, 100dvh) * 0.9), calc(var(--vvh, 100dvh) - 48px)); overflow-y: auto; animation: modal-in var(--dur-fade) var(--ease-out); }
-/* Поле 24 — у .ds-card своё 22; окна с шапкой-листом и первый вход держат поля сами. */
-.sk-dialog-box:not(:has(> :is(.ef-head, .fe-screen))) { padding: 24px; }
+/* Поле 24 — у .ds-card своё 22; первый вход держит поля сам. */
+.sk-dialog-box:not(:has(> .fe-screen)) { padding: 24px; }
 .sk-dialog-box--center { text-align: center; }
-.sk-dialog-box--wide { max-width: var(--sheet-col); } /* сетка достижений: в 440 не помещается */
 .sk-dialog-title, .ds-h2.sk-dialog-title { margin: 0 0 12px; font: var(--type-section); color: var(--text); overflow-wrap: anywhere; }
+/* Шапка окна со знаком (WindowHead): под ней 16. Слово шире колонки у знака — плашка встаёт строкой выше. */
+.sk-dialog-head { flex-wrap: wrap-reverse; margin-bottom: 16px; }
+.pp-head.sk-dialog-head > .sk-dialog-head-text { flex: 1 1 0; min-width: min-content; }
+.sk-dialog-head .sk-dialog-title { margin: 0; overflow-wrap: break-word; text-wrap: balance; }
+/* Подпись в окне: надпись над заголовком, пояснение под ним, счётчик рядом. */
+.sk-dialog-note { display: block; margin: 0; font: var(--type-caption); color: var(--text-sub); overflow-wrap: anywhere; }
+.sk-dialog-head .sk-dialog-note:not(:last-child) { margin-bottom: 4px; }
+.sk-dialog-head .sk-dialog-title + .sk-dialog-note { margin-top: 4px; }
+.sk-dialog-box--wide { max-width: var(--sheet-col); }
 .sk-dialog-text { font: var(--type-text); color: var(--text-sub); margin: 0 0 24px; overflow-wrap: anywhere; }
 .sk-dialog-error { margin: 0 0 16px; }
 /* Пара равных кнопок — и в окне, и в нижнем листе: тихая слева, главная справа. Не помещаются вдвоём (320) — главная
    встаёт сверху. Поля кнопки 12: «Отменить подписку» держится в ряду и на 390. */
 .sk-dialog-actions { display: flex; flex-wrap: wrap-reverse; gap: 8px; }
 .sk-dialog-actions > .ds-btn { flex: 1 1 0; min-width: max-content; padding-inline: var(--space-4); }
-.ds-link.sk-dialog-link { display: flex; justify-content: center; width: 100%; min-height: 44px; margin-top: 8px; }
 .sk-dialog-box .ds-btn.sk-wide, .sheet-modal-box .ds-btn.sk-wide { width: 100%; }
+.sk-dialog-actions + .ds-btn.sk-wide { margin-top: 8px; } /* «Закрыть» под парой */
 /* Подтверждение поверх листа заменяет его: виден один слой и одно затемнение. */
 .sheet-modal-box:has(.sk-dialog-backdrop) { visibility: hidden; }
 .sheet-modal-box .sk-dialog-backdrop { visibility: visible; background: transparent; animation: none; }

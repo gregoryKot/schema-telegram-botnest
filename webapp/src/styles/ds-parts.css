@@ -35,4 +35,9 @@
 /* Плашка под знаком: белая на серой плитке; на белом листе — --sunk. */
 .sign-plate { flex: none; display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; width: 40px; height: 40px; border-radius: 50%; background: var(--surface); }
 .sign-plate--square { width: 56px; height: 56px; border-radius: var(--r-16); }
+/* Шапка окна (WindowHead). */
+.sign-plate--window { width: 72px; height: 72px; border-radius: var(--r-16); background: var(--accent-soft); }
+.sign-plate--window.is-care { background: var(--sos-bg); }
+.sign-plate--window .pp-art { width: 56px; height: auto; }
+.sign-plate--window .ef-brand { width: 48px; }
 .sign-plate--sunk { background: var(--field-bg); }

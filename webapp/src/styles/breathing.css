@@ -40,12 +40,9 @@ html[data-reduce-motion="1"] .qb-seg.is-now .qb-fill { animation-duration: var(-
 .qb-seg-label { font-size: 0.8125rem; line-height: 1.3; color: var(--text-sub); white-space: nowrap; }
 .qb-seg.is-now .qb-seg-label { color: var(--text); font-weight: 700; }
 
-/* Кнопки: на узком листе — главная во всю ширину, тихая ссылка под ней по центру. */
+/* Кнопки на странице: на узком листе — главная во всю ширину, тихая ссылка под ней по центру. */
 /* Высота блока — по главной кнопке: «Начать дыхание» сменяется тихим «Достаточно», карточка не прыгает. */
 .qb-actions { display: flex; flex-direction: column; justify-content: center; align-items: stretch; gap: 4px; width: 100%; min-height: 48px; margin-top: 8px; }
-/* В листе в покое и в итоге две кнопки столбиком (48 + 2 + 44), во время дыхания — одно «Достаточно»:
-   ряд держит высоту двух, лист не прыгает верхом на старте. */
-.qb--sheet .qb-actions { min-height: 94px; }
 .qb-foot { align-self: stretch; margin-top: 4px; }
 
 /* Широкий лист (раздел на компьютере, планшет): сцена справа, текст слева, кнопки строкой. */
@@ -55,7 +52,7 @@ html[data-reduce-motion="1"] .qb-seg.is-now .qb-fill { animation-duration: var(-
   .qb-body { grid-column: 1; grid-row: 1; align-self: center; }
   .qb-title { font-size: 2rem; }
   .qb-count { width: 64px; height: 64px; font-size: 2.5rem; }
-  .qb-actions, .qb--sheet .qb-actions { flex-direction: row; justify-content: flex-start; align-items: center; gap: 4px 20px; min-height: 48px; }
+  .qb-actions { flex-direction: row; justify-content: flex-start; align-items: center; gap: 4px 20px; min-height: 48px; }
   .qb-actions .ds-link.pa-quiet--pad { padding: 0; } /* тихая ссылка — pa-quiet (paper-app.css) */
 }
 /* Узкий лист (телефон 320): подписи фаз мельче, чтобы «задержка 4» и «выдох 6» не слипались. */
@@ -71,6 +68,6 @@ html[data-reduce-motion="1"] .qb-seg.is-now .qb-fill { animation-duration: var(-
 .qb:not(.qb--sheet) .ds-btn.qb-main { background: var(--on-accent); border-color: var(--on-accent); color: var(--accent); }
 .qb:not(.qb--sheet) .qb-bar { background: color-mix(in srgb, var(--on-accent) 32%, transparent); }
 .qb:not(.qb--sheet) .qb-fill { background: var(--on-accent); }
-/* В окне-листе — роли окна: заголовок section, текст 16. */
-.qb.qb--sheet .qb-title { font: var(--type-section); }
+/* В окне-листе — текст окна 16; до кнопок под карточкой 24. */
+.qb.qb--sheet { margin-bottom: 24px; }
 .qb.qb--sheet .qb-text { font: var(--type-text); }

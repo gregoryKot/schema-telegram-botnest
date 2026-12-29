@@ -2,6 +2,7 @@
 import type { ReactNode } from 'react';
 import { PaperAlert } from '../../../components/paper/PaperAlert';
 import { Disclosure, DS_FOLD } from '../../../../../shared/src/components/Disclosure';
+import { WindowHead } from '../../../components/WindowHead';
 import { SkeletonLines } from '../../../components/Skeleton';
 import { PART_SAMPLES } from './partSamples';
 import { Switch, Tabs } from './sampleControls';
@@ -25,6 +26,7 @@ export const SAMPLES: Record<string, ReactNode> = {
   tile: <div className="ds-card ds-card--tile stb-wide">Карта режимов</div>,
   row: <div className="ds-rows stb-wide">{['Дневник схем', 'Дневник режимов'].map((t) => <div key={t} className="ds-list-row">{t}</div>)}</div>,
   ...PART_SAMPLES,
+  'window-head': <div className="stb-wide"><WindowHead sign="limits" title="Важное о самопомощи" /></div>,
   fold: <Disclosure title="Зачем это" classes={DS_FOLD} className="stb-wide">Через несколько дней виден повтор.</Disclosure>,
   alert: <PaperAlert role="status" title="Не получилось загрузить" text="Записи на месте." onRetry={() => undefined} />,
   chip: <><button type="button" className="ds-chip ds-chip--toggle">Тревога</button><button type="button" className="ds-chip ds-chip--toggle is-on" aria-pressed="true">Стыд</button></>,

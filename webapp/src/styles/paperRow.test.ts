@@ -29,13 +29,13 @@ describe('pp-head — заголовок слева, картинка справ
 
   it.each([
     ['client-why.css', '.cw-title-row'], ['quick-entry.css', '.qe-head'],
-    ['sheet-schemas.css', '.ss-title-row'], ['practice-selfhelp.css', '.sh-head'],
+    ['sheet-schemas.css', '.ss-title-row'],
   ])('%s: своей раскладки %s нет', (f, sel) => {
     expect(css(f)).not.toMatch(new RegExp(`${sel.replace('.', '\\.')}[^{]*\\{[^}]*display:\\s*flex`));
   });
 
   it.each([
-    'components/schemaSheets/SsHead.tsx', 'sections/practice/SelfHelpSheet.tsx',
+    'components/schemaSheets/SsHead.tsx', 'components/WindowHead.tsx',
   ])('%s: строка заголовка — pp-head', (f) => {
     expect(tsx(f)).toMatch(/className="pp-head[ "]/);
     expect(tsx(f)).not.toMatch(/cw-title-row|qe-head|ss-title-row/);

@@ -1,11 +1,11 @@
 import { getTherapistContact } from '../utils/therapistContact';
 import { BottomSheetShell } from './BottomSheetShell';
-import { EntitySheet } from './paper/EntitySheet';
+import { WindowHead } from './WindowHead';
 import { SignArt } from './art/SignArt';
 import { ExternalLink } from '../host/ExternalLink';
 import { useHistorySheet } from '../hooks/useHistorySheet';
 import { useNeedData } from '../needData';
-import { ENTITY_LOOK, needLook, type SheetLook } from '../../../shared/src/theme/entityLook';
+import { ENTITY_LOOK, needLook, type SignKey } from '../../../shared/src/theme/entityLook';
 import { NEED_ORDER, type NeedId } from '../../../shared/src/needs/types';
 import { glue } from '../../../shared/src/utils/typo';
 import '../styles/sheet-tracker.css';
@@ -13,16 +13,15 @@ import '../styles/sheet-tracker.css';
 // Оверлей «О советах» под шитами потребности — общий для NeedHistorySheet и
 // NeedTodaySheet (правило №11: один и тот же блок жил дословно в обоих). Своя запись
 // истории: «Назад» закрывает шторку, а не лист потребности под ней.
-// Вид (редизайн 2026-11, b07): сверху та же шапка потребности — её бумага и знак (EntitySheet
-// compact), запись к терапевту — строкой со знаком «Поговорить», «Закрыть» — кнопкой во всю ширину.
+// Вид: в шапке знак потребности, запись к терапевту — строкой со знаком «Поговорить», «Закрыть» — кнопкой во всю ширину.
 const DISCLAIMER_CONTENT = [
   'Дневник помогает видеть паттерны и чуть лучше понимать себя.',
   'Советы внутри — это приглашение к размышлению, не инструкция.',
   'Если что-то важное требует внимания — терапия это место, где можно разобраться по-настоящему, рядом с живым человеком.',
 ];
 
-const lookOf = (needId?: string): SheetLook =>
-  needId && (NEED_ORDER as readonly string[]).includes(needId) ? needLook(needId as NeedId) : { hue: ENTITY_LOOK.tracker.hue };
+const signOf = (needId?: string): SignKey =>
+  needId && (NEED_ORDER as readonly string[]).includes(needId) ? needLook(needId as NeedId).sign : ENTITY_LOOK.tracker.sign;
 
 export function NeedAdviceModal({ onClose, needId }: { onClose: () => void; needId?: string }) {
   const contact = getTherapistContact();
@@ -31,7 +30,7 @@ export function NeedAdviceModal({ onClose, needId }: { onClose: () => void; need
   const needName = needId ? NEED_DATA[needId]?.name : undefined;
   return (
     <BottomSheetShell goBack={goBack} zIndex={300} label="О советах">
-      <EntitySheet look={lookOf(needId)} label={needName} title="О советах" compact className="tk2-adv-head" />
+      <WindowHead sign={signOf(needId)} label={needName} title="О советах" />
       <div className="tk2-adv-body">
         {DISCLAIMER_CONTENT.map((p, i) => <p key={i} className="tk2-adv-p">{glue(p)}</p>)}
       </div>
