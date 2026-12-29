@@ -1,6 +1,5 @@
 /* «Ещё» (sections/MoreSection.tsx). Префикс cm-. */
 .cm-page { max-width: var(--sheet-col); }
-.cm-page > .cm-head { gap: 12px; }
 /* Тело — колонкой с зазором страницы (на телефоне: дети были детьми .ds-page). */
 .cm-body { display: flex; flex-direction: column; gap: 24px; }
 @media (min-width: 1024px) { .cm-page { max-width: var(--sheet-col); } .cm-body { gap: 32px; } }

@@ -229,7 +229,7 @@ describe('cabinet.css: поправки координатора волны 1 (#
 describe('cabinet.css: примитивы волны 2 (#906)', () => {
   const WAVE2 = [
     '.ds-input--search', '.ds-input--sm', '.ds-chip--toggle', '.ds-list-body',
-    '.ds-list-row--nav', '.ds-list-row--inset', '.ds-card--nav',
+    '.ds-list-row--nav', '.ds-list-row--flush', '.ds-card--nav',
   ];
   it.each(WAVE2)('%s объявлен один раз вне медиа и красится токенами', (cls) => {
     expect(declaredTimes(cls)).toBe(1);

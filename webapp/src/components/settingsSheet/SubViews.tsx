@@ -19,7 +19,7 @@ export function SettingsSubView({ subView, settings, patch, onDone }: Props) {
   const choose = (update: Partial<UserSettings>) => async () => { await patch(update); onDone(); };
   const option = (key: string | number, label: string, active: boolean, update: Partial<UserSettings>) => (
     <button key={key} type="button" aria-pressed={active} onClick={choose(update)}
-      className="ds-list-row ds-list-row--nav ds-list-row--inset ds-list-row--hover"
+      className="ds-list-row ds-list-row--nav ds-list-row--flush ds-list-row--hover"
     ><span className="ds-list-title">{label}</span>{active && <span className="st-check"><Tick /></span>}</button>
   );
 

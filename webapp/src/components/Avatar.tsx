@@ -1,6 +1,7 @@
-// Аватар — буква serif в тонком кольце, без заливки (#1674, В5): один вид у профиля, терапевта, клиентов и сайдбара.
-// Размер — класс места (tc-avatar, sb-avatar…); нет буквы (имя не задано) — кружка нет.
-export function Avatar({ initials, className }: { initials: string; className?: string }) {
+// Аватар — буква в тонком кольце: один вид у профиля, терапевта, клиентов и сайдбара.
+// Размер — size (s 32, m 48, l 80; ds-parts.css); нет буквы (имя не задано) — кружка нет.
+export function Avatar({ initials, size, className }: { initials: string; size?: 's' | 'm' | 'l'; className?: string }) {
   if (!initials) return null;
-  return <span className={className ? `ds-avatar ${className}` : 'ds-avatar'} aria-hidden="true">{initials}</span>;
+  const cls = ['ds-avatar', size && `ds-avatar--${size}`, className].filter(Boolean).join(' ');
+  return <span className={cls} aria-hidden="true">{initials}</span>;
 }
