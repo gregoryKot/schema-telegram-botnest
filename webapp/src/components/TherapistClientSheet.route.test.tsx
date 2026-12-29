@@ -57,7 +57,7 @@ function Host() {
       <button onClick={() => nav(-1)}>браузер: назад</button>
       <button onClick={() => nav('/cabinet/abcdefgh')}>ссылка: обзор Анны</button>
       <AppSections
-        inert={false} therapistMode pathname={loc.pathname} section="today" needs={[]} ratings={{}} displayName={null}
+        inert={false} account={null} therapistMode pathname={loc.pathname} section="today" needs={[]} ratings={{}} displayName={null}
         navigate={nav} openClientRef={seg === 'today' ? null : parseClientRef(seg)} clients={clients}
         switchTherapistMode={() => {}} therapistBackHandlerRef={back} setTherapistClients={setClients}
         setSection={() => {}} ov={{} as never} todayRefreshKey={0} userRole="THERAPIST"

@@ -25,7 +25,7 @@ function Host({ ov, client = null }: { ov: object; client?: string | null }) {
   const back = useRef(() => {});
   return (
     <AppSections
-      inert={false} therapistMode pathname={loc.pathname} section="today" needs={[]} ratings={{}} displayName={null}
+      inert={false} account={null} therapistMode pathname={loc.pathname} section="today" needs={[]} ratings={{}} displayName={null}
       navigate={nav} openClientRef={client} clients={[]} switchTherapistMode={() => {}} therapistBackHandlerRef={back}
       setTherapistClients={() => {}} setSection={() => {}} ov={ov as never} todayRefreshKey={0} userRole="THERAPIST"
       profileRefreshKey={0} childhoodRatings={{}} helpTasksKey={0} setHelpTasksKey={() => {}}

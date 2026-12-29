@@ -29,7 +29,7 @@ function Host({ section }: { section: Section }) {
   useEffect(() => { snap.ov = ov; });
   return (
     <AppSections
-      inert={false} therapistMode={false} pathname="/" section={section} needs={[]} ratings={{}} displayName={null}
+      inert={false} account={null} therapistMode={false} pathname="/" section={section} needs={[]} ratings={{}} displayName={null}
       navigate={navigate} openClientRef={null} clients={[]} switchTherapistMode={() => {}}
       therapistBackHandlerRef={{ current: () => {} }} setTherapistClients={() => {}} setSection={() => {}}
       ov={ov} todayRefreshKey={0} userRole="CLIENT" profileRefreshKey={0} childhoodRatings={{}}

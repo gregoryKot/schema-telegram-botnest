@@ -41,7 +41,7 @@ function Host() {
   const ref = seg && seg !== 'today' ? parseClientRef(seg) : null;
   return (
     <AppSections
-      inert={false} therapistMode pathname={loc.pathname} section="today" needs={[]} ratings={{}} displayName={null}
+      inert={false} account={null} therapistMode pathname={loc.pathname} section="today" needs={[]} ratings={{}} displayName={null}
       navigate={nav} openClientRef={ref} clients={clients} switchTherapistMode={() => {}} therapistBackHandlerRef={back}
       setTherapistClients={() => {}} setSection={() => {}} ov={{} as never} todayRefreshKey={0} userRole="THERAPIST"
       profileRefreshKey={0} childhoodRatings={{}} helpTasksKey={0} setHelpTasksKey={() => {}}
