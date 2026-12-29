@@ -105,10 +105,10 @@
 /* Только у мыши: на телефоне :hover залипал после тапа. */
 @media (hover: hover) and (pointer: fine) { .ds-list-row--hover:hover .st-arrow { color: var(--accent); transform: translateX(2px); } }
 /* Стрелка при наведении уезжает на 2px за край строки без полей: кольцо фокуса отступает дальше, зазор — 4px. */
-.ds-list-row--inset:has(.st-arrow):focus-visible { outline-offset: var(--space-8); }
+.ds-list-row--flush:has(.st-arrow):focus-visible { outline-offset: var(--space-8); }
 @media (hover: hover) and (pointer: fine) {
-  .st-overlay .ds-list-row--inset.ds-list-row--hover:not(.ds-list-row--danger):hover .ds-list-title,
-  .st-about .ds-list-row--inset.ds-list-row--hover:hover .ds-list-title { color: var(--text); }
+  .st-overlay .ds-list-row--flush.ds-list-row--hover:not(.ds-list-row--danger):hover .ds-list-title,
+  .st-about .ds-list-row--flush.ds-list-row--hover:hover .ds-list-title { color: var(--text); }
 }
 .st-rows--ruled > .ds-list-row:first-child { border-top: 1px solid var(--line); }
 .st-row-right { display: inline-flex; align-items: center; gap: 8px; flex-shrink: 0; }
@@ -206,32 +206,21 @@
 .st-info-b { color: var(--text); font-weight: 600; }
 
 /* «О приложении» (AboutSheet.tsx): лист-рассказ — герой на бумаге со сценой, потребности строками со знаком */
-.u-sheet.u-sheet.st-about { display: flex; flex-direction: column; align-items: center; }
-.st-about > .ds-sheet-head { width: 100%; position: sticky; top: 0; z-index: 1; } /* та же шапка-полоса, что у листа настроек */
-/* Телефон: .u-sheet держит padding-top --safe-top и прокручивается сам — шапка липнет под статус-бар,
-   а полосу над ней закрывает сплошной фон (без blur и прозрачности). Условие то же, что у .u-sheet (utilities.css). */
-@media (max-width: 767px), (pointer: coarse) and (max-height: 500px) {
-  .st-about > .ds-sheet-head { top: var(--safe-top); }
-  .st-about > .ds-sheet-head::before { content: ''; position: absolute; left: 0; right: 0; bottom: 100%; height: var(--safe-top); background: var(--bg); }
-}
-.st-about-inner {
-  box-sizing: border-box; width: 100%; max-width: var(--sheet-col); padding: 24px 32px calc(48px + env(safe-area-inset-bottom));
-  display: flex; flex-direction: column; gap: 20px;
-}
+.st-about .full-sheet-col { display: flex; flex-direction: column; gap: 20px; }
 .st-about-hero { display: grid; grid-template-columns: minmax(0, 1fr) 200px; align-items: center; gap: 16px; padding: 24px 24px 24px 32px; border-radius: var(--r-16); }
 .st-about-title { margin: 0; font: var(--type-page); color: var(--text); text-wrap: balance; }
 .st-about-why { display: flex; flex-direction: column; gap: 12px; }
 .st-about-p { margin: 0; font: var(--type-text); color: var(--text); text-wrap: pretty; }
-.st-needs-label { margin-top: 16px; padding-bottom: 12px; border-bottom: 1px solid var(--line); color: var(--text-sub); }
+.st-needs-label { margin-top: 16px; color: var(--text-sub); }
 .st-needs { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
 .st-need { display: grid; grid-template-columns: 44px minmax(0, 1fr); column-gap: 16px; align-items: start; padding: 16px 0; border-bottom: 1px solid var(--line); }
+.st-need:last-child { border-bottom: none; }
 .st-need > .pp-row-art { margin-top: 4px; }
 /* Две склонённые полоски занимают треть ячейки — рядом с соседними знаками выглядели вдвое мельче; высота ячейки та же. */
 .st-need[data-need='attachment'] > .pp-row-art > svg { transform: scale(1.3); }
 .st-need-body { display: flex; flex-direction: column; gap: var(--space-4); min-width: 0; }
 .st-need-name { font-size: 1rem; font-weight: 600; color: var(--text); }
-.st-links { display: flex; flex-direction: column; border-top: 1px solid var(--line); }
-.st-links > .ds-list-row:last-child { border-bottom: 1px solid var(--line); }
+.st-links { display: flex; flex-direction: column; }
 .st-link-to { font-size: 0.875rem; color: var(--accent); text-align: right; white-space: nowrap; }
 /* Узкий телефон: знак в строку с названием, описание — на всю ширину (колонкой 230px рядом со знаком строки рвались). */
 @media (max-width: 360px) {
@@ -246,7 +235,6 @@
 }
 .st-done { width: 100%; margin-top: var(--space-8); } /* форма кнопки — ds-btn--lg; здесь ширина во всю колонку листа (и на компьютере) */
 @media (max-width: 767px), (pointer: coarse) and (max-height: 500px) {
-  .st-about-inner { padding: 16px 16px calc(32px + env(safe-area-inset-bottom)); }
   .st-about-hero { grid-template-columns: minmax(0, 1fr) 132px; padding: 20px 16px 20px 20px; border-radius: var(--r-16); }
 }
 @media (min-width: 768px) and (min-height: 501px), (min-width: 768px) and (pointer: fine) {

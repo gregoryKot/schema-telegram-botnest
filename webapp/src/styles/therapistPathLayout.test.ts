@@ -13,9 +13,8 @@ const body = (rules: ReturnType<typeof parseRules>, sel: string, media: (m: stri
   rules.filter((r) => r.selectors.includes(sel) && media(r.media)).map((r) => r.body).join(';');
 
 describe('«План работы»: раскладка', () => {
-  it('лист сессии: галочка и «×» — 44×44, колонки на телефоне в одну', () => {
+  it('лист сессии: галочка 44×44 («×» — общий .ds-btn--icon), колонки на телефоне в одну', () => {
     expect(body(sessionCss, '.ps-check', (m) => m === '')).toMatch(/width:\s*44px.*min-height:\s*44px/);
-    expect(body(sessionCss, '.ps-x', (m) => m === '')).toMatch(/width:\s*44px.*height:\s*44px/);
     expect(body(sessionCss, '.ps-cols', (m) => m.includes('max-width: 767px'))).toMatch(/grid-template-columns:\s*minmax\(0,\s*1fr\)/);
     expect(body(sessionCss, '.ps-row-main', (m) => m === '')).toMatch(/overflow-wrap:\s*anywhere/);
   });

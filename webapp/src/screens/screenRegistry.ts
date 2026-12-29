@@ -25,6 +25,7 @@ export type OpenStep = `${'btn' | 'link' | 'tab' | 'text' | 'tid' | 'css' | 'rcl
 export const SCREENS: readonly ScreenEntry[] = [
   { id: 'achievement-detail', file: 'webapp/src/components/AchievementDetail.tsx', kind: 'dialog', route: '/profile', open: 'Профиль → «Достижения» → выбрать значок', steps: ['btn:Достижения', 'css:.cpf-dlg-grid > *'], see: 'css:[aria-label="Первый шаг"]' },
   { id: 'bottom-sheet-shell', file: 'webapp/src/components/BottomSheetShell.tsx', kind: 'frame', route: '*', open: 'рамка: открывается потребителями' },
+  { id: 'full-sheet', file: 'webapp/src/components/FullSheet.tsx', kind: 'frame', route: '*', open: 'рамка: открывается потребителями' },
   { id: 'celebration-dialog', file: 'webapp/src/components/CelebrationDialog.tsx', kind: 'dialog', route: '/today', open: 'Сегодня → «Трекер» → оценить все пять потребностей (первый раз за день, не в первый и не в третий день) → «Назад» с экрана итога: окно праздника серии', steps: ['btn:ТРЕКЕР', 'btn:Наполовину', 'btn:Назад'], see: 'css:[aria-label$=" подряд"]' },
   { id: 'check-in-sheet', file: 'webapp/src/components/CheckInSheet.tsx', kind: 'dialog', route: '/diary', open: 'История потребностей при просроченном плане: окно «как прошёл шаг»', steps: ['btn:Трекер:'], see: 'text:Получилось?' },
   { id: 'command-palette', file: 'webapp/src/components/CommandPalette.tsx', kind: 'menu', route: '/today', open: 'Верхняя панель → «Поиск» или ⌘K / Ctrl+K', steps: ['btn:Перейти к'], stepsPhone: ['btn:Поиск'] },
