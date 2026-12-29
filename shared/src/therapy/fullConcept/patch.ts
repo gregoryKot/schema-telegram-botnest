@@ -28,6 +28,7 @@ const KEYED: Record<string, { key: string; max: number }> = {
   'life.problems': { key: 'id', max: FC_MAX.problems },
   'cycles.items': { key: 'id', max: FC_MAX.cycles },
   'goals.items': { key: 'id', max: FC_MAX.goals },
+  'supervision.items': { key: 'id', max: FC_MAX.supervisions },
   'schemas.main': { key: 'schemaId', max: FC_MAX.main },
   'modes.child': { key: 'modeId', max: FC_MAX.childEpisodes },
   'modes.critics': { key: 'modeId', max: FC_MAX.critics },

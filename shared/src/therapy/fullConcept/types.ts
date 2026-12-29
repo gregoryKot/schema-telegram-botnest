@@ -1,9 +1,12 @@
-// Документ «Полной концептуализации»: восемь глав. Все поля необязательные —
+// Документ «Полной концептуализации»: восемь глав и два раздела, которые заполняет
+// «Концептуализация по вопросам» (work, supervision). Все поля необязательные —
 // заполняют с любого места и в любом порядке. Форма и пределы — model.ts.
 import type { FcNeedId, FcQualityId, FcSphereId } from './ids';
 
 export interface FcPerson {
   age?: string;
+  /** Пол и особенности. */
+  features?: string;
   family?: string;
   work?: string;
   education?: string;
@@ -137,6 +140,37 @@ export interface FcGoals {
   comment?: string;
 }
 
+/** То, чему нет места ни во вкладке, ни в главах: гипотеза, поведение, ход работы. */
+export interface FcWork {
+  problem?: string;
+  behavior?: string;
+  resultSelf?: string;
+  resultOthers?: string;
+  clientDid?: string;
+  clientCan?: string;
+  plan?: string;
+  doneCognitive?: string;
+  doneExperiential?: string;
+  doneBehavioral?: string;
+  doneRelationship?: string;
+  doneOther?: string;
+  hard?: string;
+}
+
+/** Одна супервизия; видит только терапевт. date — `YYYY-MM-DD`. */
+export interface FcSupervisionItem {
+  id: string;
+  date?: string;
+  request?: string;
+  reframed?: string;
+  solution?: string;
+  advice?: string;
+  actions?: string;
+}
+export interface FcSupervision {
+  items?: FcSupervisionItem[];
+}
+
 export interface FullConceptDoc {
   person?: FcPerson;
   life?: FcLife;
@@ -146,5 +180,7 @@ export interface FullConceptDoc {
   cycles?: FcCycles;
   relation?: FcRelation;
   goals?: FcGoals;
+  work?: FcWork;
+  supervision?: FcSupervision;
 }
 export type FcChapterKey = keyof FullConceptDoc;

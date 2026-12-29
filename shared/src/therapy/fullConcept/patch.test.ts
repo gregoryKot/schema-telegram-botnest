@@ -173,4 +173,15 @@ describe('rebaseDoc: списки по выбору сливаются поэл�
     const merged = rebaseDoc(copings(), copings('a', 'b'), copings('c', 'd'));
     expect(merged).toEqual(copings('a', 'b', 'c'));
   });
+
+  it('две супервизии, записанные в разных окнах, остаются обе', () => {
+    const one = { id: 'a', request: 'первый' };
+    const two = { id: 'b', request: 'второй' };
+    const merged = rebaseDoc(
+      {},
+      { supervision: { items: [one] } },
+      { supervision: { items: [two] } },
+    );
+    expect(merged.supervision?.items).toEqual([one, two]);
+  });
 });

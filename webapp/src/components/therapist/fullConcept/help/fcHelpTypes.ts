@@ -20,6 +20,9 @@ export interface FcHelp {
   how: string[];
 }
 
+/** Объяснение прямо в вопросе («Концептуализация по вопросам»); пример вымышленный. */
+export interface FcOwnHelp extends FcHelp { example: string }
+
 /** Только для показа: в документ, «Весь случай», печать и текст не попадает. */
 export interface FcExample {
   chapter: FcChapterKey;

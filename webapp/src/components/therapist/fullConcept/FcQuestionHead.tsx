@@ -2,12 +2,12 @@
 import { SignArt } from '../../art/SignArt';
 import { questionFilled, siblings } from './fcModel';
 import type { FcChapter } from './fcChapters';
-import type { Doc, FcQuestion } from './fcTypes';
+import type { Doc, AnyQuestion } from './fcTypes';
 
 interface Props {
   chapter: FcChapter;
-  question: FcQuestion;
-  questions: FcQuestion[];
+  question: AnyQuestion;
+  questions: AnyQuestion[];
   doc: Doc;
   title: string;
   onToc: () => void;

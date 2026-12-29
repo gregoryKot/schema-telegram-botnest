@@ -1,6 +1,6 @@
 // Отвеченность и порядок вопросов: прогресс глав и место, где остановились.
 import { hasValue } from './fcLists';
-import type { Doc, FcBlock, FcQuestion, FcTextField } from './fcTypes';
+import type { Doc, FcBlock, AnyQuestion, FcTextField } from './fcTypes';
 
 export function blockFilled(block: FcBlock, d: Doc): boolean {
   switch (block.kind) {
@@ -23,23 +23,23 @@ export function blockFilled(block: FcBlock, d: Doc): boolean {
   }
 }
 
-export const questionFilled = (q: FcQuestion, d: Doc): boolean => q.blocks.some((b) => blockFilled(b, d));
+export const questionFilled = (q: AnyQuestion, d: Doc): boolean => q.blocks.some((b) => blockFilled(b, d));
 
-export function chapterProgress(questions: FcQuestion[], chapter: string, d: Doc) {
+export function chapterProgress(questions: AnyQuestion[], chapter: string, d: Doc) {
   const own = questions.filter((q) => q.chapter === chapter);
   return { done: own.filter((q) => questionFilled(q, d)).length, total: own.length };
 }
 
 /** Где продолжить: первый неотвеченный; всё отвечено — первый вопрос. */
-export const resumeId = (questions: FcQuestion[], d: Doc): string =>
+export const resumeId = (questions: AnyQuestion[], d: Doc): string =>
   (questions.find((q) => !questionFilled(q, d)) ?? questions[0])?.id ?? '';
 
 /** Куда ведёт тап по главе: в первый неотвеченный её вопрос. */
-export const chapterStart = (questions: FcQuestion[], chapter: string, d: Doc): string =>
+export const chapterStart = (questions: AnyQuestion[], chapter: string, d: Doc): string =>
   resumeId(questions.filter((q) => q.chapter === chapter), d);
 
 /** Вопросы того же подраздела — сегменты прогресса над заголовком. */
-export const siblings = (questions: FcQuestion[], q: FcQuestion): FcQuestion[] =>
+export const siblings = (questions: AnyQuestion[], q: AnyQuestion): AnyQuestion[] =>
   questions.filter((x) => x.chapter === q.chapter && x.group === q.group);
 
 /** Какое поле открыто сразу: первое пустое; спрятанное за кнопкой и пустое — никакое. */

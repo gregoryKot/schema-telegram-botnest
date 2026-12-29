@@ -2,11 +2,11 @@
 import { SignArt } from '../../art/SignArt';
 import { chapterProgress } from './fcModel';
 import type { FcChapter } from './fcChapters';
-import type { Doc, FcQuestion } from './fcTypes';
+import type { Doc, AnyQuestion } from './fcTypes';
 
 interface Props {
   chapters: FcChapter[];
-  questions: FcQuestion[];
+  questions: AnyQuestion[];
   doc: Doc;
   currentChapter: string;
   onOpen: (chapter: string) => void;
