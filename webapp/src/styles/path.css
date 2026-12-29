@@ -23,9 +23,9 @@
 .pt-end { margin-top: auto; padding-top: var(--space-8); display: flex; flex-direction: column; }
 .ds-btn.pt-main { width: 100%; }
 .pt-tail { display: flex; justify-content: center; align-items: center; flex-wrap: wrap; column-gap: var(--space-16); }
-.pt-tail-btn { min-height: 44px; min-width: 44px; padding: 0 var(--space-4); background: none; border: 0; cursor: pointer; font: var(--type-action); color: var(--text); }
+.pt-tail-btn { min-height: 44px; min-width: 44px; padding: 0 var(--space-4); background: none; border: 0; cursor: pointer; font: var(--type-action); color: var(--accent); }
 .pt-tail-btn > svg { display: none; }
-@media (hover: hover) and (pointer: fine) { .pt-tail-btn:hover { color: var(--accent); } }
+@media (hover: hover) and (pointer: fine) { .pt-tail-btn:hover { color: var(--accent-hi); } }
 .pt-tail-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: var(--r-8); }
 
 .pt-title { margin: 0; font: var(--type-page); }

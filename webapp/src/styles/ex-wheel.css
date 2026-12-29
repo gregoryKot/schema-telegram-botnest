@@ -15,7 +15,7 @@
 .ex2-cw-label { font-size: 1rem; font-weight: 600; line-height: 1.3; color: var(--text); }
 .ex2-cw-q { margin-top: 12px; font-size: 0.875rem; line-height: 1.5; color: var(--text-sub); }
 .ex2-cw-value { font-family: var(--serif); font-size: 1.75rem; line-height: 1; text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; color: var(--need-text); }
-.ex2-cw-value span { font-family: var(--sans); font-size: 0.75rem; color: var(--text-sub); }
+.ex2-cw-value span { font: var(--type-caption); color: var(--text-sub); }
 .ex2-cw-value.is-unset { font-size: 1.375rem; color: var(--text-muted); }
 
 /* Ползунок: зона 44 во всю ширину; дорожка 8px на тон глубже плитки; бегунок —

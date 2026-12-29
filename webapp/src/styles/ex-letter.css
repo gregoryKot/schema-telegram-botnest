@@ -9,7 +9,7 @@
 .ex2-letter textarea { min-height: 288px; border: none; outline: none; resize: none; padding: 0; field-sizing: content; background: transparent; }
 .ex2-letter textarea::placeholder { color: var(--text-ghost); }
 .ex2-letter-text { white-space: pre-wrap; overflow-wrap: anywhere; }
-.ex2-meta { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 4px 12px; margin-top: 16px; font-size: 0.75rem; line-height: 1.5; color: var(--text-sub); }
+.ex2-meta { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 4px 12px; margin-top: 16px; font: var(--type-caption); color: var(--text-sub); }
 .ex2-alert.pa-alert { margin-top: 16px; }
 /* Итог: то же письмо на листе «готово» — только начало (целиком — по «Изменить»). */
 .ex2-letter--sealed { align-self: stretch; margin: 8px 0 4px; padding: 16px 20px 16px; }
@@ -31,6 +31,7 @@
 .ex2-sense { display: flex; flex-direction: column; gap: 4px; padding: 16px 0 12px; border-bottom: 1px solid var(--line-strong); }
 .ex2-sense:last-child { border-bottom: 0; }
 .ex2-sense-head { display: flex; align-items: center; gap: 12px; }
+.ds-label.ex2-sense-label { font: var(--type-row); }
 .ex2-sense-mark { display: block; flex: none; width: 34px; height: 22px; overflow: visible; }
 /* Поле чувства растёт с текстом от одной до трёх строк (field-sizing, как .ds-textarea--prose); без поддержки — две строки
    (rows). Без многоточия: подсказка «…мхом покрытый камень» и длинный ответ видны целиком (ревью g6). */
@@ -56,10 +57,9 @@
 .ex2-haven-line .ds-label { color: var(--text-sub); }
 .ex2-haven-text { margin: 4px 0 0; font: var(--type-text); color: var(--text); white-space: pre-wrap; overflow-wrap: anywhere; }
 @media (max-width: 767px), (pointer: coarse) and (max-height: 500px) {
-  .ex2-letter { --ex2-margin-x: 29px; padding: 20px 16px 16px 48px; }
+  .ex2-letter { padding: 20px; }
   .ex2-letter textarea { min-height: 224px; }
   .pa-done[data-entity='safe_place'] .pa-done-scene > .scn { width: 100%; }
-  .ex2-senses { padding: 4px 16px; }
   .ex2-sense-input { padding-left: 0; }
 }
 /* У Geologica нет курсива — наклон был бы синтетическим. */
