@@ -71,7 +71,7 @@ const CHILD_FAMILIES = new Set(['hurt', 'anger']);
 const FIRST_CASE_VIEW: NextStepView = {
   id: 'first_case',
   label: 'Разобрать случай',
-  hint: 'Карта пустая. Первый разбор поставит первую метку.',
+  hint: 'Разборов пока нет. Первый поставит первую метку на карте.',
 };
 
 const modeName = (m: Pick<ModeStat, 'modeId' | 'alias'>): string =>
@@ -129,7 +129,7 @@ export function caseNextStep(input: NextStepInput, tr: Tr): NextStepView {
   if (needsCard) {
     return {
       id: 'build_card',
-      label: `Собрать приметы: ${modeName(needsCard)}`,
+      label: `Заполнить карточку: ${modeName(needsCard)}`,
       time: '≈ 2 мин',
     };
   }

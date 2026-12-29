@@ -81,7 +81,7 @@ export function GratitudeEntrySheet({ initialItem, onClose, date, existingItems,
     <FocusTrap label="Дневник благодарности">
       <ExScreen
         onBack={goBack}
-        backLabel="Назад к дневнику"
+        backLabel="Закрыть"
         sheetPlace="diary" sheets={[{ label: 'Бланк', request: { id: 'gratitude' } }]}
         look="gratitude"
         heroArt={<GratitudePebbles filled={filled.length} />}

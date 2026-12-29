@@ -12,7 +12,7 @@ import { sheetEnter } from '../../hooks/openSheets';
 /**
  * «Записано»: итог потока — «лист готово» (DoneSheet) на шалфее «Что случилось» со сценой сущности
  * (лента с петлёй «что задело» и ростком; ровный день — ровные полоски, как на его шаге: в спокойный
- * день ничего не задело), имя режима заголовком. Главное действие — «Посмотреть на карте себя»: запись
+ * день ничего не задело), имя режима заголовком. Главное действие — «Посмотреть на «Моей карте»»: запись
  * ложится туда; режим уже встречался за две недели (caseRepeat) — об этом прямо, «На главную» тихой ссылкой.
  * Рамка — бар ExScreen без шапки. Выбрана потребность — мост «в трекере» (CaseNeedBridge). Карточка поддержки
  * (правило №7): при кризисе встаёт над листом, иначе ниже остаётся «Тяжело прямо сейчас →».
@@ -29,7 +29,7 @@ export function CaseDoneScreen({ name, steady, repeat = 1, needId = '', onOpenTr
   // Порог карты: повтор виден со второй встречи (caseNextStep: count >= 2).
   const sub = repeat >= 2
     ? `${name} — уже ${repeat}-й раз за две недели. На карте видно, что ещё повторяется рядом.`
-    : 'Теперь это есть в записях и на карте себя. Встретится второй раз — станет видно, что повторяется.';
+    : 'Теперь это есть в записях и на «Моей карте». Встретится второй раз — станет видно, что повторяется.';
   const support = <CaseSupportBlock crisis={crisis} onHardNow={onHardNow} />;
   return (
     <div ref={sheetEnter} className="ex2-screen">
@@ -39,7 +39,7 @@ export function CaseDoneScreen({ name, steady, repeat = 1, needId = '', onOpenTr
           <DoneSheet
             entity="case" titleAs="h1" label="Записано" title={name} scene={steady ? <SteadyArt className="cq-steady-done" /> : undefined}
             sub={sub}
-            primary={{ label: <span className="cq-map-link"><SignArt sign="cluster" size="nav" />Посмотреть на карте себя</span>, onClick: openMap }}
+            primary={{ label: <span className="cq-map-link"><SignArt sign="cluster" size="nav" />Посмотреть на «Моей карте»</span>, onClick: openMap }}
             secondary={{ label: 'На главную', onClick: onClose }}
             crisis={crisis ? support : undefined}
           />
