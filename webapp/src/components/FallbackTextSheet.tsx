@@ -7,15 +7,15 @@ export function FallbackTextSheet({ text, copied, onCopy, onClose }: { text: str
   const goBack = useHistorySheet(onClose);
   return (
     <BottomSheetShell goBack={goBack} zIndex={300} label="Поделиться текстом">
-      <h2 className="ds-h3 sd-share-title">Поделиться текстом</h2>
+      <h2 className="sk-dialog-title">Поделиться текстом</h2>
       <pre className="sd-pre">{text}</pre>
-      <button
-        onClick={onCopy}
-        className={'ds-btn ds-btn--secondary sd-wide' + (copied ? ' is-ok' : '')}
-      >
-        {copied && <CheckIcon size={17} />}
-        {copied ? 'Скопировано' : 'Скопировать'}
-      </button>
+      <div className="sk-dialog-actions">
+        <button type="button" onClick={goBack} className="ds-btn ds-btn--secondary">Закрыть</button>
+        <button type="button" onClick={onCopy} className={'ds-btn sd-wide' + (copied ? ' is-ok' : '')}>
+          {copied && <CheckIcon size={17} />}
+          {copied ? 'Скопировано' : 'Скопировать'}
+        </button>
+      </div>
     </BottomSheetShell>
   );
 }
