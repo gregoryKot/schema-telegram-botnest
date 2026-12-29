@@ -16,6 +16,7 @@ import { diaryRules } from './apiCacheRules.diary';
 
 const SLOTS = { prefix: '/api/booking/slots' };
 const CLIENT_BOOKING = '/api/client-booking';
+const PHRASES = { prefix: '/api/phrase-checks' }; // список и запись по id
 
 const BASE_RULES: Rule[] = [
   { method: 'DELETE', pattern: /^\/api\/user$/, clearAll: true },
@@ -128,7 +129,6 @@ const BASE_RULES: Rule[] = [
   simple('DELETE', /^\/api\/mode-notes\/[^/]+$/, '/api/mode-notes'),
   // Быстрые практики «Здесь и сейчас» (мини-апп).
   simple('POST', /^\/api\/practice-session$/, '/api/practice-sessions'),
-  // Дневниковые инструменты (webapp/src/api.ts).
   // Префикс — список и запись по id («Мой путь», R6) разом; письмо правится.
   simple('POST', /^\/api\/belief-checks$/, { prefix: '/api/belief-checks' }),
   simple('DELETE', /^\/api\/belief-checks\/\d+$/, {
@@ -143,8 +143,8 @@ const BASE_RULES: Rule[] = [
   simple('POST', /^\/api\/flashcards$/, { prefix: '/api/flashcards' }),
   simple('DELETE', /^\/api\/flashcards\/\d+$/, { prefix: '/api/flashcards' }),
   simple('POST', /^\/api\/phrase-checks$/, '/api/phrase-checks'),
-  simple('DELETE', /^\/api\/phrase-checks\/\d+$/, '/api/phrase-checks'),
-  simple('PATCH', /^\/api\/phrase-checks\/\d+$/, '/api/phrase-checks'),
+  simple('DELETE', /^\/api\/phrase-checks\/\d+$/, PHRASES),
+  simple('PATCH', /^\/api\/phrase-checks\/\d+$/, PHRASES),
   simple('POST', /^\/api\/self-answers$/, '/api/self-answers'),
   simple('DELETE', /^\/api\/self-answers\/\d+$/, '/api/self-answers'),
   simple('POST', /^\/api\/hard-day-plan$/, '/api/hard-day-plan'),

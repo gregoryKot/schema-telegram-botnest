@@ -80,6 +80,12 @@ describe('e2e smoke: запись «Моего пути» по id и стран�
       check: (b: Body) => b.belief === 'убеждение A',
     },
     {
+      path: '/api/phrase-checks',
+      open: (u: Agent, id: number) => u.get(`/api/phrase-checks/${id}`),
+      body: { phrase: 'фраза A', marks: ['goal'] },
+      check: (b: Body) => b.phrase === 'фраза A',
+    },
+    {
       path: '/api/letters',
       open: (u: Agent, id: number) => u.get(`/api/letters/${id}`),
       body: { text: 'письмо A' },

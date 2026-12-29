@@ -46,6 +46,13 @@ beforeEach(() => {
 afterEach(cleanup);
 
 describe('PlanSheet', () => {
+  it('с терапевтом напоминания «дальше самостоятельно» не предлагаются', async () => {
+    render(<MemoryRouter><PlanSheet onClose={onClose} withTherapist /></MemoryRouter>);
+    await ready();
+    expect(screen.queryByText(/Дальше самостоятельно/)).toBeNull();
+    expect(api.getSettings).not.toHaveBeenCalled();
+  });
+
   it('собирает из карты, сохраняет и при следующем открытии показывает сохранённое', async () => {
     open();
     await ready();

@@ -122,7 +122,7 @@ describe('QuickEntrySheet — сохранение по тегам', () => {
     await press('Дальше');
     expect(m.createSchemaDiary).not.toHaveBeenCalled();
     expect(screen.getByRole('heading', { name: 'Какая схема сработала?' })).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', { name: 'Жёсткие стандарты / Придирчивость' }));
+    fireEvent.click(screen.getByRole('button', { name: /^Жёсткие стандарты \/ Придирчивость/ }));
     await press('Сохранить');
     expect(m.createSchemaDiary).toHaveBeenCalledWith(
       expect.objectContaining({ trigger: 'Критика на встрече', emotions: [], schemaIds: [expect.any(String)] }),

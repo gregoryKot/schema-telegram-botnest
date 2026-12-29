@@ -26,6 +26,11 @@ function makeDb() {
       findMany: jest.fn(({ where }: any) =>
         rows.filter((r) => r.userId === where.userId),
       ),
+      findFirst: jest.fn(
+        ({ where }: any) =>
+          rows.find((r) => r.id === where.id && r.userId === where.userId) ??
+          null,
+      ),
       updateMany: jest.fn(({ where, data }: any) => {
         const target = rows.find(
           (r) => r.id === where.id && r.userId === where.userId,
@@ -199,6 +204,20 @@ describe('PhraseCheckService', () => {
     await expect(
       service.updatePhraseCheck(USER, 999999, 'что угодно'),
     ).rejects.toThrow();
+  });
+
+  it('«Мой путь»: запись открывается по id расшифрованной, чужая — 404', async () => {
+    const { db } = makeDb();
+    const service = new PhraseCheckService(db);
+    const { id } = await service.createPhraseCheck(USER, {
+      phrase: 'фраза по id',
+      marks: ['goal'],
+    });
+
+    expect((await service.getPhraseCheck(USER, id)).phrase).toBe('фраза по id');
+    await expect(service.getPhraseCheck(OTHER, id)).rejects.toThrow(
+      NotFoundException,
+    );
   });
 
   it('чужие разборы не видны и не удаляются по id', async () => {

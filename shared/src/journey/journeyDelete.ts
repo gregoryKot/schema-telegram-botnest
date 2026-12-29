@@ -1,15 +1,13 @@
-// Удаление записи «Моего пути» — общая логика для обоих фронтендов
-// (правило №3). Пока удаляемы только упражнения с собственным DELETE-роутом
-// на бэке: проверка убеждения, письмо себе, кризисная карточка.
+// Удаление записи «Моего пути» (правило №3): только упражнения с собственным DELETE-роутом.
 import { useCallback, useState } from 'react';
 import type { JourneyItem } from './journeyMeta';
 import type { JourneyDeletableType } from '../share/analytics';
 import { trackEntryDeleted } from '../analytics/trackEntryDeleted';
 
-// Тип-источник — JourneyDeletableType в analytics.ts (подмножество типов
-// события entry_deleted); список ниже — рантайм-значения того же множества.
+// Рантайм-значения JourneyDeletableType (analytics.ts).
 export const JOURNEY_DELETABLE_TYPES = [
   'belief_check',
+  'phrase_check',
   'letter',
   'flashcard',
 ] as const satisfies readonly JourneyDeletableType[];
@@ -18,10 +16,10 @@ export function isJourneyDeletable(type: string): type is JourneyDeletableType {
   return (JOURNEY_DELETABLE_TYPES as readonly string[]).includes(type);
 }
 
-// Минимальный структурный тип — оба api-клиента ему соответствуют без
-// изменений (не расширяем JourneyContentApi, чтобы не растить journeyContent.ts).
+// Минимальный структурный тип api-клиента.
 export interface JourneyDeleteApi {
   deleteBeliefCheck(id: number): Promise<unknown>;
+  deletePhraseCheck(id: number): Promise<unknown>;
   deleteLetter(id: number): Promise<unknown>;
   deleteFlashcard(id: number): Promise<unknown>;
   trackEvent(name: string, meta?: Record<string, unknown>): void;
@@ -35,6 +33,8 @@ function callDelete(
   switch (type) {
     case 'belief_check':
       return api.deleteBeliefCheck(id);
+    case 'phrase_check':
+      return api.deletePhraseCheck(id);
     case 'letter':
       return api.deleteLetter(id);
     case 'flashcard':
@@ -49,11 +49,8 @@ export interface JourneyDeleteState {
 }
 
 /**
- * remove() удаляет запись через API и на успехе шлёт trackEvent + onDeleted
- * (закрыть детальный просмотр, перезагрузить ленту). На неудаче запись
- * остаётся видимой — onDeleted НЕ вызывается, failed = true до следующей
- * попытки. trackEvent — fire-and-forget: его сбой не превращает успешное
- * удаление в неудачу (правило №8: событие не должно мешать продукту).
+ * remove() на успехе шлёт событие и onDeleted; на неудаче запись остаётся, failed = true.
+ * Сбой события успешное удаление не отменяет (№8).
  */
 export function useJourneyDelete(
   api: JourneyDeleteApi,

@@ -10,7 +10,7 @@ const loading = (tab?: string) => render(<ClientCardFallback state="loading" tab
 
 describe('ClientCardFallback: загрузка', () => {
   it('«Обзор» — свой силуэт', () => {
-    expect(loading('overview').querySelector('.sks-brief-who')).toBeTruthy();
+    expect(loading('overview').querySelector('.ov-seq--skel')).toBeTruthy();
   });
   it.each([
     ['sessions', '.sks-tab--sessions'],
@@ -21,7 +21,7 @@ describe('ClientCardFallback: загрузка', () => {
     ['plan', '.ps-cols'],
   ])('вкладка %s — силуэт по форме своего экрана', (tab, mark) => {
     const c = loading(tab);
-    expect(c.querySelector('.sks-brief-who')).toBeNull();
+    expect(c.querySelector('.ov-seq--skel')).toBeNull();
     expect(c.querySelector(mark)).toBeTruthy();
   });
 });
