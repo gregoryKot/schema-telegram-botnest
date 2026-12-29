@@ -104,7 +104,7 @@
 /* Линия над секцией не нужна: блок «ритма» выше уже закрыт своей линией (pp-block), две подряд читались рамкой. */
 .cpf-sec { display: flex; flex-direction: column; gap: 16px; padding: 12px 0 8px; }
 .cpf-sec--btn { cursor: pointer; }
-.cpf-ach-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 16px 12px; }
+.cpf-ach-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 16px 12px; }
 /* Диалог «Достижения»: на телефоне — столбец, шире — две колонки с нормальной строкой описания;
    значок и название сверху строки — названия соседей на одной линии при описании в 1 и 2 строки. */
 .cpf-dlg-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 8px 16px; }
@@ -163,7 +163,7 @@
 .cpf-therapist-head { display: flex; align-items: center; gap: 16px; }
 .cpf-therapist-body { flex: 1; min-width: 0; }
 .cpf-therapist-label { font: var(--type-caption); color: var(--text-muted); }
-.cpf-therapist-name { font: var(--type-section); margin-top: 4px; overflow-wrap: anywhere; }
+.cpf-therapist-name { font: var(--type-section); margin-top: 4px; overflow-wrap: break-word; }
 .cpf-therapist-sign { display: inline-flex; flex: none; }
 /* «Схема случая» — своя строка во всю ширину карточки, под терапевтом (MyConceptRow). */
 .ds-list-row.cpf-therapist-concept { border: 0; margin-bottom: -8px; cursor: pointer; }
@@ -172,6 +172,8 @@
 .cpf-former { padding: 24px 24px; border-radius: var(--r-24); }
 
 /* «Выйти» (телефон) и удаление аккаунта: тихие кнопки, как «Выйти» на «Входе и защите». */
+.cpf-links .ds-list-title, .cpf-therapist-concept .ds-list-title, .cpf-prow .ds-list-title { font: var(--type-row); }
+.ds-btn.cpf-delete-btn { color: var(--accent-red); }
 .cpf-delete { display: flex; flex-wrap: wrap; gap: 12px; padding-top: 20px; }
 @media (max-width: 767px), (pointer: coarse) and (max-height: 500px) { .cpf-delete { flex-direction: column; align-items: stretch; } }
 

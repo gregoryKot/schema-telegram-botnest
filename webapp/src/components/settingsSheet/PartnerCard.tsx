@@ -30,7 +30,7 @@ export function PartnerCard({ partner, confirmLeaveCode, setConfirmLeaveCode, on
   const tr = useTr();
   const name = partner.partnerName ?? 'Друг';
   const idx = partner.partnerIndex;
-  const done = partner.partnerTodayDone && idx !== null;
+  const done = partner.partnerTodayDone && typeof idx === 'number'; // нет индекса — нет и «—/10»
   const bars = weekBars(partner.partnerWeekAvgs);
   // Веб-аккаунт (Google/VK/MAX/почта) — не Telegram-id: tg:// вёл в никуда, ссылки нет.
   const chatUrl = partner.partnerTelegramId === null ? null : telegramChatUrl(partner.partnerTelegramId);

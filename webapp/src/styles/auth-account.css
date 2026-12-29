@@ -7,6 +7,8 @@
 .aa-root { flex: 1 1 auto; align-self: flex-start; min-width: 0; padding-top: var(--safe-top); min-height: 100vh; min-height: 100dvh; background: var(--bg); color: var(--text); width: 100%; box-sizing: border-box; }
 /* Поля плашки «нет сети» заданы под оболочку приложения — здесь их держит сама колонка. */
 .aa-root .offline-banner { margin: 0; }
+.aa-root > .ds-sheet-head { border-bottom: 0; }
+.aa-root .ds-list-title { font: var(--type-row); }
 .aa-alert { margin: -8px 0 0; }
 
 /* Плоские группы на бумаге страницы: линия --panel-line сверху, без белых карточек. */

@@ -45,7 +45,6 @@
 .st-section .ds-list-row, .st-section .st-field { border-bottom: 1px solid var(--st-rule); }
 .st-section .st-rows > :last-child { border-bottom: 0; }
 .st-section .st-body-block + .ds-list-row, .st-section .st-body-block + .st-body-block { border-top-color: var(--st-rule); }
-.st-section .ds-list-title { font-size: 1rem; font-weight: 400; }
 .st-eyebrow { margin-bottom: -10px; overflow-wrap: anywhere; }
 /* Строка-поле «Профиля»: подпись слева, контрол справа (вкладки, поле имени) */
 .st-field { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, auto); align-items: center; gap: 16px; min-height: 56px; padding: 12px 0; }
@@ -94,6 +93,8 @@
 .st-actions { display: flex; flex-wrap: wrap; gap: 8px 20px; align-items: center; }
 .st-actions > .st-grow { flex: 1 1 180px; min-width: 0; }
 .st-code { font-family: monospace; letter-spacing: 3px; }
+.st-code::placeholder { letter-spacing: 0; }
+.st-section .st-code { --field-bg: var(--surface); } /* на серой плитке — белое, как «Имя» */
 .st-code--center { text-align: center; letter-spacing: 4px; font-size: 1rem; }
 .st-input-err { border-color: var(--accent-red); }
 .st-fine { font: var(--type-caption); color: var(--text-sub); }
@@ -102,7 +103,7 @@
    высота ≥52, заголовок 16, линия --panel-line. Строки без фона и при наведении: отвечает стрелка
    (акцент у заголовка читался как ошибка: «Время» красным). */
 .st-overlay .ds-list-row, .st-about .ds-list-row { min-height: 52px; padding-top: 12px; padding-bottom: 12px; border-bottom-color: var(--line); }
-.st-overlay .ds-list-title, .st-about .ds-list-title { font-size: 1rem; }
+.st-overlay .ds-list-title, .st-about .ds-list-title { font: var(--type-row); }
 .st-overlay .ds-list-sub { font: var(--type-caption); color: var(--text-sub); text-wrap: pretty; }
 .st-arrow { flex-shrink: 0; font-size: 1rem; line-height: 1; color: var(--text-sub); transition: transform .15s, color .15s; }
 /* Только у мыши: на телефоне :hover залипал после тапа. */
@@ -130,7 +131,7 @@
 .st-opts { display: flex; flex-direction: column; border-top: 1px solid var(--line); }
 .st-check { display: inline-flex; color: var(--accent); }
 .st-check > .st-tick { width: 18px; height: 18px; }
-.st-opts > .ds-list-row { padding-inline: var(--space-12); border: 1px solid transparent; border-bottom-color: var(--line); }
+.st-opts > .ds-list-row.ds-list-row--flush { padding-inline: var(--space-16); border: 1px solid transparent; border-bottom-color: var(--line); }
 .st-opts > .ds-list-row[aria-pressed='true'] { background: var(--accent-soft); border-color: var(--accent); border-radius: var(--r-16); }
 .st-pause { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 16px 0; border-bottom: 1px solid var(--line); }
 
@@ -154,6 +155,7 @@
   .st-inner { padding: 20px 16px 48px; gap: 12px; }
   .st-skel-field { height: 52px; }
   .st-inner--sub { gap: 16px; }
+  .st-actions > .st-code { flex-basis: 100%; }
 }
 /* Раскладка на компьютере (разворот секций, оглавление, ширина колонки) — settings-nav.css. */
 .st-modal-close { margin-top: 16px; }
