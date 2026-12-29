@@ -11,7 +11,7 @@
    рвали названия по слогам, а знак теста ложился на кнопку). */
 .cs-top { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 16px; }
 .cs-expressed { container: cs-expressed / inline-size; display: flex; flex-direction: column; gap: 16px; }
-.cs-expressed-list { display: flex; flex-direction: column; gap: 4px; }
+.cs-expressed-list { display: flex; flex-direction: column; gap: 8px; }
 .cs-bar-row {
   display: grid; grid-template-columns: minmax(0, 1.8fr) minmax(56px, 1fr) 48px; gap: 16px; align-items: center;
   min-height: 44px; padding: 0; border: none; background: none; cursor: pointer;
@@ -79,14 +79,13 @@
 
 /* Баннер «Графические карты»: лист неба, текст слева, знак режимов крупно справа. */
 .cs-banner {
-  display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 16px; width: 100%;
+  display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 16px; width: 100%;
   min-height: 44px; box-sizing: border-box; padding: 24px 24px 24px 24px; border: 0; border-radius: var(--r-16);
   font: inherit; text-align: left; color: var(--text); cursor: pointer;
 }
 @media (hover: hover) and (pointer: fine) { .cs-banner:hover { background: var(--paper-sunk); } }
 .cs-banner-text { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
 .cs-banner-sub { font-size: 0.875rem; line-height: 1.45; color: var(--text-sub); }
-.cs-banner-arrow { margin-top: 4px; }
 .cs-banner-art { display: flex; width: 120px; }
 .cs-banner-art .scn-sign { width: 100%; }
 

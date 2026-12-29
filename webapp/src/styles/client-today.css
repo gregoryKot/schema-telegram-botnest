@@ -63,7 +63,7 @@
    не больше доли поля квадрата (cqi, ниже), так слово встаёт в поле на любой ширине; на 390 — прежний. */
 .ct-squares > .pp-square { container-type: inline-size; }
 .ct-home .pp-square-foot { align-items: flex-end; }
-.ct-home .pp-square-foot .pp-meta { min-width: 0; text-wrap: balance; font-size: 0.875rem; font-weight: 500; letter-spacing: 0; color: var(--text-muted); }
+.ct-home .pp-square-foot .pp-meta { min-width: 0; text-wrap: balance; font: var(--type-caption); letter-spacing: 0; color: var(--text-muted); }
 .ct-home .pp-arrow { flex-shrink: 0; }
 
 /* Следующий шаг пути: мягкий акцент с кромкой внутрь (плитка не растёт) и метка над названием. */
@@ -118,6 +118,7 @@
   .ct-link.ct-head-why { font: var(--type-action); }
   .topbar-sos.ct-head-sos { padding: 0 8px 0 4px; }
   .ct-head-map { margin-inline: -4px; }
+  .ct-head-map-dot { right: 0; } /* не касается круга лупы */
   .ct-home .pp-square { padding-left: 16px; padding-right: 12px; }
 }
 

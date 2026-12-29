@@ -8,8 +8,6 @@
 .mm2-pal-scroll > .mm2-sec, .mm2-pal-scroll > .mm2-cat { border-bottom: 1px solid var(--line); }
 .mm2-sec + .mm2-sec { margin-top: 0; }
 .mm2-sec > .mm2-pal-head, .mm2-sec > div > .mm2-pal-head, .mm2-sec > div > .mm2-pal-headrow > .mm2-pal-head { min-height: 48px; }
-.mm2-sec > .mm2-pal-head .mm2-pal-head-name, .mm2-sec > div > .mm2-pal-head .mm2-pal-head-name,
-.mm2-sec > div > .mm2-pal-headrow .mm2-pal-head-name { font: var(--type-row); }
 
 /* ── Подсказки: чипы и панель над ними ── */
 .mm2-guide-dock { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
@@ -32,7 +30,7 @@
 .mm2-open-h .mm2-rename { width: 280px; }
 
 /* ── Листы карт телефона («Бланк случая»): по одному в ряд ── */
-.mm2-sheets { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; margin-bottom: 20px; }
+.mm2-sheets { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; margin-bottom: 20px; }
 .mm2-sheet { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; min-height: 96px; padding: 16px; border: 0; font: inherit; text-align: left; cursor: pointer; }
 .mm2-sheet-eye { display: flex; align-items: center; gap: 12px; font: var(--type-caption); color: var(--text-muted); }
 .mm2-sheet-eye .pp-art { width: 34px; height: auto; flex: none; }

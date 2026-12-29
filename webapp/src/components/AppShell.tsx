@@ -22,7 +22,7 @@ import { Sidebar } from './appShell/Sidebar';
 import { isAccountPath, type Section, sectionFromPath } from './appShell/navigation';
 import { historyWindow, useTrackerHistory } from './appShell/useTrackerHistory';
 import { MOBILE_NAV_ITEMS, DESKTOP_NAV_ITEMS } from './appShell/navItems';
-import '../styles/client-frame.css'; // рамка клиентских страниц на ≥768 (#925)
+import '../styles/client-frame.css'; import '../styles/client-roles.css'; // рамка клиентских страниц на ≥768 (#925)
 import { MobileNav } from './appShell/MobileNav';
 import { QuickActions } from './quickActions/QuickActions';
 import { useHostShell } from '../hooks/useHostShell';
