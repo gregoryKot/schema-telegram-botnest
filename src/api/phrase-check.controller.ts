@@ -9,20 +9,13 @@ import {
   Req,
   UseGuards,
 } from '@nestjs/common';
-import { Request } from 'express';
-import { uid, parseId } from './request-utils';
+import { uid, parseId, type AuthRequest } from './request-utils';
 import { RequestKey } from './request-key';
 import { PhraseCheckService } from '../bot/phrase-check.service';
 import { TelegramAuthGuard } from './telegram-auth.guard';
 import { PhraseCheckDto, UpdatePhraseCheckDto } from './dto/phrase-check.dto';
 import type { PhraseMarkId } from '../bot/phrase-check.constants';
 
-interface AuthRequest extends Request {
-  webUser: { userId: bigint };
-}
-
-// Упражнение «Разобрать фразу»: собственный контроллер, а не ветка в
-// exercises.controller.ts (правило №10 — файл-долг не пухнет дальше).
 @Controller('api')
 @UseGuards(TelegramAuthGuard)
 export class PhraseCheckController {
@@ -31,6 +24,12 @@ export class PhraseCheckController {
   @Get('phrase-checks')
   getPhraseChecks(@Req() req: AuthRequest) {
     return this.phraseChecks.getPhraseChecks(uid(req));
+  }
+
+  @Get('phrase-checks/:id') // «Мой путь»: запись по id
+  getPhraseCheck(@Req() req: AuthRequest, @Param('id') id: string) {
+    const checkId = parseId(id, { int32: true });
+    return this.phraseChecks.getPhraseCheck(uid(req), checkId);
   }
 
   @Post('phrase-checks')
@@ -51,8 +50,7 @@ export class PhraseCheckController {
     );
   }
 
-  // Правка уже сохранённого разбора: только rewrite (ответ Здорового
-  // Взрослого) — фраза и приметы критика неизменны, см. заголовок сервиса.
+  // Правится только rewrite: фраза и приметы — факт момента.
   @Patch('phrase-checks/:id')
   updatePhraseCheck(
     @Req() req: AuthRequest,
