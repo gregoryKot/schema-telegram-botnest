@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { api } from '../../api';
 import type { AvailabilityRule } from '../../api';
-import { card, btn, btnGhost } from './shared';
+import { card } from './shared';
 import { CalendarWeek } from './calendar/CalendarWeek';
 import { ScheduleTimezonePicker } from './ScheduleTimezonePicker';
 import { ScheduleSlotStepPicker } from './ScheduleSlotStepPicker';
@@ -56,10 +56,10 @@ export function ScheduleSection({
           <span style={{ flex: 1, color: 'var(--text-sub)', fontSize: '0.875rem' }}>
             {pad(r.startHour)}:{pad(r.startMinute)}–{pad(r.endHour)}:{pad(r.endMinute)} · {r.sessionDuration} мин
           </span>
-          <button style={{ ...btnGhost, padding: '4px 10px', fontSize: '0.75rem' }} onClick={() => api.adminToggleRule(adminKey, r.id, !r.isActive).then(onChange)}>
+          <button className="ds-btn ds-btn--secondary" onClick={() => api.adminToggleRule(adminKey, r.id, !r.isActive).then(onChange)}>
             {r.isActive ? 'Выкл' : 'Вкл'}
           </button>
-          <button aria-label="Удалить правило" style={{ ...btnGhost, padding: '4px 10px', fontSize: '0.75rem', color: 'var(--accent-red)' }} onClick={() => api.adminDeleteRule(adminKey, r.id).then(onChange)}>✕</button>
+          <button aria-label="Удалить правило" className="ds-btn ds-btn--secondary" style={{ color: 'var(--accent-red)' }} onClick={() => api.adminDeleteRule(adminKey, r.id).then(onChange)}>✕</button>
         </div>
       ))}
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--space-8)', alignItems: 'center', marginTop: 16 }}>
@@ -70,7 +70,7 @@ export function ScheduleSection({
         <span className="u-faint">–</span>
         <input className="ds-input ds-input--sm" type="time" value={end} onChange={e => setEnd(e.target.value)} />
         <label className="u-faint13">сессия<input className="ds-input ds-input--sm" style={{ width: 56, marginLeft: 4 }} type="number" value={duration} onChange={e => setDuration(Number(e.target.value))} /></label>
-        <button style={btn} onClick={add}>Добавить</button>
+        <button className="ds-btn" onClick={add}>Добавить</button>
       </div>
     </section>
   );

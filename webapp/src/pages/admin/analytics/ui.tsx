@@ -1,5 +1,5 @@
 import type { CSSProperties, ReactNode } from 'react';
-import { btn, card } from '../shared';
+import { card } from '../shared';
 import { Skeleton } from '../../../components/Skeleton';
 
 /** Одна строка вверху вкладки: что здесь видно. */
@@ -11,7 +11,7 @@ export function ErrorRetry({ message, onRetry }: { message: string; onRetry: () 
   return (
     <div role="alert" style={{ ...card, display: 'flex', flexDirection: 'column', gap: 12, alignItems: 'flex-start' }}>
       <span style={{ color: 'var(--accent-red)', fontSize: '0.875rem' }}>{message}</span>
-      <button type="button" style={{ ...btn, minHeight: 44 }} onClick={onRetry}>Повторить</button>
+      <button type="button" className="ds-btn" onClick={onRetry}>Повторить</button>
     </div>
   );
 }

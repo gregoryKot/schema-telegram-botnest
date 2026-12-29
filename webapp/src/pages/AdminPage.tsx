@@ -5,7 +5,6 @@ import { ArticlesSection } from './admin/ArticlesSection';
 import { PhotoSection } from './admin/PhotoSection';
 import { HealthyAdultSection } from './admin/HealthyAdultSection';
 import { AnalyticsSection } from './admin/analytics/AnalyticsSection';
-import { btn } from './admin/shared';
 import { StyleBookTab } from './admin/styleBook/StyleBookTab';
 import { TABS, type Tab } from './admin/tabs';
 
@@ -38,26 +37,26 @@ export function AdminPage() {
   // shouldRecordSession), и админка технически внутри её allow-list —
   // экран редактирования сайта не должен уйти в запись сессии.
   if (!authed) return (
-    <div className="ym-hide-content" style={{ flex: 1, minHeight: '100dvh', display: 'flex', flexDirection: 'column', justifyContent: 'center', boxSizing: 'border-box', maxWidth: 420, margin: '0 auto', padding: '40px 20px', fontFamily: 'var(--sans)' }}>
-      <h1 style={{ fontFamily: 'var(--serif)', fontSize: '1.75rem', fontWeight: 400, color: 'var(--text)' }}>Админка</h1>
-      <p style={{ color: 'var(--text-sub)', fontSize: '0.9375rem' }}>Введите ключ доступа (ADMIN_BOOKING_KEY).</p>
-      <div style={{ display: 'flex', gap: 'var(--space-8)', marginTop: 12 }}>
+    <div className="ym-hide-content" style={{ flex: 1, minHeight: '100dvh', display: 'flex', flexDirection: 'column', justifyContent: 'center', boxSizing: 'border-box', maxWidth: 'var(--dialog-max)', margin: '0 auto', padding: '32px 20px', fontFamily: 'var(--sans)' }}>
+      <h1 style={{ font: 'var(--type-page)', color: 'var(--text)', marginBottom: 8 }}>Админка</h1>
+      <p style={{ color: 'var(--text-sub)', font: 'var(--type-text)' }}>Введите ключ доступа (ADMIN_BOOKING_KEY).</p>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-8)', marginTop: 12 }}>
         <input aria-label="Ключ" className="ds-input u-flex1" type="password" value={keyInput} onChange={e => setKeyInput(e.target.value)}
           onKeyDown={e => e.key === 'Enter' && tryKey()} placeholder="Ключ" />
-        <button style={btn} onClick={tryKey}>Войти</button>
+        <button type="button" className="ds-btn" onClick={tryKey}>Войти</button>
       </div>
-      {keyError && <p style={{ color: 'var(--accent-red)', fontSize: '0.8125rem', marginTop: 8 }}>Неверный ключ</p>}
+      {keyError && <p style={{ color: 'var(--accent-red)', font: 'var(--type-caption)', marginTop: 8 }}>Неверный ключ</p>}
     </div>
   );
 
   return (
     <div className="ym-hide-content" style={{ width: '100%', boxSizing: 'border-box', maxWidth: 760, margin: '40px auto', padding: '0 20px 80px', fontFamily: 'var(--sans)' }}>
-      <h1 style={{ fontFamily: 'var(--serif)', fontSize: '1.875rem', fontWeight: 400, color: 'var(--text)', marginBottom: 20 }}>Админка</h1>
+      <h1 style={{ font: 'var(--type-page)', color: 'var(--text)', marginBottom: 20 }}>Админка</h1>
 
-      <div style={{ display: 'flex', gap: 6, marginBottom: 24, flexWrap: 'wrap' }}>
+      <div style={{ display: 'flex', gap: 8, marginBottom: 24, flexWrap: 'wrap' }}>
         {TABS.map(t => (
           <button key={t.id} onClick={() => setTab(t.id)}
-            className={`ds-btn ds-btn--sm${tab === t.id ? '' : ' ds-btn--secondary'}`}>{t.label}</button>
+            className={`ds-btn${tab === t.id ? '' : ' ds-btn--secondary'}`}>{t.label}</button>
         ))}
       </div>
 
