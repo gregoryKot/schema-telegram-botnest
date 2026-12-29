@@ -2,9 +2,9 @@
    отсчёт фазы белым квадратиком на сцене, полоса фаз 4 : 4 : 6. Подключает сам компонент: лист из
    ⌘K и с итога разбора живёт вне раздела «Практики», и в сборке файл может встать раньше
    index.css — правило, спорящее с ds-*, пишется на два класса. Мелкий текст на бумаге — --text-sub.
-   Размеры — по ширине самого листа (container query): он стоит и в колонке раздела, и в листе 560. */
+   Размеры — по ширине самого листа (container query): он стоит и в колонке раздела, и в листе. */
 .qb { container: qb / inline-size; box-sizing: border-box; width: 100%; padding: 20px 20px 16px; }
-.pp-paper.qb { border-radius: var(--r-24); }
+.pp-paper.qb:not(.qb--sheet) { border-radius: var(--r-24); }
 /* Сетка — во внутренней обёртке: запрос по ширине контейнера не меняет сам контейнер. */
 .qb-in { display: grid; grid-template-columns: minmax(0, 1fr); row-gap: 8px; }
 .qb-scene { position: relative; justify-self: center; width: min(100%, 248px); }
@@ -76,3 +76,6 @@ html[data-reduce-motion="1"] .qb-seg.is-now .qb-fill { animation-duration: var(-
 .qb:not(.qb--sheet) .ds-btn.qb-main { background: var(--on-accent); border-color: var(--on-accent); color: var(--accent); }
 .qb:not(.qb--sheet) .qb-bar { background: color-mix(in srgb, var(--on-accent) 32%, transparent); }
 .qb:not(.qb--sheet) .qb-fill { background: var(--on-accent); }
+/* В окне-листе — роли окна: заголовок section, текст 16. */
+.qb.qb--sheet .qb-title { font: var(--type-section); }
+.qb.qb--sheet .qb-text { font: var(--type-text); }

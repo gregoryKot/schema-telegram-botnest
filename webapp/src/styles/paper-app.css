@@ -28,8 +28,9 @@
   letter-spacing: -0.02em; color: var(--text); text-wrap: balance;
 }
 /* В окне, плитке и карточке на странице заголовок — section. */
-.pa-sheet--window .pa-sheet-title, .nt-tile .pa-sheet-title, .pa-sheet.cs-hero .pa-sheet-title, .pa-sheet.cs-wheel .pa-sheet-title { font: var(--type-section); }
-.pa-sheet-sub { margin: 0; max-width: var(--measure); font-size: 0.9375rem; line-height: 1.5; color: var(--text-sub); text-wrap: pretty; }
+.pa-sheet--window .pa-sheet-title, .nt-tile .pa-sheet-title, .sheet-modal-box .pa-sheet-title, .pa-sheet.cs-hero .pa-sheet-title, .pa-sheet.cs-wheel .pa-sheet-title { font: var(--type-section); }
+.sheet-modal > .sheet-modal-box .pp-paper.pp-paper { border-radius: var(--r-16); } /* внутри окна — не круглее окна (paper.css даёт бумаге страницы 24) */
+.pa-sheet-sub { margin: 0; max-width: var(--measure); font: var(--type-text); color: var(--text-sub); text-wrap: pretty; }
 .pa-sheet-meta { font-size: 0.8125rem; font-weight: 600; letter-spacing: .02em; color: var(--text-sub); }
 .pa-sheet-art { display: flex; align-items: center; justify-content: center; width: 160px; }
 .pa-sheet-art .scn-sign { width: 100%; }
@@ -117,7 +118,7 @@
     container-name: pa-spread-sheet; grid-template-columns: minmax(0, 1fr); gap: 20px; padding: 32px 32px 32px; border-radius: var(--r-16);
   }
   .pa-spread-side .pa-sheet-body { gap: 12px; }
-  .pa-spread-side .pa-sheet-sub { font-size: 0.9375rem; line-height: 1.5; }
+  .pa-spread-side .pa-sheet-sub { font: var(--type-text); }
   .pa-spread-side .pa-sheet-art { order: -1; justify-self: start; justify-content: flex-start; width: 180px; }
   .pa-spread-side .pa-sheet[data-sign] > .pa-sheet-art { margin-left: -20px; }
   .pa-spread-side .pa-sheet--compact .pa-sheet-art { width: 120px; }
@@ -132,6 +133,7 @@
 .pa-done-scene > .scn { width: min(100%, 300px); }
 .ds-label.pa-done-label { font: var(--type-caption); letter-spacing: 0; color: var(--text-muted); }
 .pa-done-title { margin: 0; font: var(--type-page); letter-spacing: -0.04em; color: var(--text); text-wrap: balance; }
+.sheet-modal-box .pa-done-title { font: var(--type-section); letter-spacing: 0; }
 .pa-done-sub { margin: 0; font-size: 0.9375rem; line-height: 1.55; color: var(--text-sub); text-wrap: pretty; }
 .pa-done-actions { align-self: stretch; display: flex; flex-direction: column; align-items: center; gap: 4px; margin-top: 16px; }
 .ds-btn.pa-done-primary { width: 100%; }

@@ -1,5 +1,5 @@
 // Шит шаринга карточки: превью + «Поделиться» + «Скопировать текст»; логика — shared/useShareCard (№3).
-// Превью — лист бумаги без рамки, по высоте вписан под обе кнопки (share-sheet.css).
+// Превью — лист бумаги без рамки, по высоте вписан над кнопками (share-sheet.css).
 import { useRef } from 'react';
 import { useHistorySheet } from '../hooks/useHistorySheet';
 import { TherapyLine } from '../components/therapy/TherapyLine';
@@ -50,7 +50,7 @@ export function ShareCardSheet({
 
   return (
     <BottomSheetShell goBack={goBack} zIndex={zIndex} label={title}>
-        <h2 className="ds-h3 sd-share-title">{title}</h2>
+        <h2 className="sk-dialog-title sd-share-title">{title}</h2>
         <div className="ds-sub sd-share-sub">Картинка уйдёт вместе со ссылкой</div>
 
         <div className="sd-canvas">
@@ -59,21 +59,21 @@ export function ShareCardSheet({
 
         {s.showText && <pre className="sd-pre">{s.text}</pre>}
 
-        <button
-          onClick={() => void s.share()}
-          disabled={s.sharing}
-          className="ds-btn sd-wide"
-        >
-          {s.saved ? <CheckIcon size={17} /> : <ShareIcon size={17} />}
-          {s.shareLabel}
-        </button>
-        <button
-          onClick={() => void s.copy()}
-          className={'ds-btn ds-btn--secondary sd-wide sd-wide-gap' + (s.copied ? ' is-ok' : s.failed ? ' is-err' : '')}
-        >
-          {s.copied && <CheckIcon size={17} />}
-          {s.copied ? 'Текст скопирован' : s.failed ? 'Не получилось' : 'Скопировать текст'}
-        </button>
+        <div className="sk-dialog-actions">
+          <button
+            type="button"
+            onClick={() => void s.copy()}
+            className={'ds-btn ds-btn--secondary sd-wide' + (s.copied ? ' is-ok' : s.failed ? ' is-err' : '')}
+          >
+            {s.copied && <CheckIcon size={17} />}
+            {s.copied ? 'Текст скопирован' : s.failed ? 'Не получилось' : 'Скопировать текст'}
+          </button>
+          <button type="button" onClick={() => void s.share()} disabled={s.sharing} className="ds-btn sd-wide">
+            {s.saved ? <CheckIcon size={17} /> : <ShareIcon size={17} />}
+            {s.shareLabel}
+          </button>
+        </div>
+        <button type="button" className="ds-link pa-quiet sk-dialog-link" onClick={goBack}>Закрыть</button>
         {therapyNote && <TherapyLine place="share" text={bridge.lineHome} />}
     </BottomSheetShell>
   );
