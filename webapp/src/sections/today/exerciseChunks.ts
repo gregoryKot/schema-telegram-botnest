@@ -9,6 +9,6 @@ export const SafePlaceEx = lazy(() => import('../../components/exercises/SafePla
 export const WarmWordsEx = lazy(() => import('../../components/exercises/WarmWordsEx').then(m => ({ default: m.WarmWordsEx })));
 export const PhraseCheckEx = lazy(() => import('../../components/exercises/PhraseCheckEx').then(m => ({ default: m.PhraseCheckEx })));
 export const SchemaFlashcard = lazy(() => import('../../components/SchemaFlashcard').then(m => ({ default: m.SchemaFlashcard })));
-export const YSQTestSheet = lazy(() => import('../../components/YSQTestSheet').then(m => ({ default: m.YSQTestSheet })));
+export const YsqTaskSheet = lazy(() => import('./YsqTaskSheet').then(m => ({ default: m.YsqTaskSheet })));
 export const QuickEntrySheet = lazy(() => import('../../components/diary/QuickEntrySheet').then(m => ({ default: m.QuickEntrySheet })));
 export const TasksHub = lazy(() => import('../tasks/TasksHub').then(m => ({ default: m.TasksHub })));

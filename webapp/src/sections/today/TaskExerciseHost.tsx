@@ -1,5 +1,5 @@
 import { Suspense } from 'react';
-import { BeliefCheckEx, SchemaEx, ModeEx, LetterEx, SafePlaceEx, WarmWordsEx, PhraseCheckEx, SchemaFlashcard, YSQTestSheet, QuickEntrySheet } from './exerciseChunks';
+import { BeliefCheckEx, SchemaEx, ModeEx, LetterEx, SafePlaceEx, WarmWordsEx, PhraseCheckEx, SchemaFlashcard, YsqTaskSheet, QuickEntrySheet } from './exerciseChunks';
 import { ExScreenSkeleton } from '../../components/exercises/ExScreen';
 import { ExBackLabelContext, EX_BACK_DEFAULT } from '../../components/exercises/exBackLabel';
 import type { OpenExercise } from './useTaskLauncher';
@@ -35,7 +35,7 @@ export function TaskExerciseHost({ open, run = null, onBack, onComplete, onSaveF
       {open.ex === 'warm' && <WarmWordsEx onBack={onBack} onOpenModeCard={onOpenExercise && (() => onOpenExercise({ ex: 'mode' }))} />}
       {open.ex === 'phrase' && <PhraseCheckEx onBack={onBack} onComplete={onComplete} />}
       {open.ex === 'flashcard' && <SchemaFlashcard onClose={onBack} onOpenTracker={() => onOpenTracker()} onComplete={onComplete} onSaveFailed={onSaveFailed} fromTask={run !== null} />}
-      {open.ex === 'ysq' && <YSQTestSheet onClose={onBack} autoResume />}
+      {open.ex === 'ysq' && <YsqTaskSheet onClose={onBack} />}
       {open.ex === 'diary' && <QuickEntrySheet onClose={onBack} onSaved={notifyTasksChanged} initialTag={open.tag} />}
     </Suspense>
     </ExBackLabelContext.Provider>

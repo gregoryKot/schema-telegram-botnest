@@ -45,7 +45,7 @@ export function NotificationsSection({ settings, tzLabel, patch, openSubView, le
         <SRow title="Напоминания" sub="Заполнить трекер в выбранный час" right={<Toggle label="Напоминания" on={reminders} onClick={() => patch(remindersPatch(!reminders))} />} />
         <SRow title="Итоги дня" sub="Сводка и вехи после заполнения трекера" right={<Toggle label="Итоги дня" on={summary} onClick={() => patch({ notifySummaryEnabled: !summary })} />} />
         {settings.notifyEnabled && (
-          <SRow title="Повторы недели" sub={tr('Раз в неделю: что чаще всего повторялось в твоих записях. Ведёт в «Карту себя»', 'Раз в неделю: что чаще всего повторялось в ваших записях. Ведёт в «Карту себя»')}
+          <SRow title="Повторы недели" sub={tr('Раз в неделю: что чаще всего повторялось в твоих записях. Ведёт на «Мою карту»', 'Раз в неделю: что чаще всего повторялось в ваших записях. Ведёт на «Мою карту»')}
             right={<Toggle label="Повторы недели" on={weeklyRepeat} onClick={() => patch({ notifyWeeklyRepeatEnabled: !weeklyRepeat })} />} />
         )}
       </>) : (
