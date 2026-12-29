@@ -1,6 +1,7 @@
 // Карточка одного дня недели: шапка (дата, счётчик свободных, кнопка на весь
 // день) + ряд чипов-слотов. Пустой день — тонкая подпись, не пустота без причины.
 import type { AdminCalendarCell, AdminCalendarDay } from '../../../api';
+import { btnGhost } from '../shared';
 import { dayAction } from './calendarModel';
 import { dayStatus, fmtDayTitle } from './calendarFormat';
 import { SlotChip } from './SlotChip';
@@ -33,7 +34,7 @@ export function DayCard({
           <button
             type="button"
             disabled={dayPending}
-            className="ds-btn ds-btn--secondary"
+            style={{ ...btnGhost, padding: '4px 10px', fontSize: '0.75rem', opacity: dayPending ? 0.6 : 1 }}
             onClick={() => onDayAction(day, action)}
           >
             {action.label}

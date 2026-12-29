@@ -6,6 +6,7 @@ import { api } from '../../../api';
 import type { AdminCalendar, AdminCalendarCell, AdminCalendarDay } from '../../../api';
 import { useReportedData } from '../../../hooks/useAsyncData';
 import { Skeleton } from '../../../components/Skeleton';
+import { btnGhost } from '../shared';
 import { DayCard } from './DayCard';
 import { chipStyles } from './chipStyles';
 import { cellAction, dayAction, shiftWeek, todayIn, weekOf } from './calendarModel';
@@ -52,9 +53,9 @@ export function CalendarWeek({ adminKey }: { adminKey: string }) {
   return (
     <div>
       <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-8)', marginBottom: 6, flexWrap: 'wrap' }}>
-        <button type="button" aria-label="Предыдущая неделя" className="ds-btn ds-btn--secondary" onClick={() => setRange(shiftWeek(from, -1))}>‹</button>
-        <button type="button" className="ds-btn ds-btn--secondary" onClick={() => setRange(weekOf(todayIn(timezone)))}>Сегодня</button>
-        <button type="button" aria-label="Следующая неделя" className="ds-btn ds-btn--secondary" onClick={() => setRange(shiftWeek(from, 1))}>›</button>
+        <button type="button" aria-label="Предыдущая неделя" style={{ ...btnGhost, padding: '4px 10px', fontSize: '0.875rem' }} onClick={() => setRange(shiftWeek(from, -1))}>‹</button>
+        <button type="button" style={{ ...btnGhost, padding: '4px 10px', fontSize: '0.75rem' }} onClick={() => setRange(weekOf(todayIn(timezone)))}>Сегодня</button>
+        <button type="button" aria-label="Следующая неделя" style={{ ...btnGhost, padding: '4px 10px', fontSize: '0.875rem' }} onClick={() => setRange(shiftWeek(from, 1))}>›</button>
         <strong style={{ fontSize: '0.875rem', color: 'var(--text)', marginLeft: 'var(--space-4)' }}>{fmtWeekTitle(from, to)}</strong>
       </div>
       {data && (

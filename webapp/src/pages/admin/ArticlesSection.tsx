@@ -5,7 +5,7 @@ import { useReportedData } from '../../hooks/useAsyncData';
 import { ArticleEditor } from './ArticleEditor';
 import { HistoryConfirmDialog } from '../../components/HistoryConfirmDialog';
 import { useConfirmedAction } from '../../../../shared/src/hooks/useConfirmedAction';
-import { card } from './shared';
+import { card, btn, btnGhost } from './shared';
 import { formatMoment } from '../../../../shared/src/utils/dateText';
 /** Articles admin tab: list with create/edit/delete, backed by the WYSIWYG editor. */
 export function ArticlesSection({ adminKey }: { adminKey: string }) {
@@ -38,7 +38,7 @@ export function ArticlesSection({ adminKey }: { adminKey: string }) {
     <section style={card}>
       <div style={{ display: 'flex', alignItems: 'center', marginBottom: 14 }}>
         <h2 style={{ fontFamily: 'var(--serif)', fontSize: '1.625rem', fontWeight: 400, letterSpacing: '-0.01em', color: 'var(--text)', margin: 0, flex: 1 }}>Статьи</h2>
-        <button className="ds-btn" onClick={() => setEditing('new')}>+ Новая статья</button>
+        <button style={btn} onClick={() => setEditing('new')}>+ Новая статья</button>
       </div>
       {/* Сбой ≠ пусто: неверный ключ или обрыв сети раньше выглядел как «статей нет». */}
       {failed && <p role="alert" style={{ color: 'var(--accent-red)', fontSize: '0.875rem' }}>Не удалось загрузить статьи — возможно, неверный админ-ключ или нет соединения.</p>}
@@ -49,8 +49,8 @@ export function ArticlesSection({ adminKey }: { adminKey: string }) {
             <div style={{ color: 'var(--text)', fontSize: '0.875rem', fontWeight: 600 }}>{a.title}</div>
             <div style={{ color: 'var(--text-faint)', fontSize: '0.75rem' }}>/{a.slug} · {a.readMin} мин · {formatMoment(new Date(a.date), {}, 'ru')}</div>
           </div>
-          <button className="ds-btn ds-btn--secondary" onClick={() => setEditing(a)}>Редактировать</button>
-          <button aria-label="Удалить статью" className="ds-btn ds-btn--secondary" style={{ color: 'var(--accent-red)' }}
+          <button style={{ ...btnGhost, padding: '5px 12px', fontSize: '0.8125rem' }} onClick={() => setEditing(a)}>Редактировать</button>
+          <button aria-label="Удалить статью" style={{ ...btnGhost, padding: '5px 12px', fontSize: '0.8125rem', color: 'var(--accent-red)' }}
             onClick={() => askDelete(a)}>
             ✕
           </button>

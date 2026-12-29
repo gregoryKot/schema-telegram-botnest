@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { api } from '../../api';
 import type { AuditedPhrase, PhraseIssue } from '../../api';
-import { card } from './shared';
+import { card, btn, btnGhost } from './shared';
 
 /**
  * Проверка текста фразы до сохранения + проверка всего пула.
@@ -90,13 +90,13 @@ export function HealthyAdultCheck({ adminKey }: { adminKey: string }) {
 
       <div style={{ display: 'flex', gap: 'var(--space-8)', flexWrap: 'wrap' }}>
         <button
-          className="ds-btn"
+          style={{ ...btn, opacity: busy || draft.trim() === '' ? 0.5 : 1 }}
           disabled={busy || draft.trim() === ''}
           onClick={check}
         >
           Проверить
         </button>
-        <button className="ds-btn ds-btn--secondary" disabled={busy} onClick={auditPool}>
+        <button style={{ ...btnGhost, opacity: busy ? 0.5 : 1 }} disabled={busy} onClick={auditPool}>
           Проверить весь пул
         </button>
       </div>

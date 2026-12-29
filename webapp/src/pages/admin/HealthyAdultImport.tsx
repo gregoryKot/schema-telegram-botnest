@@ -3,7 +3,7 @@ import { useReportedData } from '../../hooks/useAsyncData';
 import { PaperAlert } from '../../components/paper/PaperAlert';
 import { api } from '../../api';
 import type { HealthyAdultPhrase, HealthyAdultPoolStatus } from '../../api';
-import { card } from './shared';
+import { card, btn } from './shared';
 
 /**
  * Массовое добавление фраз в пул канала + остаток пула.
@@ -68,7 +68,7 @@ export function HealthyAdultImport({
         onChange={(e) => setDraft(e.target.value)}
       />
       <div style={{ display: 'flex', gap: 'var(--space-10)', marginTop: 10, alignItems: 'center', flexWrap: 'wrap' }}>
-        <button className="ds-btn" onClick={submit} disabled={busy || lineCount === 0}>
+        <button style={btn} onClick={submit} disabled={busy || lineCount === 0}>
           {busy ? 'Добавляю…' : `Добавить (${lineCount})`}
         </button>
       </div>
