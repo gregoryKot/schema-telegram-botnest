@@ -40,20 +40,21 @@ export function DonateNudge({ blocked = false }: { blocked?: boolean } = {}) {
 }
 
 // Окно входа, а не лист снизу: та же шапка-лист, что у согласий (солома и знак продукта — просьба
-// о самом продукте), кольцо автофокуса на «Поддержать» только с клавиатуры (Dialog).
+// о самом продукте), кольцо автофокуса только с клавиатуры (Dialog).
 function DonateNudgeSheet({ onClose }: { onClose: () => void }) {
   const tr = useTr();
   const goBack = useHistorySheet(onClose);
   const close = () => { writeLocal(SHOWN_KEY, String(Date.now())); goBack(); };
   return (
-    <Dialog label="Поддержать проект" onClose={close} closeOnEscape zIndex={200} maxWidth={440}>
+    <Dialog label="Поддержать проект" onClose={close} closeOnEscape zIndex={200}>
       <EntryHead look={{}} art={<EntryBrand />} title="Поддержать проект" />
-      <p className="sk-dialog-text sk-nudge-text">
+      <p className="sk-dialog-text">
         {tr('«Всё по схеме» бесплатное и без рекламы. Если оно тебе помогает — поддержи развитие любой суммой. Это правда помогает.', '«Всё по схеме» бесплатное и без рекламы. Если оно вам помогает — поддержите развитие любой суммой. Это правда помогает.')}
       </p>
-      <ExternalLink href="/donate" onClick={close} className="ds-btn sk-wide-btn sk-nudge-link">
-        Поддержать</ExternalLink>
-      <button type="button" onClick={close} className="ds-link ef-later">Позже</button>
+      <div className="sk-dialog-actions">
+        <button type="button" onClick={close} className="ds-btn ds-btn--secondary">Позже</button>
+        <ExternalLink href="/donate" onClick={close} className="ds-btn sk-nudge-link">Поддержать</ExternalLink>
+      </div>
     </Dialog>
   );
 }

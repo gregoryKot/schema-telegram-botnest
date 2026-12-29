@@ -22,13 +22,13 @@ export function SelfHelpSheet({ onClose }: { onClose: () => void }) {
   const [lead, ...rest] = buildSelfHelpParagraphs(tr);
   return (
     <>
-      <BottomSheetShell goBack={goBack} zIndex={310} maxWidth={560} label={SELF_HELP_TITLE}>
+      <BottomSheetShell goBack={goBack} zIndex={310} label={SELF_HELP_TITLE}>
         <div className="pp-head pp-paper sh-head" style={hueStyle(SELF_HELP_LOOK.hue)}>
           <h2 className="sh-title">{glue(SELF_HELP_TITLE)}</h2><SignHero sign={SELF_HELP_LOOK.sign} />
         </div>
         <p className="sh-lead">{glue(lead)}</p>
         {rest.map((p) => <p key={p} className="sh-text">{glue(p)}</p>)}
-        <div className="sh-actions">
+        <div className="sk-dialog-actions sh-actions">
           <button type="button" className="ds-btn ds-btn--secondary" onClick={() => setContacts(true)}>Контакты помощи</button>
           <button type="button" className="ds-btn" onClick={goBack}>Понятно</button>
         </div>
