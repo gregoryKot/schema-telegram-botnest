@@ -13,7 +13,8 @@
 /* Ободряющая фраза перед кнопкой. Не .cw-note: это имя занято колесом детства (sheet-childhood.css). */
 .cw-tip { margin: 0; font: var(--type-caption); color: var(--text); }
 /* Подпись внизу «Зачем это всё» — строка моста (TherapyLine, th-line): слева и цветом ds-sub, без своего отступа (его даёт gap). */
-.cw-inner .cw-foot { margin: 0; text-align: left; color: var(--text-muted); }
+.cw-inner > .ds-aside.cw-foot { margin: 0; }
+.cw-why-head > .ds-eyebrow { font: var(--type-caption); }
 
 @media (max-width: 767px), (pointer: coarse) and (max-height: 500px) {
   .cw-inner { padding: 20px 16px calc(24px + env(safe-area-inset-bottom)); }
@@ -48,7 +49,7 @@
   display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 16px; row-gap: 8px; align-items: center;
   margin: 0; padding: 20px 20px 20px 20px; border-radius: var(--r-24);
 }
-.cw-thing-title { grid-column: 1; grid-row: 1; margin: 0; font: var(--type-section); }
+.pp-title.cw-thing-title { grid-column: 1; grid-row: 1; margin: 0; font: var(--type-section); }
 /* Знак в шапке листа — бокс одной высоты (40) по центру строки названия, у края: полоски (поле 120×100)
    при ширине 84 вставали вдвое выше ленты и камешков (120×64), и текст «Трекера» начинался ниже, чем у
    соседей (ревью вёрстки g1 r2). Ширина — по пропорции знака. */

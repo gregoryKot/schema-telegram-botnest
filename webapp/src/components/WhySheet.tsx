@@ -40,7 +40,7 @@ export function WhySheet({ onClose }: Props) {
         <WhyLegend />
         <SoloLimits />
         <div className="cw-sticky"><button type="button" className="ds-btn ds-btn--lg" onClick={goBack}>Понятно, начнём</button></div>
-        <TherapyLine place="why" text={bridge.lineHome} className="cw-foot" />
+        <TherapyLine place="why" text={bridge.lineHome} className="cw-foot" block />
       </div>
     </div>
   );

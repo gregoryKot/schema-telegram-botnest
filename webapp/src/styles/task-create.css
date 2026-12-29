@@ -22,6 +22,9 @@
 .sk-tpl-sub { font: var(--type-caption); color: var(--text-sub); }
 .sk-tpl-time { margin-top: auto; padding-top: 8px; font: var(--type-caption); color: var(--text-sub); white-space: nowrap; }
 
+/* Содержимое — ровно --sheet-col: боковые поля страницы стоят снаружи колонки. */
+.sk-page:has(> .sk-create-head), .sk-submit-bar > .sk-submit { box-sizing: content-box; }
+
 /* Главная кнопка — полосой внизу листа, по колонке страницы. */
 .sk-submit-bar { flex: none; border-top: 1px solid var(--paper-sunk); background: var(--bg); }
 .sk-submit {

@@ -78,7 +78,7 @@ describe('WhySheet', () => {
   it('без терапевта: «самопомощь, не замена терапии» и «Поговорить →», событие shown места why', () => {
     renderSheet();
     const foot = screen.getByText(SELF_HELP);
-    expect(foot.className).toBe('th-line cw-foot');
+    expect(foot.className).toBe('ds-aside th-caution th-caution--compact cw-foot');
     expect(screen.getByRole('button', { name: 'Поговорить →' })).toBeTruthy();
     expect(track).toHaveBeenCalledWith('why', 'shown');
     expect(document.body.textContent).not.toContain('автором приложения');

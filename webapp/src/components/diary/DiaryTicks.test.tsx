@@ -26,9 +26,9 @@ describe('DiaryTicks — шаги мастера', () => {
     expect(h).toBeGreaterThanOrEqual(44);
   });
 
-  it('раскладка не выросла: отрицательный margin компенсирует зону до прежних 24px', () => {
+  it('в раскладке — только сама полоса 4px: она стоит на той же высоте, что StepProgress', () => {
     const h = Number(tickRule.match(/min-height:\s*(\d+)px/)?.[1] ?? 0);
     const m = Number(tickRule.match(/margin-block:\s*-(\d+)px/)?.[1] ?? 0);
-    expect(h - 2 * m).toBe(24);
+    expect(h - 2 * m).toBe(4);
   });
 });

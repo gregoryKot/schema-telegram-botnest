@@ -10,7 +10,7 @@
 .sd-explainer { font: var(--type-caption); margin: 0 0 16px; color: var(--text-sub); max-width: var(--measure); text-wrap: pretty; }
 .sd-ticks { display: flex; gap: 4px; margin-bottom: 16px; }
 /* Шаг-полоска прыгает на шаг: зона нажатия 44 по высоте, отрицательный margin держит прежние 24 в раскладке. */
-.sd-tick { flex: 1; min-height: 44px; margin-block: -10px; cursor: pointer; display: flex; align-items: center; }
+.sd-tick { flex: 1; min-height: 44px; margin-block: -20px; cursor: pointer; display: flex; align-items: center; }
 .sd-tick::before { content: ''; display: block; width: 100%; height: 4px; border-radius: var(--r-4); background: var(--paper-sunk); }
 /* Пройденные и текущий — акцентом, без оттенка записи и без рамки. */
 .sd-tick:is(.is-filled, .is-active, :has(~ .is-active))::before { background: var(--accent); }
@@ -106,7 +106,7 @@
    по ширине десять шагов в 360px до 44 не дотянуть — сегменты стоят встык (зазор рисует отступ полоски),
    промахнуться мимо шага негде. Блок в конце файла: правила выше той же специфичности его бы перебили. */
 @media (pointer: coarse), (max-width: 767px) {
-  .sd-ticks { gap: 0; margin-bottom: 4px; }
+  .sd-ticks { gap: 0; }
   .sd-tick { min-height: 44px; padding: 0 4px; }
 }
 @media (max-width: 767px), (pointer: coarse) and (max-height: 500px) {

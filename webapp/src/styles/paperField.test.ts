@@ -44,7 +44,7 @@ describe('поле свободного текста — общее .ds-textarea
 
   it('тетрадь благодарности — строки-плитки: фокус показывает строка одним кольцом', () => {
     const row = readCss('diary-gratitude.css').find((r) => r.selectors.includes('.sd-grat-row:focus-within'));
-    expect(row?.body).toContain('box-shadow: 0 0 0 1px var(--accent)');
+    expect(row?.body).toContain('box-shadow: inset 0 0 0 1px var(--accent), 0 0 0 1px var(--accent)');
     const sheet = readCss('diary-gratitude.css').find((r) => r.selectors.includes('.sd-grat-sheet'));
     expect(sheet?.body).not.toMatch(/background|box-shadow|border/);
   });
