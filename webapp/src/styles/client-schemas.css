@@ -22,7 +22,7 @@
 .cs-bar-name { display: flex; align-items: center; gap: 12px; font: var(--type-row); min-width: 0; overflow-wrap: break-word; }
 .cs-bar-sign { display: inline-flex; flex: none; width: 44px; }
 /* Продолжение серии домена (знак — у первой строки): штрих тоном домена по высоте строки, а не пустое гнездо. */
-.cs-bar-sign--run { align-self: stretch; justify-content: center; }
+.cs-bar-sign.cs-bar-sign--run { width: 40px; align-self: stretch; justify-content: center; }
 .cs-bar-run { width: 2px; border-radius: var(--r-4); background: oklch(0.58 0.12 var(--h) / .45); }
 .cs-bar-track { height: 8px; border-radius: var(--r-4); background: var(--line-strong); overflow: hidden; }
 .cs-bar-fill { display: block; height: 100%; border-radius: var(--r-4); background: var(--accent); }
