@@ -36,7 +36,7 @@ export function SelfMapOverlay({
   const { map, next, origins, focus, lastAnswerId, failed, retry } = useSelfMapData(version);
   // Режим и схема открываются тем же экраном паттерна, что в «Моих паттернах» (PatternSheet поверх карты).
   const pat = usePatternLayer();
-  const [critic, setCritic] = useState(false);
+  const [support, setSupport] = useState(false);
   const [reply, setReply] = useState(false);
   const [plan, setPlan] = useState(false);
   const reread = () => setVersion((v) => v + 1);
@@ -70,7 +70,7 @@ export function SelfMapOverlay({
         onReply={() => { track('reply'); setReply(true); }}
         lastAnswerId={lastAnswerId}
         onAnswerRemoved={reread}
-        onOpenCritic={() => setCritic(true)}
+        onSupport={() => setSupport(true)}
         onPlan={() => setPlan(true)}
         onNewCase={() => { track('new_case'); goBack(onStartCase); }}
         onPickMode={(id) => { track('mode'); pat.openPattern('mode', id); }}
@@ -87,7 +87,7 @@ export function SelfMapOverlay({
           else onStartCase();
         })}
       />
-      {critic && <CriticSheet onClose={() => setCritic(false)} onSaved={reread} />}
+      {support && focus.forward && <CriticSheet modeId={focus.forward.modeId} onClose={() => setSupport(false)} onSaved={reread} />}
       {reply && focus.forward && <ReplySheet modeId={focus.forward.modeId} needId={focus.needId} onClose={() => setReply(false)} onSaved={reread} />}
       {plan && <Suspense fallback={null}><PlanSheet onClose={() => { setPlan(false); reread(); }} /></Suspense>}
       {pat.layer}

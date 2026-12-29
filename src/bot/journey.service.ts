@@ -3,13 +3,13 @@ import { PrismaService } from '../prisma/prisma.service';
 import { loadPracticeJourney } from './journey-practice-sessions.util';
 import { modeDiaryItem, schemaDiaryLabels } from './journey-mode-item';
 import { loadPathFacts, type PathCounts } from './journey-path-facts';
+import { countMoments, MODE_FEED_SELECT } from './journey-moments';
 type PracticeJourney = Awaited<ReturnType<typeof loadPracticeJourney>>;
 
 // «Мой путь» — сводный архив всей активности пользователя: сколько раз и когда
 // он заполнял трекер, дневники, практики, тесты и упражнения. Лента отдаёт
-// тип, дату и enum-идентификаторы (needId/modeId/schemaId); метки дневников
-// шифруются при записи — их расшифровывает journey-diary-labels.ts, свободный
-// текст здесь не читается вовсе. Счётчики — честные полные, из тех же выборок.
+// тип, дату и enum-идентификаторы (needId/modeId/schemaId), расшифрованные
+// journey-diary-labels.ts; свободный текст не отдаётся. Счётчики — из тех же выборок.
 
 export type JourneyItemType =
   | 'tracker_day'
@@ -129,7 +129,7 @@ export class JourneyService {
         where: by,
         take: FEED_LIMIT,
         orderBy: { createdAt: 'desc' },
-        select: { id: true, createdAt: true, modeId: true, fromCase: true },
+        select: MODE_FEED_SELECT,
       }),
       p.gratitudeDiaryEntry.count({ where: by }),
       p.gratitudeDiaryEntry.findMany({
@@ -200,8 +200,7 @@ export class JourneyService {
       loadPathFacts(p, userId),
     ]);
 
-    // Старые пользователи прошли тест до появления таблицы истории —
-    // сам результат тогда единственный след прохождения.
+    // Тест до появления истории: сам результат — единственный след.
     const ysqFeed = ysqHistory.length
       ? ysqHistory.map((h) => ({
           type: 'ysq' as const,
@@ -293,6 +292,7 @@ export class JourneyService {
         schemaNotes: schemaNotes.length,
         modeNotes: modeNotes.length,
         ...pathCounts,
+        moments: countMoments(modeDiary),
         ...practiceCounts,
       },
       items,

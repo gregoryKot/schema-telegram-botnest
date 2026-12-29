@@ -2,17 +2,16 @@ import { useState } from 'react';
 import { api, reportClientError } from '../../api';
 import { CaseSaveError } from '../caseFlow/CaseSaveError';
 import { haptic } from '../../haptic';
-import { PUNITIVE_MODE_ID } from '../../../../shared/src/mode/modePlainWords';
 
 /** Готовая фраза себе и кнопка «Сказать это себе». Фраза себе — тоже «ответ себе»:
- *  без неё шаги пути у человека с Критиком не закрывались. */
-export function CriticPhrase({ title, phrase, onSaid }: { title: string; phrase: string; onSaid: () => void }) {
+ *  без неё у Критика и детской части шаги пути не закрывались. */
+export function CriticPhrase({ modeId, title, phrase, onSaid }: { modeId: string; title: string; phrase: string; onSaid: () => void }) {
   const [said, setSaid] = useState<'idle' | 'saving' | 'saved' | 'failed'>('idle');
   const say = async () => {
     haptic.tap();
     setSaid('saving');
     try {
-      await api.createSelfAnswer({ text: phrase.replace(/^«|»$/g, ''), modeId: PUNITIVE_MODE_ID });
+      await api.createSelfAnswer({ text: phrase.replace(/^«|»$/g, ''), modeId });
       setSaid('saved');
       onSaid();
     } catch (error) {

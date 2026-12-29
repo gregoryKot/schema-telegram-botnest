@@ -27,7 +27,7 @@ const EXTRA_STEPS: NextStepId[] = ['build_card', 'coping_child', 'ysq_test', 'ne
 const EMPTY_HINTS: Record<MapLaneId, string> = {
   healthy: '',
   stage: '',
-  backstage: 'Откроется из случая, где за тем, кто вышел на сцену, окажется кто-то ещё.',
+  backstage: 'Откроется из разбора, где за той частью, что вышла вперёд, окажется ещё одна.',
 };
 
 /** «Подробнее о карте»: объяснение, дорожки, «Откуда тянется» и приметы. */

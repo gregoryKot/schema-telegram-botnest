@@ -2,6 +2,7 @@
 // `phrase` без общей подписи вставал как «Режим · карточка режима».
 import type { WarmWordsItem } from './collectWarmWords';
 import { PUNITIVE_MODE_ID } from '../mode/modePlainWords';
+import { CHILD_SELF_PHRASES } from '../path/childSupport';
 
 type Tr = (ty: string, vy: string) => string;
 
@@ -19,8 +20,12 @@ export function warmWordTitle(
   modeName: string | undefined,
 ): string {
   if (item.source === 'phrase') return 'Переписанная фраза';
-  // Ответ Критику под его именем читался бы как слова самого Критика.
-  if (item.source === 'answer' && item.modeId === PUNITIVE_MODE_ID)
+  // Ответ под именем Критика или детской части читался бы как их собственные слова.
+  const { source, modeId = '' } = item;
+  if (
+    source === 'answer' &&
+    (modeId === PUNITIVE_MODE_ID || modeId in CHILD_SELF_PHRASES)
+  )
     return 'Ответ себе';
   return modeName ?? (item.source === 'answer' ? 'Ответ себе' : 'Режим');
 }

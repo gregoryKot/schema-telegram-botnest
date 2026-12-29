@@ -61,18 +61,19 @@ describe('SelfAnswerService: один раз за день', () => {
     expect(rows).toHaveLength(2);
   });
 
-  it('Критику уже ответили в дневнике в этот день — случай один; назавтра — новый', async () => {
-    const { service, counted } = setup([
-      {
-        modeId: 'punitive_critic',
-        createdAt: new Date('2026-12-28T09:00:00Z'),
-      },
-    ]);
-    at('2026-12-28T09:05:00Z');
-    await service.createSelfAnswer(USER, CRITIC);
-    expect(await counted()).toBe(1);
-    at('2026-12-29T09:00:00Z');
-    await service.createSelfAnswer(USER, CRITIC);
-    expect(await counted()).toBe(2);
-  });
+  it.each(['punitive_critic', 'vulnerable_child'])(
+    '%s: уже ответили в дневнике в этот день — случай один; назавтра — новый',
+    async (modeId) => {
+      const CRITIC = { text: 'Сейчас тяжело.', modeId };
+      const { service, counted } = setup([
+        { modeId, createdAt: new Date('2026-12-28T09:00:00Z') },
+      ]);
+      at('2026-12-28T09:05:00Z');
+      await service.createSelfAnswer(USER, CRITIC);
+      expect(await counted()).toBe(1);
+      at('2026-12-29T09:00:00Z');
+      await service.createSelfAnswer(USER, CRITIC);
+      expect(await counted()).toBe(2);
+    },
+  );
 });
