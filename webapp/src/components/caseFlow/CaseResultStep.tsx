@@ -3,6 +3,7 @@ import { CaseSupportBlock } from './CaseSupportFoot';
 import { CaseSummaryAside } from './CaseSummaryAside';
 import { CaseNeedBridge } from './CaseNeedBridge';
 import { CaseSaveError } from './CaseSaveError';
+import { CaseSeenNote } from './caseSeen';
 import { PathHeader } from '../path/PathHeader';
 import { NeedPersonLink } from '../path/NeedPersonLink';
 import { usePathStep } from '../path/usePathStep';
@@ -18,13 +19,10 @@ import { sheetEnter } from '../../hooks/openSheets';
 import { haptic } from '../../haptic';
 import '../../styles/case-quick.css';
 
-/**
- * Итог разбора на пути: сначала часть простыми словами, имя режима второй строкой; «Показать на карте»
- * — это и согласие с режимом (запись сохраняется). Описание режима, остальные ответы и мост в трекер —
- * под «Подробнее»; Карающему Критику не отвечают — готовая фраза говорится себе.
- */
-export function CaseResultStep({ view, needId, impulseIds, saving, failed, onBack, onShowMap, onDoubt, onOpenTracker, crisis, onHardNow }: {
-  view: QuickResultView;
+// Итог на пути: часть простыми словами, имя режима второй строкой; «Показать на карте» сохраняет запись.
+// Остальное — под «Подробнее»; Карающему Критику не отвечают — готовая фраза говорится себе.
+export function CaseResultStep({ view, repeat = 1, needId, impulseIds, saving, failed, onBack, onShowMap, onDoubt, onOpenTracker, crisis, onHardNow }: {
+  view: QuickResultView; repeat?: number;
   needId: string;
   impulseIds: string[];
   saving: boolean;
@@ -33,8 +31,7 @@ export function CaseResultStep({ view, needId, impulseIds, saving, failed, onBac
   onShowMap: () => void;
   onDoubt: () => void;
   onOpenTracker?: (needId: string) => void;
-  crisis: boolean;
-  onHardNow: () => void;
+  crisis: boolean; onHardNow: () => void;
 }) {
   const tr = useTr();
   const { step } = usePathStep();
@@ -71,6 +68,7 @@ export function CaseResultStep({ view, needId, impulseIds, saving, failed, onBac
         <dl className="cq-res-list">
           {scene && <div><dt>Что было</dt><dd className="cq-res-scene">{scene}</dd></div>}
           {lacked && <div><dt>Чего не хватило</dt><dd>{lacked[0].toUpperCase() + lacked.slice(1)}</dd></div>}
+          {repeat >= 2 && <div><dt>Повтор</dt><dd>Уже {repeat}-й раз за две недели</dd></div>}
         </dl>
         <PathMore title="Подробнее об этой части" body="cq-res-more-body" keepMounted>
           {view.desc && <p>{glue(view.desc)}</p>}
@@ -81,6 +79,7 @@ export function CaseResultStep({ view, needId, impulseIds, saving, failed, onBac
         {failed && <CaseSaveError />}
         <div className="pt-end">
           <p className="cq-res-note">{glue('Разбор сохранится, и эта часть появится на карте.')}</p>
+          <CaseSeenNote />
           <button type="button" className="ds-btn ds-btn--lg pt-main" disabled={saving} onClick={() => { haptic.tap(); onShowMap(); }}>
             {saving ? 'Сохраняю…' : 'Показать на карте'}
           </button>

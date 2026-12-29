@@ -27,7 +27,7 @@ export function ModeSelectScreen({ modeId, onPick, onBack, crisis = false }: {
   return (
     <ExScreen
       onBack={onBack}
-      backLabel="Назад к дневнику"
+      backLabel="Назад"
       look="diary_mode"
       spread
       eyebrow="Дневник режимов · новая запись"

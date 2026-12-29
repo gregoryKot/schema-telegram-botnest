@@ -43,14 +43,14 @@ describe('TodayHead', () => {
     expect(screen.queryByRole('button', { name: 'Мне плохо' })).toBeNull();
   });
 
-  it('знак «Карта себя» зовёт onMap; точка и подпись «есть новое» — только с mapNew', () => {
+  it('знак «Моя карта» зовёт onMap; точка и подпись «есть новое» — только с mapNew', () => {
     const onMap = vi.fn();
     const { container, rerender } = render(<TodayHead firstName="" onWhy={() => {}} onMap={onMap} />);
-    fireEvent.click(screen.getByRole('button', { name: 'Карта себя' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Моя карта' }));
     expect(onMap).toHaveBeenCalledTimes(1);
     expect(container.querySelector('.ct-head-map-dot')).toBeNull();
     rerender(<TodayHead firstName="" onWhy={() => {}} onMap={onMap} mapNew />);
-    expect(screen.getByRole('button', { name: 'Карта себя: есть новое' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Моя карта: есть новое' })).toBeTruthy();
     expect(container.querySelector('.ct-head-map-dot')).not.toBeNull();
   });
 });
