@@ -44,8 +44,8 @@ export function ArticlesSection({ adminKey }: { adminKey: string }) {
       {failed && <p role="alert" style={{ color: 'var(--accent-red)', fontSize: '0.875rem' }}>Не удалось загрузить статьи — возможно, неверный админ-ключ или нет соединения.</p>}
       {!failed && articles.length === 0 && <p className="u-faint14">Пока нет статей.</p>}
       {articles.map(a => (
-        <div key={a.id} style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-12)', padding: '10px 0', borderBottom: '1px solid var(--line)' }}>
-          <div className="u-flex1">
+        <div key={a.id} style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 'var(--space-12)', padding: '10px 0', borderBottom: '1px solid var(--line)' }}>
+          <div style={{ flex: '1 1 240px', minWidth: 0 }}>
             <div style={{ color: 'var(--text)', fontSize: '0.875rem', fontWeight: 600 }}>{a.title}</div>
             <div style={{ color: 'var(--text-faint)', fontSize: '0.75rem' }}>/{a.slug} · {a.readMin} мин · {formatMoment(new Date(a.date), {}, 'ru')}</div>
           </div>
