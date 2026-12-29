@@ -29,7 +29,7 @@ export function PortraitPatternRows({ kind, ids, freq, filled, statusFor, onOpen
         {rows.map((r) => {
           const look = patternLook(kind, r.id);
           return (
-            <button key={r.id} type="button" className="ds-list-row ds-list-row--inset ds-list-row--hover cpf-prow" onClick={() => onOpen(r.id)}>
+            <button key={r.id} type="button" className="ds-list-row ds-list-row--flush ds-list-row--hover cpf-prow" onClick={() => onOpen(r.id)}>
               <span className="pp-row-art" aria-hidden="true">{look && <SignArt sign={look.sign} size="row" />}</span>
               <span className="ds-list-body">
                 <span className="ds-list-title">{kind === 'schema' ? shortName(r.meta.name) : r.meta.name}</span>

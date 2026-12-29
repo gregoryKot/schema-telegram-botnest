@@ -22,9 +22,7 @@ describe('ProfileHeader', () => {
     const h1 = screen.getByRole('heading', { level: 1 });
     expect(h1.textContent).toBe('Мой профиль');
     expect(h1.className).toContain('ds-h1');
-    expect(container.querySelector('.cpf-head-sub')?.textContent?.replace(/\u00a0/g, ' ')).toBe('Аня · 21 день с тобой в приложении');
-    // Имя — своим элементом: длинное имя без пробелов переносится, а не уходит за край.
-    expect(container.querySelector('.cpf-head-name')?.textContent).toBe('Аня');
+    expect(container.querySelector('.ds-sub')?.textContent?.replace(/\u00a0/g, ' ')).toBe('Аня · 21 день с тобой в приложении');
   });
 
   it.each([true, false])('телефон=%s: одно действие шапки — «Настроить экран», шестерёнки-дубля «Настройки» нет', (mobile) => {
@@ -38,11 +36,11 @@ describe('ProfileHeader', () => {
 
   it('дни склоняются; без имени — только дни, без дней — только имя, без того и другого подписи нет', () => {
     const { container, rerender } = render(<ProfileHeader displayName={null} totalDays={2} onCustomize={() => {}} />);
-    expect(container.querySelector('.cpf-head-sub')?.textContent?.replace(/\u00a0/g, ' ')).toBe('2 дня с тобой в приложении');
+    expect(container.querySelector('.ds-sub')?.textContent?.replace(/\u00a0/g, ' ')).toBe('2 дня с тобой в приложении');
     rerender(<ProfileHeader displayName="Аня" totalDays={0} onCustomize={() => {}} />);
-    expect(container.querySelector('.cpf-head-sub')?.textContent).toBe('Аня');
+    expect(container.querySelector('.ds-sub')?.textContent).toBe('Аня');
     rerender(<ProfileHeader displayName={null} totalDays={0} onCustomize={() => {}} />);
-    expect(container.querySelector('.cpf-head-sub')).toBeNull();
+    expect(container.querySelector('.ds-sub')).toBeNull();
   });
 });
 

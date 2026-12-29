@@ -45,10 +45,10 @@ describe('силуэт ленты «Записей» = лента: контей�
     expect(skel.filter((r) => r.media.startsWith('@media') && r.selectors.some((s) => daySel.test(s)))).toEqual([]);
   });
 
-  it('шапка силуэта — по окну, как шапка ленты (.cd-head переключается DESKTOP_MEDIA)', () => {
+  it('шапка силуэта — по окну, как шапка ленты (PageHeader переключается DESKTOP_MEDIA)', () => {
     const top = skel.filter((r) => r.selectors.includes('.cdk-top') && /flex-direction:\s*row/.test(r.body));
     expect(top.map((r) => norm(r.media))).toEqual([`@media ${DESKTOP_MEDIA}`]);
-    const head = feed.filter((r) => r.selectors.includes('.pp-block.cd-head') && /flex-direction:\s*row/.test(r.body));
+    const head = readCss('ds-parts.css').filter((r) => r.selectors.includes('.ds-page-head-row') && /flex-direction:\s*row/.test(r.body));
     expect(head.map((r) => norm(r.media))).toEqual([`@media ${DESKTOP_MEDIA}`]);
   });
 });

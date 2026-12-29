@@ -7,7 +7,7 @@ import { trackHomeTile } from './trackHomeTile';
 /** Карточка пути на «Сегодня» и то, что она открывает: «Мой путь», после плана — сам план. */
 export function useTodayPath({ refreshKey, hidden, onTracker, onCase, onMap }: {
   refreshKey?: number;
-  /** Задание терапевта на экране — путь ведёт терапевт: карточки нет. */
+  /** Задание терапевта на экране (или не загрузилось) — путь ведёт терапевт: карточки нет. */
   hidden: boolean;
   onTracker: () => void;
   onCase: () => void;

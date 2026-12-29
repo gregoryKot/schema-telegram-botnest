@@ -11,7 +11,7 @@ export function SharePickSheet({ title, options, onPick, onClose, zIndex = 300 }
     <BottomSheetShell goBack={goBack} zIndex={zIndex} label={title}>
       <h2 className="share-pick-title">{title}</h2>
       {options.map((o) => (
-        <button key={o.id} type="button" className="ds-list-row ds-list-row--nav ds-list-row--hover ds-list-row--inset share-pick-row"
+        <button key={o.id} type="button" className="ds-list-row ds-list-row--nav ds-list-row--hover share-pick-row"
           onClick={() => goBack(() => onPick(o.id))}>
           <span className="ds-list-body">
             <span className="ds-list-title">{o.label}</span>
