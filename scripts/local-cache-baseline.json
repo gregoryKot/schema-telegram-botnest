@@ -14,9 +14,19 @@
       "kind": "mirror",
       "source": "User.addressForm (api.getSettings/updateSettings) — синхронный старт в нужной форме"
     },
+    "address_form_saved": {
+      "owner": "webapp/src/components/firstEntry/addressFormSaved.ts",
+      "kind": "mirror",
+      "source": "User.addressForm: заполнено ли поле по ответу getSettings, пишет useFirstEntry"
+    },
     "app_theme": {
       "owner": "webapp/src/utils/theme.ts",
       "kind": "local"
+    },
+    "consent_version_ok": {
+      "owner": "webapp/src/hooks/consentSeen.ts",
+      "kind": "mirror",
+      "source": "User.consentVersion: сервер подтвердил согласие на эту редакцию (getDisclaimer/acceptDisclaimer), пишет useConsentGate"
     },
     "reminder_hint_seen": {
       "owner": "webapp/src/components/appShell/reminderHintSeen.ts",
