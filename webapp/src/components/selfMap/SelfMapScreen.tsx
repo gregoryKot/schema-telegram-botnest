@@ -44,7 +44,7 @@ export function SelfMapScreen({ focus, refreshKey, lastAnswerId = null, onBack, 
           <MapDetails {...details} />
         </PathMore>
         <MapActions focus={focus} onReply={onReply} onSupport={onSupport} onNewCase={onNewCase}
-          onPlan={step === 5 ? onPlan : undefined} />
+          onPlan={step === 5 ? onPlan : undefined} done={step === 'done'} />
       </div>
     </div>
   );
