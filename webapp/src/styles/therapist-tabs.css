@@ -22,6 +22,8 @@
 
 .tb-col { display: flex; flex-direction: column; gap: 32px; min-width: 0; }
 
+/* Корзина — 44 и на компьютере (ds-btn--icon там 40): тап-цель ≥44. */
+.ds-btn--icon.tb-del { width: 44px; height: 44px; }
 /* «На сессиях» — журнал техник (#995, TechniqueJournalBlock): день слева один раз,
    справа строки-кнопки «Техника — Режим» (зона 44 по высоте); подчёркнутое
    название — как техника в листе подсказок (.tcp-guide-link). */
