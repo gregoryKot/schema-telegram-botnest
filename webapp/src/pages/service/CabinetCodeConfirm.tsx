@@ -5,6 +5,7 @@ import { rememberReturnTo } from '../../auth/returnTo';
 import { PaperAlert } from '../../components/paper/PaperAlert';
 import { PaperOutcome } from '../../components/paper/PaperOutcome';
 import { USER_CODE_LENGTH } from '../../../../shared/src/auth/userCodeEntry';
+import { OUTCOME_LOOK } from '../../../../shared/src/theme/entityLook';
 import { momentTime } from '../../../../shared/src/utils/momentDate';
 import { ServicePage } from './ServicePage';
 import { ServiceLoading } from './ServiceLoading';
@@ -75,7 +76,7 @@ function CodeForm() {
 
   const busy = phase === 'busy';
   return (
-    <ServicePage look={{ hue: 266, sign: 'limits' }}>
+    <ServicePage look={OUTCOME_LOOK.limit}>
       <div className="as-body">
         <h1 className="ds-h2 as-title">Вход в приложении на телефоне</h1>
         <p className="as-lead">Приложение показывает код после кнопки «Войти через открытый кабинет». Его нужно ввести здесь.</p>

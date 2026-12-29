@@ -4205,7 +4205,7 @@
   "webapp/src/pages/ReviewsPage.tsx": 62,
   "webapp/src/pages/service/authErrorReasons.ts": 60,
   "webapp/src/pages/service/authErrorScreens.ts": 44,
-  "webapp/src/pages/service/CabinetCodeConfirm.tsx": 108,
+  "webapp/src/pages/service/CabinetCodeConfirm.tsx": 109,
   "webapp/src/pages/service/loginConfirmTracking.ts": 12,
   "webapp/src/pages/service/OwnTicketConfirm.tsx": 35,
   "webapp/src/pages/service/ServiceLoading.tsx": 22,
