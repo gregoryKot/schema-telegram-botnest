@@ -59,7 +59,7 @@ export function CheckInSheet({ plan, needLabel, onDone }: Props) {
             )}
           </div>
         )}
-        <div className="tk2-ci-btns">
+        <div className="sk-dialog-actions">
           <button onClick={() => checkin(false)} disabled={saving} className="ds-btn ds-btn--secondary">
             Не вышло
           </button>
@@ -67,7 +67,7 @@ export function CheckInSheet({ plan, needLabel, onDone }: Props) {
             {saving ? 'Сохранение…' : <>Да, получилось <GlyphCheck /></>}
           </button>
         </div>
-        <button onClick={goBack} disabled={saving} className="ds-link pa-quiet tk2-ci-skip">
+        <button onClick={goBack} disabled={saving} className="ds-link pa-quiet sk-dialog-link">
           Пропустить
         </button>
     </BottomSheetShell>

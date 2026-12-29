@@ -7,6 +7,7 @@ import { pushNoticeText } from '../../push/pushNoticeText';
 import { markSheetOpen, useOtherSheetOpen } from '../../hooks/openSheets';
 import { reminderHintCopy } from './reminderHintCopy';
 import { markReminderHintSeen } from './reminderHintSeen';
+import '../../styles/sheet-tasks.css';
 
 const noop = () => {};
 
@@ -22,9 +23,8 @@ export function ReminderHint({ settings, onClose }: { settings: UserSettings; on
 
   const close = () => { markReminderHintSeen(); onClose(); };
   // Подписка встала и пробное уведомление дошло — подсказка своё сказала.
-  useEffect(() => {
-    if (asked && push.state === 'on' && !push.notice) { markReminderHintSeen(); onClose(); }
-  }, [asked, push.state, push.notice, onClose]);
+  const done = asked && push.state === 'on' && !push.notice;
+  useEffect(() => { if (done) { markReminderHintSeen(); onClose(); } }, [done, onClose]);
 
   // Без канала ждём состояние уведомлений: иначе текст сменится на глазах.
   if (covered || (channel === null && push.state === null)) return null;
@@ -35,7 +35,7 @@ export function ReminderHint({ settings, onClose }: { settings: UserSettings; on
         <div className="cookie-title">Вечернее напоминание</div>
         <p className="cookie-text">{copy.text}</p>
         {push.notice && <p className="cookie-text reminder-hint-warn">{pushNoticeText(push.notice, tr)}</p>}
-        <div className="reminder-hint-actions">
+        <div className="sk-dialog-actions">
           <button type="button" className={copy.canEnable ? 'ds-btn ds-btn--secondary' : 'ds-btn'} onClick={close}>{copy.canEnable ? 'Не сейчас' : 'Хорошо'}</button>
           {copy.canEnable && <button type="button" className="ds-btn" disabled={push.busy} onClick={() => { setAsked(true); push.toggle(); }}>Включить уведомления</button>}
         </div>

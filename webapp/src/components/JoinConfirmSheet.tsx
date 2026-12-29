@@ -46,7 +46,7 @@ export function JoinConfirmSheet({ joinKind, joinCode, onClose, onJoined }: Prop
   // Одно окно на обе ветки — одна запись истории (гейт оверлеев).
   const finished = done && !isPair;
   return (
-    <Dialog label={finished ? JOIN_DONE_TITLE : view.title} onClose={busy ? undefined : goBack} closeOnEscape={!busy} zIndex={350} maxWidth={480}>
+    <Dialog label={finished ? JOIN_DONE_TITLE : view.title} onClose={busy ? undefined : goBack} closeOnEscape={!busy} zIndex={350}>
       {finished ? (
         <JoinDoneBody look={joinLook(isPair, preview.state, true)} text={joinDoneText(name, tr)} onClose={() => goBack()} />
       ) : (
