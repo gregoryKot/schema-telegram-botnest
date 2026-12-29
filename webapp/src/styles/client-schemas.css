@@ -19,7 +19,7 @@
 }
 /* Знак домена строки 44 (ревью g5 r1) — колонке названия больше места, чем полоске: «Самопожертвование»
    целиком, а не «…овани / е». Без переноса по слогам (ревью g5 r2): узкая карточка берёт раскладку телефона. */
-.cs-bar-name { display: flex; align-items: center; gap: 12px; font-size: 0.875rem; font-weight: 600; min-width: 0; overflow-wrap: break-word; }
+.cs-bar-name { display: flex; align-items: center; gap: 12px; font: var(--type-row); min-width: 0; overflow-wrap: break-word; }
 .cs-bar-sign { display: inline-flex; flex: none; width: 44px; }
 /* Продолжение серии домена (знак — у первой строки): штрих тоном домена по высоте строки, а не пустое гнездо. */
 .cs-bar-sign--run { align-self: stretch; justify-content: center; }
@@ -55,6 +55,7 @@
 .cs-test--white { background: var(--field-bg); }
 .cs-test-art { display: flex; width: 132px; }
 .cs-test-art .scn-sign { width: 100%; }
+.cs-test-art .scn-sign > .pp-art:first-child { visibility: hidden; } /* без тени-вырезки */
 /* Узкая плитка (поле уже ~480: рядом со знаком 132 текст 24px шёл колонкой ~250px, «внутри» — одно в строке): знак 88 —
    в строке подписи, текст и кнопка — во всю ширину под ним (ревью g5 r2: на 1024–1140 знак ложился на кнопку; r3 — на 768
    с меню плитка ~470). Ряды — по верху: рядом с высокой соседкой полоса пустоты уходит вниз, под кнопку. */
@@ -91,11 +92,11 @@
 
 .cs-need { grid-template-columns: 44px minmax(0, 1fr) auto; min-height: 44px; }
 .cs-need-text { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
-.cs-need-name { font-size: 0.875rem; font-weight: 600; }
-.cs-need-hint { font-size: 0.75rem; color: var(--text-sub); }
+.cs-need-name { font: var(--type-row); }
+.cs-need-hint { font: var(--type-caption); color: var(--text-sub); }
 .cs-need-score { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
 .cs-need-score b { font-size: 1.375rem; }
-.cs-need-score small { font-size: 0.625rem; color: var(--text-muted); letter-spacing: .04em; }
+.cs-need-score small { font: var(--type-caption); color: var(--text-muted); }
 
 .cs-sheet { position: fixed; inset: 0; z-index: 90; background: var(--bg); display: flex; flex-direction: column; }
 .cs-sheet-body { flex: 1; min-height: 0; }
@@ -126,21 +127,27 @@
   .cs-testrow.ds-card { flex-wrap: wrap; }
   .cs-testrow-text { flex-basis: 150px; }
 }
-.cs-testrow-title { font-size: 1rem; font-weight: 600; }
+.cs-testrow-title { font: var(--type-row); }
 /* «Пройден 25 окт · результаты внутри» на 320/360 — в две ровные строки, а не слово одно внизу (ревью g5 r5). */
-.cs-testrow-sub { margin-top: var(--space-4); font-size: 0.75rem; line-height: 1.35; color: var(--text-sub); text-wrap: balance; }
+.cs-testrow-sub { margin-top: var(--space-4); font: var(--type-caption); color: var(--text-sub); text-wrap: balance; }
 .cs-testrow .ds-btn { flex: none; margin-left: auto; }
 
 /* «Мои схемы / Мои режимы» — группы SignGroup (sheet-schemas.css); строка: название + статус, справа частота и шеврон. */
-.cs-grp > .cs-mine-row { border-bottom-color: var(--sg-rule); }
-.cs-grp > .cs-mine-row:last-child { border-bottom: 0; }
+.main:not(.main--cabinet) .sg-group.pp-paper .cs-grp.sg-rows { gap: 0; margin-inline: 4px; }
+.main:not(.main--cabinet) .sg-group.pp-paper .cs-grp.sg-rows > .cs-mine-row { border-bottom: 1px solid var(--line); border-radius: 0; background: none; }
+.main:not(.main--cabinet) .sg-group.pp-paper .cs-grp.sg-rows > .cs-mine-row:last-child { border-bottom: 0; }
+.cs-mine-row .ds-list-title { font: var(--type-row); }
+.cs-mine-row .ds-list-sub { font: var(--type-caption); }
 .cs-grp-right { display: inline-flex; align-items: center; gap: 12px; }
-.cs-grp .cs-freq { font-size: 0.8125rem; opacity: 1; color: var(--text-sub); flex-shrink: 0; }
+.cs-grp .cs-freq { font: var(--type-caption); opacity: 1; color: var(--text-sub); flex-shrink: 0; }
 /* 320 (колонка групп ~288): «Самопожертвование» с частотой «2 дня» — плотнее строка и правый край, а не слово
    на частоту (ревью g5 r2, рецепт r2-long-pattern). */
 @container sg-cols (max-width: 300px) {
-  .cs-grp > .cs-mine-row { gap: 12px; padding-inline: 16px 12px; }
+  .cs-grp > .cs-mine-row { gap: 8px; }
   .cs-grp .cs-grp-right { gap: 8px; }
+  /* «Сверхбдительность» целиком: знак 32 и зазоры 8. */
+  .sg-cols--rows .sg-head { gap: 8px; }
+  .main:not(.main--cabinet) .sg-cols--rows > .sg-group.pp-paper .sg-head > .sg-sign { width: 32px; height: 32px; }
 }
 .cs-skel-group { background: var(--paper-sunk); }
 .cs-skel-rows { gap: 4px; }
@@ -148,7 +155,7 @@
 /* Недельная частота рядом со строкой и подсказка к ней. */
 .cs-freq { display: inline-flex; align-items: center; gap: var(--space-8); font-size: 0.6875rem; font-weight: 500; opacity: .85; }
 .cs-freq-bar { display: block; height: 5px; border-radius: var(--r-4); }
-.cs-hint { margin: 0; font-size: 0.75rem; color: var(--text-sub); line-height: 1.45; }
+.cs-hint { margin: 0; font: var(--type-caption); color: var(--text-sub); }
 
 /* «Паттерн недели» — лист-герой (EntitySheet) целиком тап-цель; фокус — кольцом листа. */
 .pa-sheet.cs-hero, .pa-sheet.cs-wheel, .cs-testrow.ds-card { border-radius: var(--r-24); }

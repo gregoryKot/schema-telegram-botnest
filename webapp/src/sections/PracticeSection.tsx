@@ -110,7 +110,7 @@ export function PracticeSection({ onOpenChildhoodWheel, onOpenPractices, onOpenP
         onOpen={openLibrary}
       />
 
-      <CatalogsBlock rows={catalogRows} compact={phone} />
+      <CatalogsBlock rows={catalogRows} />
 
       {/* Overlays */}
       {showCustomize && <Suspense fallback={null}><ToolsCustomizeSheet tools={tools} onClose={() => setShowCustomize(false)} /></Suspense>}

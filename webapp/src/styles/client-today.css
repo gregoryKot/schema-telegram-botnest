@@ -93,7 +93,7 @@
   .ct-strokes { width: 96px; }
   .ct-home:not(.ct-home--task) .ct-main .ct-strokes { width: 84px; }
   /* С карточкой пути всё плотнее, чтобы экран остался одним: знак дня — у вопроса, текст во всю ширину. */
-  .ct-page .ct-head { row-gap: 0; }
+  .ct-page .ct-head { row-gap: min(16px, var(--fit-room) * .1); }
   .ct-page .ct-home.ct-home--path { gap: 8px; }
   .ct-home--path .pt-card { padding: 8px var(--space-16); gap: var(--space-4); }
   .ct-home--path .ct-main .pp-hero { column-gap: 8px; row-gap: 4px; align-items: start; }
