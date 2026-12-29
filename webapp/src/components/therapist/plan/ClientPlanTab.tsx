@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import '../../../styles/therapist-tabs.css';
 import '../../../styles/therapist-path.css';
 import '../../../styles/therapist-plan-session.css';
@@ -16,7 +16,7 @@ import { useReferenceSheets } from '../../../sections/guide/useReferenceSheets';
 import { CONCEPT_TRACK } from '../guide/useConceptGuide';
 import { guideMarkClient } from '../guide/marks/useClientGuideMarks';
 import { DetailGuideScope } from '../guide/GuideClientScope';
-import { usePlanItems } from './usePlanItems'; import { usePlanWork } from './usePlanWork'; import { usePlanItemFocus } from './usePlanItemFocus';
+import { planSeed } from '../clientPath'; import { usePlanItems } from './usePlanItems'; import { usePlanWork } from './usePlanWork'; import { usePlanItemFocus } from './usePlanItemFocus';
 import { PaperAlert } from '../../paper/PaperAlert';
 import { PlanLoadFailed } from './PlanLoadFailed';
 import { PlanSkeleton } from './PlanSkeleton'; import { PlanGuide } from './PlanGuide'; import { PlanSide } from './PlanSide';
@@ -39,8 +39,11 @@ interface Props {
  */
 export function ClientPlanTab({ selectedClient, detail, onOpenSession }: Props) {
   const tr = useTr();
-  const plan = usePlanItems(selectedClient.urlCode, detail.keepPlanItems);
-  const path = usePath(selectedClient.urlCode);
+  const [seed] = useState(() => planSeed(detail.clientPlan)); // план карточки: силуэта при переходе на вкладку нет
+  const plan = usePlanItems(selectedClient.urlCode, seed?.items);
+  const path = usePath(selectedClient.urlCode, seed?.path);
+  const { keepPlanItems } = detail;
+  useEffect(() => { if (plan.items) keepPlanItems(plan.items, path.path); }, [plan.items, path.path, keepPlanItems]); // «Обзор» и «Сессии» покажут то же
   const work = usePlanWork(selectedClient.urlCode);
   const texts = useGuide();
   const templates = useMemo(() => buildPathTemplates(tr), [tr]);

@@ -1,21 +1,38 @@
-// Силуэт редактора карт на компьютере: ряд карт, палитра слева и холст (ModeMapSkeleton); на телефоне — листы.
+// Силуэт «Карт»: на компьютере — полоса карт, палитра и холст с панелями; на телефоне — подсказка и листы карт.
+// Один на вкладку карточки, список карт и открытие карты (ModeMapSelector): вид меняется один раз.
 import { Skeleton } from '../Skeleton';
-import { ModeMapSkeleton } from './ModeMapSkeleton';
-import '../../styles/client-tab-skeleton.css';
+import { TabHead, TextLine, times } from '../therapist/TabSkeletonParts';
 
-export function ModeMapEditorSkeleton() {
+const Buttons = ({ n }: { n: number }) => times(n).map((i) => <Skeleton key={i} width={40} height={40} radius="var(--r-pill)" />);
+
+/** `top` — полоса карт: при смене карты на экране уже стоит настоящая. */
+export function ModeMapEditorSkeleton({ top = true }: { top?: boolean }) {
   return (
-    <div className="sks-map" aria-hidden>
-      <div className="sks-map-sheets">
-        <Skeleton className="sks-map-h" width={96} height={20} />
-        {[240, 224, 160].map((w) => <Skeleton key={w} width={w} height={44} radius="var(--r-pill)" />)}
-      </div>
+    <div className="sks-map" data-testid="mm-skeleton" aria-hidden>
+      {top && (
+        <div className="sks-map-top">
+          <Skeleton width={278} height={44} radius="var(--r-pill)" />
+          <Skeleton width={139} height={44} radius="var(--r-pill)" />
+          <Skeleton width={40} height={40} radius="var(--r-pill)" />
+        </div>
+      )}
       <div className="sks-map-work">
         <div className="sks-map-pal">
-          <Skeleton width="100%" height={40} radius="var(--r-pill)" />
-          {['40%', '72%', '80%', '64%', '32%', '56%', '40%'].map((w, i) => <Skeleton key={i} width={w} height={14} />)}
+          <div className="sks-map-find"><Skeleton width={179} height={44} radius="var(--r-16)" /><Skeleton width={40} height={40} radius="var(--r-pill)" /></div>
+          <div className="sks-map-row"><Skeleton width={72} height={16} /></div>
+          {[128, 112, 144].map((w) => <div key={w} className="sks-map-row sks-map-row--mode"><Skeleton width={w} height={14} /></div>)}
+          {[60, 68, 148].map((w) => <div key={w} className="sks-map-row"><Skeleton width={w} height={16} /></div>)}
         </div>
-        <div className="sks-map-canvas"><ModeMapSkeleton /></div>
+        <div className="sks-map-canvas">
+          <div className="sks-map-status"><Skeleton width={140} height={14} /></div>
+          <div className="sks-map-bar"><Buttons n={9} /></div>
+          <div className="sks-map-bar sks-map-bar--zoom"><Buttons n={4} /></div>
+        </div>
+      </div>
+      <div className="sks-map-phone">
+        <div className="sks-map-note"><TextLine w="92%" h={20} /><TextLine w="56%" h={20} /></div>
+        <TabHead w={64} />
+        <Skeleton height={130} radius="var(--r-20)" />
       </div>
     </div>
   );

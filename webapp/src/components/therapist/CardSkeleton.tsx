@@ -3,11 +3,13 @@
 // (ClientCardFallback) и данных вкладки (ClientTabSkeleton) — силуэт не меняется третьей формой.
 // Стили — styles/shell-skeletons.css (главный чанк: CSS карточки к силуэту ещё не приехал).
 import { Skeleton } from '../Skeleton';
+import type { ClientTab } from './clientSheetTypes';
+import { topTabOf } from './clientTabRoute';
 import '../../styles/shell-skeletons.css';
 import '../../styles/overview-grid.css';
 
-/** Шапка: круглая «←», имя со встречей, «+ Заметка» и «⋯», полоса вкладок. */
-export function CardHeadSkeleton() {
+/** Шапка: круглая «←», имя со встречей, «+ Заметка» и «⋯», полоса вкладок; `tab` внутри «Схем и плана» — и второй ряд. */
+export function CardHeadSkeleton({ tab = 'overview' }: { tab?: ClientTab }) {
   return (
     <div className="tk-head-bar"><div className="sks-card-top tk-col">
       <div className="sks-card-head">
@@ -17,6 +19,7 @@ export function CardHeadSkeleton() {
         <Skeleton width={44} height={44} radius="50%" />
       </div>
       <div className="sks-tabs">{[56, 64, 72, 112, 60].map((w, i) => <Skeleton key={i} width={w} height={14} />)}</div>
+      {topTabOf(tab) === 'case' && <div className="sks-tabs sks-tabs--sub">{[130, 34, 42, 30].map((w) => <Skeleton key={w} width={w} height={14} />)}</div>}
     </div></div>
   );
 }

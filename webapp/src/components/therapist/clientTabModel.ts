@@ -6,8 +6,8 @@ import { todayStr } from '../../utils/format';
 import { buildNoteItems, splitByMeeting } from './notesModel';
 import { latestNote } from './overviewWorkModel';
 import { splitTasks } from './tasksTabModel';
+import type { TopTab } from './clientTabRoute';
 
-export type TopTab = 'overview' | 'sessions' | 'tasks' | 'case' | 'client_notes';
 export const TOP_TABS: [TopTab, string][] = [
   ['overview', 'Обзор'], ['sessions', 'Сессии'], ['tasks', 'Задания'], ['case', 'Схемы и план'], ['client_notes', 'Записи'],
 ];
@@ -17,10 +17,6 @@ export const CASE_TABS: [ClientTab, string][] = [
 
 /** Место в ряду подвкладок, куда вкладка кладёт своё «⋯». */
 export const CASE_ROW_END = 'tk-subtabs-end';
-
-export function topTabOf(tab: ClientTab): TopTab {
-  return tab === 'overview' || tab === 'sessions' || tab === 'tasks' || tab === 'client_notes' ? tab : 'case';
-}
 
 export type AccessSource = Partial<Pick<ClientDetail, 'selectedClient' | 'clientData' | 'clientDiary' | 'clientSchemaNotesData' | 'clientModeNotesData'>>;
 
@@ -53,11 +49,12 @@ export function tabCountLabel(n: number | undefined): number | '99+' | null {
   return n > 99 ? '99+' : n;
 }
 
-/** Первый ряд вкладок клиента: без записей и аккаунта «Записей» нет; при сбое на месте числа «—», ряд не сдвигается. */
+/** Первый ряд вкладок клиента: без записей и аккаунта «Записей» нет. Место числа одно на загрузку («wait»), ноль («hold»)
+ *  и сбой («—»): соседние вкладки не сдвигаются. */
 export function topTabList(d: AccessSource & Parameters<typeof clientTabCounts>[0] & { tabLoading?: boolean; loadFailed?: boolean }) {
   const access = clientTabAccess(d);
   const counts = clientTabCounts(d);
-  const count = (id: TopTab) => { const own = id === 'tasks' || id === 'client_notes'; return d.tabLoading && own ? 'wait' as const : tabCountLabel(counts[id]) ?? (d.loadFailed && own ? '—' as const : null); };
+  const count = (id: TopTab) => { const own = id === 'tasks' || id === 'client_notes'; return d.tabLoading && own ? 'wait' as const : tabCountLabel(counts[id]) ?? (!own ? null : d.loadFailed ? '—' as const : 'hold' as const); };
   return TOP_TABS.filter(([id]) => id !== 'client_notes' || access.notes).map(([id, label]) => ({ id, label, count: count(id) }));
 }
 

@@ -13,7 +13,7 @@ vi.mock('../../api', () => ({
     getTherapyTasksForClient: vi.fn(), getTherapistNotes: vi.fn(),
     getConceptualization: vi.fn(), getTherapyClientData: vi.fn(),
     getClientSchemaNotes: vi.fn(), getClientModeNotes: vi.fn(),
-    getTherapyClientHistory: vi.fn(), getClientDiary: vi.fn(), getTherapyPlan: vi.fn(),
+    getTherapyClientHistory: vi.fn(), getClientDiary: vi.fn(), getTherapyPlan: vi.fn(), getTherapyPath: vi.fn(),
     removeClient: vi.fn(), createTherapistNote: vi.fn(), deleteTherapistNote: vi.fn(),
     saveConceptualization: vi.fn(), renameClient: vi.fn(),
     updateSessionInfo: vi.fn(), requestYsq: vi.fn(),
@@ -55,7 +55,7 @@ beforeEach(() => {
   mockApi.getClientSchemaNotes.mockResolvedValue([]);
   mockApi.getClientModeNotes.mockResolvedValue([]);
   mockApi.getTherapyClientHistory.mockResolvedValue([]);
-  mockApi.getClientDiary.mockResolvedValue([]); mockApi.getTherapyPlan.mockResolvedValue([]);
+  mockApi.getClientDiary.mockResolvedValue([]); mockApi.getTherapyPlan.mockResolvedValue([]); mockApi.getTherapyPath.mockResolvedValue({ path: null });
 });
 
 afterEach(() => {

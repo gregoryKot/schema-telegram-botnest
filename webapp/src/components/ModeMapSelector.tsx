@@ -130,8 +130,8 @@ export function ModeMapSelector({ clientId, initialMapId, onPick }: Props) {
           {tr('Попробуй ещё раз.', 'Попробуйте ещё раз.')}
         </p>
       )}
-      <div ref={bodyRef} className="mm2-body">
-        {loading && <ModeMapEditorSkeleton />}
+      <div ref={bodyRef} key={loading && maps.length === 0 ? 'wait' : 'map'} className="mm2-body">
+        {loading && <ModeMapEditorSkeleton top={maps.length === 0} />}
         {!loading && failed && <PaperAlert title="Карты не загрузились." text={tr('Проверь связь и нажми «Повторить».', 'Проверьте связь и нажмите «Повторить».')} onRetry={retry} />}
         {!loading && !failed && maps.length === 0 && (
           <div className="mm2-center mm2-center--kinds tk-col">

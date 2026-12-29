@@ -8,17 +8,19 @@ import { sheetClock } from './plan/session/sheetClock';
 import { savePlanStatus } from './plan/planWrites';
 import { loadSessionPlan, reportSessionPlan, type SessionPlanData } from './sessionPlanLoad';
 
-/** Дела листа ближайшей сессии для «Новой заметки»; `selected` — отметки черновика, `reloadKey` — сигнал перечитать. */
+/** Дела листа ближайшей сессии для «Новой заметки»; `selected` — отметки черновика, `reloadKey` — сигнал перечитать,
+ *  `seed` — план карточки: пункты видны до ответа и не сдвигают «Сохранить». */
 export function useSessionPlan(
   client: TherapyClientSummary | null, notes: readonly { createdAt: string }[],
   selected: number[], onChange: (ids: number[]) => void, reloadKey: string,
+  seed: SessionPlanData | null = null,
 ) {
   const clientId = client?.urlCode;
   const fetcher = useCallback(
     () => (clientId == null ? Promise.resolve(null) : loadSessionPlan(clientId)),
     [clientId, reloadKey], // eslint-disable-line react-hooks/exhaustive-deps -- reloadKey: сигнал перечитать
   );
-  const { data, reload } = useAsyncData<SessionPlanData | null>(fetcher, null, clientId);
+  const { data, reload } = useAsyncData<SessionPlanData | null>(fetcher, seed, clientId);
   const [reopened, setReopened] = useState<readonly number[]>([]); // снятые «сделано», пока список не перечитан
   const [error, setError] = useState('');
 
@@ -42,7 +44,7 @@ export function useSessionPlan(
   const fresh = items.filter((i) => !wasDone(i) && selected.includes(i.id));
   return {
     loading: clientId != null && data === null,
-    items, checked, toggle, error, reload,
+    data, items, checked, toggle, error, reload,
     /** Отмеченные в этой заметке: сделанное раньше на плане само её не создаёт. */
     fresh, hasMarks: data?.failed ? selected.length > 0 : fresh.length > 0,
     // список не пришёл — отметки черновика не теряем: чужие id сервер отбросит

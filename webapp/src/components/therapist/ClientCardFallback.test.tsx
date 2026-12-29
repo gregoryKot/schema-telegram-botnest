@@ -18,7 +18,7 @@ describe('ClientCardFallback: загрузка', () => {
     ['ysq', '.sks-tab--test'],
     ['client_notes', '.sks-tab-filters'],
     ['mode_map', '.sks-map-pal'],
-    ['plan', '.ps-cols'],
+    ['plan', '.sks-plan-sheet'],
   ])('вкладка %s — силуэт по форме своего экрана', (tab, mark) => {
     const c = loading(tab);
     expect(c.querySelector('.ov-seq--skel')).toBeNull();

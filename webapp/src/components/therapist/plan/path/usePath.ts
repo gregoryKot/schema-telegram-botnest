@@ -12,7 +12,7 @@ import { withPathEvents } from './pathEvents';
  * `failed` — не пришёл (сбой ≠ «пути нет»). Правка по одной, как в usePlanItems: пока запрос в пути (`busy`),
  * второй не уходит; отказ — строкой в `error`. Каждая ручка отвечает путём целиком — он и заменяет текущий.
  */
-function usePathCore(clientId: UserId) {
+function usePathCore(clientId: UserId, seed?: TherapyPath | null) {
   const fetcher = useCallback(async () => {
     try {
       return (await api.getTherapyPath(clientId)).path;
@@ -21,7 +21,7 @@ function usePathCore(clientId: UserId) {
       throw e;
     }
   }, [clientId]);
-  const { data: path, failed, retry, setData: setPath } = useAsyncData<TherapyPath | null | undefined>(fetcher, undefined, clientId);
+  const { data: path, failed, retry, setData: setPath } = useAsyncData<TherapyPath | null | undefined>(fetcher, seed, clientId);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const inFlight = useRef(false);
@@ -73,5 +73,6 @@ function usePathCore(clientId: UserId) {
     },
   };
 }
-export const usePath = (clientId: UserId) => withPathEvents(usePathCore(clientId));
+/** `seed` — путь, пришедший с карточкой: виден до ответа. */
+export const usePath = (clientId: UserId, seed?: TherapyPath | null) => withPathEvents(usePathCore(clientId, seed));
 export type PathState = ReturnType<typeof usePath>;

@@ -7,6 +7,7 @@ import type { ModeMapNode, ModeMapEdge, ModeMapKind, UserId } from '../api';
 import { ModeMapPalette } from './ModeMapPalette';
 import { ModeMapNodeEditor, ModeMapEdgeEditor } from './ModeMapNodeEditor';
 import { ModeMapCanvas } from './ModeMapCanvas';
+import { MapWait } from './modeMap/MapWait';
 import {
   type FlowNode, type FlowEdge,
   edgeColor, edgeStyle, makeMarker,
@@ -174,7 +175,7 @@ function EditorBody({ mapId, clientId, kind, initialNodes, initialEdges, updated
         pushHistory={pushHistory} nodesRef={nodesRef} edgesRef={edgesRef}
         onUndo={undo} onRedo={redo} canUndo={canUndo} canRedo={canRedo} />
 
-      {nodeEditor || edgeEditor}
+      {nodeEditor || edgeEditor}<MapWait empty={nodes.length === 0} />
     </div></ModeMapConceptProvider>
   );
 }

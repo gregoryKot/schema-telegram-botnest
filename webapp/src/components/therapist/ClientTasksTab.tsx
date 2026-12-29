@@ -32,7 +32,7 @@ interface Props {
 // Задания — то, что клиент делает между сессиями; ниже «На сессиях» — журнал техник (TechniqueJournalBlock).
 export function ClientTasksTab({ detail, onAssign, takeJournalFocus, onOpenSession }: Props) {
   const { clientTasks, setClientTasks, selectedClient, setClientTab } = detail;
-  const planItems = useTaskPlanItems(selectedClient?.urlCode, clientTasks);
+  const planItems = useTaskPlanItems(selectedClient?.urlCode, clientTasks, detail.clientPlan.items);
   const today = todayStr();
   const actions = useTherapistTaskActions(api, setClientTasks);
   const [confirmDelete, setConfirmDelete] = useState<UserTask | null>(null);

@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import { clientTabAccess, clientTabCounts, resolveClientTab, tabCountLabel, topTabOf, topTabList } from './clientTabModel';
+import { clientTabAccess, clientTabCounts, resolveClientTab, tabCountLabel, topTabList } from './clientTabModel';
+import { topTabOf } from './clientTabRoute';
 import type { ClientDetail } from './clientSheetTypes';
 
 const offline = { offline: true } as ClientDetail['selectedClient'];
@@ -72,6 +73,6 @@ describe('topTabList при сбое карточки', () => {
     expect(counts({ loadFailed: true })).toMatchObject({ tasks: '—', client_notes: '—', overview: null });
   });
   it('без сбоя ноль не показывается', () => {
-    expect(counts({})).toMatchObject({ tasks: null, client_notes: null });
+    expect(counts({})).toMatchObject({ tasks: 'hold', client_notes: 'hold', overview: null });
   });
 });

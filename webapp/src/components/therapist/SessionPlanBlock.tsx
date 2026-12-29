@@ -13,7 +13,7 @@ export function SessionPlanBlock({ plan, expanded, children }: { plan: ReturnTyp
       <div className="tsd-done-row">
         {loading && (
           <div className="tsd-done-list tsd-done-skel" aria-hidden>
-            {[0, 1].map((n) => <div key={n}><Skeleton width="100%" height={50} radius="var(--r-20)" /></div>)}
+            <div><Skeleton width="100%" height={50} radius="var(--r-16)" /></div>
           </div>
         )}
         {has && (

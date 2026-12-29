@@ -1,5 +1,6 @@
 import type { ClientDetail } from './clientSheetTypes';
-import { pickTopTab, topTabList, topTabOf } from './clientTabModel';
+import { pickTopTab, topTabList } from './clientTabModel';
+import { topTabOf } from './clientTabRoute';
 import { LineTabs } from '../LineTabs';
 import { ClientCaseTabs } from './ClientCaseTabs';
 

@@ -33,9 +33,17 @@ export async function holdApi(page: Page, stepOf: (path: string) => number) {
   return (step: number) => opened[step]();
 }
 
+/** Что считать блоком кроме залитых плиток крупнее 40×40. */
+export interface Look {
+  /** Строки и заголовки без заливки: блок любого размера. */
+  also?: string;
+  /** Залитая рамка вокруг всего экрана: блоки — внутри неё. */
+  into?: string;
+}
+
 /** Следит с первого кадра: разные раскладки содержимого по порядку и сумма сдвигов. */
-export async function watch(page: Page, root: string) {
-  await page.addInitScript((sel) => {
+export async function watch(page: Page, root: string, look: Look = {}) {
+  await page.addInitScript(({ sel, also, into }) => {
     const seen: Shot[] = [];
     const state = { seen, shift: 0 };
     Object.assign(window, { __skeletonMatch: state });
@@ -47,10 +55,12 @@ export async function watch(page: Page, root: string) {
       const walk = (e: Element) => {
         const s = getComputedStyle(e);
         const b = e.getBoundingClientRect();
-        if (s.display === 'none') return; // display: contents — без размера, но с детьми
+        // display: contents — без размера, но с детьми; закрытый раздел и visibility: hidden не видны.
+        if (s.display !== 'contents' && !e.checkVisibility({ visibilityProperty: true })) return;
         const filled = !/^(transparent|rgba\(.*, 0\))$/.test(s.backgroundColor);
         // Крупный блок считается целиком: что внутри плитки, силуэт повторять не обязан.
-        if (b.height > 40 && b.width > 40 && filled) {
+        const big = b.height > 40 && b.width > 40 && filled;
+        if ((also && e.matches(also)) || (big && !(into && e.matches(into)))) {
           const px = Math.round;
           blocks.push({
             x: px(b.x),
@@ -81,7 +91,7 @@ export async function watch(page: Page, root: string) {
       for (const e of list.getEntries())
         state.shift += (e as PerformanceEntry & { value: number }).value;
     }).observe({ type: 'layout-shift', buffered: true });
-  }, root);
+  }, { sel: root, ...look });
   type State = { seen: Shot[]; shift: number };
   return () =>
     page.evaluate(

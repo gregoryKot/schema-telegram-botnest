@@ -18,18 +18,18 @@ for (const s of SKELETON_SCREENS) {
       await page.setViewportSize({ width: w, height: h });
       await s.setup(page, api);
       const open = await holdApi(page, s.step);
-      const state = await watch(page, s.root);
+      const state = await watch(page, s.root, s.look);
       const root = page.locator(s.root).first();
       const shoot = (name: string) =>
         page.screenshot({ path: testInfo.outputPath(`${name}.png`) });
 
       // Оболочка: ни один ответ ещё не пришёл.
       await page.goto(s.path);
-      await expect(root.locator('.skel').first()).toBeVisible();
+      await expect(root.locator('.skel:visible').first()).toBeVisible();
       await shoot('1-obolochka');
       open(0);
       await s.shell(page);
-      await expect(root.locator('.skel').first()).toBeVisible();
+      await expect(root.locator('.skel:visible').first()).toBeVisible();
       await shoot('2-siluet');
       const before = await root.boundingBox();
       // Последние данные приходят заметно позже остальных: вид между ними не меняется.

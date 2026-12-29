@@ -4,7 +4,7 @@
 // без данных, два листа бумаги), высоты строк — по шапке и трекеру экрана (shell-skeletons.css, сверка
 // наложением снимков: допуск 8px); «Ещё» — заголовок, лист и строки со знаком; терапевт — «Сегодня»
 // (шапка и тело экрана TodaySkeletonBody: плитки сессий и группы плиток клиентов) и
-// карточка клиента (шапка, вкладки, две колонки «Обзора»). TherapistTodaySkeleton и ClientCardSkeleton
+// карточка клиента (шапка, вкладки и тело вкладки из адреса). TherapistTodaySkeleton и ClientCardSkeleton
 // берут и сами экраны терапевта (b29, b30). Стили — styles/shell-skeletons.css: CSS экрана к силуэту ещё не приехал.
 import { hueStyle } from '../lib/tone';
 import { Strokes } from './art/PaperArt';
@@ -13,7 +13,10 @@ import { DiaryFeedSkeleton } from '../sections/diary/DiaryFeedSkeleton';
 import { PracticeSkeleton } from '../sections/practice/PracticeSkeleton';
 import { TodaySkeletonBody } from './therapist/TodaySkeletonBody';
 import { ClientsSkeleton } from './therapist/ClientTilesSkeleton';
-import { CardHeadSkeleton, OverviewSkeleton } from './therapist/CardSkeleton';
+import { CardHeadSkeleton } from './therapist/CardSkeleton';
+import { ClientTabSkeleton } from './therapist/ClientTabSkeleton';
+import { clientTabFromPath } from './therapist/clientTabRoute';
+import type { ClientTab } from './therapist/clientSheetTypes';
 import '../styles/shell-skeletons.css';
 /** Знак трекера без данных: пять пустых мест, как у неоценённого дня (.pp-strokes-values). */
 const EMPTY_DAY = [null, null, null, null, null];
@@ -95,12 +98,12 @@ export function TherapistTodaySkeleton() {
   );
 }
 
-/** Карточка клиента (b30, r1): шапка и «Обзор» по форме экрана — therapist/CardSkeleton.tsx. */
-export function ClientCardSkeleton() {
+/** Карточка клиента: шапка и та вкладка, что в адресе, — тем же силуэтом, что у самой карточки (therapist/ClientTabSkeleton.tsx). */
+export function ClientCardSkeleton({ tab }: { tab?: ClientTab }) {
   return (
     <div className="sks-card-page" data-testid="client-card-skeleton">
-      <CardHeadSkeleton />
-      <OverviewSkeleton />
+      <CardHeadSkeleton tab={tab} />
+      <ClientTabSkeleton tab={tab} />
     </div>
   );
 }
@@ -111,7 +114,7 @@ export function SectionSkeleton({ pathname, therapistMode }: { pathname: string;
     if (pathname === '/cabinet/today') return <TherapistTodaySkeleton />;
     if (pathname === '/cabinet') return <ClientsSkeleton />;
     const card = /^\/cabinet\/(?!guide$|tasks$)[^/]+/.test(pathname);
-    return card ? <ClientCardSkeleton /> : <ScreenSkeleton />;
+    return card ? <ClientCardSkeleton tab={clientTabFromPath(pathname) ?? 'overview'} /> : <ScreenSkeleton />;
   }
   const seg = pathname.split('/')[1] || 'today';
   if (seg === 'today') return <ClientTodaySkeleton />;

@@ -3,15 +3,17 @@
 import { useCallback, useState } from 'react';
 import { api, reportClientError, type UserId } from '../../api';
 import type { PlanItem } from '../../../../shared/src/therapy/plan/planItem';
+import { loadClientPath } from './clientPath';
 
 /** `failed` — план не пришёл: это не «плана нет». */
-export interface ClientPlan { items: readonly PlanItem[]; failed: boolean }
+export interface ClientPlan { items: readonly PlanItem[]; failed: boolean; path?: Awaited<ReturnType<typeof loadClientPath>> }
 export const NO_PLAN: ClientPlan = { items: [], failed: false };
 
 /** Не бросает: сбой плана карточку не роняет, у него свой вид на «Обзоре». */
 export async function loadClientPlan(clientId: UserId): Promise<ClientPlan> {
+  const path = loadClientPath(clientId);
   try {
-    return { items: await api.getTherapyPlan(clientId), failed: false };
+    return { items: await api.getTherapyPlan(clientId), failed: false, path: await path };
   } catch (e) {
     reportClientError({ message: 'therapy plan load failed', section: 'therapist.plan', error: e });
     return { items: [], failed: true };
@@ -25,6 +27,6 @@ export function useClientPlan(isOpen: (id: UserId) => boolean) {
     const next = await loadClientPlan(clientId);
     if (isOpen(clientId)) setPlan((prev) => (next.failed && !prev.failed ? prev : next));
   };
-  const keepPlanItems = useCallback((items: readonly PlanItem[]) => setPlan({ items, failed: false }), []);
+  const keepPlanItems = useCallback((items: readonly PlanItem[], path?: ClientPlan['path']) => setPlan({ items, failed: false, path }), []);
   return { plan, setPlan, refreshPlan, keepPlanItems };
 }

@@ -6,8 +6,8 @@ import '../styles/line-tabs.css';
 
 export interface LineTab<T extends string> {
   id: T; label: ReactNode;
-  /** Тихое число после подписи; null — числа нет, 'wait' — грузится, на его месте плашка. */
-  count?: number | '99+' | 'wait' | '—' | null;
+  /** Тихое число после подписи; null — числа нет, 'wait' — грузится, на его месте плашка, 'hold' — нуля нет, место его держит. */
+  count?: number | '99+' | 'wait' | 'hold' | '—' | null;
   title?: string;
   /** Поле на месте пункта (переименование карты): рисуется вместо кнопки. */
   field?: ReactNode;
@@ -65,7 +65,7 @@ export function LineTabs<T extends string>({ tabs, value, onPick, label, look, a
             type="button" role="tab" id={tabId?.(t.id)} aria-selected={t.id === value} tabIndex={t.id === focusId ? 0 : -1}
             title={t.title} className={quiet ? 'lt-q' : 'lt-tab'} onClick={() => onPick(t.id)} onKeyDown={onKey} disabled={disabled}
           >
-            {t.label}{t.count === 'wait' ? <span className="skel lt-count-wait" aria-hidden /> : t.count != null && <span className={t.count === '—' ? 'ds-count lt-count lt-count--none' : 'ds-count lt-count'}>{t.count}</span>}
+            {t.label}{t.count === 'wait' || t.count === 'hold' ? <span className={t.count === 'wait' ? 'skel lt-count-wait' : 'lt-count-wait'} aria-hidden /> : t.count != null && <span className={t.count === '—' ? 'ds-count lt-count lt-count--none' : 'ds-count lt-count'}>{t.count}</span>}
           </button>}
         </Fragment>
       ))}

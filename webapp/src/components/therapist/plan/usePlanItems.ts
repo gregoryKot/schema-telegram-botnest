@@ -12,9 +12,10 @@ import { phaseActions } from './planPhaseActions';
  * (`busyId`; `'new'` — добавление), строки закрыты и второй запрос не уходит. Отказ виден в `error`. Статус
  * меняется сразу и откатывается при отказе. `pendingLinks` — задание создано, а отметка в пункте не дошла:
  * «Повторить» шлёт только отметку, второго задания не создаёт.
+ * `seed` — план, пришедший с карточкой: вкладка показывает его до ответа.
  * Вкладка монтируется с ключом клиента, поэтому поздний ответ прежнего клиента сюда не попадает (`alive`).
  */
-export function usePlanItems(clientId: UserId, onItems?: (items: readonly PlanItem[]) => void) {
+export function usePlanItems(clientId: UserId, seed: PlanItem[] | null = null) {
   const fetcher = useCallback(async () => {
     try {
       return await api.getTherapyPlan(clientId);
@@ -23,8 +24,7 @@ export function usePlanItems(clientId: UserId, onItems?: (items: readonly PlanIt
       throw e;
     }
   }, [clientId]);
-  const { data: items, failed, retry, setData: setItems } = useAsyncData<PlanItem[] | null>(fetcher, null, clientId);
-  useEffect(() => { if (items) onItems?.(items); }, [items, onItems]); // «Обзор» покажет те же пункты сразу
+  const { data: items, failed, retry, setData: setItems } = useAsyncData<PlanItem[] | null>(fetcher, seed, clientId);
   const [busyId, setBusyId] = useState<number | 'new' | null>(null);
   const [error, setError] = useState('');
   const [pendingLinks, setPendingLinks] = useState<Record<number, number>>({});

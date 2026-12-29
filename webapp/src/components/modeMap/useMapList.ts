@@ -20,7 +20,6 @@ export function useMapList(clientId: UserId, initialMapId: number | undefined, o
     api.listModeMaps(clientId)
       .then(async (list) => {
         if (!alive) return;
-        setMaps(list);
         setFailed(false);
         const first = list.find(m => m.id === initialMapId) ?? list[0];
         if (initialMapId !== undefined && first?.id !== initialMapId) onPick?.(null);
@@ -30,6 +29,7 @@ export function useMapList(clientId: UserId, initialMapId: number | undefined, o
           return undefined;
         }) : null;
         if (!alive) return;
+        setMaps(list); // вместе с картой: полоса карт не двигает силуэт
         if (full === undefined) onOpenFail();
         setActiveId(full ? first.id : null);
         setActiveMap(full ?? null);

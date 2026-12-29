@@ -1,10 +1,10 @@
-import { useState, type CSSProperties } from 'react';
+import { useEffect, useState, type CSSProperties } from 'react';
 import { PAPER_HUE } from '../../../../shared/src/theme/entityLook';
 import { LimitedTextarea } from '../../../../shared/src/components/LimitedTextarea';
 import { SESSION_NOTE_MAX } from '../../../../shared/src/limits/textLimits';
 import { api, type UserId } from '../../api';
 import { trackPlanItemStatus } from '../../../../shared/src/share/planAnalytics';
-import { reportSessionPlan } from './sessionPlanLoad';
+import { cardSessionPlan, reportSessionPlan } from './sessionPlanLoad';
 import { useTr } from '../../utils/addressForm';
 import type { ClientDetail } from './clientSheetTypes';
 import { SessionPlanBlock } from './SessionPlanBlock';
@@ -17,7 +17,9 @@ import type { NamedMode } from './useCustomModeNames';
 export function NewNoteForm({ detail, customModes, onAssign }: { detail: ClientDetail; customModes?: NamedMode[]; onAssign?: () => void }) {
   const tr = useTr();
   const { newNoteText, setNewNoteText, noteSaving, noteError, notesPage, selectedClient: client } = detail;
-  const plan = useSessionPlan(client, detail.notes, detail.newNoteDonePlanIds, detail.setNewNoteDonePlanIds, `${notesPage.total}:${notesPage.notes[0]?.id}`);
+  const plan = useSessionPlan(client, detail.notes, detail.newNoteDonePlanIds, detail.setNewNoteDonePlanIds, `${notesPage.total}:${notesPage.notes[0]?.id}`, cardSessionPlan(detail.clientPlan));
+  const { keepPlanItems } = detail;
+  useEffect(() => { if (plan.data && !plan.data.failed) keepPlanItems(plan.data.items, plan.data.path); }, [plan.data, keepPlanItems]); // следующий вход — сразу со свежими делами
   const marksPending = plan.loading && detail.newNoteDonePlanIds.length > 0; // список ещё не пришёл — отметки потерялись бы
   const canSave = (!!newNoteText.trim() || detail.newNoteWork.length > 0 || plan.hasMarks) && !noteSaving && !marksPending;
   const [savedFor, setSavedFor] = useState<string | null>(null); // чья запись только что ушла; новый ввод гасит строку

@@ -6,6 +6,13 @@
 import type { ClientTab } from './clientSheetTypes';
 import { parseClientRef } from '../../../../shared/src/utils/clientRef';
 
+export type TopTab = 'overview' | 'sessions' | 'tasks' | 'case' | 'client_notes';
+
+/** Вкладка первого ряда: концептуализация, план, карты и тест живут внутри «Схем и плана». */
+export function topTabOf(tab: ClientTab): TopTab {
+  return tab === 'overview' || tab === 'sessions' || tab === 'tasks' || tab === 'client_notes' ? tab : 'case';
+}
+
 const SLUG: Record<ClientTab, string> = {
   overview: '', concept: 'concept', plan: 'plan', mode_map: 'maps', sessions: 'sessions',
   tasks: 'tasks', ysq: 'schemas', client_notes: 'notes',

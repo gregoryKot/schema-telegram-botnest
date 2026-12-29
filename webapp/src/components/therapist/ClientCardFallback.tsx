@@ -6,6 +6,7 @@ import { ClientTabSkeleton } from './ClientTabSkeleton';
 import { EmptyScene } from '../paper/EmptyScene';
 import { PaperOutcome } from '../paper/PaperOutcome';
 import type { ClientCardState } from './clientCardState';
+import type { ClientTab } from './clientSheetTypes';
 import '../../styles/therapist-card.css';
 import { SceneCabinet } from '../art/SceneCabinet';
 
@@ -13,7 +14,7 @@ const ClientsArt = () => <SceneCabinet />;
 
 interface Props {
   state: Exclude<ClientCardState, 'card'>;
-  onBack: () => void; onRetry: () => void; tab?: string;
+  onBack: () => void; onRetry: () => void; tab?: ClientTab;
 }
 
 export function ClientCardFallback({ state, onBack, onRetry, tab }: Props) {
@@ -22,7 +23,7 @@ export function ClientCardFallback({ state, onBack, onRetry, tab }: Props) {
     return (
       // Шапка над прокручиваемым телом (therapist-scroll--tabs): силуэт выше окна не режется overflow: hidden.
       <div className="therapist-scroll therapist-scroll--client" aria-hidden data-testid="client-card-skeleton">
-        <CardHeadSkeleton />
+        <CardHeadSkeleton tab={tab} />
         <div className="therapist-scroll therapist-scroll--tabs"><ClientTabSkeleton tab={tab} /></div>
       </div>
     );
