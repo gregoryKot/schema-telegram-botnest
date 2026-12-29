@@ -15,6 +15,7 @@ describe('PageHeader', () => {
     expect(screen.getByRole('link').closest('.ds-page-head-top')).toBeTruthy();
     expect(screen.getByRole('button').parentElement).toBe(h1.parentElement);
     expect(container.querySelector('.ds-sub')).toBeNull();
+    expect(container.querySelector('.ds-page-head-row--inline')).toBeNull();
   });
 
   it('без надписи и действий пустого ряда нет; рисунок скрыт от диктора', () => {

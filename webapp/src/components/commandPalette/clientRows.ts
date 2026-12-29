@@ -1,7 +1,7 @@
 // Клиенты в общем поиске: строки списка, обрезка без запроса и второй шаг «Кому дать задание?».
 import type { Tr } from '../../../../shared/src/needs/types';
 import { isActiveToday } from '../../../../shared/src/therapy/clientSheetHelpers';
-import { clientAvatarInitials, clientDisplayName } from '../../../../shared/src/therapy/clientInitials';
+import { clientDisplayName, clientOwnName } from '../../../../shared/src/therapy/clientInitials';
 import { ROW_SCORE, rowScore } from '../../../../shared/src/search/rankRows';
 import { memoSnippet } from './clientMemoSnippet';
 import { clientRef } from '../../../../shared/src/utils/clientRef';
@@ -15,9 +15,9 @@ export const ASSIGN_GROUP = 'Кому дать задание';
 /** Сколько клиентов видно без запроса. */
 export const CLIENTS_SHOWN = 5;
 
-/** Кружок с инициалами — как в меню кабинета. */
+/** Знак клиента — тот же, что на плитке и в меню. */
 export function clientMark(c: TherapyClientSummary): CmdMark {
-  return { initials: clientAvatarInitials(c) };
+  return { client: clientOwnName(c) ?? '' };
 }
 
 export function clientRows({ clients, run, query }: PaletteInput): CmdRow[] {

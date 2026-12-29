@@ -119,11 +119,8 @@
 .cpf-ach--dlg { padding: 8px; margin: -2px; border-radius: var(--r-16); }
 .cpf-ach--dlg.is-earned { cursor: pointer; }
 @media (hover: hover) and (pointer: fine) { .cpf-ach--dlg.is-earned:hover { background: var(--paper-sunk); } }
-/* Значок: бумага оттенка знака и сплошной сдвинутый слой под ней («бумага на бумаге»); не получено —
-   силуэт: тихая бумага, знак одним тоном, без слоя. */
-.cpf-badge { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 54px; height: 54px; border-radius: var(--r-16); background: var(--field-bg); }
-.cpf-badge .pp-art { width: 42px; height: 24px; }
-.cpf-badge.is-locked { background: var(--paper-sunk); box-shadow: none; }
+/* Значок — общая плашка .sign-plate--square; не получено — силуэт: тихая бумага, знак одним тоном. */
+.cpf-badge.is-locked { background: var(--paper-sunk); }
 .cpf-badge.is-locked svg [fill]:not([fill="none"]) { fill: color-mix(in srgb, var(--text-muted) 80%, var(--paper-sunk)); fill-opacity: 1; }
 .cpf-badge.is-locked svg [stroke]:not([stroke="none"]) { stroke: color-mix(in srgb, var(--text-muted) 80%, var(--paper-sunk)); }
 
