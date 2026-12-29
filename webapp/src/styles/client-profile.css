@@ -132,7 +132,6 @@
 .cpf-dlg-foot { --foot: 24px; position: sticky; z-index: 1; bottom: calc(-1 * var(--foot)); margin: 8px -24px calc(-1 * var(--foot)); padding: 16px 24px var(--foot); background: var(--surface); }
 @media (max-width: 767px), (pointer: coarse) and (max-height: 500px) { .cpf-dlg-foot { --foot: calc(32px + var(--safe-bottom)); } } /* поле листа снизу */
 .sk-dialog-text.cpf-dlg-p { margin-bottom: 12px; }
-.cpf-ach-detail { display: flex; justify-content: center; }
 
 .cpf-vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 /* Паттерны: лучший день — шалфей, тяжелее — роза; бумага без обводки. Полоса — цвет данных потребности (--nd). */

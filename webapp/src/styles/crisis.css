@@ -11,8 +11,8 @@
 }
 .cr-line { margin: 0; font-size: 0.875rem; line-height: 2.75rem; color: var(--text); }
 .cr-112 {
-  display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px;
-  box-sizing: border-box; padding: 0 4px; margin-left: 4px; vertical-align: middle;
+  display: inline-flex; align-items: center; min-width: 44px; min-height: 44px;
+  box-sizing: border-box; vertical-align: middle;
   color: var(--accent); font: var(--type-row);
 }
 .cr-text { margin: 0; max-width: var(--measure); font-size: 0.875rem; line-height: 1.55; color: var(--text-sub); }

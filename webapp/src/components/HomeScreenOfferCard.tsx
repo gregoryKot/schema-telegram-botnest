@@ -5,7 +5,7 @@ import { useHomeScreenOffer } from '../hooks/useHomeScreenOffer';
 import { useInstallHandoff } from '../hooks/useInstallHandoff';
 import { useTr } from '../utils/addressForm';
 import { EntitySheet } from './paper/EntitySheet';
-import { EntryBrand } from './paper/EntryBrand';
+import { EntryBrand } from './paper/EntryHead';
 import '../styles/sheet-tasks.css';
 
 // «Установить приложение» на «Ещё» — только внутри мессенджера: кнопка открывает /install во внешнем браузере

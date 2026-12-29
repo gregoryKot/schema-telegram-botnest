@@ -42,6 +42,11 @@
 .sign-plate--window { width: 72px; height: 72px; border-radius: var(--r-16); background: var(--accent-soft); }
 .sign-plate--window.is-care { background: var(--sos-bg); }
 .sign-plate--window .pp-art { width: 56px; height: auto; }
+.sign-plate--window .pp-art[data-art="need"] { width: 72px; } /* рисунок потребности мельче своей рамки */
+/* Праздник (достижение, серия): та же плашка по центру над заголовком. */
+.sign-plate--window.is-center { display: flex; margin: 0 auto 16px; }
+.sign-plate--window .scn { width: 56px; height: auto; --scn-sky: transparent; }
+.sign-plate--window .scn-shade { display: none; }
 .sign-plate--window .ef-brand { width: 48px; }
 .sign-plate--sunk { background: var(--field-bg); }
 

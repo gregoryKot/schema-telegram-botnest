@@ -28,7 +28,7 @@ export function WindowHead({ title, sign, art, label, sub, care, live }: WindowH
         <h2 className="sk-dialog-title" aria-live={live ? 'polite' : undefined}>{glueIf(title)}</h2>
         {sub && <p className="sk-dialog-note">{glueIf(sub)}</p>}
       </div>
-      <span className={care ? 'sign-plate sign-plate--window is-care' : 'sign-plate sign-plate--window'} aria-hidden="true">
+      <span className={`sign-plate sign-plate--window${care ? ' is-care' : ''}`} aria-hidden="true">
         {art ?? (sign && <SignArt sign={sign} size="row" plate="none" />)}
       </span>
     </div>

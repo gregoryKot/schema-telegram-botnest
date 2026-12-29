@@ -23,9 +23,9 @@
 .sk-dialog-text { font: var(--type-text); color: var(--text-sub); margin: 0 0 24px; overflow-wrap: anywhere; }
 .sk-dialog-error { margin: 0 0 16px; }
 /* Пара равных кнопок — и в окне, и в нижнем листе: тихая слева, главная справа. Не помещаются вдвоём (320) — главная
-   встаёт сверху. Поля кнопки 12: «Отменить подписку» держится в ряду и на 390. */
+   встаёт сверху. Поле кнопки не меньше 16: «Отменить подписку» на 390 встаёт строкой. */
 .sk-dialog-actions { display: flex; flex-wrap: wrap-reverse; gap: 8px; }
-.sk-dialog-actions > .ds-btn { flex: 1 1 0; min-width: max-content; padding-inline: var(--space-4); }
+.sk-dialog-actions > .ds-btn { flex: 1 1 calc(50% - var(--space-4)); min-width: max-content; padding-inline: var(--space-16); }
 .sk-dialog-box .ds-btn.sk-wide, .sheet-modal-box .ds-btn.sk-wide { width: 100%; }
 .sk-dialog-actions + .ds-btn.sk-wide { margin-top: 8px; } /* «Закрыть» под парой */
 /* Подтверждение поверх листа заменяет его: виден один слой и одно затемнение. */

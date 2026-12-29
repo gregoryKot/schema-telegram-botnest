@@ -16,6 +16,7 @@
 .sd-foot--card > .sd-spacer { display: none; }
 .sd-foot.sd-foot--card > .ds-btn:last-child { margin-left: 0; width: 100%; }
 .sk-dialog-title.sd-share-title { margin-bottom: 4px; }
+.sheet-modal-box > .th-line .th-link { font: var(--type-action); }
 .sd-share-sub { margin-bottom: 16px; }
 .sd-pre {
   font: var(--type-caption); color: var(--text-sub); background: var(--field-bg); border-radius: var(--r-16);

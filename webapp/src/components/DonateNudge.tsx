@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import { useHistorySheet } from '../hooks/useHistorySheet';
 import { useTr } from '../utils/addressForm';
 import { Dialog } from './Dialog';
-import { EntryBrand } from './paper/EntryBrand';
+import { EntryBrand } from './paper/EntryHead';
 import { WindowHead } from './WindowHead';
 import { ExternalLink } from '../host/ExternalLink';
 
