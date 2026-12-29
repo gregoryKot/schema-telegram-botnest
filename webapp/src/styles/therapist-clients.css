@@ -1,10 +1,5 @@
 /* Экран «Все клиенты» кабинета терапевта (префикс tc-). Цвета — токены. Клиенты — плитки Справочника,
    форма и сверка — блоки .pp-block между линиями. */
-/* Шапка: eyebrow, serif-заголовок и строка «6 в работе · 3 встречи сегодня» слева, компактная акцентная «+ Новый» справа. */
-.tc-hero { gap: 10px; }
-.tc-hero-line { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
-.tc-hero-title { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
-.ds-btn.tc-hero-add { flex: none; width: auto; margin-top: 20px; } /* на строке заголовка: счёта под ним может не быть */
 /* Знак блока сверки — строчный 44×24 у заголовка. */
 .tc-block-sign { display: flex; flex: none; }
 
@@ -65,8 +60,6 @@
 /* ── Плитка клиента — одна на «Клиентов» и «Сегодня» (ClientCard); цвет состояния — у точки (clientStateLook.ts) ── */
 .gr-list .gr-rows > .gr-row.gr-row--paper.tc-tile { grid-template-columns: 40px minmax(0, 1fr); gap: 12px; align-items: center; min-height: 72px; padding: 16px; border: 1px solid transparent; border-radius: var(--r-20); background: var(--field-bg); }
 @media (hover: hover) and (pointer: fine) { .gr-list .gr-rows > .gr-row.gr-row--paper.tc-tile:hover { background: var(--paper-sunk); border-color: var(--line-strong); } }
-/* Плашка под знаком (Книга стиля): круг 40. */
-.sign-plate { flex: none; display: flex; align-items: center; justify-content: center; width: 40px; height: 40px; border-radius: 50%; background: var(--surface); }
 /* состояние — точка перед подписью и та же в легенде */
 .tc-tile[data-state="attention"], .tc-legend [data-state="attention"] { --tc-dot: var(--accent-red); }
 .tc-tile[data-state="today"], .tc-legend [data-state="today"] { --tc-dot: var(--accent); }
@@ -106,6 +99,5 @@
   .pp-paper.tc-receipt { padding: 24px; gap: 4px 16px; }
   .tc-receipt-body { grid-column: 1 / -1; }
   .tc-receipt-main, .tc-receipt-main > .ds-btn { width: 100%; }
-  .ds-btn.tc-hero-add { min-height: 44px; padding: 0 14px; font-size: var(--fs-small); }
   .gr-list .gr-rows > .gr-row.gr-row--paper.tc-tile { min-height: 64px; padding-block: 12px; }
 }
