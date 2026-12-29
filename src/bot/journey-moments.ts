@@ -1,25 +1,22 @@
-// Разобранные моменты пути: весь дневник режимов без повторов (shared/path/moments).
+// Разобранные моменты пути: дневник режимов без повторов (shared/path/moments).
+// Строки берём из ленты journey.service — отдельный запрос читал те же страницы второй раз.
 import { decrypt } from '../utils/crypto';
-import type { PrismaService } from '../prisma/prisma.service';
 import { distinctMoments } from '../../shared/src/path/moments';
 
-// Для пути хватает пяти; потолок — чтобы не расшифровывать дневник без границы.
-const MOMENTS_LIMIT = 500;
+export const MODE_FEED_SELECT = {
+  id: true,
+  createdAt: true,
+  modeId: true,
+  fromCase: true,
+  situation: true,
+} as const;
 
-export async function countMoments(
-  p: PrismaService,
-  userId: bigint,
-): Promise<number> {
-  const entries = await p.modeDiaryEntry.findMany({
-    where: { userId },
-    orderBy: { createdAt: 'desc' },
-    take: MOMENTS_LIMIT,
-    select: { createdAt: true, situation: true },
-  });
-  return distinctMoments(
+export const countMoments = (
+  entries: readonly { createdAt: Date; situation: string }[],
+): number =>
+  distinctMoments(
     entries.map((e) => ({
       createdAt: e.createdAt,
       situation: decrypt(e.situation),
     })),
   ).length;
-}

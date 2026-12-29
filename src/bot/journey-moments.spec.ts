@@ -9,25 +9,19 @@ const row = (createdAt: string, situation: string) => ({
   situation: encrypt(situation)!,
 });
 
-const prisma = (entries: ReturnType<typeof row>[]) =>
-  ({ modeDiaryEntry: { findMany: jest.fn(async () => entries) } }) as never;
-
 describe('countMoments: разобранные моменты', () => {
-  it('любая запись дневника режимов — момент; одна ситуация в один день — один', async () => {
-    const moments = await countMoments(
-      prisma([
-        // Подсказка «разобрать связанный режим» пишет вторую запись с той же ситуацией.
-        row('2026-03-02T10:05:00Z', 'Ссора с мамой'),
-        row('2026-03-02T10:00:00Z', 'Ссора с мамой'),
-        row('2026-03-02T09:00:00Z', 'Созвон'),
-        row('2026-03-01T09:00:00Z', 'Ссора с мамой'),
-      ]),
-      1n,
-    );
+  it('любая запись дневника режимов — момент; одна ситуация в один день — один', () => {
+    const moments = countMoments([
+      // Подсказка «разобрать связанный режим» пишет вторую запись с той же ситуацией.
+      row('2026-03-02T10:05:00Z', 'Ссора с мамой'),
+      row('2026-03-02T10:00:00Z', 'Ссора с мамой'),
+      row('2026-03-02T09:00:00Z', 'Созвон'),
+      row('2026-03-01T09:00:00Z', 'Ссора с мамой'),
+    ]);
     expect(moments).toBe(3);
   });
 
-  it('пустой дневник — ноль', async () => {
-    expect(await countMoments(prisma([]), 1n)).toBe(0);
+  it('пустой дневник — ноль', () => {
+    expect(countMoments([])).toBe(0);
   });
 });
