@@ -12,6 +12,7 @@
 .ex2-warm-note { display: flex; flex-direction: column; gap: 16px; box-sizing: border-box; padding: 20px 20px 16px 24px; border-radius: var(--r-16); }
 .ex2-warm-text { margin: 0; font: var(--type-text); color: var(--text); white-space: pre-wrap; overflow-wrap: anywhere; text-wrap: pretty; }
 .ex2-warm-meta { display: flex; align-items: center; gap: 12px; }
+.ex2-warm-note > .ds-link { align-self: flex-start; }
 .ex2-warm-meta > .pp-art { flex: none; }
 .ex2-warm-by { display: flex; flex-direction: column; min-width: 0; }
 .ex2-warm-mode { font: var(--type-action); color: var(--text); }
