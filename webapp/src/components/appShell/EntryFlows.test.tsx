@@ -63,9 +63,9 @@ describe('EntryFlows', () => {
     await waitFor(() => expect(m.joinTherapy).toHaveBeenCalledWith('ABC'));
     await waitFor(() => expect(cacheClientRelation).toHaveBeenCalledTimes(1));
     // Инцидент 2026-10-26: окно молча закрывалось — теперь «Доступ открыт»
-    // с именем терапевта, закрывается по «Понятно».
+    // с именем терапевта, закрывается по «Закрыть».
     expect(await screen.findByText(/Терапевт Анна видит/)).toBeTruthy();
-    fireEvent.click(screen.getByText('Понятно'));
+    fireEvent.click(screen.getByText('Закрыть'));
     await waitFor(() => expect(screen.queryByText('Доступ открыт')).toBeNull());
   });
 
@@ -103,7 +103,7 @@ describe('EntryFlows', () => {
     }],
     ['присоединение', async () => {
       fireEvent.click(screen.getByText('Присоединиться'));
-      await screen.findByText('Доступ открыт'); // «Понятно» не нажато: доступ уже есть
+      await screen.findByText('Доступ открыт'); // «Закрыть» не нажато: доступ уже есть
     }],
   ])('после ответа (%s) вопрос не возвращается', async (_n, answer) => {
     startParam = 'therapy_ABC';
