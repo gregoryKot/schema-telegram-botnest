@@ -9,11 +9,12 @@
   .cpf-skeleton .cpf-rhythm--two .cpf-rhythm-row { grid-template-columns: minmax(0, 1fr) minmax(0, 470px); }
 }
 .cpf-label { margin-bottom: 12px; }
+@media (max-width: 1023px) { .cpf-page > .ds-page-head > .ds-page-head-sign { display: none; } } /* имя — одной строкой */
 .cpf-title { display: inline-flex; align-items: center; gap: 12px; min-width: 0; }
 
 
 /* ── Пустой профиль: лист начала пути и одна кнопка (ProfileStart) ─────────────────────────── */
-.cpf-start { display: block; }
+.pp-block.cpf-start { display: block; padding: 20px; border-radius: var(--r-24); background: var(--field-bg); --strokes-edge: var(--field-bg); }
 .cpf-start .pp-hero-title { font: var(--type-section); }
 .cpf-start-body { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
 .cpf-start-cta { align-self: flex-start; margin-top: 8px; }
@@ -34,7 +35,7 @@
 .cpf-tile-quote { font: var(--type-text); color: var(--text); display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; overflow-wrap: anywhere; }
 .cpf-tile-source { font: var(--type-caption); color: var(--text-sub); }
 .cpf-tile-art { display: block; margin-top: auto; padding-top: 8px; }
-.cpf-tile-art .pp-art { width: 112px; height: 60px; }
+.cpf-tile-art .pp-art { width: 112px; height: 60px; margin-left: -16px; } /* поля внутри рисунка: край — по тексту */
 .cpf-tile-metas { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; min-width: 0; }
 .cpf-tile-link { min-height: 44px; padding: 0; text-align: left; }
 /* Плитка во всю ширину строки (одна плитка; третья на планшете; все на телефоне — mobile.css):
@@ -170,12 +171,11 @@
 
 /* «Выйти» (телефон) и удаление аккаунта: тихие кнопки, как «Выйти» на «Входе и защите». */
 .cpf-links .ds-list-title, .cpf-therapist-concept .ds-list-title, .cpf-prow .ds-list-title { font: var(--type-row); }
-.ds-btn.ds-btn--quiet.cpf-delete-btn:not(:disabled) { color: var(--accent-red); }
 .cpf-delete { display: flex; flex-wrap: wrap; gap: 12px; padding-top: 20px; }
 @media (max-width: 767px), (pointer: coarse) and (max-height: 500px) { .cpf-delete { flex-direction: column; align-items: stretch; } }
 
 /* ── Лист «Мой портрет» ───────────────────────────────────────────────────────────────────── */
-.cpf-testline { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 0.8125rem; color: var(--text-sub); }
+.cpf-testline { display: flex; flex-wrap: wrap; gap: 4px 12px; font: var(--type-caption); color: var(--text-sub); }
 .cpf-delta { font-weight: 700; color: var(--text-sub); }
 .cpf-delta.is-better { color: var(--accent); }
 .cpf-bar { display: flex; align-items: center; gap: var(--space-12); flex: 1; min-width: 0; }
@@ -204,8 +204,7 @@
    22px-колонках (иначе клетки раздувались до ~68px на 1920). Телефон — своя сетка в client-profile-mobile.css. */
 @media (min-width: 768px) and (min-height: 501px), (min-width: 768px) and (pointer: fine) {
   .cpf-heat-wrap { width: max-content; max-width: 100%; }
-  .cpf-heat-months, .cpf-heat-grid { grid-template-columns: repeat(var(--cols), 22px); grid-auto-rows: 22px; }
-  .cpf-heat-months { grid-auto-rows: auto; }
+  .cpf-heat-months, .cpf-heat-grid { grid-template-columns: repeat(var(--cols), minmax(0, 22px)); } /* 768: колонка уже 18×22 — клетка ужимается */
   .cpf-heat-legend { justify-content: flex-start; }
 }
 

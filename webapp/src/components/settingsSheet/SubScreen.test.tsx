@@ -35,14 +35,14 @@ async function openSub() {
   await screen.findByRole('heading', { name: 'Время уведомления' });
   return onSheetClose;
 }
-const backOnMain = () => waitFor(() => expect(screen.getByText('← Закрыть')).toBeTruthy());
+const backOnMain = () => waitFor(() => expect(screen.queryByRole('dialog', { name: 'Время уведомления' })).toBeNull());
 
 describe('SettingsSubScreen — уровень поверх листа', () => {
   it('диалог с именем по заголовку, фокус на «← Назад», статус сохранения в шапке', async () => {
     await openSub();
     const level = screen.getByRole('dialog', { name: 'Время уведомления' });
     expect(level.getAttribute('aria-modal')).toBe('true');
-    expect(document.activeElement).toBe(screen.getByRole('button', { name: '← Назад' }));
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Назад' }));
     expect(screen.getByText('статус')).toBeTruthy();
   });
 
@@ -63,7 +63,7 @@ describe('SettingsSubScreen — уровень поверх листа', () => {
 
   it('«← Назад» и выбор варианта (done) идут тем же путём; второй «Назад» закрывает уже лист', async () => {
     const onSheetClose = await openSub();
-    fireEvent.click(screen.getByRole('button', { name: '← Назад' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Назад' }));
     await backOnMain();
     fireEvent.click(screen.getByText('Время'));
     fireEvent.click(await screen.findByText('09:00'));

@@ -4,7 +4,7 @@
 import type { SignKey } from '../../../../shared/src/theme/entityLook';
 
 export interface SettingsPart { id: string; label: string; find: string } // find — что внутри: по нему ищет общий поиск
-export interface SettingsNavItem extends SettingsPart { hue: number; sign: SignKey | 'brand'; lead?: boolean; parts?: SettingsPart[] }
+export interface SettingsNavItem extends SettingsPart { hue: number; sign: SignKey | 'brand'; parts?: SettingsPart[] }
 
 const part = (id: string, label: string, find: string): SettingsPart => ({ id, label, find });
 const sheet = (p: SettingsPart, hue: number, sign: SettingsNavItem['sign'], extra?: Partial<SettingsNavItem>): SettingsNavItem => ({ ...p, hue, sign, ...extra });
@@ -24,7 +24,7 @@ export function settingsNav({ therapist, modeSwitch, homeIcon }: {
   const look = sheet(part('s-appearance', 'Оформление', 'Меньше движения, анимация'), 290, 'leaf',
     homeIcon ? { parts: [part('s-home', 'Значок на экране', 'Установить приложение')] } : undefined);
   return [
-    ...(therapist ? [sheet(part('s-cabinet', 'Кабинет', 'Открыть кабинет терапевта, пригласить клиента'), 25, 'talk', { lead: true })] : []),
+    ...(therapist ? [sheet(part('s-cabinet', 'Кабинет', 'Открыть кабинет терапевта, пригласить клиента'), 25, 'talk')] : []),
     profile,
     sheet(part('s-notifications', 'Уведомления', 'Напоминания, итоги дня, время, частота, тихие часы, часовой пояс'), 145, 'pause'),
     look,

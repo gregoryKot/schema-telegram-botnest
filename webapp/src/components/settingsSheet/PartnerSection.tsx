@@ -4,6 +4,7 @@ import { SSection } from './ui';
 import { pairTexts } from '../../../../shared/src/pair/pairTexts';
 import { pendingInviteUrl, canCreateInvite, inviteButtonLabel, freshInviteUrl } from '../../../../shared/src/pair/pairView';
 import type { PairMechanics } from '../../../../shared/src/pair/usePairMechanics';
+import { GlyphArrowLeft } from '../exercises/ExGlyphs';
 import { PartnerCard } from './PartnerCard';
 import { PartnerInviteLink } from './PartnerInviteLink';
 import { PendingInvite } from './PendingInvite';
@@ -45,15 +46,14 @@ export function PartnerSection({ pair }: { pair: PairMechanics }) {
         {!data && !loadError ? (
           <div className="st-text">Загрузка…</div>
         ) : !data ? (
-          // Сбой getPair() не должен выглядеть как «нет партнёра»: подключённый
-          // пользователь на сетевой ошибке увидел бы «пригласить друга».
+          // Сбой getPair() не должен выглядеть как «нет партнёра» с приглашением друга.
           <div>
             <div role="alert" className="st-err">Не удалось загрузить данные о партнёре</div>
             <button className="ds-link" onClick={retryLoad}>Повторить</button>
           </div>
         ) : joinView === 'join' ? (
           <div className="st-body-block">
-            <button className="ds-link" onClick={() => setJoinView('main')}>← Назад</button>
+            <button type="button" className="ds-back" onClick={() => setJoinView('main')}><GlyphArrowLeft /> Назад</button>
             <p className="st-text" data-testid="pair-join-consent">{joinConfirmExplain(true, tr)}</p>
             <div className="st-actions">
               <input className={`ds-input st-grow st-code st-code--center${joinError ? ' st-input-err' : ''}`}

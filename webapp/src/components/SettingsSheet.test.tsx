@@ -379,7 +379,7 @@ describe('SettingsSheet — переключение вида «Время ув�
 
     fireEvent.click(screen.getByText('Время'));
     await screen.findByText('Время уведомления');
-    fireEvent.click(screen.getByText('← Назад'));
+    fireEvent.click(screen.getByRole('button', { name: 'Назад' }));
 
     await screen.findByText('Настройки');
     expect(mockApi.updateSettings).not.toHaveBeenCalled();
@@ -1184,7 +1184,7 @@ describe('SettingsSheet — пара: копирование ссылки-при
     fireEvent.click(within(partnerSectionContent()).getByText('Ввести код'));
     await screen.findByPlaceholderText('Код');
 
-    fireEvent.click(within(partnerSectionContent()).getByText('← Назад'));
+    fireEvent.click(within(partnerSectionContent()).getByRole('button', { name: 'Назад' }));
     expect(within(partnerSectionContent()).getByText('Позвать в пару')).toBeTruthy();
     expect(within(partnerSectionContent()).queryByPlaceholderText('Код')).toBeNull();
   });
@@ -1230,15 +1230,15 @@ describe('SettingsSheet — удаление аккаунта: закрытие 
   });
 });
 
-// #906: шапка — общая ds-sheet-head/ds-back, своих .st-head/.st-title нет. b25: заголовок вида (ds-h2) —
+// #906: шапка — общая SheetHead, своих .st-head/.st-title нет. b25: заголовок вида (ds-h2) —
 // первым в теле, а не в шапке: «Время уведомления» рядом с «← Назад» на 320–390 резалось.
 describe('SettingsSheet — шапка листа (#906)', () => {
-  it('«← Назад» — ds-back в ds-sheet-head; заголовок ds-h1 (page) — первым в теле листа', async () => {
+  it('«← Назад» — ds-back в SheetHead; заголовок ds-h1 (page) — первым в теле листа', async () => {
     await renderSheet();
-    const back = screen.getByRole('button', { name: '← Назад' });
-    expect(back.className).toBe('ds-back');
+    const back = screen.getByRole('button', { name: 'Назад' });
+    expect(back.className).toContain('ds-back');
     const head = back.parentElement!;
-    expect(head.className).toBe('ds-sheet-head');
+    expect(head.className).toBe('cfs-head-row');
     expect(head.querySelector('h2')).toBeNull();
     expect(document.querySelector('.st-inner > h2.ds-h1:first-child')?.textContent).toBe('Настройки');
     expect(document.querySelector('.st-head, .st-title')).toBeNull();
@@ -1249,10 +1249,10 @@ describe('SettingsSheet — шапка листа (#906)', () => {
 describe('SettingsSheet — фокус и уровни', () => {
   it('фокус на «← Назад» переживает смену силуэта содержимым', async () => {
     render(<MemoryRouter><SettingsSheet onClose={vi.fn()} /></MemoryRouter>);
-    const before = screen.getByRole('button', { name: '← Назад' });
+    const before = screen.getByRole('button', { name: 'Назад' });
     expect(document.activeElement).toBe(before);
     await screen.findByText('Настройки');
-    expect(screen.getByRole('button', { name: '← Назад' })).toBe(before);
+    expect(screen.getByRole('button', { name: 'Назад' })).toBe(before);
     expect(document.activeElement).toBe(before);
   });
   it('Escape в подэкране возвращает на главный вид: лист открыт, фокус на строке, открывшей подэкран', async () => {
@@ -1260,7 +1260,7 @@ describe('SettingsSheet — фокус и уровни', () => {
     render(<MemoryRouter><SettingsSheet onClose={onClose} /></MemoryRouter>);
     await screen.findByText('Настройки');
     fireEvent.click(screen.getByRole('button', { name: /Часовой пояс/ }));
-    await waitFor(() => expect(document.activeElement).toBe(screen.getByRole('button', { name: '← Назад' })));
+    await waitFor(() => expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Назад' })));
     fireEvent.keyDown(document.body, { key: 'Escape' });
     await screen.findByText('Настройки');
     expect(onClose).not.toHaveBeenCalled();
@@ -1276,7 +1276,7 @@ describe('SettingsSheet — пока настройки грузятся', () =>
     const { container } = render(<MemoryRouter><SettingsSheet onClose={onClose} /></MemoryRouter>);
     expect(container.querySelector('[data-skeleton="settings"] .skel')).toBeTruthy();
     expect(container.querySelector('.spinner')).toBeNull();
-    fireEvent.click(screen.getByRole('button', { name: '← Назад' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Назад' }));
     await waitFor(() => expect(onClose).toHaveBeenCalledTimes(1));
   });
 });

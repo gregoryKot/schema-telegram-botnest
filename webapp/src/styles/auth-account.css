@@ -42,7 +42,7 @@
 .aa-email-sent { margin-bottom: 12px; padding: 12px 16px; background: var(--field-bg); border-radius: var(--r-16); font: var(--type-caption); color: var(--text-sub); overflow-wrap: anywhere; }
 .aa-email-again { display: block; margin-top: 8px; min-height: 44px; }
 /* Статус и ошибка у поля: успех — галочка рисунком, ошибка — текстом цвета ошибки, без плашки. */
-.aa-field-ok { display: flex; align-items: center; gap: 8px; margin: 0 0 12px; font-size: 0.875rem; font-weight: 600; color: var(--ok-ink); }
+.aa-field-ok { display: flex; align-items: center; gap: 8px; margin: 0 0 12px; font: var(--type-caption); color: var(--ok-ink); }
 .aa-field-err { margin: 0 0 12px; font: var(--type-caption); color: var(--err); overflow-wrap: anywhere; }
 .aa-code .aa-field-err, .aa-email-form .aa-field-err, .aa-role-form .aa-field-err { margin: 0; }
 .aa-ok-mark { flex-shrink: 0; }
@@ -56,7 +56,7 @@
 .aa-scope { font: var(--type-text); color: var(--text-sub); }
 .aa-tfa-text { font: var(--type-text); color: var(--text-sub); }
 .aa-recovery-row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 12px; padding: 12px 0 0; font: var(--type-caption); color: var(--text-sub); }
-.aa-on { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; color: var(--ok-ink); }
+.aa-on { display: inline-flex; align-items: center; gap: 8px; color: var(--ok-ink); }
 .aa-codes { font-family: monospace; font-size: 0.875rem; line-height: 2; padding: 16px 20px; background: var(--surface); border-radius: var(--r-16); letter-spacing: .05em; column-count: 2; column-gap: 24px; }
 .aa-qr { display: flex; justify-content: center; padding: 12px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-16); align-self: flex-start; }
 .aa-code { display: flex; flex-direction: column; gap: 8px; max-width: 340px; }

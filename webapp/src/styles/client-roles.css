@@ -2,3 +2,5 @@
 .main:not(.main--cabinet) .ds-page .ds-list-title { font: var(--type-row); }
 .main:not(.main--cabinet) .ds-page:not(.ct-page) .pp-meta { font: var(--type-caption); letter-spacing: 0; }
 .main:not(.main--cabinet) .ds-page :is(.ct-main .ds-label, .ds-eyebrow, .ds-sub, .ds-list-sub, .ct-main .pp-meta) { font: var(--type-caption); letter-spacing: 0; }
+/* Птичка по центру квадрата: рамка повёрнута, её нижний угол тянет рисунок вниз на 2px. */
+:is(.main:not(.main--cabinet), .st-overlay) .ds-switch .ds-switch-knob { top: 50%; left: 50%; translate: -50% calc(-50% - 2px); }

@@ -98,9 +98,9 @@ describe('«Ещё» и «Активность» на компьютере', () 
     expect(at('client-more.css', '.cm-body > .cm-group', 768)).toMatch(/max-width:\s*720px/);
     expect(at('client-more.css', '.cm-body > .cm-crisis', 768)).toMatch(/max-width:\s*720px/);
   });
-  it('тепловая карта: клетка фиксированного размера ≤24px только под ≥768', () => {
+  it('тепловая карта: клетка не шире 24px только под ≥768', () => {
     const grid = at('client-profile.css', '.cpf-heat-grid', 768);
-    expect(Number(grid.match(/repeat\(var\(--cols\),\s*(\d+)px\)/)?.[1])).toBeLessThanOrEqual(24);
+    expect(Number(grid.match(/repeat\(var\(--cols\),\s*minmax\(0, (\d+)px\)\)/)?.[1])).toBeLessThanOrEqual(24);
     expect(at('client-profile.css', '.cpf-heat-wrap', 768)).toMatch(/width:\s*max-content/);
     expect(rulesOf('client-profile.css', '.cpf-heat-wrap').filter((r) => !isDesktop(r.media) && /max-content/.test(r.body))).toEqual([]);
   });

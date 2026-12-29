@@ -1,3 +1,4 @@
+import { SheetHead } from '../SheetHead';
 import { useId, type ReactNode } from 'react';
 import { useHistorySheet } from '../../hooks/useHistorySheet';
 import { useDialogA11y } from '../../../../shared/src/utils/dialogA11y';
@@ -22,10 +23,7 @@ export function SettingsSubScreen({ title, badge, onClose, children }: {
   const done = () => goBack();
   return (
     <div {...a11y} className="st-level" aria-labelledby={titleId}>
-      <div className="ds-sheet-head">
-        <button type="button" className="ds-back" onClick={done}>← Назад</button>
-        {badge}
-      </div>
+      <SheetHead kind="page" onBack={done} toolbar={badge} />
       <div className="st-body">
         <div className="settings-sidenav" aria-hidden="true" />
         <div className="st-scroll">

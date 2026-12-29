@@ -9,10 +9,9 @@ describe('settingsNav — порядок листов настроек', () => {
       'Профиль', 'Уведомления', 'Оформление', 'Мой терапевт', 'Партнёр', 'Поделиться', 'Стать специалистом', 'О приложении', 'Данные',
     ]);
   });
-  it('терапевт: «Кабинет» первым и ведущим листом, «Моего терапевта» и заявки нет', () => {
+  it('терапевт: «Кабинет» первым листом, «Моего терапевта» и заявки нет', () => {
     const items = settingsNav({ therapist: true, modeSwitch: true, homeIcon: false });
     expect(items.map((n) => n.label)).toEqual(['Кабинет', 'Профиль', 'Уведомления', 'Оформление', 'Партнёр', 'Поделиться', 'О приложении', 'Данные']);
-    expect(items.filter((n) => n.lead).map((n) => n.id)).toEqual(['s-cabinet']);
   });
   it('части листов: режим и значок — только когда есть; id уникальны во всём реестре', () => {
     const ids = (o: Parameters<typeof settingsNav>[0]) => settingsNav(o).flatMap((n) => [n.id, ...(n.parts ?? []).map((p) => p.id)]);
@@ -24,7 +23,7 @@ describe('settingsNav — порядок листов настроек', () => {
   });
   it('у каждого листа свой знак и оттенок; sectionLook находит лист и клиента, и терапевта', () => {
     for (const n of settingsNav({ therapist: false, modeSwitch: false, homeIcon: true })) expect(sectionLook(n.id)).toMatchObject({ hue: n.hue, sign: n.sign });
-    expect(sectionLook('s-cabinet')?.lead).toBe(true);
+    expect(sectionLook('s-cabinet')?.sign).toBe('talk');
     expect(sectionLook('s-nope')).toBeUndefined();
   });
 });

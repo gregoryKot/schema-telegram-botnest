@@ -18,7 +18,7 @@
 .st-body { flex: 1; display: flex; min-height: 0; }
 /* Подэкран — свой уровень (SubScreen.tsx): та же шапка и то же тело, пустая колонка оглавления держит место. */
 .st-level { flex: 1; display: flex; flex-direction: column; min-height: 0; outline: none; }
-.st-strong { font-size: 1rem; font-weight: 600; color: var(--text); }
+.st-strong { font: var(--type-row); color: var(--text); }
 .st-scroll { flex: 1; overflow-y: auto; }
 .st-inner { box-sizing: border-box; padding: 32px 32px 48px; display: flex; flex-direction: column; gap: 16px; }
 .st-inner--sub { gap: 20px; }
@@ -34,18 +34,15 @@
 .st-skel-pick { display: flex; align-items: center; }
 
 /* Раздел — цветной лист со знаком и заголовком serif (пачка 3 кабинета, макет v2): бумага .pp-paper своего оттенка
-   (--h из settingsNav.ts), строки через линию цвета текста; «Кабинет» терапевта (--lead) плотнее и крупнее. */
+   (--h из settingsNav.ts), строки через линию цвета текста. */
 .pp-paper.st-section { --st-rule: var(--line-strong); box-sizing: border-box; min-width: 0; padding: 20px 24px 12px; border-radius: var(--r-16); scroll-margin-top: 16px; }
-.pp-paper.st-section--lead { padding: 24px 32px 20px; margin-bottom: 12px; }
 .st-sec-head { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; align-items: center; gap: 16px; padding-bottom: 8px; }
 .st-sec-head > .pp-art, .st-sec-head > .pp-art--row { width: 44px; height: auto; }
 .st-sec-title { margin: 0; font: var(--type-section); color: var(--text); text-wrap: balance; }
-.st-section--lead .st-sec-head { grid-template-columns: 64px minmax(0, 1fr) auto; }
-.st-section--lead .st-sec-head > .pp-art--row { width: 64px; }
 .st-section .ds-list-row, .st-section .st-field { border-bottom: 1px solid var(--st-rule); }
 .st-section .st-rows > :last-child { border-bottom: 0; }
 .st-section .st-body-block + .ds-list-row, .st-section .st-body-block + .st-body-block { border-top-color: var(--st-rule); }
-.st-eyebrow { margin-bottom: -10px; overflow-wrap: anywhere; }
+.st-eyebrow { margin-bottom: -10px; font: var(--type-caption); letter-spacing: 0; overflow-wrap: anywhere; }
 /* Строка-поле «Профиля»: подпись слева, контрол справа (вкладки, поле имени) */
 .st-field { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, auto); align-items: center; gap: 16px; min-height: 56px; padding: 12px 0; }
 .st-field-ctl { min-width: 0; }
@@ -56,8 +53,8 @@
 .st-field-ctl .lt { min-width: 220px; }
 /* Выбранный режим — тем же видом, что и обращение: заливка и кромка. */
 .st-field-ctl .lt-tab[aria-selected='true'] { box-shadow: inset 0 0 0 1px var(--accent); }
-/* Опасные действия — тихими ссылками под листами */
-.st-danger { display: flex; flex-direction: column; align-items: flex-start; margin-top: 8px; padding-top: 12px; border-top: 1px solid var(--paper-sunk); }
+/* Опасные действия — под листами */
+.st-danger { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; margin-top: 8px; padding-top: 12px; border-top: 1px solid var(--paper-sunk); }
 .st-danger > .st-body-block { align-self: stretch; }
 .st-cab .st-actions { gap: 8px 24px; }
 /* «Что это?» — вид ссылки-действия (.ds-link) в шапке листа, без кружка-рамки; зона 44 по высоте. */
@@ -141,7 +138,7 @@
 }
 .st-info { padding: 16px 0; border-top: 1px solid var(--line); }
 .st-info:last-of-type { border-bottom: 1px solid var(--line); margin-bottom: 16px; }
-.st-info b { display: block; font-size: 0.875rem; margin-bottom: 4px; }
+.st-info b { display: block; font: var(--type-row); margin-bottom: 4px; }
 .st-pre {
   font: var(--type-caption); color: var(--text); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line);
   padding: 16px 0; overflow-x: auto; white-space: pre-wrap; word-break: break-word; margin: 0 0 16px; user-select: all;
@@ -153,6 +150,7 @@
   .ds-input.st-code--center { font-size: 1rem; } /* iOS не увеличивает экран при фокусе (#906) */
   .st-overlay { padding-top: var(--safe-top); } /* статус-бар установленного приложения (#902) */
   .st-inner { padding: 20px 16px 48px; gap: 12px; }
+  .st-inner:not(.st-inner--sub) > .st-h { margin-bottom: 20px; } /* до первой плитки 32, как на страницах */
   .st-skel-field { height: 52px; }
   .st-inner--sub { gap: 16px; }
   .st-actions > .st-code { flex-basis: 100%; }
@@ -166,7 +164,7 @@
 /* Приглашение в пару: подпись, ссылка в поле-листе, копирование кнопкой (PartnerInviteLink) */
 .st-invite, .st-pending { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
 .st-pending > .st-invite { align-self: stretch; }
-.st-invite-label { font-size: 0.875rem; font-weight: 600; color: var(--text); }
+.st-invite-label { font: var(--type-row); color: var(--text); }
 .st-invite > .st-actions { align-self: stretch; }
 .st-invite-field {
   align-self: stretch; box-sizing: border-box; min-width: 0; padding: 12px 0;
@@ -178,7 +176,8 @@
 
 /* Карточка партнёра в паре (PartnerCard.tsx): лист бумаги пары, индекс дня, недельные столбики.
    Тон индекса (good/mid/low) приходит из shared/src/pair/partnerCard.ts. */
-.st-pc { padding: 20px 20px; display: flex; flex-direction: column; gap: 12px; }
+/* Каждая пара — своя белая плитка на листе «Партнёр». */
+.pp-paper.st-pc { padding: 16px; border-radius: var(--r-16); background: var(--surface); display: flex; flex-direction: column; gap: 12px; }
 .st-pc .st-text { color: var(--text); }
 .st-pc-top { display: flex; align-items: center; gap: 12px; }
 .st-pc-top > div { flex: 1; min-width: 0; }
@@ -190,7 +189,7 @@
 .st-pc-bars { display: flex; gap: 8px; align-items: flex-end; height: 40px; }
 .st-pc-bar { display: block; flex: 1; max-width: 28px; border-radius: var(--r-4); background: var(--line-strong); }
 .st-pc-days { display: flex; gap: 8px; }
-.st-pc-day { flex: 1; max-width: 28px; min-height: 14px; text-align: center; font-size: 0.75rem; line-height: 0.875rem; color: var(--text-sub); }
+.st-pc-day { flex: 1; max-width: 28px; min-height: 20px; text-align: center; font: var(--type-caption); color: var(--text-sub); }
 .st-pc-tone--good { color: var(--ok-ink); }
 .st-pc-tone--mid { color: var(--warn-ink); }
 .st-pc-tone--low { color: var(--accent-red); }
@@ -220,7 +219,7 @@
 /* Две склонённые полоски занимают треть ячейки — рядом с соседними знаками выглядели вдвое мельче; высота ячейки та же. */
 .st-need[data-need='attachment'] > .pp-row-art > svg { transform: scale(1.3); }
 .st-need-body { display: flex; flex-direction: column; gap: var(--space-4); min-width: 0; }
-.st-need-name { font-size: 1rem; font-weight: 600; color: var(--text); }
+.st-need-name { font: var(--type-row); color: var(--text); }
 .st-links { display: flex; flex-direction: column; }
 .st-link-to { font-size: 0.875rem; color: var(--accent); text-align: right; white-space: nowrap; }
 /* Узкий телефон: знак в строку с названием, описание — на всю ширину (колонкой 230px рядом со знаком строки рвались). */
@@ -254,7 +253,6 @@
 .st-steps-line > :is(.is-now, .is-done, .is-fail) { color: var(--text); }
 .st-steps-line > :is(.is-now, .is-done, .is-fail) .st-step-dot { background: var(--accent-soft); border-color: var(--accent); }
 .st-steps-line > :is(.is-now, .is-done, .is-fail) .st-step-dot > .pp-art--row { opacity: 1; }
-.st-steps-line > :is(.is-now, .is-fail) { font-weight: 600; }
 .st-steps-line > .is-now .st-step-dot { box-shadow: 0 0 0 2px var(--bg); }
 .st-steps-line > .is-fail .st-step-dot { border-color: var(--err); box-shadow: 0 0 0 2px var(--bg); }
 .st-step-badge { position: absolute; right: -4px; bottom: -4px; display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%;
@@ -268,9 +266,6 @@
 /* Телефон: строки «Профиля» — контрол под подписью, шаги — колонками со знаком над подписью */
 @media (max-width: 767px), (pointer: coarse) and (max-height: 500px) {
   .pp-paper.st-section { padding: 16px 16px 8px; }
-  .pp-paper.st-section--lead { padding: 20px 16px 16px; margin-bottom: 8px; }
-  .st-section--lead .st-sec-head { grid-template-columns: 52px minmax(0, 1fr) auto; }
-  .st-section--lead .st-sec-head > .pp-art--row { width: 52px; }
   .st-eyebrow { margin-bottom: -8px; }
   .st-field { grid-template-columns: minmax(0, 1fr); gap: 8px; }
   .st-field-ctl .st-row-name .ds-input { width: 100%; flex: 1 1 200px; }

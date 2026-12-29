@@ -16,7 +16,7 @@ export function ProfileLinks({ onOpenSettings, onDeleteAccount }: Props) {
       </div>
       <div className="cpf-delete">
         <button type="button" className="mobile-only ds-btn ds-btn--quiet" onClick={() => logout()}>Выйти</button>
-        <button type="button" className="ds-btn ds-btn--quiet cpf-delete-btn" onClick={onDeleteAccount}>Удалить аккаунт</button>
+        <button type="button" className="ds-btn ds-btn--danger" onClick={onDeleteAccount}>Удалить аккаунт</button>
       </div>
     </>
   );

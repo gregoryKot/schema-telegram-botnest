@@ -27,14 +27,14 @@ export function Tick() {
   );
 }
 
-/** Раздел листа — цветной лист со знаком и заголовком (оттенок и знак — sectionLook, реестр settingsNav.ts);
- *  lead — «Кабинет» терапевта: крупнее и плотнее. id нужен оглавлению и поиску. */
+/** Раздел листа — цветной лист со знаком и заголовком (оттенок и знак — sectionLook, реестр settingsNav.ts).
+ *  id нужен оглавлению и поиску. */
 export function SSection({ id, label, hint, help, children }: {
   id: string; label: string; hint?: React.ReactNode; help?: React.ReactNode; children: React.ReactNode;
 }) {
   const look = sectionLook(id);
   return (
-    <section id={id} className={`st-section pp-paper${look?.lead ? ' st-section--lead' : ''}`} style={hueStyle(look?.hue)}>
+    <section id={id} className="st-section pp-paper" style={hueStyle(look?.hue)}>
       <div className="st-sec-head">
         {look && (look.sign === 'brand' ? <BrandMark size={40} className="pp-art st-sec-mark" /> : <SignArt sign={look.sign} size="row" />)}
         <h3 className="st-sec-title">{label}</h3>

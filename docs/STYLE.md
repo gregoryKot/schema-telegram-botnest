@@ -190,6 +190,7 @@ booking/Chip — чип визитки, не трогать. Компонент�
 | E16 | геометрия | переломы раскладки внутри кабинета: 1100, 1199, 1680 | боковое меню отнимает ширину: колонки складываются по ширине кабинета, а не окна | `webapp/src/styles/client-overview.css` `1100px`; `webapp/src/styles/overview-grid.css` `1100px`; `webapp/src/styles/therapist-plan-session.css` `1199px`; `webapp/src/styles/therapist-sessions-tasks.css` `1680px`; `webapp/src/styles/client-tab-skeleton.css` `1680px` |
 | E17 | геометрия | меню «⋯» строк плана (.pl-menu, одно на все строки — RowMenu.tsx), в том числе «В фазу»: шире обычного меню | названия фаз в узком меню рвались | `webapp/src/styles/therapist-tabs.css` `.pl-menu` |
 | E18 | геометрия | образцы на вкладке «Стиль» в /admin: тень берётся по имени токена из Книги | страница показывает каждую тень, а не выбирает свою | `webapp/src/pages/admin/styleBook/SizeBlock.tsx` `s.token` |
+| E19 | геометрия | знаки 44 у разделов листа «Настройки» | по знаку раздел находят взглядом; рисунков в настройках нет | `webapp/src/styles/sheet-settings.css` `.st-sec-head > .pp-art` |
 
 ## 10. Гейты и как убавить долг
 
