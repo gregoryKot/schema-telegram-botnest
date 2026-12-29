@@ -71,7 +71,7 @@
 
 /* ── Шаги, вопрос, низ экрана ─────────────────────────────────────────── */
 .ex2-prompt { display: grid; grid-template-columns: 48px minmax(0, 1fr); gap: 16px; align-items: start; margin-bottom: 24px; }
-.ex2-prompt-label { display: block; font: var(--type-section); color: var(--text); margin-bottom: 8px; }
+.ex2-prompt-label { font: var(--type-section); color: var(--text); display: block; margin-bottom: 8px; }
 /* Экран с листом-героем (ExScreen look): на телефоне заголовок листа — Literata 26–28, и вопрос того
    же кегля прямо под ним спорил с ним за главное — вопрос ступенью ниже. */
 .ex2-prompt-hint { margin: 0 0 16px; font: var(--type-caption); color: var(--text-sub); }
