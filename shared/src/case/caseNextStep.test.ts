@@ -58,7 +58,7 @@ describe('caseNextStep — восемь веток', () => {
     expect(v.label).toBe('Разобрать ещё один случай');
   });
 
-  it('3. режим повторился без карточки → «Собрать приметы: имя» · ≈2 мин', () => {
+  it('3. режим повторился без карточки → «Заполнить карточку: имя» · ≈2 мин', () => {
     const v = caseNextStep(
       input({
         caseCount: 2,
@@ -70,7 +70,7 @@ describe('caseNextStep — восемь веток', () => {
     );
     expect(v.id).toBe('build_card');
     expect(v.time).toBe('≈ 2 мин');
-    expect(v.label).toMatch(/^Собрать приметы: /);
+    expect(v.label).toMatch(/^Заполнить карточку: /);
   });
 
   it('4. копинг без детского режима → «Разобрать, кого защищает имя» · 3 мин', () => {
@@ -90,7 +90,7 @@ describe('caseNextStep — восемь веток', () => {
     expect(v.label).toMatch(/^Разобрать, кого защищает /);
   });
 
-  it('детский режим в «Собрать приметы» не предлагается', () => {
+  it('детский режим в «Заполнить карточку» не предлагается', () => {
     const v = caseNextStep(
       input({
         caseCount: 2,
@@ -188,7 +188,7 @@ describe('caseNextStep — защитные ветки (маловероятны
       }),
       tyTr,
     );
-    expect(v.label).toBe('Собрать приметы: Новый');
+    expect(v.label).toBe('Заполнить карточку: Новый');
   });
 
   it('4. hasCopingMode=true, но на карте нет ни одного режима копинг-семьи — пункт 4 пропускается', () => {
@@ -283,7 +283,7 @@ describe('caseNextStep — имя режима', () => {
       }),
       tyTr,
     );
-    expect(v.label).toBe('Собрать приметы: Стена');
+    expect(v.label).toBe('Заполнить карточку: Стена');
   });
 
   it('без alias — человеческая фраза режима, не «сырой» modeId', () => {
@@ -309,7 +309,7 @@ describe('caseNextStep — имя режима', () => {
       }),
       tyTr,
     );
-    expect(v.label).toBe('Собрать приметы: totally_unknown_mode');
+    expect(v.label).toBe('Заполнить карточку: totally_unknown_mode');
   });
 });
 
