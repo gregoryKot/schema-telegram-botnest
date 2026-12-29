@@ -75,6 +75,7 @@ const LG: Record<string, ['own' | 'stretch' | 'content', string]> = {
   'components/NoteSheet.tsx': ['own', '.ds-btn.sd-note-save'], // «Сохранить» во всю колонку листа
   'components/WeeklyCardSheet.tsx': ['own', '.sd-foot.sd-foot--card > .ds-btn:last-child'], // единственная кнопка под карточкой
   'components/journey/WebJourneyHero.tsx': ['content', '.ds-btn.jr-hero-cta'], // пустой «Мой путь»: «Оценить день» по тексту на ≥768
+  'sections/TherapistTodaySection.tsx': ['content', '.ce-empty-body > .ds-btn'], // пустой кабинет: «Добавить клиента»
   'journey/JourneyItemDetail.tsx': ['content', '.ds-btn.jr-share'], // shared: «Поделиться карточкой» — на телефоне во всю ширину, на ≥768 по тексту
 };
 function lgDecisionOk(rules: Rule[], kind: 'own' | 'stretch' | 'content', sel: string): boolean {

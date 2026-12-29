@@ -53,19 +53,23 @@
   .pp-square.sks-square { min-height: 0; padding: 32px 32px 24px 32px; border-radius: var(--r-16); }
 }
 
-/* Кабинет терапевта, «Сегодня» (TodaySkeletonBody): плитки как у экрана (therapist-today.css, therapist-clients.css,
-   сетка .gr-list — guide-reference.css: две в ряд с контейнера 640, три с 1080). Плитка без оттенка: состояние клиента ещё неизвестно. */
+/* Кабинет терапевта, «Сегодня» и «Клиенты» (TodaySkeletonBody): поле, плитки и сетка как у экрана (therapist-today.css,
+   therapist-clients.css, .gr-list — две в ряд с контейнера 640, три с 1080). Свои классы: CSS экрана ещё не приехал. */
 .sks-today-th { display: flex; flex-direction: column; gap: 32px; container-type: inline-size; }
-.sks-tt-block { display: flex; flex-direction: column; gap: 16px; }
-.sks-tt-group { gap: 12px; }
-.sks-tt-group > .skel:first-child { margin-left: 4px; }
+.sks-tt-cq { container-type: inline-size; }
+.sks-tt-block { display: flex; flex-direction: column; gap: 12px; }
+.sks-tt-field { display: flex; flex-direction: column; gap: 16px; padding: 16px; border-radius: var(--r-24); background: var(--accent); container-type: inline-size; }
+.sks-tt-field .skel { background: color-mix(in srgb, var(--on-accent) 24%, transparent); }
 .sks-tt-tiles { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
-.sks-tt-tile { display: flex; align-items: center; gap: 16px; box-sizing: border-box; border-radius: var(--r-16); background: var(--paper-sunk); }
-.sks-tt-tile--sess { min-height: 64px; padding: 20px 20px; }
-.sks-tt-tile--client { min-height: 75px; padding: 16px 16px; }
+.sks-tt-tile { display: flex; align-items: center; gap: 12px; box-sizing: border-box; min-height: 72px; padding: 16px; border-radius: var(--r-20); background: var(--field-bg); }
+.sks-tt-tile--sess { gap: 16px; border-radius: var(--r-16); background: color-mix(in srgb, var(--on-accent) 12%, var(--accent)); }
 .sks-tt-tile--client > .sks-col { flex: 1; gap: 8px; }
 @container (min-width: 640px) { .sks-tt-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @container (min-width: 1080px) { .sks-tt-tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (min-width: 768px) and (min-height: 501px), (min-width: 768px) and (pointer: fine) {
+  .sks-tt-field { padding: 32px; }
+  .sks-tt-tile--sess { min-height: 88px; padding: 24px; }
+}
 /* Карточка клиента (CardSkeleton.tsx, r1 L5): шапка — те же поля и высоты, что .tk-head (therapist-card.css):
    компьютер 118px, телефон 176px; тело — «Обзор» (client-overview.css): запрос, поле и плитки. */
 .sks-card-top {
@@ -94,7 +98,6 @@
 .pp-paper.sks-tcp-card { border-radius: var(--r-16); }
 @media (max-width: 1023px) { .sks-ov { grid-template-columns: minmax(0, 1fr); gap: 32px; } }
 @media (max-width: 767px), (pointer: coarse) and (max-height: 500px) {
-  .sks-today-th { gap: 24px; }
   .sks-tt-tile--client { min-height: 64px; padding-block: 12px; }
   /* Ряд 1 — «←» и действия, ряд 2 — имя со встречей. */
   .sks-card-top { padding: 8px 16px 0; gap: 8px; }
