@@ -9,16 +9,14 @@ export function latestNote(notes: readonly TherapistNote[]): TherapistNote | nul
 }
 
 export type PlanBlock =
-  | { kind: 'pending' }
   | { kind: 'failed' }
   | { kind: 'empty' }
   | { kind: 'idle'; next: PlanItem | null }
   | { kind: 'active'; item: PlanItem };
 
 /** Что рисовать из плана: пункт в работе, без него — первый запланированный («Безопасность» вперёд); «снятые» не живые. */
-export function planBlock(items: readonly PlanItem[] | null, failed: boolean): PlanBlock {
+export function planBlock(items: readonly PlanItem[], failed: boolean): PlanBlock {
   if (failed) return { kind: 'failed' };
-  if (items === null) return { kind: 'pending' };
   const live = items.filter((i) => i.status !== 'dropped');
   if (live.length === 0) return { kind: 'empty' };
   const item = live.find((i) => i.status === 'active');
@@ -38,9 +36,8 @@ interface Filled {
   plan: PlanBlock;
 }
 
-/** «new» — нет ничего, что вводил терапевт или клиент; «wait» — пусто, но план ещё грузится: рано и то и другое. */
-export function overviewState(i: Filled): 'new' | 'wait' | 'filled' {
+/** «new» — нет ничего, что вводил терапевт или клиент. */
+export function overviewState(i: Filled): 'new' | 'filled' {
   const any = i.request || i.goals || i.memo || i.schemas + i.modes + i.notes + i.diary + i.tasks > 0;
-  if (any || i.plan.kind === 'active' || i.plan.kind === 'idle') return 'filled';
-  return i.plan.kind === 'pending' ? 'wait' : 'new';
+  return any || i.plan.kind === 'active' || i.plan.kind === 'idle' ? 'filled' : 'new';
 }
