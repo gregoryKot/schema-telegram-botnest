@@ -16,7 +16,7 @@ import { trackConfirmOpen, trackConfirmResult } from './loginConfirmTracking';
 import { useLoginPreview } from './useLoginPreview';
 import { useTicketAction } from './useTicketAction';
 
-// Вход в приложении через открытый кабинет: сюда ведёт «Аккаунт» (AppLoginCard). Код из адреса не
+// Вход в приложении через открытый кабинет: сюда ведут «Аккаунт» (AppLoginCard) и короткий адрес /code. Код из адреса не
 // берём — человек вводит его с экрана приложения. Кнопка «впустить» появляется только вместе с
 // устройством: вслепую здесь не подтверждают. Тексты безличные — экран вне AddressFormProvider.
 const PATH = '/auth/confirm';
@@ -33,6 +33,9 @@ export function CabinetCodeConfirm() {
   }
   return <CodeForm />;
 }
+
+// Сервер отказал уже после показа устройства: срок вышел или аккаунт не из тех, кто входит на сайт (assertSiteAccount).
+const STALE = 'Вход не подтвердился: код истёк или к этому аккаунту не привязаны VK ID, Яндекс ID или MAX.';
 
 type Phase = 'ask' | 'busy' | 'stale' | 'offline' | 'done' | 'denied';
 
@@ -67,7 +70,7 @@ function CodeForm() {
 
   if (phase === 'done') {
     return (
-      <PaperOutcome outcome="done" title="Вход подтверждён" lead="Приложение на телефоне откроется само, нужно только вернуться в него. С двухфакторной защитой оно ещё спросит код.">
+      <PaperOutcome outcome="done" title="Вход подтверждён" lead="Осталось вернуться в приложение. Если включена двухфакторная защита, оно спросит код.">
         <ToAppLink label="В кабинет" />
       </PaperOutcome>
     );
@@ -75,27 +78,28 @@ function CodeForm() {
   if (phase === 'denied') return <TicketDenied><ToAppLink label="В кабинет" /></TicketDenied>;
 
   const busy = phase === 'busy';
+  const device = preview.kind === 'ok' && !missing ? preview : null;
   return (
     <ServicePage look={OUTCOME_LOOK.limit}>
       <div className="as-body">
         <h1 className="ds-h2 as-title">Вход в приложении на телефоне</h1>
-        <p className="as-lead">Приложение показывает код после кнопки «Войти через открытый кабинет». Его нужно ввести здесь.</p>
+        {!device && <p className="as-lead">Приложение показывает код после кнопки «Войти через открытый кабинет». Его нужно ввести здесь.</p>}
         <TicketCodeField value={typed} onChange={(v) => { setTyped(v); setPhase('ask'); }} matches disabled={busy}
-          error={missing ? 'Код не подошёл: в нём опечатка или он истёк. Новый код можно получить в приложении.' : undefined} />
+          error={phase === 'stale' ? STALE : missing ? 'Код не подошёл: в нём опечатка или он истёк. Новый код можно получить в приложении.' : undefined} />
         {preview.kind === 'failed' && (
           <PaperAlert title={preview.limited ? 'Попыток было слишком много' : 'Не получилось проверить код'}
             text={preview.limited ? 'Нужно немного подождать и повторить.' : 'Возможно, пропал интернет.'}
             onRetry={() => setAttempt((n) => n + 1)} />
         )}
         {phase === 'offline' && <PaperAlert title="Сервер не ответил" text="Вход мог уже пройти, повторить можно без риска." onRetry={() => { void confirm(); }} />}
-        {preview.kind === 'ok' && !missing && (
+        {device && (
           <>
             <div className="as-device">
               <p className="as-device-sub">Вход просит</p>
-              <p className="as-device-name">{preview.deviceLabel ?? 'Устройство не определилось'}</p>
-              <p className="as-device-sub">Запрошено в {momentTime(preview.createdAt)}</p>
+              <p className="as-device-name">{device.deviceLabel ?? 'Устройство не определилось'}</p>
+              <p className="as-device-sub">Запрошено в {momentTime(device.createdAt)}</p>
             </div>
-            <p className="as-lead">Впускать стоит только своё устройство. Если код прислали или продиктовали, вход начал кто-то другой, и он увидит все записи.</p>
+            <PaperAlert role="status" sign="limits" className="as-warn" title="Код прислали или продиктовали?" text="Тогда это чужой вход: человек увидит все записи. Нужно нажать «Это не я»." />
             <div className="as-actions">
               <button type="button" className="ds-btn" onClick={() => { void confirm(); }} disabled={busy}>{busy ? 'Впускаю…' : 'Да, это я — впустить'}</button>
               <button type="button" className="ds-btn ds-btn--secondary as-btn-deny" onClick={() => { void deny(); }} disabled={busy}>Это не я</button>

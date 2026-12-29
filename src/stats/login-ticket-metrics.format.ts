@@ -32,7 +32,7 @@ export interface LoginTicketMetrics {
   maxIssued: number;
   /** Из них приложение впустило. */
   maxTaken: number;
-  /** Нажали «Войти через открытый кабинет» и сколько из них вошли. */
+  /** Нажали «Войти через открытый кабинет» и сколько из них вошли (передумал и вошёл VK тем же билетом — тоже здесь, как у MAX). */
   cabinetIssued: number;
   cabinetTaken: number;
 }

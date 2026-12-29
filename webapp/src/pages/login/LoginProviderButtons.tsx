@@ -116,11 +116,11 @@ export function LoginProviderButtons({
         </button>
       ) : null}
       {maxWait ? <MaxLoginStep code={maxWait.code} url={maxWait.url} /> : null}
+      {code && !byCode ? <div className="al-ticket"><LoginTicketWait state={waiting} onRetry={reset} /></div> : null}
       {standalone ? (
         <CabinetLogin code={chosen === 'cabinet' && state.kind === 'waiting' && state.provider === 'cabinet' ? state.code : null}
                       starting={state.kind === 'starting' && chosen === 'cabinet'} disabled={!consented || state.kind === 'starting'} onStart={() => startWay('cabinet')} />
       ) : null}
-      {code && !byCode ? <div className="al-ticket"><LoginTicketWait state={waiting} onRetry={reset} /></div> : null}
     </>
   );
 }

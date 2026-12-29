@@ -314,7 +314,7 @@ describe('открытый кабинет', () => {
     fireEvent.click(button());
     expect(await screen.findByText('K7M2-QX94')).toBeTruthy();
     expect(startMock).toHaveBeenLastCalledWith({ intent: 'login', provider: 'cabinet', hostId: 'web' });
-    expect(screen.getByText(/Ввести код/)).toBeTruthy();
+    expect(screen.getByText('schemehappens.ru/code')).toBeTruthy();
     fireEvent.click(button());
     expect(startMock).toHaveBeenCalledTimes(2); // билет экрана и билет кабинета, третьего нет
   });

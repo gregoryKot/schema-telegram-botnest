@@ -1,5 +1,6 @@
 import { fetchWithTimeout } from '../../../../shared/src/api/fetchWithTimeout';
 import { useAuth } from '../../auth/authContext';
+import { ApiError } from '../../apiClient';
 import { API_BASE } from '../../utils/apiBase';
 
 // Действие над билетом входа СВОЕЙ сессией этого браузера: refresh-кука из
@@ -23,6 +24,7 @@ export function useTicketAction() {
       },
       body: JSON.stringify({ code }),
     });
+    if (res.status === 429 || res.status >= 500) throw new ApiError(res.status, path); // сбой сервера — не «код не найден»
     if (!res.ok) return false;
     const body = (await res.json()) as { ok?: boolean };
     return body.ok === true;

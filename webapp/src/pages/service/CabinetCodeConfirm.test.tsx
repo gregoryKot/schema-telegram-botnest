@@ -67,7 +67,7 @@ describe('код из приложения в кабинете', () => {
     type('k7m2-qx94');
     const yes = await screen.findByRole('button', YES);
     expect(screen.getByText('iPhone')).toBeTruthy();
-    expect(screen.getByText(/Если код прислали или продиктовали/)).toBeTruthy();
+    expect(screen.getByText(/это чужой вход/i)).toBeTruthy();
     expect(calls).toEqual(['login-preview']);
     fireEvent.click(yes);
     expect(await screen.findByText(/подтверждён/)).toBeTruthy();
@@ -90,8 +90,17 @@ describe('код из приложения в кабинете', () => {
     render(cabinet());
     type();
     fireEvent.click(await screen.findByRole('button', YES));
-    expect((await screen.findByRole('alert')).textContent).toContain('Код не подошёл');
+    expect((await screen.findByRole('alert')).textContent).toContain('Вход не подтвердился');
     expect(trackConfirmResult).not.toHaveBeenCalledWith('confirmed');
+  });
+
+  it.each([429, 500])('сервер ответил %i на подтверждение — повтор, а не «код не подошёл»', async (status) => {
+    routes['confirm-login'] = () => reply(status);
+    render(cabinet());
+    type();
+    fireEvent.click(await screen.findByRole('button', YES));
+    expect((await screen.findByRole('alert')).textContent).toMatch(/Сервер.не.ответил/);
+    expect(trackConfirmResult).not.toHaveBeenCalledWith('notfound');
   });
 
   it('«Это не я» гасит билет', async () => {
@@ -167,5 +176,16 @@ describe('сквозной путь: подтвердил в кабинете �
     await screen.findByText(/подтверждён/);
     await act(async () => { await vi.advanceTimersByTimeAsync(3000); });
     expect(onSession).toHaveBeenCalledWith('session-of-cabinet-user', 900);
+  });
+});
+
+// Адрес печатает экран приложения (CabinetLogin): маршрут обязан быть и в SPA, и у сервера (иначе 404).
+describe('короткий адрес /code', () => {
+  it('экран приложения, маршрут SPA и список сервера говорят об одном адресе', async () => {
+    const { readFileSync } = await import('node:fs');
+    const read = (path: string) => readFileSync(path, 'utf8');
+    expect(read('src/pages/login/CabinetLogin.tsx')).toContain('schemehappens.ru/code');
+    expect(read('src/App.tsx')).toMatch(/path: '\/code',\s+element: <Navigate to="\/auth\/confirm"/);
+    expect(read('../src/infra/spa-not-found.ts')).toContain("'/code',");
   });
 });

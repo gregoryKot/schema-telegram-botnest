@@ -35,7 +35,7 @@
 .as-field-err { font-size: 0.8125rem; line-height: 1.5; color: var(--err); }
 /* Кто просит вход (CabinetCodeConfirm): устройство — роль row, время и предостережение тише. */
 .as-device { padding: 16px; border-radius: var(--r-20); background: var(--field-bg); display: flex; flex-direction: column; gap: 4px; }
-.as-card .as-device { background: var(--surface); }
+.as-card .as-device, .as-card .as-warn.pa-alert, .as-card .as-code-input { background: var(--surface); }
 .as-device-name { font: var(--type-section); color: var(--text); margin: 0; }
 .as-device-sub { font: var(--type-caption); color: var(--text-sub); margin: 0; }
 
