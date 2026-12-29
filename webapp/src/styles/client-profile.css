@@ -173,7 +173,7 @@
 
 /* «Выйти» (телефон) и удаление аккаунта: тихие кнопки, как «Выйти» на «Входе и защите». */
 .cpf-links .ds-list-title, .cpf-therapist-concept .ds-list-title, .cpf-prow .ds-list-title { font: var(--type-row); }
-.ds-btn.cpf-delete-btn { color: var(--accent-red); }
+.ds-btn.ds-btn--quiet.cpf-delete-btn:not(:disabled) { color: var(--accent-red); }
 .cpf-delete { display: flex; flex-wrap: wrap; gap: 12px; padding-top: 20px; }
 @media (max-width: 767px), (pointer: coarse) and (max-height: 500px) { .cpf-delete { flex-direction: column; align-items: stretch; } }
 
