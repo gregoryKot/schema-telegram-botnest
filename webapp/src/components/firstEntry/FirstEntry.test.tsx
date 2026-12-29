@@ -19,7 +19,7 @@ vi.mock('../../api', () => ({
   reportClientError: vi.fn(),
 }));
 import { api, reportClientError } from '../../api';
-import { EntryFlows } from '../appShell/EntryFlows';
+import { EntryHost } from '../appShell/EntryFlows.test-helpers';
 
 const m = api as unknown as Record<string, ReturnType<typeof vi.fn>>;
 
@@ -28,7 +28,7 @@ function Harness({ onDone }: { onDone: (done: boolean) => void }) {
   const ov = { setTrackerNeedId: vi.fn(), setShowTrackerOverlay: vi.fn(), openSchema: vi.fn() };
   return (
     <AddressFormContext.Provider value={{ form, setForm }}>
-      <EntryFlows ov={ov as never} onDone={onDone} />
+      <EntryHost ov={ov as never} onDone={onDone} />
     </AddressFormContext.Provider>
   );
 }

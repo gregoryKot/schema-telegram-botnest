@@ -22,7 +22,7 @@ describe('PlanLoadFailed', () => {
   });
   it('упал только путь — план не перечитывается', () => {
     const { path, plan } = show(true, false);
-    expect(screen.getByRole('alert').textContent).toMatch(/Не\sудалось\sзагрузить\sпуть/);
+    expect(screen.getByRole('alert').textContent).toMatch(/Путь\sне\sзагрузился/);
     fireEvent.click(screen.getByRole('button', { name: 'Повторить' }));
     expect(path.reload).toHaveBeenCalledTimes(1);
     expect(plan.reload).not.toHaveBeenCalled();

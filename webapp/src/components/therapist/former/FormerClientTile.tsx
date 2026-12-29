@@ -10,7 +10,7 @@ export function FormerClientTile({ client, onOpen }: { client: FormerClient; onO
   return (
     <button type="button" className="ds-list-row ds-list-row--hover gr-row pp-paper gr-row--paper tc-tile"
       style={hueStyle(FORMER_LOOK.hue)} onClick={() => onOpen(client)}>
-      <span className="sign-plate"><ClientLetter name={name} className="tc-letter" /></span>
+      <span className="sign-plate"><ClientLetter name={name} /></span>
       <span className="ds-list-body">
         <span className="ds-list-title tc-name">{name}</span>
         <span className="tc-line">{endedLabel(client.endedAt)}</span>

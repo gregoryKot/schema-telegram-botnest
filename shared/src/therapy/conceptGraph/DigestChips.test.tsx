@@ -9,7 +9,7 @@ import { withPaper } from './conceptPaper.test-helpers';
 
 const tags = (c: HTMLElement) =>
   Array.from(c.querySelectorAll('.cg-item')).map((t) => [
-    t.textContent?.replace(/\u2060/g, '').replace(/·$/, ''),
+    t.textContent?.replace(/\u2060/g, '').replace(/,$/, ''),
     t.querySelector('[data-sign]')?.getAttribute('data-sign') ?? null,
   ]);
 
@@ -46,7 +46,9 @@ describe('DigestChips: знак у первого чипа серии', () => {
     // группа «есть опора» — с новой строки, перед первой подписью переноса нет
     const line = container.querySelector('.cg-line')!;
     expect(line.querySelectorAll(':scope > br')).toHaveLength(1);
-    expect(line.querySelector(':scope > br')!.nextElementSibling!.textContent).toContain('есть опора');
+    expect(
+      line.querySelector(':scope > br')!.nextElementSibling!.textContent,
+    ).toContain('есть опора');
     expect(tags(container)).toEqual([
       ['Привязанность', 'leaf'],
       ['Привязанность', 'leaf'],
@@ -70,7 +72,7 @@ describe('DigestChips: ссылки в справочник', () => {
     expect(onOpen).toHaveBeenCalledWith({ kind: 'schema', id: 'failure' });
   });
 
-  it('ссылка — настоящий <button type=button>; «·» внутри неё, но вне имени кнопки', () => {
+  it('ссылка — настоящий <button type=button>; запятая внутри неё, но вне имени кнопки', () => {
     const two = [
       { text: 'Неуспешность', ref: { kind: 'schema', id: 'failure' } },
       { text: 'Недоверие', ref: { kind: 'schema', id: 'mistrust' } },
@@ -79,9 +81,9 @@ describe('DigestChips: ссылки в справочник', () => {
     const first = screen.getAllByRole('button')[0];
     expect(first.tagName).toBe('BUTTON');
     expect(first.getAttribute('type')).toBe('button');
-    expect(first.querySelector('.cg-sep')?.getAttribute('aria-hidden')).toBe(
-      'true',
-    );
+    const sep = first.querySelector('.cg-sep');
+    expect(sep?.textContent).toBe(',');
+    expect(sep?.getAttribute('aria-hidden')).toBe('true');
     expect(screen.getByRole('button', { name: 'Неуспешность' })).toBe(first);
   });
 
