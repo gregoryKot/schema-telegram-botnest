@@ -18,7 +18,7 @@ const ENTRIES: { id: ConceptScreen; title: string; sub: string; sign: SignKey }[
 
 /** open — экран открывают и отсюда, и из «⋯» вкладки. */
 export function FullConceptEntry({ detail, open, onOpen: setOpen }: { detail: ClientDetail; open: ConceptScreen | null; onOpen: (screen: ConceptScreen | null) => void }) {
-  useEffect(() => { if (open) api.trackEvent(open === 'form' ? CONCEPT_FORM_OPEN_EVENT : CONCEPT_FULL_OPEN_EVENT); }, [open]);
+  useEffect(() => { if (open === 'form') api.trackEvent(CONCEPT_FORM_OPEN_EVENT); else if (open) api.trackEvent(CONCEPT_FULL_OPEN_EVENT); }, [open]);
   const client = detail.selectedClient;
   if (!client) return null;
   const Screen = open === 'form' ? FormScreen : FullConceptScreen;
