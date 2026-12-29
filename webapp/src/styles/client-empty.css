@@ -14,7 +14,7 @@
 .tk-empty-chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 12px; }
 .tk-empty-chips > button {
   min-height: 44px; padding: 8px 20px; border: 0; border-radius: var(--r-pill); cursor: pointer;
-  background: var(--field-bg); color: var(--text); font: var(--type-action);
+  background: var(--field-bg); color: var(--text); font: var(--type-action); white-space: nowrap;
 }
 .tk-empty + .tcp-blank { margin-top: 32px; }
 .tk-empty-extra { margin-top: 20px; }
@@ -26,8 +26,7 @@
 @media (max-width: 767px), (pointer: coarse) and (max-height: 500px) {
   .tk-empty { min-height: 0; padding: 32px 0; }
   .ds-btn.tk-empty-btn { width: auto; }
-  .tk-empty-chips { display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: 1fr; width: 100%; }
-  .tk-empty-chips > button { padding-inline: 12px; }
+  .tk-empty-chips > button { padding-inline: 16px; }
 }
 /* Пуст один блок на странице: плитка и меньшие роли. */
 .tk-empty.tk-empty--block { min-height: 0; padding: 20px; border-radius: var(--r-24); background: var(--field-bg); }

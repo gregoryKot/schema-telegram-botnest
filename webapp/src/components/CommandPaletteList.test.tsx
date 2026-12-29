@@ -27,12 +27,12 @@ describe('CmdList', () => {
     expect(order).toEqual(['Разделы', 'Сегодня', 'Записи', 'Записать момент', 'А', 'Б', 'Успокоиться', 'В']);
   });
 
-  it('строка — знак по ключу (svg) или кружок с инициалами; декор скрыт от скринридера', () => {
-    const { container } = render(<CmdList rows={[row({ mark: { sign: 'strokes' } }), row({ mark: { initials: 'ИП' } })]}
+  it('строка — знак по ключу (svg) или буква клиента; декор скрыт от скринридера', () => {
+    const { container } = render(<CmdList rows={[row({ mark: { sign: 'strokes' } }), row({ mark: { client: 'Ира' } })]}
                                           sel={0} onSelect={vi.fn()} onRun={vi.fn()} />);
     const marks = container.querySelectorAll('.cmd-mark');
     expect(marks[0].querySelector('svg.pp-art--row')).toBeTruthy();
-    expect(marks[1].textContent).toBe('ИП');
+    expect(marks[1].querySelector('svg.tc-letter')).toBeTruthy();
     expect(Array.from(marks).every(m => m.getAttribute('aria-hidden') === 'true')).toBe(true);
   });
 
@@ -52,6 +52,15 @@ describe('CmdList', () => {
     expect(screen.getByText('Ничего не нашлось')).toBeTruthy();
     expect(screen.getByText('Здесь ищутся: разделы и действия')).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Недоверие' })).toBeTruthy();
+  });
+
+  it('примеры не сдвигают клиентов: стоят после «Клиентов» и «Разделов», перед «Действиями»', () => {
+    const rows = ['Клиенты', 'Разделы', 'Действия'].map((group) => row({ group }));
+    const late = () => screen.getAllByRole('group').filter((g) => g.className === 'cmd-late').map((g) => g.getAttribute('aria-label'));
+    const { rerender } = render(<CmdList rows={rows} sel={0} onSelect={vi.fn()} onRun={vi.fn()} />);
+    expect(late()).toEqual(['Действия']);
+    rerender(<CmdList rows={rows.slice(1)} sel={0} onSelect={vi.fn()} onRun={vi.fn()} />);
+    expect(late()).toEqual(['Разделы', 'Действия']); // клиентов нет — примеры над списком
   });
 
   it('пусто — плитка «Ничего не нашлось»; с пояснением «Показа экрана» — только оно', () => {

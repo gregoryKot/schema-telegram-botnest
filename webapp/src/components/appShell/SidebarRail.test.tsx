@@ -9,6 +9,9 @@ import { Sidebar } from './Sidebar';
 import { SidebarSkeleton } from './SidebarSkeleton';
 import { DESKTOP_NAV_ITEMS } from './navItems';
 import { SIDEBAR_COLLAPSED_KEY, setSidebarCollapsed } from './sidebarCollapse';
+import { SidebarRail } from './SidebarRail';
+import { setScreenShare } from './screenShareMode';
+import type { TherapyClientSummary } from '../../api';
 
 vi.mock('../../api', () => ({ api: { trackEvent: vi.fn(), getTasks: vi.fn().mockResolvedValue([]) }, reportClientError: vi.fn() }));
 vi.mock('../../auth/authContext', () => ({ useAuth: () => ({ logout: vi.fn() }) }));
@@ -78,6 +81,17 @@ describe('боковое меню — свернуть и развернуть',
     expect(navLinks().every((a) => a.querySelector('svg.pp-art--nav'))).toBe(true);
     const active = navLinks().filter((a) => a.getAttribute('aria-current') === 'page');
     expect(active.map((a) => a.getAttribute('title'))).toEqual([on]);
+  });
+
+  it('клиенты — две буквы в кружке, тёзки различимы; в «Показе экрана» их нет', () => {
+    const clients = ['Ирина', 'Ирина В.'].map((name, i) => ({ urlCode: `code000${i}`, name, clientAlias: null, meetingDays: [], schemaIds: [], recentIndexHistory: [] }) as unknown as TherapyClientSummary);
+    const { container } = render(<MemoryRouter><SidebarRail items={[]} therapistMode displayName="Анна" clients={clients} /></MemoryRouter>);
+    const marks = () => Array.from(container.querySelectorAll('.sb-nav .ds-avatar--s')).map((a) => a.textContent).sort();
+    expect(marks()).toEqual(['И', 'ИВ']);
+    act(() => setScreenShare(true));
+    expect(marks()).toEqual([]);
+    expect(screen.queryByRole('link', { name: 'Ирина' })).toBeNull();
+    act(() => setScreenShare(false));
   });
 
   it('запоминается на устройстве: ключ в localStorage, после перерисовки меню снова свёрнуто', () => {

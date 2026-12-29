@@ -3,7 +3,7 @@ import { hueStyle } from '../../lib/tone';
 import { ClientLetter } from '../art/ClientLetter';
 import { clientState, CLIENT_STATE_HUE } from './clientStateLook';
 import { tileLine } from './clientTileModel';
-import { clientDisplayName } from '../../../../shared/src/therapy/clientInitials';
+import { clientDisplayName, clientOwnName } from '../../../../shared/src/therapy/clientInitials';
 
 interface Props {
   client: TherapyClientSummary;
@@ -20,7 +20,7 @@ export function ClientCard({ client, today, onOpen }: Props) {
   return (
     <button type="button" className="ds-list-row ds-list-row--hover gr-row pp-paper gr-row--paper tc-tile" data-state={state}
       style={hueStyle(CLIENT_STATE_HUE[state])} onClick={() => onOpen(client)}>
-      <span className="sign-plate"><ClientLetter name={client.clientAlias || client.name || ''} className="tc-letter" /></span>
+      <span className="sign-plate"><ClientLetter name={clientOwnName(client) ?? ''} /></span>
       <span className="ds-list-body">
         <span className="ds-list-title tc-name">{name}</span>
         {alert && <span className="tc-line tc-alert"><b>{alert}</b></span>}
