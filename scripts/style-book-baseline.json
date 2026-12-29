@@ -2,7 +2,6 @@
   "color": {
     "shared/src/components/crisisCardStyle.ts": 1,
     "shared/src/components/TherapyNote.tsx": 1,
-    "shared/src/components/YsqDisclaimer.tsx": 1,
     "shared/src/hooks/ysqSchemasContent.ts": 15,
     "shared/src/therapy/clientSheetHelpers.ts": 1,
     "shared/src/therapy/conceptGraph/diagram/diagramNodes.ts": 1,
@@ -385,7 +384,6 @@
     "webapp/src/styles/client-booking.css": 17,
     "webapp/src/styles/client-practice-skeleton.css": 13,
     "webapp/src/styles/concept-graph.css": 21,
-    "webapp/src/styles/diary-mode.css": 1,
     "webapp/src/styles/error-screen.css": 2,
     "webapp/src/styles/ex-done.css": 1,
     "webapp/src/styles/full-concept.css": 1,
@@ -474,7 +472,6 @@
     "webapp/src/styles/product-landing.css": 12,
     "webapp/src/styles/product-tests.css": 8,
     "webapp/src/styles/quick-practice.css": 1,
-    "webapp/src/styles/schema-library.css": 2,
     "webapp/src/styles/settings-nav.css": 2,
     "webapp/src/styles/share-sheet.css": 1,
     "webapp/src/styles/sheet-childhood.css": 1,
