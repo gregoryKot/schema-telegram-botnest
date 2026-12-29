@@ -100,6 +100,32 @@ describe('useConsentGate', () => {
     await waitFor(() => expect(again.result.current.state).toBe('done'));
   });
 
+  it.each([
+    ['согласие есть', { accepted: true, version: CONSENT_VERSION }, null],
+    ['согласие с входа', { accepted: false, version: null }, CONSENT_VERSION],
+  ])('размонтирован (выход) → ответ пришёл → отметки нет: %s', async (_n, reply, login) => {
+    if (login) rememberLoginConsent(login);
+    let answer!: (v: unknown) => void;
+    m.getDisclaimer.mockReturnValue(new Promise((r) => { answer = r; }));
+    const { unmount } = renderHook(() => useConsentGate());
+    unmount();
+    await act(async () => { answer(reply); });
+    expect(localStorage.getItem('consent_version_ok')).toBeNull();
+  });
+
+  it('размонтирован, пока accept() ждёт сервер → отметки нет', async () => {
+    m.getDisclaimer.mockResolvedValue({ accepted: false, version: null });
+    let saved!: () => void;
+    m.acceptDisclaimer.mockReturnValue(new Promise<void>((r) => { saved = r; }));
+    const { result, unmount } = renderHook(() => useConsentGate());
+    await waitFor(() => expect(result.current.state).toBe('needed'));
+    const pending = result.current.accept();
+    unmount();
+    saved();
+    expect(await pending).toBe(false);
+    expect(localStorage.getItem('consent_version_ok')).toBeNull();
+  });
+
   it('сбой проверки: не запирает кабинет и шлёт отчёт', async () => {
     m.getDisclaimer.mockRejectedValue(new Error('500'));
     const { result } = renderHook(() => useConsentGate());

@@ -22,18 +22,13 @@ export const keepLaunchInvite = (search: string): void =>
  * открывала согласие второй раз, параметр после разбора убирается из адреса, а параметр хоста
  * помнится на время вкладки (`freshHostParam`: из подписанных данных запуска его не убрать).
  * Действие выполняет `onAction`; присоединения к паре/терапевту он обязан показывать экраном согласия
- * (M1), а не исполнять. Приглашение хранится до ответа (`forgetInvite` у EntryFlows), в том числе закрытое
- * до `enabled`, на согласиях; другая ссылка его не отменяет. `onHandled` — разбор закончен: очередь входов знает, что ссылка не придёт.
+ * (M1), а не исполнять. Приглашение хранится до ответа (`forgetInvite` у EntryFlows), закрытое
+ * на согласиях — тоже (`keepLaunchInvite` у useEntryGate); другая ссылка его не отменяет. `onHandled` — разбор закончен: очередь входов знает, что ссылка не придёт.
  */
 export function useStartParam(enabled: boolean, onAction: (a: StartAction) => void, onHandled?: () => void): void {
   const done = useRef(false);
   const navigate = useNavigate();
   const location = useLocation();
-
-  useEffect(() => {
-    keepLaunchInvite(location.search);
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- только адрес, с которым страница открыта
-  }, []);
 
   useEffect(() => {
     if (!enabled || done.current) return;

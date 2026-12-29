@@ -5,14 +5,13 @@ import { useConsentGate } from '../../hooks/useConsentGate';
 import { keepLaunchInvite } from '../../hooks/useStartParam';
 import { isWhySeen } from '../../sections/today/whySeen';
 import { shouldAskAddressForm } from '../../../../shared/src/settings/addressFormPrompt';
-import { ADDRESS_FORM_KEY } from '../../../../shared/src/utils/addressFormCache';
-import { readLocal } from '../../../../shared/src/utils/safeLocalStorage';
+import { isAddressFormSaved } from './addressFormSaved';
 import { useFirstEntry } from './useFirstEntry';
 
 /** Дольше силуэт не держим: сервер молчит — кабинет открывается без окна. */
 export const ENTRY_WAIT_MS = 4000;
 
-const isEntryKnown = () => isConsentConfirmed() && isWhySeen() && !shouldAskAddressForm(readLocal(ADDRESS_FORM_KEY));
+const isEntryKnown = () => isConsentConfirmed() && isWhySeen() && !shouldAskAddressForm(isAddressFormSaved() ? 'saved' : null);
 
 /**
  * Решение о первом входе — до кабинета: пока `hold`, AppShell держит силуэт. Решено в прошлый заход — не ждём.
@@ -23,16 +22,15 @@ export function useEntryGate(ready: boolean) {
   // Код из ссылки — в хранилище до решения: приглашённому путь новичка не показываем.
   useEffect(() => { keepLaunchInvite(search); }, []); // eslint-disable-line react-hooks/exhaustive-deps -- только адрес, с которым страница открыта
 
-  const [known] = useState(isEntryKnown);
   const [expired, setExpired] = useState(false);
-  const [open, setOpen] = useState(known);
+  const [open, setOpen] = useState(isEntryKnown);
   useEffect(() => {
     const timer = setTimeout(() => setExpired(true), ENTRY_WAIT_MS);
     return () => clearTimeout(timer);
   }, []);
 
   const consent = useConsentGate();
-  const first = useFirstEntry(consent.state, known, open);
+  const first = useFirstEntry(consent.state, open);
   const undecided = first.state === 'checking';
   if (ready && expired && undecided && !open) setOpen(true);
 

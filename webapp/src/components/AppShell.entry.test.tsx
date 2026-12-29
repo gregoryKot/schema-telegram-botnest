@@ -31,7 +31,7 @@ it('данные кабинета пришли, решения о первом �
 it('вернувшийся: кабинет открыт, не дожидаясь проверки согласия', async () => {
   localStorage.setItem('consent_version_ok', CONSENT_VERSION);
   localStorage.setItem('why_seen_v1', '1');
-  localStorage.setItem('address_form', 'ty');
+  localStorage.setItem('address_form_saved', '1');
   m.getDisclaimer.mockReturnValueOnce(new Promise(() => {}));
   renderAppShell('/today');
   await settle();

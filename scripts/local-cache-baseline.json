@@ -14,6 +14,11 @@
       "kind": "mirror",
       "source": "User.addressForm (api.getSettings/updateSettings) — синхронный старт в нужной форме"
     },
+    "address_form_saved": {
+      "owner": "webapp/src/components/firstEntry/addressFormSaved.ts",
+      "kind": "mirror",
+      "source": "User.addressForm: заполнено ли поле по ответу getSettings, пишет useFirstEntry"
+    },
     "app_theme": {
       "owner": "webapp/src/utils/theme.ts",
       "kind": "local"

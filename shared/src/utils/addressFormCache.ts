@@ -7,7 +7,7 @@ import { useState, useCallback, useEffect, useRef } from 'react';
 // правильной форме; getSettings остаётся источником правды и перезапишет.
 export type CachedAddressForm = 'ty' | 'vy';
 
-export const ADDRESS_FORM_KEY = 'address_form';
+const ADDRESS_FORM_KEY = 'address_form';
 
 export function readCachedForm(): CachedAddressForm {
   try {

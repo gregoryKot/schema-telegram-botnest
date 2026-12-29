@@ -52,7 +52,7 @@ const giveConsent = async () => {
 const returning = () => {
   localStorage.setItem('consent_version_ok', CONSENT_VERSION);
   localStorage.setItem('why_seen_v1', '1');
-  localStorage.setItem('address_form', 'ty');
+  localStorage.setItem('address_form_saved', '1');
 };
 
 beforeEach(() => {
@@ -159,6 +159,44 @@ describe('согласие главнее начатого действия', ()
     expect(m.previewTherapyInvite).toHaveBeenCalledWith('ABC');
   });
 
+  it.each([
+    ['адрес', '/today?startapp=therapy_ABC', null],
+    ['хост', '/today', 'therapy_ABC'],
+  ])('%s: вкладку закрыли на согласиях — приглашение ждёт следующего захода', async (_from, path, param) => {
+    startParam = param;
+    m.getDisclaimer.mockResolvedValue(notAccepted);
+    await open(path);
+    expect(m.previewTherapyInvite).not.toHaveBeenCalled();
+    cleanup();
+    sessionStorage.clear();
+    startParam = null;
+    m.getDisclaimer.mockResolvedValue(accepted);
+    await open();
+    expect(m.previewTherapyInvite).toHaveBeenCalledWith('ABC');
+  });
+
+  it('отметка устарела (согласие отозвано): вопрос о доступе — только после окна согласия', async () => {
+    returning();
+    const consent = later<typeof notAccepted>();
+    m.getDisclaimer.mockReturnValue(consent.promise);
+    await open('/today?startapp=therapy_ABC');
+    expect(field()).not.toBeNull(); // кабинет открыт сразу
+    expect(m.previewTherapyInvite).not.toHaveBeenCalled();
+    await act(async () => consent.resolve(notAccepted));
+    await flush();
+    expect(screen.getByRole('button', { name: 'Начать' })).toBeTruthy();
+    expect(m.previewTherapyInvite).not.toHaveBeenCalled();
+    await giveConsent();
+    expect(m.previewTherapyInvite).toHaveBeenCalledWith('ABC');
+  });
+
+  it('проверка согласия отказала у вернувшегося — ссылка всё равно срабатывает', async () => {
+    returning();
+    m.getDisclaimer.mockRejectedValue(new Error('offline'));
+    await open('/today?startapp=therapy_ABC');
+    expect(m.previewTherapyInvite).toHaveBeenCalledWith('ABC');
+  });
+
   it('код терапевта в адресе, согласие уже дано: путь новичка не показан', async () => {
     await open('/today?startapp=therapy_ABC');
     expect(screen.queryByText(/один путь из пяти шагов/)).toBeNull();
@@ -181,10 +219,28 @@ describe('вернувшийся', () => {
     await open();
     await giveConsent();
     cleanup();
-    localStorage.setItem('address_form', 'ty'); // кладёт AddressFormProvider
     m.getDisclaimer.mockReturnValue(later().promise);
     await open();
     expect(silhouette()).toBe(false);
+  });
+
+  it('форму нажал, но не сохранил (сбой или закрыл вкладку) — следующий заход спрашивает снова', async () => {
+    localStorage.setItem('why_seen_v1', '1');
+    m.getSettings.mockResolvedValue({ addressForm: null });
+    m.updateSettings.mockRejectedValue(new Error('net'));
+    await open();
+    fireEvent.click(screen.getByRole('button', { name: 'на вы' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Начать' }));
+    await flush();
+    expect(m.updateSettings).toHaveBeenCalledTimes(1);
+    cleanup();
+    localStorage.setItem('address_form', 'vy'); // кэш показа: провайдер кладёт его по нажатию
+    const settings = later<{ addressForm: null }>();
+    m.getSettings.mockReturnValue(settings.promise);
+    await open();
+    expect(silhouette()).toBe(true);
+    await act(async () => settings.resolve({ addressForm: null }));
+    expect(screen.getByRole('button', { name: 'на вы' })).toBeTruthy();
   });
 
   it('вышла новая редакция согласия — ждём ответ, как в первый раз', async () => {
