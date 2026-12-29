@@ -5,6 +5,7 @@ import { buildSheet } from '../worksheets/sheets/buildSheet';
 import { sheetFromPath } from '../worksheets/sheetLinks';
 import { useBlankSheet } from '../worksheets/useBlankSheet';
 import { NotFoundPage } from './NotFoundPage';
+import { PageHeader } from '../components/PageHeader';
 import '../styles/sheet-page.css';
 
 /** Пустой бланк по ссылке: сюда ведёт «Скачать PDF» из Telegram и MAX. Входа не требует, данных человека здесь нет. */
@@ -22,9 +23,7 @@ function Blank({ request, form }: NonNullable<ReturnType<typeof sheetFromPath>>)
   useEffect(() => { document.title = `${sheet.title}: бланк — Всё по схеме`; }, [sheet.title]);
   return (
     <main className="shp">
-      <div className="ds-eyebrow">{sheet.eyebrow}</div>
-      <h1 className="ds-h1">{sheet.title}</h1>
-      <p className="ds-sub">{sheet.lede}</p>
+      <PageHeader eyebrow={sheet.eyebrow} title={sheet.title} sub={sheet.lede} />
       {failed
         ? <button type="button" className="ds-btn ds-btn--lg" onClick={retry}>Собрать ещё раз</button>
         : <a className={file ? 'ds-btn ds-btn--lg' : 'ds-btn ds-btn--lg shp-wait'} aria-disabled={!file} href={file?.url} download={file?.name}>

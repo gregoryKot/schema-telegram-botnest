@@ -1,19 +1,16 @@
 import { CustomizeLink } from '../../components/customize/CustomizeGear';
+import { PageHeader } from '../../components/PageHeader';
 interface Props { mobile: boolean; onOpenLibrary: () => void; onCustomize: () => void }
 
 // Шапка «Паттернов» — один состав на любой ширине (#906), без подписи: разделы называют вкладки ниже.
-// Общие «Настройки» — в «Ещё» и в боковой панели; в шапке только «Настроить экран».
+// Общие «Настройки» — в «Ещё» и в боковой панели; в шапке только «Настроить экран». На телефоне обе ссылки —
+// строкой под именем (К26): рядом с надписью не помещаются.
 export function PatternsHeader({ mobile, onOpenLibrary, onCustomize }: Props) {
+  const library = <button type="button" onClick={onOpenLibrary} className="ds-link cz-link cs-head-lib">Библиотека</button>;
+  const customize = <CustomizeLink onClick={onCustomize} />;
   return (
-    <div className="ds-head-row cs-head">
-      <div className="cs-head-text">
-        <div className="ds-eyebrow">Схема-терапия</div>
-        <h1 className="ds-h1">{mobile ? 'Паттерны' : <>Мои <i>паттерны</i></>}</h1>
-      </div>
-      <div className="cs-head-actions">
-        <div className="cs-head-tools"><CustomizeLink onClick={onCustomize} /></div>
-        <button type="button" onClick={onOpenLibrary} className="ds-link cz-link cs-head-lib">Библиотека</button>
-      </div>
-    </div>
+    <PageHeader eyebrow="Схема-терапия" title={mobile ? 'Паттерны' : 'Мои паттерны'}
+      actions={mobile ? undefined : <>{customize}{library}</>}
+      main={mobile ? <div className="cs-head-links">{library}{customize}</div> : undefined} />
   );
 }

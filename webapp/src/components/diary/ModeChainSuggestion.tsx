@@ -20,10 +20,10 @@ export function ModeChainSuggestion({ modeId, onPick }: ModeChainSuggestionProps
   return (
     <div className="ds-card ds-card--tile sd-chain" style={hueStyle(from.hue)}>
       <div className="sd-chain-path" aria-hidden="true">
-        <span className="sd-chain-sign" style={hueStyle(from.hue)}><SignArt sign={from.sign} size="row" /></span>
+        <span className="sign-plate sign-plate--square" style={hueStyle(from.hue)}><SignArt sign={from.sign} size="row" /></span>
         <GlyphRibbonArrow className="sd-chain-arrow" />
         {uniqueModeLooks(vm.candidates.map((c) => c.id)).map((l) => (
-          <span key={`${l.hue}:${l.sign}`} className="sd-chain-sign" style={hueStyle(l.hue)}><SignArt sign={l.sign} size="row" /></span>
+          <span key={`${l.hue}:${l.sign}`} className="sign-plate sign-plate--square" style={hueStyle(l.hue)}><SignArt sign={l.sign} size="row" /></span>
         ))}
       </div>
       <div className="sd-chain-q">{glue(vm.question)}</div>

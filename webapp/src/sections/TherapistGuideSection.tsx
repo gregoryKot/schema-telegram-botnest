@@ -5,6 +5,7 @@ import { useHostId } from '../host/useHostId';
 import { useTr } from '../../../shared/src/utils/addressForm';
 import { supportContact } from '../../../shared/src/utils/supportContact';
 import { CABINET_GUIDE_OPEN_EVENT } from '../../../shared/src/share/analyticsCabinetGuide';
+import { PageHeader } from '../components/PageHeader';
 /**
  * «Справочник» в меню терапевта (#995, шаг 4, /cabinet/guide): те же разделы
  * режимов, схем и техник, что открываются из схемы случая клиента, только без
@@ -22,14 +23,7 @@ export function TherapistGuideSection() {
   useEffect(() => { api.trackEvent(CABINET_GUIDE_OPEN_EVENT); }, []);
   return (
     <div className="ds-page gr-page">
-      <div className="pp-block pp-block--head gr-head">
-        <div className="pp-hero">
-          <div className="pp-hero-body">
-            <div className="ds-eyebrow">Практика</div>
-            <h1 className="pp-hero-title">Справочник</h1>
-          </div>
-        </div>
-      </div>
+      <PageHeader eyebrow="Практика" title="Справочник" />
       <p className="ds-sub gr-note">
         {tr(
           'Тексты собраны из книг и статей по схема-терапии и могут содержать ошибки. Нашлась ошибка или неточность — обязательно напиши: ',
