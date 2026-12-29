@@ -4,5 +4,5 @@ import { useEffect, useRef } from 'react';
 export function PrivacyTitle({ children }: { children: string }) {
   const ref = useRef<HTMLHeadingElement>(null);
   useEffect(() => { ref.current?.focus(); }, []);
-  return <h1 ref={ref} tabIndex={-1} className="ds-h2 sk-priv-title">{children}</h1>;
+  return <h1 ref={ref} tabIndex={-1} className="sk-priv-title">{children}</h1>;
 }

@@ -109,7 +109,6 @@
 .mm2-mine-row .mm2-pal-item { flex: 1; }
 .ds-btn.mm2-mine-plus, .ds-btn.mm2-mine-del { position: relative; flex: none; }
 .ds-btn.mm2-mine-plus:not(:disabled), .ds-btn.mm2-mine-del:not(:disabled) { background: none; }
-.mm2-mine-plus::before, .mm2-mine-del::before { content: ''; position: absolute; inset: -2px; }
 .ds-btn.mm2-mine-plus { color: var(--accent); }
 .mm2-add-form { padding: 8px 12px 16px; display: flex; flex-direction: column; gap: 8px; }
 .mm2-add-form .ds-input { border-radius: var(--r-16); }
@@ -268,9 +267,9 @@
 .mm2-kind-name { font: var(--type-row); }
 .mm2-kind-hint { font: var(--type-caption); color: var(--text-sub); }
 /* Строка о связи карт с концептуализацией под типами (MapKindPicker, #963) — только на пустом экране. */
-.mm2-center { display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100%; gap: 12px; color: var(--text-sub); text-align: center; }
-/* Пустые карты — общий ClientEmptyState без плитки, типы — строки .ds-rows (MapKindButton cards). */
-.mm2-center > .tk-empty { min-height: 0; background: none; }
+.mm2-center { display: flex; flex-direction: column; align-items: center; justify-content: safe center; height: 100%; gap: 12px; color: var(--text-sub); text-align: center; }
+/* Пустые карты — общий EmptyScene без плитки, типы — строки .ds-rows (MapKindButton cards). */
+.mm2-center > .tk-empty { flex: none; min-height: 0; padding-top: 24px; }
 .mm2-kinds { width: min(100%, var(--sheet-col)); margin-top: 8px; text-align: left; }
 .ds-rows > button.ds-list-row.mm2-kind-row { cursor: pointer; }
 .pp-row-art.mm2-kind-sign { width: 40px; height: 40px; border-radius: 50%; background: var(--accent-soft); }
@@ -347,11 +346,10 @@ button.mm2-sync-text { min-height: 44px; margin: -12px 0; padding: 0; border: no
    нажимает пальцем. Часть кнопок холста — с инлайн-размерами (ушки палитры,
    кнопки над узлом), их перебивает !important. Цвета не трогаем. */
 @media (pointer: coarse), (max-width: 767px) {
-  .ds-btn.mm2-tb-btn { min-width: 44px; height: 44px; }
+  .ds-btn.mm2-tb-btn { min-width: 44px; height: 44px; border: 2px solid transparent; background-clip: padding-box; } /* виден круг 40 */
   .mm2-tb-sep { margin-block: 8px; }
   .mm2-pal-item, .mm2-pal-head { min-height: 44px; }
   .mm2-pal-link { min-height: 44px; }
-  .mm2-mine-del, .ds-btn.mm2-mine-del { width: 44px; height: 44px; }
   .mm2-add-form .ds-btn { height: 44px; }
   .mm2-step, .mm2-hint-q { min-height: 44px; }
   .mm2-swatch { width: 44px; height: 44px; border-width: 10px; }

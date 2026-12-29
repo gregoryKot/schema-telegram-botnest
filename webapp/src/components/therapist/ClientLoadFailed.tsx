@@ -6,6 +6,6 @@ export function ClientLoadFailed({ tab, onRetry }: { tab: string; onRetry: () =>
   const tr = useTr();
   return (
     <div className={tab === 'client_notes' ? 'ds-page tk-tab tk-col' : 'ds-page tk-col'}>{tab === 'client_notes' && <NotesFilterStub />}<PaperAlert sign="cluster" onRetry={onRetry}
-      title={tr('Не удалось загрузить карточку клиента. Проверь соединение и повтори', 'Не удалось загрузить карточку клиента. Проверьте соединение и повторите')} /></div>
+      title="Карточка клиента не загрузилась." text={tr('Проверь соединение и повтори', 'Проверьте соединение и повторите')} /></div>
   );
 }

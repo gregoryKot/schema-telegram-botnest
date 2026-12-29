@@ -23,13 +23,10 @@
 /* Выбор схем и режимов бланка и тихие «+». */
 .ds-link.tcp-add, .ds-link.tcp-guide-link { align-self: flex-start; min-height: 44px; font: var(--type-action); }
 .tcp-picker { display: flex; flex-direction: column; gap: 16px; }
-.tcp-picker-title { margin: 0; font: var(--type-section); color: var(--text); }
 .tcp-picker .ds-label.sg-name, .tcp-picker .cg-group-title { font: var(--type-action); letter-spacing: 0; color: var(--text-muted); }
-.tcp-picker .ds-chip { font: var(--type-action); }
+.tcp-picker .ds-chip { min-height: 44px; font: var(--type-action); text-align: left; }
 /* «Готово» прижато к низу листа: поля самого листа перекрыты отрицательными. */
-.tcp-picker-foot { position: sticky; bottom: calc(-32px - var(--safe-bottom)); margin-bottom: calc(-32px - var(--safe-bottom)); padding: 12px 0 calc(32px + var(--safe-bottom)); background: var(--bg); }
 .ds-btn.tcp-picker-done { align-self: flex-start; min-height: 44px; }
-.tcp-picker-foot > .ds-btn.tcp-picker-done { width: 100%; min-height: 52px; }
 
 .ds-link.tcp-more { min-height: 44px; font-size: var(--fs-small); color: var(--text-sub); }
 
@@ -151,16 +148,11 @@ button.tcp-blank-need { width: 100%; min-height: 44px; border-left: 0; border-ri
 .tcp-col .tcp-status-line { font: var(--type-caption); color: var(--text-muted); }
 .tcp-col .tcp-status-saved > [role='status'] { font: var(--type-caption) !important; color: var(--text-muted) !important; }
 .tcp-col .ds-link.tcp-status-act { display: inline-flex; align-items: center; min-width: 44px; min-height: 44px; font: var(--type-action); }
-/* Пустые вкладка, схема случая и «Главное»: сцена 248 без плитки. */
-:is(.tcp-panel, .tcp-graph, .tcp-brief-page) .tk-empty { background: none; }
-:is(.tcp-panel, .tcp-graph, .tcp-brief-page) .tk-empty-art svg { width: 248px; }
 .tcp-legacy .ds-textarea, .tcp-blank-edit .ds-textarea { border-radius: var(--r-16); }
 /* «Ещё N» плиток — действие, не заголовок. */
 .tcp-part .ds-fold-btn > .ds-label { font: var(--type-action); letter-spacing: 0; color: var(--accent); }
 /* «Главное»: названия групп и потребностей нажимаются — цель 44. */
 .tcp-brief-card :is(.tg-name, .cg-line) .cg-link { display: inline-flex; align-items: center; min-height: 44px; }
-/* Над «Готово» список уходит мягко, без обрезанного знака. */
-.tcp-picker-foot::before { content: ''; position: absolute; left: 0; right: 0; bottom: 100%; height: 32px; background: linear-gradient(to top, var(--bg), transparent); pointer-events: none; }
 /* Телефон: статус одной строкой — «видит ли клиент» говорит сама ссылка, слова остаются для ридера. */
 @media (max-width: 767px), (pointer: coarse) and (max-height: 500px) {
   .tcp-col .tcp-status-info :is(.tcp-status-dot, .tcp-status-text) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }

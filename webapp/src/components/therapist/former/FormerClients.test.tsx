@@ -51,18 +51,18 @@ describe('бывшие клиенты', () => {
     fireEvent.click(screen.getByRole('button', { name: /^Анна/ }));
     expect(await screen.findByText('Говорили про Критика')).toBeTruthy();
     expect(screen.getByText('Карта проблемы')).toBeTruthy();
-    // Только «Назад»: ни одной кнопки записи.
+    // Только закрытие: ни одной кнопки записи.
     const names = screen.getAllByRole('button').map(b => b.textContent);
-    expect(names).toContain('Назад');
+    expect(screen.getByRole('button', { name: 'Закрыть' })).toBeTruthy();
     expect(screen.queryByRole('textbox')).toBeNull();
     expect(names.some(n => /Сохранить|Добавить|Удалить|Изменить/.test(n ?? ''))).toBe(false);
   });
 
-  it('страница архива: заголовок с числом, «← Назад» закрывает её', async () => {
+  it('страница архива: заголовок с числом, «Назад» закрывает её', async () => {
     mount();
     fireEvent.click(await screen.findByRole('button', { name: /Бывшие клиенты/ }));
     expect(await screen.findByRole('heading', { name: 'Бывшие клиенты\u00a0· 1' })).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', { name: '← Назад' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Назад' }));
     await waitFor(() => expect(screen.queryByRole('heading', { name: /Бывшие клиенты/ })).toBeNull());
   });
 

@@ -37,7 +37,7 @@ export function ClientHeader({ selectedClient, detail, switchView }: Props) {
   return (
     <div className="tk-head-bar"><div className="tk-head tk-col">
       <div className="tk-head-row">
-        <button type="button" className="tk-back" aria-label="Все клиенты" onClick={() => switchView('list')}>←</button>
+        <button type="button" className="ds-btn ds-btn--icon tk-back" aria-label="Все клиенты" onClick={() => switchView('list')}>←</button>
         <div className="tk-ident">
           {renamingAlias ? (
             <div className="tk-alias-form">

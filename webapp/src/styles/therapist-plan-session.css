@@ -61,8 +61,9 @@
 .ps-check { display: grid; flex: none; place-items: center; width: 44px; min-height: 44px; margin-inline: -11px; cursor: pointer; }
 .ps-crit { cursor: pointer; }
 .ps-check + .ps-row-main { margin-left: 12px; }
-.ps-x { flex: none; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: var(--surface-3); font: var(--type-row); color: var(--text-muted); cursor: pointer; }
-@media (hover: hover) and (pointer: fine) { .ps-x:hover:not(:disabled) { background: var(--paper-sunk); color: var(--text); } }
+/* Нажатие 44, видимый круг 40: прозрачная кромка фон не красит. */
+.ps-x { flex: none; width: 44px; height: 44px; padding: 0; border: 2px solid transparent; border-radius: 50%; background: var(--field-bg) padding-box; font: var(--type-row); color: var(--text-muted); cursor: pointer; }
+@media (hover: hover) and (pointer: fine) { .ps-x:hover:not(:disabled) { background-color: var(--paper-sunk); color: var(--text); } }
 
 .ps .ph-add-btn { color: var(--accent); }
 .ps-cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 48px; }
@@ -96,11 +97,8 @@
 /* Общие примитивы на вкладке (строки, кнопки, поля, пустое состояние) — те же роли, что и свои классы. */
 .ps-foot .tcp-row b { font: var(--type-row); }
 .ps-foot .tcp-row-sub, .ps-foot .tcp-row-r, .ps-foot .ds-sub, .ps .ph-overdue, .ps .tb-error, .ps-foot .tb-error { font: var(--type-caption); }
-.ps .ds-btn, .ps-foot .ds-btn, .ps .ph-add-btn, .tcp-blank-col.pl-stack .tk-empty .ds-btn,
-.tcp-blank-col.pl-stack .tk-empty .ph-add-btn { font: var(--type-action); }
-.ps .pl-form .ds-textarea, .ps-goaledit .pl-goal-area, .tcp-blank-col.pl-stack .tk-empty .ds-textarea,
-.tcp-blank-col.pl-stack .tk-empty p { font: var(--type-text); }
-.tcp-blank-col.pl-stack .tk-empty h2 { font: var(--type-section); }
+.ps .ds-btn, .ps-foot .ds-btn, .ps .ph-add-btn, .tk-empty .ph-add-btn { font: var(--type-action); }
+.ps .pl-form .ds-textarea, .ps-goaledit .pl-goal-area, .tk-empty .ds-textarea { font: var(--type-text); }
 
 /* Подписи фаз не помещаются (PhaseStrip) — на любой ширине как на телефоне: черты и строка «название · фаза N из M». */
 .ps-strip.is-crowded { align-items: center; }
@@ -132,7 +130,7 @@
   .ps-phase { padding-block: 12px 8px; }
   .ps-phase > .ps-row-main { flex-basis: 100%; }
   .ps-phase > .ps-link { margin-right: auto; }
-  /* тексту пункта — почти вся ширина: круг «×» 44px у края карточки */
+  /* тексту пункта — почти вся ширина: круг «×» у края карточки */
   .ps-sheet .ps-row > .ps-x { margin: 0 calc(-1 * var(--space-8)) 0 calc(-1 * var(--space-4)); }
   /* у сделанного пункта слово и «повторить» уходят под текст, «···» остаётся в первой строке */
   .ps-col .ps-row--list.is-done { flex-wrap: wrap; row-gap: 0; }

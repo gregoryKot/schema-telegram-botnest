@@ -7,7 +7,8 @@ import { BRIEF_BLOCKS, buildConceptBrief } from '../../../../../shared/src/thera
 import { useBriefBlocks } from './useBriefBlocks';
 import { briefColumnCount, briefWeight, packBrief } from './briefColumns';
 import { useContainerWidth } from '../../../../../shared/src/therapy/conceptGraph/diagram/useContainerWidth';
-import { ClientEmptyState } from '../ClientEmptyState';
+import { SignChip } from '../../paper/SignChip';
+import { EmptyScene } from '../../paper/EmptyScene';
 import { SceneConceptStart } from '../../art/AppScenesMore';
 import '../../../styles/concept-brief.css';
 
@@ -35,14 +36,9 @@ export function ConceptBriefSheet({ detail, onClose }: { detail: ClientDetail; o
         {tr('Что показывать — выбери, выбор запомнится.', 'Что показывать — выберите, выбор запомнится.')}
       </div>
       <div className="tcp-brief-opts" role="group" aria-label="Что показывать">
-        {BRIEF_BLOCKS.map((b) => {
-          const on = ids.includes(b.id);
-          return (
-            <button key={b.id} type="button" className={on ? 'ds-chip ds-chip--toggle tcp-brief-opt is-on' : 'ds-chip ds-chip--toggle tcp-brief-opt'} aria-pressed={on} onClick={() => toggle(b.id)}>
-              {b.label}
-            </button>
-          );
-        })}
+        {BRIEF_BLOCKS.map((b) => (
+          <SignChip key={b.id} className="tcp-brief-opt" label={b.label} on={ids.includes(b.id)} onToggle={() => toggle(b.id)} />
+        ))}
       </div>
     </div>
   );
@@ -61,7 +57,7 @@ export function ConceptBriefSheet({ detail, onClose }: { detail: ClientDetail; o
           </div>
         )}
         {sections.length > 0 && filled.length === 0 && (
-          <ClientEmptyState
+          <EmptyScene
             art={StartScene} title="Концептуализация пока пустая" action="Заполнить концептуализацию" onAction={() => backRef.current?.()}
             text={tr('Здесь соберётся главное о клиенте на одном экране. Заполни схемы, режимы и цели во вкладке.', 'Здесь соберётся главное о клиенте на одном экране. Заполните схемы, режимы и цели во вкладке.')}
           />

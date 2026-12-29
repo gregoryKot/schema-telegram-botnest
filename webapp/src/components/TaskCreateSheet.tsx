@@ -1,7 +1,7 @@
 import { SheetButton } from '../worksheets/SheetButton';
 import { taskSheets } from '../worksheets/taskSheets';
 import { useState, useRef, useEffect } from 'react'; import { DateField } from './DateField';
-import { GlyphArrowLeft } from './exercises/ExScreen';
+import { SheetHead } from './SheetHead';
 import { EntitySheet } from './paper/EntitySheet';
 import { PaperAlert } from './paper/PaperAlert';
 import { api, type UserTask } from '../api';
@@ -96,10 +96,8 @@ export function TaskCreateSheet({ clientId, clientName, clientOffline, defaultTy
 
   return (
     <FocusTrap label="Новое задание"><div className="sk-sheet" style={zIndex === undefined ? undefined : { zIndex }}>
-      <div className="ds-sheet-head">
-        <button type="button" className="ds-back" onClick={goBack}><GlyphArrowLeft /> {clientId !== undefined ? 'Назад к карточке' : 'Назад'}</button>
-        <SheetButton place="assign" label="Бланк PDF" sheets={taskSheets({ type, text: type === 'schema_intro' ? selectedSchemaId : type === 'mode_intro' ? selectedModeId : text })} />
-      </div>
+      <SheetHead kind="page" onBack={goBack}
+        toolbar={<SheetButton place="assign" label="Бланк PDF" sheets={taskSheets({ type, text: type === 'schema_intro' ? selectedSchemaId : type === 'mode_intro' ? selectedModeId : text })} />} />
 
       <div className="sk-scroll">
         <div className="sk-page">

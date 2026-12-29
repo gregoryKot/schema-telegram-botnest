@@ -16,11 +16,11 @@
 .settings-sidenav::-webkit-scrollbar { display: none; }
 .settings-sidenav-item {
   display: inline-flex; align-items: center; flex-shrink: 0; min-height: 44px; box-sizing: border-box; padding: 0 16px;
-  background: none; border: 1px solid transparent; border-radius: var(--r-pill); white-space: nowrap;
-  font: var(--type-action); color: var(--text-sub); cursor: pointer; transition: color .12s, border-color .12s;
+  background: none; border: 0; border-radius: var(--r-pill); white-space: nowrap;
+  font: var(--type-action); color: var(--text-sub); cursor: pointer; transition: color .12s;
 }
 @media (hover: hover) and (pointer: fine) { .settings-sidenav-item:hover { color: var(--text); } }
-.settings-sidenav-item[aria-current] { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+.settings-sidenav-item[aria-current] { background: var(--accent-soft); color: var(--accent); }
 /* Кольцо фокуса внутри пилюли: лента режет всё за своим краем. */
 .settings-sidenav-item:focus-visible { outline: 2px solid var(--accent); outline-offset: -4px; }
 .st-nav-mark { display: none; flex-shrink: 0; width: 10px; height: 10px; margin-right: 12px; border-radius: var(--r-4); background: var(--line-strong); }
