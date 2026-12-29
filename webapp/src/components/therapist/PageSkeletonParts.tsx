@@ -5,11 +5,11 @@ import { shapeRows } from './shapeMemory';
 import '../../styles/cabinet-skeletons.css';
 
 /** Шапка страницы: тихая строка, заголовок шириной `w` и, если есть, строка счётчиков; высоты — у вида (`kind`). */
-export const PageHead = ({ kind, w, sub }: { kind: 'clients' | 'today' | 'guide'; w: number; sub?: boolean }) => (
+export const PageHead = ({ kind, w, sub }: { kind: 'clients' | 'today' | 'guide'; w: number | string; sub?: boolean }) => (
   <div className={`sks-ph sks-ph--${kind}${sub ? ' sks-ph--sub' : ''}`}>
     <Skeleton width={64} height={14} />
     <Skeleton className="sks-ph-title" width={w} height="auto" radius="var(--r-8)" />
-    {sub && <Skeleton width={160} height={14} />}
+    {sub && <Skeleton width={225} height={14} />}
     {sub && kind === 'clients' && <Skeleton className="sks-ph-add" width="auto" height={44} radius="var(--r-pill)" />}
   </div>
 );

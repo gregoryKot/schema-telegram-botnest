@@ -93,7 +93,7 @@ export function MoreSkeleton() {
 export function TherapistTodaySkeleton() {
   return (
     <div className="ds-page sks-page sks-wide" data-testid="therapist-today-skeleton">
-      <PageHead kind="today" w={320} sub={!wasEmpty()} />
+      <PageHead kind="today" w="clamp(250px, 40%, 440px)" sub={!wasEmpty()} />
       <TodaySkeletonBody />
     </div>
   );

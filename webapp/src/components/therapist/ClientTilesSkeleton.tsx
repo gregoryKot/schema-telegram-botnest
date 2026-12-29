@@ -34,7 +34,7 @@ export function ClientsSkeleton() {
   const none = wasEmpty();
   return (
     <div className="ds-page tc-page sks-page sks-wide" data-testid="clients-skeleton" aria-hidden="true">
-      <PageHead kind="clients" w={139} sub={!none} />
+      <PageHead kind="clients" w="clamp(139px, 16%, 175px)" sub={!none} />
       {none ? <><EmptySkeleton /><FirstClient /></> : (
         <>
           {shapeRows('claim', 0).map((h, i) => <Skeleton key={i} height={h ?? 155} radius="var(--r-16)" />)}
