@@ -151,7 +151,7 @@ describe('диалоги (dialogs.css)', () => {
   it('фокус белой кнопки виден и на фиолетовом поле, и на плитке: кольцо двойное', () => {
     const ring = decls(buttons, '.ds-btn.ds-btn--on-accent:focus-visible');
     expect(ring).toMatch(/outline: 2px solid var\(--on-accent\)/);
-    expect(ring).toMatch(/box-shadow: 0 0 0 2px var\(--accent\)/);
+    expect(ring).toMatch(/box-shadow: 0 0 0 4px var\(--accent\)/);
   });
 
   it('своих копий опасной кнопки в стилях нет', () => {
