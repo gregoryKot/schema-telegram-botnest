@@ -1,6 +1,7 @@
 import { CaseStepScreen } from './CaseStepScreen';
 import { CaseFlowFoot } from './caseFlowUi';
 import { CaseSaveError } from './CaseSaveError';
+import { CaseSeenNote } from './caseSeen';
 import { SignScene } from '../art/SceneParts';
 import { Strokes } from '../art/PaperArt';
 import type { ArtProps } from '../art/paper';
@@ -11,12 +12,9 @@ export const SteadyArt = ({ className }: { className: string }) => <SignScene Ar
 
 /** «Ровный день — тоже запись»: ворота «спокойно, хорошо» не требуют разбора. */
 export function CaseSteadyStep({ saving, failed, onBack, onSave, crisis, onHardNow }: {
-  saving: boolean;
-  failed: boolean;
-  onBack: () => void;
-  onSave: () => void;
-  crisis: boolean;
-  onHardNow: () => void;
+  saving: boolean; failed: boolean;
+  onBack: () => void; onSave: () => void;
+  crisis: boolean; onHardNow: () => void;
 }) {
   return (
     <CaseStepScreen
@@ -27,6 +25,7 @@ export function CaseSteadyStep({ saving, failed, onBack, onSave, crisis, onHardN
       lede="Спокойные дни остаются в записях рядом с трудными — так видно, что помогает."
     >
       {failed && <CaseSaveError />}
+      <CaseSeenNote />
       <CaseFlowFoot
         primaryLabel={saving ? 'Сохраняю…' : 'Записать так'}
         primaryDisabled={saving}

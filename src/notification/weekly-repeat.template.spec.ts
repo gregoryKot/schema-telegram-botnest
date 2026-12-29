@@ -4,7 +4,7 @@ const mode = { kind: 'mode', key: 'punitive_critic', count: 3 };
 const need = { kind: 'need', key: 'play', count: 2 };
 
 describe('weekly_repeat template', () => {
-  it('Telegram, режим: без названий, с кнопкой в «Карту себя»', () => {
+  it('Telegram, режим: без названий, с кнопкой в «Мою карту»', () => {
     const t = renderTemplate('weekly_repeat', mode, 'ty', 'telegram');
     expect(t?.text).not.toContain('Карающий');
     expect(JSON.stringify(t?.keyboard?.reply_markup)).toContain(
@@ -12,7 +12,7 @@ describe('weekly_repeat template', () => {
     );
   });
 
-  // Потребностей на «Карте себя» нет — ведём туда, где они видны.
+  // Потребностей на «Моей карте» нет — ведём туда, где они видны.
   it('Telegram, потребность: итоги недели и разбор, без названия', () => {
     const t = renderTemplate('weekly_repeat', need, 'ty', 'telegram');
     expect(t?.text).not.toContain('Спонтанность');

@@ -13,10 +13,13 @@ import { byPlainText } from '../../test-support/plainText';
 
 const trackEvent = vi.fn();
 const getModeDiary = vi.fn();
+const getTherapyRelation = vi.fn();
 vi.mock('../../api', () => ({
   api: {
     trackEvent: (...args: unknown[]) => trackEvent(...args),
     getModeDiary: () => getModeDiary(),
+    getTherapyRelation: () => getTherapyRelation(),
+    getSettings: () => Promise.resolve({ therapistShareCards: true }),
     getJourney: () => Promise.resolve({ counts: { trackerDays: 3, cases: 0 }, items: [] }),
   },
   reportClientError: vi.fn(),
@@ -31,6 +34,7 @@ beforeEach(() => {
   localStorage.clear();
   trackEvent.mockClear();
   getModeDiary.mockReset().mockResolvedValue([]);
+  getTherapyRelation.mockReset().mockResolvedValue(null);
 });
 afterEach(() => cleanup());
 
@@ -481,7 +485,7 @@ describe('CaseFlowScreen — кризис и «Тяжело прямо сейч�
     expect(screen.getByText(CRISIS_HOTLINES[0].display)).toBeTruthy();
     expect(screen.getByText(CRISIS_HOTLINES[1].display)).toBeTruthy();
     expect(screen.getByText(HARD_NOW)).toBeTruthy();
-    click('Посмотреть на карте себя');
+    click('Посмотреть на «Моей карте»');
     expect(p.onOpenMap).toHaveBeenCalledTimes(1);
   });
 
@@ -535,5 +539,43 @@ describe('CaseFlowScreen — требует Router (useHistorySheet)', () => {
     const spy = vi.spyOn(console, 'error').mockImplementation(() => {});
     expect(() => render(<CaseFlowScreen {...props()} />)).toThrow();
     spy.mockRestore();
+  });
+});
+
+describe('CaseFlowScreen — кто увидит запись и повтор', () => {
+  const SEEN = /Записи видит и твой терапевт/;
+  const connected = () => getTherapyRelation.mockResolvedValue({ role: 'client' });
+
+  it('терапевт подключён — строка стоит на итоге до сохранения', async () => {
+    connected();
+    const p = renderFlow();
+    driveToResult();
+    expect(await screen.findByText(SEEN)).toBeTruthy();
+    expect(p.onSave).not.toHaveBeenCalled();
+  });
+
+  it('терапевт подключён — строка стоит и на «ровном дне», до «Записать так»', async () => {
+    connected();
+    renderFlow();
+    typeScene(SCENE);
+    click('Дальше');
+    click('Спокойно, хорошо');
+    expect(await screen.findByText(SEEN)).toBeTruthy();
+    expect(screen.getByText('Записать так')).toBeTruthy();
+  });
+
+  it('без терапевта строки о нём нет', async () => {
+    renderFlow();
+    driveToResult();
+    await vi.waitFor(() => expect(getTherapyRelation).toHaveBeenCalled());
+    expect(screen.queryByText(SEEN)).toBeNull();
+  });
+
+  it('режим уже встречался — итог говорит, какой это раз за две недели', async () => {
+    getModeDiary.mockResolvedValue([{ modeId: 'avoidant_protector', createdAt: new Date().toISOString() }]);
+    renderFlow();
+    await vi.waitFor(() => expect(getModeDiary).toHaveBeenCalled());
+    driveToResult();
+    expect(await screen.findByText(byPlainText('Уже 2-й раз за две недели'))).toBeTruthy();
   });
 });
