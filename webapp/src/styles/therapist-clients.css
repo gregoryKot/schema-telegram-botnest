@@ -15,7 +15,7 @@
 .tc-opt {
   display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; align-items: center; gap: 16px; min-height: 84px; padding: 16px 20px;
   text-align: left; cursor: pointer; font: inherit; color: var(--text);
-  border: 1px solid transparent; border-radius: var(--r-16); background: var(--field-bg);
+  border: 1px solid transparent; border-radius: var(--r-20); background: var(--field-bg);
 }
 @media (hover: hover) and (pointer: fine) { .tc-opt:hover { background: var(--paper-sunk); border-color: var(--line-strong); } }
 .tc-opt[aria-checked="true"] { background: var(--accent-soft); border-color: var(--accent); }

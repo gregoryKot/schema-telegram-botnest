@@ -3,11 +3,13 @@
 import { useTr } from '../../utils/addressForm';
 import { CardHeadSkeleton } from './CardSkeleton';
 import { ClientTabSkeleton } from './ClientTabSkeleton';
-import { Cup } from '../art/PaperArt';
 import { EmptyScene } from '../paper/EmptyScene';
 import { PaperOutcome } from '../paper/PaperOutcome';
 import type { ClientCardState } from './clientCardState';
 import '../../styles/therapist-card.css';
+import { SceneCabinet } from '../art/SceneCabinet';
+
+const ClientsArt = () => <SceneCabinet />;
 
 interface Props {
   state: Exclude<ClientCardState, 'card'>;
@@ -28,7 +30,7 @@ export function ClientCardFallback({ state, onBack, onRetry, tab }: Props) {
   if (!failed) {
     return (
       <div className="therapist-scroll therapist-scroll--client tk-missing" role="status">
-        <EmptyScene art={Cup} title="Клиент не найден" text="Карточку удалили, или ссылка ведёт не в этот кабинет" action={toList.label} onAction={onBack} />
+        <EmptyScene art={ClientsArt} title="Клиент не найден" text="Карточку удалили, или ссылка ведёт не в этот кабинет" action={toList.label} onAction={onBack} />
       </div>
     );
   }
