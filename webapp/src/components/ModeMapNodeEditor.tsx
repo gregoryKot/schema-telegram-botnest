@@ -64,7 +64,7 @@ export function ModeMapNodeEditor({ node, onChange, onDelete, onClose, coupleMod
   const fontOpts = [{ v: 'sm' as const, fs: '0.6875rem' }, { v: 'md' as const, fs: '0.875rem' }, { v: 'lg' as const, fs: '1.125rem' }];
   const displayOpts = [
     { v: 'name' as const, label: 'Имя' },
-    { v: 'note' as const, label: '+ Заметка' },
+    { v: 'note' as const, label: '+ Заметка', cls: 'is-long' },
     { v: 'full' as const, label: 'Всё' },
   ];
 
@@ -155,7 +155,7 @@ export function ModeMapNodeEditor({ node, onChange, onDelete, onClose, coupleMod
       }))} />
 
       <div className="ds-label">Что показывать на фигуре</div>
-      <SegRow items={displayOpts.map(opt => ({
+      <SegRow items={displayOpts.map(opt => ({ className: 'cls' in opt ? opt.cls : undefined,
         key: opt.v, label: opt.label, active: (node.data.display ?? 'full') === opt.v,
         onPick: () => patchData({ display: opt.v }),
       }))} /></>}

@@ -26,9 +26,9 @@ export function ShapePicker({ newType, newCopingSub, setNewType, setNewCopingSub
         </button>
       ))}
       {([
-        { sub: 'over' as const,  label: 'Гиперкомпенсация', shape: 'penta'  },
         { sub: 'avoid' as const, label: 'Избегание', shape: 'shield' },
         { sub: 'surr' as const,  label: 'Капитуляция', shape: 'pill'   },
+        { sub: 'over' as const,  label: 'Гиперкомпенсация', shape: 'penta'  },
       ]).map(opt => (
         <button key={opt.sub} aria-pressed={newType === 'coping' && newCopingSub === opt.sub} onClick={() => { setNewType('coping'); setNewCopingSub(opt.sub); }}
           title={opt.label} className={`mm2-pick${opt.sub === 'over' ? ' is-wide' : ''}${newType === 'coping' && newCopingSub === opt.sub ? ' is-active' : ''}`}>

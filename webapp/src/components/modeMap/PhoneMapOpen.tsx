@@ -33,7 +33,7 @@ function PhoneMapView({ map, onBack }: { map: ModeMapFull; onBack: () => void })
         <button type="button" className="ds-back" onClick={onBack}><GlyphArrowLeft /> Все карты</button>
         <h3 className="mmd-phone-name">{map.title}</h3>
       </div>
-      <div ref={bodyRef} className="mm2-body"><div className="mm2-view-body mmd-phone-canvas"><ModeMapReadOnly map={map} fitAll /></div></div>
+      <div ref={bodyRef} className="mm2-body"><div className="mm2-view-body mmd-phone-canvas"><ModeMapReadOnly map={map} phone /></div></div>
     </div>
   );
 }

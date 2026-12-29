@@ -4,6 +4,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 const fitView = vi.fn();
 const setCenter = vi.fn();
+const setViewport = vi.fn();
 const nodes = [
   { id: 'a', position: { x: 0, y: 0 } },
   { id: 'b', position: { x: 300, y: 200 } },
@@ -13,6 +14,7 @@ vi.mock('@xyflow/react', () => ({
   useReactFlow: () => ({
     fitView,
     setCenter,
+    setViewport,
     getNodes: () => nodes,
     getEdges: () => [],
     getNodesBounds: () => ({ x: 0, y: 0, width: 400, height: 260 }),
@@ -40,10 +42,10 @@ describe('useViewerFit', () => {
     expect(fitView).toHaveBeenLastCalledWith({ padding: '12%' });
   });
 
-  it('fitAll: карта целиком и на узком холсте', () => {
+  it('phone: влезающая карта — целиком, без прыжка к фигуре', () => {
     fitView.mockClear();
     renderHook(() => useViewerFit(true));
     expect(fitView).toHaveBeenCalledTimes(1);
-    expect(setCenter).not.toHaveBeenCalled();
+    expect(setViewport).not.toHaveBeenCalled();
   });
 });

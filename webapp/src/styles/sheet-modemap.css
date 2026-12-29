@@ -152,6 +152,8 @@
 .ds-chip.ds-chip--toggle.mm2-chip.is-locked { cursor: default; background: none; border-color: var(--line); }
 .mm2-chips.mm2-eq { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 4px; }
 .mm2-eq > .ds-chip.mm2-chip { min-width: 0; justify-content: center; padding-inline: 0; white-space: nowrap; }
+.mm2-chips.mm2-eq:has(> .is-long) { grid-auto-flow: row; grid-template-columns: 1fr max-content 1fr; }
+.mm2-eq > .ds-chip.mm2-chip.is-long { padding-inline: var(--space-12); }
 .mm2-eq > .ds-chip.mm2-chip.is-icon { flex-direction: column; gap: 4px; font: var(--type-caption); }
 .mm2-eq > .ds-chip i { display: block; width: 26px; border-radius: var(--r-4); background: var(--text-sub); }
 .mm2-eq > .ds-chip.is-on i { background: var(--text); }

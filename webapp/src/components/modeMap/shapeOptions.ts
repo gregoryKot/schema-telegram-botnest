@@ -27,10 +27,10 @@ export const SHAPE_OPTIONS: ShapeOption[] = [
   { type: 'healthy',  label: 'Здоровый', full: 'Здоровый режим', color: TYPE_COLORS.healthy },
   { type: 'coping',   label: 'Избегание', full: 'Копинг: Избегание', color: TYPE_COLORS.coping, copingSubtype: 'avoid' },
   { type: 'coping',   label: 'Капитуляция', full: 'Копинг: Капитуляция', color: TYPE_COLORS.coping, copingSubtype: 'surr' },
-  { type: 'coping',   label: 'Гиперкомпенсация', wide: true, full: 'Копинг: Гиперкомпенсация', color: TYPE_COLORS.coping, copingSubtype: 'over' },
   { type: 'behavior', label: 'Поведение', color: TYPE_COLORS.behavior },
   { type: 'custom',   label: 'Свой',    full: 'Свой режим', color: TYPE_COLORS.custom },
   { type: 'schema',   label: 'Схема',   color: TYPE_COLORS.schema },    // фигуры схемы случая; круга потребностей
   { type: 'origin',   label: 'Опыт',    full: 'Опыт детства', color: TYPE_COLORS.origin }, // в выборе формы нет: он один на карту
-  { type: 'need',     label: 'Потребность', color: TYPE_COLORS.need },
+  { type: 'need',     label: 'Потребность', wide: true, color: TYPE_COLORS.need },
+  { type: 'coping',   label: 'Гиперкомпенсация', wide: true, full: 'Копинг: Гиперкомпенсация', color: TYPE_COLORS.coping, copingSubtype: 'over' },
 ];
