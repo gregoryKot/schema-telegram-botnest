@@ -11,6 +11,7 @@ import type { JourneyItem } from './journeyMeta';
 function stubApi(overrides: Partial<JourneyDeleteApi> = {}): JourneyDeleteApi {
   return {
     deleteBeliefCheck: vi.fn().mockResolvedValue(undefined),
+    deletePhraseCheck: vi.fn().mockResolvedValue(undefined),
     deleteLetter: vi.fn().mockResolvedValue(undefined),
     deleteFlashcard: vi.fn().mockResolvedValue(undefined),
     trackEvent: vi.fn(),
@@ -29,6 +30,19 @@ describe('useJourneyDelete', () => {
     expect(api.deleteBeliefCheck).toHaveBeenCalledWith(7);
     expect(api.deleteLetter).not.toHaveBeenCalled();
     expect(api.deleteFlashcard).not.toHaveBeenCalled();
+  });
+
+  it('phrase_check уходит в deletePhraseCheck и пишет событие удаления', async () => {
+    const api = stubApi();
+    const onDeleted = vi.fn();
+    const { result } = renderHook(() => useJourneyDelete(api, onDeleted));
+    const item: JourneyItem = { type: 'phrase_check', at: '2026-07-20', id: 5 };
+    act(() => result.current.remove(item));
+    await waitFor(() => expect(onDeleted).toHaveBeenCalled());
+    expect(api.deletePhraseCheck).toHaveBeenCalledWith(5);
+    expect(api.trackEvent).toHaveBeenCalledWith(ENTRY_DELETED_EVENT, {
+      type: 'phrase_check',
+    });
   });
 
   it('letter уходит в deleteLetter с правильным id', async () => {
