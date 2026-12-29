@@ -15,7 +15,7 @@ export function ClientListHero({ counts, formVisible, onToggle }: Props) {
   const text = [total > 0 && `${total} в работе`, sessions > 0 && `${sessions} ${pluralRu(sessions, 'встреча', 'встречи', 'встреч')} сегодня`]
     .filter(Boolean).join('\u00a0· ');
   return (
-    <PageHeader eyebrow={text || 'Практика'} title="Клиенты"
-      main={!formVisible && <button type="button" className="ds-btn tc-hero-add" aria-label="Новый клиент" onClick={onToggle}>+ Новый</button>} />
+    <PageHeader eyebrow={text || 'Практика'} title="Клиенты" mainInline
+      main={!formVisible && <button type="button" className="ds-btn" aria-label="Новый клиент" onClick={onToggle}>+ Новый</button>} />
   );
 }

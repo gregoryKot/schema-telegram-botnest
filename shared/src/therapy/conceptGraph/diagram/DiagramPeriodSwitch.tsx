@@ -19,7 +19,7 @@ const word = (on: boolean): CSSProperties => ({
   padding: '0 2px',
   border: 'none',
   background: 'none',
-  font: 'inherit',
+  font: on ? 'var(--type-action)' : 'inherit',
   color: on ? 'var(--text)' : 'var(--text-sub)',
   textDecoration: on ? 'underline' : 'none',
   textDecorationThickness: 2,
@@ -61,7 +61,7 @@ export function DiagramPeriodSwitch({
         alignItems: 'center',
         justifyContent: 'center',
         gap: 2,
-        font: 'var(--type-action)',
+        font: 'var(--type-caption)',
         color: 'var(--text-sub)',
       }}
     >

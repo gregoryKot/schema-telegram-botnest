@@ -3,7 +3,7 @@ import type { TherapyClientSummary } from '../../api';
 import { BrandMark } from '../art/BrandMark';
 import { todayStr } from '../../utils/format';
 import { sortRoster } from '../therapist/rosterOrder';
-import { clientDisplayName, clientOwnName } from '../../../../shared/src/therapy/clientInitials';
+import { clientAvatarInitials, clientDisplayName } from '../../../../shared/src/therapy/clientInitials';
 import { clientRef } from '../../../../shared/src/utils/clientRef';
 import { BrandHomeLink, type BrandMenu } from './BrandHome';
 import { NavSign, type NavSignKey } from './NavSign';
@@ -13,7 +13,6 @@ import { useScreenShare } from './screenShareMode';
 import { SidebarSearch } from './SidebarSearch';
 import { setSidebarCollapsed } from './sidebarCollapse';
 import { Avatar } from '../Avatar';
-import { ClientLetter } from '../art/ClientLetter';
 import { avatarInitial } from '../../sections/profile/profileModel';
 
 // Части бокового меню, которые зависят от того, свёрнуто ли оно (sidebarCollapse.ts):
@@ -71,7 +70,7 @@ interface RailProps {
   items: { id: Section; label: string }[];
   therapistMode: boolean;
   displayName: string | null;
-  /** Клиенты кабинета — бледными кружками под пунктами; в «Показе экрана» их нет. */
+  /** Клиенты кабинета — две буквы в кружке: имени рядом нет, одна буква путала бы тёзок; в «Показе экрана» их нет. */
   clients?: TherapyClientSummary[];
   onSearch?: () => void;
 }
@@ -95,7 +94,7 @@ export function SidebarRail({ items, therapistMode, displayName, clients = [], o
           const name = clientDisplayName(c);
           return (
             <NavLink key={c.urlCode} to={`/cabinet/${clientRef(c)}`} className={railClass} aria-label={name} title={name}>
-              <ClientLetter name={clientOwnName(c) ?? ''} />
+              <Avatar initials={clientAvatarInitials(c)} size="s" />
             </NavLink>
           );
         })}

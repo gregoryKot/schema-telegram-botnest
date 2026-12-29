@@ -7,6 +7,8 @@
 .ds-page-head .ds-eyebrow { font: var(--type-caption); }
 .ds-page-head-actions { display: flex; align-items: center; justify-content: flex-end; column-gap: var(--space-24); margin: -12px 0 -12px auto; }
 .ds-page-head-row { display: flex; flex-direction: column; gap: var(--space-16); }
+.ds-page-head-row--inline { flex-direction: row; align-items: center; justify-content: space-between; }
+.ds-page-head-row--inline > .ds-btn { flex: none; width: auto; margin-block: -4px; }
 .ds-page-head .ds-h1 { min-width: 0; margin: 0; overflow-wrap: break-word; }
 .ds-page-head .ds-sub { margin: var(--space-8) 0 0; overflow-wrap: anywhere; }
 .ds-page-head-sign { display: none; }

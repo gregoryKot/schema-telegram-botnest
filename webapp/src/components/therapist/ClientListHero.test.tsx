@@ -19,6 +19,7 @@ describe('ClientListHero', () => {
   it('кнопка зовёт onToggle; при открытой форме её нет — закрывает «Отмена» формы', () => {
     const onToggle = vi.fn();
     const { rerender } = render(<ClientListHero counts={counts(1)} formVisible={false} onToggle={onToggle} />);
+    expect(screen.getByRole('button', { name: /Новый клиент/ }).closest('.ds-page-head-row--inline')).toBeTruthy(); // в строке имени и на телефоне
     fireEvent.click(screen.getByRole('button', { name: /Новый клиент/ }));
     expect(onToggle).toHaveBeenCalledTimes(1);
     rerender(<ClientListHero counts={counts(1)} formVisible onToggle={onToggle} />);

@@ -8,15 +8,15 @@ interface Props {
   sub?: ReactNode;
   /** Тихие действия справа в строке надписи. */
   actions?: ReactNode;
-  /** Главная кнопка: на компьютере в строке имени, на телефоне под ним во всю ширину. */
+  /** Главная кнопка: на компьютере в строке имени, на телефоне под ним во всю ширину; короткая (mainInline) — в строке везде. */
   main?: ReactNode;
-  /** Аватар слева. */
-  lead?: ReactNode;
+  mainInline?: boolean;
+  lead?: ReactNode; // аватар слева
   /** Рисунок справа — только на компьютере. */
   sign?: ReactNode;
 }
 
-export function PageHeader({ title, eyebrow, sub, actions, main, lead, sign }: Props) {
+export function PageHeader({ title, eyebrow, sub, actions, main, mainInline, lead, sign }: Props) {
   return (
     <header className="ds-page-head">
       {lead}
@@ -27,7 +27,7 @@ export function PageHeader({ title, eyebrow, sub, actions, main, lead, sign }: P
             {actions && <div className="ds-page-head-actions">{actions}</div>}
           </div>
         )}
-        <div className="ds-page-head-row">
+        <div className={mainInline ? 'ds-page-head-row ds-page-head-row--inline' : 'ds-page-head-row'}>
           <h1 className="ds-h1">{title}</h1>
           {main}
         </div>

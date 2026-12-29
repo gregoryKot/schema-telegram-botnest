@@ -54,6 +54,15 @@ describe('CmdList', () => {
     expect(screen.getByRole('button', { name: 'Недоверие' })).toBeTruthy();
   });
 
+  it('примеры не сдвигают клиентов: стоят после «Клиентов» и «Разделов», перед «Действиями»', () => {
+    const rows = ['Клиенты', 'Разделы', 'Действия'].map((group) => row({ group }));
+    const late = () => screen.getAllByRole('group').filter((g) => g.className === 'cmd-late').map((g) => g.getAttribute('aria-label'));
+    const { rerender } = render(<CmdList rows={rows} sel={0} onSelect={vi.fn()} onRun={vi.fn()} />);
+    expect(late()).toEqual(['Действия']);
+    rerender(<CmdList rows={rows.slice(1)} sel={0} onSelect={vi.fn()} onRun={vi.fn()} />);
+    expect(late()).toEqual(['Разделы', 'Действия']); // клиентов нет — примеры над списком
+  });
+
   it('пусто — плитка «Ничего не нашлось»; с пояснением «Показа экрана» — только оно', () => {
     const { container, rerender } = render(<CmdList rows={[]} sel={0} onSelect={vi.fn()} onRun={vi.fn()} />);
     expect(screen.getByText('Ничего не нашлось')).toBeTruthy();

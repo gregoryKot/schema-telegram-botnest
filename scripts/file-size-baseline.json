@@ -1010,7 +1010,7 @@
   "shared/src/therapy/conceptGraph/diagram/diagramNeedPct.ts": 63,
   "shared/src/therapy/conceptGraph/diagram/DiagramNeedPill.tsx": 90,
   "shared/src/therapy/conceptGraph/diagram/diagramNeedRoutes.ts": 83,
-  "shared/src/therapy/conceptGraph/diagram/DiagramNeedsCircle.tsx": 36,
+  "shared/src/therapy/conceptGraph/diagram/DiagramNeedsCircle.tsx": 37,
   "shared/src/therapy/conceptGraph/diagram/diagramNodes.ts": 138,
   "shared/src/therapy/conceptGraph/diagram/DiagramNodeText.tsx": 116,
   "shared/src/therapy/conceptGraph/diagram/DiagramNodeView.tsx": 110,
