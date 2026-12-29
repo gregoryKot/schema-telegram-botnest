@@ -97,7 +97,7 @@ export function TalkSheet({ place, trigger, onClose }: Props) {
         </div>
         {!hasTherapist && (
           <section className="th-talk-code" aria-labelledby="th-talk-code-head">
-            <h2 className="ds-eyebrow" id="th-talk-code-head">Уже есть терапевт?</h2>
+            <h2 className="ds-label" id="th-talk-code-head">Уже есть терапевт?</h2>
             <TherapistCodeForm join={join} />
           </section>
         )}

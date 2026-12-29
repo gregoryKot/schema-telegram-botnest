@@ -34,7 +34,7 @@ export function TherapyLine({ place, text, className, block }: Props) {
   return (
     <>
       {block ? (
-        <div className="ds-aside th-caution th-caution--compact" role="note">
+        <div className={`ds-aside th-caution th-caution--compact ${className ?? ''}`.trim()} role="note">
           <span className="th-caution-sign" aria-hidden="true"><Limits size="row" /></span>
           <p className="ds-aside-lead">{line}</p>
           <p className="th-caution-body">{link}</p>

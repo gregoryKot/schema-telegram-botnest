@@ -22,7 +22,7 @@
   box-sizing: border-box; width: 100%; padding: 32px 32px 32px 32px; border-radius: var(--r-16);
 }
 .pa-sheet-body { display: flex; flex-direction: column; gap: 12px; min-width: 0; overflow-wrap: anywhere; }
-.pa-sheet-label.ds-label { font: 600 0.8125rem/1.3 var(--sans); letter-spacing: 0; color: var(--text-muted); }
+.pa-sheet-label.ds-label { font: var(--type-caption); letter-spacing: 0; color: var(--text-muted); }
 .pa-sheet-title {
   margin: 0; font: var(--type-page);
   letter-spacing: -0.02em; color: var(--text); text-wrap: balance;
@@ -226,8 +226,8 @@
 .pa-chip-sign { display: inline-flex; align-items: center; justify-content: center; width: 24px; flex-shrink: 0; }
 
 /* Чип-выбор на экране записи: 44 на любой ширине, роль action. */
-:is(.sd-note-chips, .cq-chips, .pt-acts, .sd-feel > .sd-chips) > .ds-chip.ds-chip--toggle { min-height: 44px; padding: 0 16px; font: var(--type-action); }
-:is(.sd-note-chips, .cq-chips, .sd-feel > .sd-chips) > .ds-chip.ds-chip--toggle.pa-chip--mark { padding-left: 8px; }
+:is(.sd-note-chips, .cq-chips, .pt-acts, .sk-days, .sd-feel > .sd-chips) > .ds-chip.ds-chip--toggle { min-height: 44px; padding: 0 16px; font: var(--type-action); }
+:is(.sd-note-chips, .cq-chips, .sk-days, .sd-feel > .sd-chips) > .ds-chip.ds-chip--toggle.pa-chip--mark { padding-left: 8px; }
 
 /* Чип на линии — выбор строкой без капсулы: ряд стоит на тонкой линии, у чипа нет ни заливки, ни рамки;
    выбранный — акцентный текст и подчёркивание 2px по линии. Теги дневника, суммы доната, выбор на визитке. */
@@ -255,7 +255,6 @@
 .pa-voice { display: grid; grid-template-columns: 44px minmax(0, 1fr); column-gap: 12px; align-items: start; box-sizing: border-box; padding: 16px 16px 16px 16px; border-radius: var(--r-16); }
 .pa-voice-sign { display: flex; padding-top: 4px; }
 .pa-voice-body { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
-.pa-voice-label { color: var(--text-sub); }
 .pa-voice-text { font: 400 1rem/1.5 var(--serif); color: var(--text); overflow-wrap: anywhere; }
 
 /* ── Поле свободного текста пользователя ─────────────────────────────────── */

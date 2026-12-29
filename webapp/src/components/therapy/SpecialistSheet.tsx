@@ -21,7 +21,7 @@ export function SpecialistSheet({ onClose }: { onClose: () => void }) {
       <div className="cw-inner th-spec" style={{ '--h': ENTITY_LOOK.therapist.hue } as CSSProperties}>
         <EntitySheet look="therapist" titleAs="h1" label={t.sheetEyebrow} title={t.sheetTitle} sub={t.sheetLead} />
         <section className="th-spec-block" aria-labelledby="th-spec-points">
-          <h2 className="ds-eyebrow" id="th-spec-points">{t.pointsHead}</h2>
+          <h2 className="ds-label" id="th-spec-points">{t.pointsHead}</h2>
           <ul className="th-spec-points">
             {t.points.map((p) => (
               <li key={p.title}>
@@ -33,7 +33,7 @@ export function SpecialistSheet({ onClose }: { onClose: () => void }) {
           <p className="th-spec-free">{glue(t.free)}</p>
         </section>
         <section className="th-spec-block" aria-labelledby="th-spec-form">
-          <h2 className="ds-eyebrow" id="th-spec-form">{t.formHead}</h2>
+          <h2 className="ds-label" id="th-spec-form">{t.formHead}</h2>
           <TherapistRequestFlow />
         </section>
       </div>
