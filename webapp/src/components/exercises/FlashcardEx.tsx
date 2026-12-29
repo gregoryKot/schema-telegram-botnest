@@ -16,6 +16,7 @@ import { exerciseCard } from '../../../../shared/src/exercises/exerciseCatalog';
 import { SCHEMA_QUESTIONS } from './flashcardQuestions';
 import { ModePortrait } from './ModePortrait';
 import { PickGroups } from './PickGroups';
+import { UnknownSchemasLink } from '../ysq/UnknownSchemasLink';
 import { SavedNoteGate } from './SavedNoteGate';
 import { CardQuestions } from './cardFlow/CardQuestions';
 import { CardDone } from './cardFlow/CardDone';
@@ -26,10 +27,8 @@ import { FocusTrap } from '../FocusTrap';
 
 const MODE_TRAP_LABEL = 'Карточка режима';
 
-// Карточки схемы и режима (редизайн 2026-11, docs/archive/APP_2026-11.md, b17): выбор — лист-герой упражнения
-// (глина + Layers, небо + Cluster) и список по доменам или группам со знаком у подписи (PickGroups);
-// вопросы — лист-герой домена или группы разворотом, со второго вопроса компактнее; «готово» — CardDone.
-// Портрет режима показывается один раз на устройство — ключ в localStorage.
+// Карточки схемы и режима: выбор — лист-герой и список по доменам или группам (PickGroups), вопросы —
+// разворотом, «готово» — CardDone. Портрет режима — один раз на устройство (ключ в localStorage).
 const portraitSeenKey = (modeId: string) => `mode_portrait_seen_${modeId}`;
 
 type ExProps = { onBack: () => void; onComplete?: () => void; initialData?: Record<string, string> };
@@ -46,6 +45,7 @@ export function SchemaEx({ onBack, initialSchemaId, onComplete, initialData }: E
         lede={tr('Выбери одну из схем. Семь вопросов, чтобы увидеть её во весь рост: триггеры, голос, истоки, реальность, поддержка.', 'Выберите одну из схем. Семь вопросов, чтобы увидеть её во весь рост: триггеры, голос, истоки, реальность, поддержка.')}
         aside={<ExHint label="Зачем это" title="Назвать – значит вернуть себе власть"><ExHintText>{tr('Схема работает в тени. Когда мы её называем – она становится паттерном, а не «правдой о тебе».', 'Схема работает в тени. Когда мы её называем – она становится паттерном, а не «правдой о вас».')}</ExHintText></ExHint>}
       >
+        <UnknownSchemasLink />
         <PickGroups clamp groups={SCHEMA_PICK_GROUPS} onPick={id => { card.reset(); setPicked(findSchema(id)); }} />
       </ExScreen></FocusTrap>
     );

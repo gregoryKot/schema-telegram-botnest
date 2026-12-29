@@ -39,13 +39,13 @@ export const ONBOARDING_STEP_EVENT = 'onboarding_step';
 export const JOURNEY_OPEN_EVENT = 'journey_open';
 
 // Удаление своей записи: meta { type } (shared/src/analytics/trackEntryDeleted.ts).
-// Тип события шире удаляемого в «Моём пути»: разбор фразы и записи дневника
-// удаляются на своих экранах. Парный allow-list — ENTRY_DELETE_TYPES
+// Тип события шире удаляемого в «Моём пути». Парный allow-list — ENTRY_DELETE_TYPES
 // (src/analytics/entry-delete.constants.ts), сверка — analytics-sync.invariants.spec.ts.
 export const ENTRY_DELETED_EVENT = 'entry_deleted';
 export type EntryDeleteType =
   'belief_check' | 'letter' | 'flashcard' | 'phrase_check' | 'diary' | 'rating';
-export type JourneyDeletableType = 'belief_check' | 'letter' | 'flashcard';
+export type JourneyDeletableType =
+  'belief_check' | 'phrase_check' | 'letter' | 'flashcard';
 
 // Клик по ссылке на сайт практики автора (kotlarewski.gr) с публичного сайта:
 // meta { place } — блок об авторе / подвал / ответ FAQ / экран результата

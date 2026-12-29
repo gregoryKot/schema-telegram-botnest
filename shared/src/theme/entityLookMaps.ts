@@ -1,8 +1,7 @@
 // Что → сущность ENTITY_LOOK (entityLook.ts): тип записи «Моего пути», быстрое действие ⌘K
 // и «плюса», задание по маршруту, таблица переноса данных при объединении входов. Вид
 // берётся у сущности — свой знак здесь не выбирают (одна сущность — один знак).
-// Достижения и исходы служебных страниц — не сущности продукта, у них своя таблица вида
-// (значок достижения берёт вид сущности своего знака — сверка в entityLook.test.ts).
+// У достижений и служебных исходов своя таблица вида (сверка в entityLook.test.ts).
 // Сверка полноты: типы Record ниже (journey, быстрые действия, маршрут задания), остальное —
 // entityLook.test.ts и webapp/src/components/art/SignArt.test.tsx (достижения, таблицы переноса).
 // Импорт из entityLook.ts — только типы: тот реэкспортирует этот файл.
@@ -23,6 +22,7 @@ export const JOURNEY_ENTITY: Record<JourneyItemType, EntityId> = {
   plan_done: 'plan',
   ysq: 'ysq',
   belief_check: 'belief_check',
+  phrase_check: 'phrase_check',
   letter: 'letter',
   flashcard: 'sos',
   safe_place: 'safe_place',

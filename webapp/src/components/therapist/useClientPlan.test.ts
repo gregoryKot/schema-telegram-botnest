@@ -75,4 +75,16 @@ describe('план карточки', () => {
     await act(async () => { late([item('Анна, поздний')]); });
     expect(texts(r)).toEqual(['Борис']);
   });
+
+  it('медленное перечитывание не затирает пункты, поправленные на вкладке «План»', async () => {
+    getPlan.mockResolvedValueOnce([item('Старый')]);
+    const r = setup();
+    await act(async () => { await r.current.openClient(anna, 'tasks'); });
+    let late!: (v: unknown) => void;
+    getPlan.mockReturnValueOnce(new Promise((res) => { late = res; }));
+    await act(async () => { r.current.setClientTab('overview'); });
+    await act(async () => { r.current.keepPlanItems([item('Поправлен')] as never); });
+    await act(async () => { late([item('Старый')]); });
+    expect(texts(r)).toEqual(['Поправлен']);
+  });
 });

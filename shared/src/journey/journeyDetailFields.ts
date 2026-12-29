@@ -1,7 +1,6 @@
-// Полные поля для ДЕТАЛЬНОГО просмотра записи «Моего пути» (тап → открыть,
-// читать всё целиком). В отличие от карточки — все поля и без обрезки.
-// Несуществующие поля молча пропускаются, поэтому список можно держать щедрым.
+// Все поля записи для детального просмотра «Моего пути»; несуществующие молча пропускаются.
 // Спец-типы (gratitude/tracker_day/ysq) обрабатываются отдельно в journeyContent.
+import { PHRASE_DETAIL_FIELDS } from './journeyPhrase';
 // 'healthy' — голос Здорового Взрослого: деталь рисует его вставкой мха (как entryRows.ts «Записей»).
 export type DetailField = [key: string, title: string, mark?: 'healthy'];
 
@@ -59,3 +58,4 @@ export const DETAIL_FIELDS: Record<string, DetailField[]> = {
   plan_done: [['practiceText', 'Действие']],
 };
 DETAIL_FIELDS.case = DETAIL_FIELDS.mode_diary;
+DETAIL_FIELDS.phrase_check = PHRASE_DETAIL_FIELDS;

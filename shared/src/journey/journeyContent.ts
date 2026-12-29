@@ -6,7 +6,8 @@
 // 30 последних, шаг плана — только за год, старшие открывались пустыми.
 import { type JourneyItem } from './journeyMeta';
 import { NEED_NAMES } from '../needs/needNames';
-import { computeScores, type YsqHistoryEntry } from '../hooks/useYsqTest';
+import { computeScores } from '../hooks/useYsqTest';
+import { withMarkNames } from './journeyPhrase';
 // Разбор записи в части карточек — рядом, в journeyParts (реэкспорт ниже:
 // у обоих фронтендов исторически один вход — этот модуль).
 import {
@@ -33,32 +34,8 @@ export interface JourneyResult {
   ysq?: { scores: Record<string, YsqScore>; activeCount: number };
 }
 
-// Минимальные структурные типы записей — api-клиент им соответствует.
-export interface JourneyContentApi {
-  getSchemaDiaryEntry(
-    id: number,
-  ): Promise<{ trigger: string; healthyView?: string | null }>;
-  getModeDiaryEntry(
-    id: number,
-  ): Promise<{ situation: string; actualNeed?: string | null }>;
-  getGratitudeDiaryEntry(id: number): Promise<{ items: string[] }>;
-  getBeliefCheck(
-    id: number,
-  ): Promise<{ belief: string; reframe?: string | null }>;
-  getLetter(id: number): Promise<{ text: string }>;
-  getFlashcard(
-    id: number,
-  ): Promise<{ reflection?: string | null; action?: string | null }>;
-  getSafePlace(): Promise<{ description: string } | null>;
-  getNote(date: string): Promise<{ text: string | null }>;
-  getPractices(needId: string): Promise<Array<{ id: number; text: string }>>;
-  getPlanEntry(id: number): Promise<{ practiceText: string }>;
-  ratings(date?: string): Promise<Record<string, number>>;
-  getSchemaNotes(): Promise<Array<{ schemaId: string }>>;
-  getModeNotes(): Promise<Array<{ modeId: string }>>;
-  getYsqHistoryEntry(id: number): Promise<YsqHistoryEntry>;
-  getYsqResult(): Promise<{ answers: number[] } | null>;
-}
+import type { JourneyContentApi } from './journeyContentApi';
+export type { JourneyContentApi } from './journeyContentApi';
 
 type ById = (api: JourneyContentApi, id: number) => Promise<unknown>;
 const BY_ID: Partial<Record<string, ById>> = {
@@ -67,6 +44,7 @@ const BY_ID: Partial<Record<string, ById>> = {
   case: (a, id) => a.getModeDiaryEntry(id),
   gratitude: (a, id) => a.getGratitudeDiaryEntry(id),
   belief_check: (a, id) => a.getBeliefCheck(id),
+  phrase_check: (a, id) => a.getPhraseCheck(id).then(withMarkNames),
   letter: (a, id) => a.getLetter(id),
   flashcard: (a, id) => a.getFlashcard(id),
   plan_done: (a, id) => a.getPlanEntry(id),

@@ -11,7 +11,7 @@ export function SelfMapLink({ onOpenTracker, onOpenSchema }: Props) {
   return (
     <>
       <button type="button" className="ds-link cs-selfmap-link" onClick={() => { void api.trackEvent(SELF_MAP_LINK_EVENT, { to: 'map' }); setOpen(true); }}>
-        Где это на карте себя →
+        Где это на «Моей карте» →
       </button>
       {open && <CaseFlowHost start="map" onClose={() => setOpen(false)} onOpenTracker={onOpenTracker} onOpenSchema={onOpenSchema} />}
     </>
