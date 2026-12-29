@@ -17,7 +17,7 @@
 .pl2-menu-link {
   display: flex; flex-direction: column; justify-content: space-between; gap: 14px;
   min-width: 0; min-height: clamp(128px, 18dvh, 168px); box-sizing: border-box;
-  padding: 16px; font: var(--type-section); font-size: clamp(1rem, calc(5.8vw - 2.6px), 1.25rem);
+  padding: 16px; font: var(--type-section); font-size: clamp(1rem, calc(5.8vw - 0.1625rem), 1.25rem);
   color: var(--text); text-decoration: none; hyphens: auto; overflow-wrap: anywhere;
 }
 body .pp-paper.pl2-menu-link:active, body .pp-paper.pl2-menu-link:focus-visible { background: var(--paper-sunk); }
