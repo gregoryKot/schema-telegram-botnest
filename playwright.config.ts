@@ -46,6 +46,7 @@ export default defineConfig({
         'tracker-fit.spec.ts',
         'screen-customize.spec.ts',
         'sheet-scroll.spec.ts',
+        'share-pdf.spec.ts',
         'wheel-fit.spec.ts',
         'telegram-dark.spec.ts',
         'first-entry.spec.ts',

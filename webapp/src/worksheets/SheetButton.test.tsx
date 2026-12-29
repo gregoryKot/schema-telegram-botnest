@@ -2,10 +2,10 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-const h = vi.hoisted(() => ({ files: true, openLink: vi.fn(), makePdf: vi.fn(), trackEvent: vi.fn() }));
-vi.mock('../../../shared/src/host', () => ({ getHost: () => ({ capabilities: { dataUrlFiles: h.files }, openLink: h.openLink }) }));
+const h = vi.hoisted(() => ({ files: true, openLink: vi.fn(), makePdf: vi.fn(), trackEvent: vi.fn(), report: vi.fn() }));
+vi.mock('../../../shared/src/host', () => ({ getHost: () => ({ id: h.files ? 'web' : 'telegram', platform: 'web', openLink: h.openLink }) }));
 vi.mock('./pdf/makePdf', () => ({ makePdf: h.makePdf }));
-vi.mock('../api', () => ({ api: { trackEvent: h.trackEvent } }));
+vi.mock('../api', () => ({ api: { trackEvent: h.trackEvent }, reportClientError: h.report }));
 
 import { SheetButton } from './SheetButton';
 import { MODE_DIARY_SHEETS } from './taskSheets';
@@ -51,6 +51,7 @@ describe('SheetButton', () => {
     render(<SheetButton place="exercise" sheets={[{ label: 'Бланк', request: { id: 'safe' } }]} />);
     press();
     expect((await screen.findByRole('status')).textContent).toContain('Лист не собрался');
+    expect(h.report).toHaveBeenCalledTimes(1);
     expect(screen.getByRole<HTMLButtonElement>('button', { name: 'Скачать PDF' }).disabled).toBe(false);
   });
 
