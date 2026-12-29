@@ -110,9 +110,6 @@
 .ds-list-body { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1 1 auto; }
 .ds-list-row--nav { grid-template-columns: minmax(0, 1fr) auto; min-height: 44px; box-sizing: border-box; }
 /* Строка-переход со знаком слева (.pp-row-art) — три колонки, правило в paper.css (paperRow.test.ts). */
-.ds-list-row--inset { padding-left: 0; padding-right: 0; }
-@media (hover: hover) and (pointer: fine) { .ds-list-row--inset.ds-list-row--hover:hover { background: none; } }
-@media (hover: hover) and (pointer: fine) { .ds-list-row--inset.ds-list-row--hover:hover .ds-list-title { color: var(--accent); } }
 button.ds-list-row, a.ds-list-row { width: 100%; box-sizing: border-box; border: none; border-bottom: 1px solid var(--paper-sunk); background: none; font: inherit; color: inherit; text-align: left; text-decoration: none; }
 /* SVG-шеврон вправо (путь 16×16) — один для всех строк-переходов. */
 :root { --chev-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M6 3l5 5-5 5' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
@@ -312,9 +309,8 @@ button.ds-list-row, a.ds-list-row { width: 100%; box-sizing: border-box; border:
 .ds-idx-none { color: var(--text-ghost); }
 
 /* Заголовок страницы один масштаб везде: 40 на компьютере, 32 на телефоне (ds-h1 и герой кабинета;
-   h1 в селекторе перебивает .main--cabinet .pp-hero-title; «Бывшие клиенты» — тоже страница (.tc-hero),
-   заголовки нижних листов — h2 — не меняются. */
-.tc-hero h1.pp-hero-title, .tt-head h1.pp-hero-title { font-size: 2.5rem; line-height: 1.1; }
+   h1 в селекторе перебивает .main--cabinet .pp-hero-title; заголовки нижних листов — h2 — не меняются. */
+.tt-head h1.pp-hero-title { font-size: 2.5rem; line-height: 1.1; }
 
 /* ── Адаптив ─────────────────────────────────────────────────────────────── */
 /* Раскладка телефона: отступы, кегли, прокрутка сегмента. */
@@ -330,7 +326,7 @@ button.ds-list-row, a.ds-list-row { width: 100%; box-sizing: border-box; border:
     --fit-room: clamp(0px, var(--fit-h), 200px); --fit-size: clamp(0px, var(--fit-h), 120px);
     padding-top: calc(8px + var(--fit-room) * .06); padding-bottom: 0; gap: calc(12px + var(--fit-room) * .06);
   }
-  .tc-hero h1.pp-hero-title, .tt-head h1.pp-hero-title { font-size: 2rem; }
+  .tt-head h1.pp-hero-title { font-size: 2rem; }
   .ds-h2 { font-size: var(--fs-heading); }
 }
 /* Видимая высота: в Safari 100vh выше экрана с открытой адресной строкой. Без dvh остаётся 100vh. */

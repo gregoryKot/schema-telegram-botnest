@@ -4,13 +4,13 @@
 // Здорового Взрослого.
 import { needColor } from '../../../needs/needColors';
 import { NEED_ORDER, getNeedData } from '../../../needs/needData';
-import { LINE } from './diagramMeasure';
 import type { DiagramCircle, DiagramNode, Pt } from './diagramTypes';
 
 export const NEEDS_TITLE = 'Базовые эмоциональные потребности';
 export const PILL_H = 36;
-const ROW_GAP = 22;
-const TITLE_GAP = 12;
+const ROW_GAP = 16;
+const TITLE_H = 36;
+const TITLE_GAP = 8;
 
 /** Ряд (сверху вниз) и колонка таблетки внутри круга; порядок — NEED_ORDER. */
 export const NEED_SLOT: Record<
@@ -32,7 +32,7 @@ export interface CircleGeometry {
   needs: DiagramNode[];
   /** Высоты зазоров между рядами таблеток: по ним идут линии к дальним таблеткам. */
   bands: [number, number];
-  /** Где заканчивается подпись круга. */
+  /** Середина первой строки подписи круга. */
   titleY: number;
 }
 
@@ -40,10 +40,10 @@ export function circleGeometry(d: number, center: Pt): CircleGeometry {
   const pw = Math.round(0.33 * d);
   const cw = Math.min(170, Math.max(pw + 24, Math.round(0.5 * d)));
   const block = 3 * PILL_H + 2 * ROW_GAP;
-  const total = LINE.title + TITLE_GAP + block;
+  const total = TITLE_H + TITLE_GAP + block;
   const top = center.y - total / 2;
   const rowTop = (row: number) =>
-    top + LINE.title + TITLE_GAP + row * (PILL_H + ROW_GAP);
+    top + TITLE_H + TITLE_GAP + row * (PILL_H + ROW_GAP);
   const data = getNeedData('ty');
   const needs = NEED_ORDER.map((id): DiagramNode => {
     const { row, col } = NEED_SLOT[id];
@@ -72,6 +72,6 @@ export function circleGeometry(d: number, center: Pt): CircleGeometry {
     circle: { cx: center.x, cy: center.y, r: d / 2, title: NEEDS_TITLE },
     needs,
     bands: [rowTop(1) - ROW_GAP / 2, rowTop(2) - ROW_GAP / 2],
-    titleY: top + LINE.title / 2,
+    titleY: top + TITLE_H / 4,
   };
 }

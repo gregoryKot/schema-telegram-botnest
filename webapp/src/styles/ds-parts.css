@@ -7,11 +7,14 @@
 .ds-page-head .ds-eyebrow { font: var(--type-caption); }
 .ds-page-head-actions { display: flex; align-items: center; justify-content: flex-end; column-gap: var(--space-24); margin: -12px 0 -12px auto; }
 .ds-page-head-row { display: flex; flex-direction: column; gap: var(--space-16); }
+.ds-page-head-row--inline { flex-direction: row; align-items: center; justify-content: space-between; margin-bottom: 4px; } /* кнопка выше имени: 24 до списка — от её низа */
+.ds-page-head-row--inline > .ds-btn { flex: none; width: auto; margin-block: -4px; }
 .ds-page-head .ds-h1 { min-width: 0; margin: 0; overflow-wrap: break-word; }
 .ds-page-head .ds-sub { margin: var(--space-8) 0 0; overflow-wrap: anywhere; }
 .ds-page-head-sign { display: none; }
 @media (min-width: 768px) and (min-height: 501px), (min-width: 768px) and (pointer: fine) {
   .ds-page-head-row { flex-direction: row; align-items: center; justify-content: space-between; gap: var(--space-24); }
+  .ds-page-head-row--inline { margin-bottom: 0; }
   .ds-page-head-row > .ds-btn { flex: none; width: auto; margin-block: -4px; }
   .ds-page-head-sign { display: block; flex: none; margin-right: -18px; } /* поля внутри рисунка: край — по колонке */
 }
@@ -36,3 +39,6 @@
 .sign-plate { flex: none; display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; width: 40px; height: 40px; border-radius: 50%; background: var(--surface); }
 .sign-plate--square { width: 56px; height: 56px; border-radius: var(--r-16); }
 .sign-plate--sunk { background: var(--field-bg); }
+
+/* Знак клиента — буква (art/ClientLetter): высота знака строки. */
+.tc-letter { display: block; flex: none; width: 24px; height: 24px; overflow: visible; }

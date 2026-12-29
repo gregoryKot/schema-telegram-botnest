@@ -24,7 +24,7 @@
 /* Чип внутри ссылки подчёркивание не наследует — признак кликабельности у него кромка. */
 .cg-link:focus-visible .cg-tag { border-color: var(--text-sub); }
 @media (hover: hover) and (pointer: fine) { .cg-link:hover .cg-tag { border-color: var(--text-sub); } }
-.cg-sep { display: inline-block; margin-inline: 0.35em 0.1em; color: var(--text-faint); }
+.cg-sep { display: inline-block; }
 /* Чип «только показать»: белая поверхность с тонкой кромкой, слева знак сущности. */
 .cg-tag {
   display: inline-flex; align-items: center; gap: 6px; box-sizing: border-box; min-height: 28px; padding: 3px 10px;

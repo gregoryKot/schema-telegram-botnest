@@ -32,7 +32,7 @@
 .react-flow__panel { margin: 16px; }
 .react-flow__panel.mm2-corner { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
 .mm2-zoombar .mm2-tip { top: auto; bottom: 42px; }
-.ds-btn.mm2-tb-btn.mm2-zoom-pct { min-width: 50px; padding: 0 8px; font: var(--type-action); font-variant-numeric: tabular-nums; color: var(--text-sub); }
+.ds-btn.mm2-tb-btn.mm2-zoom-pct { min-width: 52px; padding: 0 8px; font: var(--type-action); color: var(--text-sub); }
 
 /* Меню общее: ds-menu, ds-menu-item, ds-backdrop из cabinet.css; здесь только место и размер. */
 .ds-menu.mm2-ctx { z-index: 1000; width: auto; min-width: 170px; }

@@ -29,7 +29,7 @@ interface Props {
 const FORMS: ReadonlyArray<{ id: AddressForm; label: string }> = [{ id: 'ty', label: 'на ты' }, { id: 'vy', label: 'на вы' }];
 
 // Первый вход одним экраном: путь, «ты/вы» и согласия. Закрыть без «Начать» нельзя (у окна нет
-// onClose): «Назад» браузера не обходит согласия.
+// onClose): «Назад» браузера не обходит согласия. Слой 600 — выше любого листа: согласие может прийти поверх открытого.
 export function FirstEntryScreen({ plan, accept, acceptFailed, onDone }: Props) {
   const tr = useTr();
   const form = useAddressForm();
@@ -73,7 +73,7 @@ export function FirstEntryScreen({ plan, accept, acceptFailed, onDone }: Props) 
   }
 
   return (
-    <Dialog label={plan.consent ? 'Первый вход и согласия' : 'Первый вход'} zIndex={400}>
+    <Dialog label={plan.consent ? 'Первый вход и согласия' : 'Первый вход'} zIndex={600}>
       <LoginShell inDialog>
       <div className="fe-screen">
         <h1 className="fe-title">{plan.name ? `Привет, ${plan.name}` : 'Привет'}</h1>
