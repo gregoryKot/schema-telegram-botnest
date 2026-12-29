@@ -36,6 +36,13 @@ describe('MapActions', () => {
     expect(buttons()).toEqual(['Поддержать себя', 'Разобрать новый момент']);
   });
 
+  it('план сохранён — карта говорит, что шаги пройдены и где план', () => {
+    const { onPlan: _onPlan, ...f } = fns();
+    render(<MapActions focus={focus('child')} {...f} done />);
+    expect(screen.getByText('Шаги пройдены. Мой план — на «Сегодня».')).toBeTruthy();
+    expect(screen.queryByText('Открыт шаг 5')).toBeNull();
+  });
+
   it('шаг не открыт — о плане не зовёт', () => {
     const { onPlan: _onPlan, ...f } = fns();
     render(<MapActions focus={focus('part')} {...f} />);

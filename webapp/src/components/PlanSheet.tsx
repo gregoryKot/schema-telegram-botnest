@@ -35,7 +35,7 @@ export function PlanSheet({ needId, needLabel, onClose, onSaved }: Props) {
   const finish = () => { if (closed.current) return; closed.current = true; goBack(onSaved); };
   const state = usePlanSheetState(needId, needLabel, api, finish); // лист снимает свою запись истории сам
   const {
-    selectedText, customText, setCustomText, phase, setPhase,
+    customText, setCustomText, phase, setPhase,
     practicesFailed, allOptions, handleCustomSubmit,
   } = state;
   const look = needLook(needId as NeedId);
@@ -53,7 +53,7 @@ export function PlanSheet({ needId, needLabel, onClose, onSaved }: Props) {
       spread
       title={pick
         ? tr('Что сделаешь завтра?', 'Что сделаете завтра?')
-        : <>Шаг на завтра<br /><span className="sk-title-step">{selectedText.length > 30 ? selectedText.slice(0, 30) + '…' : selectedText}</span></>
+        : 'Шаг на завтра'
       }
       lede={pick ? pickLede : undefined}
     >

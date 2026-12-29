@@ -6,12 +6,12 @@ import { haptic } from '../../haptic';
 
 /** Низ карты: одна главная кнопка. `onPlan` есть, пока открыт шаг 5: тогда главное — свой план, остальное ссылками.
  *  Критику не отвечают, детскую часть в работу не зовут — у обоих экран поддержки (`onSupport`). */
-export function MapActions({ focus, onReply, onSupport, onNewCase, onPlan }: {
+export function MapActions({ focus, onReply, onSupport, onNewCase, onPlan, done }: {
   focus: MapFocus;
   onReply: () => void;
   onSupport: () => void;
   onNewCase: () => void;
-  onPlan?: () => void;
+  onPlan?: () => void; done?: boolean;
 }) {
   const tr = useTr();
   const { forward } = focus;
@@ -28,7 +28,7 @@ export function MapActions({ focus, onReply, onSupport, onNewCase, onPlan }: {
   ];
   return (
     <div className="pt-end">
-      {onPlan && <p className="sm-line pt-open">Открыт шаг 5</p>}
+      {(onPlan || done) && <p className="sm-line pt-open">{onPlan ? 'Открыт шаг 5' : 'Шаги пройдены. Мой план — на «Сегодня».'}</p>}
       {line && <p className="sm-line">{glue(line)}</p>}
       <button type="button" className="ds-btn ds-btn--lg pt-main" onClick={() => { haptic.tap(); main.onTap(); }}>{main.label}</button>
       {links.map((l) => l && <button key={l.label} type="button" className="ds-link pt-link" onClick={() => { haptic.tap(); l.onTap(); }}>{l.label}</button>)}
