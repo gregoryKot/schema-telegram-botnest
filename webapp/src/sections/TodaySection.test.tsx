@@ -163,7 +163,7 @@ describe('TodaySection — пустой аккаунт: ничего выдум�
     expect(screen.queryByText('следующий шаг')).toBeNull();
     expect(screen.getByText('≈4 мин')).toBeTruthy();
     await waitFor(() => expect(document.querySelector('.pp-meta--skeleton')).toBeNull()); // дневники пришли: пустая подпись
-    expect(screen.getAllByRole('button')).toHaveLength(5); // три плитки, «Зачем это?» и знак «Карты себя»
+    expect(screen.getAllByRole('button')).toHaveLength(5); // три плитки, «Зачем это?» и знак «Моей карты»
     expect(screen.queryByText(/Пока ничего/)).toBeNull();
     expect(screen.queryByText('Своя цель')).toBeNull();
     expect(screen.queryByText('Задание от терапевта')).toBeNull();
@@ -316,14 +316,14 @@ describe('TodaySection — «Зачем это?»', () => {
   });
 });
 
-describe('TodaySection — знак «Карта себя» в шапке', () => {
+describe('TodaySection — знак «Моя карта» в шапке', () => {
   it('новая запись режимов — точка; тап открывает карту, считается и гасит точку', async () => {
     mockApi.getModeDiary.mockResolvedValue([{ id: 3, situation: 'запись', createdAt: nowIso() }]);
     renderSection();
-    fireEvent.click(await screen.findByRole('button', { name: 'Карта себя: есть новое' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Моя карта: есть новое' }));
     expect(screen.getByTestId('case-flow-start').textContent).toBe('map');
     expect(mockApi.trackEvent).toHaveBeenCalledWith('home_tile', { tile: 'selfmap' });
     fireEvent.click(screen.getByText('Закрыть разбор'));
-    expect(await screen.findByRole('button', { name: 'Карта себя' })).toBeTruthy();
+    expect(await screen.findByRole('button', { name: 'Моя карта' })).toBeTruthy();
   });
 });
