@@ -16,8 +16,8 @@ export const TodayHead = ({ firstName, onWhy, onSearch, onMap, mapNew, onSos }: 
       <button type="button" className="ct-link ct-head-why" onClick={onWhy}>Зачем это?</button>
       {onSos && <SosButton onClick={onSos} className="ct-head-sos" />}
       {onMap && (
-        <button type="button" className="ct-head-map" style={MAP_HIT.outer} onClick={onMap} title="Карта себя"
-          aria-label={mapNew ? 'Карта себя: есть новое' : 'Карта себя'}>
+        <button type="button" className="ct-head-map" style={MAP_HIT.outer} onClick={onMap} title="Моя карта"
+          aria-label={mapNew ? 'Моя карта: есть новое' : 'Моя карта'}>
           <span className="ct-head-map-art" style={MAP_HIT.inner}>
             <SignArt sign="cluster" size="nav" />
             {mapNew && <span className="ct-head-map-dot" aria-hidden="true" />}

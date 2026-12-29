@@ -334,6 +334,16 @@ describe('QuickEntrySheet — «Заполнить подробно»', () => {
     expect(area).toBeTruthy();
   });
 
+  it('мастер режима без текста и выбора черновика не оставляет; выбор режима — оставляет', async () => {
+    setup();
+    tag('Режим');
+    await press('Заполнить подробно →');
+    expect(localStorage.getItem('diary_draft_mode')).toBeNull();
+    fireEvent.click(screen.getByText('Знаю режим – выбрать из списка'));
+    fireEvent.click(screen.getByText('Уязвимый Ребёнок'));
+    expect(localStorage.getItem('diary_draft_mode')).toContain('vulnerable_child');
+  });
+
   it('мастер благодарности получает текст первым пунктом', async () => {
     setup();
     type('Спасибо солнцу');
@@ -346,7 +356,7 @@ describe('QuickEntrySheet — «Заполнить подробно»', () => {
     setup();
     type('Передумал');
     await press('Заполнить подробно →');
-    await act(async () => { fireEvent.click(screen.getByText(/Назад к дневнику/)); });
+    await act(async () => { fireEvent.click(screen.getByRole('button', { name: 'Закрыть' })); });
     await waitFor(() => expect((screen.getByPlaceholderText(PLACEHOLDER) as HTMLTextAreaElement).value).toBe('Передумал'));
   });
 });

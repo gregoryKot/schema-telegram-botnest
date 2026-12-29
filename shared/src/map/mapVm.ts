@@ -176,12 +176,12 @@ export function buildMapLanes(input: MapInput): MapLane[] {
 export const mapIsEmpty = (input: MapInput): boolean =>
   input.cases.length === 0 && input.notes.length === 0;
 
-/** Подпись строки режима: «приметы собраны» — только когда карточка правда заполнена. */
+/** Подпись строки режима: «карточка заполнена» — только когда карточка правда заполнена. */
 export function modeItemSub(item: MapModeItem): string {
   if (item.dormant) return `Не появлялся в записях ${item.daysSince} дней`;
   if (item.count > 0)
     return `${item.count} ${pluralRu(item.count, 'раз', 'раза', 'раз')}`;
   return item.hasCard
-    ? 'Приметы собраны, в записях пока нет'
+    ? 'Карточка режима заполнена, в записях пока нет'
     : 'В записях пока нет';
 }
